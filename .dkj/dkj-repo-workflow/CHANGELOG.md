@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**10 / 12 minor entries** <!-- pending-tally -->
+**11 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4583-vault-placing-chain · 20261129-210014Z
+
+Ian and Onyx (`dkj-subagents-lifehub`) now place in a markdown vault as well as in Notion, per database as
+the consuming hub's facts name it: a row is a file with YAML frontmatter, a relation a wikilink with path,
+and Ian searches names, frontmatter and full text before creating
+([Ian's manual](../../plugins/dkj-subagents/dkj-subagents-lifehub/manuals/specialist-04-03-manual.md), #4583).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its dossiers, updates and library off Notion one database at a time, without the
+placing chain blocking the move.
+
+**Score:** 3
+
+#### Pull Request
+
+The placing chain (Ian, Onyx) places in a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4593](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4593)
+
+---
 
 ### DEPLOY: fix/4601-orchestrator-add-repo-measured · 20261129-205451Z
 
