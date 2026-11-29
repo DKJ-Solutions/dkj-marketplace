@@ -39,19 +39,35 @@
 
 ### PLAN
 
+#4575 left a redirect skill under each old sweep name, to be removed in the release after the one
+that shipped them (v7.9.0). Remove the three folders; keep the old names in Admin's logbook regex,
+which reads past transcripts.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Removed `plugins/dkj-repo-workflow/skills/issues-sweep`, `issues-sweep-decisions` and
+  `issues-sweep-reviews`; nothing else in the tree pointed at them. `LogbookSweepLabel` and its test
+  keep the old names.
 
 ### TEST
 
+- [x] `ship-pr`'s gate (plugin integrity, script contract and the suites) and the required CI check.
+
 ### DEPLOY: feat/4576-remove-sweep-redirects
 
-**Score:**
+The three `issues-sweep` redirect skills that #4575 left behind are gone, one release after the
+rename, as they announced. Admin's logbook still recognises the old command names in past
+transcripts.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+`/dkj-repo-workflow:issues-sweep`, `issues-sweep-decisions` and `issues-sweep-reviews` no longer
+exist: type `/dkj-repo-workflow:github-issues-sweep` (and its `-decisions` / `-reviews` siblings)
+instead.
+
+**Score:** 2
 
 #### Pull Request
 
