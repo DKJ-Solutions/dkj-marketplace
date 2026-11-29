@@ -39,19 +39,32 @@
 
 ### PLAN
 
+Rewrite the Boundaries bullet in `agenda-sync/settings-lookup.md` so it names no per-skill vault status.
+All blockers (#4591, #4592, #4593, #4597) have merged; the line on the trunk still read #4585 and #4586
+as pending although both had landed.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Replace the per-skill enumeration with a static sentence: each skill's own step says which store it writes to.
+- [x] Grep the plugins for another copy of the enumeration (none found).
 
 ### TEST
 
+- [x] Copy read (Edith): the bullet reads as one sentence pair, cites #4595, and keeps the stop-line rule.
+
 ### DEPLOY: fix/4595-settings-lookup-static-boundaries
 
-**Score:**
+The lifehub `settings-lookup` page no longer lists which skills already write to a markdown vault
+(#4595). That list went stale twice as the sibling vault branches landed and collided on the same
+line; the page now says each skill's own step names its store.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+Prevents the next skill that moves to a vault from conflicting with every other branch on one shared line.
+
+**Score:** 1
 
 #### Pull Request
 
