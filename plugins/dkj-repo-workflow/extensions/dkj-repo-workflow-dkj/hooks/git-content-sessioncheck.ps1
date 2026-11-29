@@ -60,6 +60,6 @@ if (-not $findings.Count) {
 $lines = @("${name}: [WARN] $($findings.Count) content-only folder(s) in git keep paying the branch + PR toll (data, not instructions):")
 foreach ($f in ($findings | Select-Object -First 5)) { $lines += "  $(ConvertTo-SessionSafe $f.Path) -- $($f.Commits) commits in $($result.Days) days" }
 if ($findings.Count -gt 5) { $lines += "  ... and $($findings.Count - 5) more." }
-$lines += '  By the "what belongs in git" rule this is data: move it with the move-data-to-onedrive skill, or, if it belongs in git (a deployed build reads it), name it in Get-GitContentAllowlist in scripts/repo-config.ps1 with its reason.'
+$lines += '  By the "what belongs in git" rule this is data: move it with the move-data-to-cloud skill, or, if it belongs in git (a deployed build reads it), name it in Get-GitContentAllowlist in scripts/repo-config.ps1 with its reason.'
 Write-Output ($lines -join [Environment]::NewLine)
 exit 0

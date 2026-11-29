@@ -39,21 +39,31 @@
 
 ### PLAN
 
+#4571: the "what belongs in git" rule and its skill named OneDrive as the one store, while the owner meant any synced cloud store. Reword the rule provider-neutral (the consumer's facts name the store), rename the skill to `move-data-to-cloud` with the provider as a seam, keep the old name as a stub for one release, and fix the lifehub manual's wording.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The extension `CLAUDE.md` chapter names "a synced cloud store (OneDrive, Google Drive or another synced folder; the repo's own facts name which)" and the new skill.
+- [x] `skills/move-data-to-cloud/SKILL.md` in `dkj-subagents-developers`: the procedure with the store root per provider as a seam, every measured fact kept.
+- [x] `skills/move-data-to-onedrive/SKILL.md` becomes an alias stub (`disable-model-invocation: true`), to go in the release after this one.
+- [x] References follow: Cody's and Ian's manuals, the teams README, the developers `plugin.json`, `marketplace.json`, and the `git-content-sessioncheck` hook's hint line.
 
 ### TEST
 
+- [x] No test pins the skill name (`scripts/tests/git-content-sessioncheck.tests.ps1` read); the integrity gate in `ship-pr` checks frontmatter, description length and links.
+
 ### DEPLOY: feat/4571-provider-neutral-cloud-store
 
-**Score:**
+Inside this repo a skill is renamed and the rule that points at it is reworded.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+The "what belongs in git" rule no longer names OneDrive as the one place user content goes: it names a synced cloud store (OneDrive, Google Drive or another synced folder), and a repo states which in its own facts. The skill that moves the data is now `move-data-to-cloud`, with the store root per provider as a seam; `move-data-to-onedrive` still answers for one release as a pointer to it, and goes in the release after (#4571).
+
+**Score:** 2
 
 #### Pull Request
 
 The what-belongs-in-git rule and its skill name any cloud store, not OneDrive
-
