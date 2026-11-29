@@ -1,13 +1,13 @@
 ---
 name: agenda
 description: >-
-  Walk the coming 8 weeks of a life hub's Notion Agenda and propose one action per date. Use for /agenda, "what's coming up" or "who has a birthday soon".
+  Walk the coming 8 weeks of a life hub's Agenda (Notion or markdown vault) and propose one action per date. Use for /agenda, "what's coming up" or "who has a birthday soon".
 ---
 
 # /agenda: the coming weeks, with one action per date
 
-**Astrid (02-10, Personal Assistant) owns this skill.** She works directly in Notion, with no branch or
-PR: content in Notion is visible and reversible at once (#4214). Where
+**Astrid (02-10, Personal Assistant) owns this skill.** She works directly in the hub's own store, with no
+branch or PR: that content is visible and reversible at once (#4214). Where
 [`agenda-sync`](../agenda-sync/SKILL.md) keeps the Agenda in step with Google Calendar, this skill
 *reads* it with the owner and turns each date into something to do.
 
@@ -21,17 +21,21 @@ the **Tasks data source**, the **relation on Tasks** that points at an Agenda ro
 **back-relation on Agenda** (#4279). These three are optional. Without them, step 3 creates no card and
 says so in one line.
 
-**No settings found, or no Notion connector: stop and say so in one line.** Never guess a database.
+**The Agenda lives in a Notion database or in a markdown vault folder** (one file per row, the columns
+as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings found, or no access to the
+store they name (no Notion connector, or a vault folder that is not there): stop and say so in one
+line.** Never guess a database or a folder.
 
 The Agenda columns: Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, and
 the `agenda-sync` columns Google ID and Vervallen.
 
 ## 1. Fetch the dates
 
-Fetch **every row at once** with `notion-query-data-sources` in **view mode** on the view the settings
-name. Never SQL or rows mode: those share an hourly quota that runs out, and view mode does not. The
-register is small enough to fetch whole. On `has_more`, fetch the next page with `start_cursor`. Skip a
-row whose **Vervallen** is ticked.
+**Notion:** fetch **every row at once** with `notion-query-data-sources` in **view mode** on the view the
+settings name. Never SQL or rows mode: those share an hourly quota that runs out, and view mode does
+not. The register is small enough to fetch whole. On `has_more`, fetch the next page with
+`start_cursor`. **Vault:** read the files in the Agenda folder and their frontmatter, locally and with no
+quota. Skip a row whose **Vervallen** is ticked.
 
 Then work out yourself what counts:
 
@@ -56,12 +60,13 @@ Look up what Notion already knows before proposing anything:
 Then propose **one** concrete action with a moment, e.g. *"order the present before 7 November, because
 delivery takes a week"*. Never invent a preference Notion does not hold: say nothing is known, and ask.
 
-## 3. What goes back to Notion
+## 3. What goes back to the hub
 
 When the conversation teaches something new (a present idea, what was given, a new birthday), write it
-to Notion at once, without asking first:
+back at once, without asking first:
 
-- **A new date:** a new Agenda row (`notion-create-pages` with the data source as parent), with Wat,
+- **A new date:** a new Agenda row (`notion-create-pages` with the data source as parent; in the vault,
+  a new file named by `agenda-sync`'s file-name pattern, no `/`, `\` or `..` in the name), with Wat,
   Datum, Jaarlijks, Wie and where known Vooraf (dagen), Dossier and Notitie. A row with a time or a
   place belongs in Google Calendar first; that is `agenda-sync`'s, so say so rather than writing both.
 - **A present idea, or what was given:** in that row's `Notitie`, or on the person's dossier page, at
@@ -72,6 +77,8 @@ to Notion at once, without asking first:
   language the settings name. Its deadline is the action's moment. Its relation (the one the settings
   name) points at the Agenda row. Take the property names from the Tasks data source's own schema, and
   never assume them. The Agenda holds the rhythm, and Tasks holds one card per occurrence.
+  **With the Agenda in the vault, step 3 creates no card** and says so in one line: a Notion relation
+  cannot point at a vault file, and without it the duplicate check below has nothing to read.
   **Check for a duplicate first, so a second run does not create the card again.** The Agenda row's
   back-relation is already in step 1's fetch, so read the cards it lists. When one of them has a deadline
   inside this occurrence's span (from the date minus Vooraf (dagen) up to the date itself), create
@@ -81,5 +88,6 @@ to Notion at once, without asking first:
 ## 4. Move a passed yearly date on
 
 A yearly row from step 1 whose `Datum` has passed gets its year raised by one until it lies in the
-future again (`notion-update-page` on that row), day and month untouched. Do this after the walk-through,
+future again (`notion-update-page` on that row; in the vault, the file's Datum key), day and month
+untouched. Do this after the walk-through,
 and name the rows you moved in one line.
