@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**9 / 11 minor entries** <!-- pending-tally -->
+**10 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4601-orchestrator-add-repo-measured · 20261129-205451Z
+
+The orchestrator skill no longer calls a preference line that names `add_repo` itself an unmeasured
+candidate (#4601). It was measured three times and refused each time, so the skill now says only an
+in-chat ask from the owner lets a no-repo session attach the marketplace, and stops sending sessions to
+record results on the closed #4460.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A no-repo chat session stops spending a refused `add_repo` attempt on preference wording and asks the
+owner in the chat straight away.
+
+**Score:** 1
+
+#### Pull Request
+
+Orchestrator skill: the add_repo-naming preference line is measured, not a candidate
+
+Plugins: dkj-subagents-alpha
+
+[PR #4604](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4604)
+
+---
 
 ### DEPLOY: fix/4602-scheduled-task-pause-consent · 20261129-204137Z
 
