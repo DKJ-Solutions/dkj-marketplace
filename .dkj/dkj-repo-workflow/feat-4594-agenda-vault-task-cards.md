@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Resolves #4594. Decision on the issue (November 29, 2026): Tasks moves to the vault as well, so a vault
+Agenda gets a vault-to-vault card path, with the duplicate check on the card's link instead of a Notion
+back-relation. Follows the vault conventions the lifehub already uses (a row is a file, a relation is a
+frontmatter wikilink with its path; keys read from existing files, never assumed).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda` step 0: read the Tasks settings per store (Notion data source + relation + back-relation, or vault folder + file-name pattern + link key).
+- [x] `agenda` step 3: a vault Agenda writes its card as a file in the Tasks folder, linked by wikilink; mixed stores and an empty Tasks folder create no card and say so in one line.
+- [x] `agenda` step 3: the vault duplicate check reads the Tasks files whose link key points at the Agenda file, with the same occurrence span.
 
 ### TEST
 
+- [x] Documentation-only change to a skill page; the gates in `ship-pr` (plugin integrity, suites) prove its shape. No script changed.
+
 ### DEPLOY: feat/4594-agenda-vault-task-cards
 
-**Score:**
+`/agenda` creates a task card again when the Agenda lives in a markdown vault: the card is a file in the
+vault's Tasks folder, linked to the Agenda file by a frontmatter wikilink, and a second run finds it
+through that link instead of creating a duplicate
+([`agenda`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/agenda/SKILL.md), #4594).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose Agenda moved to the vault (#4580) got no task card from `/agenda` at all; once
+their Tasks folder is named in the settings, accepted actions land as cards again.
+
+**Score:** 3
 
 #### Pull Request
 
