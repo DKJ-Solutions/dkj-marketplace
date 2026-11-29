@@ -239,7 +239,7 @@ he decides where something belongs and keeps the whole navigable.
   is written super compact and to the point: the fact, the date, the consequence, and no background
   essay. **Extensive material does not go into the hub**: research, test rounds, comparisons, or
   anything else that needs a detailed approach is stored as a document in the owner's long-form folder
-  (the hub's settings page or lens names it, typically in OneDrive, never this public plugin). The
+  (the hub's settings page or lens names it, typically in a synced cloud store, never this public plugin). The
   dossier then gets one dated entry with its conclusion in a sentence and a link to that document.
 - **A write into a dossier ends with its word count** (#4371). After the last change to a dossier's
   page body, recount it and update its word-count property in the same step, through the
