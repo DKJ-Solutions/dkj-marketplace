@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Resolves #4578: the trunk-commit rule read any backtick in an `-m` value as a command substitution, so
+`git commit -m "release: v7.9.0 release notes`n`nCo-Authored-By: ..."` was refused although its subject is
+a literal `release:`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-TrunkCommitViolation` in `scripts/lib/working-copy-guard-lib.ps1` (and its byte-identical plugin
+  mirror): a value that holds a backtick is judged on its literal text up to the first backtick or `$`; that
+  text passes when it starts with an allowed prefix. A leading `$` stays refused, and the refusal now names
+  the two-`-m` form for a trailer.
 
 ### TEST
 
+- [x] Six asserts in `scripts/tests/working-copy-guard-lib.tests.ps1`: the measured release-notes commit and
+  a `fold:` one pass; a `fix:` subject with a trailer, an escaped dollar first, a backtick inside the prefix
+  and a bash backtick substitution stay refused. Suite: 227 passed, 0 failed.
+
 ### DEPLOY: fix/4578-guard-backtick-escape
 
-**Score:**
+The trunk guard now lets a `release:` or `fold:` commit through when its `-m` adds a trailer with
+PowerShell's backtick-n escape (#4578). It judges the literal text before the first backtick or `$`, and a
+refused message now names the two-`-m` form.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
