@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Resolves #4583: the placing chain (Ian files, Onyx links) assumed Notion for search, rows, relations and
+page splits. A hub moving its dossiers, updates and library to a markdown vault needs the chain to place
+there too, chosen per consumer.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a store rule (the consumer's facts name Notion or a vault per database, never both; a
+  row is a markdown file with frontmatter, a relation a wikilink with path), and the vault form of the
+  walk, the search before creating, the duplicate-name test, the library lookup and the split.
+- [x] Onyx's manual: Sterke and Zwakke links as frontmatter wikilinks, and the orphan and dead-link check
+  read over the files, reported with a proposed script since Onyx has no shell.
+- [x] `settings-lookup.md`: its list of skills still on Notion no longer names #4583.
+- [~] The two subagent defs: already store-neutral ("the lens says where it lives"), so left unchanged.
 
 ### TEST
 
+- [x] Read the diff: additions only in the two manuals and one sentence in `settings-lookup.md`; no
+  generated `shared:` block touched. The link and integrity checks run in ship-pr's gate.
+
 ### DEPLOY: feat/4583-vault-placing-chain
 
-**Score:**
+Ian and Onyx (`dkj-subagents-lifehub`) now place in a markdown vault as well as in Notion, per database as
+the consuming hub's facts name it: a row is a file with YAML frontmatter, a relation a wikilink with path,
+and Ian searches names, frontmatter and full text before creating
+([Ian's manual](../../plugins/dkj-subagents/dkj-subagents-lifehub/manuals/specialist-04-03-manual.md), #4583).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can move its dossiers, updates and library off Notion one database at a time, without the
+placing chain blocking the move.
+
+**Score:** 3
 
 #### Pull Request
 
