@@ -39,19 +39,49 @@
 
 ### PLAN
 
+#4567: the owner approved the field (November 29, 2026) and then the person: **Iris** 💡, id `04-34`,
+group 04 beside Gwen #12 and Uma #32. A concept developer, deliberately not a facilitator: she delivers
+a set of ideas to choose from rather than running a question session. Built in the shape of #3974's
+branch (Uma).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Agent def `specialist-04-34-subagent.md` (Read/Write/Edit for the idea set, WebSearch/WebFetch
+  for inspiration from other fields, with the web-content and no-Artifact shared blocks), filled by
+  `build-agent-defs.ps1`, registered in the core team's `plugin.json` and its description.
+- [x] Manual `specialist-04-34-manual.md`: divergence before convergence, recognised techniques, the
+  shortlist as a proposal, the boundaries against Priya, Marlowe, Rebecca, Gwen, Uma and Auden, hard
+  rules (no copying, borrowing named), a "what finished looks like" list, tone.
+- [x] This repo adopts her: empty `VUL-IN` lens, roster line in `SPECIALISTS.md`, the
+  `consumers/dkj-marketplace.json` extensions array, the README's team list.
+- [x] Marlowe's manual names the generate / tear-down boundary from his side.
+- [x] `SPECIALISTS.md` no longer lists Uma among the specialists with an empty lens: hers has held
+  this repo's wireframe context since #4002. Iris takes that place.
 
 ### TEST
 
+- [x] `build-agent-defs.ps1`: the new def's shared blocks filled, every other def already in sync.
+- [x] Four gates locally: 0 errors. The roster check reports `04-34` as an info-level orphan, because
+  this session runs the installed v7.7.0 copy, which does not ship her yet.
+
 ### DEPLOY: feat/4567-concept-developer
 
-**Score:**
+The core team has a new specialist: **Iris 💡, the Concept Developer** (`04-34`). She generates ideas:
+a broad set of distinct concepts, angles or options for a question, built with recognised ideation
+techniques, then clustered and shortlisted with a rationale and a cheap test for each. Selection stays
+with the owner or Priya, and a shortlist goes to Marlowe to be torn down (#4567).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo running the core team gets a specialist for brainstorming, where before every specialist worked
+toward one conclusion and nobody owned coming up with the options. After updating the plugin, the
+roster check reports her as missing from the roster: run `sync-roster` to adopt her, which places an
+empty lens and proposes the roster line.
+
+**Score:** 3
 
 #### Pull Request
 
+Iris: a Concept Developer specialist in the core team

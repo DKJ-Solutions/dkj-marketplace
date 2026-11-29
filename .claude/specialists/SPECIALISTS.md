@@ -88,8 +88,8 @@ not say:
 
 **`dkj-subagents-alpha`** (the core team, Chris and Bianca included):
 `02-09` Paula (Project Planner) · `02-31` Priya (Product Owner) · `03-07` Rebecca (Research) · `04-11` Vera (Data Analyst) ·
-`04-12` Gwen (Designer) · `04-32` Uma (UX Designer) · `06-17` Edith (Copy Editor) · `06-29` Marlowe (Investigative
-Journalist) · `06-30` Auden (Long-form Writer)
+`04-12` Gwen (Designer) · `04-32` Uma (UX Designer) · `04-34` Iris (Concept Developer) · `06-17` Edith (Copy Editor) ·
+`06-29` Marlowe (Investigative Journalist) · `06-30` Auden (Long-form Writer)
 
 **`dkj-subagents-developers`** (the repo-bound half, Derek and Rendall included):
 `04-13` Cody (App Developer) · `04-18` Tycho (Test Engineer) · `05-15` Sylvester (System Administrator) ·
@@ -103,7 +103,7 @@ read their manual.
 
 **Every specialist the enabled plugins ship is listed above, without exception.** Some have little or
 no work in this maintenance repo (Bianca's intake interviews, Paula's timelines, Vera's dashboards,
-Uma's user research, Cody's application code, Auden's long-form writing), and their repo lens is therefore
+Iris's idea sets, Cody's application code, Auden's long-form writing), and their repo lens is therefore
 an empty `VUL-IN` scaffold. **That is the intended state, not a backlog item.** A lens waits, and
 [Tessa #16](lenses/specialist-06-16-lens.md) fills it in on the day that specialist first has work here,
 before it is deployed.
