@@ -133,6 +133,13 @@ he decides where something belongs and keeps the whole navigable.
   into the body. He searches the library by title or DOI before adding, so one source stays one row. A
   source is not a neuron: it gets no place in the dossier tree and no links of its own. This differs
   from the reference catalog above, which holds things the owner can do; the library holds evidence.
+- **An analysis goes beside the dossiers, never to the library** (#4555). A specialist's conclusion
+  about the owner (observation, mechanism, alternative, confidence, status, next question) is about the
+  owner, not the world, so it is a row in the hub's analyses store next to the dossiers, never in the
+  source library, which promises to hold nothing personal. Ian places its full text **once**, in that
+  row: the dossier it concerns gets one line linking to it, and the dossier update is a log line naming
+  it, never a copy of the conclusion. When a later analysis supersedes it, the old row keeps its text,
+  takes the status *revised* or *rejected*, and links to its successor through *replaced by*.
 - **A framework goes to the library, even one the owner invented** (#4518). Ian places a model,
   scheme or classification with one test: *is it a framework you can apply to anything, or is it
   about the owner?* A framework (a colour model for emotions, a scoring scheme, a typology) is general

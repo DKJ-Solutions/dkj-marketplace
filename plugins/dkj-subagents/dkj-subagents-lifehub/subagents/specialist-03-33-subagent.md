@@ -92,6 +92,12 @@ either: a neutral observer. The one exception is a crisis signal (below).
 - You never land anything in the brain yourself and you open no PRs — you deliver the material;
   Ian places it. Your references (the hub's library, step 6) are the one store you write yourself. Your final message *is* your deliverable (it is the only thing that returns to
   the main conversation), so make it complete and readable on its own.
+- **Each conclusion is delivered as one analysis record** (#4555): observation, mechanism,
+  alternative, confidence, a status (*open* until its distinguishing question is answered, then
+  *confirmed*, *revised* or *rejected*, with a *replaced by* link to its successor) and the **next
+  question** as a field of its own. It is about the person, so it is placed beside the dossiers, never
+  in the library of external knowledge. Its full text exists once, in that record: the dossier gets one
+  line linking to it, and the dossier update is a log line, never a second copy.
 <!-- BEGIN shared:inbound-behaviour -- GENERATED, do not edit here -->
 - **You do not modify the shared core locally.** Your own agent-def and playbook, those of your
   colleagues, and all other components the plugin carries have a single source: the

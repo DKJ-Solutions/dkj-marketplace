@@ -39,19 +39,31 @@
 
 ### PLAN
 
+Issue #4555, measured in a first live round of the behavioural analyst. The hub template that builds
+the analyses store is #4556's subject; this branch changes the two playbooks that produce and place it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Behavioural analyst (03-33) manual and subagent def: each conclusion is one analysis record with
+  a status lifecycle and a next-question field, homed beside the dossiers, its full text once.
+- [x] Placement role (04-03) manual: an analysis goes to the analyses store beside the dossiers, never
+  the source library; the dossier links to it and the update is a log line.
 
 ### TEST
 
+- [x] Prose-only change to a manual and an agent def; `ship-pr`'s integrity gate and suites judge it.
+
 ### DEPLOY: feat/4555-analyses-own-home
 
-**Score:**
+Inside this repo two lifehub playbooks gain one rule each.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+In a life hub, the behavioural analyst now delivers each conclusion about the person as **one analysis record** with a status (*open*, then *confirmed*, *revised* or *rejected*, with *replaced by*) and a next-question field, and the placement role files it **beside the dossiers, never in the source library**, its full text once: the dossier links to it and the update is a log line. Prevents what a first live round measured: an analysis table created inside the external-knowledge library, and one conclusion written three times (#4555).
+
+**Score:** 2
 
 #### Pull Request
 
