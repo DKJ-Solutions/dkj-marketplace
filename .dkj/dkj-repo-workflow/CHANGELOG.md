@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**10 / 11 minor entries** <!-- pending-tally -->
+**11 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4575-github-issues-sweep · 20261129-141627Z
+
+The three sweep skills are now `github-issues-sweep`, `github-issues-sweep-decisions` and `github-issues-sweep-reviews`, so the name says which tracker a sweep works off now that a Notion sweep is on its way (#4569). Every script, test and doc that named them follows, and Admin's logbook keeps cutting runs recorded under the old names.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Whoever runs a sweep types `/dkj-repo-workflow:github-issues-sweep` (and `-decisions`, `-reviews`) from this release on. The old commands still work for one release as redirects that say so, and go in the release after (#4576).
+
+**Score:** 3
+
+#### Pull Request
+
+Rename the issues-sweep skills to github-issues-sweep
+
+Plugins: dkj-repo-workflow
+
+[PR #4577](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4577)
+
+---
 
 ### DEPLOY: feat/4571-provider-neutral-cloud-store · 20261129-140430Z
 
