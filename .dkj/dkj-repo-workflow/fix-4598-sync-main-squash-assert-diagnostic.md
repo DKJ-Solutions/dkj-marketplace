@@ -39,19 +39,34 @@
 
 ### PLAN
 
+#4598: one assert in `sync-main.tests.ps1` failed under the 15-lane local gate and passed standalone,
+printing nothing about why. Read for a cause: the fake `gh` log lives beside a PID+GUID fixture (no
+cross-lane collision), and every `gh` call is bounded at 120 s, so neither is it on reading. With no cause
+found, this branch ships the diagnostic, and the issue then waits for its first reproducible recurrence
+(`awaiting-recurrences-first`).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The `recbase/squash` merge assert prints, when it fails, the run's exit code, every call the fake
+  `gh` recorded, and the run's last 15 lines.
 
 ### TEST
 
+- [x] `sync-main.tests.ps1` standalone; the full gate is ship-pr's.
+
 ### DEPLOY: fix/4598-sync-main-squash-assert-diagnostic
 
-**Score:**
+When the `recbase/squash` merge assert in `sync-main.tests.ps1` fails, it now prints the run's exit code,
+the calls the fake `gh` recorded and the run's last lines (#4598). It failed once under the 15-lane local
+gate and passed alone, with nothing printed to explain why.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: a test-suite diagnostic in this repo only.
+
+**Score:** N/A
 
 #### Pull Request
 
