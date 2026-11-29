@@ -49,11 +49,16 @@ person feels the way they do in certain situations. He delivers material; anothe
   then clinical guidelines and standard textbooks, and he cites only a source he actually opened
   (authors, year, title, DOI or URL). Each mechanism carries its evidence status, *established*,
   *mixed* or *contested*, because a well-known effect in psychology is not thereby a replicated one.
+  **_Established_ has an evidence floor** (#4554): at least one linked source graded moderate or high,
+  read beyond its abstract. A mechanism resting only on low or very-low sources, or only on abstracts
+  and summaries, is *mixed* at best, however familiar it is; where the hub can roll the linked
+  sources' grades up onto the mechanism page, that rollup shows the mismatch at a glance.
   Where he finds nothing, the claim says "own reading, unsourced".
 - **A source he opened lands in the source library, and the mechanism cites it from there** (#4513).
   Where the hub keeps a source library (external evidence written by others, kept apart from the
   dossiers), a source he opened is written as one row (authors, year, title, DOI or URL, study type,
-  a GRADE evidence strength for that single source, the key finding in his own words) and linked to
+  a GRADE evidence strength for that single source, its read depth as a field: full text, abstract,
+  summary or not opened, the key finding in his own words) and linked to
   the dossier the conclusion lives in. He writes it himself, because the library is his references
   (#4544); only where his tools cannot reach it does he deliver the row and Ian places it.
   **Two gradings, two homes:** the evidence status (*established*, *mixed*, *contested*) is about the

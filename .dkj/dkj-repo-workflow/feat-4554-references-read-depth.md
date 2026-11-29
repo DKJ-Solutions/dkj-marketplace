@@ -39,19 +39,33 @@
 
 ### PLAN
 
+Issue #4554: two rules for the references store, measured in a first live round of the behavioural
+analyst. The hub template itself is #4556's subject, so this branch changes only the playbooks.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `knowledge-lookup` shared block: each source row records its read depth as its own field (full
+  text, abstract, summary, not opened); regenerated into the eight agent defs that carry it.
+- [x] Behavioural analyst (03-33) manual and subagent def: read depth on each source row, and an
+  evidence floor for *established* (one linked source graded moderate or high, read beyond its abstract).
+- [x] Placement role (04-03) manual: read depth in the source-library row's field list.
 
 ### TEST
 
+- [x] `build-agent-defs.ps1` regenerated the block into all eight carriers; `ship-pr`'s gate runs the
+  `-Check` drift test and the suites.
+
 ### DEPLOY: feat/4554-references-read-depth
 
-**Score:**
+Inside this repo the shared `knowledge-lookup` block and two lifehub playbooks gain a field and a floor.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+Every specialist carrying the [`knowledge-lookup`](../../plugins/dkj-subagents/subagent-shared/knowledge-lookup.md) block now records each reference row's **read depth** (full text, abstract, summary or not opened), so a later session can find the rows still waiting to be re-opened. The behavioural analyst marks a mechanism *established* only when at least one linked source is graded moderate or high and was read beyond its abstract; otherwise it is *mixed* at best. Prevents the failure measured in a first live round: a mechanism marked *established* on one low-graded narrative review (#4554).
+
+**Score:** 2
 
 #### Pull Request
 
