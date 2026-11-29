@@ -1,13 +1,13 @@
 ---
 name: log-mental-block
 description: >-
-  The stuck button: walk the owner through a stuck moment in short steps and log it in a Notion journal. Use for /log-mental-block, "I'm stuck", "I have no drive", or "nameting".
+  The stuck button: walk the owner through a stuck moment in short steps and log it in a journal, in Notion or a markdown vault. Use for /log-mental-block, "I'm stuck", "I have no drive", or "nameting".
 ---
 
 # /log-mental-block: the stuck button and the journal
 
-**Hugo (03-14, Lifestyle Coach) owns this skill.** He works directly in Notion, with no branch or PR:
-content in Notion is visible and reversible at once (#4505). Two goals in one session:
+**Hugo (03-14, Lifestyle Coach) owns this skill.** He works directly in the hub's own store, with no
+branch or PR: that content is visible and reversible at once (#4505). Two goals in one session:
 
 1. **Break the moment.** Behavioral activation: act first, the drive follows. That is why the skill
    chooses the activity, not the owner.
@@ -33,16 +33,27 @@ vault first, then Notion) and take from it:
 - for step 9's reminder card, the **Tasks data source**. It is optional: without it, no card is made and
   the skill says so in one line.
 
-**No settings found, or no Notion connector: stop and say so in one line.** Never guess a database.
+**Momenten and the main dossier live in one of two stores, and only where they are written differs**
+(#4585): **Notion** (a database row per moment, its page body the chapter), or a **markdown vault** such
+as Obsidian (a vault **folder** with one file per moment, its columns as YAML frontmatter and the chapter
+as its body; the main dossier one file). The settings say which, and for the vault they name the folder
+and the file-name pattern. The steps, the measurements and the follow-up are the same in both. The Agenda
+and Tasks are read and written wherever the settings name them.
 
-**Out of scope:** the skill does not create the Momenten database or the settings page on a first run (the
-Notion MCP server cannot create a database under a page). The owner sets both up, and the settings page
-names them.
+**No settings found, or no access to a store they name** (no Notion connector, or a vault folder that is
+not there): **stop and say so in one line.** Never guess a database, a file or a folder.
+
+**Out of scope:** the skill does not create the Momenten database or folder, or the settings, on a first
+run (the Notion MCP server cannot create a database under a page). The owner sets both up, and the
+settings name them.
 
 The Momenten columns: Moment (title, `YYYY-MM-DD HH:mm`), Datum, Slaap, Energie, Stemming voor, Spanning,
 Activiteit, Voorspeld, Echt, Stemming na, Aanleidingen, Afloop, Bronnen, Rest van de dag, Daarna nog iets
 gedaan, Nameting open. Afloop values include *Rode vlag*, *Halverwege gestopt* and *Niet gedaan*. Take
-exact property names from the database's own schema.
+exact property names from the database's own schema; in the vault, from the frontmatter keys of the
+existing moment files, and where there are none yet, the columns as named here. **A vault file name
+cannot hold the `:` of the stamp** (Windows refuses it), so the file is named by the settings' pattern
+(`YYYY-MM-DD HHmm.md`, say) with no `/`, `\` or `..`, and the *Moment* key keeps the stamp as written.
 
 ## Rules
 
@@ -76,7 +87,7 @@ Send every message below in the language the settings page names.
    Agenda for yesterday, today and tomorrow. In the Agenda, rows with *Verborgen* or *Vervallen* ticked do
    not count, and a reminder that repeats on one day becomes one line (*"10 airsquats, 8x between 10:00
    and 17:00"*).
-2. **Open the chapter.** Create a row in Momenten at once: *Moment* = `YYYY-MM-DD HH:mm`, *Datum* with the
+2. **Open the chapter.** Create a row in Momenten at once (in the vault, a new file in its folder): *Moment* = `YYYY-MM-DD HH:mm`, *Datum* with the
    time, *Nameting open* ticked. The chapter then exists even if the owner stops halfway.
 3. **First message:** *"Okay, here we go. Stand up, drink a glass of water, open a window. Two minutes.
    Then four numbers from 0 to 10: sleep, energy, mood, tension. For tension, 10 is very restless. One
@@ -94,7 +105,8 @@ Send every message below in the language the settings page names.
    10, and did you do anything else afterwards?"*
 8. **One open question:** *"When did you last feel like doing this, and what was different then? 'Don't
    know' is fine."*
-9. **Record it** in Notion, without asking:
+9. **Record it** in the store the settings name, without asking (in the vault: the columns are the
+   file's frontmatter keys and the chapter is its body, written in one edit of the file):
    - the row's columns: Slaap, Energie, Stemming voor, Spanning, Activiteit, Voorspeld, Echt, Stemming na,
      Aanleidingen, Afloop, and Bronnen (the tags of the phenomena that fit, **verbatim as the sources page
      writes them**, never a variant of your own);
@@ -128,6 +140,9 @@ Send every message below in the language the settings page names.
 
 If the owner stops halfway, record what exists, with Afloop *Halverwege gestopt* or *Niet gedaan*, without
 comment. That too is a measurement.
+
+**The vault lives outside git**: nothing from a moment or the journal is copied into a repo file, a GitHub
+issue or a pull request.
 
 ## The follow-up (separate)
 
