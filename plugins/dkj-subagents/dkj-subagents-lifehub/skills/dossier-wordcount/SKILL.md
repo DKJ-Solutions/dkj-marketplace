@@ -60,6 +60,12 @@ The closing step of **every** write into a dossier's page body, by Ian or by a s
    leave it for later, and do not split without the owner, because which child dossiers to make is a
    judgement about content.
 
+   **The shape of a split** (#4564). A long dossier is written in `## ` sections of roughly equal
+   weight, so it can be split along them. At the split, each large section becomes a child dossier:
+   its parent is this dossier, and its name is the section heading cut to at most two words (Ian's
+   naming rules hold). The page keeps the summary and the facts that belong to no section, and links to each
+   child; a fact that moved with its section is not repeated there (*one detail, one place*).
+
 Several writes to one page in one run need one count, after the last of them.
 
 ## Mode 2: recount (every dossier, or those edited since a date)

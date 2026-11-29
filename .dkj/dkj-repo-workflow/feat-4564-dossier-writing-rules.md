@@ -39,19 +39,30 @@
 
 ### PLAN
 
+Inbound #4564: a consumer hub's four dossier writing rules move from its local settings page into Ian's
+manual. Rules 1, 2 and 4 were missing. Rule 3 was half there (#4371 covers the recount and the split
+proposal), so the split's shape goes in one place, `dossier-wordcount`'s Mode 1, and the manual points there.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the word-ceiling clause on the #4371 rule, plus three hard rules (no em dash, two-word names, data once)
+- [x] `dossier-wordcount` SKILL.md: the shape of a split, under Mode 1 step 3
 
 ### TEST
 
+- [x] Gates run by `open-pr`
+
 ### DEPLOY: feat/4564-dossier-writing-rules
 
-**Score:**
+Inside this repo one lifehub playbook and one lifehub skill gain writing rules.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+In a life hub, the placement role now holds four writing rules for every dossier it writes: no em dash in the body, a name of at most two words (a hyphenated word counts as one, a proper name stays whole), data kept once as a table unless a program reads another format, and a page written in splittable sections under its word ceiling. The `dossier-wordcount` skill names the shape of a split: each large section becomes a child dossier, and the parent keeps the summary. A hub can drop the local copy of these rules from its settings page (#4564).
+
+**Score:** 2
 
 #### Pull Request
 
