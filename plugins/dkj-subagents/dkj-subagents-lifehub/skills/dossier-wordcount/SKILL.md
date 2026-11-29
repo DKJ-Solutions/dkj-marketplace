@@ -1,7 +1,7 @@
 ---
 name: dossier-wordcount
 description: >-
-  Keep a Notion dossier's word-count property in step with its body and flag ones past the split threshold. Use after writing into a dossier, or for "which dossiers are getting too long?".
+  Keep a dossier's word-count property (Notion or markdown vault) in step with its body and flag ones past the split threshold. Use after writing into a dossier, or for "which dossiers are getting too long?".
 ---
 
 # /dossier-wordcount: the word count follows the page
@@ -11,7 +11,15 @@ page nears the limit and must be split into child dossiers. A count nobody updat
 stale number, which is worse than no number at all: measured in a consumer, a dossier grew from about 110
 to about 1,430 words in one session while its property still read 110 (#4371). Notion cannot compute it
 either, because a formula property cannot read the page body. So **the writer recounts**, in the same
-step as the write. It works directly in Notion, with no branch or PR (#4214).
+step as the write. It works directly in the hub's own store, with no branch or PR (#4214).
+
+**The dossiers live in one of two stores, and only step 0, the fetch and the write differ** (#4584): a
+**Notion database** (one row per dossier, the count a number property), or a **markdown vault** such as
+Obsidian (one file per dossier, the count a key in its YAML frontmatter). **On a vault the skill stays,
+and the count is still written**, not computed in a view: a view that counts words (a vault plugin, say)
+counts by its own rule, and a second rule per store is exactly the drift the one counter exists to
+prevent (#4481). Writing the key also keeps the number readable in the vault's own tables, and keeps the
+split check below the same on both stores.
 
 ## 0. Read the settings first
 
@@ -19,13 +27,16 @@ Everything personal lives in the owner's private settings, never in this public 
 **Instellingen dossier-wordcount** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the
 vault first, then Notion) and read it before anything else. It names:
 
-- the **Dossiers** data source, and a **view** that shows every row;
-- the **property** that holds the word count (a number property on that data source);
+- **where the dossiers live**: the **Dossiers** data source and a **view** that shows every row, *or* the
+  vault **folder** that holds one file per dossier;
+- the **property** that holds the word count (a number property on that data source, or the frontmatter
+  key in each file);
 - the **split threshold**, in words;
 - the **language** the close-out line is written in.
 
-**No settings found, or no Notion connector: stop and say so in one line.** Never guess a property or a
-limit. A page that is not a row of that data source is not a dossier, and gets no count.
+**No settings found, or no access to the store they name** (no Notion connector, or a vault folder that
+is not there): **stop and say so in one line.** Never guess a property, a folder or a limit. A page that
+is not a row of that data source, or a file outside that folder, is not a dossier, and gets no count.
 
 ## 1. Count with the shared counter, never by eye
 
@@ -35,8 +46,10 @@ Every writer uses the one counter, so the number means the same whoever wrote la
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/dossier-wordcount/count-words.ps1" -Path <body.md> -Threshold <threshold>
 ```
 
-Fetch the page with `notion-fetch`, write its body as returned to a file in the scratchpad, and pass that
-file. The first line printed is the count. A second line starting `OVER:` appears only when the count is
+**Notion:** fetch the page with `notion-fetch`, write its body as returned to a file in the scratchpad,
+and pass that file. **Vault:** pass the dossier's own file and add `-SkipFrontmatter`, which drops the
+leading YAML block, so the properties (the count itself among them) are never counted; never copy the
+file anywhere first. The first line printed is the count. A second line starting `OVER:` appears only when the count is
 above the threshold. The rule: a link keeps its text and loses its URL, every tag goes with its
 attributes (mentions, callouts, tables), bare URLs and HTML entities go, a code fence loses its marker,
 and a token counts when it holds a letter or a digit. **A shell without PowerShell** (a cloud session's
@@ -53,9 +66,10 @@ in the source repo.
 The closing step of **every** write into a dossier's page body, by Ian or by a skill
 ([`inbox-sweep`](../inbox-sweep/SKILL.md), [`ai-radar`](../ai-radar/SKILL.md), [`agenda`](../agenda/SKILL.md)):
 
-1. Fetch the page again after the last write, and count it (step 1).
-2. Set the property the settings name to that count with `notion-update-page`, in the same pass. Only
-   that property is touched.
+1. Fetch the page again after the last write (in the vault: read the file again), and count it (step 1).
+2. Set the property the settings name to that count, in the same pass: with `notion-update-page` in
+   Notion, or in the vault as one edit of that frontmatter key (added when the file has none). Only that
+   property is touched; the body and every other key stay byte for byte.
 3. **Over the threshold:** say so in the close-out, one line per page: its title, the count, the
    threshold, and a proposed split (which sections become which child dossiers). Propose it; do not
    leave it for later, and do not split without the owner, because which child dossiers to make is a
@@ -71,12 +85,15 @@ Several writes to one page in one run need one count, after the last of them.
 
 ## Mode 2: recount (every dossier, or those edited since a date)
 
-A safety net for edits made by hand in Notion, which no writer counts.
+A safety net for edits made by hand in Notion or in the vault, which no writer counts.
 
-1. Fetch every row at once with `notion-query-data-sources` in **view mode** on the view the settings
-   name. Never SQL or rows mode: those share an hourly quota. On `has_more`, follow `start_cursor`.
-2. When the owner names a date ("since Monday"), keep only rows last edited on or after it.
-3. Per row: count (step 1), and update the property only when it differs from the count.
+1. **Notion:** fetch every row at once with `notion-query-data-sources` in **view mode** on the view the
+   settings name. Never SQL or rows mode: those share an hourly quota. On `has_more`, follow
+   `start_cursor`. **Vault:** list the `.md` files in the folder the settings name; that read is local,
+   with no quota.
+2. When the owner names a date ("since Monday"), keep only rows last edited on or after it (in the vault:
+   the file's last-modified time).
+3. Per row or file: count (step 1), and update the property only when it differs from the count.
 
 **Report** in the language the settings name: how many dossiers were counted, how many changed, and every
 page over the threshold with its count.

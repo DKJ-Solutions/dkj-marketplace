@@ -39,19 +39,42 @@
 
 ### PLAN
 
+Issue #4584 asks to decide what `dossier-wordcount` becomes on a markdown vault: write the count into
+frontmatter, or drop the skill because the count can be computed. Decision: the skill stays and writes
+the key, because a view or plugin that counts words counts by its own rule, the drift #4481 exists to
+prevent. The counter needs one change for that: a vault file's frontmatter must not be counted.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `count-words.ps1` gains `-SkipFrontmatter`: drops a leading YAML block (opening on line 1 only)
+  before counting; without the switch nothing changes.
+- [x] `dossier-wordcount/SKILL.md`: the decision, settings name the vault folder and frontmatter key, the
+  vault route in step 1 (pass the file itself with `-SkipFrontmatter`), Mode 1's write as one key edit,
+  Mode 2's listing of the folder with last-modified time for "since a date". Description names both stores
+  (207 characters, under the 250 cap).
 
 ### TEST
 
+- [x] `scripts/tests/dossier-wordcount.tests.ps1`: five new asserts (block dropped with CRLF, nothing
+  dropped without the switch, an empty block, a `---` rule further down stays body, frontmatter alone is
+  zero). Suite 29 passed, 0 failed while writing it; the full gate is ship-pr's.
+
 ### DEPLOY: feat/4584-dossier-wordcount-vault
 
-**Score:**
+`dossier-wordcount` works on a dossier kept in a markdown vault as well as in Notion (#4584). The settings
+name the vault folder and the frontmatter key; the writer passes the dossier file to the counter with the
+new `-SkipFrontmatter` switch, so the properties are never counted, and writes the count back as one key
+edit. The recount mode lists the folder instead of querying Notion. The count is still written rather
+than computed in a view, so both stores keep one counting rule.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub moving its dossiers to a vault keeps the word count and the split threshold working there,
+without a second counter.
+
+**Score:** 2
 
 #### Pull Request
 
