@@ -39,19 +39,30 @@
 
 ### PLAN
 
+Inbound #4559 from a life hub. The field names in the issue are the hub's own (in its language), so the
+manual describes the three fields by role and leaves their names to the hub's lens.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Placement role (04-03) manual, under the milestones/tasks/Updates loop: a contact moment is a
+  structured Update (one-on-one, initiative, feeling), unstated fields left empty, feeling kept out of
+  the observed text, never an edit to the dossier's summary.
 
 ### TEST
 
+- [x] Prose-only manual change; `ship-pr`'s integrity gate and suites judge it.
+
 ### DEPLOY: feat/4559-contact-updates
 
-**Score:**
+Inside this repo one lifehub playbook gains a rule.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+In a life hub whose updates store carries contact fields, the placement role now records each contact moment with a person as a dated Update with **one-on-one**, **initiative** and **feeling** filled in (an unstated field left empty, never guessed), instead of rewriting the dossier's summary, so the behavioural analyst can compare contact patterns over time. A hub can drop the local bridge rule it kept for this (#4559).
+
+**Score:** 2
 
 #### Pull Request
 
