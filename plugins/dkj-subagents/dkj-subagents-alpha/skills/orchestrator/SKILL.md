@@ -122,6 +122,23 @@ stopped it. Which rule goes missing next is not predictable from the three that 
 repair and a hand-picked sentence is not — inbound
 [#1107](https://github.com/DKJ-Solutions/dkj-marketplace/issues/1107).
 
+## Pausing or rewriting a scheduled task — list it, then one yes
+
+**A goal-level request does not authorize pausing or rewriting the owner's scheduled tasks; an in-chat
+yes to a named list does.** Measured in a claude.ai chat
+([#4602](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4602)): asked to make sure *"the
+scheduled tasks no longer involve Notion"*, six parallel `update_trigger` calls (five `enabled=false`, one
+prompt rewrite) let only two through: the rest were refused by the auto-mode classifier as `[Cowork
+Scheduled Task Delete]` (pausing reads as deleting), refused without a reason, or did not run, and a
+retry was refused again. After the owner said yes to an explicit list, all four remaining calls went
+through at once. So before the first call, **list each task with its intended action** (pause, rewrite,
+delete) and ask for that list as one menu option (close-out shape B); do not fire the calls first and
+retry the refusals.
+
+**A cloud scheduled task cannot reach a local folder**, such as a markdown vault on the owner's machine.
+Moving one onto local files means recreating it with `requires_local_device`, because `update_trigger`
+cannot add a device binding (same issue): put the recreate, not a rewrite, on that list.
+
 ## Filing where GraphQL is refused — the REST form, and how to tell there is a tracker
 
 **Where `gh issue create` or `gh issue list` is refused with *"GitHub GraphQL is not available from

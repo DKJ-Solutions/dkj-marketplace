@@ -2,7 +2,60 @@
 
 ## [Unreleased]
 
-**7 / 9 minor entries** <!-- pending-tally -->
+**9 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4602-scheduled-task-pause-consent · 20261129-204137Z
+
+The orchestrator skill now tells a chat session to list each scheduled task with its intended action
+(pause, rewrite, delete) and get one in-chat yes before calling `update_trigger`, instead of acting on a
+goal-level request and meeting classifier refusals; it also notes that a cloud task cannot reach a local
+vault, so moving one there means recreating it with `requires_local_device`
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-alpha/skills/orchestrator/SKILL.md), #4602).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A chat session moving the owner's scheduled tasks asks once, up front, instead of half-failing a batch of
+calls and retrying the refusals.
+
+**Score:** 2
+
+#### Pull Request
+
+Pausing or rewriting a scheduled task: list it, then one in-chat yes
+
+Plugins: dkj-subagents-alpha
+
+[PR #4603](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4603)
+
+---
+
+### DEPLOY: feat/4581-ai-radar-vault · 20261129-202302Z
+
+`ai-radar` in `dkj-subagents-lifehub` now also writes a life hub's AI dossier kept as markdown files in a
+vault: it searches the dossier folder locally for duplicates and adds each item with an append-only edit
+of the file, newest first, as before; the settings say which store holds the dossier
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/ai-radar/SKILL.md), #4581).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its AI dossier off Notion, and its scheduled `ai-radar` run keeps filling it from the
+local vault.
+
+**Score:** 3
+
+#### Pull Request
+
+ai-radar writes to a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4591](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4591)
+
+---
 
 ### DEPLOY: fix/4598-sync-main-squash-assert-diagnostic · 20261129-192702Z
 
