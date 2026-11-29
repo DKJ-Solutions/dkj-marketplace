@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4566-hub-issues-filing · 20261129-135001Z
+
+The six life hub specialists now carry a shared block, `hub-issues-tracker`, saying that a hub keeping
+its own Issues database is the tracker for findings about the hub itself: filed without asking,
+searched first, one problem per row, closed with a status, a reason and a date. A finding about the
+repo, a script or a skill keeps the repo's tracker.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub whose settings name an Issues database (in Notion, say) gets its findings filed there by the
+specialists rather than left in a reply or a review page. The hub names the database and its property
+names in its own settings; a hub that names none keeps working as before.
+
+**Score:** 3
+
+#### Pull Request
+
+Life hub specialists file findings in the hub's Issues database
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4573](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4573)
+
+---
 
 ### DEPLOY: feat/4569-notion-issues-sweep · 20261129-134456Z
 
