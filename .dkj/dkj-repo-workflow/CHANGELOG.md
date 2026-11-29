@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4586-inbox-sweep-vault · 20261129-185952Z
+
+`inbox-sweep` in `dkj-subagents-lifehub` now also works with a life hub whose databases sit in a markdown
+vault: it searches the vault folder before placing, re-reads the written file before it archives a
+thread, and needs Notion only for a destination still kept there; the settings say which store holds
+each database ([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/inbox-sweep/SKILL.md), #4586).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its dossiers, Agenda or tasks out of Notion one at a time and keep sweeping its inbox
+to zero, with the archive gate still proving each fact landed.
+
+**Score:** 3
+
+#### Pull Request
+
+dkj-subagents-lifehub: inbox-sweep verifies against a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4597](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4597)
+
+---
 
 ### DEPLOY: feat/4585-mental-block-vault · 20261129-185513Z
 
