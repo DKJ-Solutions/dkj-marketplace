@@ -792,10 +792,10 @@ function Get-TrunkCommitViolation {
                     elseif ($v.Contains('`')) {
                         # A backtick is PowerShell's escape (`n for a trailer) or bash's command
                         # substitution. Either way the text BEFORE the first backtick or `$` is literal
-                        # and starts the subject, so it alone decides the prefix (#4578). A `$` is
-                        # refused rather than read: its value is not in the command text.
+                        # and starts the subject, so it alone decides the prefix (#4578); the split
+                        # leaves no `$` in it. A message with no literal text first is unreadable.
                         $lit = (($v -split '[`$]', 2)[0] -split '\r?\n')[0]
-                        if ($lit -notmatch '\$' -and $lit.TrimStart() -cmatch $script:TrunkCommitSubjectPattern) { $subject = $lit }
+                        if ($lit) { $subject = $lit }
                         else { $why = 'its message comes from a variable or a command substitution; pass a trailer as a second -m' }
                     }
                     else { $subject = ($v -split '\r?\n')[0] }
