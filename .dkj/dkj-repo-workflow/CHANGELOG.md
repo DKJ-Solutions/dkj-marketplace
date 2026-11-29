@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4584-dossier-wordcount-vault · 20261129-191422Z
+
+`dossier-wordcount` works on a dossier kept in a markdown vault as well as in Notion (#4584). The settings
+name the vault folder and the frontmatter key; the writer passes the dossier file to the counter with the
+new `-SkipFrontmatter` switch, so the properties are never counted, and writes the count back as one key
+edit. The recount mode lists the folder instead of querying Notion. The count is still written rather
+than computed in a view, so both stores keep one counting rule.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub moving its dossiers to a vault keeps the word count and the split threshold working there,
+without a second counter.
+
+**Score:** 2
+
+#### Pull Request
+
+dossier-wordcount on a markdown vault
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4599](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4599)
+
+---
 
 ### DEPLOY: feat/4586-inbox-sweep-vault · 20261129-185952Z
 
