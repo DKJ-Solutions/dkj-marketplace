@@ -14,8 +14,9 @@ any difference Google wins (#4204).
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private Notion, never in this public plugin. Search Notion
-for the page titled **Instellingen agenda-sync** and read it before anything else. It names:
+Everything personal lives in the owner's private settings, never in this public plugin. Find
+**Instellingen agenda-sync** as [`settings-lookup.md`](settings-lookup.md) says (the vault first, then
+Notion) and read it before anything else. It names:
 
 - the **owner**, the default for the Wie column;
 - the **Agenda data source** (`collection://...`) and a **view** (`view://...`) that shows every row;
@@ -25,7 +26,7 @@ for the page titled **Instellingen agenda-sync** and read it before anything els
 - optionally, **words that do not count** for the near-duplicate signal (step 4): common title words in
   the owner's language, such as "bij" or "verjaardag".
 
-**No settings page, or no Google Calendar or Notion connector: stop and say so in one line.** Never
+**No settings found, or no Google Calendar or Notion connector: stop and say so in one line.** Never
 guess a database.
 
 ## The Agenda columns

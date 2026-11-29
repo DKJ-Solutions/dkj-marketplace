@@ -14,9 +14,10 @@ no branch or PR: content in Notion is visible and reversible at once (#4206).
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private Notion, never in this public plugin, and **no database
-or page ID is written here**. Search Notion for the page titled **Instellingen notion-issues-sweep** and
-read it before anything else. It names:
+Everything personal lives in the owner's private settings, never in this public plugin, and **no database
+or page ID is written here**. Find **Instellingen notion-issues-sweep** as
+[`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the vault first, then Notion) and read it
+before anything else. It names:
 
 - the **Issues** database, and the **view** that shows its open rows;
 - the properties a row is closed with: the **status** (and its open and closed values), the **reason**
@@ -24,7 +25,7 @@ read it before anything else. It names:
 - the page with the hub's **conventions**, read before anything is written;
 - the **language** closing lines, questions and the report are written in.
 
-**No settings page, or no Notion connector: stop and say so in one line.** Never guess a database.
+**No settings found, or no Notion connector: stop and say so in one line.** Never guess a database.
 
 ## 1. Fetch -- in view mode
 

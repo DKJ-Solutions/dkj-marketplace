@@ -1,0 +1,38 @@
+# Where a lifehub skill finds its settings
+
+**One mechanism for every lifehub skill** (`agenda`, `agenda-sync`, `ai-radar`, `dossier-wordcount`,
+`inbox-sweep`, `log-mental-block`, `notion-issues-sweep`), written once here (#4582). Each skill's step 0
+links to this page and then lists only what its own settings name. Everything personal lives in the
+owner's private settings, never in this public plugin: the plugin names no path and carries no value.
+
+## Order: the vault first, Notion second
+
+1. **The vault.** The owner's markdown vault (for example Obsidian) holds one file per skill, named
+   **`Instellingen <skill>.md`** (for example `Instellingen inbox-sweep.md`), in a **settings folder the
+   consuming repo names in its own facts** (an unscoped rule such as `.claude/rules/<name>.md`, or the
+   repo's own lens). Where the consumer names no vault, or no file of that name is in the folder, the
+   vault has no answer.
+2. **Notion, as the fallback.** Search Notion for the page titled **`Instellingen <skill>`** (the same
+   title, in the same words) and read it.
+3. **Neither found, or no connector for the source that does exist: stop and say so in one line.** Never
+   guess a database, a page or a value.
+
+The first source that has the file or page is the only one read: the two are never merged, so a value
+cannot come from one place and its exception from another.
+
+## Format
+
+The file holds the **same values the Notion page holds**, as YAML frontmatter, as a body, or as both. The
+frontmatter keys mirror the rows of the Notion page, one key per row, named as the skill's step 0 names
+the setting (a skill's list is the contract, not this page). A value the frontmatter cannot carry
+comfortably (a list of words, a block of conventions) goes in the body under a heading of the same name.
+A setting a skill marks optional stays optional: a missing key is the same as a missing row.
+
+## Boundaries
+
+- **The vault lives outside git.** It is the owner's own content (a synced folder, not a checkout), so
+  nothing from it is copied into a repo, an issue or a pull request.
+- **This page is about reading settings only.** What a skill *writes* (rows, pages, cards) stays where it
+  is today, and moving each skill's own data into the vault is a separate issue per skill (#4579 to
+  #4581 and #4583 to #4586). So a skill that still writes to Notion keeps the Notion connector in its
+  stop line, for the write, and not for the settings.

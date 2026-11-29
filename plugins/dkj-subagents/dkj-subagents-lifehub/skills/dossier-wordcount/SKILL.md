@@ -15,15 +15,16 @@ step as the write. It works directly in Notion, with no branch or PR (#4214).
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private Notion, never in this public plugin. Search Notion for
-the page titled **Instellingen dossier-wordcount** and read it before anything else. It names:
+Everything personal lives in the owner's private settings, never in this public plugin. Find
+**Instellingen dossier-wordcount** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the
+vault first, then Notion) and read it before anything else. It names:
 
 - the **Dossiers** data source, and a **view** that shows every row;
 - the **property** that holds the word count (a number property on that data source);
 - the **split threshold**, in words;
 - the **language** the close-out line is written in.
 
-**No settings page, or no Notion connector: stop and say so in one line.** Never guess a property or a
+**No settings found, or no Notion connector: stop and say so in one line.** Never guess a property or a
 limit. A page that is not a row of that data source is not a dossier, and gets no count.
 
 ## 1. Count with the shared counter, never by eye
