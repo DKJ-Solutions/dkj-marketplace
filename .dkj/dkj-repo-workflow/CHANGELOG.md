@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4569-notion-issues-sweep · 20261129-134456Z
+
+Inside this repo one lifehub skill is added.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A life hub gains `notion-issues-sweep`: it walks the open rows of the hub's Notion Issues database the way an issues sweep walks a GitHub backlog. Each row's observation is verified before it is repaired, fixed in Notion everywhere it reaches, and closed with a reason, a closed date and one closing line; a row that needs the owner's choice stays open with one question and a recommended answer. It fetches through a view, not SQL, because the two share an hourly quota. The database is found through a settings page in the owner's Notion, so a hub can drop its local bridge copy of the skill (#4569).
+
+**Score:** 2
+
+#### Pull Request
+
+dkj-subagents-lifehub: new skill notion-issues-sweep
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4572](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4572)
+
+---
 
 ### DEPLOY: feat/4567-concept-developer · 20261129-131008Z
 
