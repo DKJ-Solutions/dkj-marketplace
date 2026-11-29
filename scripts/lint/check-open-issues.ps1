@@ -132,5 +132,5 @@ if ($count -eq 0) {
 }
 
 $shown = if ($count -ge $Limit) { "$Limit+" } else { "$count" }
-Write-Host "[OPEN] $shown open issue(s) were opened by $safeLogin -- sweep only your own with /dkj-repo-workflow:issues-sweep -Author @me (#4337)."
+Write-Host "[OPEN] $shown open issue(s) were opened by $safeLogin -- sweep only your own with /dkj-repo-workflow:github-issues-sweep -Author @me (#4337)."
 exit 0

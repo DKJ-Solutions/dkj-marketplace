@@ -73,7 +73,7 @@ the `taken` refusal would skip work that is free. Both are measured in
 
 So there is a second mode, and **the default one is untouched by it** -- without `-Tag` this script
 behaves exactly as the rest of this page says, refusals and all. The procedure that uses these
-parameters is the [`issues-sweep`](../issues-sweep/SKILL.md) skill; what they do is:
+parameters is the [`github-issues-sweep`](../github-issues-sweep/SKILL.md) skill; what they do is:
 
 - **`-Tag`** -- claim by TAG instead: `machine:checkout/account` (the checkout a short hash of its root,
   [#2836](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2836)), written as a marker comment, with the assignee
@@ -120,7 +120,7 @@ parameters is the [`issues-sweep`](../issues-sweep/SKILL.md) skill; what they do
 - **`-Parked`** (with `-TakeOver`) -- also move a **co-owner's** claim, and only when the issue carries
   `awaiting-review-dev` (#3846). That label says the builder parked the branch for the owner's look, so
   nobody is still working on it, which is the case the colleague refusal guards (#2207).
-  `issues-sweep-reviews` passes it, because typing that command is an owner's word. Without the label it
+  `github-issues-sweep-reviews` passes it, because typing that command is an owner's word. Without the label it
   refuses as `not parked`, and the one-branch precondition still holds.
 - **`-Park <label>`** with **`-Reason <text>`** (with `-Tag`) -- park the issue instead of building it
   ([#3907](https://github.com/DKJ-Solutions/dkj-marketplace/issues/3907)). It claims like a plain `-Tag`
@@ -128,7 +128,7 @@ parameters is the [`issues-sweep`](../issues-sweep/SKILL.md) skill; what they do
   (one line), and then it releases its own claim on every path. On an issue this tag already holds, it parks
   directly. `<label>` must be an `awaiting-*` label in the skip list the sweeps read, and `<text>` is a short
   clause in your own words, never pasted tracker text. A lost race, and an issue that another session parked
-  meanwhile, both refuse with exit 1 and write nothing. `issues-sweep` step 1 parks this way.
+  meanwhile, both refuse with exit 1 and write nothing. `github-issues-sweep` step 1 parks this way.
   **`-Decider <login>`** (only with an `awaiting-*-dev` label) names the developer the issue waits on, when
   that is not the owner ([#4208](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4208)). The
   comment then ends `Decider: @<login>.`, `-Candidates` prints it beside the label, and the owner sweeps put
@@ -576,7 +576,7 @@ question the owner is for.
 
 ## A parking label: the issue waits on an answer, not a builder
 
-**The sweep route and this route used to disagree about one label.** [`issues-sweep`](../issues-sweep/SKILL.md)
+**The sweep route and this route used to disagree about one label.** [`github-issues-sweep`](../github-issues-sweep/SKILL.md)
 chooses with `-Candidates`, whose default `-SkipLabel` is `awaiting-info-client,awaiting-decision-dev,awaiting-decision-client,awaiting-review-dev,awaiting-review-client,awaiting-pull,awaiting-pull-external,awaiting-action-external,awaiting-action-dev,awaiting-release,awaiting-release-external,awaiting-recurrences-first,awaiting-session-dev,awaiting-recurrences,awaiting-first-recurrence,awaiting-more-recurrences,awaiting-more-info,needs-info,needs-decision,awaiting-decision,awaiting-recurrence,record,dossier,awaiting-owner-act,awaiting-event`, so an issue parked with somebody else is
 skipped there. This route read no labels at all, so the same issue came back `[OK] ... the work starts here`
 the moment a person named it. Measured in a consumer, September 26, 2026

@@ -1,4 +1,4 @@
-# issues-sweep -- parking an issue that waits
+# github-issues-sweep -- parking an issue that waits
 
 > Read on demand from [`SKILL.md`](SKILL.md) step 1, when a `free` issue turns out to be waiting, or to
 > be too large for one sweep turn. The loop itself is on `SKILL.md`
@@ -26,7 +26,7 @@ a bare `gh issue edit` and `gh issue comment`**, because that pair is the race t
 
 **A `-dev` wait on a developer who is not the owner names them with `-Decider <login>`** (#4208). The
 parking comment then ends `Decider: @<login>.`, `-Candidates` prints it beside the label, and
-`issues-sweep-decisions` and `issues-sweep-reviews` put the issue only to that account. It is accepted on
+`github-issues-sweep-decisions` and `github-issues-sweep-reviews` put the issue only to that account. It is accepted on
 `awaiting-decision-dev`, `awaiting-review-dev`, `awaiting-action-dev` and `awaiting-session-dev`. The
 assignee is not the carrier, because the claim writes it and the release removes it. Without `-Decider`
 the owner decides, as before.

@@ -959,7 +959,7 @@ function Set-PrOwnerLookAnswer {
         it. Returns Body, Matched (a line matched) and Changed (the body differs).
 
     .DESCRIPTION
-        THE OWNER'S APPROVAL NEVER REACHED THE PR (#3958). issues-sweep-reviews and issues-sweep step 6
+        THE OWNER'S APPROVAL NEVER REACHED THE PR (#3958). github-issues-sweep-reviews and github-issues-sweep step 6
         record the owner's look on the issue and in the branch document, and then ship-pr opened the PR
         from the template with every box empty. A consumer whose template carries a Preview section, and a
         check that requires one box in it ticked, got a red check on every approved ship: measured on

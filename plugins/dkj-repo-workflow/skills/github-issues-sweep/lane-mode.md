@@ -1,4 +1,4 @@
-# issues-sweep -- a second sweep beside a running one (lane mode)
+# github-issues-sweep -- a second sweep beside a running one (lane mode)
 
 > Read on demand from [`SKILL.md`](SKILL.md), only by a sweep that runs in a git worktree beside the
 > primary checkout. Everything on `SKILL.md` holds there except the four steps below

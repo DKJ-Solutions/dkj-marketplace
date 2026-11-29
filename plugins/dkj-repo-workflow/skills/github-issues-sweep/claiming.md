@@ -1,4 +1,4 @@
-# issues-sweep -- the claim in full: the tag, refusals, and taking over
+# github-issues-sweep -- the claim in full: the tag, refusals, and taking over
 
 > Read on demand from [`SKILL.md`](SKILL.md) step 2: when a claim refuses, when you resume your own
 > issue from another machine, when you leave a machine on purpose, or when the tag itself is in
