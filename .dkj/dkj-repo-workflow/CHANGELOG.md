@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4585-mental-block-vault · 20261129-185513Z
+
+`log-mental-block` in `dkj-subagents-lifehub` now also keeps its journal in a markdown vault: each stuck
+moment is one file in a folder the settings name, its numbers as frontmatter and its chapter as the body;
+the steps and the follow-up are unchanged
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/log-mental-block/SKILL.md), #4585).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its Momenten journal off Notion without losing the stuck button.
+
+**Score:** 3
+
+#### Pull Request
+
+log-mental-block writes to a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4596](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4596)
+
+---
 
 ### DEPLOY: feat/4580-agenda-sync-vault · 20261129-183924Z
 
