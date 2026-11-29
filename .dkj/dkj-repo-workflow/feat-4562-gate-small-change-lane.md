@@ -1,4 +1,4 @@
-## feat/4562-gate-small-change-lane
+﻿## feat/4562-gate-small-change-lane
 
 > **How this file is read.** A step is `- [ ]` until it is resolved -- `- [x]` done, or
 > `- [~]` dropped with the reason, which exists so nobody ticks a box for work they did not do.
@@ -49,17 +49,19 @@ open-pr checks a PR body's 'Lane: small-change' line against the diff's size and
 
 ### TEST
 
-- [x] `pr-body.tests.ps1`: claim detection, the exclusion list, and the line, file, new-file and excluded-path findings (281 asserts green)
+- [x] `pr-body.tests.ps1`: claim detection, the exclusion list, and the line, file, new-file and excluded-path findings (291 asserts green, review findings included)
 - [x] smoke run of the gate's git half against this branch: the branch document is not counted
 
 ### DEPLOY: feat/4562-gate-small-change-lane
 
 `open-pr` now holds a PR body's `Lane: small-change` line against the diff before the gates run. More
 than thirty changed lines, more than three files, a new file, or a path on the lane's exclusion list
-(agent defs, personas, manuals, skills, hooks, scripts, manifests and dependency files, CI workflows,
-`.claude/settings*`, `.gitignore`, `CODEOWNERS`, environment files) refuses the PR, and the way past is
-to drop the line and take the full chain. The branch document is not counted. The security-relevant
-exclusion stays the reader's judgement
+(agent defs, personas, manuals, skills, hooks, scripts, any `CLAUDE.md`, plugin content, everything under
+`.claude/` and `.github/`, manifests and dependency files, tooling configuration, `.gitignore`,
+`CODEOWNERS`, environment files) refuses the PR, and the way past is to drop the line and take the full
+chain. The branch document is not counted, and a non-ASCII path is unquoted before it is matched. The
+security-relevant exclusion, and the structural ones a path cannot show (schema, locale keys), stay the
+reader's judgement
 ([#4562](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4562)).
 
 **Score:** 2

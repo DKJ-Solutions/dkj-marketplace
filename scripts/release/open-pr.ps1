@@ -655,6 +655,9 @@ $repo = Get-RepoName
 # is that reader, and it had no way to ask the question. Same not-repo-owned, travels-with-the-payload
 # reasoning as the libs above; park-lib needs only the native-capture helper, loaded further up.
 . (Join-Path $PSScriptRoot '..\lib\park-lib.ps1')
+# Convert-GitQuotedPath, for the lane gate (#4562): a non-ASCII path arrives C-quoted, and a quoted path
+# matches none of the lane's exclusion patterns. Dependency-free, like the libs above.
+. (Join-Path $PSScriptRoot '..\lib\git-porcelain-lib.ps1')
 
 # WHICH ACCOUNT THE CLAIM CHECK CLAIMS AS (issue #2284) -- Resolve-ClaimAccount, plus the two reads it
 # judges. GUARDED, on closeout-lib's own reasoning: these scripts are mirrored into every consumer's
@@ -2068,14 +2071,16 @@ If the title really does begin with that word, ship it with -Force.
 # The small-change lane (#4553) drops the reviewer subagents, and it is self-assessed: the builder writes
 # 'Lane: small-change -- <n> lines in <m> files; <why>.' in the PR body and nothing compared that with the
 # diff. This holds the mechanical halves of the lane's test (Chris's manual, "Sizing a chain"): the line
-# and file caps, no new file, and no path on the exclusion list. The security-relevant half is a judgement
-# and stays with the reader. Silent where the body claims no lane, which is nearly every PR.
+# and file caps, no new file, and no path on the exclusion list. The security-relevant half, and the
+# structural checks a path cannot show (schema, locale keys), are judgements and stay with the reader. Silent where the body claims no lane, which is nearly every PR.
 #
-# The body read is the one this run would publish: -Body on the create path, the open PR's own body
-# otherwise. BEFORE THE GATES, because the remedy costs seconds (drop the line, take the full chain) and
+# The body read is -Body (or -BodyFile) where one was passed, so a run adding or dropping the line is
+# judged on its new text; otherwise the open PR's own body. Paths are unquoted with Convert-GitQuotedPath,
+# because git C-quotes a non-ASCII path and a quoted path matches none of the exclusion patterns. A binary
+# file counts as zero lines; it still counts as a file, and its path is still held to the list. BEFORE THE GATES, because the remedy costs seconds (drop the line, take the full chain) and
 # the suites cost minutes. NOT -Force-able: a claim the diff contradicts is a fact, and the way past it is
 # to stop claiming the lane, which is always available.
-$laneBody = if ($existingPr) { [string]$existingPr.body } else { $Body }
+$laneBody = if ($Body) { $Body } elseif ($existingPr) { [string]$existingPr.body } else { '' }
 if (Test-SmallChangeLaneClaim -Body $laneBody) {
     $laneTrunk = Get-BranchTrunkName
     $laneBase = $null
@@ -2089,14 +2094,14 @@ if (Test-SmallChangeLaneClaim -Body $laneBody) {
     } else {
         $numstat = Invoke-NativeCapture -FilePath 'git' -Arguments @('-c', 'core.quotePath=true', '-C', $repoRoot, 'diff', '--numstat', '--no-renames', $laneBase, 'HEAD') -DiscardStderr
         $addedList = Invoke-NativeCapture -FilePath 'git' -Arguments @('-c', 'core.quotePath=true', '-C', $repoRoot, 'diff', '--name-only', '--no-renames', '--diff-filter=A', $laneBase, 'HEAD') -DiscardStderr
-        $addedPaths = @((($addedList.Output | Out-String) -split "`r?`n") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        $addedPaths = @((($addedList.Output | Out-String) -split "`r?`n") | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object { Convert-GitQuotedPath $_ })
         $laneFiles = @(foreach ($row in @(($numstat.Output | Out-String) -split "`r?`n")) {
             $cols = "$row" -split "`t", 3
             if ($cols.Count -lt 3) { continue }
             $n = 0
             if ($cols[0] -match '^\d+$') { $n += [int]$cols[0] }
             if ($cols[1] -match '^\d+$') { $n += [int]$cols[1] }
-            [pscustomobject]@{ Path = $cols[2].Trim(); Lines = $n; Added = ($addedPaths -contains $cols[2].Trim()) }
+            $lanePath = Convert-GitQuotedPath $cols[2].Trim()
         })
         $laneIgnore = @((Resolve-BranchFilePath -Kind Cycle -RepoRoot $repoRoot),
                         $entryPath.Substring($repoRoot.Length).TrimStart('\', '/'))
@@ -2113,7 +2118,7 @@ The lane drops the reviewers, so it is held to its test (Chris's manual, "Sizing
 "@
             exit 1
         }
-        Write-Host "lane gate: the small-change claim holds against the diff - $($lane.Lines) lines in $($lane.Files) files, no excluded path. The security half is the reader's." -ForegroundColor DarkGray
+        Write-Host "lane gate: the small-change claim holds against the diff - $($lane.Lines) lines in $($lane.Files) files, no excluded path. The security half stays with the reader." -ForegroundColor DarkGray
     }
 }
 

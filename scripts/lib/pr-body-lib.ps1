@@ -1223,7 +1223,7 @@ function Test-SmallChangeLaneClaim {
     #>
     param([string]$Body)
     if (-not $Body) { return $false }
-    return [bool]($Body -match '(?im)^[ \t]*Lane:[ \t]*small-change\b')
+    return [bool]($Body -match '(?im)^[ \t]*Lane:[ \t]*small-change(?![\w-])')
 }
 
 function Get-SmallChangeExcludedReason {
@@ -1234,23 +1234,31 @@ function Get-SmallChangeExcludedReason {
     .DESCRIPTION
         The mechanical half of the lane's exclusion list in Chris's manual ("Sizing a chain"): shared
         core and guardrails keep their reviewers whatever the diff's size. The security-relevant half
-        (auth, escaping, external origins, headers) is a judgement and stays with the reader (#4562).
-        Paths are compared with forward slashes and case-insensitively.
+        (auth, escaping, external origins, headers) is a judgement and stays with the reader (#4562),
+        as do the structural ones a path cannot show (a schema change, new locale keys). The list reads
+        "shared core and guardrail" broadly -- any CLAUDE.md, plugin content, all of .claude/ and
+        .github/ -- because a deny list that is too narrow is the bypass. Paths are compared with
+        forward slashes and case-insensitively, and must arrive unquoted (Convert-GitQuotedPath).
     #>
     param([string]$Path)
     $p = ($Path -replace '\\', '/').TrimStart('/')
     $rules = @(
-        @('(^|/)agents/[^/]+\.md$',                                  'an agent definition'),
+        @('(^|/)CLAUDE\.md$',                                        'a CLAUDE.md'),
+        @('(^|/)agents/',                                            'an agent definition'),
         @('(^|/)personas/',                                          'a persona'),
         @('(^|/)manuals/',                                           'a manual'),
         @('(^|/)skills/',                                            'a skill'),
         @('(^|/)hooks/',                                             'a hook'),
         @('(^|/)scripts/|\.(ps1|psm1|psd1|sh|bash|cmd|bat)$',        'a script'),
         @('(^|/)\.github/workflows/',                                'a CI workflow'),
+        @('(^|/)\.github/',                                          'GitHub configuration'),
         @('(^|/)\.claude/settings[^/]*$',                            'harness settings'),
+        @('(^|/)\.claude/',                                          'harness configuration (rules, lenses, approvals)'),
+        @('(^|/)plugins/[^/]+/',                                     'plugin content (shared core)'),
+        @('(^|/)(\.mcp\.json|\.npmrc|Dockerfile)$|(^|/)\.husky/',    'tooling configuration'),
         @('(^|/)\.gitignore$',                                       '.gitignore'),
         @('(^|/)CODEOWNERS$',                                        'CODEOWNERS'),
-        @('(^|/)\.env($|\.)|\.env$',                                 'an environment file'),
+        @('(^|/)\.env',                                              'an environment file'),
         @('(^|/)\.claude-plugin/|(^|/)(plugin|marketplace)\.json$',  'a manifest'),
         @('(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|composer\.(json|lock)|Gemfile(\.lock)?|requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|go\.(mod|sum)|Cargo\.(toml|lock))$', 'a manifest or dependency file')
     )
