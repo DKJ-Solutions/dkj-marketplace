@@ -43,19 +43,36 @@ open-pr checks a PR body's 'Lane: small-change' line against the diff's size and
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `pr-body-lib.ps1`: `Test-SmallChangeLaneClaim`, `Get-SmallChangeExcludedReason`, `Get-SmallChangeLaneFindings`, pure functions of the body and the diff
+- [x] `open-pr.ps1`: the lane gate, before the label gate and the suites, reading `-Body` or the open PR's body
+- [x] plugin mirrors synced; Chris's manual names the gate in its lane paragraph
 
 ### TEST
 
+- [x] `pr-body.tests.ps1`: claim detection, the exclusion list, and the line, file, new-file and excluded-path findings (281 asserts green)
+- [x] smoke run of the gate's git half against this branch: the branch document is not counted
+
 ### DEPLOY: feat/4562-gate-small-change-lane
 
-**Score:**
+`open-pr` now holds a PR body's `Lane: small-change` line against the diff before the gates run. More
+than thirty changed lines, more than three files, a new file, or a path on the lane's exclusion list
+(agent defs, personas, manuals, skills, hooks, scripts, manifests and dependency files, CI workflows,
+`.claude/settings*`, `.gitignore`, `CODEOWNERS`, environment files) refuses the PR, and the way past is
+to drop the line and take the full chain. The branch document is not counted. The security-relevant
+exclusion stays the reader's judgement
+([#4562](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4562)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
 Gate the small-change lane against the diff
+
+Plugins: dkj-repo-workflow, dkj-subagents-alpha
 

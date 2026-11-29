@@ -1209,3 +1209,93 @@ function Get-PrTemplateReference {
         (Get-PrTemplateCanonicalPlaceholder)
     )
 }
+
+function Test-SmallChangeLaneClaim {
+    <#
+    .SYNOPSIS
+        $true when a PR body claims the small-change lane: a line of its own reading
+        'Lane: small-change ...' (#4553, #4562).
+
+    .DESCRIPTION
+        The lane is self-assessed: the builder decides it qualifies and writes the line, so this is
+        the one thing open-pr needs to know before it holds that claim against the diff. A mention of
+        the lane inside a sentence is not a claim, which is why the match is anchored to a line start.
+    #>
+    param([string]$Body)
+    if (-not $Body) { return $false }
+    return [bool]($Body -match '(?im)^[ \t]*Lane:[ \t]*small-change\b')
+}
+
+function Get-SmallChangeExcludedReason {
+    <#
+    .SYNOPSIS
+        Why a path is barred from the small-change lane at any size, or '' when it is not.
+
+    .DESCRIPTION
+        The mechanical half of the lane's exclusion list in Chris's manual ("Sizing a chain"): shared
+        core and guardrails keep their reviewers whatever the diff's size. The security-relevant half
+        (auth, escaping, external origins, headers) is a judgement and stays with the reader (#4562).
+        Paths are compared with forward slashes and case-insensitively.
+    #>
+    param([string]$Path)
+    $p = ($Path -replace '\\', '/').TrimStart('/')
+    $rules = @(
+        @('(^|/)agents/[^/]+\.md$',                                  'an agent definition'),
+        @('(^|/)personas/',                                          'a persona'),
+        @('(^|/)manuals/',                                           'a manual'),
+        @('(^|/)skills/',                                            'a skill'),
+        @('(^|/)hooks/',                                             'a hook'),
+        @('(^|/)scripts/|\.(ps1|psm1|psd1|sh|bash|cmd|bat)$',        'a script'),
+        @('(^|/)\.github/workflows/',                                'a CI workflow'),
+        @('(^|/)\.claude/settings[^/]*$',                            'harness settings'),
+        @('(^|/)\.gitignore$',                                       '.gitignore'),
+        @('(^|/)CODEOWNERS$',                                        'CODEOWNERS'),
+        @('(^|/)\.env($|\.)|\.env$',                                 'an environment file'),
+        @('(^|/)\.claude-plugin/|(^|/)(plugin|marketplace)\.json$',  'a manifest'),
+        @('(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|composer\.(json|lock)|Gemfile(\.lock)?|requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|go\.(mod|sum)|Cargo\.(toml|lock))$', 'a manifest or dependency file')
+    )
+    foreach ($r in $rules) {
+        if ($p -imatch $r[0]) { return $r[1] }
+    }
+    return ''
+}
+
+function Get-SmallChangeLaneFindings {
+    <#
+    .SYNOPSIS
+        What in a diff contradicts a 'Lane: small-change' claim -- an empty list when nothing does.
+
+    .DESCRIPTION
+        #4562: the lane (#4553) is claimed in the PR body and nothing compared the claim with the diff.
+        This is the comparison, as a pure function of the diff so a suite can hold it; open-pr feeds it
+        `git diff --numstat` and `--diff-filter=A` against the trunk.
+
+        -Files: one record per changed path, with Path, Lines (added + deleted; 0 for a binary file)
+        and Added (a new file). -IgnorePaths: the branch document(s), which the lane's test does not
+        count. The caps are the manual's: about thirty changed lines, at most three files, no new file
+        besides the branch document, and no path on the exclusion list.
+
+        Returns a hashtable: Findings (string[]), Lines and Files (the measured totals).
+    #>
+    param(
+        [object[]]$Files = @(),
+        [string[]]$IgnorePaths = @(),
+        [int]$MaxLines = 30,
+        [int]$MaxFiles = 3
+    )
+    $ignore = @($IgnorePaths | Where-Object { $_ } | ForEach-Object { ($_ -replace '\\', '/').TrimStart('/').ToLowerInvariant() })
+    $counted = @($Files | Where-Object { $_ -and $_.Path -and ($ignore -notcontains (($_.Path -replace '\\', '/').TrimStart('/').ToLowerInvariant())) })
+
+    $lines = 0
+    foreach ($f in $counted) { $lines += [int]$f.Lines }
+    $findings = @()
+    if ($lines -gt $MaxLines) { $findings += "$lines changed lines, over the lane's cap of $MaxLines" }
+    if ($counted.Count -gt $MaxFiles) { $findings += "$($counted.Count) files, over the lane's cap of $MaxFiles" }
+    foreach ($f in $counted) {
+        $path = ($f.Path -replace '\\', '/')
+        if ($f.Added) { $findings += "${path}: a new file -- the lane allows none besides the branch document" }
+        $reason = Get-SmallChangeExcludedReason -Path $path
+        if ($reason) { $findings += "${path}: $reason -- excluded from the lane at any size" }
+    }
+    return @{ Findings = @($findings); Lines = $lines; Files = $counted.Count }
+}
