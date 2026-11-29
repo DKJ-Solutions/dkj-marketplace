@@ -39,21 +39,43 @@
 
 ### PLAN
 
+Resolves #4586: `inbox-sweep` searched, wrote and verified in Notion only, so a life hub moving its
+databases to a markdown vault could not keep its inbox gate. Chosen: the settings name each destination
+database's store (a Notion data source or a vault folder), and only the search before placing, the write
+target and the verify step differ. Placing itself is the chain's (#4583). The boundary line in
+`settings-lookup.md` is left alone here: three parallel vault branches edit that same line, and a fourth
+edit would only add a conflict.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/inbox-sweep/SKILL.md`: per-database store in the settings; the stop line needs Notion only
+  for a destination kept there; the search before placing reads a vault folder's names, frontmatter and
+  text; the verify-before-archive step re-reads the written file; deletes are barred in the vault too;
+  the report names the file.
 
 ### TEST
 
+- [x] Read the diff: the procedure (sort, place through the chain, verify then archive, the decision
+  label) is unchanged; only the store-specific reads and writes name the vault. No path, ID or personal
+  value in the plugin. The description is 191 characters, under the 250 cap. Link and integrity checks
+  run in ship-pr's gate.
+
 ### DEPLOY: feat/4586-inbox-sweep-vault
 
-**Score:**
+`inbox-sweep` in `dkj-subagents-lifehub` now also works with a life hub whose databases sit in a markdown
+vault: it searches the vault folder before placing, re-reads the written file before it archives a
+thread, and needs Notion only for a destination still kept there; the settings say which store holds
+each database ([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/inbox-sweep/SKILL.md), #4586).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can move its dossiers, Agenda or tasks out of Notion one at a time and keep sweeping its inbox
+to zero, with the archive gate still proving each fact landed.
+
+**Score:** 3
 
 #### Pull Request
 
-inbox-sweep verifies against a markdown vault, not only Notion
-
+dkj-subagents-lifehub: inbox-sweep verifies against a markdown vault, not only Notion
