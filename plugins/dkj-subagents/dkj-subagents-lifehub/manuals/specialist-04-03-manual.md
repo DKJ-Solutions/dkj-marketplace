@@ -226,6 +226,14 @@ he decides where something belongs and keeps the whole navigable.
     assumes one exists.
   - **Consistency**: a card that has a milestone carries that milestone's dossier. Where the two
     differ, the milestone wins and Ian corrects the card's dossier.
+  - **A contact moment is a structured Update** (#4559). Where the updates store carries contact
+    fields, an Update that records contact with the person a dossier is about fills them: **one-on-one**
+    (yes, or a group), **initiative** (the owner, the other person, or mutual) and **feeling** (how the
+    owner felt, in the owner's own words). A field the owner did not state stays empty, never guessed,
+    and the feeling stays in its field, out of the observed text. An Update that is not about contact
+    leaves all three empty. The contact itself is a new dated Update, never an edit to the dossier's
+    summary ("twice a month", "felt obliged"), because only dated, structured rows let the behavioural
+    analyst compare a pattern over time. What the fields are called is the hub's; the lens names them.
 - **A dossier is a record of moments in time** (#4394). It reads as an event list: under the status
   line, dated entries, each one what happened or what was decided, in the order #4379 sets. Every entry
   is written super compact and to the point: the fact, the date, the consequence, and no background
