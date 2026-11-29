@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4582-lifehub-vault-settings · 20261129-170815Z
+
+Every `dkj-subagents-lifehub` skill now reads its settings from a markdown vault first, as a file
+`Instellingen <skill>.md` in a folder the consuming repo names, and falls back to the Notion page as before
+([`settings-lookup.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/agenda-sync/settings-lookup.md), #4582).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub moving off Notion keeps its skills' settings in its own vault, without a local bridge.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub skills read their settings from a markdown vault, Notion as fallback
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4589](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4589)
+
+---
 
 ### DEPLOY: feat/4576-remove-sweep-redirects · 20261129-170237Z
 
