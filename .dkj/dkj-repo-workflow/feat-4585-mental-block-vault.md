@@ -1,4 +1,4 @@
-## feat/4585-mental-block-vault
+﻿## feat/4585-mental-block-vault
 
 > **How this file is read.** A step is `- [ ]` until it is resolved -- `- [x]` done, or
 > `- [~]` dropped with the reason, which exists so nobody ticks a box for work they did not do.
@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Issue #4585: let `log-mental-block` write each moment (the Momenten row and its chapter) to a markdown
+vault as an alternative to Notion, chosen by the settings. The settings lookup already reads the vault
+first (#4582); the shape follows `notion-issues-sweep`'s vault mode (#4579).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `log-mental-block/SKILL.md`: the settings name the store; in the vault a moment is one file in a
+  folder, its columns as frontmatter and the chapter as its body; the file name drops the stamp's `:`,
+  which Windows refuses, while the *Moment* key keeps it; the stop line covers a missing folder; the
+  Agenda and Tasks stay wherever the settings name them; the vault stays outside git.
+- [~] `agenda-sync/settings-lookup.md`'s boundary line is left alone: the open #4591 edits the same
+  lines, and every sibling branch would collide there. Filed as #4595.
 
 ### TEST
 
+- [x] The steps, the measurements and the follow-up are unchanged; only where they are written moved.
+
 ### DEPLOY: feat/4585-mental-block-vault
 
-**Score:**
+`log-mental-block` in `dkj-subagents-lifehub` now also keeps its journal in a markdown vault: each stuck
+moment is one file in a folder the settings name, its numbers as frontmatter and its chapter as the body;
+the steps and the follow-up are unchanged
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/log-mental-block/SKILL.md), #4585).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can move its Momenten journal off Notion without losing the stuck button.
+
+**Score:** 3
 
 #### Pull Request
 
