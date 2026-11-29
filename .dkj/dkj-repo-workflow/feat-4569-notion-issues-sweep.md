@@ -39,21 +39,28 @@
 
 ### PLAN
 
+#4569 asks for a `dkj-subagents-lifehub` skill that works off a life hub's Notion Issues database, the companion to #4566 (filing into it). The consumer ran the procedure by hand on 2026-11-29; the skill carries it, with the database located through the consumer's settings page and no ID in the plugin. #4566's branch edits the lifehub manuals, so this branch stays out of them to avoid a conflict.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `plugins/dkj-subagents/dkj-subagents-lifehub/skills/notion-issues-sweep/SKILL.md`: settings page, view-mode fetch (the measured quota), order, verify-fix-close per row under the owning specialist, owner questions left open, never delete, report. Owned by Ian (04-03), in the shape of `inbox-sweep`.
 
 ### TEST
 
+- [x] The skill is prose with no script; the plugin integrity gate in `ship-pr` checks its frontmatter and links.
+
 ### DEPLOY: feat/4569-notion-issues-sweep
 
-**Score:**
+Inside this repo one lifehub skill is added.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub gains `notion-issues-sweep`: it walks the open rows of the hub's Notion Issues database the way an issues sweep walks a GitHub backlog. Each row's observation is verified before it is repaired, fixed in Notion everywhere it reaches, and closed with a reason, a closed date and one closing line; a row that needs the owner's choice stays open with one question and a recommended answer. It fetches through a view, not SQL, because the two share an hourly quota. The database is found through a settings page in the owner's Notion, so a hub can drop its local bridge copy of the skill (#4569).
+
+**Score:** 2
 
 #### Pull Request
 
 dkj-subagents-lifehub: new skill notion-issues-sweep
-
