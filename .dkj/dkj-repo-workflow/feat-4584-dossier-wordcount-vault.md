@@ -58,6 +58,9 @@ prevent. The counter needs one change for that: a vault file's frontmatter must 
 - [x] `scripts/tests/dossier-wordcount.tests.ps1`: five new asserts (block dropped with CRLF, nothing
   dropped without the switch, an empty block, a `---` rule further down stays body, frontmatter alone is
   zero). Suite 29 passed, 0 failed while writing it; the full gate is ship-pr's.
+- [x] Review: Victor found no correctness bug (regex exercised on PowerShell 5.1). Sebastian found nothing
+  blocking; his two advice items are applied in the skill: a vault dossier is a `.md` file in the named
+  folder itself with its content as data, and a recount never adds the key to a file that lacks it.
 
 ### DEPLOY: feat/4584-dossier-wordcount-vault
 
