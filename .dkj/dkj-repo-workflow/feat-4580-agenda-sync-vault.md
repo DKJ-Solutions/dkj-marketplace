@@ -39,21 +39,51 @@
 
 ### PLAN
 
+Resolves #4580: `agenda-sync` wrote its Agenda to a Notion database only, so a life hub moving to a
+markdown vault could not move its Agenda. Chosen: extend the skill the way #4579 extended
+`notion-issues-sweep` (the settings name the store; only the fetch and the writes differ), and bring
+`/agenda` along in the same branch, because it reads and writes the same Agenda and would otherwise keep
+writing new rows to Notion after the move.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/agenda-sync/SKILL.md`: the settings name the store (a Notion data source and view, or a
+  vault folder and file-name pattern); the columns are frontmatter keys in the vault; fetch reads the files
+  locally; a new row is a new file; an update edits frontmatter keys only; Vervallen and Gesignaleerd are
+  keys; nothing is deleted in either store; the stop line covers a missing folder. A duplicated "Hard
+  limits" heading is gone.
+- [x] `skills/agenda/SKILL.md`: reads a vault Agenda, writes a new date as a new file and moves a yearly
+  date in the file's Datum key; with the Agenda in the vault it creates no Tasks card, because a Notion
+  relation cannot point at a file.
+- [x] `skills/agenda-sync/settings-lookup.md`: its boundary line names `agenda-sync` as working on either
+  store since #4580.
 
 ### TEST
 
+- [x] Read the diff: the procedure (Google as source, never delete, Vervallen, signals reported once and
+  never fixed) is unchanged; only step 0, the fetch and the writes name the two stores. No path, ID or
+  personal value in the plugin. Both descriptions stay under the 250-character listing cap. Link and
+  integrity checks run in ship-pr's gate.
+
 ### DEPLOY: feat/4580-agenda-sync-vault
 
-**Score:**
+`agenda-sync` and `agenda` in `dkj-subagents-lifehub` now also work on a life hub's Agenda kept as
+markdown files in a vault: the sync reads the files locally, writes a new event as a new file and an
+update as frontmatter keys, and still deletes nothing; the settings say which store holds the Agenda
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/agenda-sync/SKILL.md), #4580).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can move its Agenda out of Notion and keep the unattended calendar sync running, without
+Notion's hourly quota.
+
+**Score:** 3
 
 #### Pull Request
 
-agenda-sync writes to a markdown vault, not only Notion
+dkj-subagents-lifehub: agenda-sync writes to a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
 
