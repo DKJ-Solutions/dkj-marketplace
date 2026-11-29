@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**5 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4559-contact-updates · 20261129-025618Z
+
+Inside this repo one lifehub playbook gains a rule.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+In a life hub whose updates store carries contact fields, the placement role now records each contact moment with a person as a dated Update with **one-on-one**, **initiative** and **feeling** filled in (an unstated field left empty, never guessed), instead of rewriting the dossier's summary, so the behavioural analyst can compare contact patterns over time. A hub can drop the local bridge rule it kept for this (#4559).
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: structured contact Updates in the placement role's manual
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4561](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4561)
+
+---
 
 ### DEPLOY: feat/4556-specialist-registry · 20261129-024035Z
 
