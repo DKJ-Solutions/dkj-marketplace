@@ -41,17 +41,29 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/orchestrator/SKILL.md`: the add_repo-naming preference line is stated as measured and
+      refused (three times), replacing "next candidate ... unmeasured" and the instruction to record
+      results on the closed #4460.
 
 ### TEST
 
+- [x] Prose-only change; the gates run through `ship-pr`.
+
 ### DEPLOY: fix/4601-orchestrator-add-repo-measured
 
-**Score:**
+The orchestrator skill no longer calls a preference line that names `add_repo` itself an unmeasured
+candidate (#4601). It was measured three times and refused each time, so the skill now says only an
+in-chat ask from the owner lets a no-repo session attach the marketplace, and stops sending sessions to
+record results on the closed #4460.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A no-repo chat session stops spending a refused `add_repo` attempt on preference wording and asks the
+owner in the chat straight away.
+
+**Score:** 1
 
 #### Pull Request
 

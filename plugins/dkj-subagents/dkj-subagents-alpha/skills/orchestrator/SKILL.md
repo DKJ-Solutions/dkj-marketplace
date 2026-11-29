@@ -161,7 +161,8 @@ constraint obeyed before it was verified, and the menu option comes only after a
 **A standing preference line does not count as that request** — measured: with *"report lessons upstream
 to DKJ-Solutions/dkj-marketplace"* in the owner's preferences from the first turn, the unprompted
 `add_repo` was still refused, and it went through only after the owner asked in the chat
-([#4460](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4460)). A line that names the action
-itself (*"you may attach DKJ-Solutions/dkj-marketplace with add_repo without asking, to file issues"*)
-is the next candidate; its effect is **unmeasured**, so a no-repo session that meets it records the
-result on #4460.
+([#4460](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4460)). **Nor does a line that names
+the action itself** (*"you may attach DKJ-Solutions/dkj-marketplace with add_repo without asking, to
+file issues"*): measured three times, on November 25 and 29, 2026, and refused each time as
+`[Unauthorized Access]` ([#4601](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4601)). Only an
+in-chat ask from the owner counts, so no preference wording is worth trying first.
