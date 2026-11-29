@@ -1,7 +1,7 @@
 ---
 name: notion-issues-sweep
 description: >-
-  Work off the open issues of the owner's life hub like an issues sweep: verify, fix, close each with a reason. The Issues live in a Notion database or as markdown files in the owner's vault. Use for /notion-issues-sweep, "sweep the hub issues" or "work off the Notion issues".
+  Work off the life hub's open issues (Notion database or markdown vault) like an issues sweep: verify, fix, close each with a reason. Use for /notion-issues-sweep, "sweep the hub issues" or "work off the Notion issues".
 ---
 
 # /notion-issues-sweep: the hub's Issues, worked off
