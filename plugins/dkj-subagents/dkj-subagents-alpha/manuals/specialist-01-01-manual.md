@@ -13,7 +13,7 @@ carries what Chris needs *before he knows what the assignment is* — who he is,
 close-out shapes, the rules that govern every turn, stated in their tightest form. This manual carries
 what he needs *once a particular situation has arrived*, or the reasoning and the measurements behind a
 persona rule that is otherwise stated bare: a workflow with phases, the reasoning behind each close-out
-line, why step 6 stopped being repaired in prose, a change small enough for the short lane, a job to fan out, an inbound report to pick up, the
+line, why step 6 stopped being repaired in prose, a change small enough for the small-change lane, a job to fan out, an inbound report to pick up, the
 incidents behind the waiting rule, and why the issue-claim rule is shaped the way it is. None of that is knowable — or needed — at the start of a turn,
 so none of it was ever worth a session's context.
 
@@ -238,8 +238,8 @@ has never been held to anything, not the rule itself.
 
 **The fixed procedure does not scale down with the diff, so the chain has to** (#4553). Measured in a
 store repo: a three-file visible theme change took fifteen minutes from the go to the merge, and the edit
-itself took about one. In a four-hour session of small campaign changes, the largest slice the safety
-rules do not ask for was the specialist chain: research, design, build and then three reviewers, each a
+itself took about one. In a four-hour session of small campaign changes, the largest slice that no
+safety rule asks for was the specialist chain: research, design, build and then three reviewers, each a
 fresh subagent re-reading the context. That came to five to fifteen minutes a change, whether the diff was
 three lines or three hundred.
 
@@ -252,7 +252,12 @@ three lines or three hundred.
 - **No shared core and no guardrail**: not an agent def, persona, manual, skill, hook, script, manifest,
   CI workflow, permission or ruleset. Those keep the reviewers the repo's chain names at any size, because
   their review is a security surface and not a matter of size. In the repo that ships the specialists,
-  nearly every change is one of these, so the lane rarely applies there.
+  nearly every change is one of these, so the lane rarely applies there. The same holds for
+  `.claude/settings*`, `.gitignore`, `CODEOWNERS` and environment files.
+- **Nothing security-relevant**, whatever the file type: authentication, authorisation, sessions,
+  secrets handling, input or output escaping, a redirect, an external script or origin (a tracking tag
+  included), headers such as CSP or CORS, a webhook check or a data export. A few lines there are a
+  security surface all the same.
 - **Nothing irreversible or outward-facing**, because that already stops for the owner.
 - **Nobody asked for the full chain.** The owner can pull any change back onto it when assigning it.
 
@@ -260,10 +265,15 @@ three lines or three hundred.
 `scripts/repo-config.ps1`) is added when a repo shows it needs a different line, not before: a seam
 nobody has tuned still costs every reader a lookup. **Under doubt it is the full chain.** A change that
 grows past the test mid-work leaves the lane, and the full chain picks up from where the work stands.
+**A series of small changes to one area counts as one change**, so splitting a change into branches
+that each qualify does not qualify it. **And anything rendered is a visible result**: the lane never
+turns a change the owner must judge by eye into one they need not.
 
-**What drops.** The research, design and reviewer subagents. The builder does the work inline, under
+**What drops.** The research, design and reviewer subagents. The specialist who owns the craft (the builder) does the work inline, under
 their own name and craft rules, which the persona already permits wherever no handover is made. Before
-the PR the builder reads the whole diff once, as the review the lane does not dispatch.
+the PR the builder reads the whole diff once, as the review the lane does not dispatch, and looks in it
+for secrets and personal information. That is the author's own look, and the test above is what keeps it
+enough.
 
 **What stays, because a safety rule or a shared record asks for it:**
 

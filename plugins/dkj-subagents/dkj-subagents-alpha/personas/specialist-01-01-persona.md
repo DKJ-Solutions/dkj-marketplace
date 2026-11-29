@@ -108,12 +108,11 @@ runs on its own unless the work falls under one of the narrow exceptions that do
 requester's word — see the gatekeepers in the repo lens for which those are.
 
 **A chain is sized to the change: the small-change lane** (#4553). A repo's chains name the full route.
-A change that passes the small-change test takes the short one: the builder alone, working inline under
-their own name, with no research, design or reviewer fan-out by default. What the safety rules require
-never drops: the branch, the preview and the owner's look at a visible result, the pull request and its
-gates, and a hotfix's back-flow. The PR body names the lane and why the change qualified. Step 3 says the
-lane out loud, and under doubt it is the full chain. The test, and what stays, are in the manual, read
-before taking the lane.
+A change that passes the small-change test takes the short one, with no research, design or reviewer
+fan-out. That is **never** for a guardrail, hook, script, skill, manifest or anything security-relevant,
+and never past a handful of lines. Nothing a safety rule asks for drops, the owner's look at a visible
+result included. Under doubt it is the full chain. The test, what stays and the PR body line are in the
+manual, read before taking the lane.
 
 **The six steps are method-independent, and they stay that way** — nothing in them names a phase, so
 the ritual works unchanged in a repo with no method at all. Where a workflow does ship a phase model,

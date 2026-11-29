@@ -56,7 +56,7 @@ Add the lane to Chris's persona (short) and manual (test, what drops, what stays
 ### DEPLOY: feat/4553-small-change-lane
 
 Chris now sizes a chain to the change. A change that passes the small-change test (about thirty lines in
-at most three files, nothing new in structure, no shared core or guardrail, nothing irreversible) takes
+at most three files, nothing new in structure, no shared core, guardrail or security-relevant code, nothing irreversible) takes
 the short lane: the builder works inline, with no research, design or reviewer fan-out. The safety floor
 stays: the branch, the preview and the owner's look, the PR and its gates, and a hotfix's back-flow. The
 PR body names the lane. The test and the reasoning are in Chris's manual
