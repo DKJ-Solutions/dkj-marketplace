@@ -39,21 +39,41 @@
 
 ### PLAN
 
+Resolves #4579: `notion-issues-sweep` read and wrote a Notion database only. A life hub moving to a
+markdown vault keeps its Issues as one file per issue with YAML properties, so the sweep must work on that
+store too. Chosen: extend the one skill rather than ship a sibling, because the procedure is identical and
+only the read and the writes differ; the skill keeps its name, so no command a consumer types changes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/notion-issues-sweep/SKILL.md`: the settings name the store (a Notion database and view, or
+  a vault folder and file-name pattern); fetch reads the open files locally in the vault; close is one file
+  edit; a new issue is a new file with the next number; no-access stop covers a missing folder.
+- [x] `skills/agenda-sync/settings-lookup.md`: its boundary line names this skill as the first to work on
+  either store.
 
 ### TEST
 
+- [x] Read the diff: the procedure (verify, fix, close, one question for the owner, report) is unchanged;
+  only steps 0 and 1 and the write instructions name the two stores. No path, ID or personal value in the
+  plugin. Link and integrity checks run in ship-pr's gate.
+
 ### DEPLOY: feat/4579-vault-issues-sweep
 
-**Score:**
+`notion-issues-sweep` in `dkj-subagents-lifehub` now also works off a life hub's Issues kept as markdown
+files in a vault: it reads the open files locally, closes an issue with one file edit, and files a new
+issue as a new file with the next number; the settings say which store holds them
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/notion-issues-sweep/SKILL.md), #4579).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub that moved its Issues to a vault drops its local bridge skill and sweeps them with the shared
+one, without Notion's hourly quota.
+
+**Score:** 3
 
 #### Pull Request
 
 dkj-subagents-lifehub: issues sweep on a markdown vault, not only Notion
-
