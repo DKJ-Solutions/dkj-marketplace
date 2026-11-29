@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**7 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4598-sync-main-squash-assert-diagnostic · 20261129-192702Z
+
+When the `recbase/squash` merge assert in `sync-main.tests.ps1` fails, it now prints the run's exit code,
+the calls the fake `gh` recorded and the run's last lines (#4598). It failed once under the 15-lane local
+gate and passed alone, with nothing printed to explain why.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a test-suite diagnostic in this repo only.
+
+**Score:** N/A
+
+#### Pull Request
+
+sync-main suite: the recbase/squash assert prints what it saw when it fails
+
+[PR #4600](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4600)
+
+---
 
 ### DEPLOY: feat/4584-dossier-wordcount-vault · 20261129-191422Z
 
