@@ -76,6 +76,24 @@ try {
 
     $r = Invoke-Counter -CounterArgs @('-Path', (Join-Path $tmp 'missing.md'))
     Assert-Equal 1 $r.Code 'a missing file exits 1'
+
+    Write-Host "== dossier-wordcount: a vault file's frontmatter (#4584) ==" -ForegroundColor Cyan
+
+    $vault = Join-Path $tmp 'vault.md'
+    [System.IO.File]::WriteAllText($vault, "---`r`nWoorden: 3`r`nParent: `"[[Dossiers/Health|Health]]`"`r`n---`r`none two three", (New-Object System.Text.UTF8Encoding($false)))
+    $r = Invoke-Counter -CounterArgs @('-Path', $vault, '-SkipFrontmatter')
+    Assert-Equal 3 $r.Lines[0] '-SkipFrontmatter drops the YAML block (CRLF)'
+    $r = Invoke-Counter -CounterArgs @('-Path', $vault)
+    Assert-Equal 7 $r.Lines[0] 'without the switch the block counts (nothing dropped silently)'
+
+    $r = Invoke-Counter -CounterArgs @('-Text', "---`n---`nalpha beta", '-SkipFrontmatter')
+    Assert-Equal 2 $r.Lines[0] 'an empty frontmatter block is dropped'
+
+    $r = Invoke-Counter -CounterArgs @('-Text', "intro words`n`n---`nkey: value`n---`nmore", '-SkipFrontmatter')
+    Assert-Equal 5 $r.Lines[0] 'a rule further down is body, not frontmatter'
+
+    $r = Invoke-Counter -CounterArgs @('-Text', "---`nWoorden: 0`n---", '-SkipFrontmatter')
+    Assert-Equal 0 $r.Lines[0] 'frontmatter alone is zero words'
 }
 finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
