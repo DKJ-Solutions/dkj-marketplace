@@ -76,5 +76,3 @@ N/A
 
 Gate the small-change lane against the diff
 
-Plugins: dkj-repo-workflow, dkj-subagents-alpha
-
