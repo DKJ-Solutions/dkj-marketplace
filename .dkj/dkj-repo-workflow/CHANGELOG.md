@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4562-gate-small-change-lane · 20261129-031023Z
+
+`open-pr` now holds a PR body's `Lane: small-change` line against the diff before the gates run. More
+than thirty changed lines, more than three files, a new file, or a path on the lane's exclusion list
+(agent defs, personas, manuals, skills, hooks, scripts, any `CLAUDE.md`, plugin content, everything under
+`.claude/` and `.github/`, manifests and dependency files, tooling configuration, `.gitignore`,
+`CODEOWNERS`, environment files) refuses the PR, and the way past is to drop the line and take the full
+chain. The branch document is not counted, and a non-ASCII path is unquoted before it is matched. The
+security-relevant exclusion, and the structural ones a path cannot show (schema, locale keys), stay the
+reader's judgement
+([#4562](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4562)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Gate the small-change lane against the diff
+
+Plugins: dkj-repo-workflow, dkj-subagents-alpha
+
+[PR #4565](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4565)
+
+---
 
 ### DEPLOY: feat/4559-contact-updates · 20261129-025618Z
 
