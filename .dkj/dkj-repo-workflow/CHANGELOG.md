@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4567-concept-developer · 20261129-131008Z
+
+The core team has a new specialist: **Iris 💡, the Concept Developer** (`04-34`). She generates ideas:
+a broad set of distinct concepts, angles or options for a question, built with recognised ideation
+techniques, then clustered and shortlisted with a rationale and a cheap test for each. Selection stays
+with the owner or Priya, and a shortlist goes to Marlowe to be torn down (#4567).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A repo running the core team gets a specialist for brainstorming, where before every specialist worked
+toward one conclusion and nobody owned coming up with the options. After updating the plugin, the
+roster check reports her as missing from the roster: run `sync-roster` to adopt her, which places an
+empty lens and proposes the roster line.
+
+**Score:** 3
+
+#### Pull Request
+
+Iris: a Concept Developer specialist in the core team
+
+Plugins: dkj-subagents-alpha
+
+[PR #4570](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4570)
+
+---
 
 ### DEPLOY: feat/4564-dossier-writing-rules · 20261129-125844Z
 
