@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Issue #4581: let `ai-radar` (check and inbox modes) write its AI dossier to a markdown vault as an
+alternative to Notion, chosen by the settings. The settings lookup already reads the vault first (#4582);
+the shape follows `notion-issues-sweep`'s vault mode (#4579).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `ai-radar/SKILL.md`: the settings name the store (a Notion page tree or a vault folder); the stop
+  line covers a missing vault folder; writes in the vault are append-only file edits that leave the
+  frontmatter alone; duplicate search is a local text search over the dossier folder; the recount points
+  at `dossier-wordcount`'s counter until #4584 gives that skill a vault mode; the vault stays outside git.
+- [x] `agenda-sync/settings-lookup.md`: the boundary line names `ai-radar` as covered since #4581.
 
 ### TEST
 
+- [x] Description is 208 characters, under the 250-character listing cap (#4579's follow-up fix).
+- [x] Merge-duplicates and append-only rules unchanged; only where the dossier is read and written moved.
+
 ### DEPLOY: feat/4581-ai-radar-vault
 
-**Score:**
+`ai-radar` in `dkj-subagents-lifehub` now also writes a life hub's AI dossier kept as markdown files in a
+vault: it searches the dossier folder locally for duplicates and adds each item with an append-only edit
+of the file, newest first, as before; the settings say which store holds the dossier
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/ai-radar/SKILL.md), #4581).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can move its AI dossier off Notion, and its scheduled `ai-radar` run keeps filling it from the
+local vault.
+
+**Score:** 3
 
 #### Pull Request
 
