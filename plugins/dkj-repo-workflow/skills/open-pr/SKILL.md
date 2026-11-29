@@ -491,7 +491,7 @@ the script did not write — "Type of change" boxes, a checklist — all stay ex
 unticked line (for example `'^- \[ \] Preview theme pushed'`). The first matching line is ticked and the
 answer appended, on a new PR and on one already open, whether the body came from the template or from
 `-Body`. Without the seam the answer is not written and the run says so, and with the seam but no
-matching line it warns. `issues-sweep-reviews` and `issues-sweep` step 6 pass the approval they recorded.
+matching line it warns. `github-issues-sweep-reviews` and `github-issues-sweep` step 6 pass the approval they recorded.
 Keep it on one line with no double quote: it crosses `powershell -File` from `ship-pr`.
 
 **A closing step answered "not visible" ticks your template's not-visible box** (#4404). Name that box once

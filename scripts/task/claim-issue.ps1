@@ -131,7 +131,7 @@
 .PARAMETER Parked
     With -TakeOver: also move a CO-OWNER's claim, but only when the issue carries 'awaiting-review-dev'
     (issue #3846). That label says the builder parked the branch for the owner's look, so nobody is
-    mid-flight on it -- the case the colleague refusal exists for (#2207). issues-sweep-reviews passes
+    mid-flight on it -- the case the colleague refusal exists for (#2207). github-issues-sweep-reviews passes
     it, because typing that command is an owner's word, and the repo's own facts may name several
     owners. Without the label it refuses as 'not parked'; the branch preconditions still apply.
 
@@ -200,7 +200,7 @@
     it still claims, and the closing line points at the warning instead of "the work starts here".
     Default on both routes (on -Candidates since #4248): 'awaiting-info-client', 'awaiting-decision-dev', 'awaiting-decision-client', 'awaiting-review-dev', 'awaiting-review-client', 'awaiting-pull', 'awaiting-pull-external', 'awaiting-action-external', 'awaiting-action-dev', 'awaiting-release', 'awaiting-release-external', 'awaiting-recurrences-first', 'awaiting-session-dev' and
     'awaiting-recurrences', plus the former names 'awaiting-first-recurrence', 'awaiting-more-recurrences', 'needs-info', 'needs-decision', 'awaiting-decision', 'awaiting-recurrence', 'record',
-    'dossier', 'awaiting-owner-act' and 'awaiting-event' (#2683, #2723, #2741, #2890, #2896), the labels issues-sweep skips on -- blocked on the submitter, waiting on the
+    'dossier', 'awaiting-owner-act' and 'awaiting-event' (#2683, #2723, #2741, #2890, #2896), the labels github-issues-sweep skips on -- blocked on the submitter, waiting on the
     owner's choice (#2519), waiting on a review by eye from the dev or the client (#2977), waiting on another issue's pull request (#2757), waiting on an external event or date (#2784), waiting on an act only the owner performs (#2828), waiting on the next release (#2851),
     waiting on a first
     reproducible recurrence (#2587), and collecting instances
@@ -300,10 +300,10 @@ if ($Marker.Count -eq 0) { $Marker = @('claim-tag') }
 # an issue number that is not one is refused rather than dropped, since a skip that silently fails is
 # a held issue handed out.
 $SkipLabel = @(Split-CommaListArgument -Value $SkipLabel)
-# THE SINGLE-ISSUE ROUTE HONOURS THE SWEEP'S PARKING LABEL BY DEFAULT (issue #2518). issues-sweep passes
+# THE SINGLE-ISSUE ROUTE HONOURS THE SWEEP'S PARKING LABEL BY DEFAULT (issue #2518). github-issues-sweep passes
 # the same names on its own -SkipLabel command line; a person naming
 # one issue passes nothing, so without a default the route where somebody says "fix issue N" was the one
-# route blind to it. -Candidates takes the same default since #4248: it once kept an empty one because the sweep named its labels itself, and #4233 dropped that list from issues-sweep. 'awaiting-decision-dev' ('awaiting-decision' until #2890, 'needs-decision' until #2741) joined in #2519: an issue waiting
+# route blind to it. -Candidates takes the same default since #4248: it once kept an empty one because the sweep named its labels itself, and #4233 dropped that list from github-issues-sweep. 'awaiting-decision-dev' ('awaiting-decision' until #2890, 'needs-decision' until #2741) joined in #2519: an issue waiting
 # on the owner's choice is parked just as surely, and 'needs-info' could not carry it -- in dkj-repo-workflow-bwj
 # that label means blocked on the SUBMITTER and moves the mirrored Asana card. 'awaiting-recurrence'
 # joined in #2587: an issue whose only remaining step is a first reproducible occurrence was picked up
@@ -1046,7 +1046,7 @@ if ($Candidates) {
     # client answers -- the answer arrives as a comment, often from a session without this plugin -- so the
     # issue stayed skipped by every sweep. A 'Decision (' comment after the last parking comment reads
     # 'stale-park'; the sweep lifts the label in its own step, and reads the decision before it builds.
-    # 'awaiting-decision-dev' is read the same way, for an answer posted outside issues-sweep-decisions.
+    # 'awaiting-decision-dev' is read the same way, for an answer posted outside github-issues-sweep-decisions.
     $parkedDecision = @($sweepList | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label 'awaiting-decision-(dev|client)'" })
     if ($parkedDecision.Count -gt 0) {
         $decisionIssues = @{}

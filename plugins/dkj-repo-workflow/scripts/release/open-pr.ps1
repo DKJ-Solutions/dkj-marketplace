@@ -322,7 +322,7 @@
 
 .PARAMETER OwnerLook
     The owner's recorded look at a visible result, written into the PR body as the answer to the
-    template's owner-look box (#3958): issues-sweep-reviews and issues-sweep step 6 pass the approval they
+    template's owner-look box (#3958): github-issues-sweep-reviews and github-issues-sweep step 6 pass the approval they
     recorded on the issue, with a link to that comment. The box is the line Get-PrOwnerLookPattern in
     scripts/repo-config.ps1 names -- optional, because the template is the repo's own file. That line is
     ticked and the answer appended, on a fresh PR and on one already open, both paths and a supplied -Body

@@ -114,7 +114,7 @@ try {
     $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[{"number":1},{"number":2},{"number":3}]'
     Assert-Equal 0 $r.Code '3 open issues: exit 0'
     Assert-True ($r.Out -match '\[OPEN\] 3 open issue\(s\) were opened by octo-cat') 'prints the count and the login'
-    Assert-True ($r.Out -match '/dkj-repo-workflow:issues-sweep -Author @me') 'and the sweep hint with -Author @me'
+    Assert-True ($r.Out -match '/dkj-repo-workflow:github-issues-sweep -Author @me') 'and the sweep hint with -Author @me'
 
     $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[{"number":1},{"number":2}]' -Limit 2
     Assert-True ($r.Out -match '\[OPEN\] 2\+ open issue') 'a count at the cap prints as N+'

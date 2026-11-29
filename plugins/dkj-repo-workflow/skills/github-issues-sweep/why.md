@@ -1,4 +1,4 @@
-# issues-sweep -- why the loop reads the way it does
+# github-issues-sweep -- why the loop reads the way it does
 
 > The measurements behind steps 4, 5 and the close-out on [`SKILL.md`](SKILL.md). Read it when a
 > step's rule is in question, or before changing one; a sweep that only follows the loop does not need
@@ -6,7 +6,7 @@
 
 ## Where the skill came from
 
-**It was named `sweep-issues` until November 5, 2026**, renamed by Dave so the three sweeps share one prefix: `issues-sweep`, `issues-sweep-decisions` and `issues-sweep-reviews`. Admin's logbook still recognises a run recorded under the old name.
+**It was named `sweep-issues` until November 5, 2026**, renamed by Dave so the three sweeps share one prefix, **and `issues-sweep` until November 29, 2026** (#4575), when the prefix gained `github-` because a sweep over another tracker was on its way (#4569): `github-issues-sweep`, `github-issues-sweep-decisions` and `github-issues-sweep-reviews`. Each old `issues-sweep*` name stays for one release as a redirect skill, and Admin's logbook still recognises a run recorded under either old name.
 
 **It generalises a prompt block** that had to be pasted into a fresh session on every machine, whose
 claim was prose a session had to type correctly, and whose race resolution did not close

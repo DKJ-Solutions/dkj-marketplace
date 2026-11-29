@@ -14,7 +14,7 @@
     AND SINCE ISSUE #4355 IT REPORTS [STUCK] TOO. `ship-pr -HandOff` exits once a pull request is armed,
     so nobody watches its CI. Get-MergeOnGreenStuckVerdict (same lib) reports an armed pull request
     whose required check failed or that conflicts at once, and any other armed one after -StuckHours of
-    quiet. issues-sweep step 1 runs this script, so a sweep sees a hand-off of its own that went wrong.
+    quiet. github-issues-sweep step 1 runs this script, so a sweep sees a hand-off of its own that went wrong.
 
     ONE PURE FUNCTION DOES THE JUDGING, REUSED RATHER THAN RESTATED: Get-MergeOnGreenStrandedVerdict in
     merge-on-green-lib.ps1 -- the same lib pick-merge-on-green.ps1 already dot-sources, holding the one

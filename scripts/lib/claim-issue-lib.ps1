@@ -2373,7 +2373,7 @@ function Get-IssueBranchNames {
             The branches on a remote that belong to one issue, out of `git ls-remote --heads` text.
 
         .DESCRIPTION
-            THE CONVENTION IS '<prefix>/<n>-<short-name>', which is what issues-sweep's step 3 names and
+            THE CONVENTION IS '<prefix>/<n>-<short-name>', which is what github-issues-sweep's step 3 names and
             what every branch on this tracker's origin carries. Only the segment right after the prefix
             is read: '<n>' followed by a dash or the end. A number that merely APPEARS later in a name --
             'fix/2338-pin-12' against issue 12 -- is a different issue's branch and must not match.
@@ -2520,7 +2520,7 @@ function Get-TakeOverVerdict {
 
         .PARAMETER Parked
             Asks to take a CO-OWNER's claim over because the issue is parked for the owner's look
-            (#3846) -- issues-sweep-reviews' path. Honoured only when -Labels carries -ReviewLabel;
+            (#3846) -- github-issues-sweep-reviews' path. Honoured only when -Labels carries -ReviewLabel;
             without it a colleague's claim refuses as 'not-parked'. Without -Parked nothing changes.
 
         .PARAMETER Labels
@@ -3161,7 +3161,7 @@ function Get-ParkingWaitReferences {
             this reads it, and -Candidates asks the tracker whether each reference has landed.
 
             THE LAST PARKING COMMENT, AND ONLY ITS "WAITING ON" CLAUSE. A comment counts when it says
-            "parked" and "waiting on" -- the form the issues-sweep skill prescribes. The clause ends at the
+            "parked" and "waiting on" -- the form the github-issues-sweep skill prescribes. The clause ends at the
             first sentence end, ' -- ' or opening parenthesis, because what follows is explanation: #3126's
             comment goes on to cite a file path that is branch-shaped. Not at a comma: #3130 waits on
             "#3131, #3132, #3133 and #3134", and a list cut at its first comma clears on one of four.
@@ -3260,7 +3260,7 @@ function Get-ParkDecisionAnswer {
             owner asked why. The answer was posted from a session without the plugin loaded, which is the normal
             route for a client's word, so a safety net has to read the tracker rather than wait for a tool.
 
-            A DECISION IS A COMMENT OPENING 'Decision (' -- the form issues-sweep-decisions writes ("Decision
+            A DECISION IS A COMMENT OPENING 'Decision (' -- the form github-issues-sweep-decisions writes ("Decision
             (<who>, <date>): <the answer>"), and the one the issue's own decisions were posted in. It counts only
             AFTER the last parking comment (the one saying "parked" and "waiting on"), so an issue decided once
             and parked again on a new question stays parked. With no parking comment (parked at filing) any
@@ -3576,7 +3576,7 @@ function Get-ParkDecider {
             comment, #4028), else '' -- which means the repo's named owner, as before #4208.
 
         .DESCRIPTION
-            The owner sweeps (issues-sweep-decisions, issues-sweep-reviews) put an issue only to the session
+            The owner sweeps (github-issues-sweep-decisions, github-issues-sweep-reviews) put an issue only to the session
             whose account is its decider. Newest first, because a re-park names the decider that holds now.
     #>
     param([AllowNull()][object[]]$Comments = @(), [AllowNull()][AllowEmptyString()][string]$Body = '')

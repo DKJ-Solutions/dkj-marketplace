@@ -329,8 +329,8 @@
 
 .PARAMETER OwnerLook
     Passed through to open-pr.ps1: the owner's recorded look at a visible result, written as the answer
-    to the template's owner-look box that Get-PrOwnerLookPattern names (#3958). issues-sweep-reviews and
-    issues-sweep step 6 pass it. One line, no double quote.
+    to the template's owner-look box that Get-PrOwnerLookPattern names (#3958). github-issues-sweep-reviews and
+    github-issues-sweep step 6 pass it. One line, no double quote.
 
 .PARAMETER MaxForwardLaps
     How many times step 3b may bring this branch up to date with the trunk and wait for a fresh

@@ -1,4 +1,4 @@
-# issues-sweep -- what step 1's candidate list means
+# github-issues-sweep -- what step 1's candidate list means
 
 > Read on demand from [`SKILL.md`](SKILL.md) step 1: when `-Candidates` prints a state other than
 > `free`, `mine` or a plain label skip, when a goal tree is in the list, or when the issue may mirror a

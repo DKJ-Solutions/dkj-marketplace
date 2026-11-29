@@ -39,19 +39,31 @@
 
 ### PLAN
 
+Resolves #4575.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Move `issues-sweep`, `issues-sweep-decisions` and `issues-sweep-reviews` to their `github-` names
+- [x] Rewrite every live reference (scripts and their plugin mirrors, tests, skills, CONTRIBUTING-portable, ADOPTION, lenses); release history left as written
+- [x] Admin's logbook recognises the new name and both former ones, with tests for the new name and its sibling
+- [x] A redirect skill under each old name for one release; its removal is #4576
 
 ### TEST
 
+- [x] `check-plugin-integrity.ps1`: 0 errors
+- [x] Suites logbook, open-issues-gate, pr-body, claim-issue, shared-scripts green
+
 ### DEPLOY: feat/4575-github-issues-sweep
 
-**Score:**
+The three sweep skills are now `github-issues-sweep`, `github-issues-sweep-decisions` and `github-issues-sweep-reviews`, so the name says which tracker a sweep works off now that a Notion sweep is on its way (#4569). Every script, test and doc that named them follows, and Admin's logbook keeps cutting runs recorded under the old names.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Whoever runs a sweep types `/dkj-repo-workflow:github-issues-sweep` (and `-decisions`, `-reviews`) from this release on. The old commands still work for one release as redirects that say so, and go in the release after (#4576).
+
+**Score:** 3
 
 #### Pull Request
 
