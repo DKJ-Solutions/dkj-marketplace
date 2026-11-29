@@ -20,8 +20,9 @@ only for numbers at the start. The deeper questions come **after** the activity,
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private Notion, never in this public plugin. Search Notion for
-the page titled **Instellingen log-mental-block** and take from it:
+Everything personal lives in the owner's private settings, never in this public plugin. Find
+**Instellingen log-mental-block** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the
+vault first, then Notion) and take from it:
 
 - the **menu page** (numbered activities, chosen on a good day), the **main dossier** with its **Patterns**
   heading, and the **Momenten** database (the journal);
@@ -32,7 +33,7 @@ the page titled **Instellingen log-mental-block** and take from it:
 - for step 9's reminder card, the **Tasks data source**. It is optional: without it, no card is made and
   the skill says so in one line.
 
-**No settings page, or no Notion connector: stop and say so in one line.** Never guess a database.
+**No settings found, or no Notion connector: stop and say so in one line.** Never guess a database.
 
 **Out of scope:** the skill does not create the Momenten database or the settings page on a first run (the
 Notion MCP server cannot create a database under a page). The owner sets both up, and the settings page

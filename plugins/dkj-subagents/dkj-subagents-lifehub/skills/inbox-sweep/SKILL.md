@@ -14,8 +14,9 @@ reversible at once (#4206).
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private Notion, never in this public plugin. Search Notion for
-the page titled **Instellingen inbox-sweep** and read it before anything else. It names:
+Everything personal lives in the owner's private settings, never in this public plugin. Find
+**Instellingen inbox-sweep** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the vault
+first, then Notion) and read it before anything else. It names:
 
 - the **owner**, and how to tell the owner's **private Gmail** from a work account (the recipient
   address a thread must carry);
@@ -28,7 +29,7 @@ the page titled **Instellingen inbox-sweep** and read it before anything else. I
 - the **language** rows, notes and the report are written in;
 - the **order** the inbox is processed in, if the owner keeps one (otherwise the default in step 1).
 
-**No settings page, or no Gmail, Google Calendar or Notion connector: stop and say so in one line.**
+**No settings found, or no Gmail, Google Calendar or Notion connector: stop and say so in one line.**
 Never guess a database. **Is the Gmail account not the private one** the settings name: stop and say so.
 
 **Compare a Gmail address the way Gmail delivers to it, not letter for letter** (#4482). For

@@ -13,15 +13,15 @@ PR: content in Notion is visible and reversible at once (#4214). Where
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private Notion, never in this public plugin. This skill reads
-the same database as `agenda-sync`, so it reads the same settings: search Notion for the page titled
-**Instellingen agenda-sync** and take from it the **owner**, the **Agenda data source** and the **view**
+Everything personal lives in the owner's private settings, never in this public plugin. This skill reads
+the same database as `agenda-sync`, so it reads the same settings: find **Instellingen agenda-sync** as
+[`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the vault first, then Notion) and take from it the **owner**, the **Agenda data source** and the **view**
 that shows every row, and the **language** rows are written in. For step 3's task cards it also reads
 the **Tasks data source**, the **relation on Tasks** that points at an Agenda row, and that relation's
 **back-relation on Agenda** (#4279). These three are optional. Without them, step 3 creates no card and
 says so in one line.
 
-**No settings page, or no Notion connector: stop and say so in one line.** Never guess a database.
+**No settings found, or no Notion connector: stop and say so in one line.** Never guess a database.
 
 The Agenda columns: Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, and
 the `agenda-sync` columns Google ID and Vervallen.

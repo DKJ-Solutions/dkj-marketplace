@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Resolves #4582: every lifehub skill searched Notion for its `Instellingen <skill>` page as its first step.
+A consumer moving to a markdown vault needs the same settings read from there, as one shared mechanism the
+per-skill vault issues (#4579-#4581, #4583-#4586) can rely on.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/agenda-sync/settings-lookup.md`: the vault first (`Instellingen <skill>.md` in a folder the
+  consuming repo names), Notion as the fallback, a one-line stop when neither is found, one source read and
+  never merged. Hosted beside `agenda-sync`, whose settings `agenda` already reuses.
+- [x] Step 0 of all seven lifehub skills links to it; each skill's own list of settings is unchanged.
 
 ### TEST
 
+- [x] Read the diff: seven step-0 paragraphs and one new page; no settings list or connector requirement
+  for a write changed. The link and integrity checks run in ship-pr's gate.
+
 ### DEPLOY: feat/4582-lifehub-vault-settings
 
-**Score:**
+Every `dkj-subagents-lifehub` skill now reads its settings from a markdown vault first, as a file
+`Instellingen <skill>.md` in a folder the consuming repo names, and falls back to the Notion page as before
+([`settings-lookup.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/agenda-sync/settings-lookup.md), #4582).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub moving off Notion keeps its skills' settings in its own vault, without a local bridge.
+
+**Score:** 3
 
 #### Pull Request
 

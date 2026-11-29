@@ -12,8 +12,9 @@ is visible and reversible at once (#4214).
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private Notion, never in this public plugin. Search Notion for
-the page titled **Instellingen ai-radar** and read it before anything else. It names:
+Everything personal lives in the owner's private settings, never in this public plugin. Find
+**Instellingen ai-radar** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the vault
+first, then Notion) and read it before anything else. It names:
 
 - the **AI dossier**: its main page, and how to find its child pages (the data source and the filter);
 - the child pages by role: the **sources** page, the page per **topic** (the tool itself, the vendor's
@@ -23,7 +24,7 @@ the page titled **Instellingen ai-radar** and read it before anything else. It n
 - the **repo** to compare a shared prompt with (the owner's plugin marketplace), local path or GitHub;
 - the **language** items are written in.
 
-**No settings page, or no Notion connector: stop and say so in one line.** Never guess a page.
+**No settings found, or no Notion connector: stop and say so in one line.** Never guess a page.
 
 Then fetch and read, before writing anything:
 
