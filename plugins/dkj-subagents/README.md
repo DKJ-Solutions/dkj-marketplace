@@ -448,7 +448,7 @@ the lens in `.claude/specialists/lenses/<group>-<id>-extension.md`. The agent de
 its plugin, and every consuming repo keeps only its repo lens in `.claude/specialists/lenses/`:
 
 - **`dkj-subagents-alpha` (the core team)** → `dkj-subagents-alpha/manuals/` (Chris, Paula, Priya, Rebecca, Vera, Gwen,
-  Uma, Edith, Marlowe, Auden).
+  Uma, Iris, Edith, Marlowe, Auden).
 - **`dkj-subagents-developers` (the developers team)** → `dkj-subagents-developers/manuals/` (Cody, Tycho, Sylvester,
   Tessa, Victor, Sebastian, Ravi, Nolan).
 - **`dkj-subagents-lifehub` (an add-on team)** → `dkj-subagents-lifehub/manuals/` (Astrid, Fiona, Hugo, Ian, Onyx, Rutger).
