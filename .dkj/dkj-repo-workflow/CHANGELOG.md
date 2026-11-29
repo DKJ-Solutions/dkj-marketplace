@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4556-specialist-registry · 20261129-024035Z
+
+Inside this repo one lifehub playbook gains a structural rule.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+In a life hub, the placement role now keeps one **specialist registry** table that the sources, mechanisms and analyses relate to, instead of a hard-coded specialist list on each table, and moves any such list it finds onto the relation. Prevents the drift a first live round measured: four lists already at 11, 6, 6 and 5 names (#4556).
+
+**Score:** 2
+
+#### Pull Request
+
+Knowledge tables relate to one specialist registry instead of hard-coded lists
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4560](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4560)
+
+---
 
 ### DEPLOY: feat/4553-small-change-lane · 20261129-023157Z
 
