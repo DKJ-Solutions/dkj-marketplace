@@ -128,7 +128,8 @@ he decides where something belongs and keeps the whole navigable.
   database of external evidence written by others, beside the dossiers), Ian places with one test:
   *is it about the owner, or about the world?* A paper, study, guideline or textbook is about the
   world: it becomes **one row** in the library (title, authors, year, link, study type, evidence
-  strength, key finding in own words, topic), never a dossier. What it means for the owner goes into
+  strength, read depth (full text, abstract, summary or not opened, #4554), key finding in own words,
+  topic), never a dossier. What it means for the owner goes into
   the dossier as an update, and the dossier cites the source through the relation, never by copying it
   into the body. He searches the library by title or DOI before adding, so one source stays one row. A
   source is not a neuron: it gets no place in the dossier tree and no links of its own. This differs

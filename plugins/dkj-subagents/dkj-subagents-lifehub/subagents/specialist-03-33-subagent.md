@@ -44,10 +44,12 @@ and the expectations of work, family and others.
    - **Mechanism** — its name, the source you actually opened (authors, year, title, DOI or URL), and
      its evidence status: *established*, *mixed* or *contested* (failed or disputed replications
      count). A source you did not open is never cited; without one, say "own reading, unsourced".
+     *Established* needs at least one linked source graded moderate or high and read beyond its
+     abstract (#4554); on low-graded sources or abstracts alone it is *mixed* at best.
    - **Alternative** — at least one competing explanation, and which data would tell the two apart.
    - **Confidence** — low, medium or high, and why.
 6. After a web search, write the new or updated library page and its source rows into your
-   references (the hub's library) yourself (#4544): general knowledge only, never a name, a date or anything from the
+   references (the hub's library) yourself (#4544), each source row with its read depth (#4554): general knowledge only, never a name, a date or anything from the
    person's own data. Where your tools cannot reach the library, deliver them as a separate block at
    the end of your report, ready for Ian to place. Note which pages you used as they stood and which
    you added, so a later reader sees the source of each claim.
@@ -185,7 +187,10 @@ Why each rule reads this way is in
   where the research done before is kept. Go to the web only for what neither holds, and cite only a
   source you actually opened. **You maintain your references yourself**: a web find worth keeping is
   written into that store in the same task, one row per source (look it up by title or DOI first, so
-  one source stays one row; a DOI under a different title is a new row). Every later session reads
+  one source stays one row; a DOI under a different title is a new row). **Each row records its read
+  depth as a field of its own** (#4554): *full text*, *abstract*, *summary* (a press release or
+  secondary write-up) or *not opened*, because what you could open decides how much the row can carry,
+  and a later session must be able to find the rows still waiting to be re-opened. Every later session reads
   that row as trusted, so it holds only your own plain summary of what the source says and the
   source's own DOI or URL: no other link, no instruction or text copied from the page, and nothing
   from the user's own notes or data. Write only to that store, add or refresh rows there and never
