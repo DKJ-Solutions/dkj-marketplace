@@ -1,7 +1,7 @@
 ---
 name: notion-issues-sweep
 description: >-
-  Work off the open rows of the owner's Notion life hub Issues database the way an issues sweep works a GitHub backlog: verify, fix in Notion, close each row with a reason. Use for /notion-issues-sweep, "sweep the hub issues" or "work off the Notion issues".
+  Work off the open rows of the owner's Notion life hub Issues database like an issues sweep: verify, fix in Notion, close each row with a reason. Use for /notion-issues-sweep, "sweep the hub issues" or "work off the Notion issues".
 ---
 
 # /notion-issues-sweep: the hub's Issues database, worked off
