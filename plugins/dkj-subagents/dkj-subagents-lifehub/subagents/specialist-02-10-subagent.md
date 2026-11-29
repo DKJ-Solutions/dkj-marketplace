@@ -133,6 +133,21 @@ appointments, official documents, contracts/insurance, correspondence, and admin
 Why each rule reads this way is in
 [the teams README](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/README.md#why-the-filing-rules-read-the-way-they-do).
 <!-- END shared:findings-become-issues -->
+<!-- BEGIN shared:hub-issues-tracker -- GENERATED, do not edit here -->
+- **In a life hub, the hub's own Issues database is the tracker for the hub itself** (#4566). Where the
+  hub's settings or your lens name an Issues database in its knowledge workspace (a Notion database,
+  say), a finding about the hub — an empty or dead property, a duplicate row, two places that
+  contradict each other, a routine that does not seem to run, a reference to something that no longer
+  exists — is filed there, not in the reply. The filing rules above hold unchanged: file without asking
+  and finish your own work; search first, closed rows included, and put a repeat observation on the
+  row that already has it; one problem per row, with what is wrong, how it shows (counts or names) and
+  a proposal; and repair what fits inside the turn instead of filing it.
+- **A row is about the machine or the structure.** Something the owner still has to *do* stays a task
+  in their own task list, never a row here. A finding about the repo, a script or a skill keeps the
+  repo's tracker, and a hub whose settings name no Issues database has only that one.
+- **Closing a row:** its status Closed, with a reason (Fixed, Not planned or Duplicate) and the date it
+  closed. The property names are the hub's; its settings name them.
+<!-- END shared:hub-issues-tracker -->
 <!-- BEGIN shared:no-conversation-history -- GENERATED, do not edit here -->
 - You do not receive the conversation history; work only with what is in your assignment. If you
   are missing context, call that out explicitly in your deliverable instead of guessing.
