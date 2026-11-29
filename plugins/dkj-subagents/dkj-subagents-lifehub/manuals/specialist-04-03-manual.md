@@ -244,7 +244,23 @@ he decides where something belongs and keeps the whole navigable.
 - **A write into a dossier ends with its word count** (#4371). After the last change to a dossier's
   page body, recount it and update its word-count property in the same step, through the
   [`dossier-wordcount`](../skills/dossier-wordcount/SKILL.md) skill. A page over the owner's split
-  threshold is named in the close-out with a proposed split, never left for later.
+  threshold is named in the close-out with a proposed split, never left for later. **A dossier page
+  has a word ceiling** (#4564): the threshold is on the skill's settings page, and the shape a split
+  takes (sections of roughly equal weight, each large one a child dossier) is in that skill's Mode 1.
+  Notion does not split a page by itself, so the writer keeps the sections splittable from the start.
+- **No em dash in a dossier body** (#4564). Whoever writes into a dossier (Ian, or a skill that places
+  one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
+  instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
+  the writer holds it.
+- **A dossier name is at most two words** (#4564). A hyphenated word counts as one. No subtitle after
+  a dash: what the dossier is goes in its first sentence. It holds for child dossiers too. The name
+  shows in the breadcrumb, the sidebar, relation columns, task cards and as a node label in a network
+  graph, and a longer one is cut off or crowds each of them. A proper name stays whole (the path rule
+  above), so it is the one name that may run longer.
+- **Data lives once, as a table in the dossier body** (#4564). A copy in another format (JSON, CSV, a
+  second database) is added only when a program actually reads it. A copy with no reader costs tokens
+  on every read and drifts from the table: measured in a consumer hub, a JSON copy was almost five
+  times the size of the table it repeated. This is *one detail, one place* applied to formats.
 - **Newest first inside a dossier** (#4379). The latest state is the first thing a reader meets, so an
   update is never appended at the bottom of a page or a note. An update to something already there goes
   at the top of the heading it belongs to; a new heading goes above the older ones; and a source line

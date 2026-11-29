@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4564-dossier-writing-rules · 20261129-125844Z
+
+Inside this repo one lifehub playbook and one lifehub skill gain writing rules.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+In a life hub, the placement role now holds four writing rules for every dossier it writes: no em dash in the body, a name of at most two words (a hyphenated word counts as one, a proper name stays whole), data kept once as a table unless a program reads another format, and a page written in splittable sections under its word ceiling. The `dossier-wordcount` skill names the shape of a split: each large section becomes a child dossier, and the parent keeps the summary. A hub can drop the local copy of these rules from its settings page (#4564).
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual carries the dossier writing rules
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4568](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4568)
+
+---
 
 ### DEPLOY: feat/4562-gate-small-change-lane · 20261129-031023Z
 
