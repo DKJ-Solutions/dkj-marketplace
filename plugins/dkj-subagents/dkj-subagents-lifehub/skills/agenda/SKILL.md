@@ -17,9 +17,10 @@ Everything personal lives in the owner's private settings, never in this public 
 the same database as `agenda-sync`, so it reads the same settings: find **Instellingen agenda-sync** as
 [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the vault first, then Notion) and take from it the **owner**, the **Agenda data source** and the **view**
 that shows every row, and the **language** rows are written in. For step 3's task cards it also reads
-the **Tasks data source**, the **relation on Tasks** that points at an Agenda row, and that relation's
-**back-relation on Agenda** (#4279). These three are optional. Without them, step 3 creates no card and
-says so in one line.
+where Tasks lives: in Notion the **Tasks data source**, the **relation on Tasks** that points at an
+Agenda row, and that relation's **back-relation on Agenda** (#4279); in a vault the **Tasks folder**, its
+**file-name pattern**, and the **frontmatter key** on a card that links to an Agenda file (#4594). These
+are optional. Without them, step 3 creates no card and says so in one line.
 
 **The Agenda lives in a Notion database or in a markdown vault folder** (one file per row, the columns
 as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings found, or no access to the
@@ -77,13 +78,19 @@ back at once, without asking first:
   language the settings name. Its deadline is the action's moment. Its relation (the one the settings
   name) points at the Agenda row. Take the property names from the Tasks data source's own schema, and
   never assume them. The Agenda holds the rhythm, and Tasks holds one card per occurrence.
-  **With the Agenda in the vault, step 3 creates no card** and says so in one line: a Notion relation
-  cannot point at a vault file, and without it the duplicate check below has nothing to read.
-  **Check for a duplicate first, so a second run does not create the card again.** The Agenda row's
-  back-relation is already in step 1's fetch, so read the cards it lists. When one of them has a deadline
-  inside this occurrence's span (from the date minus Vooraf (dagen) up to the date itself), create
-  nothing, and name the existing card instead. A card for last year's occurrence of a yearly date falls
-  outside that span, so it does not count.
+  **With the Agenda in the vault, the card goes in the vault too** (#4594): a new file in the Tasks
+  folder, named by the settings' pattern with no `/`, `\` or `..` in the name. Its keys are the
+  frontmatter keys of the existing card files, never assumed (an empty folder: no card, said in one
+  line), and the link key the settings name holds
+  the Agenda file as a wikilink with its path (`[[folder/Name|Name]]`). **Agenda and Tasks on different
+  stores** (one in Notion, one in the vault): create no card, and say so in one line, because neither
+  store can link to the other.
+  **Check for a duplicate first, so a second run does not create the card again.** In Notion the Agenda
+  row's back-relation is already in step 1's fetch, so read the cards it lists. A vault link runs one
+  way, so there read the files in the Tasks folder whose link key points at this Agenda file. When one of
+  those cards has a deadline inside this occurrence's span (from the date minus Vooraf (dagen) up to the
+  date itself), create nothing, and name the existing card instead. A card for last year's occurrence of
+  a yearly date falls outside that span, so it does not count.
 
 ## 4. Move a passed yearly date on
 
