@@ -333,6 +333,13 @@ Assert-TrunkCommit 'git commit --reuse-message=HEAD'       '--reuse-message'    
 Assert-TrunkCommit 'git commit -F msg.txt -m "fold: x"'    '-F beside -m is not guessed at'     -Refused
 Assert-TrunkCommit 'git commit -m "$msg"'                  'a variable message is unreadable'   -Refused
 Assert-TrunkCommit 'git commit -m "$(date)"'               'a command substitution is unreadable' -Refused
+# A backtick escape after a literal allowed prefix is read up to the backtick (#4578).
+Assert-TrunkCommit 'git commit -q -m "release: v7.9.0 release notes`n`nCo-Authored-By: x"' 'a backtick-n trailer after release: passes'
+Assert-TrunkCommit 'git commit -m "fold: x`n`nbody"'       'and after fold:'
+Assert-TrunkCommit 'git commit -m "fix: x`n`nbody"'        'a backtick-n after a refused prefix is still refused' -Refused
+Assert-TrunkCommit 'git commit -m "`$x`n"'                 'an escaped dollar first is no allowed prefix' -Refused
+Assert-TrunkCommit 'git commit -m "release`: x"'           'a backtick inside the prefix cuts it short' -Refused
+Assert-TrunkCommit 'git commit -m "`date`"'                'a bash backtick substitution is refused' -Refused
 Assert-TrunkCommit 'git commit'                            'no message at all (the editor)'     -Refused
 Assert-TrunkCommit 'git commit -a'                         'a commit with only flags'           -Refused
 Assert-TrunkCommit 'git commit -m'                         'a -m with no value'                 -Refused
