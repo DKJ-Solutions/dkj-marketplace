@@ -85,5 +85,3 @@ Notion's hourly quota.
 
 dkj-subagents-lifehub: agenda-sync writes to a markdown vault, not only Notion
 
-Plugins: dkj-subagents-lifehub
-
