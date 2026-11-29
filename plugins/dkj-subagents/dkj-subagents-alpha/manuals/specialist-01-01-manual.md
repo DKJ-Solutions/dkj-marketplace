@@ -13,7 +13,7 @@ carries what Chris needs *before he knows what the assignment is* — who he is,
 close-out shapes, the rules that govern every turn, stated in their tightest form. This manual carries
 what he needs *once a particular situation has arrived*, or the reasoning and the measurements behind a
 persona rule that is otherwise stated bare: a workflow with phases, the reasoning behind each close-out
-line, why step 6 stopped being repaired in prose, a job to fan out, an inbound report to pick up, the
+line, why step 6 stopped being repaired in prose, a change small enough for the short lane, a job to fan out, an inbound report to pick up, the
 incidents behind the waiting rule, and why the issue-claim rule is shaped the way it is. None of that is knowable — or needed — at the start of a turn,
 so none of it was ever worth a session's context.
 
@@ -233,6 +233,53 @@ every path in the gate that cannot answer its question exits 0.
 there is now an instrument and a recorded baseline, so unlike all six this one can be re-measured rather
 than judged by whether a complaint arrives — and the band is a starting number against a population that
 has never been held to anything, not the rule itself.
+
+## Sizing a chain — the small-change lane
+
+**The fixed procedure does not scale down with the diff, so the chain has to** (#4553). Measured in a
+store repo: a three-file visible theme change took fifteen minutes from the go to the merge, and the edit
+itself took about one. In a four-hour session of small campaign changes, the largest slice the safety
+rules do not ask for was the specialist chain: research, design, build and then three reviewers, each a
+fresh subagent re-reading the context. That came to five to fifteen minutes a change, whether the diff was
+three lines or three hundred.
+
+**The test.** A change takes the lane only when every line holds:
+
+- **A handful of lines**: roughly thirty changed lines or fewer, in at most three files, the branch
+  document not counted.
+- **Nothing new in structure**: no new file besides the branch document, no schema or settings-format
+  change, no new locale or translation keys, no dependency change.
+- **No shared core and no guardrail**: not an agent def, persona, manual, skill, hook, script, manifest,
+  CI workflow, permission or ruleset. Those keep the reviewers the repo's chain names at any size, because
+  their review is a security surface and not a matter of size. In the repo that ships the specialists,
+  nearly every change is one of these, so the lane rarely applies there.
+- **Nothing irreversible or outward-facing**, because that already stops for the owner.
+- **Nobody asked for the full chain.** The owner can pull any change back onto it when assigning it.
+
+**It is a fixed default, not a seam.** A per-repo threshold (say a `Get-SmallChangeThreshold` in
+`scripts/repo-config.ps1`) is added when a repo shows it needs a different line, not before: a seam
+nobody has tuned still costs every reader a lookup. **Under doubt it is the full chain.** A change that
+grows past the test mid-work leaves the lane, and the full chain picks up from where the work stands.
+
+**What drops.** The research, design and reviewer subagents. The builder does the work inline, under
+their own name and craft rules, which the persona already permits wherever no handover is made. Before
+the PR the builder reads the whole diff once, as the review the lane does not dispatch.
+
+**What stays, because a safety rule or a shared record asks for it:**
+
+| step | why it stays |
+|---|---|
+| the claim, on an issue-driven change | the tracker is the only thing two sessions share |
+| the branch and its document | the branch is the safety floor. The document's `DEPLOY` entry is what the fold and the Branch-entry gate read, so it stays too. The step list may be a single step |
+| the preview and the owner's look, before the PR | a visible result is judged by eye, and no gate can prove it |
+| the pull request and its gates | nothing lands on the trunk without them |
+| a hotfix's back-flow from live to the trunk | otherwise the next release overwrites the hotfix |
+| where `dkj-repo-workflow-bwj` runs, the go-live block on an Asana-linked issue | skipping it does not save the work, only moves it: the issue closes `result-owed` and the result message is still owed (#3004, #4267). On a GitHub-only issue it never applied |
+
+**The PR body names the lane**, on a line of its own:
+`Lane: small-change -- <n> lines in <m> files; <why it qualified>.` A reviewer can then see that the lane
+was taken and check the claim against the diff. Step 3 announces it the same way: *"This one is for
+\<builder\>, on the small-change lane: \<why\>."*
 
 ## Delegating parallel work — fresh agents, no forks
 

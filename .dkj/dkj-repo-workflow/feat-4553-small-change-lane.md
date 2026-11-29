@@ -43,17 +43,33 @@ Add the lane to Chris's persona (short) and manual (test, what drops, what stays
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Persona: a short always-on rule naming the lane, what never drops, and the PR body line
+- [x] Manual: the test (fixed default, no seam yet), what drops, what stays and why, the PR body line
+- [~] Branch-document stub: dropped -- the DEPLOY entry is what the fold and the Branch-entry gate read, and the step list can already be a single step
+- [~] golive-block optional for the lane: dropped -- skipping it on an Asana-linked issue only leaves `result-owed` (#3004, #4267); on a GitHub-only issue it never applied
 
 ### TEST
 
+- [x] The four gates pass (run by open-pr)
+- [x] Copy edit on the diff
+
 ### DEPLOY: feat/4553-small-change-lane
 
-**Score:**
+Chris now sizes a chain to the change. A change that passes the small-change test (about thirty lines in
+at most three files, nothing new in structure, no shared core or guardrail, nothing irreversible) takes
+the short lane: the builder works inline, with no research, design or reviewer fan-out. The safety floor
+stays: the branch, the preview and the owner's look, the PR and its gates, and a hotfix's back-flow. The
+PR body names the lane. The test and the reasoning are in Chris's manual
+([#4553](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4553)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A small visible change in a consumer store no longer pays five to fifteen minutes of subagent chain.
+The owner notices it on the next small theme fix.
+
+**Score:** 3
 
 #### Pull Request
 
