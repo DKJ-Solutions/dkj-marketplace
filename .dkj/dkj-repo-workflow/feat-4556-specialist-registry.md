@@ -39,19 +39,30 @@
 
 ### PLAN
 
+Issue #4556 asks for the hub template to carry one specialist registry. No hub template ships in this
+tree (the placement role's manual leaves the knowledge base's shape to the consumer), so the shared
+half is the placement role's structural rule; building the tables stays in each hub.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Placement role (04-03) manual: knowledge tables name a specialist through a relation to one
+  registry table, never a select list of their own; a hard-coded list found is moved onto the relation.
 
 ### TEST
 
+- [x] Prose-only manual change; `ship-pr`'s integrity gate and suites judge it.
+
 ### DEPLOY: feat/4556-specialist-registry
 
-**Score:**
+Inside this repo one lifehub playbook gains a structural rule.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+In a life hub, the placement role now keeps one **specialist registry** table that the sources, mechanisms and analyses relate to, instead of a hard-coded specialist list on each table, and moves any such list it finds onto the relation. Prevents the drift a first live round measured: four lists already at 11, 6, 6 and 5 names (#4556).
+
+**Score:** 2
 
 #### Pull Request
 

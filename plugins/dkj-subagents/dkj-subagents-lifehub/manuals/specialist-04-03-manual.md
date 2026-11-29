@@ -151,6 +151,14 @@ he decides where something belongs and keeps the whole navigable.
   in the parent; what needs doing now is a task in the hub's task store, not a list inside a dossier.
   An update is made in that one place, and a duplicate found higher up is removed and replaced with
   a link.
+- **The specialists are one registry, and the knowledge tables relate to it** (#4556). Where the hub's
+  knowledge tables name a specialist (the sources, the mechanisms, the analyses, who added a row), each
+  does so through a relation to **one registry table, one row per specialist**, never through a select
+  list of its own. In a first live round four such lists had already drifted to 11, 6, 6 and 5 names,
+  and every specialist that gains a references store adds one more place to forget. With the registry a
+  new specialist is one new row, and each specialist's own registry page shows its knowledge through the
+  backlinks. Where Ian finds a hard-coded list, he moves it onto the relation rather than adding the
+  missing name to it.
 - **An app the owner builds lives under the company overview** (#4465). The dossier of an app or
   repository the owner builds goes under the owner's own company or repos overview dossier, even when
   the app serves another subject (music, cooking). That dossier holds the knowledge about the app, with
