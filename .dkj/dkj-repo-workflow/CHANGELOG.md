@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4555-analyses-own-home · 20261129-022821Z
+
+Inside this repo two lifehub playbooks gain one rule each.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+In a life hub, the behavioural analyst now delivers each conclusion about the person as **one analysis record** with a status (*open*, then *confirmed*, *revised* or *rejected*, with *replaced by*) and a next-question field, and the placement role files it **beside the dossiers, never in the source library**, its full text once: the dossier links to it and the update is a log line. Prevents what a first live round measured: an analysis table created inside the external-knowledge library, and one conclusion written three times (#4555).
+
+**Score:** 2
+
+#### Pull Request
+
+Analyses about the person: their own home, one full text and a lifecycle
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4558](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4558)
+
+---
 
 ### DEPLOY: feat/4554-references-read-depth · 20261129-020339Z
 
