@@ -39,19 +39,40 @@
 
 ### PLAN
 
+The life hub team gets one shared block (`subagent-shared/hub-issues-tracker.md`) generated into all
+six of its agent defs, rather than the rule copied into three manuals: one source, and every specialist
+that writes into the hub reads it. The hub's settings or lens name where its Issues database lives and
+what its properties are called; the plugin names no IDs and no property names.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `plugins/dkj-subagents/subagent-shared/hub-issues-tracker.md`: where a hub's settings name an
+  Issues database, a finding about the hub is filed there under the ordinary filing rules; a row is
+  about the machine or the structure, never an owner's to-do; closing takes a status, a reason and a date.
+- [x] Sentinels added under `findings-become-issues` in the six `dkj-subagents-lifehub` agent defs and
+  filled by `build-agent-defs.ps1`.
+- [x] The teams README's list of shared blocks names the new one (twenty).
 
 ### TEST
 
+- [x] `build-agent-defs.ps1` updated all six defs; the integrity gate's drift check runs in `ship-pr`.
+
 ### DEPLOY: feat/4566-hub-issues-filing
 
-**Score:**
+The six life hub specialists now carry a shared block, `hub-issues-tracker`, saying that a hub keeping
+its own Issues database is the tracker for findings about the hub itself: filed without asking,
+searched first, one problem per row, closed with a status, a reason and a date. A finding about the
+repo, a script or a skill keeps the repo's tracker.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub whose settings name an Issues database (in Notion, say) gets its findings filed there by the
+specialists rather than left in a reply or a review page. The hub names the database and its property
+names in its own settings; a hub that names none keeps working as before.
+
+**Score:** 3
 
 #### Pull Request
 
