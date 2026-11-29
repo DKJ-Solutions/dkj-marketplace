@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**12 / 14 minor entries** <!-- pending-tally -->
+**13 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4594-agenda-vault-task-cards · 20261129-215742Z
+
+`/agenda` creates a task card again when the Agenda lives in a markdown vault: the card is a file in the
+vault's Tasks folder, linked to the Agenda file by a frontmatter wikilink, and a second run finds it
+through that link instead of creating a duplicate
+([`agenda`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/agenda/SKILL.md), #4594).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose Agenda moved to the vault (#4580) got no task card from `/agenda` at all; once
+their Tasks folder is named in the settings, accepted actions land as cards again.
+
+**Score:** 3
+
+#### Pull Request
+
+agenda: task cards for a vault Agenda
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4606](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4606)
+
+---
 
 ### DEPLOY: fix/4595-settings-lookup-static-boundaries · 20261129-214330Z
 
