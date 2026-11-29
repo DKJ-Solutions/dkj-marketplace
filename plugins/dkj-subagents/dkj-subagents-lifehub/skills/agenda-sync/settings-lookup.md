@@ -34,6 +34,7 @@ A setting a skill marks optional stays optional: a missing key is the same as a 
   nothing from it is copied into a repo, an issue or a pull request.
 - **This page is about reading settings only.** What a skill *writes* (rows, pages, cards,
   files) is each skill's own step, and moving that data into the vault is a separate issue per skill:
-  `notion-issues-sweep` works on either store since #4579, `agenda-sync` since #4580 and `ai-radar`
-  since #4581, the rest follow in #4583 to #4586. So a skill that still writes to Notion keeps the
-  Notion connector in its stop line, for the write, and not for the settings.
+  `notion-issues-sweep` works on either store since #4579, `agenda-sync` since #4580, `ai-radar` since
+  #4581, the placing chain (Ian and Onyx) since #4583 and `dossier-wordcount` since #4584; the rest
+  follow in #4585 and #4586. So a skill that still writes to Notion keeps the Notion connector in its
+  stop line, for the write, and not for the settings.
