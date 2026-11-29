@@ -655,6 +655,9 @@ $repo = Get-RepoName
 # is that reader, and it had no way to ask the question. Same not-repo-owned, travels-with-the-payload
 # reasoning as the libs above; park-lib needs only the native-capture helper, loaded further up.
 . (Join-Path $PSScriptRoot '..\lib\park-lib.ps1')
+# Convert-GitQuotedPath, for the lane gate (#4562): a non-ASCII path arrives C-quoted, and a quoted path
+# matches none of the lane's exclusion patterns. Dependency-free, like the libs above.
+. (Join-Path $PSScriptRoot '..\lib\git-porcelain-lib.ps1')
 
 # WHICH ACCOUNT THE CLAIM CHECK CLAIMS AS (issue #2284) -- Resolve-ClaimAccount, plus the two reads it
 # judges. GUARDED, on closeout-lib's own reasoning: these scripts are mirrored into every consumer's
@@ -2060,6 +2063,62 @@ If the title really does begin with that word, ship it with -Force.
 "@
             exit 1
         }
+    }
+}
+
+# --- LANE GATE: A 'Lane: small-change' CLAIM IS HELD AGAINST THE DIFF (#4562) ----------------------
+#
+# The small-change lane (#4553) drops the reviewer subagents, and it is self-assessed: the builder writes
+# 'Lane: small-change -- <n> lines in <m> files; <why>.' in the PR body and nothing compared that with the
+# diff. This holds the mechanical halves of the lane's test (Chris's manual, "Sizing a chain"): the line
+# and file caps, no new file, and no path on the exclusion list. The security-relevant half, and the
+# structural checks a path cannot show (schema, locale keys), are judgements and stay with the reader. Silent where the body claims no lane, which is nearly every PR.
+#
+# The body read is -Body (or -BodyFile) where one was passed, so a run adding or dropping the line is
+# judged on its new text; otherwise the open PR's own body. Paths are unquoted with Convert-GitQuotedPath,
+# because git C-quotes a non-ASCII path and a quoted path matches none of the exclusion patterns. A binary
+# file counts as zero lines; it still counts as a file, and its path is still held to the list. BEFORE THE GATES, because the remedy costs seconds (drop the line, take the full chain) and
+# the suites cost minutes. NOT -Force-able: a claim the diff contradicts is a fact, and the way past it is
+# to stop claiming the lane, which is always available.
+$laneBody = if ($Body) { $Body } elseif ($existingPr) { [string]$existingPr.body } else { '' }
+if (Test-SmallChangeLaneClaim -Body $laneBody) {
+    $laneTrunk = Get-BranchTrunkName
+    $laneBase = $null
+    foreach ($cand in @("origin/$laneTrunk", $laneTrunk)) {
+        $mb = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'merge-base', $cand, 'HEAD') -DiscardStderr
+        $mbText = ($mb.Output | Out-String).Trim()
+        if ($mb.ExitCode -eq 0 -and $mbText) { $laneBase = $mbText; break }
+    }
+    if (-not $laneBase) {
+        Write-Warning "lane gate: the PR body claims the small-change lane, but no merge base with '$laneTrunk' could be read, so the claim was not checked against the diff."
+    } else {
+        $numstat = Invoke-NativeCapture -FilePath 'git' -Arguments @('-c', 'core.quotePath=true', '-C', $repoRoot, 'diff', '--numstat', '--no-renames', $laneBase, 'HEAD') -DiscardStderr
+        $addedList = Invoke-NativeCapture -FilePath 'git' -Arguments @('-c', 'core.quotePath=true', '-C', $repoRoot, 'diff', '--name-only', '--no-renames', '--diff-filter=A', $laneBase, 'HEAD') -DiscardStderr
+        $addedPaths = @((($addedList.Output | Out-String) -split "`r?`n") | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object { Convert-GitQuotedPath $_ })
+        $laneFiles = @(foreach ($row in @(($numstat.Output | Out-String) -split "`r?`n")) {
+            $cols = "$row" -split "`t", 3
+            if ($cols.Count -lt 3) { continue }
+            $n = 0
+            if ($cols[0] -match '^\d+$') { $n += [int]$cols[0] }
+            if ($cols[1] -match '^\d+$') { $n += [int]$cols[1] }
+            $lanePath = Convert-GitQuotedPath $cols[2].Trim()
+        })
+        $laneIgnore = @((Resolve-BranchFilePath -Kind Cycle -RepoRoot $repoRoot),
+                        $entryPath.Substring($repoRoot.Length).TrimStart('\', '/'))
+        $lane = Get-SmallChangeLaneFindings -Files $laneFiles -IgnorePaths $laneIgnore
+        if ($lane.Findings.Count -gt 0) {
+            Write-Error @"
+lane gate: the PR body claims the small-change lane, and the diff does not qualify - nothing pushed, no PR opened.
+
+  measured against $laneTrunk, the branch document not counted: $($lane.Lines) lines in $($lane.Files) files
+$(($lane.Findings | ForEach-Object { "  - $_" }) -join "`n")
+
+The lane drops the reviewers, so it is held to its test (Chris's manual, "Sizing a chain"). Remove the
+'Lane: small-change' line from the PR body and run the full chain, from where the work stands.
+"@
+            exit 1
+        }
+        Write-Host "lane gate: the small-change claim holds against the diff - $($lane.Lines) lines in $($lane.Files) files, no excluded path. The security half stays with the reader." -ForegroundColor DarkGray
     }
 }
 

@@ -289,7 +289,11 @@ enough.
 **The PR body names the lane**, on a line of its own:
 `Lane: small-change -- <n> lines in <m> files; <why it qualified>.` A reviewer can then see that the lane
 was taken and check the claim against the diff. Step 3 announces it the same way: *"This one is for
-\<builder\>, on the small-change lane: \<why\>."*
+\<builder\>, on the small-change lane: \<why\>."* Where `open-pr` runs, it holds that line against the
+diff before the gates: more than thirty lines, more than three files, a new file, or a shared-core or
+guardrail path each refuse the PR, and the way past is to drop the line and take the full chain (#4562).
+The security-relevant exclusion, and the structural ones it cannot see (a schema or settings-format
+change, new locale keys), stay with the reader.
 
 ## Delegating parallel work — fresh agents, no forks
 

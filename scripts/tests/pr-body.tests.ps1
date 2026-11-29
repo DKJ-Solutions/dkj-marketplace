@@ -1021,6 +1021,58 @@ Assert-Equal '' (Get-ClosingStepNotVisibleAnswer -Content (& $nvDoc '- [ ] somet
 Assert-Equal '' (Get-ClosingStepNotVisibleAnswer -Content "### CREATE`n`n- [x] Build`n`n### TEST`n`n- [~] $nvStep not here" -Steps @($nvStep)) 'not visible: the step under another section does not count'
 Assert-Equal '' (Get-ClosingStepNotVisibleAnswer -Content (& $nvDoc "- [~] $nvStep x") -Steps @()) 'not visible: no configured steps returns empty'
 
+Write-Host "Small-change lane gate (#4562)" -ForegroundColor Cyan
+
+Assert-True (Test-SmallChangeLaneClaim -Body "## Summary`n`nLane: small-change -- 4 lines in 1 file; copy fix.") 'lane: a line of its own is a claim'
+Assert-True (Test-SmallChangeLaneClaim -Body "x`r`n  lane: Small-Change -- 2 lines") 'lane: case and leading space do not matter'
+Assert-True (-not (Test-SmallChangeLaneClaim -Body 'This did not take the Lane: small-change route.')) 'lane: a mention inside a sentence is not a claim'
+Assert-True (-not (Test-SmallChangeLaneClaim -Body '')) 'lane: an empty body claims nothing'
+
+Assert-Equal 'a persona'          (Get-SmallChangeExcludedReason -Path 'plugins/x/personas/p.md') 'excluded: persona'
+Assert-Equal 'a script'           (Get-SmallChangeExcludedReason -Path 'tools\run.ps1') 'excluded: a .ps1 anywhere, backslashes normalised'
+Assert-Equal 'a CI workflow'      (Get-SmallChangeExcludedReason -Path '.github/workflows/ci.yml') 'excluded: CI workflow'
+Assert-Equal 'harness settings'   (Get-SmallChangeExcludedReason -Path '.claude/settings.local.json') 'excluded: .claude/settings*'
+Assert-Equal 'an environment file' (Get-SmallChangeExcludedReason -Path 'config/.env.production') 'excluded: .env.*'
+Assert-Equal 'CODEOWNERS'         (Get-SmallChangeExcludedReason -Path 'CODEOWNERS') 'excluded: CODEOWNERS'
+Assert-Equal 'GitHub configuration' (Get-SmallChangeExcludedReason -Path '.github/dependabot.yml') 'excluded: anything under .github/'
+Assert-Equal 'a CLAUDE.md'        (Get-SmallChangeExcludedReason -Path 'plugins/x/CLAUDE.md') 'excluded: a CLAUDE.md at any depth'
+Assert-Equal 'harness configuration (rules, lenses, approvals)' (Get-SmallChangeExcludedReason -Path '.claude/rules/this-repo.md') 'excluded: anything under .claude/'
+Assert-Equal 'plugin content (shared core)' (Get-SmallChangeExcludedReason -Path 'plugins/p/knowledge/k.md') 'excluded: plugin content'
+Assert-Equal 'an agent definition' (Get-SmallChangeExcludedReason -Path 'agents/sub/x.md') 'excluded: an agent definition below a subfolder'
+Assert-Equal 'tooling configuration' (Get-SmallChangeExcludedReason -Path '.mcp.json') 'excluded: .mcp.json'
+Assert-Equal 'an environment file' (Get-SmallChangeExcludedReason -Path '.envrc') 'excluded: .envrc'
+Assert-Equal 'a script' (Get-SmallChangeExcludedReason -Path ('scripts/' + [char]0x00E9 + '.ps1')) 'excluded: a non-ASCII script path'
+. (Join-Path $PSScriptRoot '..\lib\git-porcelain-lib.ps1')
+Assert-Equal 'a script' (Get-SmallChangeExcludedReason -Path (Convert-GitQuotedPath '"scripts/\303\251.ps1"')) 'excluded: a C-quoted non-ASCII path once unquoted (#4562 review)'
+Assert-True (-not (Test-SmallChangeLaneClaim -Body 'Lane: small-change-ish')) 'lane: small-change-ish is not a claim'
+Assert-Equal 'a manifest or dependency file' (Get-SmallChangeExcludedReason -Path 'package.json') 'excluded: package.json'
+Assert-Equal ''                   (Get-SmallChangeExcludedReason -Path 'sections/header.liquid') 'not excluded: a theme section'
+Assert-Equal ''                   (Get-SmallChangeExcludedReason -Path 'docs/guide.md') 'not excluded: a doc'
+
+$doc = '.dkj/dkj-repo-workflow/feat-1-x.md'
+$ok = Get-SmallChangeLaneFindings -IgnorePaths @($doc) -Files @(
+    [pscustomobject]@{ Path = 'sections/header.liquid'; Lines = 12; Added = $false },
+    [pscustomobject]@{ Path = 'locales/en.default.json'; Lines = 2; Added = $false },
+    [pscustomobject]@{ Path = $doc; Lines = 80; Added = $true })
+Assert-Equal 0 $ok.Findings.Count 'lane: a qualifying diff has no findings; the branch document is not counted'
+Assert-Equal 14 $ok.Lines 'lane: lines exclude the branch document'
+Assert-Equal 2 $ok.Files 'lane: files exclude the branch document'
+
+$big = Get-SmallChangeLaneFindings -Files @(
+    [pscustomobject]@{ Path = 'a.liquid'; Lines = 20; Added = $false },
+    [pscustomobject]@{ Path = 'b.liquid'; Lines = 11; Added = $false })
+Assert-Equal 1 $big.Findings.Count 'lane: 31 lines is over the cap'
+Assert-True ($big.Findings[0] -match '31 changed lines') 'lane: the line finding names the count'
+
+$many = Get-SmallChangeLaneFindings -Files @('a', 'b', 'c', 'd' | ForEach-Object { [pscustomobject]@{ Path = "$_.css"; Lines = 1; Added = $false } })
+Assert-True (@($many.Findings | Where-Object { $_ -match '4 files' }).Count -eq 1) 'lane: four files is over the cap'
+
+$new = Get-SmallChangeLaneFindings -Files @([pscustomobject]@{ Path = 'snippets/new.liquid'; Lines = 5; Added = $true })
+Assert-True ($new.Findings[0] -match 'a new file') 'lane: a new file is a finding'
+
+$core = Get-SmallChangeLaneFindings -Files @([pscustomobject]@{ Path = 'plugins/p/skills/s/SKILL.md'; Lines = 1; Added = $false })
+Assert-True ($core.Findings[0] -match 'a skill -- excluded') 'lane: one line in a skill is still excluded'
+
 Write-Host ""
 if ($script:fail -gt 0) {
     Write-Host "FAILS: $($script:fail) failed, $($script:pass) passed." -ForegroundColor Red
