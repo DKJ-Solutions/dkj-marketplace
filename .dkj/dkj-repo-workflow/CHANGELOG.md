@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**11 / 13 minor entries** <!-- pending-tally -->
+**12 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4595-settings-lookup-static-boundaries · 20261129-214330Z
+
+The lifehub `settings-lookup` page no longer lists which skills already write to a markdown vault
+(#4595). That list went stale twice as the sibling vault branches landed and collided on the same
+line; the page now says each skill's own step names its store.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Prevents the next skill that moves to a vault from conflicting with every other branch on one shared line.
+
+**Score:** 1
+
+#### Pull Request
+
+settings-lookup Boundaries line stops enumerating per-skill vault status
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4605](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4605)
+
+---
 
 ### DEPLOY: feat/4583-vault-placing-chain · 20261129-210014Z
 
