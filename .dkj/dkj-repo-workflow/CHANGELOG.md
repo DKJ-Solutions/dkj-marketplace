@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**8 / 10 minor entries** <!-- pending-tally -->
+**9 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4602-scheduled-task-pause-consent · 20261129-204137Z
+
+The orchestrator skill now tells a chat session to list each scheduled task with its intended action
+(pause, rewrite, delete) and get one in-chat yes before calling `update_trigger`, instead of acting on a
+goal-level request and meeting classifier refusals; it also notes that a cloud task cannot reach a local
+vault, so moving one there means recreating it with `requires_local_device`
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-alpha/skills/orchestrator/SKILL.md), #4602).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A chat session moving the owner's scheduled tasks asks once, up front, instead of half-failing a batch of
+calls and retrying the refusals.
+
+**Score:** 2
+
+#### Pull Request
+
+Pausing or rewriting a scheduled task: list it, then one in-chat yes
+
+Plugins: dkj-subagents-alpha
+
+[PR #4603](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4603)
+
+---
 
 ### DEPLOY: feat/4581-ai-radar-vault · 20261129-202302Z
 
