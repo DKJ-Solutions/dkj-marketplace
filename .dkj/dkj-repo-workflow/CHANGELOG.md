@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4579-vault-issues-sweep · 20261129-174409Z
+
+`notion-issues-sweep` in `dkj-subagents-lifehub` now also works off a life hub's Issues kept as markdown
+files in a vault: it reads the open files locally, closes an issue with one file edit, and files a new
+issue as a new file with the next number; the settings say which store holds them
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/notion-issues-sweep/SKILL.md), #4579).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub that moved its Issues to a vault drops its local bridge skill and sweeps them with the shared
+one, without Notion's hourly quota.
+
+**Score:** 3
+
+#### Pull Request
+
+dkj-subagents-lifehub: issues sweep on a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4590](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4590)
+
+---
 
 ### DEPLOY: feat/4582-lifehub-vault-settings · 20261129-170815Z
 
