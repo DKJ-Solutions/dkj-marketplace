@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4571-provider-neutral-cloud-store · 20261129-140430Z
+
+Inside this repo a skill is renamed and the rule that points at it is reworded.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+The "what belongs in git" rule no longer names OneDrive as the one place user content goes: it names a synced cloud store (OneDrive, Google Drive or another synced folder), and a repo states which in its own facts. The skill that moves the data is now `move-data-to-cloud`, with the store root per provider as a seam; `move-data-to-onedrive` still answers for one release as a pointer to it, and goes in the release after (#4571).
+
+**Score:** 2
+
+#### Pull Request
+
+The what-belongs-in-git rule and its skill name any cloud store, not OneDrive
+
+Plugins: dkj-repo-workflow-dkj, dkj-subagents-developers, dkj-subagents-lifehub
+
+[PR #4574](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4574)
+
+---
 
 ### DEPLOY: feat/4566-hub-issues-filing · 20261129-135001Z
 
