@@ -1,14 +1,19 @@
 ---
 name: ai-radar
 description: >-
-  Collect Claude Code tips and updates into a life hub's Notion AI dossier, from followed sources or a pasted post. Use for /ai-radar, "any new Claude Code updates?" or a shared AI post.
+  Collect Claude Code tips and updates into a life hub's AI dossier, in Notion or a markdown vault, from followed sources or a pasted post. Use for /ai-radar, "any new Claude Code updates?" or a shared AI post.
 ---
 
 # /ai-radar: Claude Code tips into the AI dossier, without duplicates
 
 **Ian (04-03, Information Architect) owns this skill: he places.** Rebecca (03-07, Research Specialist,
-core team) fetches and summarizes. They work directly in Notion, with no branch or PR: content in Notion
-is visible and reversible at once (#4214).
+core team) fetches and summarizes. They work directly in the hub's own store, with no branch or PR: that
+content is visible and reversible at once (#4214).
+
+**The dossier lives in one of two stores, and only where it is read and written differs** (#4581): a
+**Notion** page tree, or a **markdown vault** such as Obsidian, one file per page with its properties
+as YAML frontmatter. The settings say which. Both modes, the duplicate rule and the append-only rule are
+the same in either.
 
 ## 0. Read the settings first
 
@@ -16,15 +21,18 @@ Everything personal lives in the owner's private settings, never in this public 
 **Instellingen ai-radar** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the vault
 first, then Notion) and read it before anything else. It names:
 
-- the **AI dossier**: its main page, and how to find its child pages (the data source and the filter);
+- **where the AI dossier lives**: in Notion, its main page and how to find its child pages (the data
+  source and the filter); *or* the vault **folder** that holds it, and which file is its main page;
 - the child pages by role: the **sources** page, the page per **topic** (the tool itself, the vendor's
   models, API and apps, agent patterns and ways of working) and the **prompts** page. A topic page may
   sit at any depth below the dossier, for example under an intermediate **Products** page, so take each
-  page from the settings page and never assume it is a direct child;
+  page from the settings page and never assume it is a direct child (in the vault, a file may sit in a
+  subfolder the same way);
 - the **repo** to compare a shared prompt with (the owner's plugin marketplace), local path or GitHub;
 - the **language** items are written in.
 
-**No settings found, or no Notion connector: stop and say so in one line.** Never guess a page.
+**No settings found, or no access to the store they name** (no Notion connector, or a vault folder that
+is not there): **stop and say so in one line.** Never guess a page, a file or a folder.
 
 Then fetch and read, before writing anything:
 
@@ -36,10 +44,13 @@ Then fetch and read, before writing anything:
 An item belongs to the page of the topic it is about, as the settings page lists them (#4463), directly
 under the marker line that page carries for new items. The topic is what the item is about, not who
 published it: an article on the vendor's blog about building agents belongs on the agent-patterns page.
-A new product gets its own page beside the other product pages once its first item arrives. Write with `notion-update-page` (insert new text, only ever add to existing text), in exactly the
-format the page shows, and **newest first** (Ian's rule, #4379): a new item goes directly under that
-marker line, above the older items, and an addition to an existing item goes at the top of it, its
-newest source first.
+A new product gets its own page beside the other product pages once its first item arrives. Write in
+exactly the format the page shows, only ever adding to existing text: in Notion with
+`notion-update-page` (insert new text), **in the vault as an edit of the file** that inserts the new
+lines and changes nothing else, frontmatter included; a new product page there is a new file beside the
+other product files, with the same frontmatter keys. Always **newest first** (Ian's rule, #4379): a new
+item goes directly under that marker line, above the older items, and an addition to an existing item
+goes at the top of it, its newest source first.
 
 ## Mode 1: the inbox (the owner pastes something)
 
@@ -47,8 +58,9 @@ newest source first.
    (Claude in Chrome, that one post only); if that fails, ask them to paste the text. Find the
    **original** the post refers to (the release note, the docs page) and link it as the first source,
    the post as the second.
-2. **Is it already there?** Search the dossier's pages (`notion-search` within the dossier) for the
-   setting, command or feature name. If it is, add to that item under the duplicate rule. If not, a new
+2. **Is it already there?** Search the dossier's pages for the setting, command or feature name: in
+   Notion with `notion-search` within the dossier, in the vault with a text search over the dossier's
+   folder (local, no quota). If it is, add to that item under the duplicate rule. If not, a new
    item with the verdict the main page gives a new item.
 3. **A prompt** (somebody shares an instruction to give Claude) goes on the prompts page, in its format.
    Describe it in your own words and link the original; never copy the text. Search the repo the
@@ -80,9 +92,12 @@ hand it the items still awaiting a verdict, and record the finding and advice it
 
 ## Close
 
-- **Check what you wrote:** fetch the changed pages again and confirm *last processed* moved and no
-  item stands twice.
+- **Check what you wrote:** read the changed pages or files again and confirm *last processed* moved
+  and no item stands twice.
 - **Recount every changed dossier page** with [`dossier-wordcount`](../dossier-wordcount/SKILL.md)
-  (mode 1), and name a page over the split threshold in the summary.
+  (mode 1), and name a page over the split threshold in the summary. For a dossier in the vault, until
+  that skill covers one (#4584), pass the changed file to its counter directly and name the count.
+- **The vault lives outside git**: nothing from the dossier is copied into a repo file, a GitHub issue
+  or a pull request.
 - **The summary is short:** per source how many new items and how many additions, and the new items'
   names. A source that could not be read is named.

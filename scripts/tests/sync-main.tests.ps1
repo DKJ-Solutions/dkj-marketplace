@@ -785,7 +785,15 @@ try {
     # SINCE #4152 THE RUN MERGES THE BRANCH ITSELF, so a squash seam is overridden rather than warned about:
     # the merge is a merge commit, and the warning is left for the printed fallback (a push that failed).
     $r = Invoke-SyncWithFakeGh -Dir $sq -Mirror $sqMirror -Extra @('-ReconcileBase')
-    Assert-True (@($r.Calls | Where-Object { $_ -eq 'pr merge --merge' }).Count -eq 1) 'recbase/squash: a squash seam still merges this branch with a merge commit'
+    $sqMerges = @($r.Calls | Where-Object { $_ -eq 'pr merge --merge' }).Count
+    Assert-True ($sqMerges -eq 1) 'recbase/squash: a squash seam still merges this branch with a merge commit'
+    # FAILED ONCE UNDER THE 15-LANE GATE AND PASSED ALONE (#4598), with nothing printed to tell why. So a
+    # failure here shows what the fake gh recorded and how the run ended, for the next recurrence to read.
+    if ($sqMerges -ne 1) {
+        Write-Host "         exit code: $($r.Code); fake gh calls ($(@($r.Calls).Count)): $(@($r.Calls) -join ' | ')" -ForegroundColor Yellow
+        Write-Host '         last lines of the run:' -ForegroundColor Yellow
+        @($r.Out -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 15) | ForEach-Object { Write-Host "           $_" -ForegroundColor Yellow }
+    }
     Assert-True (@($r.Calls | Where-Object { $_ -like 'pr merge*' -and $_ -ne 'pr merge --merge' }).Count -eq 0) 'recbase/squash: and never with the seam''s squash'
     $sqSrc = Get-Content -LiteralPath $Script -Raw
     Assert-True ($sqSrc -match 'Get-PrMergeMethod answers "squash"') 'recbase/squash: the fallback warning names the seam by the name it actually has'

@@ -2,7 +2,159 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4581-ai-radar-vault · 20261129-202302Z
+
+`ai-radar` in `dkj-subagents-lifehub` now also writes a life hub's AI dossier kept as markdown files in a
+vault: it searches the dossier folder locally for duplicates and adds each item with an append-only edit
+of the file, newest first, as before; the settings say which store holds the dossier
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/ai-radar/SKILL.md), #4581).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its AI dossier off Notion, and its scheduled `ai-radar` run keeps filling it from the
+local vault.
+
+**Score:** 3
+
+#### Pull Request
+
+ai-radar writes to a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4591](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4591)
+
+---
+
+### DEPLOY: fix/4598-sync-main-squash-assert-diagnostic · 20261129-192702Z
+
+When the `recbase/squash` merge assert in `sync-main.tests.ps1` fails, it now prints the run's exit code,
+the calls the fake `gh` recorded and the run's last lines (#4598). It failed once under the 15-lane local
+gate and passed alone, with nothing printed to explain why.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a test-suite diagnostic in this repo only.
+
+**Score:** N/A
+
+#### Pull Request
+
+sync-main suite: the recbase/squash assert prints what it saw when it fails
+
+[PR #4600](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4600)
+
+---
+
+### DEPLOY: feat/4584-dossier-wordcount-vault · 20261129-191422Z
+
+`dossier-wordcount` works on a dossier kept in a markdown vault as well as in Notion (#4584). The settings
+name the vault folder and the frontmatter key; the writer passes the dossier file to the counter with the
+new `-SkipFrontmatter` switch, so the properties are never counted, and writes the count back as one key
+edit. The recount mode lists the folder instead of querying Notion. The count is still written rather
+than computed in a view, so both stores keep one counting rule.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub moving its dossiers to a vault keeps the word count and the split threshold working there,
+without a second counter.
+
+**Score:** 2
+
+#### Pull Request
+
+dossier-wordcount on a markdown vault
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4599](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4599)
+
+---
+
+### DEPLOY: feat/4586-inbox-sweep-vault · 20261129-185952Z
+
+`inbox-sweep` in `dkj-subagents-lifehub` now also works with a life hub whose databases sit in a markdown
+vault: it searches the vault folder before placing, re-reads the written file before it archives a
+thread, and needs Notion only for a destination still kept there; the settings say which store holds
+each database ([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/inbox-sweep/SKILL.md), #4586).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its dossiers, Agenda or tasks out of Notion one at a time and keep sweeping its inbox
+to zero, with the archive gate still proving each fact landed.
+
+**Score:** 3
+
+#### Pull Request
+
+dkj-subagents-lifehub: inbox-sweep verifies against a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4597](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4597)
+
+---
+
+### DEPLOY: feat/4585-mental-block-vault · 20261129-185513Z
+
+`log-mental-block` in `dkj-subagents-lifehub` now also keeps its journal in a markdown vault: each stuck
+moment is one file in a folder the settings name, its numbers as frontmatter and its chapter as the body;
+the steps and the follow-up are unchanged
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/log-mental-block/SKILL.md), #4585).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its Momenten journal off Notion without losing the stuck button.
+
+**Score:** 3
+
+#### Pull Request
+
+log-mental-block writes to a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4596](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4596)
+
+---
+
+### DEPLOY: feat/4580-agenda-sync-vault · 20261129-183924Z
+
+`agenda-sync` and `agenda` in `dkj-subagents-lifehub` now also work on a life hub's Agenda kept as
+markdown files in a vault: the sync reads the files locally, writes a new event as a new file and an
+update as frontmatter keys, and still deletes nothing; the settings say which store holds the Agenda
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/agenda-sync/SKILL.md), #4580).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its Agenda out of Notion and keep the unattended calendar sync running, without
+Notion's hourly quota.
+
+**Score:** 3
+
+#### Pull Request
+
+dkj-subagents-lifehub: agenda-sync writes to a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4592](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4592)
+
+---
 
 ### DEPLOY: feat/4579-vault-issues-sweep · 20261129-174409Z
 
