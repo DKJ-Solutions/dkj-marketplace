@@ -4,6 +4,7 @@
 
 | Version | Date | Type | Title |
 |---|---|---|---|
+| [7.9.0](audience/7.x/7.9.0.md) | 2026-11-29 | Minor | Minor release |
 | [7.8.0](audience/7.x/7.8.0.md) | 2026-11-27 | Minor | Minor release |
 | [7.7.0](audience/7.x/7.7.0.md) | 2026-11-27 | Minor | Minor release |
 | [7.6.0](audience/7.x/7.6.0.md) | 2026-11-25 | Minor | Minor release |
