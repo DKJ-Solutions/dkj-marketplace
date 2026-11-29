@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**7 / 9 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4581-ai-radar-vault · 20261129-202302Z
+
+`ai-radar` in `dkj-subagents-lifehub` now also writes a life hub's AI dossier kept as markdown files in a
+vault: it searches the dossier folder locally for duplicates and adds each item with an append-only edit
+of the file, newest first, as before; the settings say which store holds the dossier
+([`SKILL.md`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/ai-radar/SKILL.md), #4581).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub can move its AI dossier off Notion, and its scheduled `ai-radar` run keeps filling it from the
+local vault.
+
+**Score:** 3
+
+#### Pull Request
+
+ai-radar writes to a markdown vault, not only Notion
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4591](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4591)
+
+---
 
 ### DEPLOY: fix/4598-sync-main-squash-assert-diagnostic · 20261129-192702Z
 
