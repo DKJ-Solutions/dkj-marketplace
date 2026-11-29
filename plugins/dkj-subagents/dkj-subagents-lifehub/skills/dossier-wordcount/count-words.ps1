@@ -19,6 +19,10 @@
     It reads a file (-Path) or a string (-Text), prints the count on the first line and, with
     -Threshold, a second line when the count is above it. It writes nothing and calls nothing.
 
+    A dossier kept in a markdown vault is a file whose properties sit in a YAML frontmatter block
+    above the body (#4584). -SkipFrontmatter drops that block before counting, so the property keys
+    and values (the word count itself among them) are never counted as words.
+
 .PARAMETER Path
     A file holding the page body, as notion-fetch returned it. Read as UTF-8.
 
@@ -28,14 +32,22 @@
 .PARAMETER Threshold
     The owner's split limit, from the settings page. When the count is above it, a second line says so.
 
+.PARAMETER SkipFrontmatter
+    Drop a leading YAML frontmatter block (a first line '---' up to the next line '---') before
+    counting. For a vault file; a Notion body has none, and without the switch nothing is dropped.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File count-words.ps1 -Path body.md -Threshold 1500
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File count-words.ps1 -Path 'Dossiers\Health.md' -SkipFrontmatter -Threshold 1500
 #>
 [CmdletBinding(DefaultParameterSetName = 'Path')]
 param(
     [Parameter(Mandatory, ParameterSetName = 'Path', Position = 0)][string]$Path,
     [Parameter(Mandatory, ParameterSetName = 'Text')][AllowEmptyString()][string]$Text,
-    [int]$Threshold = 0
+    [int]$Threshold = 0,
+    [switch]$SkipFrontmatter
 )
 $ErrorActionPreference = 'Stop'
 
@@ -63,6 +75,11 @@ if ($PSCmdlet.ParameterSetName -eq 'Path') {
         exit 1
     }
     $Text = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $Path).Path, [System.Text.Encoding]::UTF8)
+}
+
+if ($SkipFrontmatter -and $Text) {
+    # Only a block that opens on the very first line is frontmatter; a '---' rule further down is body.
+    $Text = [regex]::Replace($Text, '\A---[ \t]*\r?\n(?:.*?\r?\n)?---[ \t]*(?:\r?\n|\z)', '', 'Singleline')
 }
 
 $count = Get-DossierWordCount -Body $Text

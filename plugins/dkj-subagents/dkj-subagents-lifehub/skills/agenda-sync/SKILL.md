@@ -1,40 +1,49 @@
 ---
 name: agenda-sync
 description: >-
-  Sync Google Calendar into a life hub's Notion Agenda database, Google as source; runs unattended too. Use for /agenda-sync, "sync the agenda" or "is the agenda still right".
+  Sync Google Calendar into a life hub's Agenda (Notion database or markdown vault), Google as source; runs unattended too. Use for /agenda-sync, "sync the agenda" or "is the agenda still right".
 ---
 
-# /agenda-sync: Google Calendar into the Notion Agenda
+# /agenda-sync: Google Calendar into the Agenda
 
-**Astrid (02-10, Personal Assistant) owns this skill.** She works directly in Notion and Google
-Calendar, with no branch or PR: content in Notion is visible and reversible at once.
+**Astrid (02-10, Personal Assistant) owns this skill.** She works directly in the hub's own store and in
+Google Calendar, with no branch or PR: that content is visible and reversible at once.
 
-**Google Calendar is the source, Notion follows.** The owner adds most events on their phone, so on
+**The Agenda lives in one of two stores, and only steps 0, 1 and the writes differ** (#4580): a **Notion
+database** (one row per event), or a **markdown vault** such as Obsidian (one file per event, its
+columns as YAML frontmatter). The settings say which. The procedure itself is the same in both. Below,
+a "row" is a Notion row or a vault file.
+
+**Google Calendar is the source, the Agenda follows.** The owner adds most events on their phone, so on
 any difference Google wins (#4204).
 
 ## 0. Read the settings first
 
-Everything personal lives in the owner's private settings, never in this public plugin. Find
+Everything personal lives in the owner's private settings, never in this public plugin, and no database
+ID and no path is written here. Find
 **Instellingen agenda-sync** as [`settings-lookup.md`](settings-lookup.md) says (the vault first, then
 Notion) and read it before anything else. It names:
 
 - the **owner**, the default for the Wie column;
-- the **Agenda data source** (`collection://...`) and a **view** (`view://...`) that shows every row;
+- **where the Agenda lives**: the Notion **Agenda data source** (`collection://...`) and a **view**
+  (`view://...`) that shows every row, *or* the vault **folder** that holds one file per event, and the
+  file-name pattern;
 - which Google calendars **do not count** (the primary calendar is the source);
 - the **row conventions**: the language rows are written in, how a birthday title becomes Wat and
   Wie, how Google names birthdays imported from contacts, and the closing text of a new row's Notitie;
 - optionally, **words that do not count** for the near-duplicate signal (step 4): common title words in
   the owner's language, such as "bij" or "verjaardag".
 
-**No settings found, or no Google Calendar or Notion connector: stop and say so in one line.** Never
-guess a database.
+**No settings found, no Google Calendar connector, or no access to the store they name (no Notion
+connector, or a vault folder that is not there): stop and say so in one line.** Never guess a database
+or a folder.
 
 ## The Agenda columns
 
 Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, **Google ID**,
-**Vervallen** and **Gesignaleerd** (text, step 4). If Gesignaleerd is missing, add it once as a text
-property. Adding a column deletes nothing. Fetch the rows in **view mode** on the view the settings name, not in SQL or rows mode:
-those share an hourly quota.
+**Vervallen** and **Gesignaleerd** (text, step 4). In Notion they are the database's properties. In the
+vault they are the **frontmatter keys** of one file per row, named as the settings name them. If Gesignaleerd is missing, add it once, as
+a text property in Notion or as a key in the files that need it. Adding a column or key deletes nothing.
 
 **The key is `Google ID`**: the `id` of a single event, or the `recurringEventId` of a series. With it
 an event is found again after it was moved or renamed.
@@ -47,17 +56,21 @@ an event is found again after it was moved or renamed.
 2. **Fold a series into one event**: every instance with the same `recurringEventId` is one row, dated
    at its next instance. Read the recurrence with `get_event` on the `recurringEventId` (the
    `recurrence` field).
-3. **Notion:** every Agenda row in view mode (follow `has_more`).
+3. **The Agenda rows:**
+   - **Notion: every row in view mode** on the view the settings name (follow `has_more`), **not in SQL
+     or rows mode**: those share an hourly quota.
+   - **Vault: read the files in the Agenda folder** and their frontmatter. That read is local, with no
+     quota.
 
 ## 2. Compare and update
 
 Per Google event (or series):
 
-| What Notion has | What you do |
+| What the Agenda has | What you do |
 |---|---|
 | A row with the same `Google ID` | Update what differs: Wat, Datum and Jaarlijks. Leave the rest |
 | No row with that ID, but a row without an ID on the same date with (nearly) the same name | The same event: set its `Google ID` and update as above |
-| No row | Create one (below) |
+| No row | Create one (below). In the vault that is a **new file**, named by the settings' pattern from the title and date alone (no `/`, `\` or `..` in the name, so it lands in that folder) |
 
 **How a Google event becomes a row:**
 
@@ -72,15 +85,18 @@ Per Google event (or series):
 - **Notitie** on creation: the Google description and location, plus the closing text from the
   settings.
 
-**The sync never overwrites** Notitie (after creation), Dossier, Vooraf (dagen) or Wie. The owner or
-another skill fills those in Notion, and they do not exist in Google.
+**An update in the vault edits frontmatter keys only.** The body of the file, where Notitie may live
+after creation, is never rewritten.
 
-## 3. What only Notion still has
+**The sync never overwrites** Notitie (after creation), Dossier, Vooraf (dagen) or Wie. The owner or
+another skill fills those in the Agenda, and they do not exist in Google.
+
+## 3. What only the Agenda still has
 
 - **A row with a `Google ID` whose event is no longer in the fetched list**: check with `get_event`
   whether it is really gone. An event more than 12 months out, or a yearly series, is not gone. If it
-  is cancelled or not found (404), switch **Vervallen** on. Never delete the row: Notion asks the
-  owner to confirm a delete, and the report names the row.
+  is cancelled or not found (404), switch **Vervallen** on (in the vault, a frontmatter key). Never delete
+  the row or the file: the owner confirms every delete, and the report names the row.
 - **A row without a `Google ID` dated today or later**: it was made outside Google. **First check
   whether Google already has it under another name**, with `eventType` `BIRTHDAY` included: Google
   adds birthdays from the owner's contacts under its own titles (the settings page gives examples). A
@@ -116,11 +132,12 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 
 ## Hard limits for an unattended run
 
-## Hard limits for an unattended run
-
-- **Never delete anything**, in Google Calendar or in Notion. A vanished event gets Vervallen.
-- **Never touch the git checkout**: no branch, commit, push or PR. Write only to Notion, and to Google
-  only for a row that exists in Notion alone.
+- **Never delete anything**, in Google Calendar, in Notion or in the vault. A vanished event gets
+  Vervallen.
+- **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store
+  (the Notion Agenda database or the vault folder, never outside it), and to Google only for a row that
+  exists in the Agenda alone. The vault lives outside git: nothing from it is copied into a repo file, a
+  GitHub issue or a pull request.
 - **Check Google before creating anything there**, birthdays from contacts included.
 - **Never resolve a signal yourself**: no moving, renaming or marking Vervallen because of step 4.
 
@@ -128,7 +145,7 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 
 **New signals come first**, before the counts, so the first lines of the run's summary carry them
 wherever it lands (a push notification, the scheduled task's output). Give one line per pair: both titles
-with their dates (and times, if they have them), the question, and both row links. Then, keep it short:
-how many rows were new, updated, pushed to Google and marked Vervallen, with their names, and
-the start and end time of the run. A row marked Vervallen carries its link, so the owner can delete
-it. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
+with their dates (and times, if they have them), the question, and both row links (in the vault, the
+file's name). Then, keep it short: how many rows were new, updated, pushed to Google and marked Vervallen, with their names, and
+the start and end time of the run. A row marked Vervallen carries its link (or file
+name), so the owner can delete it. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
