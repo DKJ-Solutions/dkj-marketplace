@@ -2,7 +2,40 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4610-bwj-cut-ends-on-notes-page · 20261130-094735Z
+
+A cut that drafts a release note, in a repo that answers `Get-BwjPagesConfig`, no longer prints the
+"session can be cleared" receipt. It ends on *"The release-notes page is still OWED"* and names the new
+`dkj-repo-workflow-bwj` skill `publish-release-notes`. That skill checks that the note commit
+`release: vX.Y.Z release notes` exists after the tag and is pushed, that the tree is clean and
+that the publish login works, builds the page without
+`-Worker`, publishes it through `publish-page -Kind notes`, and leads its close-out with the verified
+URL. Any other ending says the page is still owed and prints the command that finishes it. The
+script-contract check takes a new optional record field, `AnsweredBy`. `Get-ReleasePageWorkerName`
+names `Get-BwjPagesConfig` there, so a BWJ store is no longer told the worker seam is unanswered.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+For the owner of a BWJ store: a release day now ends on the release-notes link to share with
+colleagues, published and checked, instead of four manual steps after a receipt that already said
+"cleared". The session check also stops listing `Get-ReleasePageWorkerName` as an open question in
+a store.
+
+**Score:** 4
+
+#### Pull Request
+
+BWJ store cut session ends on the published release-notes page
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4624](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4624)
+
+---
 
 ### DEPLOY: fix/4617-checks-read-job-token · 20261130-093434Z
 
