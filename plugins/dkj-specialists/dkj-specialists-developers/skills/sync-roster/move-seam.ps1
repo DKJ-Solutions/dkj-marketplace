@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Moves a consumer's specialists seam from .claude/specialists/ to .dkj/dkj-specialists/ (#4607) and
-    repoints the two lines that name it: the CLAUDE.md import and the repo-config roster path.
+    repoints what addresses it: the CLAUDE.md import, the repo-config roster path and the relative
+    markdown links the move breaks.
 
 .DESCRIPTION
     WHY IT MOVES. '.claude/' is a Claude Code protected path: every write there prompts under 'default'
@@ -12,15 +13,22 @@
 
     WHAT IT DOES, in this order, and only where the old folder exists and the new one does not:
       1. Moves .claude/specialists/ to .dkj/dkj-specialists/ -- 'git mv' where the folder is tracked, so
-         history follows, and a plain move where it is not. Nothing inside it is rewritten: the folder
-         keeps its depth (two levels below the root), so every relative link and '@lenses/...' import in
-         SPECIALISTS.md and the lenses still resolves.
+         history follows, and a plain move where it is not. The folder keeps its depth (two levels below
+         the root), so the '@lenses/...' imports, a link between two files inside it and a link to the
+         repo root all still resolve. Step 4 repairs the links that do not.
       2. Replaces the line '@.claude/specialists/SPECIALISTS.md' in CLAUDE.md with
          '@.dkj/dkj-specialists/SPECIALISTS.md'. Only that exact line, trimmed; prose that mentions the old
          folder is history, not an address, and is left alone.
       3. Repoints a QUOTED '.claude/specialists/...' path on a code line of scripts/repo-config.ps1 (the
          Get-RosterPath answer). A path inside a comment is left alone, for the reason #3885 measured:
          rewriting a comment that records an earlier value makes it claim a value that was never set.
+      4. Repoints the relative markdown links the move breaks (#4643, seam-links.ps1 beside this script),
+         in every markdown file git tracks or would track: a link from OUTSIDE the folder into it, and a
+         link from INSIDE it out to a sibling under '.claude/' ('../../rules/this-repo.md' becomes
+         '../../../.claude/rules/this-repo.md'). Link targets only, outside code fences; prose that names
+         the old folder is history and stays. Planned before the move, written after it.
+      5. Names, and never writes, a line that still mentions the old folder in .claude/settings.json,
+         .claude/settings.local.json or .gitignore: a permission pattern is the owner's call.
 
     A DRY RUN UNLESS -Apply. It never commits, pushes or touches a branch: the move is committed by the
     repo owner on a branch, like every other change. A repo that holds BOTH folders is mid-move by hand,
@@ -85,6 +93,11 @@ if ($hasNew) {
     Write-Host "  [REFUSED] both $oldRel/ and $newRel/ exist -- a move by hand is under way. Merge the two by hand, then remove $oldRel/." -ForegroundColor Red
     exit 1
 }
+
+# 4 is planned here, before the folder moves, because a link is resolved against where its file sits NOW.
+. (Join-Path $PSScriptRoot '..\..\scripts\lib\fence-lib.ps1')
+. (Join-Path $PSScriptRoot 'seam-links.ps1')
+$linkPlan = @(Get-SeamLinkPlan -RepoRoot $repoRoot -OldRel $oldRel -NewRel $newRel)
 
 # 1. The folder.
 if ($Apply) {
@@ -157,6 +170,25 @@ if (Test-Path -LiteralPath $config -PathType Leaf) {
         if ($Apply) { [System.IO.File]::WriteAllText($config, ($lines -join $nl), $Utf8NoBom) }
         $verb = if ($Apply) { '[rewrote] ' } else { '[rewrite] ' }
         Write-Host "  $verb scripts/repo-config.ps1: $hits path(s) under $oldRel/ -> $newRel/" -ForegroundColor $(if ($Apply) { 'Green' } else { 'Yellow' })
+    }
+}
+
+# 4. The relative markdown links the move breaks (#4643): into the folder from outside it, and out of it
+#    to a sibling under .claude/. Link targets only; prose naming the old folder is history and stays.
+if ($linkPlan.Count -gt 0) {
+    [void](Invoke-SeamLinkPlan -Plan $linkPlan -RepoRoot $repoRoot -OldRel $oldRel -NewRel $newRel -Apply:$Apply)
+} else {
+    Write-Host "  [skip]    no markdown link the move would break." -ForegroundColor Gray
+}
+
+# 5. What still names the old folder and is not an address this script repairs: named, never written.
+#    A permission pattern is the owner's call, and a .gitignore line for a folder that is gone is harmless.
+foreach ($leftover in @('.claude\settings.json', '.claude\settings.local.json', '.gitignore')) {
+    $p = Join-Path $repoRoot $leftover
+    if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+    $n = @([System.IO.File]::ReadAllLines($p) | Where-Object { $_ -match '\.claude[/\\]specialists' }).Count
+    if ($n -gt 0) {
+        Write-Host "  [note]    $($leftover -replace '\\', '/') still names $oldRel/ on $n line(s) -- now pointless; tidy it by hand." -ForegroundColor Gray
     }
 }
 

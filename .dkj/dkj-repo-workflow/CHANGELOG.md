@@ -2,7 +2,88 @@
 
 ## [Unreleased]
 
-**0 / 2 patch entries** <!-- pending-tally -->
+**2 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4645-seam-load-note · 20261130-210251Z
+
+`specialists-init`'s `bootstrap.ps1` now names the seam in Chris's lens load note through the resolved
+seam, not a literal ([#4645](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4645)). It prevents
+a failure that has not happened yet: the literal went stale in six consumers when the seam moved
+(#4618), and a consumer still on `.dkj/dkj-subagents/` got a note naming a file it does not have.
+`bootstrap-drift.tests.ps1` pins both seam names.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer bootstrapped on a former-family seam reads a load note that names its real `SPECIALISTS.md`;
+nobody notices unless they read that line.
+
+**Score:** 1
+
+#### Pull Request
+
+specialists-init bootstrap: name the seam path in Chris's lens load note through $seam
+
+Plugins: dkj-specialists-developers
+
+[PR #4650](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4650)
+
+---
+
+### DEPLOY: fix/4639-vault-write-rule-older-skills · 20261130-205047Z
+
+The lifehub skills `agenda-sync`, `agenda`, `inbox-sweep` and `ai-radar` now build a vault file from a
+calendar title, a mail or a post under the same confinement and escaping rule as the newer vault skills,
+instead of a name check that left drive prefixes, streams and unescaped frontmatter open.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- the hub's owner sees the same files written; only a hostile title is now kept in one value.
+
+**Score:** N/A
+
+#### Pull Request
+
+Point the older lifehub vault-writing skills at the vault-write rule
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4649](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4649)
+
+---
+
+### DEPLOY: feat/4643-move-seam-repoint-links · 20261130-203740Z
+
+`move-seam.ps1` and `migrate-team-family.ps1` now repoint the relative markdown links a seam move breaks,
+which until now each consumer repaired by hand after the migration (#4643). A link from outside the seam
+into it gets the new folder; a link from inside it out to a sibling under `.claude/` gets the extra climb
+and the `.claude/` segment its new depth needs. Lens-to-lens links, links to the repo root, URLs, anchors,
+fenced examples and prose are left byte for byte. A `.claude/settings*.json` or `.gitignore` line that
+still names the old folder is reported, not rewritten. The shared logic lives in one helper,
+`seam-links.ps1`, beside the two scripts.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer who still has to move a seam no longer finds dead links after the migration, or a red
+integrity gate on links into the old folder. Most consumers have already migrated and repaired theirs by
+hand, so the reach is narrow.
+
+**Score:** 2
+
+#### Pull Request
+
+move-seam repoints relative links into and out of the moved seam
+
+Plugins: dkj-specialists-developers
+
+[PR #4648](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4648)
+
+---
 
 ### DEPLOY: docs/4618-store-records · 20261130-202337Z
 
