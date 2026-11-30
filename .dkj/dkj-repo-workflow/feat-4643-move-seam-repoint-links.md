@@ -39,19 +39,41 @@
 
 ### PLAN
 
+- [x] Verify #4643's reason against `move-seam.ps1`: it rewrites the import line and the repo-config path only, and its header's "the folder keeps its depth, so every link still resolves" does not hold for a link to a `.claude/` sibling
+- [x] Split the scaffold lens-line half off as its own subject: #4645
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `seam-links.ps1` beside the scripts: plan the repoints before the move (resolve against the old location, map into the new folder, re-derive from the new location), write after it; link targets only, fences skipped
+- [x] `move-seam.ps1` step 4 (the links) and step 5 (name, never write, `.claude/settings*.json` and `.gitignore` lines still naming the old folder)
+- [x] `migrate-team-family.ps1`: the same plan around its own `.dkj/dkj-subagents/` move
+- [x] `sync-roster` SKILL page: the two scripts' descriptions follow
 
 ### TEST
 
+- [x] `move-seam.tests.ps1`: outside-in (rule, deeper README), inside-out to `.claude/rules/` incl. a reference definition and CRLF, and the links that must stay byte for byte (lens to lens, repo root, URL, anchor, fence, prose); 42 passed
+- [x] `migrate-team-family.tests.ps1`: an outside-in link across the `.dkj/` rename; 39 passed
+- [ ] Review (Victor, Sebastian, Edith) and the gates via open-pr
+
 ### DEPLOY: feat/4643-move-seam-repoint-links
 
-**Score:**
+`move-seam.ps1` and `migrate-team-family.ps1` now repoint the relative markdown links a seam move breaks,
+which until now each consumer repaired by hand after the migration (#4643). A link from outside the seam
+into it gets the new folder; a link from inside it out to a sibling under `.claude/` gets the extra climb
+and the `.claude/` segment its new depth needs. Lens-to-lens links, links to the repo root, URLs, anchors,
+fenced examples and prose are left byte for byte. A `.claude/settings*.json` or `.gitignore` line that
+still names the old folder is reported, not rewritten. The shared logic lives in one helper,
+`seam-links.ps1`, beside the two scripts.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A maintainer who still has to move a seam no longer finds dead links after the migration, or a red
+integrity gate on links into the old folder. Most consumers have already migrated and repaired theirs by
+hand, so the reach is narrow.
+
+**Score:** 2
 
 #### Pull Request
 

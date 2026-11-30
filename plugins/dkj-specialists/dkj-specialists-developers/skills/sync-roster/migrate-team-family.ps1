@@ -12,7 +12,8 @@
 
     WHAT IT DOES, in this order. Each step is idempotent, so a second run reports nothing to do:
       1. The seam folder. '.dkj/dkj-subagents/' moves to '.dkj/dkj-specialists/' ('git mv' where it is
-         tracked, so history follows). A seam still under the pre-#4607 '.claude/specialists/' is moved
+         tracked, so history follows), and a relative markdown link from outside it into it is repointed
+         (#4643, seam-links.ps1 beside this script; link targets only). A seam still under the pre-#4607 '.claude/specialists/' is moved
          by move-seam.ps1 beside this script, which this run calls: its target is the new name already.
          A repo holding BOTH '.dkj/' names is refused before anything is written, because merging two trees nobody has compared is not a mechanical act, and the
          imports the next step would rewrite point into whichever tree survives.
@@ -64,6 +65,8 @@ $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 . (Join-Path $PSScriptRoot '..\..\scripts\lib\repo-root-lib.ps1')
 . (Join-Path $PSScriptRoot '..\..\scripts\lib\fence-lib.ps1')
+. (Join-Path $PSScriptRoot '..\..\scripts\lib\check-report-lib.ps1')
+. (Join-Path $PSScriptRoot 'seam-links.ps1')
 
 $repoRoot = if ($ConsumerPathOverride) { $ConsumerPathOverride }
             elseif ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR }
@@ -160,6 +163,9 @@ if ($hasOld -and $hasNew) {
         Write-Step '[REFUSED]' "$oldSeamRel/ is a junction or symlink -- move its target by hand, and re-run. Nothing was written." 'Red'
         exit 1
     } else {
+        # A link from outside the seam into it names the old folder (#4643); planned before the move,
+        # because a link resolves against where its file sits now, and written once the folder has moved.
+        $linkPlan = @(Get-SeamLinkPlan -RepoRoot $repoRoot -OldRel $oldSeamRel -NewRel $newSeamRel)
         if ($Apply) {
             $ls = Invoke-NativeQuiet -FilePath 'git' -Arguments @('-C', $repoRoot, 'ls-files', '--', $oldSeamRel)
             $tracked = if ($ls.ExitCode -eq 0) { @($ls.Output | Where-Object { $_ }) } else { @() }
@@ -183,6 +189,7 @@ if ($hasOld -and $hasNew) {
         }
         Write-Step (Get-Verb '[moved]' '[move]') "$oldSeamRel/ -> $newSeamRel/" $(if ($Apply) { 'Green' } else { 'Yellow' })
         $script:changes++
+        if ($linkPlan.Count -gt 0) { [void](Invoke-SeamLinkPlan -Plan $linkPlan -RepoRoot $repoRoot -Apply:$Apply); $script:changes++ }
         $seamAbs = if ($Apply) { $newSeamAbs } else { $oldSeamAbs }
     }
 } elseif ($hasNew) {
