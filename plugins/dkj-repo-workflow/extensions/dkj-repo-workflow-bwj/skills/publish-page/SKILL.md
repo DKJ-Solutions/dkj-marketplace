@@ -78,6 +78,12 @@ measured failure: an index whose every card led to a 404. Two costs to know abou
 login every page is two `npx` calls, so a long history takes minutes where the API token takes seconds.
 A release taken out of the history keeps its old key, reachable only by whoever holds that exact link.
 
+**A note that still carries the cut's `<!-- DRAFT. ... -->` comment stops a notes publish** (#4620),
+`-DryRun` included, and the refusal names every such note. The builder renders the draft all the same,
+because Admin is where it is reviewed. Publishing is the one step that makes it public, so the guard
+sits there. Finish the note, delete the comment, commit it as `release: vX.Y.Z release notes`, rebuild
+and publish again. Measured at a store's v3.3.0, where the unedited draft went out on the public page.
+
 **A worker deployed before #3500 serves the index and 404s every release page.** Redeploy it once
 (`-EmitWorker`, then `wrangler deploy`, as in the setup below) before the first publish of a set.
 

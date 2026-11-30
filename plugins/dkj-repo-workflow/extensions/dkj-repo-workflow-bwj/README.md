@@ -333,6 +333,7 @@ matched, so the sibling check could see the pair only as `ALIASED`
 | [`adopt-dkj-repo-workflow-bwj`](skills/adopt-dkj-repo-workflow-bwj/SKILL.md) | one-time setup in a store repo -- proposes the Asana config seam, checks the classification labels and scaffolds the sync log |
 | [`build-backlog-page`](skills/build-backlog-page/SKILL.md) | the minor-backlog page needs refreshing -- reads the open, reach-labelled issues and shows each one's mirrored Asana task text, never the issue's own |
 | [`publish-page`](skills/publish-page/SKILL.md) | a built page has to reach somebody outside the development work -- publishes it to the one worker both stores share, at an unguessable path, and verifies by reading the bytes back and fetching the public URL |
+| [`publish-release-notes`](skills/publish-release-notes/SKILL.md) | a cut has just run and its note is committed -- builds the release-notes page, publishes it through `publish-page`, verifies the served bytes, and closes out on that URL; until then it says the page is still owed (#4610) |
 | [`golive-block`](skills/golive-block/SKILL.md) | the work is shipped and the issue is about to close -- writes the paste-ready block with its go-live half: where the result can be seen, the next release day, and the live URL per market |
 | [`prepare-release`](skills/prepare-release/SKILL.md) | release day is coming up -- stages it days ahead, read-only: the trunk's readiness, what is pending and the bump it makes, scores worth a second look, the theme push list by `live-preflight`'s own rules, an early drift read, the go-live obligations out of entry prose, the open pull requests, and the release-day runbook |
 | [`go-live`](skills/go-live/SKILL.md) | release day in a Git-connected store, once the owner has given the go-live word: preflight, promotion PR opened and merged, live theme verified by content hash, app deployed or held, release cut, tasks told -- one command, the live-push marker on its line (#4402) |
@@ -446,6 +447,14 @@ shared lib:
   `CLOUDFLARE_API_TOKEN` in the environment, because a seam answer is committed by construction and a
   committed write token to an account is a different class of thing from an id that only identifies
   one.
+  **How it reaches the environment on every machine** (#4626): put it, with `ASANA_PAT`, in a
+  cloud-synced file -- `%OneDrive%\.dkj\secrets.env` by default, or wherever a user-level
+  `DKJ_SECRETS_FILE` points -- as `KEY=value` lines. `dkj-repo-workflow`'s
+  `secrets-env-sessioncheck` loads exactly those two keys from it into the session at every start
+  (through `CLAUDE_ENV_FILE`, so the Bash tool's commands see them), lets the file win over a stale
+  machine variable, and names which keys are present or missing without ever printing a value. A file
+  inside a git working tree is refused. The cost: the two tokens are ambient to every Bash command, so
+  the allow-list stays at what a shared script reads.
 
 ## Enabling it
 

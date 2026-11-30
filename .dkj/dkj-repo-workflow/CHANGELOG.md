@@ -2,7 +2,120 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**9 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4620-notes-publish-refuses-draft · 20261130-104202Z
+
+`publish-page -Kind notes` (dkj-repo-workflow-bwj) now refuses to publish while any release note in
+the set still carries the cut's `<!-- DRAFT. ... -->` comment. The refusal names each such note
+(`3.x/3.3.0.md`) and the way out, and a `-DryRun` shows it too. The builder still renders drafts, so
+Admin keeps showing them for review. See #4620.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: an unedited release-note draft can no longer go out on the public
+notes page by accident. The publish stops, names the note, and says to finish the hand-written pass
+first. Until now, raw issue titles and internal test items reached everyone holding the link.
+
+**Score:** 3
+
+#### Pull Request
+
+BWJ notes publish refuses an audience note that still carries the cut's DRAFT marker
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4628](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4628)
+
+---
+
+### DEPLOY: feat/4626-cloud-secrets-env · 20261130-102759Z
+
+Every session now loads `ASANA_PAT` and `CLOUDFLARE_API_TOKEN` from a cloud-synced
+`%OneDrive%\.dkj\secrets.env` (or the file `DKJ_SECRETS_FILE` names) at start, so a machine no longer
+needs them set by hand and a stale machine token is overridden by the current one. The session start
+names which keys are loaded, which come from the machine instead, and which are missing -- never a value.
+A secrets file inside a git working tree is refused.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For anyone who runs the Asana or publish-page steps on more than one machine: the tokens come from one
+synced file, so the expired-token and missing-token failures of a release day stop recurring, with no
+per-machine setup.
+
+**Score:** 3
+
+#### Pull Request
+
+Load the workflow's tokens from a cloud-synced secrets file at session start
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4631](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4631)
+
+---
+
+### DEPLOY: fix/4623-report-issue-names-unassigned · 20261130-101351Z
+
+`report-issue` now says when a task it created landed on nobody, and names the unanswered
+`Get-AsanaDefaultAssignee` seam as the reason, instead of staying silent (#4623). A store that never
+answered that seam sees the gap the first time it files, rather than when someone asks why a card is on
+nobody's desk.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: the filing receipt now names an unassigned Asana task and the seam to answer.
+
+**Score:** 2
+
+#### Pull Request
+
+report-issue names a task it created unassigned
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4627](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4627)
+
+---
+
+### DEPLOY: feat/4610-bwj-cut-ends-on-notes-page · 20261130-094735Z
+
+A cut that drafts a release note, in a repo that answers `Get-BwjPagesConfig`, no longer prints the
+"session can be cleared" receipt. It ends on *"The release-notes page is still OWED"* and names the new
+`dkj-repo-workflow-bwj` skill `publish-release-notes`. That skill checks that the note commit
+`release: vX.Y.Z release notes` exists after the tag and is pushed, that the tree is clean and
+that the publish login works, builds the page without
+`-Worker`, publishes it through `publish-page -Kind notes`, and leads its close-out with the verified
+URL. Any other ending says the page is still owed and prints the command that finishes it. The
+script-contract check takes a new optional record field, `AnsweredBy`. `Get-ReleasePageWorkerName`
+names `Get-BwjPagesConfig` there, so a BWJ store is no longer told the worker seam is unanswered.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+For the owner of a BWJ store: a release day now ends on the release-notes link to share with
+colleagues, published and checked, instead of four manual steps after a receipt that already said
+"cleared". The session check also stops listing `Get-ReleasePageWorkerName` as an open question in
+a store.
+
+**Score:** 4
+
+#### Pull Request
+
+BWJ store cut session ends on the published release-notes page
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4624](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4624)
+
+---
 
 ### DEPLOY: fix/4617-checks-read-job-token · 20261130-093434Z
 

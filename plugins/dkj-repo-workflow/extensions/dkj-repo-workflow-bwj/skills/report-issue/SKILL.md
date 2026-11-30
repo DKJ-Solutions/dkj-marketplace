@@ -335,7 +335,10 @@ happens to look there. Measured in `smartwatchbanden`, October 7, 2026
 assignee had to be assigned by hand afterwards, and the owner asked for every new task to arrive on
 him. **It applies only to a task this procedure creates.** A colleague's own ticket moved into `Filed`
 below keeps the assignee it has, because reassigning it takes the ticket off the desk of the person
-who filed it. Where the seam is `$null` -- the default -- assign nobody and say nothing.
+who filed it. Where the seam is `$null` -- the default -- assign nobody, **and say so in step 4**: an
+unassigned card is the failure this seam exists to prevent, so it is never silent. Measured in a BWJ store,
+November 30, 2026 ([#4623](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4623)): two of three
+stores had never answered the seam, every task landed on nobody, and the owner found out only by asking.
 
 **Where `Get-AsanaReviewFollowers` returns a hashtable and step 1 named one or more areas, pass the union
 of those areas' GIDs, deduplicated, as `followers` (a comma-separated string) on the same `create task`
@@ -498,6 +501,12 @@ in `Completed` either.
 
 **Say which section the card is in**, alongside the two URLs. It is the half a colleague can see
 without a GitHub account, and it is the one part of this run somebody may need to correct.
+
+**Say who the task is assigned to, and when it is nobody, say why** (#4623): where this run created the
+task and `Get-AsanaDefaultAssignee` is `$null`, the report carries the line *"The task is assigned to
+nobody: `Get-AsanaDefaultAssignee` is unanswered in `scripts/repo-config.ps1`."* That line is the one place
+the gap shows, so the owner can assign the card and answer the seam in the same sitting. A colleague's own
+ticket that was only moved keeps its assignee and needs no line.
 
 **A ticket blocked on the person who filed it gets the `awaiting-info-client` label.** It is a flag on the
 GitHub issue only now: it moves no card. **Setting it and writing the question are one act**: the

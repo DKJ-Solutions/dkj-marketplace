@@ -200,6 +200,31 @@ Assert-True ((Format-BwjPageCloseOut -Kind 'notes' -Url $coUrl) -like "Close-out
 $coLine = Format-BwjPageCloseOut -Kind 'notes' -Url $coUrl
 Assert-True ($coLine -match 'MAIN link' -and $coLine -match 'FIRST' -and $coLine -match 'Admin' -and $coLine -match 'GitHub release') 'the notes close-out names itself the main link, given before the Admin page and the GitHub release URL'
 Assert-Equal '' (Format-BwjPageCloseOut -Kind 'backlog' -Url $coUrl) 'the backlog page is no cut''s receipt, so it prints none'
+
+# THE RELEASE-DAY ROUTE ENDS ON THE PAGE (#4610). The note gate, the URL read and the close-out shape.
+Assert-True (Test-BwjNotesCommitted -Subjects @('fold: x', 'release: v1.10.0 release notes') -Version '1.10.0') 'the note gate finds the exact subject cut-release prints'
+Assert-True (Test-BwjNotesCommitted -Subjects @('release: v1.10.0 release notes') -Version 'v1.10.0') '...with -Version given as vX.Y.Z too'
+Assert-True (-not (Test-BwjNotesCommitted -Subjects @('release: v1.10.0') -Version '1.10.0')) '...and the release commit itself is not the note'
+Assert-True (-not (Test-BwjNotesCommitted -Subjects @('release: v1.10.01 release notes', 'release: v1.1.0 release notes') -Version '1.10.0')) '...nor another version''s note'
+Assert-True (-not (Test-BwjNotesCommitted -Subjects @() -Version '1.10.0')) '...nor an empty history'
+Assert-Equal $coUrl (Get-BwjPublishedNotesUrl -Lines @('== publish-page ==', $coLine)) 'the verified URL is read off publish-page''s own close-out line'
+Assert-Equal '' (Get-BwjPublishedNotesUrl -Lines @("url      : $coUrl", 'upload failed')) '...and a run without that line has no URL to share, whatever else it printed'
+$done = @(Format-BwjNotesDayCloseOut -Version '1.10.0' -Url $coUrl -RetryCommand 'retry')
+Assert-Equal "  $coUrl" $done[1] 'a verified close-out puts the URL on a line of its own, right after its heading'
+Assert-True ($done[0] -match 'v1\.10\.0' -and $done[-1] -match 'Session can be cleared') '...and says the session can be cleared only after it'
+$owed = (@(Format-BwjNotesDayCloseOut -Version '1.10.0' -RetryCommand 'the-retry-line' -Reason 'no login') -join "`n")
+Assert-True ($owed -match 'still OWED' -and $owed -match 'NOT cleared' -and $owed -match 'the-retry-line' -and $owed -match 'no login') 'without a URL the close-out says the page is owed, why, and the command that finishes it'
+Assert-True ($owed -notmatch 'Session can be cleared') '...and never says the session can be cleared'
+Assert-True ((@(Format-BwjNotesDayCloseOut -Version '' -RetryCommand 'r') -join ' ') -match 'this release') 'an unknown version reads as "this release", not as a bare "v"'
+$prnSrc = Get-Content -LiteralPath (Join-Path $PluginRoot 'scripts\task\publish-release-notes.ps1') -Raw
+Assert-True ($prnSrc -match '-CheckAuth' -and $prnSrc.IndexOf('-CheckAuth') -lt $prnSrc.IndexOf('build-release-notes-page.ps1')) 'the route checks the login before it builds anything'
+Assert-True ($prnSrc -match 'Test-BwjNotesCommitted' -and $prnSrc.IndexOf('Test-BwjNotesCommitted -Subjects') -lt $prnSrc.IndexOf("'-CheckAuth', '-RootOverride'"))'...and the committed note before the login'
+Assert-True ($prnSrc -match "Invoke-ChildScript -Path \`$builder -Arguments @\('-RootOverride', \`$repoRoot\)") '...and builds without -Worker, the way a store publishes'
+Assert-True ($prnSrc -match '@Arguments 2>&1' -and $prnSrc -match "(?s)function Invoke-ChildScript.*?ErrorActionPreference = 'Continue'") 'a child''s stderr is captured, so the reason a step refused is printed above the owed close-out'
+# WHAT IS PUBLISHED IS WHAT WAS COMMITTED AND PUSHED (security review on #4610): the builder reads the tree.
+Assert-True ($prnSrc -match 'log "v\$Version\.\.HEAD"') 'the note commit is looked for AFTER the tag, not anywhere in history'
+Assert-True ($prnSrc -match 'status --porcelain' -and $prnSrc.IndexOf('status --porcelain') -lt $prnSrc.IndexOf("Invoke-ChildScript -Path `$builder"))'a dirty working tree stops the route before the build'
+Assert-True ($prnSrc -match "merge-base --is-ancestor `\`$noteSha '@\{upstream\}'") '...and so does a note commit that is not pushed'
 $ppSrc = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\scripts\task\publish-page.ps1') -Raw
 Assert-Equal 1 ([regex]::Matches($ppSrc, 'Format-BwjPageCloseOut -Kind \$Kind -Url \$url')).Count 'one verified exit path, shared by wrangler and the KV API, prints it'
 Assert-True ($ppSrc -match '\[switch\]\$NoVerifyServed') '-NoVerifyServed is a parameter of publish-page (#4323)'
@@ -728,6 +753,26 @@ Assert-True ($rbFail -like '*notes:t/v1.0.0: the upload to KV failed*') 'the ref
 Assert-True ($rbFail -like '*notes:t/v1.1.0: different bytes*' -and $rbFail -like '*- notes:t: the read-back failed*') '...and EVERY key KV still answers wrongly, the index included -- never only the first'
 Assert-True ($rbFail -like '*after 90 s*' -and $rbFail -like '*do not send the link on*' -and $rbFail -like '*Run the publish again*') '...with the window it waited, the link warning and the re-run'
 Assert-True ($scriptText -match '(?s)if \(-not \$All -and \(Test-Path -LiteralPath \$recordPath') '-All ignores the record'
+
+# --- #4620: a note still carrying the cut's DRAFT comment is refused before it goes public -----------
+$draftHint = '<!-- DRAFT. One item per solved task: an audience entry that is live, changed the storefront, and' + "`n" + '     closed an issue. Delete this comment when you are done. -->'
+Assert-True (Test-BwjNoteIsDraft -Text ("## What changed`n`n" + $draftHint + "`n`n- [Test the app](https://x)")) 'the cut''s DRAFT comment marks a note as a draft'
+Assert-True (Test-BwjNoteIsDraft -Text '<!--DRAFT. tier-2 -->') '...with or without the space after the comment opener'
+Assert-True (-not (Test-BwjNoteIsDraft -Text "## What changed`n`nThe DRAFT banner on the cart page is gone.")) 'the word DRAFT in prose is not the marker'
+Assert-True (-not (Test-BwjNoteIsDraft -Text '<!-- DRAFTS are kept elsewhere -->')) '...nor a comment whose word only starts with it'
+Assert-True (-not (Test-BwjNoteIsDraft -Text '')) 'an empty note is not a draft'
+
+$draftRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('bwj-draft-notes-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path (Join-Path $draftRoot '3.x') | Out-Null
+[System.IO.File]::WriteAllText((Join-Path $draftRoot '3.x\3.3.0.md'), "# Release notes v3.3.0`n`n$draftHint`n")
+[System.IO.File]::WriteAllText((Join-Path $draftRoot '3.x\3.2.0.md'), "# Release notes v3.2.0`n`nWritten by hand.`n")
+$foundDrafts = @(Find-BwjDraftNotes -NoteRoot $draftRoot -Releases @('v3.3.0', 'v3.2.0', 'v3.1.0'))
+Assert-Equal 1 $foundDrafts.Count 'only the note still carrying the DRAFT comment is found'
+Assert-Equal '3.x/3.3.0.md' ([string]$foundDrafts[0]) '...named by its path under the note root'
+Assert-Equal 0 @(Find-BwjDraftNotes -NoteRoot $draftRoot -Releases @('v3.2.0')).Count 'a hand-written note passes'
+Assert-Equal 0 @(Find-BwjDraftNotes -NoteRoot (Join-Path $draftRoot 'absent') -Releases @('v3.3.0')).Count 'a missing note root finds nothing rather than throwing'
+Remove-Item -LiteralPath $draftRoot -Recurse -Force -ErrorAction SilentlyContinue
+Assert-True ($scriptText -match '(?s)Find-BwjDraftNotes -NoteRoot \$noteRoot -Releases \$releases.+?throw.+?if \(\$DryRun\)') 'publish-page refuses a draft note before -DryRun, so a dry run shows the refusal too'
 
 if (Test-Path -LiteralPath $Fixture) { Remove-Item -LiteralPath $Fixture -Recurse -Force -ErrorAction SilentlyContinue }
 

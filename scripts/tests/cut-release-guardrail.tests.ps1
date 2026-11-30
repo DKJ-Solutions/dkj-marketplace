@@ -273,6 +273,18 @@ Assert-True ($pageBlock.Value -match '\$pageScript = [^\r\n]*build-release-notes
 Assert-True ($pageBlock.Value -match 'verify the bytes') 'and says to verify what the URL serves rather than the deploy output'
 Assert-True ($cutReleaseText.IndexOf("Test-FunctionDefined 'Get-ReleasePageWorkerName'") -gt $cutReleaseText.IndexOf('gh release create $tagName')) `
     'and it comes after the GitHub Release line, as the skill orders it'
+# A BWJ STORE'S CUT DOES NOT END ON "CLEARED" (#4610): where Get-BwjPagesConfig answers and the worker seam
+# does not, the receipt is withheld and the owed page is the last thing the run prints.
+Assert-True ($cutReleaseText -match "\`$bwjNotesRoute = \`$cutNote -and \(-not \`$pageWorker\) -and \(Test-FunctionDefined 'Get-BwjPagesConfig'\)") `
+    'the BWJ pages route is read from Get-BwjPagesConfig, only where the worker seam is unanswered and the cut drafts a note'
+Assert-True ($cutReleaseText -match "if \(-not \`$bwjNotesRoute -and \(Test-FunctionDefined 'Write-CloseOutReceipt'\)\)") `
+    'and on that route the cleared-receipt is not printed'
+$followUp = [regex]::Match($cutReleaseText, '(?s)function Write-FollowUpSteps \{.*?\r?\n\}\r?\n').Value
+Assert-True ($followUp.IndexOf('Write-HandWrittenNoteSteps') -ge 0 -and $followUp.IndexOf('Write-HandWrittenNoteSteps') -lt $followUp.IndexOf('if ($bwjNotesRoute) { Write-BwjNotesPageOwed }')) `
+    'the owed-page block prints after the hand-written note, as the last thing the cut says'
+$owedFn = [regex]::Match($cutReleaseText, '(?s)function Write-BwjNotesPageOwed \{.*?\r?\n\}').Value
+Assert-True ($owedFn -match 'still OWED' -and $owedFn -match 'not cleared' -and $owedFn -match "'publish-release-notes' skill") `
+    'and it says the page is owed, that the session is not cleared, and names the skill that finishes it'
 # THE TIER-0 NOTES' LINK PREFIX IS DERIVED, NOT DEFAULTED (issue #914, August 26, 2026). Build-ReleaseNotes
 # defaults $LinkPrefix to '../../../', the depth of a root sitting directly under releases/ -- and #914 moved
 # this repo's root one level deeper, into dkj-policy/. The call had been relying on that default

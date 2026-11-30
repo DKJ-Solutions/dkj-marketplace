@@ -443,8 +443,10 @@ function Format-ReleaseRunbook {
     $out += ''
     $out += '8. Backup -- the `theme-lifecycle` skill, backup-live-theme, at the moment THEME-LIFECYCLE-portable.md names.'
     $out += ''
-    $out += '9. Release-notes page -- rebuild it with the dkj-repo-workflow `release-notes-page` skill (without -Worker), then publish'
-    $out += '   it with the `publish-page` skill: publish-page.ps1 -Kind notes. The close-out leads with the page''s shareable link,'
+    # ONE LINE, NOT FOUR (#4610): the publish-release-notes skill builds, publishes and verifies the page, and
+    # its close-out leads with the URL. The cut itself names this step, so it is no longer read only here.
+    $out += '9. Release-notes page -- once the note is committed, the `publish-release-notes` skill builds it, publishes it'
+    $out += '   and verifies the served bytes, in one run. The close-out leads with the page''s shareable link,'
     # The link is a URL from the repo's own seam and token, so it is stripped like any other foreign text.
     $link = ([string]$NotesUrl).Trim()
     if ($link) { $out += "   $(ConvertTo-ConsoleStrippedText -Text $link)" } else { $out += '   which publish-page.ps1 -Kind notes -ShowUrl prints,' }

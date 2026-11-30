@@ -704,6 +704,18 @@ function Get-RosterIgnoredIds { return @() }
     Assert-Match "\[UNANSWERED\] 1 'decide' seam has no answer in this repo: Get-ReleaseAudienceTier\." $r.Out 'unanswered decide: the roll-up names the seam'
     Assert-Match 'Summary: 0 error\(s\), 8 info signal\(s\)' $r.Out 'unanswered decide: the roll-up is non-counting (the seven undefined seams since #3011 plus the one stripped [INFO], nothing more)'
 
+    # --- 7b'. A seam ANSWERED BY ANOTHER is not asked (#4610). A BWJ store answers Get-BwjPagesConfig and
+    #     leaves Get-ReleasePageWorkerName unanswered on purpose: it publishes through the shared worker.
+    $c = New-FixtureConsumer -StripFromRepoConfig @('Get-ReleasePageWorkerName')
+    $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-SkipReachability')
+    Assert-Match "\[UNANSWERED\] 1 'decide' seam has no answer in this repo: Get-ReleasePageWorkerName\." $r.Out 'answered-by control: without Get-BwjPagesConfig the worker seam is still rolled up'
+    $bwjConfig = (Remove-PsFunction -Content $script:RealRepoConfig -FunctionName 'Get-ReleasePageWorkerName') + "`nfunction Get-BwjPagesConfig { return @{} }`n"
+    $c = New-FixtureConsumer -RepoConfigContentOverride $bwjConfig
+    $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-SkipReachability')
+    Assert-NotMatch '\[UNANSWERED\]' $r.Out 'answered-by: a repo answering Get-BwjPagesConfig is not asked for Get-ReleasePageWorkerName'
+    Assert-Match "\[OK\].*'Get-ReleasePageWorkerName' not needed in .*'Get-BwjPagesConfig' answers the same question there" $r.Out 'answered-by: and the check says which seam answered it'
+    Assert-NotMatch "'Get-ReleasePageWorkerName' missing from" $r.Out 'answered-by: and prints no missing-function line for it'
+
     $c = New-FixtureConsumer -StripFromRepoConfig @('Get-EntryTitlePlaceholder')
     $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-SkipReachability')
     Assert-NotMatch '\[UNANSWERED\]' $r.Out "unanswered copy: a missing 'copy' seam is not rolled up -- its fallback IS the shared way of working"
