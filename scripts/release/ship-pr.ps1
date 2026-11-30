@@ -1404,7 +1404,7 @@ function Get-MissingCheckSuiteRefusalNote {
         # -DiscardStderr because this output is PARSED: a gh warning merged into it would break the
         # parse and cost the note. Nothing here reads anything but an app slug, all ASCII, so the
         # console code page cannot change the answer and -Utf8 would buy nothing.
-        $suiteFacts = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @(
+        $suiteFacts = Invoke-ChecksRead -DiscardStderr -Arguments @(
             'api', "repos/$Repo/commits/$sha/check-suites")
         if ($suiteFacts.ExitCode -ne 0) { return '' }
         # THE ONE CAUSE THAT IS CHECKABLE RATHER THAN GUESSED (#1247). A conflicting PR has no
@@ -1457,6 +1457,49 @@ function Test-BranchEntryAlreadyFolded {
         return ($delLog.ExitCode -eq 0) -and [bool](($delLog.Output -join '').Trim())
     } catch {
         return $false
+    }
+}
+
+function Invoke-ChecksRead {
+    <#
+    .SYNOPSIS
+        Run one `gh` read of the CHECKS API (`gh pr checks`, `gh api .../check-runs/...`, `.../check-suites`) as the
+        token in SHIP_CHECKS_TOKEN where one is set, and as GH_TOKEN otherwise (#4617).
+
+    .DESCRIPTION
+        A FINE-GRAINED PAT CANNOT READ CHECK RUNS. GitHub offers the Checks permission to GitHub Apps
+        only; a fine-grained personal access token's repository permissions list Actions, Commit
+        statuses and Issues but no Checks, and GitHub's own token docs list "calling the Checks API"
+        as a fine-grained-token gap. merge-on-green runs this script under FOLD_PUSH_TOKEN, which IS
+        such a PAT, so in a private repo every check read came back empty: the green required check
+        "never registered" and the sweep refused after 1800s (#4447, then #4617 when the four scopes
+        #4447 documented turned out not to be settable).
+
+        So the sweep hands this script the job's own GITHUB_TOKEN as SHIP_CHECKS_TOKEN -- its
+        permissions: block already grants checks: read, statuses: read and actions: read for the
+        picker -- and every check read goes through here. THE PAT ONLY WRITES (the merge, the
+        update-branch lap, the labels, the push), which it must: a merge or a push made with the job
+        token starts no workflow runs. A session sets nothing, so a session reads exactly as before.
+
+        GH_TOKEN is swapped for the one child and restored in finally: a child inherits its
+        environment at creation (Invoke-NativeCapture's own note), so the swap reaches that process
+        and no other, and a throw cannot leave the PAT replaced for the writes that follow.
+    #>
+    param(
+        [string[]]$Arguments = @(),
+        [switch]$DiscardStderr,
+        [int]$TimeoutSeconds = 0
+    )
+    $capture = @{ FilePath = 'gh'; Arguments = $Arguments; DiscardStderr = $DiscardStderr; TimeoutSeconds = $TimeoutSeconds }
+    $readToken = $env:SHIP_CHECKS_TOKEN
+    if (-not $readToken) { return Invoke-NativeCapture @capture }
+    $hadToken = Test-Path Env:GH_TOKEN
+    $savedToken = $env:GH_TOKEN
+    try {
+        $env:GH_TOKEN = $readToken
+        return Invoke-NativeCapture @capture
+    } finally {
+        if ($hadToken) { $env:GH_TOKEN = $savedToken } else { Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue }
     }
 }
 
@@ -1513,7 +1556,7 @@ function Write-FailedCheckReasons {
             if ($filter.Count -gt 0 -and $filter -notcontains $ref.Name) { continue }
             # -DiscardStderr because this output is PARSED, the same reason every other parsed read
             # in this file carries it.
-            $ann = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @(
+            $ann = Invoke-ChecksRead -DiscardStderr -Arguments @(
                 'api', "repos/$Repo/check-runs/$($ref.JobId)/annotations")
             if ($ann.ExitCode -ne 0) { continue }
             $note = Get-AuthoredFailureNote -AnnotationsJson ($ann.Output -join "`n") -CheckName $ref.Name
@@ -1655,7 +1698,7 @@ function Wait-CheckRegistration {
     $probeArgs = @('pr', 'checks', "$Pr", '--repo', $Repo)
     if ($waitNarrowed) { $probeArgs += @('--json', 'name,bucket,state') }
     while ($true) {
-        $probe = Invoke-NativeCapture -FilePath 'gh' -Arguments $probeArgs
+        $probe = Invoke-ChecksRead -Arguments $probeArgs
 
         if ($waitNarrowed) {
             # PRESENCE, NOT OUTCOME. A registered required check is enough for the watch to block on;
@@ -1822,12 +1865,12 @@ function Get-CheckFactsNow {
     $checksJson = ''
     $requiredJson = ''
     try {
-        $checkFacts = Invoke-NativeCapture -FilePath 'gh' -Arguments @(
+        $checkFacts = Invoke-ChecksRead -Arguments @(
             'pr', 'checks', "$Pr", '--json', 'name,bucket,state,startedAt,completedAt,link', '--repo', $Repo)
         if ($checkFacts.ExitCode -eq 0) { $checksJson = $checkFacts.Output -join "`n" }
         # `--required` exits non-zero on a repo whose ruleset requires nothing, which is a legitimate
         # state and not an error -- the same reason the call this was lifted from gives.
-        $requiredFacts = Invoke-NativeCapture -FilePath 'gh' -Arguments @(
+        $requiredFacts = Invoke-ChecksRead -Arguments @(
             'pr', 'checks', "$Pr", '--required', '--json', 'name,bucket,state,startedAt,completedAt', '--repo', $Repo)
         if ($requiredFacts.ExitCode -eq 0) { $requiredJson = $requiredFacts.Output -join "`n" }
     } catch {
@@ -2623,7 +2666,7 @@ if ($requiredContexts.Readable) {
     # yet" -- which is exactly why it is second and no longer first.
     $requiredWaitJson = ''
     try {
-        $requiredWaitProbe = Invoke-NativeCapture -FilePath 'gh' -Arguments @(
+        $requiredWaitProbe = Invoke-ChecksRead -Arguments @(
             'pr', 'checks', "$pr", '--required', '--json', 'name,bucket,state', '--repo', $repo)
         if ($requiredWaitProbe.ExitCode -eq 0) { $requiredWaitJson = $requiredWaitProbe.Output -join "`n" }
     } catch {
@@ -2814,7 +2857,7 @@ while ($true) {
     $watchArgs = @('pr', 'checks', "$pr", '--watch', '--interval', "$PollSeconds", '--repo', $repo)
     $watchNarrowed = ($requiredWaitNames.Count -gt 0)
     if ($watchNarrowed) { $watchArgs += '--required' }
-    $checks = Invoke-NativeCapture -FilePath 'gh' -Arguments $watchArgs
+    $checks = Invoke-ChecksRead -Arguments $watchArgs
     $checks.Output | ForEach-Object { Write-Host $_ }
 
     # THE WATCH STARTED BEFORE THE CHECKS REGISTERED -- issue #1350, PR #1348 (September 3, 2026). A
@@ -4861,7 +4904,7 @@ if (-not $watchNarrowed) {
     # a deadline anybody should meet, it is the difference between a report that gave up and a process
     # that never returns.
     $tailMaxWaitSec = 1800
-    $tailChecks = Invoke-NativeCapture -FilePath 'gh' -Arguments @(
+    $tailChecks = Invoke-ChecksRead -Arguments @(
         'pr', 'checks', "$pr", '--watch', '--interval', "$PollSeconds", '--repo', $repo) `
         -TimeoutSeconds $tailMaxWaitSec
     $tailChecks.Output | ForEach-Object { Write-Host $_ }

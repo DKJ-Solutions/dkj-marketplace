@@ -609,8 +609,13 @@ try {
     Assert-True ($part1Mog -match '(?m)^\s+workflows:\s*\["Always-on budget", "Branch entry", "CI"\]\s*$') 'with Part 1''s callers present, both wake the sweep'
     Assert-True ($rPart1.Flat -notlike '*not in this tree, so the sweep does not wake on them*') 'and no missing-caller warning is printed (#4258)'
     Assert-True ($rApply.Flat -like '*Pull requests: Read and write*') 'and the run names the extra token scope the merge needs'
-    Assert-True ($rApply.Flat -like '*Checks,*Commit statuses, Actions and Issues, each Read-only*') 'and the four read scopes ship-pr reads with as that token (#4447)'
-    Assert-True ($part1Mog -match 'Commit statuses, Actions and Issues, each Read-only') 'and the scaffolded runner''s header names them too (#4447)'
+    Assert-True ($rApply.Flat -like '*Actions and Issues, each Read-only*') 'and the two read scopes ship-pr reads with as that token (#4447, #4617)'
+    Assert-True ($rApply.Flat -like '*offers no Checks permission*SHIP_CHECKS_TOKEN*') 'and says the checks are read with the job token, since a fine-grained PAT has no Checks (#4617)'
+    Assert-True ($part1Mog -match 'Actions and Issues, each Read-only') 'and the scaffolded runner''s header names them too (#4447)'
+    Assert-True ($part1Mog -notmatch 'Checks,\s*#?\s*Commit statuses') 'and the header no longer asks for a Checks scope a PAT cannot be given (#4617)'
+    $shipStep = [regex]::Match($part1Mog, '(?ms)^      - name: Ship it\s*$.*?^        run: \|').Value
+    Assert-True ($shipStep -match '(?m)^          GH_TOKEN: \$\{\{ secrets\.FOLD_PUSH_TOKEN \}\}\s*$') 'the Ship it step still writes as FOLD_PUSH_TOKEN'
+    Assert-True ($shipStep -match '(?m)^          SHIP_CHECKS_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}\s*$') 'and hands ship-pr the job token for its check reads (#4617)'
 
     # A PULL_REQUEST WORKFLOW WITH NO TOP-LEVEL name: IS NOT GUESSED AT. GitHub then names it after its
     # path, which this reader never saw -- so the trigger is left out and the schedule carries the sweep.
@@ -1423,6 +1428,13 @@ try {
     # A RUNNER PLACED BEFORE #4198 IS NAMED ON A RE-RUN: it has no redispatch job, and a newer pin cannot add one.
     Assert-True ($rPin.Flat -notlike '*`[redispatch`]*') 'a merge-on-green.yml with the redispatch job draws no redispatch advisory'
     Assert-True ($rSettleOk.Flat -like '*`[redispatch`] it has no redispatch job*') 'a runner without it is reported (#4198)'
+
+    # A RUNNER PLACED BEFORE #4617 IS NAMED ON A RE-RUN: its Ship it step reads the checks as the PAT.
+    Assert-True ($rPin.Flat -notlike '*`[checks-token`]*') 'a merge-on-green.yml carrying SHIP_CHECKS_TOKEN draws no checks-token advisory'
+    Assert-True ($rSettleOk.Flat -like '*`[checks-token`] its Ship it step reads the checks as the PAT*') 'a runner without it is reported (#4617)'
+    [System.IO.File]::WriteAllText($mogPath, "name: Merge on green`n        env:`n          # SHIP_CHECKS_TOKEN: commented out`n")
+    $rChecksCommented = Invoke-Adopt -Dir $pinDir -ScriptArgs @('-RulesJsonOverride', $rulesOff, '-Apply')
+    Assert-True ($rChecksCommented.Flat -like '*`[checks-token`]*') 'and a commented-out key is not read as the line'
 
     # THE PRE-#2813 CONCURRENCY GROUP IS NAMED ON A RE-RUN TOO (#2816), and the runners this floor just
     # placed carry the current one, so the pin-rerun pass above already proved the silent case.

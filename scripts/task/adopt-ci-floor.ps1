@@ -668,6 +668,29 @@ function Write-MergeOnGreenRefusalVerdict {
     Write-Host '            add it: delete this file and re-run adopt-ci-floor -Apply, or copy the refusal step from the template.' -ForegroundColor Yellow
 }
 
+function Write-MergeOnGreenChecksTokenVerdict {
+    <#
+        One line about an existing merge-on-green.yml whose Ship it step does not hand ship-pr the job
+        token as SHIP_CHECKS_TOKEN (#4617): placed before this scaffolder wrote that line. It prints
+        nothing when the line is there.
+
+        WHY THIS IS SAID AT ALL -- the redispatch verdict's reason. Without it ship-pr reads the checks as
+        FOLD_PUSH_TOKEN, and a fine-grained PAT is offered no Checks permission at all, so in a private
+        repo every poll reads zero check runs and the sweep refuses a green pull request after 1800s as
+        "never registered" (#4447). No scope on the PAT can repair that; only this line can.
+
+        READ IN THE SHAPE THIS SCAFFOLDER WRITES, AND NO FURTHER: an uncommented SHIP_CHECKS_TOKEN key.
+        Its absence is reported, never judged clean.
+    #>
+    param([string]$Text)
+
+    if ($Text -match '(?m)^[^\n#]*\bSHIP_CHECKS_TOKEN\s*:') { return }
+    Write-Host '            [checks-token] its Ship it step reads the checks as the PAT it writes with, and a fine-grained PAT is' -ForegroundColor Yellow
+    Write-Host '            offered no Checks permission, so in a private repo a green check "never registers" (#4617).' -ForegroundColor Yellow
+    Write-Host '            Add  SHIP_CHECKS_TOKEN: ${{ secrets.GITHUB_TOKEN }}  under that step''s env:, or delete this' -ForegroundColor Yellow
+    Write-Host '            file and re-run adopt-ci-floor -Apply.' -ForegroundColor Yellow
+}
+
 function Write-RunnerGroupVerdict {
     <#
         One line about the concurrency group of an existing fold-on-merge.yml or verify-resolved.yml
@@ -971,6 +994,7 @@ foreach ($t in $targets) {
                 Write-MergeOnGreenSettleVerdict -Text $existing
                 Write-MergeOnGreenRedispatchVerdict -Text $existing
                 Write-MergeOnGreenRefusalVerdict -Text $existing
+                Write-MergeOnGreenChecksTokenVerdict -Text $existing
             }
             else { Write-RunnerGroupVerdict -Rel $t.Rel -Text $existing -TemplateText $t.Content }
         }
@@ -1058,9 +1082,9 @@ if ($mergeOnGreenRunnerCreated) {
     Write-Host '  Pull requests: Read and write, beside Contents: Read and write. A merge made with the' -ForegroundColor Yellow
     Write-Host '  job-scoped GITHUB_TOKEN starts no workflow runs, so it would silence this repo''s CI on the' -ForegroundColor Yellow
     Write-Host '  trunk and the fold and resolves runners in one go. Without the scope the merge fails with a' -ForegroundColor Yellow
-    Write-Host '  403, loudly, and nothing is merged. It also READS as that token (#4447): add Checks,' -ForegroundColor Yellow
-    Write-Host '  Commit statuses, Actions and Issues, each Read-only, or ship-pr reads zero checks and' -ForegroundColor Yellow
-    Write-Host '  refuses a green pull request after 1800s as "never registered".' -ForegroundColor Yellow
+    Write-Host '  403, loudly, and nothing is merged. It also READS some things as that token (#4447): add' -ForegroundColor Yellow
+    Write-Host '  Actions and Issues, each Read-only. A fine-grained PAT offers no Checks permission, and it' -ForegroundColor Yellow
+    Write-Host '  needs none: the runner reads the checks with its own job token (SHIP_CHECKS_TOKEN, #4617).' -ForegroundColor Yellow
     Write-Host '  Its workflow_run trigger names these workflows:' -ForegroundColor Yellow
     if ($mogWakeNames.Count -gt 0) {
         foreach ($n in $mogWakeNames) { Write-Host "    $(Get-DisplayRef -Ref $n)" -ForegroundColor DarkGray }
