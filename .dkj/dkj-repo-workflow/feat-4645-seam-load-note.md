@@ -39,15 +39,37 @@
 
 ### PLAN
 
+#4645: the seam-mode load note `bootstrap.ps1` writes into Chris's lens named the seam inclusion as a
+literal. The script already resolves the seam (`$seam.RelInclusion`), so the note takes it from there,
+falling back to the current literal where no seam resolves.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `bootstrap.ps1`: build the seam-mode `$loadNote` from `$script:seam.RelInclusion`, with the old
+  literal as the fallback when `$seam` is null.
+- [x] `bootstrap-drift.tests.ps1`: new block 1a' pins the note for a fresh consumer
+  (`.dkj/dkj-specialists/SPECIALISTS.md`) and for a consumer whose seam still carries the former family
+  name (`.dkj/dkj-subagents/SPECIALISTS.md`, and no literal `.dkj/dkj-specialists/` path in it).
 
 ### TEST
 
+- [x] `bootstrap-drift.tests.ps1` run on its own while writing the new block: 247 asserts passed,
+  the five new ones among them. The former-family asserts fail against the old literal.
+
 ### DEPLOY: feat/4645-seam-load-note
 
-**Score:**
+`specialists-init`'s `bootstrap.ps1` now names the seam in Chris's lens load note through the resolved
+seam, not a literal ([#4645](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4645)). It prevents
+a failure that has not happened yet: the literal went stale in six consumers when the seam moved
+(#4618), and a consumer still on `.dkj/dkj-subagents/` got a note naming a file it does not have.
+`bootstrap-drift.tests.ps1` pins both seam names.
+
+**Score:** 1
+
+A consumer bootstrapped on a former-family seam reads a load note that names its real `SPECIALISTS.md`;
+nobody notices unless they read that line.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 

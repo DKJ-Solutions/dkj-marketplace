@@ -413,7 +413,10 @@ $personaFiles | Sort-Object Name | ForEach-Object {
     $bodyPath = "$($_.SourceTilde)/$($_.Name)"
     if ($g -eq '01' -and $id -eq '01') {
         $loadNote = if ($script:seamMode) {
-            'Chris loads his body automatically -- `CLAUDE.md` imports `.dkj/dkj-specialists/SPECIALISTS.md`, which imports this lens and the body; other personas are read on-demand from this path.'
+            # Named through the resolved seam, not a literal (#4645): a literal went stale in six consumers
+            # when the seam moved (#4618), and a consumer still on '.dkj/dkj-subagents/' resolves there.
+            $seamInclusion = if ($script:seam) { $script:seam.RelInclusion } else { '.dkj/dkj-specialists/SPECIALISTS.md' }
+            "Chris loads his body automatically -- ``CLAUDE.md`` imports ``$seamInclusion``, which imports this lens and the body; other personas are read on-demand from this path."
         } else {
             'Chris loads his body automatically via the `@` import at the bottom of `CLAUDE.md`; other personas are read on-demand from this path.'
         }
