@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for dkj-subagents-shopify's which-theme: the pure rules in scripts/lib/which-theme-rules.ps1 and
+    Tests for dkj-specialists-shopify's which-theme: the pure rules in scripts/lib/which-theme-rules.ps1 and
     the evidence extraction in scripts/lib/fetch-failure.ps1 (issue #4289).
 
 .DESCRIPTION
@@ -18,7 +18,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Plugin   = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify'
+$Plugin   = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify'
 $RulesLib = Join-Path $Plugin 'scripts\lib\which-theme-rules.ps1'
 $FetchLib = Join-Path $Plugin 'scripts\lib\fetch-failure.ps1'
 $Script   = Join-Path $Plugin 'scripts\task\which-theme.ps1'

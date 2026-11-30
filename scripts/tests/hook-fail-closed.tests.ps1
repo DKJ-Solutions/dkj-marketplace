@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Tests for the fail-closed wrapper around the two PreToolUse guards this workflow ships --
-    guard-live-theme.ps1 (dkj-subagents-shopify) and guard-working-copy.ps1 (dkj-repo-workflow) -- as their
+    guard-live-theme.ps1 (dkj-specialists-shopify) and guard-working-copy.ps1 (dkj-repo-workflow) -- as their
     hooks.json entries wire them (issue #2217).
 
 .DESCRIPTION
@@ -151,8 +151,8 @@ try {
     $guards = @(
         @{
             Name = 'guard-live-theme'
-            Json = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify\hooks\hooks.json'
-            Root = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify'
+            Json = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify\hooks\hooks.json'
+            Root = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify'
             Subject = (Get-Json 'shopify theme push --live --theme 1')
             SubjectDesc = 'a Shopify theme command'
             Other = @(

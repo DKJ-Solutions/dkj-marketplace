@@ -20,7 +20,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 
 - **One marker on the go-live line authorises the whole chain for one release.** It is the live-push
   marker your repo states in its own safety rules, as a shell comment on that exact command.
-  `guard-live-theme` (dkj-subagents-shopify, its rule 6) refuses a line that runs `go-live.ps1` without it,
+  `guard-live-theme` (dkj-specialists-shopify, its rule 6) refuses a line that runs `go-live.ps1` without it,
   because every act below happens inside a script the guard cannot read. go-live never prints the marker
   and never reads it: the line a person authorises is theirs to write. **And with the marker the guard
   still asks** (#4436): a comment is something a session can write itself, so the line reaches Claude
@@ -34,7 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 
 | # | step | what it does |
 |---|---|---|
-| 1 | **preflight** | runs [`live-preflight`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/live-preflight/SKILL.md) unchanged, with `-ResultPath`, and carries on only from an allowed run that composed a promotion and wrote a record. |
+| 1 | **preflight** | runs [`live-preflight`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/live-preflight/SKILL.md) unchanged, with `-ResultPath`, and carries on only from an allowed run that composed a promotion and wrote a record. |
 | 2 | **promote** | opens the promotion PR, trunk into the deploy branch, or reuses the open one. |
 | 3 | **checks** | polls the PR's required checks until they settle (`-CheckTimeoutMinutes`, default 30). A failure stops. **The merge bypasses the deploy ruleset, so this wait is the gate the ruleset would have been**: an answer it cannot read is waited on, never merged over. |
 | 4 | **merge** | `gh pr merge --merge --admin`: a merge commit, the head branch kept. This is what goes live. |

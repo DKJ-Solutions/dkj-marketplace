@@ -13,7 +13,7 @@
     Get-LeadingCommand, Split-CommandSegments, Split-CommandSegmentsQuoteAware (#4330), Get-InterpreterScriptBody.
 
     WHY THIS EXISTS RATHER THAN A SECOND GUARD LEARNING IT AGAIN (issue #1669). This repo already
-    ships a PreToolUse command guard -- dkj-subagents-shopify's guard-live-theme.ps1 -- and its header
+    ships a PreToolUse command guard -- dkj-specialists-shopify's guard-live-theme.ps1 -- and its header
     records what its own first version cost: matching the forbidden words anywhere in the command
     string blocked the heredoc that wrote the rule into a CLAUDE.md, and then the one-liner that later
     edited that sentence. Neither touched the store. #1669's whole premise is that a guard for the
@@ -46,7 +46,7 @@
         closed here by splitting the body and matching its segments too, to a bounded depth.
 
     THIS IS THE SOURCE COPY. The twins under plugins/dkj-repo-workflow/scripts/lib/ and
-    plugins/dkj-subagents/dkj-subagents-shopify/scripts/lib/ are its released mirrors, and the
+    plugins/dkj-specialists/dkj-specialists-shopify/scripts/lib/ are its released mirrors, and the
     shared-scripts drift lint holds all three identical.
 
     guard-live-theme USED TO CARRY ITS OWN COPY OF THIS LOGIC, and #1734 retired it. #1669 extracted

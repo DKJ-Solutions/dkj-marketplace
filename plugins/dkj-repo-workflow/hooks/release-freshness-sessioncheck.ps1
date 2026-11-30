@@ -28,7 +28,7 @@
         own scope, so one session can load them from different releases. Measured October 21, 2026: a
         consumer had dkj-repo-workflow at user scope on 5.27.0 and at project scope on 5.26.0, the session
         loaded the user-scope copy of this hook, and it printed "this session runs dkj plugins v5.27.0"
-        while dkj-repo-workflow-dkj and dkj-subagents-lifehub -- project scope only -- ran from the 5.26.0
+        while dkj-repo-workflow-dkj and dkj-specialists-lifehub -- project scope only -- ran from the 5.26.0
         cache. So the install records that cover this checkout (Get-InstallRecord: this path's, plus
         the path-less ones) are read for every enabled id of the marketplace. Where they and the
         running version name more than one version, the verdict is [MIXED] and lists them per plugin.

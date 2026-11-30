@@ -61,7 +61,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\lib\check-report-lib.ps1')
 $repoRoot = Resolve-RepoRootOrFail -ScriptName 'fresh-consumer.measure.ps1'
 if (-not $PluginRoot) {
-    $PluginRoot = Join-Path $repoRoot 'plugins\dkj-subagents\dkj-subagents-alpha'
+    $PluginRoot = Join-Path $repoRoot 'plugins\dkj-specialists\dkj-specialists-alpha'
 }
 $hooks = Join-Path $PluginRoot 'hooks'
 
@@ -83,7 +83,7 @@ New-Item -ItemType Directory -Path (Join-Path $FixtureRoot '.claude') -Force | O
       "source": { "source": "github", "repo": "DKJ-Solutions/claude-code-specialists" }
     }
   },
-  "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true }
+  "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true }
 }
 '@ | Set-Content -LiteralPath (Join-Path $FixtureRoot '.claude\settings.json') -Encoding utf8
 

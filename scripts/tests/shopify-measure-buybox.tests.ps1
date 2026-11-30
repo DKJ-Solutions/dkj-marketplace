@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for dkj-subagents-shopify's measure-buybox: the pure rules in scripts/lib/measure-buybox-rules.ps1,
+    Tests for dkj-specialists-shopify's measure-buybox: the pure rules in scripts/lib/measure-buybox-rules.ps1,
     the seam read, and the driver end to end against a stand-in node (issue #4290).
 
 .DESCRIPTION
@@ -31,7 +31,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot   = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Plugin     = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify'
+$Plugin     = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify'
 $Lib        = Join-Path $Plugin 'scripts\lib'
 $Script     = Join-Path $Plugin 'scripts\task\measure-buybox.ps1'
 $Harness    = Join-Path $Plugin 'scripts\task\measure-buybox.harness.js'

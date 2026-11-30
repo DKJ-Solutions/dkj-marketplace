@@ -52,13 +52,13 @@ try {
     # matters: a gate that now accepts MORE cannot be seen to have started accepting everything. So all
     # four states are asserted, not just the new one.
     #
-    # The fixture's dkj-subagents-alpha carries no specialists, so this scenario builds its own pair and removes
+    # The fixture's dkj-specialists-alpha carries no specialists, so this scenario builds its own pair and removes
     # them again -- every other check in this file reads that plugin too, and a stray agent def would
     # change what checks 7 and 26 walk for the scenarios below.
     Write-Host "check 6b: a manual may be backed by a persona, and must then be named by it" -ForegroundColor Cyan
-    $spAgents   = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\subagents'
-    $spManuals  = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\manuals'
-    $spPersonas = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\personas'
+    $spAgents   = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\subagents'
+    $spManuals  = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\manuals'
+    $spPersonas = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\personas'
     New-Item -ItemType Directory -Path $spManuals  -Force | Out-Null
     New-Item -ItemType Directory -Path $spPersonas -Force | Out-Null
     $spManualPath  = Join-Path $spManuals  'specialist-99-99-manual.md'
@@ -122,8 +122,8 @@ try {
     # reusing $agentDefs, so -SkipCheck agent-def (this suite's default) does not narrow it. Asserted
     # below rather than assumed -- that is exactly the shape the fixture header warns about.
     Write-Host "check 38: the 'agents' key -- shape and completeness" -ForegroundColor Cyan
-    $akManifest = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\.claude-plugin\plugin.json'
-    $akSubagents = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\subagents'
+    $akManifest = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\.claude-plugin\plugin.json'
+    $akSubagents = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\subagents'
     $akManifestOrig = [System.IO.File]::ReadAllText($akManifest, [System.Text.Encoding]::UTF8)
     New-Item -ItemType Directory -Path $akSubagents -Force | Out-Null
     $akDefA = Join-Path $akSubagents '01-01-agent.md'
@@ -134,7 +134,7 @@ try {
     function Set-AkManifest { param([string]$AgentsJson)
         $body = if ($AgentsJson) { ", `"agents`": $AgentsJson" } else { '' }
         [System.IO.File]::WriteAllText($akManifest,
-            "{ `"name`": `"dkj-subagents-alpha`", `"version`": `"0.0.1`"$body }`n", $Utf8NoBom)
+            "{ `"name`": `"dkj-specialists-alpha`", `"version`": `"0.0.1`"$body }`n", $Utf8NoBom)
     }
 
     # 1. THE #1764 STATE: a directory as a bare string. The installer answers 'agents: Invalid input'
@@ -170,7 +170,7 @@ try {
 
     # 5. CONTAINMENT: a path leaving the plugin cannot travel with it, the same rule check 1 holds a
     #    marketplace source to.
-    Set-AkManifest -AgentsJson '["../dkj-subagents-shopify/subagents/01-01-agent.md"]'
+    Set-AkManifest -AgentsJson '["../dkj-specialists-shopify/subagents/01-01-agent.md"]'
     $ak5 = Invoke-Integrity -FixtureRoot $Fixture
     Assert-True ($ak5.Out -match '\[agents-key\].*resolves outside the plugin root') `
         'check 38: an entry escaping the plugin root is reported -- what is registered here gets published'
@@ -212,7 +212,7 @@ try {
     # 9. NO KEY AND THE DEFS IN agents/: the convention, and silent. This is the state the repo was in
     #    before #1698 and the one the check must never accuse -- five of six real plugins rely on the
     #    silence half of this rule.
-    $akConvention = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\agents'
+    $akConvention = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\agents'
     New-Item -ItemType Directory -Path $akConvention -Force | Out-Null
     Move-Item -LiteralPath $akDefA -Destination (Join-Path $akConvention '01-01-agent.md') -Force
     Move-Item -LiteralPath $akDefB -Destination (Join-Path $akConvention '02-02-agent.md') -Force
@@ -242,9 +242,9 @@ try {
 {
   "name": "fixture-marketplace",
   "plugins": [
-    { "name": "dkj-subagents-alpha",         "source": "./plugins/dkj-subagents/dkj-subagents-alpha" },
-    { "name": "dkj-subagents-developers",    "source": "./plugins/dkj-subagents/dkj-subagents-developers" },
-    { "name": "dkj-subagents-shopify",       "source": "./plugins/dkj-subagents/dkj-subagents-shopify" },
+    { "name": "dkj-specialists-alpha",         "source": "./plugins/dkj-specialists/dkj-specialists-alpha" },
+    { "name": "dkj-specialists-developers",    "source": "./plugins/dkj-specialists/dkj-specialists-developers" },
+    { "name": "dkj-specialists-shopify",       "source": "./plugins/dkj-specialists/dkj-specialists-shopify" },
     { "name": "dkj-repo-workflow", "source": "./plugins/dkj-repo-workflow" },
     { "name": "dkj-repo-workflow-bwj", "source": "./plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj" }
   ]
@@ -391,7 +391,7 @@ try {
     #     much as the positives: a check that reported every file it walked would satisfy a
     #     positive-only suite.
     Write-Host "check 3d: a kind's written spelling vs. the names on disk" -ForegroundColor Cyan
-    $wnDir = Join-Path $Fixture '.dkj\dkj-subagents\lenses'
+    $wnDir = Join-Path $Fixture '.dkj\dkj-specialists\lenses'
     New-Item -ItemType Directory -Path $wnDir -Force | Out-Null
     # THE NAMES COME FROM THE LIB, NEVER FROM A LITERAL HERE. A test that typed 'specialist-01-01-lens.md'
     # would pass the day the Lens row flips and the files do not -- which is the exact defect this check
@@ -422,8 +422,8 @@ try {
     # does. The persona always names the manual under the WRITTEN spelling: Get-SpecialistFileRefPattern
     # accepts either spelling as a reference regardless of which one the manual file actually carries at
     # that moment, so one persona body serves every step below unchanged.
-    $wnManuals  = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\manuals'
-    $wnPersonas = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\personas'
+    $wnManuals  = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\manuals'
+    $wnPersonas = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\personas'
     New-Item -ItemType Directory -Path $wnManuals  -Force | Out-Null
     New-Item -ItemType Directory -Path $wnPersonas -Force | Out-Null
     function New-WnPersona {

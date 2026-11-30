@@ -227,7 +227,7 @@ Assert-Throws { Get-LockstepVersion -ManifestContents @{ a = '{"name": "x"}' } }
 # everything below, so a difference in output is a difference in the call rather than in the input.
 $e22 = New-FlatEntry -Heading "#22 $midDot Consumer feature" -Body 'Body twenty-two.' `
     -Rows @('| 2 | 5 | consumers must re-add the marketplace |', '| 1 | 4 | the team stops doing it by hand |') `
-    -Type 'Feat' -Plugins 'dkj-subagents-alpha' -Pr 22
+    -Type 'Feat' -Plugins 'dkj-specialists-alpha' -Pr 22
 $e21 = New-FlatEntry -Heading "#21 $midDot For colleagues only" -Body 'Body twenty-one.' `
     -Rows @('| 1 | 2 | a small convenience |') -Type 'Fix' -Pr 21
 $e20 = New-FlatEntry -Heading "#20 $midDot Repo housekeeping" -Body 'Body twenty.' `
@@ -323,7 +323,7 @@ Assert-Equal $false (Test-FunctionDefined 'Resolve-ChangelogTierSections') 'Reso
 # four", which is well-formed markdown and therefore invisible to an eye.
 Assert-Equal 3 (@([regex]::Matches($s.Entries[0], ('(?m)^' + $EntryS + ' '))).Count) "the entry keeps its three sections at the section level rather than being split at them"
 Assert-Match $s.Entries[0] '(?m)^\[PR #22\]' 'and its PR footer'
-Assert-Match $s.Entries[0] '(?m)^Plugins: dkj-subagents-alpha$' 'and its Plugins line'
+Assert-Match $s.Entries[0] '(?m)^Plugins: dkj-specialists-alpha$' 'and its Plugins line'
 # The '---' separators between entries are structure, not content.
 Assert-NoMatch $s.Entries[0] '(?m)^---\s*$' 'the separator between entries is not carried into an entry'
 
@@ -1364,7 +1364,7 @@ Assert-NoMatch $bodyAll 'attached' 'no pointer is invented when the caller passe
 Assert-NoMatch $bodyAll '(?m)^\s*$\r?\n\s*$\r?\n\s*$' 'and its absence leaves no gap where the sentence was'
 # AN ENTRY WITH NO PR LINK IS LISTED WITHOUT ONE, never dropped -- a hand-filed entry, or one whose fold
 # could not reach the PR, would otherwise vanish from the only COMPLETE list, and vanish silently.
-$noPr = "## ``fix/nolink`` changelog`n`n### Branch title`n`nNo link for this one`n`n### Pull Request`n`nPlugins: dkj-subagents-alpha"
+$noPr = "## ``fix/nolink`` changelog`n`n### Branch title`n`nNo link for this one`n`n### Pull Request`n`nPlugins: dkj-specialists-alpha"
 $bodyNoPr = Build-GitHubReleaseBody -Entries @($noPr) -Version '4.3.0'
 Assert-Match $bodyNoPr '(?m)^- No link for this one$' 'an entry with no PR link is still listed, unlinked'
 # A nameless entry falls back to its own heading rather than to nothing, for the same reason.
@@ -1580,33 +1580,33 @@ Write-Host "Get-TouchedPlugins" -ForegroundColor Cyan
 # than a comment.
 $flatRoots = @(Get-PluginRoots -RepoRoot $fakeRoot -MarketplaceJson (@'
 {"plugins": [
-  {"name": "dkj-subagents-alpha",         "source": "./plugins/dkj-subagents-alpha"},
-  {"name": "dkj-subagents-lifehub", "source": "./plugins/dkj-subagents-lifehub"}
+  {"name": "dkj-specialists-alpha",         "source": "./plugins/dkj-specialists-alpha"},
+  {"name": "dkj-specialists-lifehub", "source": "./plugins/dkj-specialists-lifehub"}
 ]}
 '@))
 $touchedFiles = @(
-    'plugins/dkj-subagents-alpha/agents/01-01-chris.md',
-    'plugins/dkj-subagents-alpha/manuals/specialist-01-01-manual.md',
-    'plugins/dkj-subagents-lifehub/agents/foo.md',
-    'plugins/subagent-shared/inbound-behaviour.md',
+    'plugins/dkj-specialists-alpha/agents/01-01-chris.md',
+    'plugins/dkj-specialists-alpha/manuals/specialist-01-01-manual.md',
+    'plugins/dkj-specialists-lifehub/agents/foo.md',
+    'plugins/specialist-shared/inbound-behaviour.md',
     'consumers/some-repo.json',
     'README.md',
     'scripts/lib/release-lib.ps1'
 )
 $touched = @(Get-TouchedPlugins -Files $touchedFiles -PluginRoots $flatRoots)
 Assert-Equal 2 $touched.Count 'two touched plugins (deduplicated + sorted)'
-Assert-Equal 'dkj-subagents-alpha' $touched[0] 'first plugin name alphabetically'
-Assert-Equal 'dkj-subagents-lifehub' $touched[1] 'second plugin name alphabetically'
+Assert-Equal 'dkj-specialists-alpha' $touched[0] 'first plugin name alphabetically'
+Assert-Equal 'dkj-specialists-lifehub' $touched[1] 'second plugin name alphabetically'
 # The two non-plugin directories, one on each side of the plugins root after the #405 flattening:
-# subagent-shared/ sits INSIDE it, consumers/ at the ROOT. Both are asserted, so neither half can quietly
+# specialist-shared/ sits INSIDE it, consumers/ at the ROOT. Both are asserted, so neither half can quietly
 # regress into counting as a plugin. Neither needs excluding by name any more -- a directory that is not
 # in the marketplace is not a plugin, which is what makes the pair of assertions cheap to keep.
 #
 # THIS BLOCK'S LAYOUT IS THE FLAT ONE and is deliberately left that way: $flatRoots is a synthetic fixture
-# for the shape this repo used to have, not a picture of the tree. The live position of subagent-shared/ --
-# one level further down, inside plugins/dkj-subagents/ -- is asserted in the nested block below, which is the
+# for the shape this repo used to have, not a picture of the tree. The live position of specialist-shared/ --
+# one level further down, inside plugins/dkj-specialists/ -- is asserted in the nested block below, which is the
 # one that describes the repo as it is.
-Assert-Equal $false ([bool]($touched -contains 'subagent-shared')) 'subagent-shared is plugin source, not a plugin'
+Assert-Equal $false ([bool]($touched -contains 'specialist-shared')) 'specialist-shared is plugin source, not a plugin'
 Assert-Equal $false ([bool]($touched -contains 'consumers')) 'consumers folder does not count as a plugin'
 Assert-Equal 0 (@(Get-TouchedPlugins -Files @('consumers/life-hub.json') -PluginRoots $flatRoots)).Count 'consumers at the repo root is under no plugin root'
 Assert-Equal 0 (@(Get-TouchedPlugins -Files @())).Count 'empty input -> empty set'
@@ -1614,62 +1614,62 @@ Assert-Equal 0 (@(Get-TouchedPlugins -Files $touchedFiles)).Count 'no roots give
 Assert-Equal 0 (@(Get-TouchedPlugins -Files @('README.md', 'scripts/lib/release-lib.ps1') -PluginRoots $flatRoots)).Count 'non-plugin paths ignored'
 Assert-Equal 0 (@(Get-TouchedPlugins -Files @('plugins/Team-Alpha/agents/x.md') -PluginRoots $flatRoots)).Count 'a differently-cased folder does not count (ordinal comparison)'
 # The prefix match is on a whole path SEGMENT, so a sibling whose name merely STARTS WITH a declared
-# plugin's name is not swallowed by it. 'plugins/dkj-subagents-alpha-extra' begins with 'plugins/dkj-subagents-alpha'.
+# plugin's name is not swallowed by it. 'plugins/dkj-specialists-alpha-extra' begins with 'plugins/dkj-specialists-alpha'.
 #
 # BOTH OF THESE HAD TO BE REWRITTEN WITH THE RENAME, and the reason is worth a line: they are the two
 # asserts here whose subject is a RELATIONSHIP between two strings, not a string. The rename swept
-# 'specialists-shopify' to 'dkj-subagents-shopify' and 'specialists' to 'dkj-subagents-alpha' -- each correct on its own,
+# 'specialists-shopify' to 'dkj-specialists-shopify' and 'specialists' to 'dkj-specialists-alpha' -- each correct on its own,
 # and together they left this pair comparing names that no longer share a prefix and no longer differ
 # only in case. Both kept passing, testing nothing. A mechanical rename cannot see that; only reading
 # what an assert is FOR can.
-Assert-Equal 0 (@(Get-TouchedPlugins -Files @('plugins/dkj-subagents-alpha-extra/agents/x.md') -PluginRoots $flatRoots)).Count 'an unregistered sibling sharing a name prefix does not count as that plugin'
+Assert-Equal 0 (@(Get-TouchedPlugins -Files @('plugins/dkj-specialists-alpha-extra/agents/x.md') -PluginRoots $flatRoots)).Count 'an unregistered sibling sharing a name prefix does not count as that plugin'
 $dedupFiles = @(
-    'plugins/dkj-subagents-alpha/agents/a.md',
-    'plugins/dkj-subagents-alpha/agents/b.md',
-    'plugins/dkj-subagents-alpha/manuals/c.md'
+    'plugins/dkj-specialists-alpha/agents/a.md',
+    'plugins/dkj-specialists-alpha/agents/b.md',
+    'plugins/dkj-specialists-alpha/manuals/c.md'
 )
 $dedupTouched = @(Get-TouchedPlugins -Files $dedupFiles -PluginRoots $flatRoots)
 Assert-Equal 1 $dedupTouched.Count 'same plugin across multiple files -> once in the set'
-Assert-Equal 'dkj-subagents-alpha' $dedupTouched[0] 'deduplicated name correct'
+Assert-Equal 'dkj-specialists-alpha' $dedupTouched[0] 'deduplicated name correct'
 
 Write-Host "Get-TouchedPlugins -- a nested plugin tree" -ForegroundColor Cyan
 # The layout this repo is moving to: plugins grouped by kind, so a plugin root sits TWO levels down and
 # is no longer named after its parent directory. Asserted before that move happens, which is the whole
 # reason the derivation landed on its own branch first.
 #
-# AND SINCE AUGUST 17, 2026 THE NON-PLUGIN SIBLING IS NESTED TOO. subagent-shared/ moved from directly under
-# plugins/ into plugins/dkj-subagents/, beside the only plugins that consume its blocks -- so the file below is
+# AND SINCE AUGUST 17, 2026 THE NON-PLUGIN SIBLING IS NESTED TOO. specialist-shared/ moved from directly under
+# plugins/ into plugins/dkj-specialists/, beside the only plugins that consume its blocks -- so the file below is
 # no longer a path that merely fails to reach a plugin root, it is a path that shares a PREFIX with the
 # grouping directory the real plugins sit in. That is the harder case, and it is the one this repo now
-# has: the old '^plugins/([a-z0-9][a-z0-9-]*)/' regex would have read it as a plugin called 'dkj-subagents'.
+# has: the old '^plugins/([a-z0-9][a-z0-9-]*)/' regex would have read it as a plugin called 'dkj-specialists'.
 $nestedRoots = @(Get-PluginRoots -RepoRoot $fakeRoot -MarketplaceJson (@'
 {"plugins": [
-  {"name": "dkj-subagents-alpha",         "source": "./plugins/dkj-subagents/dkj-subagents-alpha"},
+  {"name": "dkj-specialists-alpha",         "source": "./plugins/dkj-specialists/dkj-specialists-alpha"},
   {"name": "dkj-repo-workflow", "source": "./plugins/dkj-repo-workflow"}
 ]}
 '@))
 $nestedTouched = @(Get-TouchedPlugins -PluginRoots $nestedRoots -Files @(
-    'plugins/dkj-subagents/dkj-subagents-alpha/agents/06-16-agent.md',
+    'plugins/dkj-specialists/dkj-specialists-alpha/agents/06-16-agent.md',
     'plugins/dkj-repo-workflow/skills/open-pr/SKILL.md',
-    'plugins/dkj-subagents/subagent-shared/inbound-behaviour.md',
+    'plugins/dkj-specialists/specialist-shared/inbound-behaviour.md',
     'README.md'
 ))
 Assert-Equal 2 $nestedTouched.Count 'a plugin two levels down is found'
 # THE ORDER IS ALPHABETICAL, NOT INSERTION ORDER, and the #886 rename is what made that visible:
-# 'dkj-repo-workflow' sorted after 'dkj-subagents-alpha' and 'dkj-repo-workflow' sorts before it, so these
+# 'dkj-repo-workflow' sorted after 'dkj-specialists-alpha' and 'dkj-repo-workflow' sorts before it, so these
 # two asserts swapped places without Get-TouchedPlugins changing at all. Left as index asserts rather
 # than turned into a set comparison: the ordering IS part of what the function returns, and a set
 # comparison would have passed through the rename and told nobody.
 Assert-Equal 'dkj-repo-workflow' $nestedTouched[0] 'the NAME comes from the marketplace, not from the folder above it'
-Assert-Equal 'dkj-subagents-alpha' $nestedTouched[1] 'and so does the second'
-Assert-Equal $false ([bool]($nestedTouched -contains 'dkj-subagents')) 'plugin source nested INSIDE a grouping directory is not read as a plugin named after that directory'
-Assert-Equal 0 (@(Get-TouchedPlugins -PluginRoots $nestedRoots -Files @('plugins/dkj-subagents/subagent-shared/lens-optional.md'))).Count 'subagent-shared beside the teams it feeds is still under no plugin root'
-Assert-Equal 0 (@(Get-TouchedPlugins -PluginRoots $nestedRoots -Files @('plugins/dkj-subagents/README.md'))).Count 'a file in the grouping directory itself belongs to no plugin'
+Assert-Equal 'dkj-specialists-alpha' $nestedTouched[1] 'and so does the second'
+Assert-Equal $false ([bool]($nestedTouched -contains 'dkj-specialists')) 'plugin source nested INSIDE a grouping directory is not read as a plugin named after that directory'
+Assert-Equal 0 (@(Get-TouchedPlugins -PluginRoots $nestedRoots -Files @('plugins/dkj-specialists/specialist-shared/lens-optional.md'))).Count 'specialist-shared beside the teams it feeds is still under no plugin root'
+Assert-Equal 0 (@(Get-TouchedPlugins -PluginRoots $nestedRoots -Files @('plugins/dkj-specialists/README.md'))).Count 'a file in the grouping directory itself belongs to no plugin'
 
 Write-Host "Get-PluginRoots" -ForegroundColor Cyan
-Assert-Equal 'plugins\dkj-subagents\dkj-subagents-alpha' $nestedRoots[0].RelativeRoot 'RelativeRoot is repo-relative and separator-normalized'
-Assert-Equal 'C:\fake-repo\plugins\dkj-subagents\dkj-subagents-alpha\.claude-plugin\plugin.json' $nestedRoots[0].ManifestPath 'ManifestPath sits under the plugin root'
-Assert-Equal './plugins/dkj-subagents/dkj-subagents-alpha' $nestedRoots[0].Source 'Source is kept exactly as the marketplace wrote it'
+Assert-Equal 'plugins\dkj-specialists\dkj-specialists-alpha' $nestedRoots[0].RelativeRoot 'RelativeRoot is repo-relative and separator-normalized'
+Assert-Equal 'C:\fake-repo\plugins\dkj-specialists\dkj-specialists-alpha\.claude-plugin\plugin.json' $nestedRoots[0].ManifestPath 'ManifestPath sits under the plugin root'
+Assert-Equal './plugins/dkj-specialists/dkj-specialists-alpha' $nestedRoots[0].Source 'Source is kept exactly as the marketplace wrote it'
 Assert-Throws { Get-PluginRoots -RepoRoot $fakeRoot -MarketplaceJson '{"plugins": [{"name": "x", "source": "../outside"}]}' } 'source with a ..-path outside the repo throws (containment)'
 Assert-Throws { Get-PluginRoots -RepoRoot $fakeRoot -MarketplaceJson '{"plugins": [{"name": "x", "source": "C:\\elsewhere"}]}' } 'absolute source throws (containment)'
 
@@ -1823,14 +1823,14 @@ Write-Host "Get-PluginRootByName" -ForegroundColor Cyan
 Assert-Equal 'plugins\dkj-repo-workflow' (Get-PluginRootByName -PluginRoots $nestedRoots -Name 'dkj-repo-workflow').RelativeRoot 'resolves a name to its root'
 Assert-Equal $null (Get-PluginRootByName -PluginRoots $nestedRoots -Name 'workflow-nobody') 'an unknown name resolves to $null rather than a guessed path'
 Assert-Equal $null (Get-PluginRootByName -PluginRoots $nestedRoots -Name 'Team-Alpha') 'the lookup is case-sensitive -- a name is a path segment and an install id'
-Assert-Equal $null (Get-PluginRootByName -PluginRoots @() -Name 'dkj-subagents-alpha') 'an empty set resolves to $null, it does not throw'
+Assert-Equal $null (Get-PluginRootByName -PluginRoots @() -Name 'dkj-specialists-alpha') 'an empty set resolves to $null, it does not throw'
 
 Write-Host "Get-EntryPlugins" -ForegroundColor Cyan
 $entryWithPlugins = New-FlatEntry -Heading "#4 $midDot Something" -Rows @('| 1 | 3 | fine |') `
-    -Plugins 'dkj-subagents-alpha, dkj-subagents-lifehub' -Pr 4
+    -Plugins 'dkj-specialists-alpha, dkj-specialists-lifehub' -Pr 4
 $plugs = @(Get-EntryPlugins -EntryText $entryWithPlugins)
 Assert-Equal 2 $plugs.Count 'two plugins from the Plugins line'
-Assert-Equal 'dkj-subagents-alpha' $plugs[0] 'first plugin name correct'
+Assert-Equal 'dkj-specialists-alpha' $plugs[0] 'first plugin name correct'
 Assert-Equal 0 (@(Get-EntryPlugins -EntryText "## #5 x`n`nBody.")).Count 'no Plugins line -> empty list'
 
 Write-Host "Remove-EntryPluginsLine" -ForegroundColor Cyan
@@ -1842,7 +1842,7 @@ Assert-Equal "## #5 x`n`nBody." (Remove-EntryPluginsLine -EntryText "## #5 x`n`n
 # hand-copied line -- and the doubled line 8 cuts shipped -- must not survive. Both a repeated identical
 # line and two lines that disagree are removed entirely: the fold owns the value, so it does not try to
 # keep either candidate.
-$dblSame = "## #6 y`n`nBody.`n`nPlugins: dkj-subagents-alpha`n`nPlugins: dkj-subagents-alpha`n`n[PR #6](u)`n"
+$dblSame = "## #6 y`n`nBody.`n`nPlugins: dkj-specialists-alpha`n`nPlugins: dkj-specialists-alpha`n`n[PR #6](u)`n"
 Assert-NoMatch (Remove-EntryPluginsLine -EntryText $dblSame) '(?m)^Plugins:' 'a doubled identical Plugins line is removed, both copies'
 $dblDiff = "## #7 z`n`nBody.`n`nPlugins: a, b, c`n`nPlugins: b, c`n`n[PR #7](u)`n"
 $dblDiffClean = Remove-EntryPluginsLine -EntryText $dblDiff

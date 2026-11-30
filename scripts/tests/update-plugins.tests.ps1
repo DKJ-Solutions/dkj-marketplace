@@ -379,7 +379,7 @@ function Invoke-UP {
     }
 }
 
-$ID1 = 'dkj-subagents-alpha@ccs-fixture'
+$ID1 = 'dkj-specialists-alpha@ccs-fixture'
 $ID2 = 'dkj-repo-workflow@ccs-fixture'
 
 try {

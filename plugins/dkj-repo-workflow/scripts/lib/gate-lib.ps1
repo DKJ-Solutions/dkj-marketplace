@@ -1198,7 +1198,7 @@ function Get-NoteTreeOnlyVerdict {
           - repo-config.tests.ps1 fails one EXISTENCE assert over the path set Get-MojibakePaths returns
             ('reaches the archived release notes'). It reads the list, never a file in it, and a cut only
             ever ADDS notes -- so the assert it makes can only become more true.
-          - bootstrap-drift.tests.ps1, fix-mojibake.tests.ps1 and subagent-shared.tests.ps1 fail because
+          - bootstrap-drift.tests.ps1, fix-mojibake.tests.ps1 and specialist-shared.tests.ps1 fail because
             all three run check-plugin-integrity.ps1 over the LIVE repo as a smoke assert.
 
         So the entire coverage the 114 suites have of that tree IS the lint gate, run three more times --
@@ -1209,7 +1209,7 @@ function Get-NoteTreeOnlyVerdict {
         TWO OF THOSE THREE SMOKES ARE GONE SINCE #2793 (October 4, 2026), and the deduction holds more
         strongly for it. bootstrap-drift.tests.ps1 no longer runs the gate at all. fix-mojibake.tests.ps1
         runs only check 14's own tool (fix-mojibake.ps1 -Check, whose path set reaches the notes), which the
-        lint half runs too. subagent-shared.tests.ps1 still runs the whole gate, for its [shared] and
+        lint half runs too. specialist-shared.tests.ps1 still runs the whole gate, for its [shared] and
         [tool-block] coverage lines, but no longer asserts its exit code.
 
         WHAT IT COSTS, WITH EACH FIGURE CREDITED TO THE RUN THAT PRODUCED IT. On the v5.5.0 cut, the

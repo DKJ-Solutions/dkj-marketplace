@@ -46,26 +46,26 @@ function Invoke-Hook {
 }
 
 try {
-    $both = New-Case -Label 'both' -RepoJson '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": true } }'
+    $both = New-Case -Label 'both' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true } }'
     $r = Invoke-Hook $both
     Assert-True ($r.Text.Trim() -eq '') 'both halves enabled is silent'
     Assert-True ($r.Code -eq 0) 'and exits 0'
 
-    $alone = New-Case -Label 'alone' -RepoJson '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true } }'
+    $alone = New-Case -Label 'alone' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true } }'
     $r = Invoke-Hook $alone
-    Assert-True ($r.Text -match "\[ERROR\] 'dkj-subagents-alpha@dkj-marketplace' is enabled \(in \.claude/settings\.json\) but 'dkj-subagents-developers@dkj-marketplace' is not") 'the measured case (#4216): the core team alone is one [ERROR] naming the companion and the layer'
-    Assert-True ($r.Text -match '"dkj-subagents-developers@dkj-marketplace": true') 'it prints the enabledPlugins line to paste'
-    Assert-True ($r.Text -match 'claude plugin install dkj-subagents-developers@dkj-marketplace --scope project') 'and the install command'
+    Assert-True ($r.Text -match "\[ERROR\] 'dkj-specialists-alpha@dkj-marketplace' is enabled \(in \.claude/settings\.json\) but 'dkj-specialists-developers@dkj-marketplace' is not") 'the measured case (#4216): the core team alone is one [ERROR] naming the companion and the layer'
+    Assert-True ($r.Text -match '"dkj-specialists-developers@dkj-marketplace": true') 'it prints the enabledPlugins line to paste'
+    Assert-True ($r.Text -match 'claude plugin install dkj-specialists-developers@dkj-marketplace --scope project') 'and the install command'
     Assert-True ($r.Code -eq 0) 'a finding still exits 0'
     Assert-True (@(([regex]'\[ERROR\]').Matches($r.Text)).Count -eq 1) 'exactly one finding'
 
-    $off = New-Case -Label 'off' -RepoJson '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": false } }'
+    $off = New-Case -Label 'off' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": false } }'
     $r = Invoke-Hook $off
     Assert-True ($r.Text -match '\[ERROR\]') 'a companion enabled as false counts as not enabled'
 
-    $fork = New-Case -Label 'fork' -RepoJson '{ "enabledPlugins": { "dkj-subagents-alpha@a-fork": true, "dkj-subagents-developers@dkj-marketplace": true } }'
+    $fork = New-Case -Label 'fork' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@a-fork": true, "dkj-specialists-developers@dkj-marketplace": true } }'
     $r = Invoke-Hook $fork
-    Assert-True ($r.Text -match "'dkj-subagents-developers@a-fork' is not") 'the companion is looked for in the requiring plugin''s own marketplace'
+    Assert-True ($r.Text -match "'dkj-specialists-developers@a-fork' is not") 'the companion is looked for in the requiring plugin''s own marketplace'
 
     # The team family's new name (#4618): the companion carries the same prefix as the plugin.
     $renamedBoth = New-Case -Label 'renamed-both' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true } }'
@@ -75,7 +75,7 @@ try {
     $r = Invoke-Hook $renamedAlone
     Assert-True ($r.Text -match "'dkj-specialists-developers@dkj-marketplace' is not") 'the new core team alone names the new companion'
 
-    $developersOnly = New-Case -Label 'devonly' -RepoJson '{ "enabledPlugins": { "dkj-subagents-developers@dkj-marketplace": true } }'
+    $developersOnly = New-Case -Label 'devonly' -RepoJson '{ "enabledPlugins": { "dkj-specialists-developers@dkj-marketplace": true } }'
     $r = Invoke-Hook $developersOnly
     Assert-True ($r.Text.Trim() -eq '') 'a plugin with no table row is never a finding'
 
@@ -83,11 +83,11 @@ try {
     $r = Invoke-Hook $none
     Assert-True ($r.Text.Trim() -eq '' -and $r.Code -eq 0) 'no settings file at all is silent'
 
-    $user = New-Case -Label 'user' -UserJson '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }'
+    $user = New-Case -Label 'user' -UserJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }'
     $r = Invoke-Hook $user
     Assert-True ($r.Text -match "is enabled \(in user ~/\.claude/settings\.json\)") 'an enable from the user layer is reported with that layer'
 
-    $split = New-Case -Label 'split' -UserJson '{ "enabledPlugins": { "dkj-subagents-developers@dkj-marketplace": true } }' -RepoJson '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }'
+    $split = New-Case -Label 'split' -UserJson '{ "enabledPlugins": { "dkj-specialists-developers@dkj-marketplace": true } }' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }'
     $r = Invoke-Hook $split
     Assert-True ($r.Text.Trim() -eq '') 'the companion enabled in another layer of the chain counts'
 

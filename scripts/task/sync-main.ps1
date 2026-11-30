@@ -95,7 +95,7 @@
     seam is what let that consumer delete its own wrapper around this script.
 
     WHY A LABEL SEAM RATHER THAN ROUTING THROUGH THE WORKFLOW PLUGIN'S open-pr.ps1, which would bring the
-    lint and test gates along with it: that would couple dkj-subagents-shopify to dkj-repo-workflow, and the
+    lint and test gates along with it: that would couple dkj-specialists-shopify to dkj-repo-workflow, and the
     merging path below deliberately uses nothing but 'gh' so a consumer on either workflow plugin, or on
     neither, gets the same behaviour. A seam keeps that property; a cross-plugin call does not. The gates
     are the cost of that choice and they are named here rather than quietly dropped: a repo that wants
@@ -130,7 +130,7 @@
     push a branch onto the pile.
 
     WHAT IT NEVER DOES: it does not push to live, publish a theme, or delete one. It reads from live and
-    writes to git. dkj-subagents-shopify's PreToolUse guard covers those three acts independently and is not
+    writes to git. dkj-specialists-shopify's PreToolUse guard covers those three acts independently and is not
     weakened here.
 
     SEAM ANSWERS IT READS, all from the consumer's own scripts/repo-config.ps1 and all read defensively
@@ -383,7 +383,7 @@ if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCo
 #
 # UNGUARDED DOT-SOURCE, unlike the source-repo guard above, and that is deliberate: that guard is
 # optional behaviour a tree may not have, while this lib is load-bearing here. A copy of this script
-# without it must fail at load rather than silently push unbounded. It travels in dkj-subagents-shopify's own
+# without it must fail at load rather than silently push unbounded. It travels in dkj-specialists-shopify's own
 # payload for exactly that reason -- see its second entry in scripts/lib/shared-scripts-lib.ps1.
 #
 # NOT INTO sync-rules.ps1, WHICH IS THE OTHER PLACE IT COULD HAVE GONE. Two of the five git calls ran
@@ -401,7 +401,7 @@ if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCo
 # preference is what reaches the frame that raises the ErrorRecord. Its header has the measurement.
 #
 # UNGUARDED, for the reason the dot-source above it gives: a payload without the lib must fail at load
-# rather than run a pull whose failure path cannot be reached. It travels in dkj-subagents-shopify's own payload,
+# rather than run a pull whose failure path cannot be reached. It travels in dkj-specialists-shopify's own payload,
 # registered in scripts/lib/shared-scripts-lib.ps1.
 . (Join-Path $PSScriptRoot '..\lib\shopify-cli-lib.ps1')
 
@@ -421,7 +421,7 @@ if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCo
 # push list is invisible until a customer sees the half-updated page.
 #
 # UNGUARDED, for the reason the three dot-sources above give: a payload without the lib must fail at load
-# rather than mirror against a theme-directory set it could not read. It travels in dkj-subagents-shopify's
+# rather than mirror against a theme-directory set it could not read. It travels in dkj-specialists-shopify's
 # own payload, registered in scripts/lib/shared-scripts-lib.ps1.
 . (Join-Path $PSScriptRoot '..\lib\live-push-rules.ps1')
 
@@ -455,7 +455,7 @@ Set-Location -LiteralPath $repoRoot
 $ThemeDirs = Get-ShopifyThemeDirectoryNames
 
 # --- The seam answers ------------------------------------------------------------------------------
-# Read in a child scope with StrictMode OFF and inside a try, exactly as dkj-subagents-shopify's live-theme guard
+# Read in a child scope with StrictMode OFF and inside a try, exactly as dkj-specialists-shopify's live-theme guard
 # reads the same file. The reason is the same: repo-config.ps1 belongs to the consumer, so a fault in it
 # must degrade to defaults rather than take this script down with it.
 $seam = & {

@@ -75,7 +75,7 @@
     DRY RUN IS THE DEFAULT. A destructive step whose safe mode has to be remembered is one that gets
     run without it; -Execute is the opt-in.
 
-    THE DELETE IS GUARDED AND HAS TO CARRY THE MARKER. dkj-subagents-shopify's PreToolUse guard refuses
+    THE DELETE IS GUARDED AND HAS TO CARRY THE MARKER. dkj-specialists-shopify's PreToolUse guard refuses
     every 'shopify theme delete' from a session unless the repo has answered
     Get-ShopifyThemeDeleteMarker and the command carries it. That default is an absolute refusal and
     this script does not work around it: unanswered, the removals are PRINTED for a person to run.

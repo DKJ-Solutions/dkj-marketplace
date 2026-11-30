@@ -1,15 +1,8 @@
 {
   "name": "dkj-subagents-ecomm",
-  "displayName": "Claude Specialists — team e-commerce (subagent scaffold)",
-  "description": "An extra team for a webshop on any platform: Sergio for SEO, Craig for conversion (CRO) and Sean for site speed and paid search (SEA). Enable it only in a webshop repo, alongside 'dkj-subagents-alpha' and, where it applies, a platform team such as 'dkj-subagents-shopify'.",
-  "agents": [
-    "./subagents/specialist-06-26-subagent.md",
-    "./subagents/specialist-06-27-subagent.md",
-    "./subagents/specialist-06-28-subagent.md"
-  ],
+  "displayName": "DEPRECATED: renamed to dkj-specialists-ecomm",
+  "description": "DEPRECATED. This plugin was renamed to dkj-specialists-ecomm in 8.0.0 (#4618). It carries no specialists: only a SessionStart notice naming the migration command, so a repo that updates before it migrates sees the rename instead of silently losing its team. Install dkj-specialists-ecomm instead and remove this one. It is dropped in a later release.",
   "version": "7.10.0",
-  "dependencies": ["dkj-subagents-alpha"],
-  "defaultEnabled": false,
   "author": { "name": "DaveKJohn" },
-  "keywords": ["specialists", "team", "claude-code", "ecommerce", "seo", "cro", "sea", "webshop"]
+  "keywords": ["deprecated", "specialists"]
 }

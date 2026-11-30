@@ -467,7 +467,7 @@ try {
     Write-Host 'Where the baseline lives -- the seam, the legacy folder, and the migration (#2186)' -ForegroundColor Cyan
 
     # THE SUBJECT IS A MIGRATION, NOT A PATH. The baseline moved from '<workflow folder>/' into
-    # '.dkj/dkj-subagents/', and this lib is plugin payload -- so an existing consumer meets the move
+    # '.dkj/dkj-specialists/', and this lib is plugin payload -- so an existing consumer meets the move
     # as a plugin update rather than as a commit they reviewed. The failure this pins is the SILENT one:
     # a hard switch would read their old file as absent, which Get-AlwaysOnBudgetVerdict calls
     # 'first-run', and a first run never refuses. Nothing would go red; the low-water mark would just
@@ -477,7 +477,7 @@ try {
     $PathFix = Join-Path $Fixture 'baseline-path'
     New-Item -ItemType Directory -Path $PathFix -Force | Out-Null
 
-    $seamRel = '.dkj\dkj-subagents\always-on-baseline.json'
+    $seamRel = '.dkj\dkj-specialists\always-on-baseline.json'
     $legacyRel = '.dkj\dkj-repo-workflow\always-on-baseline.json'  # one workflow-folder name since the #4209 hard cut (November 17, 2026)
 
     # 1. Neither present: the answer a WRITER creates from nothing, and it must be the seam -- this is
@@ -492,7 +492,7 @@ try {
 
     # 3. Both present: newest first, stop at the first hit -- the same rule Get-WorkflowFolderName
     #    states one layer up for the folder itself.
-    New-Item -ItemType Directory -Path (Join-Path $PathFix '.dkj\dkj-subagents') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $PathFix '.dkj\dkj-specialists') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $PathFix $seamRel), "{}`n", $Utf8NoBom)
     Assert-Equal (Join-Path $PathFix $seamRel) (Get-AlwaysOnBaselinePath -RepoRoot $PathFix) 'with both present the seam wins'
 
@@ -507,7 +507,7 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $DirFix $legacyRel) -Force | Out-Null
     Assert-Equal (Join-Path $DirFix $seamRel) (Get-AlwaysOnBaselinePath -RepoRoot $DirFix) 'a DIRECTORY at the legacy path is not a baseline'
 
-    # 6. THE DELIBERATE DUPLICATE, HELD HONEST. '.dkj\dkj-subagents' is spelled out in
+    # 6. THE DELIBERATE DUPLICATE, HELD HONEST. '.dkj\dkj-specialists' is spelled out in
     #    always-on-budget-lib.ps1 instead of asked of check-report-lib's Get-SeamPaths -- that lib is
     #    141 KB and this one is dot-sourced by four others plus scripts\repo-config.ps1. A copy nothing
     #    checks is the hand-mirrored literal Get-SeamPaths' own header was written to end, so this
@@ -521,7 +521,7 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $RenFix '.dkj\dkj-specialists') -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $RenFix '.dkj\dkj-subagents') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $RenFix $renamedRel), "{}`n", $Utf8NoBom)
-    [System.IO.File]::WriteAllText((Join-Path $RenFix $seamRel), "{}`n", $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $RenFix '.dkj\dkj-subagents\always-on-baseline.json'), "{}`n", $Utf8NoBom)
     Assert-Equal (Join-Path $RenFix $renamedRel) (Get-AlwaysOnBaselinePath -RepoRoot $RenFix) 'both family names hold a baseline: the new name wins'
     Assert-Equal (Get-SeamPaths -RepoRoot $RenFix).Dir (Split-Path -Parent (Get-AlwaysOnBaselinePath -RepoRoot $RenFix)) 'the renamed seam directory agrees with Get-SeamPaths too'
 

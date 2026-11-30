@@ -42,7 +42,7 @@ Assert-True ($src -match '(?m)^exit 0\s*$') 'it ends on an unconditional exit 0'
 Assert-True ($src -match 'measurement, not a gate') 'it states the measurement-not-a-gate boundary'
 
 # The line the script parses must be the line the shared block asks for, word for word.
-$block = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-subagents\subagent-shared\knowledge-lookup.md') -Raw
+$block = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-specialists\specialist-shared\knowledge-lookup.md') -Raw
 Assert-True ($block -match [regex]::Escape('`References: <n> from the store, <n> added, <n> web searches.`')) 'the knowledge-lookup block asks for the line the script parses'
 
 # ---------------------------------------------------------------------------------------------------
@@ -64,7 +64,7 @@ try {
     $sub = Join-Path $fixtureRoot 'C--repo\sess-1\subagents'
 
     # Rebecca: two web calls, a prompt that QUOTES the line (must not count), and a handback that reports.
-    New-Subagent -Dir $sub -Id 'a1' -AgentType 'dkj-subagents-alpha:rebecca' -BuiltIn $false -Lines @(
+    New-Subagent -Dir $sub -Id 'a1' -AgentType 'dkj-specialists-alpha:rebecca' -BuiltIn $false -Lines @(
         (New-Line @{ type = 'user'; timestamp = '2026-11-23T10:00:00Z'; message = @{ role = 'user'; content = 'End with References: 9 from the store, 9 added, 9 web searches.' } }),
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'tool_use'; name = 'WebSearch'; input = @{ query = 'x' } }) } }),
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'tool_use'; name = 'WebFetch'; input = @{ url = 'https://example.org' } }) } }),
@@ -72,13 +72,13 @@ try {
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'tool_use'; name = 'SubagentHandback'; input = @{ message = "Draft said References: 7 from the store, 7 added, 7 web searches.`n`n**References: 3 from the store, 1 added, 2 web searches.**" } }) } })
     )
     # Rebecca again, a week later, with no line: a run, never zero reuse.
-    New-Subagent -Dir $sub -Id 'a2' -AgentType 'dkj-subagents-alpha:rebecca' -BuiltIn $false -Lines @(
+    New-Subagent -Dir $sub -Id 'a2' -AgentType 'dkj-specialists-alpha:rebecca' -BuiltIn $false -Lines @(
         (New-Line @{ type = 'user'; timestamp = '2026-11-30T10:00:00Z'; message = @{ role = 'user'; content = 'go' } }),
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'tool_use'; name = 'WebSearch'; input = @{ query = 'y' } }) } }),
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'text'; text = 'Done, no line.' }) } })
     )
     # Rebecca, a third run whose line carries an oversized count: read as no line, never fatal.
-    New-Subagent -Dir $sub -Id 'a5' -AgentType 'dkj-subagents-alpha:rebecca' -BuiltIn $false -Lines @(
+    New-Subagent -Dir $sub -Id 'a5' -AgentType 'dkj-specialists-alpha:rebecca' -BuiltIn $false -Lines @(
         (New-Line @{ type = 'user'; timestamp = '2026-11-30T11:00:00Z'; message = @{ role = 'user'; content = 'go' } }),
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'text'; text = 'References: 99999999999 from the store, 0 added, 0 web searches.' }) } })
     )
@@ -88,7 +88,7 @@ try {
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'text'; text = 'References: 5 from the store, 0 added, 0 web searches.' }) } })
     )
     # Victor: no web work and no line -- listed only under -All.
-    New-Subagent -Dir $sub -Id 'a4' -AgentType 'dkj-subagents-developers:victor' -BuiltIn $false -Lines @(
+    New-Subagent -Dir $sub -Id 'a4' -AgentType 'dkj-specialists-developers:victor' -BuiltIn $false -Lines @(
         (New-Line @{ type = 'user'; timestamp = '2026-11-23T10:00:00Z'; message = @{ role = 'user'; content = 'review' } }),
         (New-Line @{ type = 'assistant'; message = @{ content = @(@{ type = 'text'; text = 'LGTM' }) } })
     )

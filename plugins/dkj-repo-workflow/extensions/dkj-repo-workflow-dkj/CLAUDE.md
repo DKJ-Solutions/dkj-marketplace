@@ -36,9 +36,9 @@ code, config, tests and their fixtures, and the docs about that code. Content th
 *user* of the app (dossiers, notes, exports, a library, personal data) stays out of git, because every
 edit to it would pay the whole branch, PR and CI cycle before it lands. It lives in a synced cloud store instead
 (OneDrive, Google Drive or another synced folder; the repo's own facts name which), moved there by the
-`move-data-to-cloud` skill of `dkj-subagents-developers` (#4571). Two quick tests: work a
-`dkj-subagents-developers` specialist builds or tests belongs in git, and work only a
-`dkj-subagents-alpha` specialist does (research, writing, planning, analysis) most likely does not.
+`move-data-to-cloud` skill of `dkj-specialists-developers` (#4571). Two quick tests: work a
+`dkj-specialists-developers` specialist builds or tests belongs in git, and work only a
+`dkj-specialists-alpha` specialist does (research, writing, planning, analysis) most likely does not.
 Under doubt, ask whether changing it changes what the app *does*. If it only changes what the app
 *shows*, it is data. **The one exception is content a deployed build reads in CI** (an Astro content
 collection, for example). It stays in git, or moves to a store that build can reach, because CI has no

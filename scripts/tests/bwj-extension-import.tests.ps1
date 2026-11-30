@@ -72,13 +72,13 @@ try {
         (Get-ConstitutionImportLine -LibDir 'C:\Users\x\.claude\plugins\cache\old-mkt\dkj-policy-bwj\5.14.0\scripts\lib') `
         'and off a payload still under a retired extension name (#2788)'
     Assert-Equal '@~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-repo-workflow/CLAUDE.md' `
-        (Get-ConstitutionImportLine -LibDir 'C:\Users\x\.claude\plugins\cache\old-mkt\dkj-subagents-alpha\5.14.0\scripts\lib') `
+        (Get-ConstitutionImportLine -LibDir 'C:\Users\x\.claude\plugins\cache\old-mkt\dkj-specialists-alpha\5.14.0\scripts\lib') `
         'but not off a payload that is no dkj-repo-workflow plugin at all'
 
     Write-Host ''
     Write-Host 'Which plugins are extensions (#2697, #2788)'
     Assert-Equal 'dkj-repo-workflow-bwj|dkj-repo-workflow-dkj' ((Get-PolicyExtensionNames -PluginIds @(
-        'dkj-repo-workflow-dkj@dkj-marketplace', 'dkj-repo-workflow@dkj-marketplace', 'dkj-subagents-alpha@dkj-marketplace',
+        'dkj-repo-workflow-dkj@dkj-marketplace', 'dkj-repo-workflow@dkj-marketplace', 'dkj-specialists-alpha@dkj-marketplace',
         'dkj-repo-workflow-bwj@claude-code-specialists', 'dkj-repo-workflow-dkj@other', 'dkj-repo-workflow-Evil/../x@m')) -join '|') `
         'only listed extension ids, de-duplicated and sorted; the constitution, a team and a non-slug are not'
     Assert-Equal '' ((Get-PolicyExtensionNames -PluginIds @()) -join '|') 'no ids, no extensions'

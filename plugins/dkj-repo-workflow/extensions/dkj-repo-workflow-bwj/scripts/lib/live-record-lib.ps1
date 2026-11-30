@@ -26,7 +26,7 @@
 
     ONE INPUT DECIDES BOTH, which is the whole argument for this file. Built twice, the two can disagree,
     and at v1.3.0 they did. So the record has one format, one parser and one "is this entry live" rule,
-    here, and both plugins that touch it -- dkj-subagents-shopify writes it, dkj-repo-workflow reads it -- carry
+    here, and both plugins that touch it -- dkj-specialists-shopify writes it, dkj-repo-workflow reads it -- carry
     this file as a byte-identical mirror.
     ------------------------------------------------------------------------------------------------
 

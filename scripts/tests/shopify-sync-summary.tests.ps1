@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for dkj-subagents-shopify's sync-summary: the pure rules in scripts/lib/sync-summary-rules.ps1
+    Tests for dkj-specialists-shopify's sync-summary: the pure rules in scripts/lib/sync-summary-rules.ps1
     and the script itself against a tiny local git repo (issue #4289).
 
 .DESCRIPTION
@@ -18,7 +18,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Plugin   = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify'
+$Plugin   = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify'
 $RulesLib = Join-Path $Plugin 'scripts\lib\sync-summary-rules.ps1'
 $Script   = Join-Path $Plugin 'scripts\task\sync-summary.ps1'
 

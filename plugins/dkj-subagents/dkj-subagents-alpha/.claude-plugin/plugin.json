@@ -1,20 +1,8 @@
 {
   "name": "dkj-subagents-alpha",
-  "displayName": "Claude Specialists — team alpha (the core team, subagent scaffold)",
-  "description": "The Claude Specialists core team: a team of specialised Claudes who work anywhere, with or without a repository -- a researcher, a copy editor, a designer, a planner, a product owner, a data analyst, a UX designer, a concept developer, a long-form writer, a biographer and an investigative journalist -- led by Chris, the Chief of Staff, who reads your request, tells you who will handle it and keeps the work on course. Enable it wherever you want to work with the team, the Claude App included; the other teams add to it and never replace it. The specialists whose craft needs a repository (the repository engineer, the release manager, the system administrator, the app developer, the test engineer, the reviewers and the technical writer) and the skills that set the team up in a repo are in dkj-subagents-developers, which every repo enables beside this one. WHAT YOU GET: the specialists, the voices the main conversation speaks in, the orchestrator skill, and tip-check, which weighs a saved tip against your setup and advises whether it is worth building. This plugin ships no hook and no script.",
-  "agents": [
-    "./subagents/specialist-02-09-subagent.md",
-    "./subagents/specialist-02-31-subagent.md",
-    "./subagents/specialist-03-07-subagent.md",
-    "./subagents/specialist-04-11-subagent.md",
-    "./subagents/specialist-04-12-subagent.md",
-    "./subagents/specialist-04-32-subagent.md",
-    "./subagents/specialist-04-34-subagent.md",
-    "./subagents/specialist-06-17-subagent.md",
-    "./subagents/specialist-06-29-subagent.md",
-    "./subagents/specialist-06-30-subagent.md"
-  ],
+  "displayName": "DEPRECATED: renamed to dkj-specialists-alpha",
+  "description": "DEPRECATED. This plugin was renamed to dkj-specialists-alpha in 8.0.0 (#4618). It carries no specialists: only a SessionStart notice naming the migration command, so a repo that updates before it migrates sees the rename instead of silently losing its team. Install dkj-specialists-alpha instead and remove this one. It is dropped in a later release.",
   "version": "7.10.0",
   "author": { "name": "DaveKJohn" },
-  "keywords": ["specialists", "team", "claude-code"]
+  "keywords": ["deprecated", "specialists"]
 }

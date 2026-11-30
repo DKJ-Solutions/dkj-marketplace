@@ -90,7 +90,7 @@ Moved to `dkj-policy` (now `dkj-repo-workflow`) in #3198: see [`dkj-repo-workflo
 ## Who enables it
 
 **DKJ-Solutions repos only.** BWJ-Development has its own styling, so this plugin is never enabled in
-BWJ's repos. It requires `dkj-subagents-alpha` and `dkj-repo-workflow`. Its `plugin.json` declares
+BWJ's repos. It requires `dkj-specialists-alpha` and `dkj-repo-workflow`. Its `plugin.json` declares
 `dkj-repo-workflow` under `dependencies`, without a version, so Claude Code installs `dkj-repo-workflow` with it
 and the release keeps its one lockstep `vX.Y.Z` tag (#3895).
 ## Installing it in a DKJ-Solutions repo

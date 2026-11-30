@@ -270,7 +270,7 @@ function New-Clone {
     param(
         [Parameter(Mandatory = $true)][string]$Dir,
         [string]$Version = '4.32.0',
-        [string[]]$PluginNames = @('dkj-subagents-alpha'),
+        [string[]]$PluginNames = @('dkj-specialists-alpha'),
         [switch]$NoGit,
         [string]$GcsSha = ''
     )
@@ -304,7 +304,7 @@ function Add-CloneCommit {
     # sha-ancestor cases (#1772) buildable: the ancestry alone says the clone is newer, and only the
     # version strings say whether that newer commit crossed a RELEASE boundary. Omit it and the commit
     # is a bare marker file, exactly as before -- every pre-#1772 call site keeps its old behaviour.
-    param([string]$Dir, [string]$Version = '', [string[]]$PluginNames = @('dkj-subagents-alpha'))
+    param([string]$Dir, [string]$Version = '', [string[]]$PluginNames = @('dkj-specialists-alpha'))
     if ($Version) {
         foreach ($pn in $PluginNames) {
             $pj = Join-Path $Dir "plugins\$pn\.claude-plugin\plugin.json"
@@ -328,7 +328,7 @@ function New-DivergedClone {
     param(
         [Parameter(Mandatory = $true)][string]$Dir,
         [string]$Version = '4.32.0',
-        [string[]]$PluginNames = @('dkj-subagents-alpha')
+        [string[]]$PluginNames = @('dkj-specialists-alpha')
     )
     New-Clone -Dir $Dir -Version $Version -PluginNames $PluginNames | Out-Null
     $base = Git-X $Dir @('rev-parse', 'HEAD')
@@ -356,7 +356,7 @@ function New-ShallowClone {
         [Parameter(Mandatory = $true)][string]$Dir,
         [string]$Version = '4.32.0',
         [string]$HeadVersion = '',
-        [string[]]$PluginNames = @('dkj-subagents-alpha')
+        [string[]]$PluginNames = @('dkj-specialists-alpha')
     )
     $src = "$Dir-source"
     $first = New-Clone -Dir $src -Version $Version -PluginNames $PluginNames
@@ -427,8 +427,8 @@ function Invoke-PV {
     }
 }
 
-$ID  = 'dkj-subagents-alpha@ccs-fixture'
-$UPD = 'claude plugin update dkj-subagents-alpha@ccs-fixture --scope project'
+$ID  = 'dkj-specialists-alpha@ccs-fixture'
+$UPD = 'claude plugin update dkj-specialists-alpha@ccs-fixture --scope project'
 $MKT = 'claude plugin marketplace update ccs-fixture'
 
 try {
@@ -446,7 +446,7 @@ try {
     Write-Admin -Path $c.Admin -Plugins @{ $ID = @( (New-Rec -ProjectPath $c.Repo -Version '4.32.0' -Sha $head) ) }
     $r = Invoke-PV -Repo $c.Repo -UserHome $c.Home
     Assert-Equal 0 $r.Code '1: exit 0'
-    Assert-Has  $r 'dkj-subagents-alpha@ccs-fixture' '1: the plugin id heads its block'
+    Assert-Has  $r 'dkj-specialists-alpha@ccs-fixture' '1: the plugin id heads its block'
     Assert-Has  $r 'up to date -- your install is at the clone''s HEAD' '1: verdict is "up to date"'
     Assert-Has  $r 'All 1 plugin(s) up to date on 4.32.0' '1: summary says every plugin is current'
     Assert-Has  $r $MKT '1: the action names the clone-refresh command (currency is unprovable from here)'
@@ -545,7 +545,7 @@ try {
     Assert-Equal 0 $r.Code '5: exit 0'
     Assert-Has  $r 'no install record in this checkout (enabled declaratively only)' '5: the installed-here line names the state'
     Assert-Has  $r 'cannot determine -- not installed in this checkout (enabled declaratively only)' '5: and the verdict does too'
-    Assert-Has  $r 'claude plugin install dkj-subagents-alpha@ccs-fixture --scope project' '5: the action offers the install command'
+    Assert-Has  $r 'claude plugin install dkj-specialists-alpha@ccs-fixture --scope project' '5: the action offers the install command'
     Assert-Lacks $r 'Exception' '5: no unhandled exception text leaked'
 
     # --- 6. No marketplace clone at all ------------------------------------------------------------
@@ -572,7 +572,7 @@ try {
     Assert-Equal 0 $r.Code '7: exit 0'
     Assert-Has  $r '2 CONFLICTING records for this checkout' '7: the installed-here line reports the conflict'
     Assert-Has  $r 'cannot determine -- this checkout has 2 conflicting install records' '7: the verdict withholds the comparison'
-    Assert-Has  $r 'repair: claude plugin install dkj-subagents-alpha@ccs-fixture --scope project' '7: the action offers the repair install'
+    Assert-Has  $r 'repair: claude plugin install dkj-specialists-alpha@ccs-fixture --scope project' '7: the action offers the repair install'
     Assert-Lacks $r 'Exception' '7: no crash on the multi-record shape'
 
     # --- 8a. Non-git clone: HEAD read from .gcs-sha, and it matches the install sha -------------------
@@ -611,7 +611,7 @@ try {
     # --- 9. A foreign plugin id that the clone's marketplace.json does not list ----------------------
     Write-Host "9. foreign plugin id -> cannot determine, no error" -ForegroundColor Cyan
     $c = New-Case 'foreign'
-    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @('dkj-subagents-alpha') | Out-Null
+    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @('dkj-specialists-alpha') | Out-Null
     $foreign = 'foreign-thing@ccs-fixture'
     Set-Enabled -RepoDir $c.Repo -Ids @($foreign)
     Write-Admin -Path $c.Admin -Plugins @{ $foreign = @( (New-Rec -ProjectPath $c.Repo -Version '9.9.9' -Sha 'beefbeef') ) }
@@ -795,7 +795,7 @@ try {
     # --- 19. -Brief: an 'indeterminate' verdict (foreign plugin) -> "[INFO]", NEVER "[ERROR]" --------
     Write-Host "19. -Brief: 'indeterminate' (foreign plugin) -> [INFO], never [ERROR]" -ForegroundColor Cyan
     $c = New-Case 'brief-indeterminate'
-    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @('dkj-subagents-alpha') | Out-Null
+    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @('dkj-specialists-alpha') | Out-Null
     $foreign = 'foreign-thing@ccs-fixture'
     Set-Enabled -RepoDir $c.Repo -Ids @($foreign)
     Write-Admin -Path $c.Admin -Plugins @{ $foreign = @( (New-Rec -ProjectPath $c.Repo -Version '9.9.9' -Sha 'beefbeef') ) }
@@ -1015,7 +1015,7 @@ try {
     $c = New-Case 'badslug-name'
     $badName = 'plug;bad'
     $badId = "$badName@ccs-fixture"
-    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @($badName, 'dkj-subagents-alpha') -NoGit | Out-Null
+    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @($badName, 'dkj-specialists-alpha') -NoGit | Out-Null
     Set-Enabled -RepoDir $c.Repo -Ids @($badId, $ID)
     Write-Admin -Path $c.Admin -Plugins @{}
     $r = Invoke-PV -Repo $c.Repo -UserHome $c.Home -Brief
@@ -1094,7 +1094,7 @@ try {
     $r = Invoke-PV -Repo $c.Repo -UserHome $c.Home
     Assert-Equal 0 $r.Code '32: exit 0'
     Assert-Has   $r 'the clone is AHEAD of your install (4.32.0 -> 4.33.0)' '32: fixture sanity -- the row really is a "behind" verdict'
-    Assert-Has   $r 'claude plugin update dkj-subagents-alpha@ccs-fixture --scope local' '32: the prescription carries the record''s own scope'
+    Assert-Has   $r 'claude plugin update dkj-specialists-alpha@ccs-fixture --scope local' '32: the prescription carries the record''s own scope'
     Assert-Lacks $r $UPD '32: and NOT the hardcoded --scope project, which the CLI would refuse'
 
     # -- THE CARVE-OUT, PINNED: `claude plugin install` is deliberately NOT built from the resolved
@@ -1110,7 +1110,7 @@ try {
     $r = Invoke-PV -Repo $c.Repo -UserHome $c.Home
     Assert-Equal 0 $r.Code '32b: exit 0'
     Assert-Has   $r 'a user-scope record not tied to a path exists' '32b: fixture sanity -- the row really is the path-less shape'
-    Assert-Has   $r 'install here: claude plugin install dkj-subagents-alpha@ccs-fixture --scope project' '32b: the install command keeps project scope -- it means "into this checkout"'
+    Assert-Has   $r 'install here: claude plugin install dkj-specialists-alpha@ccs-fixture --scope project' '32b: the install command keeps project scope -- it means "into this checkout"'
 
     # --- 33. #1987: an UNPARSEABLE clone manifest no longer prescribes a refresh -----------------
     # -- Two ways of not answering shared one command: the plugin absent from a manifest that PARSED
@@ -1150,7 +1150,7 @@ try {
     $c = New-Case 'clone-dupkeys'
     New-Clone -Dir $c.Clone -Version '4.33.0' -NoGit | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $c.Clone '.claude-plugin\marketplace.json'),
-        '{ "name": "ccs-fixture", "plugins": [ { "name": "dkj-subagents-alpha", "source": "./plugins/dkj-subagents-alpha" } ],' +
+        '{ "name": "ccs-fixture", "plugins": [ { "name": "dkj-specialists-alpha", "source": "./plugins/dkj-specialists-alpha" } ],' +
         ' "lspServers": { "extensionToLanguage": { ".c": "c", ".C": "cpp" } } }', $Utf8)
     Set-Enabled -RepoDir $c.Repo -Ids @($ID)
     Write-Admin -Path $c.Admin -Plugins @{ $ID = @( (New-Rec -ProjectPath $c.Repo -Version '4.32.0') ) }
@@ -1184,7 +1184,7 @@ try {
     Write-Host "34b. #1987: the parse-failure action withholds the manifest path for an unsafe marketplace" -ForegroundColor Cyan
     $c = New-Case 'clone-unparseable-badmkt'
     $evilMkt = 'ccs;evil'
-    $evilMktId = "dkj-subagents-alpha@$evilMkt"
+    $evilMktId = "dkj-specialists-alpha@$evilMkt"
     $evilClone = Join-Path $c.Home ".claude\plugins\marketplaces\$evilMkt"
     New-Clone -Dir $evilClone -Version '4.33.0' -NoGit | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $evilClone '.claude-plugin\marketplace.json'), '{ "name": "x", "plugins": [ not json', $Utf8)
@@ -1213,7 +1213,7 @@ try {
     $c = New-Case 'clone-url-source'
     New-Clone -Dir $c.Clone -Version '4.33.0' -NoGit | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $c.Clone '.claude-plugin\marketplace.json'),
-        '{ "name": "ccs-fixture", "plugins": [ { "name": "dkj-subagents-alpha",' +
+        '{ "name": "ccs-fixture", "plugins": [ { "name": "dkj-specialists-alpha",' +
         ' "source": { "source": "url", "url": "https://example.invalid/x.git", "sha": "abc" } } ] }', $Utf8)
     Set-Enabled -RepoDir $c.Repo -Ids @($ID)
     Write-Admin -Path $c.Admin -Plugins @{ $ID = @( (New-Rec -ProjectPath $c.Repo -Version '4.32.0') ) }
@@ -1346,11 +1346,11 @@ try {
     Assert-Equal 0 $r.Code '37: exit 0'
     Assert-Has   $r 'a path-less user-scope record at 4.30.0 sits beside this checkout''s record at 4.32.0' '37: the verdict names the shadowing record'
     Assert-Has   $r 'up to date -- your install is at the clone''s HEAD' '37: and still carries this checkout''s own verdict'
-    Assert-Has   $r 'claude plugin update dkj-subagents-alpha@ccs-fixture --scope user' '37: the command targets the path-less record''s scope'
+    Assert-Has   $r 'claude plugin update dkj-specialists-alpha@ccs-fixture --scope user' '37: the command targets the path-less record''s scope'
     Assert-Lacks $r $UPD '37: never --scope project, which would move the record that is already current'
     Assert-Has   $r '1 of 1 plugin(s) behind' '37: counted as behind, not as up to date'
     $rb = Invoke-PV -Repo $c.Repo -UserHome $c.Home -Brief
-    Assert-Has   $rb '[ERROR] dkj-subagents-alpha@ccs-fixture: a path-less user-scope record at 4.30.0' '37b: an [ERROR] at a session start'
+    Assert-Has   $rb '[ERROR] dkj-specialists-alpha@ccs-fixture: a path-less user-scope record at 4.30.0' '37b: an [ERROR] at a session start'
     Assert-Has   $rb '[SUMMARY] 1 plugin(s) enabled here: 1 behind, 0 up to date.' '37b: and the summary counts it as behind'
 
     # --- 37c. #2442's boundary: a path-less record at the SAME or a NEWER version is not flagged -------
@@ -1403,7 +1403,7 @@ try {
     # The map alone is not enough: a retired name whose successor the clone does NOT list stays the
     # ordinary absent-plugin row, because then a refresh genuinely is the first move.
     $c = New-Case 'retired-id-no-successor'
-    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @('dkj-subagents-alpha') | Out-Null
+    New-Clone -Dir $c.Clone -Version '4.32.0' -PluginNames @('dkj-specialists-alpha') | Out-Null
     Set-Enabled -RepoDir $c.Repo -Ids @($old)
     Write-Admin -Path $c.Admin -Plugins @{ $old = @( (New-Rec -ProjectPath $c.Repo -Version '4.30.0' -Sha 'beefbeef') ) }
     $r = Invoke-PV -Repo $c.Repo -UserHome $c.Home

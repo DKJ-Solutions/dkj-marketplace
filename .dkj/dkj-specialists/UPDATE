@@ -1,0 +1,3 @@
+claude plugin marketplace update dkj-marketplace
+claude plugin update dkj-specialists-alpha@dkj-marketplace --scope project
+claude plugin update dkj-repo-workflow@dkj-marketplace --scope project

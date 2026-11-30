@@ -111,8 +111,9 @@ Assert-Equal 'contributing-davekjohn' $wf[1] 'then the one before it'
 Assert-Equal 'workflow-davekjohn' $wf[2] 'and the oldest last'
 $bwj = @(Get-PluginPriorNames -Plugin 'dkj-repo-workflow-bwj')
 Assert-Equal 'bwj-development|dkj-policy-bwj|bwj-codex' ($bwj -join '|') 'the bwj extension: three retired ids, newest first'
-$alpha = @(Get-PluginPriorNames -Plugin 'dkj-subagents-alpha')
-Assert-Equal 'dkj-team-alpha|team-alpha' ($alpha -join '|') 'a team plugin renamed twice carries both retired ids, newest first'
+$alpha = @(Get-PluginPriorNames -Plugin 'dkj-specialists-alpha')
+Assert-Equal 'dkj-subagents-alpha|dkj-team-alpha|team-alpha' ($alpha -join '|') 'a team plugin renamed three times carries every retired id, newest first'
+Assert-Equal 'dkj-subagents-developers' (@(Get-PluginPriorNames -Plugin 'dkj-specialists-developers') -join '|') 'the developers team carries its one retired id (#4618)'
 Assert-Equal 0 @(Get-PluginPriorNames -Plugin 'a-plugin-nobody-renamed').Count 'a plugin with no history has no prior names'
 Assert-Equal 0 @(Get-PluginPriorNames -Plugin 'dkj-team-alpha').Count 'a RETIRED id is not a key: no chain starts from it'
 $seen = @{}
@@ -253,9 +254,9 @@ try {
     $extClone = New-FixturePayload -Root (Join-Path $fx "marketplaces\$marketplace\plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-dkj") -Version '1.0.0'
     Assert-Equal $extClone (Get-PluginRoot -Plugin 'dkj-repo-workflow-dkj' -Marketplace $marketplace -RepoRoot $thisRepo -PluginsRoot $fx) `
         'an extension nested under plugins\dkj-repo-workflow\extensions is found'
-    $teamClone = New-FixturePayload -Root (Join-Path $fx "marketplaces\$marketplace\plugins\dkj-subagents\dkj-subagents-alpha") -Version '1.0.0'
-    Assert-Equal $teamClone (Get-PluginRoot -Plugin 'dkj-subagents-alpha' -Marketplace $marketplace -RepoRoot $thisRepo -PluginsRoot $fx) `
-        'a team plugin under plugins\dkj-subagents is found'
+    $teamClone = New-FixturePayload -Root (Join-Path $fx "marketplaces\$marketplace\plugins\dkj-specialists\dkj-specialists-alpha") -Version '1.0.0'
+    Assert-Equal $teamClone (Get-PluginRoot -Plugin 'dkj-specialists-alpha' -Marketplace $marketplace -RepoRoot $thisRepo -PluginsRoot $fx) `
+        'a team plugin under plugins\dkj-specialists is found'
 
     # --- A retired id: still readable, never preferred ----------------------------------------------
     $priorName  = 'dkj-policy'
@@ -291,7 +292,7 @@ try {
     Write-FixtureRegistry -Entries @(
         @{ scope = 'project'; projectPath = $thisRepo; installPath = $cacheThis; version = '4.0.0' })
     Write-SuiteHeader 'env root: the folder of ANOTHER plugin is ignored'
-    $foreign = New-FixturePayload -Root (Join-Path $fx "cache\$marketplace\dkj-subagents-shopify\4.0.0")
+    $foreign = New-FixturePayload -Root (Join-Path $fx "cache\$marketplace\dkj-specialists-shopify\4.0.0")
     $env:CLAUDE_PLUGIN_ROOT = $foreign
     Assert-Equal $cacheThis (Get-PluginRoot -Plugin $pluginName -Marketplace $marketplace -RepoRoot $thisRepo -PluginsRoot $fx) `
         'a hook of another plugin does not hand its own folder over as ours'
@@ -641,7 +642,7 @@ $libFile = (Get-Command Resolve-PluginScript).ScriptBlock.File
     $newest = New-ForwarderInstall -Case $c -Marketplace $marketplace -Plugin $pluginName -Version '8.0.0'
     $r = Invoke-ForwarderProbe -Case $c -PluginRootEnv $viaEnv
     Assert-Equal (Get-LibIn $viaEnv) $r.Lib 'F6: with no registry the plugin root a running hook handed over is used ahead of the cache scan'
-    $foreignEnv = New-FixturePayload -Root (Join-Path $c.Plugins "cache\$marketplace\dkj-subagents-shopify\9.9.9")
+    $foreignEnv = New-FixturePayload -Root (Join-Path $c.Plugins "cache\$marketplace\dkj-specialists-shopify\9.9.9")
     $r = Invoke-ForwarderProbe -Case $c -PluginRootEnv $foreignEnv
     Assert-Equal (Get-LibIn $newest) $r.Lib 'F6b: the root of ANOTHER plugin is ignored'
 

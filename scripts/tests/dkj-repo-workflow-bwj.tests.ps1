@@ -163,8 +163,8 @@ $entry = $marketplace.plugins | Where-Object { $_.name -eq 'dkj-repo-workflow-bw
 Assert-True ($null -ne $entry) 'dkj-repo-workflow-bwj is listed in marketplace.json'
 Assert-Equal './plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj' $entry.source 'marketplace source points at the plugin folder'
 
-$alphaManifest = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-alpha\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json
-Assert-Equal $alphaManifest.version $manifest.version 'version is in lockstep with dkj-subagents-alpha'
+$alphaManifest = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-alpha\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json
+Assert-Equal $alphaManifest.version $manifest.version 'version is in lockstep with dkj-specialists-alpha'
 
 # BOTH DESCRIPTIONS STATE THE SAME CHAPTER COUNT as the folder ships ($countWord, from section 1).
 # plugin.json's and marketplace.json's descriptions are two hand-written copies of one blurb, and they
@@ -1230,7 +1230,7 @@ Assert-True ($prDriver -match "Add-Step -Name 'reconciliation'[^\r\n]*-AcceptOwe
 # Inbound #4149: a repo whose only drift check is sync-main had step 5 skipped. Where nothing is answered and
 # live-snapshot.ps1 is absent, the repo's own scripts/task/sync-main.ps1 stands in -- its -Only is the contract.
 Assert-True ($prDriver -match "(?s)-not \(\[string\]\`$DriftArg\)\.Trim\(\) -and -not \`$driftSeam -and.{0,200}\`$syncMainRel = 'scripts/task/sync-main\.ps1'") 'step 5 falls back to the repo''s sync-main only where no drift check is answered'
-Assert-True ($prDriver -notmatch 'dkj-subagents-shopify') '...and never reaches across into the shopify plugin for it'
+Assert-True ($prDriver -notmatch 'dkj-specialists-shopify') '...and never reaches across into the shopify plugin for it'
 $prRun = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PluginRoot 'scripts\task\prepare-release.ps1') 2>&1
 Assert-Equal 1 $LASTEXITCODE 'run in the plugin''s own source repo, the driver refuses'
 Assert-True ((@($prRun | ForEach-Object { "$_" }) -join "`n").Contains('publishes plugins')) '...and says why'

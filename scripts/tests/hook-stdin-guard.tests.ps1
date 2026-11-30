@@ -294,7 +294,7 @@ function Invoke-HookWithEmptyStdin {
 }
 
 $gwc = Join-Path $RepoRoot 'plugins\dkj-repo-workflow\hooks\guard-working-copy.ps1'
-$glt = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify\hooks\guard-live-theme.ps1'
+$glt = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify\hooks\guard-live-theme.ps1'
 
 Assert-True (Test-Path -LiteralPath $gwc -PathType Leaf) 'guard-working-copy.ps1 is where this suite expects it'
 Assert-True (Test-Path -LiteralPath $glt -PathType Leaf) 'guard-live-theme.ps1 is where this suite expects it'

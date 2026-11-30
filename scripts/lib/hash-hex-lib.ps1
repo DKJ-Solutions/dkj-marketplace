@@ -44,7 +44,7 @@
     repo-config.ps1 on every command inside a catch that returns no live theme id, so a lib in that
     family which pulls anything in is a way to disarm a guard over a revenue-serving theme -- on a
     store carrying about 39 themes belonging to other people. Adopting this helper there would also
-    need a SECOND registration of this file for dkj-subagents-shopify, because the two plugins are
+    need a SECOND registration of this file for dkj-specialists-shopify, because the two plugins are
     separately versioned and separately installed and a cross-plugin dot-source breaks silently on a
     version mismatch, which sync-rules.ps1 rules out by name.
 

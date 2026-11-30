@@ -121,7 +121,7 @@ try {
     $s48Lines = @(
         '# Contributing'
         ''
-        'When the roster drifts, type `/dkj-subagents-alpha:skill-beta` to stage the catch-up -- that command is'
+        'When the roster drifts, type `/dkj-specialists-alpha:skill-beta` to stage the catch-up -- that command is'
         'reserved for explicit user invocation, so a session hands it to you rather than running it.'
     )
     [System.IO.File]::WriteAllText((Join-Path $Fixture 'CONTRIBUTING.md'), (($s48Lines -join "`n") + "`n"), $Utf8NoBom)

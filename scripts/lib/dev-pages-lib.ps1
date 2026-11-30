@@ -208,7 +208,7 @@ function ConvertTo-SpecialistRow {
         manual and the lens are read on demand.
 
         THE DETAIL PAGE'S PARTS (#3551) ride along: Slug, the name lowercased, which is the route segment of
-        /plugins/dkj-subagents/<team>/<slug> (the id where the name is not a plain word); Description and Body, the
+        /plugins/dkj-specialists/<team>/<slug> (the id where the name is not a plain word); Description and Body, the
         listing and the definition as text; and -DefinitionPath, -ManualPath and -LensPath, repo-relative paths
         the page names ('' where there is no such file).
     #>
@@ -284,7 +284,7 @@ function Get-SpecialistPlugins {
     <#
         The specialist plugins -Rows names, each @{ Plugin; Short; Kind; Enabled; Rows; ListingBytes; TotalBytes }, in
         the order the Specialists page listed them (#3550): the core team first, then the add-on teams enabled here,
-        then those that are not, by name. Short is the plugin's name without 'dkj-subagents-', the detail page's
+        then those that are not, by name. Short is the plugin's name without 'dkj-specialists-', the detail page's
         route segment; Rows keeps the order it was handed.
     #>
     param([Parameter(Mandatory = $true)][AllowEmptyCollection()][object[]]$Rows)
@@ -296,20 +296,20 @@ function Get-SpecialistPlugins {
         $listing = [int64]0; $full = [int64]0
         foreach ($r in $mine) { $listing += [int64]$r.ListingBytes; $full += [int64]$r.TotalBytes }
         $out += @{
-            Plugin = $pl; Short = ($pl -replace '^dkj-subagents-', '')
-            Kind = $(if ($pl -eq 'dkj-subagents-alpha') { 'core team' } elseif ($pl -eq 'dkj-subagents-developers') { 'developers team' } else { 'add-on team' })
+            Plugin = $pl; Short = ($pl -replace '^dkj-specialists-', '')
+            Kind = $(if ($pl -eq 'dkj-specialists-alpha') { 'core team' } elseif ($pl -eq 'dkj-specialists-developers') { 'developers team' } else { 'add-on team' })
             Enabled = [bool]@($mine | Where-Object { $_.Enabled }).Count
             Rows = $mine; ListingBytes = $listing; TotalBytes = $full
         }
     }
     # The two base teams first (#4211): the core team, then the developers team split off it.
-    return @($out | Sort-Object @{ Expression = { $_.Plugin -ne 'dkj-subagents-alpha' } }, @{ Expression = { $_.Plugin -ne 'dkj-subagents-developers' } }, @{ Expression = { -not $_.Enabled } }, @{ Expression = { $_.Plugin } })
+    return @($out | Sort-Object @{ Expression = { $_.Plugin -ne 'dkj-specialists-alpha' } }, @{ Expression = { $_.Plugin -ne 'dkj-specialists-developers' } }, @{ Expression = { -not $_.Enabled } }, @{ Expression = { $_.Plugin } })
 }
 
 function Format-SpecialistPageHtml {
     <#
-        One specialist's own page, /plugins/dkj-subagents/<team>/<slug> (#3551; under its team since the owner's
-        October 28, 2026): the trail Home > Plugins > dkj-subagents > team > name; the specialist's tiles (its four parts and the full read, in tokens); a facts card saying what it
+        One specialist's own page, /plugins/dkj-specialists/<team>/<slug> (#3551; under its team since the owner's
+        October 28, 2026): the trail Home > Plugins > dkj-specialists > team > name; the specialist's tiles (its four parts and the full read, in tokens); a facts card saying what it
         is, when it loads and where each of its files is; its listing; and its definition, folded, because it
         runs to pages. -Row is ConvertTo-SpecialistRow's shape, -Pick Get-SpecialistPlugins' entry for its plugin.
     #>
@@ -363,9 +363,9 @@ function Format-SpecialistPageHtml {
         '<details class="more"><summary>Show the definition</summary><pre class="sp-text">' + (& $e $r.Body) + '</pre></details></section>')
     [void]$body.AppendLine('</div>')
 
-    $team = '/plugins/dkj-subagents/' + $Pick.Plugin
+    $team = '/plugins/dkj-specialists/' + $Pick.Plugin
     return Format-DevPageHtml -Title $label -Style (Get-SpecialistStyle) -Body $body.ToString() -FooterNote (Get-SpecialistsFooter -CharsPerToken $CharsPerToken) `
-        -ParentCrumbs @(@{ Label = 'Plugins'; Href = '/plugins' }, @{ Label = 'dkj-subagents'; Href = '/plugins/dkj-subagents' }, @{ Label = $Pick.Plugin; Href = $team }) `
+        -ParentCrumbs @(@{ Label = 'Plugins'; Href = '/plugins' }, @{ Label = 'dkj-specialists'; Href = '/plugins/dkj-specialists' }, @{ Label = $Pick.Plugin; Href = $team }) `
         -Lead ((& $e $r.Title) + $(if ($r.Title) { ' &middot; ' } else { '' }) + 'a ' + (& $e $r.Form) + ' in the <code>' + (& $e $Pick.Plugin) + '</code> plugin.')
 }
 
@@ -389,8 +389,8 @@ function Get-SpecialistStyle {
 
 function Format-SpecialistTeamHtml {
     <#
-        The specialists of one team, as its own page on /plugins/dkj-subagents/<team> shows them under the plugin's
-        facts (the owner, October 28, 2026: the Specialists pages and the dkj-subagents pages were two doors to the
+        The specialists of one team, as its own page on /plugins/dkj-specialists/<team> shows them under the plugin's
+        facts (the owner, October 28, 2026: the Specialists pages and the dkj-specialists pages were two doors to the
         same four teams, so they became one). -Pick is Get-SpecialistPlugins' entry for the team; -BaseHref the
         team page's route, under which each specialist's own page sits. One card per specialist, in roster order,
         four to a row (#3551); the table that compares them, estimated tokens with the bytes on hover, largest full
@@ -469,20 +469,20 @@ function Get-SpecialistsFooter {
     <# Where the specialists' figures come from, at -CharsPerToken: the footer of every page that shows them. #>
     param([Parameter(Mandatory = $true)][double]$CharsPerToken)
     $factor = $CharsPerToken.ToString('0.00', [Globalization.CultureInfo]::InvariantCulture)
-    return 'The specialists are read from this checkout''s <code>plugins/dkj-subagents/</code> and <code>.dkj/dkj-subagents/lenses/</code> on every request. Bytes are measured (hover a cell); tokens are an estimate at ' + $factor + ' characters per token, the factor in <code>scripts/lib/measure-context-lib.ps1</code>.'
+    return 'The specialists are read from this checkout''s <code>plugins/dkj-specialists/</code> and <code>.dkj/dkj-specialists/lenses/</code> on every request. Bytes are measured (hover a cell); tokens are an estimate at ' + $factor + ' characters per token, the factor in <code>scripts/lib/measure-context-lib.ps1</code>.'
 }
 
 function Resolve-SpecialistsRedirect {
     <#
         Where an old Specialists address now lives (the owner, October 28, 2026): /specialists is the teams' page,
         /specialists/<short> a team's page and /specialists/<short>/<slug> a specialist's, all under
-        /plugins/dkj-subagents. Anything else -- not a Specialists address -- is ''. The server answers a hit with a
+        /plugins/dkj-specialists. Anything else -- not a Specialists address -- is ''. The server answers a hit with a
         303, so an old link or bookmark still lands; a team or specialist that does not exist is the new page's 404.
     #>
     param([AllowEmptyString()][string]$Path)
     if ($Path -cnotmatch '^/specialists(?:/([a-z0-9-]+)(?:/([a-z0-9-]+))?)?/?\z') { return '' }
-    $to = '/plugins/dkj-subagents'
-    if ($Matches[1]) { $to += '/dkj-subagents-' + $Matches[1] }
+    $to = '/plugins/dkj-specialists'
+    if ($Matches[1]) { $to += '/dkj-specialists-' + $Matches[1] }
     if ($Matches[2]) { $to += '/' + $Matches[2] }
     return $to
 }
@@ -505,13 +505,13 @@ function Resolve-MarketplaceAddress {
     <#
         The levels a /plugins address names, as Format-MarketplacePluginsPageHtml takes them: @{ Group; Plugin;
         Specialist }, each '' where the address does not reach it, or $null for no /plugins address at all.
-        /plugins/dkj-subagents alone is the teams' group page, never a plugin of that name -- the address the
+        /plugins/dkj-specialists alone is the teams' group page, never a plugin of that name -- the address the
         add-ons' move (October 30, 2026) briefly turned into a 404.
     #>
     param([AllowEmptyString()][string]$Path)
     if ($Path -cnotmatch '^/plugins(?:/([a-z0-9-]+)(?:/([a-z0-9-]+)(?:/([a-z0-9-]+))?)?)?/?\z') { return $null }
     $first = [string]$Matches[1]; $second = [string]$Matches[2]
-    $group = if ($second -or $first -ceq 'dkj-subagents') { $first } else { '' }
+    $group = if ($second -or $first -ceq 'dkj-specialists') { $first } else { '' }
     return @{ Group = $group; Plugin = $(if ($group) { $second } else { $first }); Specialist = [string]$Matches[3] }
 }
 
@@ -1031,9 +1031,9 @@ function Get-MarketplacePluginKind {
         description draws.
     #>
     param([Parameter(Mandatory = $true)][string]$Name, [AllowEmptyString()][string]$Source = '')
-    if ($Name -eq 'dkj-subagents-alpha') { return 'core team' }
-    if ($Name -eq 'dkj-subagents-developers') { return 'developers team' }
-    if ($Name -like 'dkj-subagents-*') { return 'add-on team' }
+    if ($Name -eq 'dkj-specialists-alpha') { return 'core team' }
+    if ($Name -eq 'dkj-specialists-developers') { return 'developers team' }
+    if ($Name -like 'dkj-specialists-*') { return 'add-on team' }
     if ($Name -eq 'dkj-repo-workflow') { return 'workflow' }
     if ($Source -like './plugins/dkj-repo-workflow/*') { return 'add-on to dkj-repo-workflow' }
     return 'plugin'
@@ -1049,9 +1049,9 @@ function Format-MarketplacePluginsPageHtml {
         THE LEVELS (the owner, October 27, 2026: the cards were crammed, so the detail goes a level deeper, as on
         the Specialists pages; and the four specialist teams share one card). Without -Plugin or -Group it is
         /plugins: one link card per plugin saying what it is, its version and whether it is on here -- except the
-        teams (dkj-subagents-*), which stand as ONE card, 'dkj-subagents', in the place of the first of them. With
-        -Group 'dkj-subagents' alone it is that card's page, one link card per team. With -Plugin it is one
-        plugin's page -- /plugins/<name>, or /plugins/dkj-subagents/<name> for a team, so a team is reachable only
+        teams (dkj-specialists-*), which stand as ONE card, 'dkj-specialists', in the place of the first of them. With
+        -Group 'dkj-specialists' alone it is that card's page, one link card per team. With -Plugin it is one
+        plugin's page -- /plugins/<name>, or /plugins/dkj-specialists/<name> for a team, so a team is reachable only
         under its group: the marketplace's line as the lead, a facts card, and the full description as paragraphs (Admin's
         ConvertTo-PluginDescriptionHtml) behind the "?" right of the h1 (Maikel, October 31, 2026: no Description card since). A -Group or -Plugin that names nothing, or a plugin under the
         wrong level, returns $null, so the server answers 404 rather than an empty page. dkj-repo-workflow's add-ons
@@ -1062,7 +1062,7 @@ function Format-MarketplacePluginsPageHtml {
         were two doors to the same four teams). -SpecialistRows is ConvertTo-SpecialistRow's shape and
         -CharsPerToken its factor: a team's card counts its specialists and their full read, a team's page shows
         them under its facts (Format-SpecialistTeamHtml), and -Specialist with a team is that specialist's own page,
-        /plugins/dkj-subagents/<team>/<slug> -- $null where the team does not ship it. -SpecialistReadError is a
+        /plugins/dkj-specialists/<team>/<slug> -- $null where the team does not ship it. -SpecialistReadError is a
         warning on the pages that show them.
     #>
     param(
@@ -1077,7 +1077,7 @@ function Format-MarketplacePluginsPageHtml {
     )
     $e = { param($v) ConvertTo-DashboardText $v }
     $all = @($Plugins | Where-Object { $_ })
-    $teamGroup = 'dkj-subagents'
+    $teamGroup = 'dkj-specialists'
     $isTeam = { param($p) [string]$p.Name -like ($teamGroup + '-*') }
     $teams = @($all | Where-Object { & $isTeam $_ })
     # dkj-repo-workflow's add-ons stand on dkj-repo-workflow's own page, not the overview (Maikel, October 30, 2026), so each
@@ -1129,7 +1129,7 @@ function Format-MarketplacePluginsPageHtml {
         # h3 cards in the marketplace's order (Maikel, October 30, 2026). The base is the core team plus the
         # developers team split off it (#4211), because every repo enables the two together.
         if (-not $teams.Count) { return $null }
-        $core = @('dkj-subagents-alpha', 'dkj-subagents-developers')
+        $core = @('dkj-specialists-alpha', 'dkj-specialists-developers')
         foreach ($sec in @(@{ Id = 'alpha'; Title = 'Alpha'; Teams = @($teams | Where-Object { $core -ccontains $_.Name }) },
                 @{ Id = 'extensions'; Title = 'Extensions'; Teams = @($teams | Where-Object { $core -cnotcontains $_.Name }) })) {
             if (-not $sec.Teams.Count) { continue }

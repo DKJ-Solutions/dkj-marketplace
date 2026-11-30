@@ -52,13 +52,13 @@ try {
     #        not incidental: this marker resolves its plugin from the FILE'S OWN PATH, so a root document
     #        cannot carry a valid one at all -- which is scenario 31.
     $PluginSkillFindingPattern = '\[skill-list-plugin\].*(links to none for:|ship no SKILL\.md there:|has no matching|sits INSIDE|belongs to no published plugin)'
-    $pluginReadme = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\README.md'
+    $pluginReadme = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\README.md'
 
     # --- Scenario 25: a complete plugin-scoped span passes, and the coverage line proves it read the
     # links rather than merely finding the markers ---------------------------------------------------
     Write-Host "check 29 -- a complete <!-- skills:plugin --> span passes" -ForegroundColor Cyan
     $p25Lines = @(
-        '# dkj-subagents-alpha'
+        '# dkj-specialists-alpha'
         ''
         '<!-- skills:plugin -->'
         ''
@@ -79,7 +79,7 @@ try {
     # --- Scenario 26: a span that omits one of the plugin's skills fails, naming it ------------------
     Write-Host "check 29 -- a span omitting one of the plugin's skills fails" -ForegroundColor Cyan
     $p26Lines = @(
-        '# dkj-subagents-alpha'
+        '# dkj-specialists-alpha'
         ''
         '<!-- skills:plugin -->'
         '| [`skill-alpha`](skills/skill-alpha/SKILL.md) | the only row |'
@@ -93,12 +93,12 @@ try {
 
     # --- Scenario 27 (the SCOPE difference, and the reason this check exists at all): the canonical set
     # is THIS plugin's, not the marketplace's. A third skill is manufactured in a SECOND plugin, so the
-    # two sets differ -- 3 marketplace-wide against 2 for dkj-subagents-alpha -- and both are asserted in the same
+    # two sets differ -- 3 marketplace-wide against 2 for dkj-specialists-alpha -- and both are asserted in the same
     # run: check 10's span sees 3, check 29's span passes with 2. Under the marketplace-wide set this
     # span would report skill-gamma missing, which is exactly what #920 measured and why a second marker
     # was needed rather than a wider check 10 ----------------------------------------------------------
     Write-Host "check 29 -- the canonical set is the DOCUMENT'S OWN plugin, not the marketplace" -ForegroundColor Cyan
-    $gammaDir = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-shopify\skills\skill-gamma'
+    $gammaDir = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-shopify\skills\skill-gamma'
     New-Item -ItemType Directory -Path $gammaDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $gammaDir 'SKILL.md'), "---`nname: skill-gamma`n---`n`n# Gamma`n", $Utf8NoBom)
     [System.IO.File]::WriteAllText($pluginReadme, (($p25Lines -join "`n") + "`n"), $Utf8NoBom)
@@ -128,7 +128,7 @@ try {
     # span, because "ignores backticks" and "reads links" can each be implemented without the other -----
     Write-Host "check 29 -- prose and backticked paths in a row are not claims; the link is" -ForegroundColor Cyan
     $p28Lines = @(
-        '# dkj-subagents-alpha'
+        '# dkj-specialists-alpha'
         ''
         '<!-- skills:plugin -->'
         '| skill | when |'
@@ -149,7 +149,7 @@ try {
     # this asserts the [skill-list-plugin] half, which is the one that says WHY it matters.
     Write-Host "check 29 -- a link to a skill this plugin does not ship is reported" -ForegroundColor Cyan
     $p29Lines = @(
-        '# dkj-subagents-alpha'
+        '# dkj-specialists-alpha'
         ''
         '<!-- skills:plugin -->'
         '| [`skill-alpha`](skills/skill-alpha/SKILL.md) | real |'
@@ -168,7 +168,7 @@ try {
     # level-3 progressive-disclosure page would be read as a claimed skill and reported as an extra ----
     Write-Host "check 29 -- a link to a level-3 SKILL.md is not a claim" -ForegroundColor Cyan
     $p30Lines = @(
-        '# dkj-subagents-alpha'
+        '# dkj-specialists-alpha'
         ''
         '<!-- skills:plugin -->'
         '| [`skill-alpha`](skills/skill-alpha/SKILL.md) | real |'
@@ -187,12 +187,12 @@ try {
     # against, and the honest answer is to say so rather than to pass. The message points at check 10,
     # which is the marker the author almost certainly wanted ------------------------------------------
     Write-Host "check 29 -- a span outside any plugin is refused, and points at the right marker" -ForegroundColor Cyan
-    [System.IO.File]::WriteAllText($pluginReadme, "# dkj-subagents-alpha`n`nNo markers here.`n", $Utf8NoBom)
+    [System.IO.File]::WriteAllText($pluginReadme, "# dkj-specialists-alpha`n`nNo markers here.`n", $Utf8NoBom)
     $s31Lines = @(
         '# Contributing'
         ''
         '<!-- skills:plugin -->'
-        '- [`skill-alpha`](plugins/dkj-subagents/dkj-subagents-alpha/skills/skill-alpha/SKILL.md)'
+        '- [`skill-alpha`](plugins/dkj-specialists/dkj-specialists-alpha/skills/skill-alpha/SKILL.md)'
         '<!-- /skills:plugin -->'
     )
     [System.IO.File]::WriteAllText((Join-Path $Fixture 'CONTRIBUTING.md'), (($s31Lines -join "`n") + "`n"), $Utf8NoBom)
@@ -206,7 +206,7 @@ try {
     # --- Scenario 32: an unpaired BEGIN, reported with its line number -------------------------------
     Write-Host "check 29 -- an unpaired BEGIN is reported" -ForegroundColor Cyan
     $p32Lines = @(
-        '# dkj-subagents-alpha'                                    # line 1
+        '# dkj-specialists-alpha'                                    # line 1
         ''                                                # line 2
         '<!-- skills:plugin -->'                          # line 3
         '| [`skill-alpha`](skills/skill-alpha/SKILL.md) | no closer follows |'
@@ -220,7 +220,7 @@ try {
     # --- Scenario 33: a lone orphan END, the symmetric half ------------------------------------------
     Write-Host "check 29 -- a lone orphan END is reported" -ForegroundColor Cyan
     $p33Lines = @(
-        '# dkj-subagents-alpha'                                    # line 1
+        '# dkj-specialists-alpha'                                    # line 1
         ''                                                # line 2
         '<!-- /skills:plugin -->'                         # line 3
     )
@@ -235,7 +235,7 @@ try {
     # run came out GREEN with the real BEGIN swallowed. Both halves asserted, as in 14b -----------------
     Write-Host "check 29 -- a second BEGIN inside a real span is caught, not silently swallowed" -ForegroundColor Cyan
     $p34Lines = @(
-        '# dkj-subagents-alpha'                                    # line 1
+        '# dkj-specialists-alpha'                                    # line 1
         ''                                                # line 2
         '<!-- skills:plugin -->'                          # line 3
         '| [`skill-alpha`](skills/skill-alpha/SKILL.md) | real |'
@@ -256,7 +256,7 @@ try {
     # findings is also what a check that stopped reading the file would produce.
     Write-Host "check 29 -- a fenced example is not a live marker, and the fixture ends clean" -ForegroundColor Cyan
     $p35Lines = @(
-        '# dkj-subagents-alpha'
+        '# dkj-specialists-alpha'
         ''
         'Wrap the table like this:'
         ''
@@ -301,7 +301,7 @@ try {
     # THE FOLDER IS DERIVED, NOT NAMED, and that is the whole lesson of the branch this arrived on.
     # It was written as a hardcoded 'plugins\teams\team-alpha\scripts', which passed locally and went red
     # on CI -- because CI tests the PR's MERGE commit, and the trunk had meanwhile renamed the tree to
-    # plugins\dkj-subagents\dkj-subagents-alpha (#1480). The fixture's marketplace follows the real one, so the
+    # plugins\dkj-specialists\dkj-specialists-alpha (#1480). The fixture's marketplace follows the real one, so the
     # canonical set landed somewhere the hardcoded docDir did not point, matched=0, and every scenario
     # below failed for a reason none of them was about. A test for a check whose entire subject is a
     # hand-maintained path list going stale must not itself carry a hand-maintained path.

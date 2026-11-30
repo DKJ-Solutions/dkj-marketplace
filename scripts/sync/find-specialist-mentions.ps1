@@ -156,7 +156,7 @@ function Get-SpecialistRoster {
 # while in the context layer it is read by a model that takes it at face value.
 #
 # A PATTERN, NOT A LIST, and that was a review finding rather than the first design. The list stood at
-# nine hardcoded paths and was measured incomplete the same day: .dkj/dkj-subagents/README.md alone
+# nine hardcoded paths and was measured incomplete the same day: .dkj/dkj-specialists/README.md alone
 # carries eleven mentions of Chris and was being filed as CONTEXT, and six more READMEs under plugins/
 # were missing too. A hardcoded path list is the same guess-that-rots the roster derivation refuses --
 # so any README.md, wherever it sits, is a human document, plus the named few that are not called that.

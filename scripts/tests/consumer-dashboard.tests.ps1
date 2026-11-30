@@ -312,13 +312,13 @@ Assert-True ((Format-RepoLensesCardHtml -Lenses $null).Html.Contains('No checkou
 Assert-True ((Format-RepoLensesCardHtml -Lenses @()).Html.Contains('holds no lens') -and (Format-RepoLensesCardHtml -Lenses @(@{ Id = '06-17'; Bytes = 709; Filled = $false })).Html.Contains('Every lens is still its scaffold')) 'an empty folder, and a folder of scaffolds only, each say so'
 $lensTree = Join-Path ([System.IO.Path]::GetTempPath()) "consumer-dashboard-lenses-$PID-$([guid]::NewGuid().ToString('n'))"
 try {
-    New-Item -ItemType Directory -Force -Path (Join-Path $lensTree '.dkj\dkj-subagents\lenses') | Out-Null
-    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses\specialist-05-05-lens.md') -Encoding ASCII -Value "## Specific to this repo`n`nThe theme lives in theme/."
-    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses\specialist-06-17-lens.md') -Encoding ASCII -Value "## Specific to this repo (VUL-IN)`n`n<!-- TODO -->"
-    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses\notes.md') -Encoding ASCII -Value 'x'
+    New-Item -ItemType Directory -Force -Path (Join-Path $lensTree '.dkj\dkj-specialists\lenses') | Out-Null
+    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-specialists\lenses\specialist-05-05-lens.md') -Encoding ASCII -Value "## Specific to this repo`n`nThe theme lives in theme/."
+    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-specialists\lenses\specialist-06-17-lens.md') -Encoding ASCII -Value "## Specific to this repo (VUL-IN)`n`n<!-- TODO -->"
+    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-specialists\lenses\notes.md') -Encoding ASCII -Value 'x'
     $read = Get-CheckoutLenses -Path $lensTree
     Assert-True ($read.Count -eq 2 -and $read[0].Id -eq '05-05' -and $read[0].Filled -and -not $read[0].Marked -and $read[1].Id -eq '06-17' -and -not $read[1].Filled -and $read[1].Marked) 'a checkout''s lenses are read with their id, whether filled in and whether marked; another file is not a lens'
-    Get-ChildItem -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses') -File | Remove-Item -Force
+    Get-ChildItem -LiteralPath (Join-Path $lensTree '.dkj\dkj-specialists\lenses') -File | Remove-Item -Force
     $none = Get-CheckoutLenses -Path $lensTree
     Assert-True ($null -ne $none -and @($none).Count -eq 0) 'an empty lens folder reads as no lens, not as no folder'
     Assert-True ($null -eq (Get-CheckoutLenses -Path (Join-Path $lensTree 'missing')) -and $null -eq (Get-CheckoutLenses -Path '')) 'no folder, or no checkout, reads as $null'
@@ -567,10 +567,10 @@ if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT -a
             $r = if ($up) { Get-Raw 'GET' '/plugins/nope' "localhost:$port3" '' $port3 } else { '' }
             Assert-True ($r -match 'HTTP/1.1 404') 'a plugin the marketplace does not list is not found'
             $r = if ($up) { Get-Raw 'GET' '/plugins/p-one/x' "localhost:$port3" '' $port3 } else { '' }
-            $r2 = if ($up) { Get-Raw 'GET' '/plugins/dkj-subagents' "localhost:$port3" '' $port3 } else { '' }
+            $r2 = if ($up) { Get-Raw 'GET' '/plugins/dkj-specialists' "localhost:$port3" '' $port3 } else { '' }
             Assert-True ($r -match 'HTTP/1.1 404' -and $r2 -match 'HTTP/1.1 404') 'nor is a level under a plugin that is no group, or the teams'' page of a marketplace with no teams'
             $r = if ($up) { Get-Raw 'GET' '/specialists/alpha/paula' "localhost:$port3" '' $port3 } else { '' }
-            Assert-True ($r -match 'HTTP/1.1 303' -and $r -match 'Location: /plugins/dkj-subagents/dkj-subagents-alpha/paula\r') 'an old Specialists address sends an old link to the same page under its team (the owner, October 28, 2026)'
+            Assert-True ($r -match 'HTTP/1.1 303' -and $r -match 'Location: /plugins/dkj-specialists/dkj-specialists-alpha/paula\r') 'an old Specialists address sends an old link to the same page under its team (the owner, October 28, 2026)'
             $r = if ($up) { Get-Raw 'GET' '/marketplace/p-one' "localhost:$port3" '' $port3 } else { '' }
             Assert-True ($r -match 'HTTP/1.1 303' -and $r -match 'Location: /plugins/p-one\r') 'an old /marketplace address sends an old link to the same page under /plugins, the url following the h1 back to Plugins (#4011)'
             $r = if ($up) { Get-Raw 'GET' '/dkj-repos' "localhost:$port3" '' $port3 } else { '' }

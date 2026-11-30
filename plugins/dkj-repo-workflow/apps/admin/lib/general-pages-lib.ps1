@@ -816,7 +816,7 @@ function Get-AdminLensSourceDisplay {
 
 function Get-AdminLensPages {
     <#
-        Every specialist lens of the repo at -RepoRoot (.dkj/dkj-subagents/lenses/specialist-NN-NN-lens.md), by name:
+        Every specialist lens of the repo at -RepoRoot (.dkj/dkj-specialists/lenses/specialist-NN-NN-lens.md), by name:
         each a card's @{ Href; Label; Sub; Icon; Path }, its Label the file's name and its Sub the lens's own '# ' title.
         Read per request, so a lens added to the checkout is on the page at once (Maikel, October 30, 2026). None where
         the repo keeps no lenses, or no -RepoRoot is given.

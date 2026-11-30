@@ -204,7 +204,7 @@
                     "stopwatch.tests.ps1":  51.9,
                     "stopwatch-sync.tests.ps1":  30.1,
                     "stranded-sweep-gate.tests.ps1":  40.5,
-                    "subagent-shared.tests.ps1":  217,
+                    "specialist-shared.tests.ps1":  217,
                     "suite-durations-lib.tests.ps1":  2.3,
                     "sync-main.tests.ps1":  240.7,
                     "sync-roster.tests.ps1":  23.1,

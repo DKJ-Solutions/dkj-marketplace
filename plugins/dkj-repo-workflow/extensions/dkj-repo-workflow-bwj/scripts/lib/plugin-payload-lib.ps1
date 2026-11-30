@@ -88,8 +88,8 @@ function Get-PluginPriorNames {
           dkj-repo-workflow       <- dkj-policy (7.0.0, #4209) <- contributing-davekjohn <- workflow-davekjohn
           dkj-repo-workflow-bwj   <- bwj-development (7.0.0, #4209) <- dkj-policy-bwj (#2788) <- bwj-codex
           dkj-repo-workflow-dkj   <- dkj-solutions (7.0.0, #4209) <- dkj-policy-dkjs (#2788)
-          dkj-subagents-<team>    <- dkj-team-<team> (#1698) <- team-<team>, for alpha, shopify, ecomm
-                                     and lifehub
+          dkj-specialists-<team>  <- dkj-subagents-<team> (8.0.0, #4618) <- dkj-team-<team> (#1698) <- team-<team>,
+                                  the last two for alpha, shopify, ecomm and lifehub only
 
         Returned as a fresh ordered table on every call, so a caller cannot mutate the source.
     #>
@@ -99,10 +99,11 @@ function Get-PluginPriorNames {
         'dkj-repo-workflow'     = @('dkj-policy', 'contributing-davekjohn', 'workflow-davekjohn')
         'dkj-repo-workflow-bwj' = @('bwj-development', 'dkj-policy-bwj', 'bwj-codex')
         'dkj-repo-workflow-dkj' = @('dkj-solutions', 'dkj-policy-dkjs')
-        'dkj-subagents-alpha'   = @('dkj-team-alpha', 'team-alpha')
-        'dkj-subagents-shopify' = @('dkj-team-shopify', 'team-shopify')
-        'dkj-subagents-ecomm'   = @('dkj-team-ecomm', 'team-ecomm')
-        'dkj-subagents-lifehub' = @('dkj-team-lifehub', 'team-lifehub')
+        'dkj-specialists-alpha'      = @('dkj-subagents-alpha', 'dkj-team-alpha', 'team-alpha')
+        'dkj-specialists-developers' = @('dkj-subagents-developers')
+        'dkj-specialists-shopify'    = @('dkj-subagents-shopify', 'dkj-team-shopify', 'team-shopify')
+        'dkj-specialists-ecomm'      = @('dkj-subagents-ecomm', 'dkj-team-ecomm', 'team-ecomm')
+        'dkj-specialists-lifehub'    = @('dkj-subagents-lifehub', 'dkj-team-lifehub', 'team-lifehub')
     }
     if (-not $Plugin) { return $table }
     if ($table.Contains($Plugin)) { return [string[]]@($table[$Plugin]) }
@@ -114,13 +115,13 @@ function Get-PluginFamilyPaths {
         The folders INSIDE the marketplace clone that hold plugin folders, in the order they are tried.
         The source repo keeps its plugins in family folders, so the clone has a layer the install cache
         does not. The kept order is: today's layout first ('plugins', the team family
-        'plugins\dkj-subagents', the extensions nested INSIDE the workflow plugin), then the layouts
+        'plugins\dkj-specialists', the extensions nested INSIDE the workflow plugin), then the layouts
         earlier releases used -- a clone that has not pulled past a rename still has them, and a missing
         folder is one more Test-Path miss, never a wrong answer. No two families hold a folder of the same
         name, so first match wins safely.
     #>
-    return @('plugins', 'plugins\dkj-subagents', 'plugins\dkj-repo-workflow\extensions',
-             'plugins\dkj-policy', 'plugins\dkj-teams', 'plugins\workflows', 'plugins\teams')
+    return @('plugins', 'plugins\dkj-specialists', 'plugins\dkj-repo-workflow\extensions',
+             'plugins\dkj-subagents', 'plugins\dkj-policy', 'plugins\dkj-teams', 'plugins\workflows', 'plugins\teams')
 }
 
 function Get-PluginsHome {

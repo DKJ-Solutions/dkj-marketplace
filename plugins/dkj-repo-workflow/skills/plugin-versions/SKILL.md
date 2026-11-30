@@ -69,7 +69,7 @@ partial or split install state is visible):
 6 plugin(s): 4 up to date, 2 on the released version, with unreleased commits in the clone -- nothing to update (see below).
   clone 'dkj-marketplace': <path>  [HEAD 0711d4175d75, committed 2026-09-10T08:52:24Z, last fetch 2026-09-10T10:57:51]
 
-dkj-subagents-alpha@dkj-marketplace
+dkj-specialists-alpha@dkj-marketplace
   installed here     4.33.0  0711d4175d75  project
   marketplace clone  4.33.0  HEAD 0711d4175d75
   verdict            up to date -- your install is at the clone's HEAD
@@ -186,7 +186,7 @@ cannot run -- `check-consumers.ps1` is source-only and is not plugin-carried -- 
 *"check skipped"* and a session got no version signal at all.
 
 ```text
-[ERROR] dkj-subagents-ecomm@dkj-marketplace: the clone is AHEAD of your install (5.4.0 -> 5.5.0) -- claude plugin update dkj-subagents-ecomm@dkj-marketplace --scope project
+[ERROR] dkj-specialists-ecomm@dkj-marketplace: the clone is AHEAD of your install (5.4.0 -> 5.5.0) -- claude plugin update dkj-specialists-ecomm@dkj-marketplace --scope project
 [INFO] some-other@another-marketplace: cannot determine -- the clone's marketplace.json could not be read
 [SUMMARY] 7 plugin(s) enabled here: 1 behind, 1 undetermined, 5 up to date.
 ```

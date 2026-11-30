@@ -49,10 +49,10 @@ try {
     #     find, and the consumer is left with a dangling import -- silent, because nothing errors.
     Write-Host "Get-SeamPaths -- the shared literals" -ForegroundColor Cyan
     $seam = Get-SeamPaths -RepoRoot $Fixture
-    Assert-Equal (Join-Path $Fixture '.dkj\dkj-subagents') $seam.Dir 'seam dir is .dkj\dkj-subagents'
-    Assert-Equal (Join-Path $Fixture '.dkj\dkj-subagents\lenses') $seam.LensDir 'lenses live in the seam dir'
-    Assert-Equal (Join-Path $Fixture '.dkj\dkj-subagents\SPECIALISTS.md') $seam.Inclusion 'the inclusion is SPECIALISTS.md'
-    Assert-Equal '@.dkj/dkj-subagents/SPECIALISTS.md' $seam.ImportLine 'the import line is exactly the seam line'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists') $seam.Dir 'seam dir is .dkj\dkj-specialists'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists\lenses') $seam.LensDir 'lenses live in the seam dir'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists\SPECIALISTS.md') $seam.Inclusion 'the inclusion is SPECIALISTS.md'
+    Assert-Equal '@.dkj/dkj-specialists/SPECIALISTS.md' $seam.ImportLine 'the import line is exactly the seam line'
     # An '@'-import path is not a filesystem path: it must read identically on every platform, so a
     # backslash must never leak into it from Join-Path.
     Assert-True (-not ($seam.ImportLine -match '\\')) 'the import line is forward-slashed, never backslashed'
@@ -73,13 +73,13 @@ try {
     Assert-Equal '@.claude/specialists/SPECIALISTS.md' $os.LegacyImportLine 'LegacyImportLine names the old line'
     Assert-Equal '@.claude/specialists/SPECIALISTS.md' $seam.LegacyImportLine 'and names it on a fresh repo too, for the teardown'
     Assert-Equal '.claude/specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: unmoved repo, old value stays'
-    New-Item -ItemType Directory -Path (Join-Path $old '.dkj\dkj-subagents') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $old '.dkj\dkj-specialists') -Force | Out-Null
     $bs = Get-SeamPaths -RepoRoot $old
-    Assert-True ((-not $bs.Legacy) -and $bs.Dir -eq (Join-Path $old '.dkj\dkj-subagents')) 'both folders exist: the new one wins'
-    $bc = @(Get-LensDirCandidates -RepoRoot $old -PluginName 'dkj-subagents-alpha')
+    Assert-True ((-not $bs.Legacy) -and $bs.Dir -eq (Join-Path $old '.dkj\dkj-specialists')) 'both folders exist: the new one wins'
+    $bc = @(Get-LensDirCandidates -RepoRoot $old -PluginName 'dkj-specialists-alpha')
     Assert-True ($bc[0] -eq $bs.LensDir -and $bc[1] -eq (Join-Path $old '.claude\specialists\lenses')) 'both folders exist: the old lens dir is still read, right after the new one'
-    Assert-Equal '.dkj/dkj-subagents/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: a stale repo-config value is answered with the moved inclusion'
-    Assert-Equal '.dkj/dkj-subagents/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude\specialists\SPECIALISTS.md') 'roster path: either separator'
+    Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: a stale repo-config value is answered with the moved inclusion'
+    Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude\specialists\SPECIALISTS.md') 'roster path: either separator'
     Assert-Equal 'CLAUDE.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath 'CLAUDE.md') 'roster path: any other value passes through'
 
     # --- 1c. The team family answers for both names (#4618) -----------------------------------------
@@ -87,7 +87,7 @@ try {
     #     writer uses the new one, so a consumer that migrates first and one that updates first both work.
     Write-Host "Get-TeamFamilyNames -- both names, the new one first, the old one still written" -ForegroundColor Cyan
     $fam = Get-TeamFamilyNames
-    Assert-Equal 'dkj-subagents' $fam.Current 'step 1 writes nothing new: Current is still the legacy name'
+    Assert-Equal 'dkj-specialists' $fam.Current 'step 2 writes the new name: Current is dkj-specialists'
     Assert-Equal 'dkj-specialists,dkj-subagents' ($fam.Accepted -join ',') 'Accepted lists the new name first'
     Assert-Equal 'dkj-specialists-,dkj-subagents-' ($fam.AcceptedPrefixes -join ',') 'AcceptedPrefixes carry the dash'
     foreach ($n in @('dkj-subagents-alpha', 'dkj-specialists-alpha', 'DKJ-Specialists-Shopify', 'dkj-subagents-developers')) {
@@ -111,14 +111,16 @@ try {
     Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $ren -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: and so does the pre-#4607 value'
     New-Item -ItemType Directory -Path (Join-Path $ren '.dkj\dkj-subagents') -Force | Out-Null
     Assert-Equal (Join-Path $ren '.dkj\dkj-specialists') (Get-SeamPaths -RepoRoot $ren).Dir 'both .dkj/ names exist: the new one wins'
-    Assert-Equal '.dkj/dkj-subagents/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $Fixture -RosterPath '.dkj/dkj-specialists/SPECIALISTS.md') 'roster path: a value naming the new name, in a repo still on the old one, follows the repo'
-    Assert-Equal (Join-Path $Fixture '.dkj\dkj-subagents') (Get-SeamPaths -RepoRoot $Fixture).CanonicalDir 'a fresh repo is still scaffolded under the Current name'
+    $legacyFam = Join-Path $Fixture 'seam-legacy-family'
+    New-Item -ItemType Directory -Path (Join-Path $legacyFam '.dkj\dkj-subagents') -Force | Out-Null
+    Assert-Equal '.dkj/dkj-subagents/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $legacyFam -RosterPath '.dkj/dkj-specialists/SPECIALISTS.md') 'roster path: a value naming the new name, in a repo still on the old one, follows the repo'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists') (Get-SeamPaths -RepoRoot $Fixture).CanonicalDir 'a fresh repo is still scaffolded under the Current name'
 
     # --- 2. Get-LensDirCandidates: the seam is the most canonical, legacy still follows -------------
     Write-Host "Get-LensDirCandidates -- order and back-compat" -ForegroundColor Cyan
-    $cands = @(Get-LensDirCandidates -RepoRoot $Fixture -PluginName 'dkj-subagents-alpha')
+    $cands = @(Get-LensDirCandidates -RepoRoot $Fixture -PluginName 'dkj-specialists-alpha')
     Assert-Equal $seam.LensDir $cands[0] 'the seam is candidate 0 -- the most canonical'
-    Assert-True ($cands -contains (Join-Path $Fixture '.claude\plugins\claude-specialists\dkj-subagents-alpha')) 'the pre-seam plugin path is still read'
+    Assert-True ($cands -contains (Join-Path $Fixture '.claude\plugins\claude-specialists\dkj-specialists-alpha')) 'the pre-seam plugin path is still read'
     Assert-Equal (Join-Path $Fixture '.claude\extensions') $cands[-1] 'the legacy pre-plugin-path location is still read, and stays last'
 
     # --- 3. Get-LensWriteDir: THE PROMISE -- never relocate an existing tree ------------------------
@@ -126,23 +128,23 @@ try {
     #     because writing seam lenses beside a legacy tree would split the surface in two and leave the
     #     teardown reasoning about both at once.
     Write-Host "Get-LensWriteDir -- fresh gets the seam, an adopted consumer is left alone" -ForegroundColor Cyan
-    Assert-Equal $seam.LensDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-subagents-alpha') 'fresh consumer: writes to the seam'
+    Assert-Equal $seam.LensDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-specialists-alpha') 'fresh consumer: writes to the seam'
 
-    $legacyDir = Join-Path $Fixture '.claude\plugins\claude-specialists\dkj-subagents-alpha'
+    $legacyDir = Join-Path $Fixture '.claude\plugins\claude-specialists\dkj-specialists-alpha'
     New-Item -ItemType Directory -Path $legacyDir -Force | Out-Null
     $legacyLens = Join-Path $legacyDir 'specialist-06-16-lens.md'
     [System.IO.File]::WriteAllText($legacyLens, "# 06-16 repo lens`n")
-    Assert-Equal $legacyDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-subagents-alpha') 'adopted consumer: keeps writing to its existing tree, not the seam'
+    Assert-Equal $legacyDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-specialists-alpha') 'adopted consumer: keeps writing to its existing tree, not the seam'
 
     # An EMPTY legacy directory is not an adopted consumer -- only an actual lens counts, so a stray
     # leftover folder does not pin a fresh repo to the old layout.
     Remove-Item -LiteralPath $legacyLens -Force
-    Assert-Equal $seam.LensDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-subagents-alpha') 'an empty legacy directory does not count as adopted'
+    Assert-Equal $seam.LensDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-specialists-alpha') 'an empty legacy directory does not count as adopted'
 
     # And once the owner migrates by hand, the writer follows them without being told.
     New-Item -ItemType Directory -Path $seam.LensDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $seam.LensDir 'specialist-06-16-lens.md'), "# 06-16 repo lens`n")
-    Assert-Equal $seam.LensDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-subagents-alpha') 'after a hand migration the writer follows to the seam automatically'
+    Assert-Equal $seam.LensDir (Get-LensWriteDir -RepoRoot $Fixture -PluginName 'dkj-specialists-alpha') 'after a hand migration the writer follows to the seam automatically'
 
     # --- 4. Write-Coverage: a verdict never travels without its coverage (issue #221) ----------------
     #     The line exists so an empty category cannot pass in silence, so the assertions are about
@@ -176,8 +178,8 @@ try {
     #     been applied to exactly one value, and #302 added markers that print ids.
     Write-Host "Format-SafeToken -- untrusted values that get PRINTED" -ForegroundColor Cyan
     # A legitimate id must survive completely untouched, or this guard would corrupt every normal report.
-    Assert-Equal 'dkj-subagents-alpha@dkj-marketplace' (Format-SafeToken -Value 'dkj-subagents-alpha@dkj-marketplace') 'a real plugin id passes through unchanged'
-    Assert-Equal 'dkj-subagents-lifehub@dkj-marketplace' (Format-SafeToken -Value 'dkj-subagents-lifehub@dkj-marketplace') 'hyphens and @ survive'
+    Assert-Equal 'dkj-specialists-alpha@dkj-marketplace' (Format-SafeToken -Value 'dkj-specialists-alpha@dkj-marketplace') 'a real plugin id passes through unchanged'
+    Assert-Equal 'dkj-specialists-lifehub@dkj-marketplace' (Format-SafeToken -Value 'dkj-specialists-lifehub@dkj-marketplace') 'hyphens and @ survive'
     Assert-Equal '06-16' (Format-SafeToken -Value '06-16') 'a specialist id survives'
     Assert-Equal 'a.b_c/d' (Format-SafeToken -Value 'a.b_c/d') 'dot, underscore and slash are in the charset'
 
@@ -354,16 +356,16 @@ try {
 
     # THE #294 CASE: the enable lives only in settings.local.json, the file the plugin's own settings
     # proposal points the reader at and all three call sites used to ignore.
-    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
-    Assert-Equal 'dkj-subagents-alpha@dkj-marketplace' ($e.Ids -join ',') 'local-only: the enable is seen'
-    Assert-Equal '.claude/settings.local.json' $e.LayerById['dkj-subagents-alpha@dkj-marketplace'] 'local-only: the deciding layer is reported'
+    Assert-Equal 'dkj-specialists-alpha@dkj-marketplace' ($e.Ids -join ',') 'local-only: the enable is seen'
+    Assert-Equal '.claude/settings.local.json' $e.LayerById['dkj-specialists-alpha@dkj-marketplace'] 'local-only: the deciding layer is reported'
     Assert-True $e.AnyKeyFound 'local-only: AnyKeyFound is true'
 
     # Per-key precedence, the deliberate choice documented on the helper: a local 'false' switches off a
     # project 'true' rather than the layers replacing one another wholesale.
-    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
-    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": false } }')
+    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": false } }')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
     Assert-Equal 0 $e.Ids.Count 'precedence: a local false overrides a project true'
     Assert-True $e.AnyKeyFound 'precedence: the key WAS found -- "enables nothing", not "never configured"'
@@ -372,9 +374,9 @@ try {
     # Per-key merge, the other half: a project enable and a local enable of a DIFFERENT plugin both count.
     # Wholesale replacement would drop the project one, which is the failure direction this helper must
     # never take -- losing an enable is how the false green happened.
-    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-subagents-lifehub@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-specialists-lifehub@dkj-marketplace": true } }')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
-    Assert-Equal 'dkj-subagents-alpha@dkj-marketplace,dkj-subagents-lifehub@dkj-marketplace' ($e.Ids -join ',') 'merge: layers combine per plugin id, they do not replace each other'
+    Assert-Equal 'dkj-specialists-alpha@dkj-marketplace,dkj-specialists-lifehub@dkj-marketplace' ($e.Ids -join ',') 'merge: layers combine per plugin id, they do not replace each other'
 
     # --- RepoEnabledIds: which enables are THIS REPO's (issue #1138) ------------------------------
     #     The gate behind check-roster-sync's [RECORD-SHAPE] count. It rests on a measurement against
@@ -383,8 +385,8 @@ try {
     #     no register record -- so the write is a precondition of the record, not a side effect of it.
     #     Asserted here rather than only through the check, because "which enables are the repo's" is a
     #     question about this helper and every consumer of it inherits the answer.
-    #     Both repo layers still carry an enable at this point (project: dkj-subagents-alpha, local: dkj-subagents-lifehub).
-    Assert-Equal 'dkj-subagents-alpha@dkj-marketplace,dkj-subagents-lifehub@dkj-marketplace' ($e.RepoEnabledIds -join ',') 'repo-enabled: both REPO layers count -- settings.local.json is the repo''s too, not the machine''s'
+    #     Both repo layers still carry an enable at this point (project: dkj-specialists-alpha, local: dkj-specialists-lifehub).
+    Assert-Equal 'dkj-specialists-alpha@dkj-marketplace,dkj-specialists-lifehub@dkj-marketplace' ($e.RepoEnabledIds -join ',') 'repo-enabled: both REPO layers count -- settings.local.json is the repo''s too, not the machine''s'
 
     # The case the gate exists for: the enable lives ONLY in the user layer. It is still enabled -- the
     # session really does load that plugin -- but it is not something this repo asked for or can fix from
@@ -397,30 +399,30 @@ try {
     # Precedence carries through: a repo layer outranks the user layer, so an id enabled in both decides in
     # the repo's and counts. Getting this backwards would suppress a repo enable that also happens to exist
     # machine-wide -- a false silence rather than a false alarm, which is the direction that must not fail.
-    [System.IO.File]::WriteAllText($userFile,  '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($userFile,  '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
-    Assert-True ($e.RepoEnabledIds -contains 'dkj-subagents-alpha@dkj-marketplace') 'enabled in both: the repo layer decides, so it counts as the repo''s'
+    Assert-True ($e.RepoEnabledIds -contains 'dkj-specialists-alpha@dkj-marketplace') 'enabled in both: the repo layer decides, so it counts as the repo''s'
 
     # And it is never larger than Ids: an id switched OFF in a repo layer is not enabled at all, so it must
     # appear in neither list. The predicate may narrow the set; it may not invent a member.
-    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": false } }')
+    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": false } }')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
-    Assert-True (-not ($e.Ids -contains 'dkj-subagents-alpha@dkj-marketplace')) 'repo false: not enabled'
-    Assert-True (-not ($e.RepoEnabledIds -contains 'dkj-subagents-alpha@dkj-marketplace')) 'repo false: and therefore not repo-enabled either'
+    Assert-True (-not ($e.Ids -contains 'dkj-specialists-alpha@dkj-marketplace')) 'repo false: not enabled'
+    Assert-True (-not ($e.RepoEnabledIds -contains 'dkj-specialists-alpha@dkj-marketplace')) 'repo false: and therefore not repo-enabled either'
     Assert-Equal 0 (@($e.RepoEnabledIds | Where-Object { $e.Ids -notcontains $_ }).Count) 'repo-enabled is always a SUBSET of Ids'
 
     # Restore the state the cases below inherit.
     [System.IO.File]::WriteAllText($userFile,  '{ }')
-    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
-    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-subagents-lifehub@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-specialists-lifehub@dkj-marketplace": true } }')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
 
     # THE ORDINAL SORT, ON A PAIR THAT ACTUALLY DISCRIMINATES. The helper sorts ordinally rather than by
-    # culture, and the measurement behind that choice was taken on 'dkj-subagents-alpha@m' vs
+    # culture, and the measurement behind that choice was taken on 'dkj-specialists-alpha@m' vs
     # 'specialists-lifehub@m' -- a prefix pair with punctuation between, where the two collations
     # disagree ('-' is 0x2D, '@' is 0x40, so ordinal puts the hyphen first while en-US does not).
     #
-    # Renaming those plugins to dkj-subagents-alpha/dkj-subagents-lifehub took that discrimination away without touching a
+    # Renaming those plugins to dkj-specialists-alpha/dkj-specialists-lifehub took that discrimination away without touching a
     # line of the sort: for the new pair both collations agree, so the assert above would now pass with
     # the ordinal comparison removed. This one is written on a synthetic pair for that reason -- the
     # property must not depend on what the real plugins happen to be called this month.
@@ -431,23 +433,23 @@ try {
     # Put the chain back the way this block found it: the scenarios below build on the project layer
     # holding the core team's enable, and a synthetic pair left standing here would fail one of them
     # several screens away from the line that caused it.
-    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
-    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-subagents-lifehub@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($projFile,  '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { "dkj-specialists-lifehub@dkj-marketplace": true } }')
 
     # The user layer counts, and is overridable per key by the repo -- a plugin enabled machine-wide IS
     # loaded in every session, so excluding this layer would rebuild the same false green one level up.
     Remove-Item -LiteralPath $localFile -Force
-    [System.IO.File]::WriteAllText($userFile, '{ "enabledPlugins": { "dkj-subagents-shopify@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText($userFile, '{ "enabledPlugins": { "dkj-specialists-shopify@dkj-marketplace": true } }')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
-    Assert-True ($e.Ids -contains 'dkj-subagents-shopify@dkj-marketplace') 'user layer: a machine-wide enable counts'
-    Assert-Equal 'user ~/.claude/settings.json' $e.LayerById['dkj-subagents-shopify@dkj-marketplace'] 'user layer: named as the deciding layer'
+    Assert-True ($e.Ids -contains 'dkj-specialists-shopify@dkj-marketplace') 'user layer: a machine-wide enable counts'
+    Assert-Equal 'user ~/.claude/settings.json' $e.LayerById['dkj-specialists-shopify@dkj-marketplace'] 'user layer: named as the deciding layer'
 
     # A layer that does not parse is REPORTED, never thrown, and never silently turns the answer into
     # "nothing enabled" -- the rest of the chain still counts.
     [System.IO.File]::WriteAllText($localFile, '{ "enabledPlugins": { oops')
     $e = Get-EnabledPlugins -RepoRoot $chainRoot -UserHomeOverride $userHome
     Assert-Equal '.claude/settings.local.json' ($e.Unreadable -join ',') 'unparseable layer: reported by label, not thrown'
-    Assert-True ($e.Ids -contains 'dkj-subagents-alpha@dkj-marketplace') 'unparseable layer: the readable layers still counted'
+    Assert-True ($e.Ids -contains 'dkj-specialists-alpha@dkj-marketplace') 'unparseable layer: the readable layers still counted'
 
     # --- Shapes that are VALID but easy to crash on -----------------------------------------------
     #     Found live, not by reasoning: a settings.json holding exactly '{ }' was reported as "does not
@@ -539,7 +541,7 @@ try {
     $r = Get-InstallRecord -RepoRoot $repoA -UserHomeOverride $adminHome
     Assert-True (-not $r.Exists) 'no administration: Exists is false'
     Assert-True (-not $r.AnyRecord) 'no administration: AnyRecord is false'
-    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-subagents-alpha@m') 'no administration: the predicate does NOT claim "not installed"'
+    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-specialists-alpha@m') 'no administration: the predicate does NOT claim "not installed"'
 
     # A record for THIS path, and one for another path. Only the first counts as installed here -- this is
     # the whole measurement behind #302 and #301.
@@ -547,7 +549,7 @@ try {
 {
   "version": 2,
   "plugins": {
-    "dkj-subagents-alpha@m": [
+    "dkj-specialists-alpha@m": [
       { "scope": "project", "projectPath": "$($repoA -replace '\\', '\\')", "version": "3.0.6", "gitCommitSha": "0badc0de0badc0de0badc0de0badc0de0badc0de" }
     ],
     "other@m": [
@@ -560,31 +562,31 @@ try {
     $r = Get-InstallRecord -RepoRoot $repoA -UserHomeOverride $adminHome
     Assert-True $r.Exists 'administration present: Exists is true'
     Assert-True $r.Readable 'administration present: Readable is true'
-    Assert-Equal 'dkj-subagents-alpha@m' ($r.Ids -join ',') 'path match: only the plugin recorded for THIS path'
-    Assert-Equal '3.0.6' $r.RecordsById['dkj-subagents-alpha@m'][0].Version 'path match: the record is projected onto a fixed shape'
-    Assert-Equal 'project' $r.RecordsById['dkj-subagents-alpha@m'][0].Scope 'path match: Scope travels along'
-    Assert-Equal '0badc0de0badc0de0badc0de0badc0de0badc0de' $r.RecordsById['dkj-subagents-alpha@m'][0].GitCommitSha 'path match: GitCommitSha travels along (plugin-versions.ps1 compares it to the clone HEAD)'
-    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-subagents-alpha@m') 'path match: installed here'
+    Assert-Equal 'dkj-specialists-alpha@m' ($r.Ids -join ',') 'path match: only the plugin recorded for THIS path'
+    Assert-Equal '3.0.6' $r.RecordsById['dkj-specialists-alpha@m'][0].Version 'path match: the record is projected onto a fixed shape'
+    Assert-Equal 'project' $r.RecordsById['dkj-specialists-alpha@m'][0].Scope 'path match: Scope travels along'
+    Assert-Equal '0badc0de0badc0de0badc0de0badc0de0badc0de' $r.RecordsById['dkj-specialists-alpha@m'][0].GitCommitSha 'path match: GitCommitSha travels along (plugin-versions.ps1 compares it to the clone HEAD)'
+    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-specialists-alpha@m') 'path match: installed here'
     Assert-True (-not (Test-PluginInstalledHere -InstallRecord $r -PluginId 'other@m')) 'THE #302 CASE: a record for another path is NOT installed here'
     Assert-True (-not (Test-PluginInstalledHere -InstallRecord $r -PluginId 'absent@m')) 'no record at all: not installed here'
     Assert-True $r.AnyRecord 'AnyRecord distinguishes "no installs administered" from "none for this repo"'
 
     # Case- and trailing-separator-insensitive: two spellings of one directory are not two answers (#240).
     $r = Get-InstallRecord -RepoRoot ($repoA.ToUpper() + '\') -UserHomeOverride $adminHome
-    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-subagents-alpha@m') 'a different spelling of the same path still matches'
+    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-specialists-alpha@m') 'a different spelling of the same path still matches'
 
     # EVERY matching record, never just the first (#240): several disagreeing records is its own answer,
     # and the caller can only report that honestly if it receives all of them.
     $dupJson = @"
-{ "plugins": { "dkj-subagents-alpha@m": [
+{ "plugins": { "dkj-specialists-alpha@m": [
     { "scope": "project", "projectPath": "$($repoA -replace '\\', '\\')", "version": "3.0.6" },
     { "scope": "project", "projectPath": "$($repoA -replace '\\', '\\')", "version": "2.11.0" }
 ] } }
 "@
     [System.IO.File]::WriteAllText($adminFile, $dupJson)
     $r = Get-InstallRecord -RepoRoot $repoA -UserHomeOverride $adminHome
-    Assert-Equal 2 @($r.RecordsById['dkj-subagents-alpha@m']).Count 'duplicate records: BOTH returned, not the first one'
-    Assert-Equal '2.11.0,3.0.6' ((@($r.RecordsById['dkj-subagents-alpha@m']) | ForEach-Object { $_.Version } | Sort-Object) -join ',') 'duplicate records: the disagreement is visible to the caller'
+    Assert-Equal 2 @($r.RecordsById['dkj-specialists-alpha@m']).Count 'duplicate records: BOTH returned, not the first one'
+    Assert-Equal '2.11.0,3.0.6' ((@($r.RecordsById['dkj-specialists-alpha@m']) | ForEach-Object { $_.Version } | Sort-Object) -join ',') 'duplicate records: the disagreement is visible to the caller'
 
     # A PATHLESS record covers every repo, so it must never produce a "not installed here" claim. Erring
     # this way can only suppress a warning, never invent one.
@@ -608,7 +610,7 @@ try {
     Assert-True $r.Exists 'unparseable administration: Exists is true'
     Assert-True (-not $r.Readable) 'unparseable administration: Readable is false'
     Assert-True ($r.Error -ne '') 'unparseable administration: the reason is carried, not swallowed'
-    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-subagents-alpha@m') 'unparseable administration: the predicate does not claim "not installed"'
+    Assert-True (Test-PluginInstalledHere -InstallRecord $r -PluginId 'dkj-specialists-alpha@m') 'unparseable administration: the predicate does not claim "not installed"'
 
     # Shapes that are valid but easy to crash on, same class as the settings-chain block above.
     foreach ($shape in @('{ }', '{ "plugins": { } }', '{ "plugins": null }', '{ "plugins": { "p@m": [] } }')) {
@@ -857,7 +859,7 @@ try {
     # The ordinary case, and the one that must stay silent: every shape this tree actually holds.
     foreach ($ok in @(
         'scripts/lib/check-report-lib.ps1',
-        'plugins/dkj-subagents/dkj-subagents-alpha/personas/specialist-01-01-persona.md',
+        'plugins/dkj-specialists/dkj-specialists-alpha/personas/specialist-01-01-persona.md',
         'dkj-policy/releases/audience/4.x/4.31.0.md',
         'a file with spaces.md',
         '.github/workflows/ci.yml'
@@ -949,13 +951,13 @@ try {
     New-Item -ItemType Directory -Path $rpRepo -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $rpHome '.claude\plugins') -Force | Out-Null
     foreach ($v in @('1.9.0', '1.10.0')) {
-        New-Item -ItemType Directory -Path (Join-Path $rpCache "m\dkj-subagents-alpha\$v\agents") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $rpCache "m\dkj-specialists-alpha\$v\agents") -Force | Out-Null
     }
     # A version with NO agents/ dir, to prove the scan's existing filter still applies underneath.
-    New-Item -ItemType Directory -Path (Join-Path $rpCache 'm\dkj-subagents-alpha\2.0.0') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $rpCache 'm\dkj-specialists-alpha\2.0.0') -Force | Out-Null
     $rpAdmin = Join-Path $rpHome '.claude\plugins\installed_plugins.json'
     $rpRepoJson = (Resolve-Path -LiteralPath $rpRepo).Path.Replace('\', '\\')
-    $pinnedPath = (Join-Path $rpCache 'm\dkj-subagents-alpha\1.9.0')
+    $pinnedPath = (Join-Path $rpCache 'm\dkj-specialists-alpha\1.9.0')
     $pinnedJson = $pinnedPath.Replace('\', '\\')
 
     $savedProfile = $env:USERPROFILE
@@ -963,34 +965,34 @@ try {
         $env:USERPROFILE = $rpHome
 
         # 1. No -RepoRoot: unchanged behaviour, and 2.0.0 is skipped for lacking agents/.
-        $d = Resolve-PluginDir -Name 'dkj-subagents-alpha' -Marketplace 'm' -CacheRoot $rpCache
+        $d = Resolve-PluginDir -Name 'dkj-specialists-alpha' -Marketplace 'm' -CacheRoot $rpCache
         Assert-Equal '1.10.0' (Split-Path $d -Leaf) 'no RepoRoot: the semantically highest version with agents/ (1.10.0 over 1.9.0, 2.0.0 skipped)'
 
         # 2. A record pinning the OLDER version wins over the higher one in the cache.
-        [System.IO.File]::WriteAllText($rpAdmin, "{ `"plugins`": { `"dkj-subagents-alpha@m`": [ { `"scope`": `"project`", `"projectPath`": `"$rpRepoJson`", `"installPath`": `"$pinnedJson`", `"version`": `"1.9.0`" } ] } }")
-        $d = Resolve-PluginDir -Name 'dkj-subagents-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
+        [System.IO.File]::WriteAllText($rpAdmin, "{ `"plugins`": { `"dkj-specialists-alpha@m`": [ { `"scope`": `"project`", `"projectPath`": `"$rpRepoJson`", `"installPath`": `"$pinnedJson`", `"version`": `"1.9.0`" } ] } }")
+        $d = Resolve-PluginDir -Name 'dkj-specialists-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
         Assert-Equal '1.9.0' (Split-Path $d -Leaf) 'record pins 1.9.0: the record wins over the higher version in the cache'
 
         # 3. A record for ANOTHER repo must not steer this one.
-        $d = Resolve-PluginDir -Name 'dkj-subagents-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $repoB
+        $d = Resolve-PluginDir -Name 'dkj-specialists-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $repoB
         Assert-Equal '1.10.0' (Split-Path $d -Leaf) "another repo's record does not apply -- back to the cache scan"
 
         # 4. A record whose installPath is GONE falls through rather than blinding the check.
-        $goneJson = (Join-Path $rpCache 'm\dkj-subagents-alpha\9.9.9').Replace('\', '\\')
-        [System.IO.File]::WriteAllText($rpAdmin, "{ `"plugins`": { `"dkj-subagents-alpha@m`": [ { `"scope`": `"project`", `"projectPath`": `"$rpRepoJson`", `"installPath`": `"$goneJson`", `"version`": `"9.9.9`" } ] } }")
-        $d = Resolve-PluginDir -Name 'dkj-subagents-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
+        $goneJson = (Join-Path $rpCache 'm\dkj-specialists-alpha\9.9.9').Replace('\', '\\')
+        [System.IO.File]::WriteAllText($rpAdmin, "{ `"plugins`": { `"dkj-specialists-alpha@m`": [ { `"scope`": `"project`", `"projectPath`": `"$rpRepoJson`", `"installPath`": `"$goneJson`", `"version`": `"9.9.9`" } ] } }")
+        $d = Resolve-PluginDir -Name 'dkj-specialists-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
         Assert-Equal '1.10.0' (Split-Path $d -Leaf) 'stale record (installPath gone): falls back to the cache scan instead of returning nothing'
 
         # 5. A recorded path that exists but has no agents/ dir is not a plugin dir either.
-        $noAgentsJson = (Join-Path $rpCache 'm\dkj-subagents-alpha\2.0.0').Replace('\', '\\')
-        [System.IO.File]::WriteAllText($rpAdmin, "{ `"plugins`": { `"dkj-subagents-alpha@m`": [ { `"scope`": `"project`", `"projectPath`": `"$rpRepoJson`", `"installPath`": `"$noAgentsJson`", `"version`": `"2.0.0`" } ] } }")
-        $d = Resolve-PluginDir -Name 'dkj-subagents-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
+        $noAgentsJson = (Join-Path $rpCache 'm\dkj-specialists-alpha\2.0.0').Replace('\', '\\')
+        [System.IO.File]::WriteAllText($rpAdmin, "{ `"plugins`": { `"dkj-specialists-alpha@m`": [ { `"scope`": `"project`", `"projectPath`": `"$rpRepoJson`", `"installPath`": `"$noAgentsJson`", `"version`": `"2.0.0`" } ] } }")
+        $d = Resolve-PluginDir -Name 'dkj-specialists-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
         Assert-Equal '1.10.0' (Split-Path $d -Leaf) 'recorded path without agents/: falls through, same rule the cache scan applies'
 
         # 6. An unreadable administration must not break resolution -- Get-InstallRecord reports, and the
         #    scan still answers. This is what makes step 2 a refinement rather than a gate.
         [System.IO.File]::WriteAllText($rpAdmin, '{ "plugins": { oops')
-        $d = Resolve-PluginDir -Name 'dkj-subagents-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
+        $d = Resolve-PluginDir -Name 'dkj-specialists-alpha' -Marketplace 'm' -CacheRoot $rpCache -RepoRoot $rpRepo
         Assert-Equal '1.10.0' (Split-Path $d -Leaf) 'unreadable administration: the cache scan still answers, no throw'
     }
     finally {
@@ -1035,11 +1037,11 @@ try {
     Write-Host "Resolve-PluginDir -- cache scan resolves a version shipping subagents/ (the new shape)" -ForegroundColor Cyan
     $rpSubCache = Join-Path $Fixture 'rpcache-subagents'
     foreach ($v in @('1.9.0', '1.10.0')) {
-        New-Item -ItemType Directory -Path (Join-Path $rpSubCache "m\dkj-subagents-alpha\$v\subagents") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $rpSubCache "m\dkj-specialists-alpha\$v\subagents") -Force | Out-Null
     }
     # A version with NEITHER shape, to prove the scan's existing filter still applies underneath.
-    New-Item -ItemType Directory -Path (Join-Path $rpSubCache 'm\dkj-subagents-alpha\2.0.0') -Force | Out-Null
-    $d = Resolve-PluginDir -Name 'dkj-subagents-alpha' -Marketplace 'm' -CacheRoot $rpSubCache
+    New-Item -ItemType Directory -Path (Join-Path $rpSubCache 'm\dkj-specialists-alpha\2.0.0') -Force | Out-Null
+    $d = Resolve-PluginDir -Name 'dkj-specialists-alpha' -Marketplace 'm' -CacheRoot $rpSubCache
     Assert-Equal '1.10.0' (Split-Path $d -Leaf) 'cache scan: the semantically highest version shipping subagents/ (1.10.0 over 1.9.0, 2.0.0 skipped for shipping neither)'
 
     # --- Resolve-CheckRoot's git verdict + Resolve-RepoRootOrFail (issue #1917) ---------------------
@@ -1386,7 +1388,7 @@ Resolve-RepoRootOrFail -Override '$ghostRoot' -ScriptName 'seamless-override.ps1
 
     $guardThrew = ''
     $guardCands = @()
-    try { $guardCands = @(Get-LensDirCandidates -RepoRoot $guardRoot -PluginName 'dkj-subagents-alpha') }
+    try { $guardCands = @(Get-LensDirCandidates -RepoRoot $guardRoot -PluginName 'dkj-specialists-alpha') }
     catch { $guardThrew = [string]$_.Exception.Message }
     finally { Remove-Item -LiteralPath 'function:Get-ChildItem' -Force -ErrorAction SilentlyContinue }
 
@@ -1397,7 +1399,7 @@ Resolve-RepoRootOrFail -Override '$ghostRoot' -ScriptName 'seamless-override.ps1
     # already does for a family that is simply absent.
     Assert-Equal $guardSeam $guardCands[0] 'the seam is still candidate 0 after a failed enumeration'
     Assert-Equal (Join-Path $guardRoot '.claude\extensions') $guardCands[-1] 'and the legacy location is still read, and still last'
-    Assert-True ($guardCands -contains (Join-Path $guardRoot '.claude\plugins\claude-specialists\dkj-subagents-alpha')) 'the composed pre-seam candidate survives too -- it needs no enumeration'
+    Assert-True ($guardCands -contains (Join-Path $guardRoot '.claude\plugins\claude-specialists\dkj-specialists-alpha')) 'the composed pre-seam candidate survives too -- it needs no enumeration'
 }
 finally {
     if (Test-Path -LiteralPath $Fixture) { Remove-Item -Recurse -Force -LiteralPath $Fixture -ErrorAction SilentlyContinue }

@@ -27,7 +27,7 @@ Three things have to be true, and only the first one might not be:
 
 1. **The plugins are installed *and* enabled for this repo — two acts, not one.** If you install
    them yourself, that is [Installing it yourself](#installing-it-yourself). If they arrived through your organisation, this
-   is already done — the specialists appear in your session as `@dkj-subagents-alpha:<name>` and `@dkj-subagents-developers:<name>` subagents.
+   is already done — the specialists appear in your session as `@dkj-specialists-alpha:<name>` and `@dkj-specialists-developers:<name>` subagents.
 2. **You have restarted the session since that happened.** A skill that ships inside a plugin only
    becomes available once the session has loaded the plugin.
 3. **`specialists-init` is in your slash list.** That is the check for both of the above at once: if it
@@ -70,8 +70,8 @@ ships Git Bash, before you adopt.
 does not fail loudly, it quietly adds a second channel pointing somewhere else.
 
 **1. Write your repo's own `.claude/settings.json`** (create `.claude/` beside your `README.md` if it is
-not there). Strict JSON; if you already have one, merge these two keys into it. `dkj-subagents-alpha` (the core team) and
-`dkj-subagents-developers` (the specialists whose craft needs a repository, and the skill that sets the team
+not there). Strict JSON; if you already have one, merge these two keys into it. `dkj-specialists-alpha` (the core team) and
+`dkj-specialists-developers` (the specialists whose craft needs a repository, and the skill that sets the team
 up) are the two plugins every repo needs — add a line per add-on team you want, and `dkj-repo-workflow` only if you
 deliberately want that workflow.
 
@@ -83,8 +83,8 @@ deliberately want that workflow.
     }
   },
   "enabledPlugins": {
-    "dkj-subagents-alpha@dkj-marketplace": true,
-    "dkj-subagents-developers@dkj-marketplace": true
+    "dkj-specialists-alpha@dkj-marketplace": true,
+    "dkj-specialists-developers@dkj-marketplace": true
   }
 }
 ```
@@ -96,8 +96,8 @@ the next command fails with `Marketplace … not found`.
 
 ```powershell
 claude plugin marketplace update dkj-marketplace                             # never skip: install does not refresh
-claude plugin install dkj-subagents-alpha@dkj-marketplace --scope project         # once per plugin
-claude plugin install dkj-subagents-developers@dkj-marketplace --scope project
+claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project         # once per plugin
+claude plugin install dkj-specialists-developers@dkj-marketplace --scope project
 ```
 
 `--scope project` is not optional — without it the install goes machine-wide and writes no
@@ -123,8 +123,8 @@ slash list, and the four steps below start.
 
 ```powershell
 claude plugin marketplace update dkj-marketplace
-claude plugin update dkj-subagents-alpha@dkj-marketplace --scope project
-claude plugin update dkj-subagents-developers@dkj-marketplace --scope project
+claude plugin update dkj-specialists-alpha@dkj-marketplace --scope project
+claude plugin update dkj-specialists-developers@dkj-marketplace --scope project
 ```
 
 ### Why six acts, and the measurements behind each
@@ -132,7 +132,7 @@ claude plugin update dkj-subagents-developers@dkj-marketplace --scope project
 **Step 0 above is six acts in order, and here is why there are six rather than a shorter guess** (inbound
 [#297](https://github.com/DaveKJohn/claude-code-specialists/issues/297)). This procedure used to be
 described at three entry points with three different counts — *four acts* on this page, *three acts* in
-[`specialists-init`](dkj-subagents/dkj-subagents-developers/skills/specialists-init/SKILL.md#chicken-and-egg--step-0-is-done-by-the-user)
+[`specialists-init`](dkj-specialists/dkj-specialists-developers/skills/specialists-init/SKILL.md#chicken-and-egg--step-0-is-done-by-the-user)
 and *three steps* in an earlier version of this page — the same path, no step missing anywhere, three
 different numbers. A reader following it for the first time has the count as their only check on whether
 they skipped something, and three counts remove exactly that. Two of the three were also counting
@@ -311,7 +311,7 @@ three parts, run in this order:
 - In `.claude/settings.json`, rename the `extraKnownMarketplaces` key `dkj-claude-plugins` to
   `dkj-marketplace` and set its `source.repo` to `DKJ-Solutions/dkj-marketplace`. Rewrite every
   `enabledPlugins` key from `<plugin>@dkj-claude-plugins` to `<plugin>@dkj-marketplace`.
-- Rewrite every absolute `@`-import, in `CLAUDE.md` and `.dkj/dkj-subagents/SPECIALISTS.md`, from
+- Rewrite every absolute `@`-import, in `CLAUDE.md` and `.dkj/dkj-specialists/SPECIALISTS.md`, from
   `~/.claude/plugins/marketplaces/dkj-claude-plugins/` to `~/.claude/plugins/marketplaces/dkj-marketplace/`.
 - In every CI runner under `.github/workflows/`, change the `repository: DKJ-Solutions/dkj-claude-plugins`
   line to `DKJ-Solutions/dkj-marketplace`. The old slug keeps working through the redirect, but only until
@@ -340,7 +340,7 @@ for part 1.
 
    ```powershell
    claude plugin marketplace update dkj-marketplace
-   claude plugin install dkj-subagents-alpha@dkj-marketplace --scope project    # once per enabled plugin
+   claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project    # once per enabled plugin
    git checkout -- .claude/settings.json ; git status                           # the CLI rewrites the file
    ```
 
@@ -349,7 +349,7 @@ for part 1.
    and end in `payload present`. Also check that every absolute import resolves:
 
    ```powershell
-   Get-Content CLAUDE.md, .dkj/dkj-subagents/SPECIALISTS.md -ErrorAction SilentlyContinue |
+   Get-Content CLAUDE.md, .dkj/dkj-specialists/SPECIALISTS.md -ErrorAction SilentlyContinue |
      Select-String '^@(~/\S+)' | ForEach-Object {
        $p = $_.Matches[0].Groups[1].Value -replace '^~', $HOME
        "$(if (Test-Path -LiteralPath $p) { 'ok     ' } else { 'MISSING' }) $p" }
@@ -386,7 +386,7 @@ skill counters `/reload-plugins`/`/reload-skills` print are not reliable evidenc
 ## Invocation
 
 Once enabled, the specialists can be invoked with the **plugin name as namespace**:
-`@dkj-subagents-alpha:<name>`, `@dkj-subagents-developers:<name>`, `@dkj-subagents-lifehub:<name>`, `@dkj-subagents-shopify:<name>`, or `@dkj-subagents-ecomm:<name>`.
+`@dkj-specialists-alpha:<name>`, `@dkj-specialists-developers:<name>`, `@dkj-specialists-lifehub:<name>`, `@dkj-specialists-shopify:<name>`, or `@dkj-specialists-ecomm:<name>`.
 
 ## Where this runs: Chat, Cowork, and Claude Code
 
@@ -466,15 +466,15 @@ Re-run over every item the marketplace ships on November 17, 2026 (#4210), per p
 
 | plugin | **portable** — works with no repository | **degraded** — works, minus a named step | **repo-bound** — cannot function at all |
 |---|---|---|---|
-| `dkj-subagents-alpha` | personas Chris `01-01` and Bianca `03-02`; all nine agent defs; the shared blocks in `subagent-shared/`; the `orchestrator` skill | — | — |
-| `dkj-subagents-developers` | — not published to the App (below); measured, Cody `04-13`, Tycho `04-18`, Tessa `06-16`, Victor `06-19`, Sebastian `06-23` and Nolan `06-25` pass tests 1 and 2 | Ravi `06-24` — his agent def names the shared-block generator and the lint gate, both of this source repo | personas Derek `05-05` and Rendall `05-06` (test 3); Sylvester `05-15` (test 3 — his manual names a script 13 times); the skills `specialists-init`, `specialists-teardown` and `sync-roster`; the `roster-sessioncheck` hook |
-| `dkj-subagents-lifehub` | all six agent defs (Astrid `02-10`, Fiona `03-08`, Hugo `03-14`, Ian `04-03`, Onyx `04-04`, Rutger `03-33`); the skills `agenda-sync` and `inbox-sweep`, which work through connectors only | — | — |
-| `dkj-subagents-ecomm` | — | Sergio `06-26`, Craig `06-27` and Sean `06-28` — the audit and the advice travel, implementing in the storefront's theme code does not | — |
-| `dkj-subagents-shopify` | — | Steven `05-22` — the CLI and auth reference travel, an estate overview needs the Shopify CLI | Liam `04-20` and Sandra `05-21` (test 3 — theme code and theme files in a checkout); all nine skills, each of which names a script or the Shopify CLI; both hooks |
+| `dkj-specialists-alpha` | personas Chris `01-01` and Bianca `03-02`; all nine agent defs; the shared blocks in `specialist-shared/`; the `orchestrator` skill | — | — |
+| `dkj-specialists-developers` | — not published to the App (below); measured, Cody `04-13`, Tycho `04-18`, Tessa `06-16`, Victor `06-19`, Sebastian `06-23` and Nolan `06-25` pass tests 1 and 2 | Ravi `06-24` — his agent def names the shared-block generator and the lint gate, both of this source repo | personas Derek `05-05` and Rendall `05-06` (test 3); Sylvester `05-15` (test 3 — his manual names a script 13 times); the skills `specialists-init`, `specialists-teardown` and `sync-roster`; the `roster-sessioncheck` hook |
+| `dkj-specialists-lifehub` | all six agent defs (Astrid `02-10`, Fiona `03-08`, Hugo `03-14`, Ian `04-03`, Onyx `04-04`, Rutger `03-33`); the skills `agenda-sync` and `inbox-sweep`, which work through connectors only | — | — |
+| `dkj-specialists-ecomm` | — | Sergio `06-26`, Craig `06-27` and Sean `06-28` — the audit and the advice travel, implementing in the storefront's theme code does not | — |
+| `dkj-specialists-shopify` | — | Steven `05-22` — the CLI and auth reference travel, an estate overview needs the Shopify CLI | Liam `04-20` and Sandra `05-21` (test 3 — theme code and theme files in a checkout); all nine skills, each of which names a script or the Shopify CLI; both hooks |
 
 
 `dkj-repo-workflow`, `dkj-repo-workflow-dkj` and `dkj-repo-workflow-bwj` are not in the table: they are not published to the
-App target at all (below), so nothing there can offer them. **Neither is `dkj-subagents-developers`**, which is
+App target at all (below), so nothing there can offer them. **Neither is `dkj-specialists-developers`**, which is
 in the table because it was cut out of the core team by this map
 ([#4211](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4211), November 17, 2026): its specialists
 are the ones whose *craft* is work on a repository, so the six of them that pass tests 1 and 2 moved with
@@ -491,16 +491,16 @@ invented: the manifest format has none, and one would need Claude to honour it, 
 not travel cannot be offered by anything.
 
 **The marketplace keeps its name.** `dkj-marketplace` is the key in every consumer's
-`enabledPlugins` (`dkj-subagents-alpha@dkj-marketplace`), so the filtered marketplace is the *same*
+`enabledPlugins` (`dkj-specialists-alpha@dkj-marketplace`), so the filtered marketplace is the *same*
 marketplace with fewer entries, not a second one under a new key.
 
 **The unit is the plugin, so a repo-bound item is kept out by the plugin it lives in.** The plugin
 published there has to be byte-identical to the plugin released here — otherwise its version number stops
 meaning one thing — so nothing is filtered out of a plugin. That is why the base team is two plugins
 since [#4211](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4211): the three PowerShell skills
-and the roster hook used to travel inside `dkj-subagents-alpha`, made non-model-invocable in `v4.9.0`
+and the roster hook used to travel inside `dkj-specialists-alpha`, made non-model-invocable in `v4.9.0`
 ([#672](https://github.com/DaveKJohn/claude-code-specialists/issues/672)) so the model could not walk a
-user into one, and now live in `dkj-subagents-developers`, which does not travel. The degraded items left
+user into one, and now live in `dkj-specialists-developers`, which does not travel. The degraded items left
 in the add-on teams still travel, for the same byte-identity reason.
 
 **How the sync stays honest.** The publication has always refused a manifest naming a folder that did
@@ -519,12 +519,12 @@ and code/security reviewers for the independent final pass before a PR or merge.
 charge: the governance (your `CLAUDE.md`, your safety rules) remains yours; the plugins only supply
 the team and its playbooks.
 
-The system consists of **teams and a workflow**: the repo-neutral core team `dkj-subagents-alpha` and
-the repo-bound developers team `dkj-subagents-developers` (always enable both), three optional add-on teams, and exactly one **way-of-working** plugin, chosen from the two
+The system consists of **teams and a workflow**: the repo-neutral core team `dkj-specialists-alpha` and
+the repo-bound developers team `dkj-specialists-developers` (always enable both), three optional add-on teams, and exactly one **way-of-working** plugin, chosen from the two
 the marketplace offers. **The add-on teams ship switched off** (`defaultEnabled: false`, #3903): an install
 leaves them disabled until your repo names them `true` in `enabledPlugins`, and a repo that already names
 them keeps its own choice. Which specialists live in which plugin and who they are meant for is covered in
-[`dkj-subagents/README.md`](dkj-subagents/README.md).
+[`dkj-specialists/README.md`](dkj-specialists/README.md).
 
 **The workflow slot is different in kind, so decide about it deliberately rather than by habit — and
 "decide" now means deciding whether to fill it at all.** One plugin answers "how does work move through
@@ -537,7 +537,7 @@ working it already had. Two consequences worth knowing before you enable the one
 - **Enabling it later is a plain enable + re-run of `specialists-init`**, which then adds the config it
   needs. Nothing has to be undone — and that sentence is finally true rather than merely short. It said
   the same thing until August 20, 2026 while it was **false**, because a second workflow then had to be
-  set to `false` in the same edit or `dkj-subagents-alpha`'s `workflow-sessioncheck` hook reported
+  set to `false` in the same edit or `dkj-specialists-alpha`'s `workflow-sessioncheck` hook reported
   `[ERROR] 2 workflows are enabled at once` at the *next* session start — one step after the commit that
   switched, so the wrong state got committed, pushed and reviewed first (inbound
   [#785](https://github.com/DaveKJohn/claude-code-specialists/issues/785)). Both the second plugin and
@@ -560,7 +560,7 @@ working it already had. Two consequences worth knowing before you enable the one
 **Step 1 — run the bootstrap skill.** In the new session, invoke `specialists-init`. It sets up —
 purely additively, without overwriting anything — the **lens-only** persona lenses (including
 Chris) + an empty repo-lens scaffold per specialist in **the seam**
-(`.dkj/dkj-subagents/lenses/`), one `@`-import at the bottom of your `CLAUDE.md` pointing at that
+(`.dkj/dkj-specialists/lenses/`), one `@`-import at the bottom of your `CLAUDE.md` pointing at that
 seam (which in turn imports Chris's portable body from the plugin install + his repo lens), and
 two proposals for safety settings, for your own review: `settings.suggested.jsonc` (annotated — why
 each rule is there) and `settings.proposed.json` (the same rules already merged into your
@@ -590,7 +590,7 @@ numbers from before the point where the four steps start.
 
 **What it should report, so you can check it rather than trust it** (inbound
 [#337](https://github.com/DaveKJohn/claude-code-specialists/issues/337)). With the two base teams enabled
-(`dkj-subagents-alpha` and `dkj-subagents-developers`) and nothing else, the closing line reads (measured
+(`dkj-specialists-alpha` and `dkj-specialists-developers`) and nothing else, the closing line reads (measured
 November 17, 2026, #4211):
 
 ```
@@ -598,7 +598,7 @@ Done: 4 persona-lens(es) created, 0 already present; 17 lens-scaffold(s) created
 1 script-scaffold(s) created, 0 already present.
 ```
 
-**4 personas + 17 subagent scaffolds = 21 lens files** in `.dkj/dkj-subagents/lenses/`, plus the script
+**4 personas + 17 subagent scaffolds = 21 lens files** in `.dkj/dkj-specialists/lenses/`, plus the script
 scaffolds and 1 `@`-import. Those figures used to appear only in the skill's own `SKILL.md`, which a reader
 sees *after* invoking it — i.e. after the moment they would have needed them. This page is meticulous about
 counting everywhere else (*"the count is part of the check, not a detail"*, as the install verification below puts it), and this was the
@@ -611,7 +611,7 @@ gets everything under `created`, which is the sample above. A repo that already 
 than the sample is not an error, and neither is one that is lower: what matters is that each pair adds up
 and that the skill names anything it skipped. If you enabled an add-on team as well, expect its
 specialists on top of these. `dkj-repo-workflow`, on the other hand, changes nothing here: it carries no
-specialists, so this sample's numbers hold whether or not it is enabled alongside `dkj-subagents-alpha`.
+specialists, so this sample's numbers hold whether or not it is enabled alongside `dkj-specialists-alpha`.
 
 > The sample above was itself the finding: until August 2, 2026 it showed `0 script-scaffold(s) created,
 > 2 already present` — captured in a repo that already had them, and therefore inverted for exactly the
@@ -653,13 +653,13 @@ The set as of this release:
 | skill | shipped by | what your repo lacks without it | what reports it |
 |---|---|---|---|
 | `adopt-dkj-repo-workflow` | `dkj-repo-workflow` | two independent things, either order: **Part 1** — `.dkj/dkj-repo-workflow/` itself, the only location the shared scripts read the branch dossier and the release documents from; **Part 2** — the seam values that state the shared way of working, answering what step 1 only *scaffolded* (`scripts/repo-config.ps1` and `scripts/lib/branch-info.ps1`) | `script-contract-sessioncheck` |
-| `adopt-shopify-floor` | `dkj-subagents-shopify` | the live-theme guard's id half, a starter `.theme-check.yml`, and the CI gate that runs it | `shopify-floor-sessioncheck` |
+| `adopt-shopify-floor` | `dkj-specialists-shopify` | the live-theme guard's id half, a starter `.theme-check.yml`, and the CI gate that runs it | `shopify-floor-sessioncheck` |
 
 **Enumerate it from your own slash list rather than from this table.** A plugin added after this release
 brings its own adopt skill, and the table cannot know about it; the rule is what does not go stale —
 *every plugin you enabled that owns repo state ships an `adopt-*` skill, and you owe it one run.* Your
 slash list holds exactly the ones your enabled plugins ship, namespaced as `<plugin>:adopt-*`, so it
-answers the question for your repo rather than for the repo this page was written in. `dkj-subagents-alpha` is the
+answers the question for your repo rather than for the repo this page was written in. `dkj-specialists-alpha` is the
 exception that shows the shape: its adopt skill **is** `specialists-init`, which is step 1.
 
 **All of them are additive and a dry run by default** — each prints exactly what it would do and writes
@@ -686,7 +686,7 @@ it is right.*
 
 **Step 4 — write the roster and fill the lenses.** This is the step where the system starts being
 useful, and it is by a wide margin the largest one. The three steps above give you a team that knows its craft
-and nothing about your repo; the lenses in the seam (`.dkj/dkj-subagents/lenses/`) are where you say
+and nothing about your repo; the lenses in the seam (`.dkj/dkj-specialists/lenses/`) are where you say
 what each specialist serves *here*. An unfilled lens does nothing — it is a scaffold with a `VUL-IN`
 slot, not a default.
 
@@ -707,7 +707,7 @@ before you write anything, because every gate stays green while your lenses are 
 `Get-RosterIgnoredIds`), which `scripts/sync/check-script-contract.ps1` reports for you and step 3's
 `adopt-dkj-repo-workflow` (Part 2) is what answers.
 
-The worker specialists can be invoked directly as `@dkj-subagents-alpha:<name>` or `@dkj-subagents-developers:<name>` from the moment Step 2 is
+The worker specialists can be invoked directly as `@dkj-specialists-alpha:<name>` or `@dkj-specialists-developers:<name>` from the moment Step 2 is
 done — with an empty lens they simply answer out of their portable playbook.
 
 > **Do not attribute this half hour to the installer.** `specialists-init` places the seam, 25 lens
@@ -717,7 +717,7 @@ done — with an empty lens they simply answer out of their portable playbook.
 ## Delivering the orchestrator from the plugin — verified, deliberately not switched on
 
 Enabling the plugin delivers the **worker subagents**, but not the **conductor** (Chris) or the
-governance/hooks layer, so the skill **`specialists-init`** above (from `dkj-subagents-developers`, the
+governance/hooks layer, so the skill **`specialists-init`** above (from `dkj-specialists-developers`, the
 developers team) closes that gap in a consuming repo. Because a plugin skill cannot hook itself in, the path has to
 be two-stage — install, then bootstrap — rather than one.
 
@@ -856,7 +856,7 @@ cannot be removed cleanly; one import pointing at one directory can.
 
 **Built July 29, 2026** — the third item of the target shape below, and the half that could be built
 and tested without restructuring anything first.
-[`specialists-teardown`](dkj-subagents/dkj-subagents-developers/skills/specialists-teardown/SKILL.md)
+[`specialists-teardown`](dkj-specialists/dkj-specialists-developers/skills/specialists-teardown/SKILL.md)
 is the bootstrap's mirror image: where `specialists-init` is strictly **additive** and never
 overwrites, the teardown is strictly **subtractive** and never deletes what the owner wrote.
 
@@ -954,7 +954,7 @@ finish the job without guessing where a roster row ends and the owner's prose be
 - **Lens files off the plugin path.** `.claude/plugins/claude-specialists/` looks like plugin
   property and is in fact git-tracked consumer content — which is exactly why it reads as orphaned
   debris after an uninstall. **Settled on July 29, 2026** as part of the seam: lenses live in
-  `.dkj/dkj-subagents/lenses/`, a path that says whose content it is.
+  `.dkj/dkj-specialists/lenses/`, a path that says whose content it is.
 
 **Order matters here.** Every further addition woven into a consumer's `CLAUDE.md` raises the cost of
 the untangling, so the seam is worth settling before more content lands on that path — and
@@ -969,7 +969,7 @@ The shape above, made concrete. **One file, one line** — a fresh consumer's wh
 ```text
 <consumer>/
 ├── CLAUDE.md                          # ONE specialists line, nothing else
-└── .dkj/dkj-subagents/
+└── .dkj/dkj-specialists/
     ├── SPECIALISTS.md                 # the inclusion: body import, lens import, roster slot
     └── lenses/
         ├── specialist-01-01-lens.md
@@ -977,7 +977,7 @@ The shape above, made concrete. **One file, one line** — a fresh consumer's wh
         └── <group>-<id>-extension.md  # one per specialist, flat: ids are unique family-wide
 ```
 
-`CLAUDE.md` carries `@.dkj/dkj-subagents/SPECIALISTS.md` and nothing more. Everything that used to be
+`CLAUDE.md` carries `@.dkj/dkj-specialists/SPECIALISTS.md` and nothing more. Everything that used to be
 woven through it — the two imports, the roster table, the routing, the chains — lives behind that line.
 
 **Four verified facts this rests on, each of which would have sunk it:**
@@ -986,7 +986,7 @@ woven through it — the two imports, the roster table, the routing, the chains 
    of four hops."* The seam spends two: `CLAUDE.md` → `SPECIALISTS.md` → body/lens. A lens may still
    import something of its own without hitting the ceiling.
 2. **A path in backticks is not an import.** *"Import parsing skips Markdown code spans and fenced code
-   blocks."* So documentation may name `` `@.dkj/dkj-subagents/SPECIALISTS.md` `` freely, and only the
+   blocks."* So documentation may name `` `@.dkj/dkj-specialists/SPECIALISTS.md` `` freely, and only the
    bare line loads.
 3. **The roster survives compaction.** *"Project-root CLAUDE.md survives compaction: after `/compact`,
    Claude re-reads it from disk and re-injects it."* An import is part of that file's expansion, so the
@@ -1018,15 +1018,15 @@ exists. **Migrating is the owner's act**, five steps, none of them automatic —
 cost you the tree**:
 
 0. **Check your `.gitignore` first.** If it ignores `.claude/*` with an exception for the old path (e.g.
-   `!.claude/plugins/`), add `!.dkj/dkj-subagents/` and **commit that before moving anything**. Measured
+   `!.claude/plugins/`), add `!.dkj/dkj-specialists/` and **commit that before moving anything**. Measured
    in `davekokbwj/smartwatchbanden` on July 30, 2026: its lenses are tracked *only* because of the
    pre-seam exception, so moving them to the seam would drop them out of version control **with nothing
    looking wrong** — every gate stays green (the readers accept the seam, which is the point) and
    `git status` is silent (they are ignored). Reversed order and the move lands untracked, so the commit
    that would have captured it has nothing to capture. An ignore rule written against a path is a bet
    that the path will not move; this is the moment that bet is called in.
-1. `git mv .claude/plugins/<family>/<plugin>/*-extension.md .dkj/dkj-subagents/lenses/`
-2. Create `.dkj/dkj-subagents/SPECIALISTS.md` and move the roster, routing table and chains into it.
+1. `git mv .claude/plugins/<family>/<plugin>/*-extension.md .dkj/dkj-specialists/lenses/`
+2. Create `.dkj/dkj-specialists/SPECIALISTS.md` and move the roster, routing table and chains into it.
 3. Replace the two `@`-imports in `CLAUDE.md` with the single seam line.
 4. Run the roster check and the lint gate, then restart the session.
 
@@ -1045,7 +1045,7 @@ mirror image and is yours whatever channel you are on. The second is an install,
 whoever did the installing — if that was your organisation, it is not yours to undo.
 
 **Out of your repo** is the `specialists-teardown` skill: it removes the seam
-(`.dkj/dkj-subagents/`), the `@`-import in your `CLAUDE.md`, the settings proposal and the scaffolds
+(`.dkj/dkj-specialists/`), the `@`-import in your `CLAUDE.md`, the settings proposal and the scaffolds
 you never filled in. It is a **dry run by default**, because a script that deletes things in somebody's
 repo should have to be asked twice — and the preview doubles as the inventory you say yes to. It
 classifies before it removes: a lens still carrying its `VUL-IN` marker is generated and goes, a lens
@@ -1058,8 +1058,8 @@ uninstalling. From your repo's root, once per plugin, then remove the `enabledPl
 `extraKnownMarketplaces` key lets a session start rebuild the install by itself:
 
 ```powershell
-claude plugin uninstall dkj-subagents-developers@dkj-marketplace --scope project
-claude plugin uninstall dkj-subagents-alpha@dkj-marketplace --scope project
+claude plugin uninstall dkj-specialists-developers@dkj-marketplace --scope project
+claude plugin uninstall dkj-specialists-alpha@dkj-marketplace --scope project
 ```
 
 `claude plugin marketplace remove dkj-marketplace` is **machine-wide**: it drops every install record
@@ -1088,7 +1088,7 @@ boundary. Delete them yourself, and the repo is genuinely free.
   [feature](../.github/ISSUE_TEMPLATE/feature-inbound.md)). It is processed
   through that repo's own chain, and the improvement comes back to every consumer via a release.
 - **Repo-specific additions** belong in your own repo lenses in the seam
-  (`.dkj/dkj-subagents/lenses/`) — those are yours and do not travel with the plugin.
+  (`.dkj/dkj-specialists/lenses/`) — those are yours and do not travel with the plugin.
 
 ### Filing one needs no permission — and a session will not assume that on its own
 

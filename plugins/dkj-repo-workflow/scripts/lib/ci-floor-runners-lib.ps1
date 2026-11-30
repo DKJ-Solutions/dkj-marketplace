@@ -117,7 +117,7 @@ function Get-WorkflowFacts {
         # instances visible today, so a regex added to this function later cannot reintroduce it. The
         # `on:`/`jobs:` matchers keep their explicit '\r?\n' -- harmless on LF, and the honest record
         # that this text has more than one possible shape on disk. Same normalise-on-read
-        # subagent-shared-lib.ps1 already does. It does NOT weaken the single-line guarantee the
+        # specialist-shared-lib.ps1 already does. It does NOT weaken the single-line guarantee the
         # auto-fill block downstream names this capture for: '[^\r\n]*' admits no newline of either
         # kind, before the normalisation or after it.
         $text = ([System.IO.File]::ReadAllText($f.FullName)) -replace "`r`n", "`n"

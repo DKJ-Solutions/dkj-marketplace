@@ -1,8 +1,8 @@
 # The theme lifecycle -- what BWJ's two stores owe the estate
 
 > **Chapter four of `dkj-repo-workflow-bwj`.** Policy, never mechanism: the scripts live in
-> `dkj-subagents-shopify` and are documented on its
-> [`theme-lifecycle`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/theme-lifecycle/SKILL.md)
+> `dkj-specialists-shopify` and are documented on its
+> [`theme-lifecycle`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/theme-lifecycle/SKILL.md)
 > page. What this page states is what the two stores *owe* -- which is Dave's house rule for them
 > rather than a fact about Shopify.
 
@@ -48,7 +48,7 @@ backup per release, taken at one of two moments, each store choosing its own:
 
 | the backup is taken | what it holds | what it is for |
 |---|---|---|
-| **before** the push, by [`live-preflight`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/live-preflight/SKILL.md) (its default) | live **before** the push | a **rollback point** for the push about to happen |
+| **before** the push, by [`live-preflight`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/live-preflight/SKILL.md) (its default) | live **before** the push | a **rollback point** for the push about to happen |
 | **after** the push, as the closing step of the cut | live **after** the push | a **baseline of what shipped** -- the fixed point third-party drift is measured from until the next release |
 
 **Pick one moment per store, not both.** Exactly one backup is retained, so a backup taken at the cut
@@ -58,7 +58,7 @@ one store two backups in one release, the second erasing the first
 `live-preflight` has already taken its backup for the release, so its cut does not take another.
 
 **Why a store would choose each.** The baseline answers the question
-[`sync-main`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/sync-main/SKILL.md)
+[`sync-main`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/sync-main/SKILL.md)
 keeps implicitly asking: what did live look like when we last shipped? The rollback point covers what the
 baseline cannot. A live push is per file and can arrive partially, so a backup taken after it has
 captured whatever state it left. The smartwatchbanden owner chose the earlier moment on September 21,
@@ -77,7 +77,7 @@ waits for the owner's word like a live push, and the live guard refuses every pu
 anyway. What a restore undoes follows from the moment: a rollback point undoes the push, and a
 baseline undoes third-party drift since the last release but not the push itself. The steps, including putting back the paths a **WITH EXCEPTIONS** backup lacks from the commit
 it was verified against, are on the
-[`theme-lifecycle`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/theme-lifecycle/SKILL.md#restore-live-from-the-backup)
+[`theme-lifecycle`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/theme-lifecycle/SKILL.md#restore-live-from-the-backup)
 page.
 
 **A store whose live theme is Git-connected runs the same order, with a promotion in the push's
@@ -88,7 +88,7 @@ that is a **detached** copy that can drop files without saying so (measured in
 `BWJ-Development/smartwatchbanden#943`). For a backup detached is what is wanted, and the drop is what
 the verify step exists to catch, so neither changes what a store owes. What it changes for a preview is
 on the `push-preview` page, and the mechanics are on the
-[`theme-lifecycle`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/theme-lifecycle/SKILL.md#a-git-connected-live-theme-the-backup-is-a-detached-copy-3013)
+[`theme-lifecycle`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/theme-lifecycle/SKILL.md#a-git-connected-live-theme-the-backup-is-a-detached-copy-3013)
 page (#3013).
 
 **The repo's own `theme-check` runs before anything lands on the deploy branch, because that branch is
@@ -127,7 +127,7 @@ There are now **three** standing approvals, and nothing else:
 all three, whatever its role, whatever its name looks like. That bound is not a convention anybody has
 to remember: it is how the delete set is computed, and a theme without the prefix cannot enter it.
 
-**And the standing approval does not bypass the delete guard.** `dkj-subagents-shopify`'s PreToolUse
+**And the standing approval does not bypass the delete guard.** `dkj-specialists-shopify`'s PreToolUse
 hook still refuses every `shopify theme delete` that does not carry `Get-ShopifyThemeDeleteMarker`.
 A store that answers that seam runs these removals; a store that has not is a store where these steps
 print the command instead of running it, which is the correct behaviour and not a misconfiguration to
@@ -153,7 +153,7 @@ store do not carry it and no sweep will touch them. They are reported as *"not c
 repo"*, which is literally true of their names.
 
 Retire them by hand, taking the archive first:
-[`archive-theme`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/archive-theme/SKILL.md)
+[`archive-theme`](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/archive-theme/SKILL.md)
 pulls a verified copy and leaves a committed receipt, then prints the removal command for somebody to
 run as their own visible act.
 

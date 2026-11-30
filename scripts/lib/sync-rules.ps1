@@ -42,7 +42,7 @@
     below, which is a property of this file rather than of the rule.
 
     DEPENDENCY-FREE, AND DELIBERATELY NOT A READER OF scripts/repo-config.ps1. That file is read by
-    dkj-subagents-shopify's live-theme guard on EVERY command, inside a 'try { . $configPath } catch { return
+    dkj-specialists-shopify's live-theme guard on EVERY command, inside a 'try { . $configPath } catch { return
     $answers }' -- so a fault in anything it pulls in makes that catch fire and the guard continues with
     no live theme id, which is a hole in the one rule that cannot self-declare. The seam answers are
     therefore read by the SCRIPT and passed in as parameters. Every function here takes everything it
@@ -404,8 +404,8 @@ function Test-MainTouchedSince {
 # DO NOT DOT-SOURCE IT BACK IN. This file is DEPENDENCY-FREE ON PURPOSE, and the reason is in its registry
 # entry: the live-theme guard dot-sources it on every command inside a catch that returns no live theme id,
 # so anything this file pulls in is a way to silently disarm a guard over a revenue-serving theme. It would
-# also be a CROSS-PLUGIN dependency -- this file ships in dkj-subagents-shopify, git-porcelain-lib in dkj-repo-workflow
-# and, since #1689, in dkj-subagents-shopify too -- which sync-main.ps1 rules out by name for merged-pr-lib:
+# also be a CROSS-PLUGIN dependency -- this file ships in dkj-specialists-shopify, git-porcelain-lib in dkj-repo-workflow
+# and, since #1689, in dkj-specialists-shopify too -- which sync-main.ps1 rules out by name for merged-pr-lib:
 # separately versioned, separately installed, so a cross-plugin path breaks silently on a version mismatch.
 # sync-main.ps1 takes the lib directly and unguarded instead, exactly as it takes merged-pr-lib.ps1.
 
