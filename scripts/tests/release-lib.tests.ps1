@@ -1973,6 +1973,10 @@ Assert-Equal "3" ((Get-OverviewSectionHeading -ReadmeContent $tiers) -replace '^
 # '6' -> '7' ON NOVEMBER 17, 2026, when the 7.x section was opened to cut v7.0.0: the rename of
 # dkj-policy to dkj-repo-workflow (#4209) and the developers-team split (#4211) change the plugin names
 # every consumer enables, which is what a major is for.
+#
+# '7' -> '8' ON NOVEMBER 30, 2026, when the 8.x section was opened to cut v8.0.0: the team family's rename
+# from dkj-subagents to dkj-specialists (#4618) changes the plugin names every consumer enables and the
+# path every consumer imports Chris from, which is what a major is for.
 # The path comes from the repo's own Get-ReleaseHistoryPath rather than being written out again here, and
 # that choice has now paid off TWICE IN OPPOSITE DIRECTIONS on the same day (August 4, 2026): the overview
 # moved out of releases/README.md into its own HISTORY.md, and then back again when the pages were merged.
@@ -1987,7 +1991,7 @@ $liveReadme = Join-Path $PSScriptRoot ('..\..\' + ((& {
     if (Test-FunctionDefined 'Get-ReleaseHistoryPath') { Get-ReleaseHistoryPath } else { 'releases/README.md' }
 }) -replace '/', '\'))
 if (Test-Path -LiteralPath $liveReadme) {
-    Assert-Equal '7' (Get-OverviewTargetMajor -ReadmeContent (Get-Content -LiteralPath $liveReadme -Raw -Encoding UTF8)) "this repo's own overview now targets 7.x -- a 7.0.0 cut lands under its own major, and a 6.x cut would be refused"
+    Assert-Equal '8' (Get-OverviewTargetMajor -ReadmeContent (Get-Content -LiteralPath $liveReadme -Raw -Encoding UTF8)) "this repo's own overview now targets 8.x -- an 8.0.0 cut lands under its own major, and a 7.x cut would be refused"
 }
 
 Write-Host "Get-OverviewLatestVersion -- the release the overview RECORDS as newest (inbound #802)" -ForegroundColor Cyan
