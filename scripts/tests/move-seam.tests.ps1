@@ -176,7 +176,7 @@ try {
     Assert-Equal "[lens](../../.dkj/dkj-specialists/lenses/a-lens.md)`n" $readme 'links apply: a deeper file outside the seam is repointed too'
     $lens = [System.IO.File]::ReadAllText((Join-Path $l '.dkj\dkj-specialists\lenses\a-lens.md'))
     Assert-True ($lens.Contains('[the facts](../../../.claude/rules/this-repo.md#language)')) 'links apply: a lens link out to .claude/rules/ gains the climb and the .claude/ segment'
-    Assert-True ($lens.Contains("[facts]: ../../../.claude/rules/this-repo.md`r`n")) 'links apply: a reference definition is repointed, CRLF kept'
+    Assert-True ($lens.Contains("[facts]: ../../../.claude/rules/this-repo.md" + [char]13)) 'links apply: a reference definition is repointed, CRLF kept'
     Assert-True ($lens.Contains('[b](b-lens.md)')) 'links apply: a lens-to-lens link is left alone'
     Assert-True ($lens.Contains('[x](../../../scripts/x.ps1)')) 'links apply: a link to the repo root is left alone'
     Assert-True ($lens.Contains('[web](https://example.invalid/a)') -and $lens.Contains('[top](#lens)')) 'links apply: a URL and a bare anchor are left alone'
