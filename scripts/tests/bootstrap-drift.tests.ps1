@@ -230,21 +230,21 @@ try {
 
     # --- 1a'. Chris's lens load note names the RESOLVED seam, not a literal (issue #4645) -----------
     # A literal in this note went stale in six consumers when the seam moved (#4618). Pinned twice: the
-    # fresh seam, and a consumer whose seam still carries the former family name, where a literal
+    # fresh seam, and a consumer whose seam is still the pre-#4607 '.claude/specialists/', where a literal
     # '.dkj/dkj-specialists/' would name a file that does not exist.
     Write-Host "bootstrap.ps1 -- Chris's lens load note names the resolved seam (#4645)" -ForegroundColor Cyan
     $chrisLens = [System.IO.File]::ReadAllText((Join-Path $Fixture "$Pp\specialist-01-01-lens.md"), [System.Text.Encoding]::UTF8)
     Assert-True ($chrisLens -match [regex]::Escape('imports `.dkj/dkj-specialists/SPECIALISTS.md`, which imports this lens')) 'load note: a fresh consumer names .dkj/dkj-specialists/SPECIALISTS.md'
-    $fRoot = "$Fixture-former-family"
-    New-Item -ItemType Directory -Path (Join-Path $fRoot '.dkj\dkj-subagents') -Force | Out-Null
+    $fRoot = "$Fixture-pre-seam"
+    New-Item -ItemType Directory -Path (Join-Path $fRoot '.claude\specialists') -Force | Out-Null
     try {
         $rf = Invoke-Script -Path $Bootstrap -ScriptArgs @('-ConsumerRoot', $fRoot)
-        Assert-Equal 0 $rf.Code 'former family seam: bootstrap exit 0'
-        $fLens = Join-Path $fRoot '.dkj\dkj-subagents\lenses\specialist-01-01-lens.md'
-        Assert-True (Test-Path -LiteralPath $fLens) 'former family seam: Chris''s lens lands in .dkj/dkj-subagents/lenses'
+        Assert-Equal 0 $rf.Code 'pre-#4607 seam: bootstrap exit 0'
+        $fLens = Join-Path $fRoot '.claude\specialists\lenses\specialist-01-01-lens.md'
+        Assert-True (Test-Path -LiteralPath $fLens) 'pre-#4607 seam: Chris''s lens lands in .claude/specialists/lenses'
         $fText = if (Test-Path -LiteralPath $fLens) { [System.IO.File]::ReadAllText($fLens, [System.Text.Encoding]::UTF8) } else { '' }
-        Assert-True ($fText -match [regex]::Escape('imports `.dkj/dkj-subagents/SPECIALISTS.md`, which imports this lens')) 'former family seam: the load note names .dkj/dkj-subagents/SPECIALISTS.md'
-        Assert-True (-not ($fText -match [regex]::Escape('.dkj/dkj-specialists/'))) 'former family seam: the load note names no literal .dkj/dkj-specialists/ path'
+        Assert-True ($fText -match [regex]::Escape('imports `.claude/specialists/SPECIALISTS.md`, which imports this lens')) 'pre-#4607 seam: the load note names .claude/specialists/SPECIALISTS.md'
+        Assert-True (-not ($fText -match [regex]::Escape('.dkj/dkj-specialists/'))) 'pre-#4607 seam: the load note names no literal .dkj/dkj-specialists/ path'
     } finally {
         if (Test-Path -LiteralPath $fRoot) { Remove-Item -Recurse -Force -LiteralPath $fRoot }
     }

@@ -6,9 +6,10 @@
 
 .DESCRIPTION
     WHY. 8.0.0 renamed the specialist plugins 'dkj-subagents-<team>' -> 'dkj-specialists-<team>'. A repo
-    that still names the old ones loads deprecated stubs: no specialists, and a Chris import that brings
-    in a rename notice instead of his body. Each stub names this script. It is runnable straight from the
-    marketplace clone, because a repo that has not migrated has not installed the plugin it ships in.
+    that still names the old ones loads no specialists at all: 8.0.0 shipped deprecated stubs that named
+    this script, and #4618 step 5 removed them once no registered consumer carried the old names, so the
+    old plugin ids and the old Chris import now resolve to nothing, silently. It is runnable straight from
+    the marketplace clone, because a repo that has not migrated has not installed the plugin it ships in.
 
     WHAT IT DOES, in this order. Each step is idempotent, so a second run reports nothing to do:
       1. The seam folder. '.dkj/dkj-subagents/' moves to '.dkj/dkj-specialists/' ('git mv' where it is
@@ -334,7 +335,7 @@ if ($dead -eq 0 -and $importFiles.Count -gt 0) { Write-Step '[OK]' "every '@'-im
 
 # --- 4. The install lines ------------------------------------------------------------------------------
 if ($renamedPlugins.Count -gt 0) {
-    Write-Host '  Then install the new names and remove the stubs (the owner''s act; refresh the clone first):' -ForegroundColor Cyan
+    Write-Host '  Then install the new names and remove the old ones (the owner''s act; refresh the clone first):' -ForegroundColor Cyan
     Write-Host '    claude plugin marketplace update dkj-marketplace'
     foreach ($k in $renamedPlugins) {
         Write-Host "    claude plugin install $($k.Replace($OldName, $NewName)) --scope project"

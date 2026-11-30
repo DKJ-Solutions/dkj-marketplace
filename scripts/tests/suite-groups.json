@@ -124,8 +124,7 @@
                                       "script-contract.tests.ps1",
                                       "script-contract-tables.tests.ps1",
                                       "shared-scripts.tests.ps1",
-                                      "specialist-shared.tests.ps1",
-                                      "team-family-stubs.tests.ps1"
+                                      "specialist-shared.tests.ps1"
                                   ],
                        "tips":  [
                                     "These suites test the lint; the lint itself runs in its own CI job. A red check-plugin-integrity-* suite means a check changed, not that the tree broke it.",

@@ -787,15 +787,15 @@ function Get-AdminGroupCrumbs {
 
 function Get-AdminLensDir {
     <#
-        The lens folder of the repo at -RepoRoot, or '' where it keeps none. The seam under either team-family name
-        (#4618: '.dkj/dkj-specialists' first, then '.dkj/dkj-subagents'), then its pre-#4607 home '.claude/specialists'.
+        The lens folder of the repo at -RepoRoot, or '' where it keeps none. The seam under the team family's name
+        ('.dkj/dkj-specialists', #4618), then its pre-#4607 home '.claude/specialists'.
         The same order AND the same existence test as check-report-lib's Get-SeamPaths: the first SEAM folder that
         exists is the seam, and its lenses/ is the answer, so a half-filled '.dkj/dkj-specialists' is the seam here
         exactly as it is for the roster scripts. Admin does not load that large lib for one path; dev-pages.tests.ps1
         holds the two together.
     #>
     param([Parameter(Mandatory = $true)][string]$RepoRoot)
-    foreach ($rel in @('.dkj\dkj-specialists', '.dkj\dkj-subagents', '.claude\specialists')) {
+    foreach ($rel in @('.dkj\dkj-specialists', '.claude\specialists')) {
         $seam = Join-Path $RepoRoot $rel
         if (-not (Test-Path -LiteralPath $seam -PathType Container)) { continue }
         $dir = Join-Path $seam 'lenses'
@@ -807,7 +807,7 @@ function Get-AdminLensDir {
 
 function Get-AdminLensSourceDisplay {
     <# The repo-relative label of a lens file, built from the last three segments of the folder Get-AdminLensDir
-       answered ('.dkj/dkj-specialists/lenses', '.dkj/dkj-subagents/lenses' or '.claude/specialists/lenses'), so no
+       answered ('.dkj/dkj-specialists/lenses' or '.claude/specialists/lenses'), so no
        prefix arithmetic against a -RepoRoot whose spelling may differ from the file's own path. #>
     param([Parameter(Mandatory = $true)][string]$LensDir, [Parameter(Mandatory = $true)][string]$Label)
     $family = Split-Path -Parent $LensDir

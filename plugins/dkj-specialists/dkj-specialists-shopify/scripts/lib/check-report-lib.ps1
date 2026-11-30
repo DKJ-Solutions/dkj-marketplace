@@ -1921,15 +1921,13 @@ function Get-TeamFamilyNames {
        recognises a team BY NAME -- a plugin name, the umbrella folder under plugins/, the seam folder under
        .dkj/ -- reads it here, so the rename turns one value instead of a literal per site.
 
-       BOTH NAMES ARE ACCEPTED, THE NEW ONE IS WRITTEN. Step 1 of #4618 taught every reader both spellings
-       while Current was still the legacy one; step 2 renamed the tree and swapped Current, so every writer
-       now writes 'dkj-specialists'. A consumer meets the rename through a plugin update rather than by
-       choosing to (the #4607 seam move argued the same way), so the legacy entry stays accepted until
-       step 5 drops it, once no consumer carries it.
+       ONLY THE NEW NAME IS ACCEPTED SINCE STEP 5. Step 1 of #4618 taught every reader both spellings, step 2
+       renamed the tree and swapped Current, and step 5 dropped 'dkj-subagents' once no record in consumers/
+       carried it any more. A straggler still on the old name migrates with sync-roster's
+       migrate-team-family.ps1, which carries its own literal for the old name and needs nothing from here.
 
-       Accepted is ordered NEW FIRST, so a repo holding both answers for the new one -- the same preference
-       Get-SeamValue gives a renamed seam. #>
-    $accepted = @('dkj-specialists', 'dkj-subagents')
+       Accepted stays a list, so a future rename can repeat the same steps without changing a caller. #>
+    $accepted = @('dkj-specialists')
     return [pscustomobject]@{
         Current          = 'dkj-specialists'
         Accepted         = $accepted
@@ -1938,9 +1936,9 @@ function Get-TeamFamilyNames {
 }
 
 function Test-IsTeamPluginName {
-    <# Is $Name a plugin of the specialist team family, under either accepted prefix (#4618)? Exact prefix
-       match, case-insensitive like plugin ids: 'dkj-subagents-alpha' and 'dkj-specialists-alpha' are, the
-       umbrella name alone and 'dkj-repo-workflow' are not. #>
+    <# Is $Name a plugin of the specialist team family, under an accepted prefix (#4618)? Exact prefix
+       match, case-insensitive like plugin ids: 'dkj-specialists-alpha' is, the umbrella name alone,
+       the retired 'dkj-subagents-alpha' and 'dkj-repo-workflow' are not. #>
     param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Name)
     foreach ($p in (Get-TeamFamilyNames).AcceptedPrefixes) {
         if ($Name.Length -gt $p.Length -and $Name.StartsWith($p, [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
@@ -1949,8 +1947,8 @@ function Test-IsTeamPluginName {
 }
 
 function Get-TeamPluginShortName {
-    <# The team part of a family plugin's name, under either accepted prefix (#4618): 'alpha' for both
-       'dkj-subagents-alpha' and 'dkj-specialists-alpha'. A name outside the family comes back unchanged. #>
+    <# The team part of a family plugin's name, under an accepted prefix (#4618): 'alpha' for
+       'dkj-specialists-alpha'. A name outside the family comes back unchanged. #>
     param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Name)
     foreach ($p in (Get-TeamFamilyNames).AcceptedPrefixes) {
         if ($Name.Length -gt $p.Length -and $Name.StartsWith($p, [System.StringComparison]::OrdinalIgnoreCase)) { return $Name.Substring($p.Length) }
@@ -1989,10 +1987,11 @@ function Get-SeamPaths {
        pair this function exists for. It was a hand-typed literal in the scaffold, and it was typed
        wrong: 'CLAUDE.md', while the bootstrap puts the roster slot in SPECIALISTS.md (inbound #333).
 
-       THE .dkj/ FOLDER ANSWERS FOR EITHER TEAM-FAMILY NAME (#4618). The family renamed 'dkj-subagents' ->
-       'dkj-specialists', and the seam folder is named after it. Each name Get-TeamFamilyNames accepts is
-       probed in its order, new first, and the first that exists is the seam. Where none exists the answer
-       is the Current name, which is what a writer creates for a fresh consumer. Legacy keeps its one
+       THE .dkj/ FOLDER IS NAMED AFTER THE TEAM FAMILY (#4618). The family renamed 'dkj-subagents' ->
+       'dkj-specialists', and the seam folder moved with it. Each name Get-TeamFamilyNames accepts is
+       probed in its order, and the first that exists is the seam (since step 5 that is the new name
+       only). Where none exists the answer is the Current name, which is what a writer creates for a
+       fresh consumer. Legacy keeps its one
        meaning: the pre-#4607 '.claude/specialists/' is what resolved, the case move-seam exists for. #>
     param(
         [Parameter(Mandatory = $true)][string]$RepoRoot
@@ -2037,7 +2036,7 @@ function Resolve-SeamRosterPath {
     )
     $seam = Get-SeamPaths -RepoRoot $RepoRoot
     $norm = ($RosterPath -replace '\\', '/').TrimStart('.', '/')
-    # Every .dkj/ name the family has carried (#4618), so a repo-config written under either keeps resolving.
+    # Every .dkj/ name Get-TeamFamilyNames accepts (#4618; the new name only since step 5).
     $known = @("$($seam.LegacyRelDir)/SPECIALISTS.md") +
              @((Get-TeamFamilyNames).Accepted | ForEach-Object { ".dkj/$_/SPECIALISTS.md" }) |
         ForEach-Object { $_.TrimStart('.', '/') }

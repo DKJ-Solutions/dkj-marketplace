@@ -3419,6 +3419,10 @@ Write-Coverage -Category 'skill-command' -Checked $skillCmdChecked `
 # else-branch below is untouched: a name matching none of the shapes is still an error, because the
 # failure it guards -- a plugin silently held to nothing at all -- is the one that has actually happened.
 #
+# 'dkj-subagents-*' JOINED THAT NAME-ONLY GROUP ON NOVEMBER 30, 2026 (#4618 step 5), when the deprecation
+# stubs under plugins/dkj-subagents/ were removed: the same retired-shapes reasoning as 'dkj-team-*' below,
+# one rename later. Until then the shape was held to plugins\dkj-subagents\, where the stubs lived.
+#
 # 'dkj-team-*' JOINED THAT NAME-ONLY GROUP ON SEPTEMBER 9, 2026 (#1698), when this family's own teams were
 # renamed 'dkj-subagents-*' (since #4618 'dkj-specialists-*') and the directory rule moved with them to
 # plugins\dkj-subagents\ (since #4618 plugins\dkj-specialists\). It is the
@@ -3450,9 +3454,9 @@ foreach ($p in $publishedPlugins) {
     $kindChecked++
     $rel = $p.RelativeRoot
     if (Test-IsTeamPluginName -Name $p.Name) {
-        # EITHER FAMILY NAME, EACH HELD TO ITS OWN FOLDER (#4618): 'dkj-specialists-*' under plugins/dkj-specialists/,
-        # 'dkj-subagents-*' under plugins/dkj-subagents/ (the legacy name, which the deprecation stubs keep until step 5). The rename moves name and folder in one commit,
-        # so a team whose name and folder disagree is half-renamed, not a second layout.
+        # THE FAMILY NAME HELD TO ITS OWN FOLDER (#4618): 'dkj-specialists-*' under plugins/dkj-specialists/. The
+        # rename moved name and folder in one commit, so a team whose name and folder disagree is half-renamed,
+        # not a second layout. The retired 'dkj-subagents-*' is accepted by name only, below (#4618 step 5).
         $umbrella = $p.Name.Substring(0, $p.Name.Length - (Get-TeamPluginShortName -Name $p.Name).Length - 1)
         if ($rel -notmatch ('^plugins\\' + [regex]::Escape($umbrella) + '\\')) {
             Add-Error "[plugin-kind] '$($p.Name)' is one of this family's teams by its name but its source is '$rel' -- '$umbrella-*' belongs under plugins/$umbrella/."
@@ -3465,14 +3469,14 @@ foreach ($p in $publishedPlugins) {
         if ($rel -notmatch '^plugins\\dkj-repo-workflow($|\\)') {
             Add-Error "[plugin-kind] '$($p.Name)' is a ministry of the policy by its name but its source is '$rel' -- '*-repo-workflow', '*-repo-workflow-*', '*-policy' and '*-policy-*' belong under plugins/dkj-repo-workflow/, the prime ministry at its root and every other ministry one level inside it."
         }
-    } elseif ($p.Name -like 'dkj-team-*' -or $p.Name -like 'team-*' -or $p.Name -like 'workflow-*' -or $p.Name -like 'contributing-*' -or $p.Name -like '*-codex') {
+    } elseif ($p.Name -like 'dkj-subagents-*' -or $p.Name -like 'dkj-team-*' -or $p.Name -like 'team-*' -or $p.Name -like 'workflow-*' -or $p.Name -like 'contributing-*' -or $p.Name -like '*-codex') {
         # Accepted by name, held to no location: see the retired-shapes note above.
     } else {
         Add-Error "[plugin-kind] '$($p.Name)' is none of 'dkj-specialists-*', 'dkj-subagents-*', 'dkj-team-*', 'team-*', 'workflow-*', 'contributing-*', '*-codex', '*-repo-workflow', '*-repo-workflow-*', '*-policy', '*-policy-*' or a listed dkj-repo-workflow extension. Every plugin here is a team or a way of working, and the name is what says which: the directory rule is DERIVED from the name, so a plugin whose name matches none of them has its location held against nothing at all -- this check switches itself off for it."
     }
 }
 Write-Coverage -Category 'plugin-kind' -Checked $kindChecked `
-    -Note $(if ($kindChecked -eq 0) { 'no published plugin was read, so neither the naming rule nor the directory rule could be applied' } else { "every published plugin is a team or a way of working by name. Two name shapes still carry a directory rule: 'dkj-specialists-*' maps to plugins/dkj-specialists/, and '*-policy' / '*-policy-*' map to plugins/dkj-repo-workflow/ -- the government, with the prime ministry at its root and every other ministry one level inside it. 'workflow-*', 'contributing-*' and '*-codex' are accepted by name and held to no location since #1467, because the directory that used to name their kind is gone; bare 'team-*' joined them on #1480, when this family's own teams took the owner prefix and a prefixless team became what SOMEBODY ELSE's team is called, and 'dkj-team-*' joined them on #1698, when those teams were renamed again and the directory it pointed at was gone. The naming half is the one that cannot be seen by reading the tree: a directory rule is derived from the name, so an unclassifiable plugin is silently held to nothing" })
+    -Note $(if ($kindChecked -eq 0) { 'no published plugin was read, so neither the naming rule nor the directory rule could be applied' } else { "every published plugin is a team or a way of working by name. Two name shapes still carry a directory rule: 'dkj-specialists-*' maps to plugins/dkj-specialists/, and '*-policy' / '*-policy-*' map to plugins/dkj-repo-workflow/ -- the government, with the prime ministry at its root and every other ministry one level inside it. 'workflow-*', 'contributing-*' and '*-codex' are accepted by name and held to no location since #1467, because the directory that used to name their kind is gone; bare 'team-*' joined them on #1480, when this family's own teams took the owner prefix and a prefixless team became what SOMEBODY ELSE's team is called, 'dkj-team-*' joined them on #1698, when those teams were renamed again and the directory it pointed at was gone, and 'dkj-subagents-*' on #4618 for the same reason. The naming half is the one that cannot be seen by reading the tree: a directory rule is derived from the name, so an unclassifiable plugin is silently held to nothing" })
 
 # --- 24. the PR template keeps the two promises open-pr makes about it ------------------------------------
 # WHAT THIS IS FOR, measured at a consumer rather than imagined (#573). open-pr fills the PR body's

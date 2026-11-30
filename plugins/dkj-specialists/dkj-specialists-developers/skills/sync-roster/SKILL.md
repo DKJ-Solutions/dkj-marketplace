@@ -158,8 +158,9 @@ judgment about the roster, so the rule below stays true of `sync-roster.ps1` its
 ## Moving off the old team-family name -- `migrate-team-family.ps1` (#4618)
 
 8.0.0 renamed the specialist plugins from `dkj-subagents-<team>` to `dkj-specialists-<team>`. A repo that
-still names the old ones loads **deprecated stubs**: no specialists, a session notice naming this script,
-and a Chris import that brings in a rename notice instead of his body. The script runs straight from the
+still names the old ones loads **no specialists at all**: 8.0.0 shipped deprecated stubs that named this
+script, and #4618 step 5 removed them once no registered consumer carried the old names, so the old ids
+and the old Chris import resolve to nothing, silently. The script runs straight from the
 marketplace clone, because a repo that has not migrated has not installed the plugin it ships in. From
 the root of the consuming repo, on a branch:
 
@@ -193,7 +194,7 @@ It does four things, each idempotent:
    Claude Code skips an unresolvable import silently. In a dry run the check reads the paths as they will
    read after the move.
 4. **The install lines.** It prints `claude plugin install dkj-specialists-<team>@dkj-marketplace --scope
-   project` for each renamed plugin enabled `true`, and the uninstall of the stub. Installing is yours.
+   project` for each renamed plugin enabled `true`, and the uninstall of the old one. Installing is yours.
 
 It commits nothing. Exit code 1 means a step was refused, or an import is still dead after `-Apply`.
 

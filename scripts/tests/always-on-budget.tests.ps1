@@ -514,15 +514,16 @@ try {
     #    assert is the thing that makes it a copy rather than a drift waiting to happen.
     Assert-Equal (Get-SeamPaths -RepoRoot $PathFix).Dir (Split-Path -Parent (Get-AlwaysOnBaselinePath -RepoRoot $PathFix)) 'the seam directory agrees with Get-SeamPaths, its canonical definition'
 
-    # 7. THE TEAM FAMILY'S NEW NAME (#4618). A repo whose seam is '.dkj\dkj-specialists' reads its baseline
-    #    there, ahead of the old name, and the copy still agrees with Get-SeamPaths in that state too.
+    # 7. THE TEAM FAMILY'S NAME (#4618). A repo whose seam is '.dkj\dkj-specialists' reads its baseline
+    #    there; the retired '.dkj\dkj-subagents' is not read since step 5, and the copy agrees with
+    #    Get-SeamPaths in that state too.
     $RenFix = Join-Path $Fixture 'baseline-path-renamed'
     $renamedRel = '.dkj\dkj-specialists\always-on-baseline.json'
     New-Item -ItemType Directory -Path (Join-Path $RenFix '.dkj\dkj-specialists') -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $RenFix '.dkj\dkj-subagents') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $RenFix $renamedRel), "{}`n", $Utf8NoBom)
     [System.IO.File]::WriteAllText((Join-Path $RenFix '.dkj\dkj-subagents\always-on-baseline.json'), "{}`n", $Utf8NoBom)
-    Assert-Equal (Join-Path $RenFix $renamedRel) (Get-AlwaysOnBaselinePath -RepoRoot $RenFix) 'both family names hold a baseline: the new name wins'
+    Assert-Equal (Join-Path $RenFix $renamedRel) (Get-AlwaysOnBaselinePath -RepoRoot $RenFix) 'both family names hold a baseline: the current name is read'
     Assert-Equal (Get-SeamPaths -RepoRoot $RenFix).Dir (Split-Path -Parent (Get-AlwaysOnBaselinePath -RepoRoot $RenFix)) 'the renamed seam directory agrees with Get-SeamPaths too'
 
     Write-Host ''

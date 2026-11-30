@@ -125,9 +125,8 @@ function Test-HasOrchestratorPersona([string]$Dir) {
 }
 function Resolve-CorePersonaDir {
     if (Test-HasOrchestratorPersona $ownPersonaDir) { return $ownPersonaDir }
-    # THE CORE TEAM UNDER EITHER FAMILY NAME (#4618): the current name first, then the legacy
-    # 'dkj-subagents-alpha', so a payload laid out under the old name still finds the orchestrator.
-    $coreNames = @($script:CorePluginName, 'dkj-subagents-alpha')
+    # The core team as a sibling plugin. Until #4618 step 5 the legacy 'dkj-subagents-alpha' was probed too.
+    $coreNames = @($script:CorePluginName)
     foreach ($core in $coreNames) {
         $sibling = Join-Path $PSScriptRoot "../../../$core/personas"
         if (Test-HasOrchestratorPersona $sibling) { return $sibling }
@@ -414,7 +413,7 @@ $personaFiles | Sort-Object Name | ForEach-Object {
     if ($g -eq '01' -and $id -eq '01') {
         $loadNote = if ($script:seamMode) {
             # Named through the resolved seam, not a literal (#4645): a literal went stale in six consumers
-            # when the seam moved (#4618), and a consumer still on '.dkj/dkj-subagents/' resolves there.
+            # when the seam moved (#4618).
             $seamInclusion = if ($script:seam) { $script:seam.RelInclusion } else { '.dkj/dkj-specialists/SPECIALISTS.md' }
             "Chris loads his body automatically -- ``CLAUDE.md`` imports ``$seamInclusion``, which imports this lens and the body; other personas are read on-demand from this path."
         } else {

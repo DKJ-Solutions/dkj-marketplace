@@ -98,11 +98,7 @@ $seam = if (Get-Command Get-SeamPaths -ErrorAction SilentlyContinue) {
     Get-SeamPaths -RepoRoot $root
 } else {
     # The seam moved out of .claude/ in #4607; a repo not yet moved still has the old folder.
-    # Either team-family name under .dkj/ (#4618), new first, as Get-SeamPaths probes them.
     $seamRel = '.dkj/dkj-specialists'
-    foreach ($fam in @('dkj-specialists', 'dkj-subagents')) {
-        if (Test-Path -LiteralPath (Join-Path $root ".dkj\$fam") -PathType Container) { $seamRel = ".dkj/$fam"; break }
-    }
     if ((-not (Test-Path -LiteralPath (Join-Path $root ($seamRel -replace '/', '\')) -PathType Container)) -and
         (Test-Path -LiteralPath (Join-Path $root '.claude\specialists') -PathType Container)) { $seamRel = '.claude/specialists' }
     $seamDir = Join-Path $root ($seamRel -replace '/', '\')

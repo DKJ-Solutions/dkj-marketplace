@@ -43,17 +43,27 @@ Every consumer is on the dkj-specialists names, so the dkj-subagents stubs, the 
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-TeamFamilyNames` accepts `dkj-specialists` only; the seam resolver, Admin's lens folder, the roster hook, the bootstrap, the teardown and the always-on baseline stop probing `.dkj/dkj-subagents` / `dkj-subagents-alpha`.
+- [x] The five `dkj-subagents-*` stubs, their `marketplace.json` entries and `team-family-stubs.tests.ps1` are removed.
+- [x] The `[plugin-kind]` lint moves `dkj-subagents-*` into the retired-shapes group (accepted by name, held to no folder), as #1698 did for `dkj-team-*`.
+- [x] Kept on purpose: the retired-id history in `plugin-payload-lib.ps1`, and `migrate-team-family.ps1` for a straggler (its text no longer promises a stub).
+- [x] Tests that pinned the legacy names now pin their absence.
 
 ### TEST
 
+- [x] The eight touched suites green locally (check-report-lib, always-on-budget, bootstrap-drift, dev-pages, specialist-shared, teardown, migrate-team-family, plugin-payload-lib); the full gate runs in open-pr.
+
 ### DEPLOY: feat/4618-drop-legacy-team-family-names
 
-**Score:**
+The last step of the team-family rename: the `dkj-subagents` compatibility layer goes now that no registered consumer carries the old names. The scripts recognise one family name again, and the five deprecated stub plugins leave the marketplace.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo that still enables a `dkj-subagents-*` plugin no longer gets the stub's rename notice: the id resolves to nothing. Every registered consumer has migrated; a straggler migrates with `sync-roster`'s `migrate-team-family.ps1`, as before.
+
+**Score:** 1
 
 #### Pull Request
 

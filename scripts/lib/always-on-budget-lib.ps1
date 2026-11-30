@@ -103,9 +103,6 @@ $script:AlwaysOnBaselineSchema = 1
 # answer, deliberately copied -- that function's header and the test that pins the two together say
 # why. Forward slashes nowhere: these are filesystem segments, joined with Join-Path.
 $script:AlwaysOnSeamDir = '.dkj\dkj-specialists'
-# The same seam under the team family's new name (#4618), read first; a writer uses it once step 2 of #4618
-# makes it Current (see Get-TeamFamilyNames in check-report-lib.ps1).
-$script:AlwaysOnRenamedSeamDir = '.dkj\dkj-specialists'
 # The seam's pre-#4607 home, still read so an unmigrated consumer keeps its baseline.
 $script:AlwaysOnLegacySeamDir = '.claude\specialists'
 $script:AlwaysOnBaselineFileName = 'always-on-baseline.json'
@@ -173,11 +170,6 @@ function Get-AlwaysOnBaselinePath {
         hand-mirrored literal Get-SeamPaths' own header was written to end.
     #>
     param([Parameter(Mandatory = $true)][string]$RepoRoot)
-
-    # The seam under the team family's NEW name first (#4618), a copy of Get-TeamFamilyNames' order held
-    # honest by the same test as the directory below.
-    $renamedSeamPath = Join-Path $RepoRoot (Join-Path $script:AlwaysOnRenamedSeamDir $script:AlwaysOnBaselineFileName)
-    if (Test-Path -LiteralPath $renamedSeamPath -PathType Leaf) { return $renamedSeamPath }
 
     $seamPath = Join-Path $RepoRoot (Join-Path $script:AlwaysOnSeamDir $script:AlwaysOnBaselineFileName)
     if (Test-Path -LiteralPath $seamPath -PathType Leaf) { return $seamPath }
