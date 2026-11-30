@@ -52,6 +52,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 The exit code is a summary: `0` when nothing needs attention, `1` when something does. A step that
 could not measure is reported as skipped and named, never counted as passing.
 
+**The summary leads with `NOTES URL`**, the audience release-notes page's shareable link, wherever the
+repo publishes that page (`Get-BwjPagesConfig` answered). It prints whatever the other steps report, and
+where the login check refused, the line still carries the link and says so beside it. **The preparation
+close-out relays that line**, the way the cut's close-out leads with the same link
+([#4347](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4347),
+[#4609](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4609)).
+
 ## The parameters
 
 | parameter | what it is for |

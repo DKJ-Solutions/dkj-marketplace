@@ -546,13 +546,17 @@ Write-Host '[8/8] runbook -- the day, in order' -ForegroundColor Cyan
 # because nothing had printed the page's shareable link. publish-page -CheckAuth answers both with the
 # publish's own check and writes nothing. Only where this repo publishes the page at all.
 $notesUrl = ''
+$notesPublished = $false
+$notesAuthFailed = $false
 if (@($ExecutionContext.InvokeCommand.GetCommands('Get-BwjPagesConfig', 'Function', $false)).Count -gt 0) {
+    $notesPublished = $true
     $publishPage = Join-Path $PSScriptRoot 'publish-page.ps1'
     $chk = Invoke-Native -Compact { & powershell -NoProfile -ExecutionPolicy Bypass -File $publishPage -Kind notes -CheckAuth -RootOverride $repoRoot }
     foreach ($l in $chk.Lines) { if ($l -match '^url\s*:\s*(https://\S+)$') { $notesUrl = $Matches[1] } }
     if ($chk.Code -eq 0) {
         Add-Step -Name 'release-notes page' -State 'ready' -Detail "the page can be published, and its shareable link is $(if ($notesUrl) { ConvertTo-ConsoleStrippedText -Text $notesUrl } else { '(not printed)' })."
     } else {
+        $notesAuthFailed = $true
         Add-Step -Name 'release-notes page' -State 'attention' -Detail "publish-page -Kind notes -CheckAuth refused (exit $($chk.Code)) -- no path token, or no CLOUDFLARE_API_TOKEN and no wrangler login to the pages account. Run it to see which; it writes nothing."
     }
 }
@@ -620,6 +624,15 @@ $attention = @($steps | Where-Object { $_.State -eq 'attention' })
 $skipped   = @($steps | Where-Object { $_.State -eq 'skip' })
 Write-Host ''
 Write-Host '== summary ==' -ForegroundColor Cyan
+# THE AUDIENCE NOTES LINK, ON A LINE OF ITS OWN, WHATEVER ELSE THE RUN REPORTS (#4609). Measured at a
+# consumer's preparation: the link was printed only under runbook step 9, and the close-out -- built from
+# this block -- went out without it. So it leads the summary, and a refused login stands beside it
+# rather than hiding it; the close-out relays this line as the cut's does (#4347).
+if ($notesPublished) {
+    $notesShown = if ($notesUrl) { ConvertTo-ConsoleStrippedText -Text $notesUrl } else { '(not derived -- run publish-page -Kind notes -ShowUrl)' }
+    $notesNote  = if ($notesAuthFailed) { '  -- not publishable from this machine yet: the login check refused (see ATTENTION below)' } else { '' }
+    Write-Host "  NOTES URL  $notesShown$notesNote" -ForegroundColor $(if ($notesAuthFailed -or -not $notesUrl) { 'Yellow' } else { 'Green' })
+}
 foreach ($s in $attention) { Write-Host "  ATTENTION  $($s.Name): $($s.Detail)" -ForegroundColor Red }
 foreach ($s in $skipped)   { Write-Host "  SKIPPED    $($s.Name): $($s.Detail)" -ForegroundColor Yellow }
 Write-Host ''
