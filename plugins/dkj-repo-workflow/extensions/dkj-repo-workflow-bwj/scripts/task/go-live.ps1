@@ -153,6 +153,26 @@ function Stop-GoLive {
     exit 1
 }
 
+# A git object as UTF-8 text, or $null. The bytes are read raw: a native command's stdout would be decoded with
+# the console code page (#4611). $Spec is '<blob id>' or '<commit>:<path>'.
+function Get-GitObjectText([string]$Spec) {
+    try {
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = 'git'
+        $psi.Arguments = "-C `"$repoRoot`" cat-file blob `"$Spec`""
+        $psi.UseShellExecute = $false
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $proc = [System.Diagnostics.Process]::Start($psi)
+        $ms = New-Object System.IO.MemoryStream
+        $proc.StandardOutput.BaseStream.CopyTo($ms)
+        [void]$proc.StandardError.ReadToEnd()
+        $proc.WaitForExit()
+        if ($proc.ExitCode -ne 0) { return $null }
+        return (New-Object System.Text.UTF8Encoding($false)).GetString($ms.ToArray())
+    } catch { return $null }
+}
+
 function Write-Step([string]$Name, [string]$Text) {
     Write-Host ''
     Write-Host "[$Name] $Text" -ForegroundColor Cyan
@@ -339,6 +359,19 @@ if (Test-Runs 'verify') {
         $deadline = (Get-Date).AddMinutes($A.VerifyMin)
         $mismatch = @($pullable)
         $pulledOnce = $false
+        # JSON THEME FILES SHOPIFY REWROTE (#4611): equal as JSON (or but for settings dropped at their schema
+        # default) counts as live. Schemas are read from the promoted commit, once per section type.
+        $jsonEqual = [ordered]@{}
+        $schemaCache = @{}
+        $getSchema = {
+            param($type)
+            if ([string]$type -cnotmatch '\A[A-Za-z0-9_.-]+\z') { return $null }
+            if (-not $schemaCache.ContainsKey($type)) {
+                $liquid = Get-GitObjectText "$($promotedSha):sections/$type.liquid"
+                $schemaCache[$type] = if ($null -eq $liquid) { $null } else { Get-GoLiveSchemaDefaults $liquid }
+            }
+            return $schemaCache[$type]
+        }
         try {
             while ($pullable.Count -gt 0) {
                 if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
@@ -362,6 +395,20 @@ if (Test-Runs 'verify') {
                         }
                     }
                     $mismatch = @(Compare-GoLiveTheme -Expected $expected -Actual $actual)
+                    $jsonEqual = [ordered]@{}
+                    $stillOff = New-Object System.Collections.Generic.List[string]
+                    foreach ($p in $mismatch) {
+                        $f = Join-Path $dir ($p -replace '/', '\')
+                        if ($expected[$p] -and (Test-GoLiveJsonThemePath $p) -and (Test-Path -LiteralPath $f -PathType Leaf)) {
+                            $want = Get-GitObjectText $expected[$p]
+                            if ($null -ne $want) {
+                                $cmp = Compare-GoLiveThemeJson -Path $p -ExpectedText $want -LiveText ([System.IO.File]::ReadAllText($f, (New-Object System.Text.UTF8Encoding($false)))) -GetSchema $getSchema
+                                if ($cmp.Equal) { $jsonEqual[$p] = @($cmp.Dropped); continue }
+                            }
+                        }
+                        $stillOff.Add($p)
+                    }
+                    $mismatch = @($stillOff)
                     if ($mismatch.Count -eq 0) { break }
                     Write-Host "  $($mismatch.Count) of $($pullable.Count) not live yet; polling again."
                 } else {
@@ -379,6 +426,13 @@ if (Test-Runs 'verify') {
         }
         if ($globbed.Count -gt 0) {
             Write-Host "  NOTE: $($globbed.Count) path(s) read as a pattern by 'theme pull --only', so not compared -- read them on live: $((@($globbed | ForEach-Object { Format-Shown $_ })) -join ', ')" -ForegroundColor Yellow
+        }
+        if ($jsonEqual.Count -gt 0) {
+            Write-Host "  NOTE: $($jsonEqual.Count) file(s) equal as JSON, not byte for byte (Shopify rewrote them): $((@($jsonEqual.Keys | ForEach-Object { Format-Shown $_ })) -join ', ')" -ForegroundColor Yellow
+            $droppedAll = @(foreach ($k in $jsonEqual.Keys) { foreach ($d in @($jsonEqual[$k])) { "$k $d" } })
+            if ($droppedAll.Count -gt 0) {
+                Write-Host "  NOTE: $($droppedAll.Count) setting(s) absent on live, equal to their schema default: $((@($droppedAll | ForEach-Object { Format-Shown $_ })) -join ', ')" -ForegroundColor Yellow
+            }
         }
         if ($mismatch.Count -gt 0) {
             $shown = (@($mismatch | Select-Object -First 10 | ForEach-Object { Format-Shown $_ }) -join ', ') + $(if ($mismatch.Count -gt 10) { " ... and $($mismatch.Count - 10) more" } else { '' })

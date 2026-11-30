@@ -100,6 +100,37 @@ $one = @(Split-GoLiveChunks -Paths @('a/b', 'c/d') -Size 40)
 Assert-Equal 1 $one.Count 'two paths are one chunk -- not flattened into two'
 Assert-Equal 2 @($one[0].Paths).Count 'and that chunk holds both'
 
+Write-Host 'JSON theme files Shopify rewrote (#4611)' -ForegroundColor Cyan
+Assert-True ((Test-GoLiveJsonThemePath 'templates/page.advent.json') -and (Test-GoLiveJsonThemePath 'templates/customers/login.json') -and (Test-GoLiveJsonThemePath 'sections/header-group.json') -and (Test-GoLiveJsonThemePath 'config/settings_data.json')) 'templates, subfolder templates, section groups and settings_data are JSON theme files'
+Assert-True (-not ((Test-GoLiveJsonThemePath 'sections/a.liquid') -or (Test-GoLiveJsonThemePath 'assets/templates/a.json') -or (Test-GoLiveJsonThemePath 'sections/x/y.json') -or (Test-GoLiveJsonThemePath 'config/settings_schema.json'))) 'liquid, nested assets, nested sections and settings_schema are not'
+$jExp = '{"sections":{"main":{"type":"s1","settings":{"a":1,"b":"x"},"blocks":{"k":{"type":"bt","settings":{"c":true}}},"block_order":["k","m"]}},"order":["main"]}'
+$jLive = "/*`n * auto-generated`n */`n{ `"order`": [`"main`"], `"sections`": { `"main`": { `"block_order`": [`"k`",`"m`"], `"blocks`": { `"k`": { `"settings`": { `"c`": true }, `"type`": `"bt`" } }, `"settings`": { `"b`": `"x`", `"a`": 1.0 }, `"type`": `"s1`" } } }"
+Assert-True (Compare-GoLiveThemeJson -Path 'templates/x.json' -ExpectedText $jExp -LiveText $jLive).Equal 'reformatted, key-reordered JSON with a leading comment is equal'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'templates/x.json' -ExpectedText $jExp -LiveText ($jLive -replace '"x"', '"y"')).Equal) 'a real value difference is not equal'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'templates/x.json' -ExpectedText $jExp -LiveText ($jLive -replace '\["k",\s*"m"\]', '["m","k"]')).Equal) 'array order matters'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'templates/x.json' -ExpectedText $jExp -LiveText '{ not json').Equal) 'a parse failure is not equal'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'sections/a.liquid' -ExpectedText '{}' -LiveText '{}').Equal) 'a non-JSON path is never compared as JSON'
+Assert-Equal '{}' ((ConvertFrom-GoLiveJsonText "/* a */ /* b */ {}").Value | ConvertTo-Json -Compress) 'two leading comment blocks are stripped'
+
+$liquid = "<div></div>`n{% schema %}`n{ `"name`": `"x`", `"settings`": [ { `"id`": `"ann_layout`", `"type`": `"select`", `"default`": `"marquee`" }, { `"id`": `"nodef`", `"type`": `"text`" } ], `"blocks`": [ { `"type`": `"msg`", `"settings`": [ { `"id`": `"bold`", `"type`": `"checkbox`", `"default`": false } ] } ] }`n{% endschema %}"
+$defs = Get-GoLiveSchemaDefaults $liquid
+Assert-Equal 'marquee' $defs.Settings['ann_layout'] 'the schema default is read'
+Assert-True (-not $defs.Settings.ContainsKey('nodef')) 'a setting without a default is not listed'
+Assert-Equal 'False' ([string]$defs.Blocks['msg']['bold']) 'a block setting default is read'
+Assert-True ($null -eq (Get-GoLiveSchemaDefaults '<p>no schema</p>')) 'no schema tag reads as null'
+Assert-True ($null -eq (Get-GoLiveSchemaDefaults '{% schema %} {oops {% endschema %}')) 'an unparsable schema reads as null'
+$schemaOf = { param($t) if ($t -eq 'swb-announce-v2') { $defs } else { $null } }
+$ann = '{"sections":{"announcement-bar":{"type":"swb-announce-v2","settings":{"ann_layout":"marquee","nodef":"t"},"blocks":{"m1":{"type":"msg","settings":{"bold":false,"other":1}}}}}}'
+$annLive = '{"sections":{"announcement-bar":{"type":"swb-announce-v2","settings":{"nodef":"t"},"blocks":{"m1":{"type":"msg","settings":{"other":1}}}}}}'
+$r = Compare-GoLiveThemeJson -Path 'sections/header-group.json' -ExpectedText $ann -LiveText $annLive -GetSchema $schemaOf
+Assert-True $r.Equal 'a dropped setting equal to its default (section and block level) is equal'
+Assert-Equal 'sections.announcement-bar.blocks.m1.settings.bold,sections.announcement-bar.settings.ann_layout' ((@($r.Dropped) | Sort-Object) -join ',') 'and the dropped settings are named'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'sections/header-group.json' -ExpectedText $ann.Replace('"marquee"', '"static"') -LiveText $annLive -GetSchema $schemaOf).Equal) 'a dropped setting that is NOT the default is not equal'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'sections/header-group.json' -ExpectedText $ann -LiveText $annLive).Equal) 'no schema provider: strict'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'sections/header-group.json' -ExpectedText $ann -LiveText $annLive -GetSchema { param($t) $null }).Equal) 'an unreadable schema: strict'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'config/settings_data.json' -ExpectedText $ann -LiveText $annLive -GetSchema $schemaOf).Equal) 'settings_data takes only the plain JSON-equal rule'
+Assert-True (-not (Compare-GoLiveThemeJson -Path 'sections/header-group.json' -ExpectedText $ann -LiveText $annLive.Replace('"swb-announce-v2"', '"other"') -GetSchema $schemaOf).Equal) 'a different section type gets no tolerance'
+
 Write-Host 'the record, when the app deploy is skipped' -ForegroundColor Cyan
 $rec = "# live-push record`n# promoted abcdef1 to live`nlive sections/a.liquid`nlive extensions/fn/run.js`nhold extensions/fn/old.js`nlive extensions-old/x.liquid`n"
 $held = Set-GoLiveRecordAppHold -Text $rec -AppRoot 'extensions'

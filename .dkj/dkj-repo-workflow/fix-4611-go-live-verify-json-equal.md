@@ -39,19 +39,41 @@
 
 ### PLAN
 
+#4611 (inbound, measured on a store release): go-live's verify compares raw blob hashes, so a JSON
+template or section group Shopify re-serialised, or from which it dropped a setting equal to its
+schema default, can never match. The run polled 15 minutes and needed a manual `-AcceptUnverified`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `go-live-rules.ps1`: JSON theme path test, comment-stripping parse, deep key-order-free compare,
+      schema-default extraction, default-tolerant compare (`Compare-GoLiveThemeJson`)
+- [x] `go-live.ps1` verify: a hash mismatch on a JSON theme file is re-checked as JSON against the
+      promoted blob (read as raw UTF-8), schemas from the promoted commit; matches leave the mismatch
+      list and are named in a `NOTE`, with every default-dropped setting
+- [x] `skills/go-live/SKILL.md` row 5 says so
 
 ### TEST
 
+- [x] `scripts/tests/bwj-go-live.tests.ps1`: new #4611 section (reformatted, reordered, real difference,
+      array order, unparsable, dropped default at section and block level, dropped non-default,
+      unreadable schema, settings_data strict, type mismatch) -- 76 pass, 0 fail run alone
+- [x] the full gate runs in `ship-pr`
+
 ### DEPLOY: fix/4611-go-live-verify-json-equal
 
-**Score:**
+go-live's verify step reads a JSON theme file Shopify rewrote as live, so a store release no longer
+stalls on a 15-minute poll that cannot pass (#4611).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A BWJ store's go-live no longer burns its 15-minute verify poll on JSON templates and section groups
+Shopify rewrote: a file equal as JSON, or equal but for settings Shopify dropped at their schema
+default, counts as live and is named in a `NOTE`, so `-AcceptUnverified` is left for files that
+really differ (#4611).
+
+**Score:** 3
 
 #### Pull Request
 
