@@ -94,7 +94,7 @@ try {
     Set-Text -Dir $guardTree -Rel $preSeamRel -Text '# A pre-seam lens, reachable only through a PluginName candidate'
     # Reachable with NO -PluginNames at all -- added unconditionally from Get-SeamPaths, outside the
     # loop the guard sits in. This is what proves the degradation is narrow rather than total.
-    $seamRel = '.claude/specialists/lenses/specialist-05-05-lens.md'
+    $seamRel = '.dkj/dkj-subagents/lenses/specialist-05-05-lens.md'
     Set-Text -Dir $guardTree -Rel $seamRel -Text '# A seam lens, reachable with no PluginNames at all'
 
     $before = @(Get-ConsumerLensPaths -RepoRoot $guardTree -PluginNames @('dkj-repo-workflow'))
@@ -128,7 +128,7 @@ try {
     Write-Host 'Get-ConsumerLensPaths -- the -Seen contract (#2199 review)'
 
     $seenTree = New-Tree -Label 'seen'
-    $seenRel = '.claude/specialists/lenses/specialist-06-16-lens.md'
+    $seenRel = '.dkj/dkj-subagents/lenses/specialist-06-16-lens.md'
     Set-Text -Dir $seenTree -Rel $seenRel -Text '# One lens, for the -Seen contract'
 
     # 2a. THE WRITE SIDE. No merge of the return value happens here, on purpose: a private-set-plus-

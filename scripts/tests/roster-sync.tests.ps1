@@ -199,7 +199,7 @@ function New-FixtureCache {
 }
 
 # Builds a fixture consumer repo-root. RosterIds -> written into the roster file; SeamLensIds -> lens
-# files in THE SEAM (.claude/specialists/lenses, issue #221 -- where a fresh consumer's lenses land);
+# files in THE SEAM (.dkj/dkj-subagents/lenses, issue #221 -- where a fresh consumer's lenses land);
 # LensIds -> lens files on the pre-seam plugin-path; LegacyLensIds -> lens files on the legacy path;
 # OffPathLensIds -> lens files on a NON-canonical family segment, the way a pre-#179 bootstrap wrote them.
 function New-FixtureConsumer {
@@ -287,7 +287,7 @@ function New-FixtureConsumer {
         }
     }
     if ($SeamLensIds.Count -gt 0) {
-        $sdir = Join-Path $root '.claude\specialists\lenses'
+        $sdir = Join-Path $root '.dkj\dkj-subagents\lenses'
         New-Item -ItemType Directory -Path $sdir -Force | Out-Null
         foreach ($id in $SeamLensIds) {
             $txt = if ($SeamLensContent.ContainsKey($id)) { $SeamLensContent[$id] } else { $SeamLensText }
@@ -295,7 +295,7 @@ function New-FixtureConsumer {
         }
     }
     if ($UnknownNamingLensIds.Count -gt 0) {
-        $udir = Join-Path $root '.claude\specialists\lenses'
+        $udir = Join-Path $root '.dkj\dkj-subagents\lenses'
         New-Item -ItemType Directory -Path $udir -Force | Out-Null
         foreach ($id in $UnknownNamingLensIds) {
             [System.IO.File]::WriteAllText((Join-Path $udir "specialist-$id.md"), 'a real, filled-in lens')
@@ -568,7 +568,7 @@ try {
     # Leaving the target dangling would make this case exit 1 for a reason it does not test, and a test
     # that passes for the wrong reason is the one you cannot trust when it eventually fails.
     #
-    # It is written OUTSIDE any lens directory (notes/, not .claude/specialists/lenses/) so the id '09-99'
+    # It is written OUTSIDE any lens directory (notes/, not .dkj/dkj-subagents/lenses/) so the id '09-99'
     # still appears only in the import path -- which is precisely the #227 subject. Putting it in a lens
     # dir would have made it a real lens, and a real lens for an unbacked id IS a legitimate orphan.
     $c = New-FixtureConsumer -RosterIds @('06-16') -LensIds @('06-16') -ExtraRosterLines @(
@@ -1153,7 +1153,7 @@ try {
     #      An ordinary README in the lens directory must not become evidence. The id is matched with the
     #      shared Get-RosterIdTokenPattern, so only a name actually carrying the id counts.
     $cNoise = New-FixtureConsumer -RosterIds @('06-16', '06-24')
-    $noiseDir = Join-Path $cNoise '.claude\specialists\lenses'
+    $noiseDir = Join-Path $cNoise '.dkj\dkj-subagents\lenses'
     New-Item -ItemType Directory -Path $noiseDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $noiseDir 'README.md'), 'what lives in this directory')
     $r = Invoke-Ps -ScriptArgs @('-ConsumerPathOverride', $cNoise, '-CacheRootOverride', $cacheTwo)
@@ -1167,7 +1167,7 @@ try {
     #      a misplaced file of a KNOWN generation, and admitting it would downgrade a genuine finding to a
     #      yellow line saying nothing needs changing -- the inversion this marker exists to prevent.
     $cMisplaced = New-FixtureConsumer -RosterIds @('06-16', '06-24')
-    $misDir = Join-Path $cMisplaced '.claude\specialists\lenses'
+    $misDir = Join-Path $cMisplaced '.dkj\dkj-subagents\lenses'
     New-Item -ItemType Directory -Path $misDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $misDir 'specialist-06-24-manual.md'), 'a manual in the wrong place')
     $r = Invoke-Ps -ScriptArgs @('-ConsumerPathOverride', $cMisplaced, '-CacheRootOverride', $cacheTwo)
@@ -1181,7 +1181,7 @@ try {
     #      nothing but letters and hyphens around it. A space, a date or a numeric suffix says nothing
     #      about a naming generation.
     $cScratch = New-FixtureConsumer -RosterIds @('06-16', '06-24')
-    $scrDir = Join-Path $cScratch '.claude\specialists\lenses'
+    $scrDir = Join-Path $cScratch '.dkj\dkj-subagents\lenses'
     New-Item -ItemType Directory -Path $scrDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $scrDir '06-24 notes.md'), 'a scratch note')
     [System.IO.File]::WriteAllText((Join-Path $scrDir '2026-06-16-meeting.md'), 'a dated note')
@@ -1207,14 +1207,14 @@ try {
     #      git mv here that no plugin refresh ever performs. 06-16 on the current spelling stays present,
     #      so the case is the mixed one a half-finished rename leaves.
     $cRetired = New-FixtureConsumer -RosterIds @('06-16', '06-24') -SeamLensIds @('06-16')
-    $retDir = Join-Path $cRetired '.claude\specialists\lenses'
+    $retDir = Join-Path $cRetired '.dkj\dkj-subagents\lenses'
     [System.IO.File]::WriteAllText((Join-Path $retDir '06-24-extension.md'), 'a lens under the retired spelling')
     $r = Invoke-Ps -ScriptArgs @('-ConsumerPathOverride', $cRetired, '-CacheRootOverride', $cacheTwo)
     Write-ChildStderr $r "retired spelling"
     Assert-NotMatch '\[LENS-NAMING\]' $r.Out 'retired spelling: the naming marker does NOT fire'
     Assert-NotMatch 'NOTHING IN THE REPO NEEDS CHANGING' $r.Out 'retired spelling: and nothing says no edit here helps'
-    Assert-Match "agent '06-24' .* under the retired spelling '\.claude/specialists/lenses/06-24-extension\.md'" $r.Out 'retired spelling: the finding names the file'
-    Assert-Match 'git mv \.claude/specialists/lenses/06-24-extension\.md \.claude/specialists/lenses/specialist-06-24-lens\.md' $r.Out 'retired spelling: and the rename that repairs it'
+    Assert-Match "agent '06-24' .* under the retired spelling '\.dkj/dkj-subagents/lenses/06-24-extension\.md'" $r.Out 'retired spelling: the finding names the file'
+    Assert-Match 'git mv \.dkj/dkj-subagents/lenses/06-24-extension\.md \.dkj/dkj-subagents/lenses/specialist-06-24-lens\.md' $r.Out 'retired spelling: and the rename that repairs it'
     Assert-NotMatch "agent '06-24' .* has no repo-lens \(" $r.Out 'retired spelling: NOT the generic create-a-file line beside it'
     Assert-Match "agent '06-16' present in roster \+ lens" $r.Out 'retired spelling: the current-spelling lens is just present'
     Assert-Equal 1 $r.Code 'retired spelling: exit 1 -- the specialist really does run without its lens'
@@ -1570,7 +1570,7 @@ try {
     #      neighbour will do: [BOOTSTRAP] advises running specialists-init, which this reader has just done
     #      successfully, and "in sync" is worse still for a repo whose roster is empty.
     $stub = New-StubCheck -Name 'stub-roster-pending' -ExitCode 0 -OutputLines @(
-        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 19 specialist(s) have a lens scaffold and no roster row in .claude/specialists/SPECIALISTS.md.',
+        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 19 specialist(s) have a lens scaffold and no roster row in .dkj/dkj-subagents/SPECIALISTS.md.',
         'Summary: 0 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Equal 0 $r.Code 'hook roster-pending: exit 0 (the hook never blocks)'
@@ -1584,8 +1584,8 @@ try {
     #       alongside. The drift headline leads, but without the pending line the reader would be told one
     #       specialist is missing with no hint that the other eighteen are deliberately absent.
     $stub = New-StubCheck -Name 'stub-roster-pending-drift' -ExitCode 1 -OutputLines @(
-        "  [ERROR]  agent '06-24' has no repo-lens (.claude/specialists/lenses/06-24-extension.md).",
-        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 18 specialist(s) have a lens scaffold and no roster row in .claude/specialists/SPECIALISTS.md.',
+        "  [ERROR]  agent '06-24' has no repo-lens (.dkj/dkj-subagents/lenses/06-24-extension.md).",
+        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 18 specialist(s) have a lens scaffold and no roster row in .dkj/dkj-subagents/SPECIALISTS.md.',
         'Summary: 1 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Match 'blocking finding\(s\)' $r.Out 'hook roster-pending-drift: the drift branch leads'
@@ -1844,7 +1844,7 @@ try {
     #      claims a specialist is missing when nothing about the roster is wrong.
     $stub = New-StubCheck -Name 'stub-dead-import' -ExitCode 1 -OutputLines @(
         '  [SCOPE] check-roster-sync inspected C:\fixture\consumer (from CLAUDE_PROJECT_DIR)',
-        "  [ERROR]  the '@'-import '~/.claude/plugins/marketplaces/nope/personas/01-01-persona.md' in .claude/specialists/SPECIALISTS.md points at a path which does not exist -- and Claude Code fails an unresolvable import SILENTLY.",
+        "  [ERROR]  the '@'-import '~/.claude/plugins/marketplaces/nope/personas/01-01-persona.md' in .dkj/dkj-subagents/SPECIALISTS.md points at a path which does not exist -- and Claude Code fails an unresolvable import SILENTLY.",
         'Summary: 1 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Equal 0 $r.Code 'hook dead-import: exit 0 -- a finding is surfaced, never a block'

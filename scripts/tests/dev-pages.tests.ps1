@@ -298,7 +298,7 @@ Assert-True ($claudePage -notmatch 'Lenses') 'the Lenses are not on /claude'
 $specPage = Format-AdminGroupPageHtml -Href '/dev/claude/specialists' -RepoName 'x'
 Assert-True ($specPage -match '<section class="admin-list"><h2>Lenses</h2>' -and $specPage -notmatch 'Nothing on this page yet' -and $specPage -match '(?s)<h2>Lenses</h2><table[^>]*>.*?<td class="col-start" colspan="2" role="status">Nothing here yet\.') 'the Specialists page holds a Lenses section, which with no repo to read says it has nothing yet'
 $lensRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('admin-lenses-' + [guid]::NewGuid().ToString('N'))
-$lensDir = Join-Path $lensRoot '.claude\specialists\lenses'
+$lensDir = Join-Path $lensRoot '.dkj\dkj-subagents\lenses'
 New-Item -ItemType Directory -Path $lensDir -Force | Out-Null
 try {
     [System.IO.File]::WriteAllText((Join-Path $lensDir 'specialist-05-05-lens.md'), "---`nid: 05`n---`n`n# Derek - the DevOps Engineer`n`nBody <b>text</b>.`n")
@@ -1087,7 +1087,7 @@ try {
     & $pcW 'plugins\zeta\skills\Bad Name\SKILL.md' "---`nname: bad`n---`n"
     & $pcW 'plugins\zeta\hooks\hooks.json' '{"hooks":{"SessionStart":[{"matcher":"startup","hooks":[{"type":"command","command":"powershell -File \"${CLAUDE_PLUGIN_ROOT}/hooks/check-a.ps1\"","timeout":30,"statusMessage":"checking"}]}],"Stop":[{"hooks":[{"type":"command","command":"powershell -File \"${CLAUDE_PLUGIN_ROOT}/hooks/check-a.ps1\""}]}]}}'
     & $pcW 'plugins\zeta\hooks\check-a.ps1' "<#`n.SYNOPSIS`n    Checks a.`n`n.DESCRIPTION`n    First para`n    wraps.`n`n    - one`n    - two`n#>`n"
-    & $pcW '.claude\specialists\lenses\specialist-06-19-lens.md' "# Victor`n"
+    & $pcW '.dkj\dkj-subagents\lenses\specialist-06-19-lens.md' "# Victor`n"
     $pcModel = @{ Plugins = @(); Clones = @(@{ Marketplace = 'm'; Dir = (Join-Path $pcRoot 'nowhere') }) }
     $pcRow = @{ Name = 'zeta'; Marketplace = 'm' }
     $pcDir = Resolve-PluginPayloadDir -Row $pcRow -Model $pcModel -RepoRoot $pcRoot

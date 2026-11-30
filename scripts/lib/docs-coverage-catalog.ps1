@@ -41,10 +41,10 @@ function Get-DocsCoverageCatalog {
            Status = 'Not relevant'; Note = 'Concept page about the agentic loop; no feature to adopt.'; Evidence = @()
            Desc = 'Understand the agentic loop, built-in tools, and how Claude Code interacts with your project.' }
         @{ Path = 'features-overview'; Title = 'Extend Claude Code'; Section = 'Getting started'; SectionPath = 'overview'; Group = 'Core concepts'; GroupPath = 'how-claude-code-works'
-           Status = 'Covered'; Impact = 6; Note = 'Repo uses CLAUDE.md, skills, subagents, hooks and plugins together, as a plugin marketplace that also consumes itself.'; Evidence = @('CLAUDE.md', '.claude/settings.json', 'plugins', '.claude/specialists')
+           Status = 'Covered'; Impact = 6; Note = 'Repo uses CLAUDE.md, skills, subagents, hooks and plugins together, as a plugin marketplace that also consumes itself.'; Evidence = @('CLAUDE.md', '.claude/settings.json', 'plugins', '.dkj/dkj-subagents')
            Desc = 'Understand when to use CLAUDE.md, Skills, subagents, hooks, MCP, and plugins.' }
         @{ Path = 'claude-directory'; Title = 'Explore the .claude directory'; Section = 'Getting started'; SectionPath = 'overview'; Group = 'Core concepts'; GroupPath = 'how-claude-code-works'
-           Status = 'Covered'; Impact = 5; Note = 'Repo keeps settings.json, rules, and specialists lenses in its .claude directory.'; Evidence = @('.claude/settings.json', '.claude/rules/this-repo.md', '.claude/specialists')
+           Status = 'Covered'; Impact = 5; Note = 'Repo keeps settings.json and rules in its .claude directory, and its specialists lenses in .dkj/dkj-subagents.'; Evidence = @('.claude/settings.json', '.claude/rules/this-repo.md', '.dkj/dkj-subagents')
            Desc = 'Where Claude Code reads CLAUDE.md, settings.json, hooks, skills, commands, subagents, workflows, rules, and auto memory. Explore the .claude directory in your project and ~/.claude in your home directory.' }
         @{ Path = 'context-window'; Title = 'Explore the context window'; Section = 'Getting started'; SectionPath = 'overview'; Group = 'Core concepts'; GroupPath = 'how-claude-code-works'
            Status = 'Not relevant'; Note = 'Interactive concept explainer with no feature to adopt.'; Evidence = @()

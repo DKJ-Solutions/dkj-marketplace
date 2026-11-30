@@ -2075,7 +2075,7 @@ exit 1
             [string[]]$Id = @('06-29', '06-17'),
             [string[]]$Extra = @()
         )
-        $extDir = Join-Path $Path '.claude\specialists\lenses'
+        $extDir = Join-Path $Path '.dkj\dkj-subagents\lenses'
         New-Item -ItemType Directory -Path $extDir -Force | Out-Null
         [System.IO.File]::WriteAllText((Join-Path $Path '.claude\settings.json'),
             '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')

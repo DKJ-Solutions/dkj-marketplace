@@ -172,9 +172,9 @@ $script:ContractRecords = @(
     # bootstrapped the full system 52 minutes later, so nothing was left to build it against. What is
     # repaired here is the asymmetry, which stands on its own regardless of who wants which adoption shape.
     @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-RosterPath';  Scripts = @('check-roster-sync');
-       Adopt = 'copy'; AdoptWhy = "'.claude/specialists/SPECIALISTS.md' is where specialists-init puts the roster in EVERY repo it bootstraps, so the source's answer IS the bootstrap's answer -- and the built-in fallback (CLAUDE.md) is the one that reads the wrong file (inbound #333)";
+       Adopt = 'copy'; AdoptWhy = "'.dkj/dkj-subagents/SPECIALISTS.md' is where specialists-init puts the roster in EVERY repo it bootstraps, so the source's answer IS the bootstrap's answer -- and the built-in fallback (CLAUDE.md) is the one that reads the wrong file (inbound #333)";
        Optional = $true; Default = 'CLAUDE.md';
-       Returns = "the repo-root-relative path to the file holding the specialist roster -- '.claude/specialists/SPECIALISTS.md' for a repo set up by specialists-init, since that is where the bootstrap puts the roster slot; something else only if this repo keeps its roster elsewhere. Pointing it at CLAUDE.md when the roster lives in the seam makes the check read a file holding only the @-import and report every specialist as missing (inbound #333)" },
+       Returns = "the repo-root-relative path to the file holding the specialist roster -- '.dkj/dkj-subagents/SPECIALISTS.md' for a repo set up by specialists-init (the pre-#4607 '.claude/specialists/SPECIALISTS.md' is read through Resolve-SeamRosterPath), since that is where the bootstrap puts the roster slot; something else only if this repo keeps its roster elsewhere. Pointing it at CLAUDE.md when the roster lives in the seam makes the check read a file holding only the @-import and report every specialist as missing (inbound #333)" },
     @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-RosterIgnoredIds'; Scripts = @('check-roster-sync');
        Adopt = 'copy'; AdoptWhy = 'empty is the normal state for a fresh consumer as much as for the source. A non-empty list is a deliberate, self-authored exception, which is precisely the kind nobody inherits';
        Optional = $true; Default = 'no ignored ids';

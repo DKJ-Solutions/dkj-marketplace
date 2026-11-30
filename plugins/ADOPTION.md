@@ -311,7 +311,7 @@ three parts, run in this order:
 - In `.claude/settings.json`, rename the `extraKnownMarketplaces` key `dkj-claude-plugins` to
   `dkj-marketplace` and set its `source.repo` to `DKJ-Solutions/dkj-marketplace`. Rewrite every
   `enabledPlugins` key from `<plugin>@dkj-claude-plugins` to `<plugin>@dkj-marketplace`.
-- Rewrite every absolute `@`-import, in `CLAUDE.md` and `.claude/specialists/SPECIALISTS.md`, from
+- Rewrite every absolute `@`-import, in `CLAUDE.md` and `.dkj/dkj-subagents/SPECIALISTS.md`, from
   `~/.claude/plugins/marketplaces/dkj-claude-plugins/` to `~/.claude/plugins/marketplaces/dkj-marketplace/`.
 - In every CI runner under `.github/workflows/`, change the `repository: DKJ-Solutions/dkj-claude-plugins`
   line to `DKJ-Solutions/dkj-marketplace`. The old slug keeps working through the redirect, but only until
@@ -349,7 +349,7 @@ for part 1.
    and end in `payload present`. Also check that every absolute import resolves:
 
    ```powershell
-   Get-Content CLAUDE.md, .claude/specialists/SPECIALISTS.md -ErrorAction SilentlyContinue |
+   Get-Content CLAUDE.md, .dkj/dkj-subagents/SPECIALISTS.md -ErrorAction SilentlyContinue |
      Select-String '^@(~/\S+)' | ForEach-Object {
        $p = $_.Matches[0].Groups[1].Value -replace '^~', $HOME
        "$(if (Test-Path -LiteralPath $p) { 'ok     ' } else { 'MISSING' }) $p" }
@@ -560,7 +560,7 @@ working it already had. Two consequences worth knowing before you enable the one
 **Step 1 — run the bootstrap skill.** In the new session, invoke `specialists-init`. It sets up —
 purely additively, without overwriting anything — the **lens-only** persona lenses (including
 Chris) + an empty repo-lens scaffold per specialist in **the seam**
-(`.claude/specialists/lenses/`), one `@`-import at the bottom of your `CLAUDE.md` pointing at that
+(`.dkj/dkj-subagents/lenses/`), one `@`-import at the bottom of your `CLAUDE.md` pointing at that
 seam (which in turn imports Chris's portable body from the plugin install + his repo lens), and
 two proposals for safety settings, for your own review: `settings.suggested.jsonc` (annotated — why
 each rule is there) and `settings.proposed.json` (the same rules already merged into your
@@ -598,7 +598,7 @@ Done: 4 persona-lens(es) created, 0 already present; 17 lens-scaffold(s) created
 1 script-scaffold(s) created, 0 already present.
 ```
 
-**4 personas + 17 subagent scaffolds = 21 lens files** in `.claude/specialists/lenses/`, plus the script
+**4 personas + 17 subagent scaffolds = 21 lens files** in `.dkj/dkj-subagents/lenses/`, plus the script
 scaffolds and 1 `@`-import. Those figures used to appear only in the skill's own `SKILL.md`, which a reader
 sees *after* invoking it — i.e. after the moment they would have needed them. This page is meticulous about
 counting everywhere else (*"the count is part of the check, not a detail"*, as the install verification below puts it), and this was the
@@ -686,7 +686,7 @@ it is right.*
 
 **Step 4 — write the roster and fill the lenses.** This is the step where the system starts being
 useful, and it is by a wide margin the largest one. The three steps above give you a team that knows its craft
-and nothing about your repo; the lenses in the seam (`.claude/specialists/lenses/`) are where you say
+and nothing about your repo; the lenses in the seam (`.dkj/dkj-subagents/lenses/`) are where you say
 what each specialist serves *here*. An unfilled lens does nothing — it is a scaffold with a `VUL-IN`
 slot, not a default.
 
@@ -954,7 +954,7 @@ finish the job without guessing where a roster row ends and the owner's prose be
 - **Lens files off the plugin path.** `.claude/plugins/claude-specialists/` looks like plugin
   property and is in fact git-tracked consumer content — which is exactly why it reads as orphaned
   debris after an uninstall. **Settled on July 29, 2026** as part of the seam: lenses live in
-  `.claude/specialists/lenses/`, a path that says whose content it is.
+  `.dkj/dkj-subagents/lenses/`, a path that says whose content it is.
 
 **Order matters here.** Every further addition woven into a consumer's `CLAUDE.md` raises the cost of
 the untangling, so the seam is worth settling before more content lands on that path — and
@@ -969,7 +969,7 @@ The shape above, made concrete. **One file, one line** — a fresh consumer's wh
 ```text
 <consumer>/
 ├── CLAUDE.md                          # ONE specialists line, nothing else
-└── .claude/specialists/
+└── .dkj/dkj-subagents/
     ├── SPECIALISTS.md                 # the inclusion: body import, lens import, roster slot
     └── lenses/
         ├── specialist-01-01-lens.md
@@ -977,7 +977,7 @@ The shape above, made concrete. **One file, one line** — a fresh consumer's wh
         └── <group>-<id>-extension.md  # one per specialist, flat: ids are unique family-wide
 ```
 
-`CLAUDE.md` carries `@.claude/specialists/SPECIALISTS.md` and nothing more. Everything that used to be
+`CLAUDE.md` carries `@.dkj/dkj-subagents/SPECIALISTS.md` and nothing more. Everything that used to be
 woven through it — the two imports, the roster table, the routing, the chains — lives behind that line.
 
 **Four verified facts this rests on, each of which would have sunk it:**
@@ -986,7 +986,7 @@ woven through it — the two imports, the roster table, the routing, the chains 
    of four hops."* The seam spends two: `CLAUDE.md` → `SPECIALISTS.md` → body/lens. A lens may still
    import something of its own without hitting the ceiling.
 2. **A path in backticks is not an import.** *"Import parsing skips Markdown code spans and fenced code
-   blocks."* So documentation may name `` `@.claude/specialists/SPECIALISTS.md` `` freely, and only the
+   blocks."* So documentation may name `` `@.dkj/dkj-subagents/SPECIALISTS.md` `` freely, and only the
    bare line loads.
 3. **The roster survives compaction.** *"Project-root CLAUDE.md survives compaction: after `/compact`,
    Claude re-reads it from disk and re-injects it."* An import is part of that file's expansion, so the
@@ -1018,15 +1018,15 @@ exists. **Migrating is the owner's act**, five steps, none of them automatic —
 cost you the tree**:
 
 0. **Check your `.gitignore` first.** If it ignores `.claude/*` with an exception for the old path (e.g.
-   `!.claude/plugins/`), add `!.claude/specialists/` and **commit that before moving anything**. Measured
+   `!.claude/plugins/`), add `!.dkj/dkj-subagents/` and **commit that before moving anything**. Measured
    in `davekokbwj/smartwatchbanden` on July 30, 2026: its lenses are tracked *only* because of the
    pre-seam exception, so moving them to the seam would drop them out of version control **with nothing
    looking wrong** — every gate stays green (the readers accept the seam, which is the point) and
    `git status` is silent (they are ignored). Reversed order and the move lands untracked, so the commit
    that would have captured it has nothing to capture. An ignore rule written against a path is a bet
    that the path will not move; this is the moment that bet is called in.
-1. `git mv .claude/plugins/<family>/<plugin>/*-extension.md .claude/specialists/lenses/`
-2. Create `.claude/specialists/SPECIALISTS.md` and move the roster, routing table and chains into it.
+1. `git mv .claude/plugins/<family>/<plugin>/*-extension.md .dkj/dkj-subagents/lenses/`
+2. Create `.dkj/dkj-subagents/SPECIALISTS.md` and move the roster, routing table and chains into it.
 3. Replace the two `@`-imports in `CLAUDE.md` with the single seam line.
 4. Run the roster check and the lint gate, then restart the session.
 
@@ -1045,7 +1045,7 @@ mirror image and is yours whatever channel you are on. The second is an install,
 whoever did the installing — if that was your organisation, it is not yours to undo.
 
 **Out of your repo** is the `specialists-teardown` skill: it removes the seam
-(`.claude/specialists/`), the `@`-import in your `CLAUDE.md`, the settings proposal and the scaffolds
+(`.dkj/dkj-subagents/`), the `@`-import in your `CLAUDE.md`, the settings proposal and the scaffolds
 you never filled in. It is a **dry run by default**, because a script that deletes things in somebody's
 repo should have to be asked twice — and the preview doubles as the inventory you say yes to. It
 classifies before it removes: a lens still carrying its `VUL-IN` marker is generated and goes, a lens
@@ -1088,7 +1088,7 @@ boundary. Delete them yourself, and the repo is genuinely free.
   [feature](../.github/ISSUE_TEMPLATE/feature-inbound.md)). It is processed
   through that repo's own chain, and the improvement comes back to every consumer via a release.
 - **Repo-specific additions** belong in your own repo lenses in the seam
-  (`.claude/specialists/lenses/`) — those are yours and do not travel with the plugin.
+  (`.dkj/dkj-subagents/lenses/`) — those are yours and do not travel with the plugin.
 
 ### Filing one needs no permission — and a session will not assume that on its own
 

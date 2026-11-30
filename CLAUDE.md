@@ -3,4 +3,4 @@
 @plugins/dkj-repo-workflow/CLAUDE.md
 @plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-dkj/CLAUDE.md
 
-@.claude/specialists/SPECIALISTS.md
+@.dkj/dkj-subagents/SPECIALISTS.md

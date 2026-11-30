@@ -91,7 +91,8 @@ function New-BootstrappedConsumer {
 }
 
 function Get-LensCount {
-    return @(Get-ChildItem -LiteralPath (Join-Path $Fixture '.claude') -Recurse -Filter '*-lens.md' -File -ErrorAction SilentlyContinue).Count
+    # Both roots: the seam sits in .dkj/dkj-subagents/ since #4607, the pre-seam trees under .claude/.
+    return @(foreach ($r in '.claude', '.dkj') { Get-ChildItem -LiteralPath (Join-Path $Fixture $r) -Recurse -Filter '*-lens.md' -File -ErrorAction SilentlyContinue }).Count
 }
 function Get-ImportCount {
     $p = Join-Path $Fixture 'CLAUDE.md'
@@ -241,7 +242,7 @@ exit 1
     #     The assertion this whole script exists to earn. Deleting a filled-in lens to leave a tidy tree
     #     destroys repo knowledge somebody wrote -- a worse outcome than leaving clutter.
     New-BootstrappedConsumer | Out-Null
-    $authoredLens = Join-Path $Fixture '.claude\specialists\lenses\specialist-06-16-lens.md'
+    $authoredLens = Join-Path $Fixture '.dkj\dkj-subagents\lenses\specialist-06-16-lens.md'
     [System.IO.File]::WriteAllText($authoredLens, "# 06-16 repo lens`n`n## Specific to this repo`n`nTessa guards our API docs under docs/api/.")
     $authoredRc = Join-Path $Fixture 'scripts\repo-config.ps1'
     [System.IO.File]::WriteAllText($authoredRc, "function Get-RepoName { return 'someone/my-repo' }`nfunction Get-LintScript { return 'scripts/lint.ps1' }")
@@ -257,7 +258,7 @@ exit 1
     Assert-True ($r.Out -match 'EmptyLensPattern') 'authored content: the reader is pointed at the declared-convention escape hatch'
     Assert-True (-not ($r.Out -match 'kept \(authored\)')) 'authored content: no blanket authorship claim in the summary'
     # The directory must survive too -- pruning it would take the authored lens with it.
-    Assert-True (Test-Path -LiteralPath (Join-Path $Fixture '.claude\specialists\lenses')) 'authored content: the lens directory is not pruned while a kept file lives in it'
+    Assert-True (Test-Path -LiteralPath (Join-Path $Fixture '.dkj\dkj-subagents\lenses')) 'authored content: the lens directory is not pruned while a kept file lives in it'
     # And the branch-info scaffold was still untouched, so it must still have gone.
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $Fixture 'scripts\lib\branch-info.ps1'))) 'authored content: the still-untouched scaffold is removed as normal'
 
@@ -284,7 +285,7 @@ function Get-RepoName { return `$script:RepoName }
 function Get-LintScript { return `$script:LintScript }
 "@)
     # Same shape on the lens side: an authored lens that happens to explain the scaffold convention.
-    $filledLens = Join-Path $Fixture '.claude\specialists\lenses\specialist-06-16-lens.md'
+    $filledLens = Join-Path $Fixture '.dkj\dkj-subagents\lenses\specialist-06-16-lens.md'
     [System.IO.File]::WriteAllText($filledLens, "# 06-16 repo lens`n`n## Specific to this repo`n`nTessa guards the docs. A lens may stay a VUL-IN scaffold until that specialist has work here.")
     $r = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture, '-Apply')
     Assert-Equal 0 $r.Code 'mention vs use: exit-code 0'
@@ -308,7 +309,7 @@ function Get-LintScript { return `$script:LintScript }
     #     and edits it the way a consumer does -- slot heading replaced, everything above it untouched --
     #     which is the only version of this test that can catch the template regressing again.
     New-BootstrappedConsumer | Out-Null
-    $seamLens = Join-Path $Fixture '.claude\specialists\lenses\specialist-06-16-lens.md'
+    $seamLens = Join-Path $Fixture '.dkj\dkj-subagents\lenses\specialist-06-16-lens.md'
     $asGenerated = [System.IO.File]::ReadAllText($seamLens, [System.Text.Encoding]::UTF8)
     Assert-True ($asGenerated -match '(?m)^##\sSpecific to this repo \(VUL-IN\)\s*$') 'seam: the freshly bootstrapped lens carries the marker on its SLOT'
     Assert-True (-not ($asGenerated -match '(?m)^#\s[^\r\n]*\(VUL-IN\)')) 'seam: the freshly bootstrapped lens carries NO marker on its TITLE'
@@ -450,7 +451,7 @@ function Get-LintScript { return `$script:LintScript }
     #     claimed. The plugin must not GUESS at a convention it did not create, so the consumer
     #     declares it. Default (no pattern) keeps them, which is the safe direction.
     New-BootstrappedConsumer | Out-Null
-    $emptyByConvention = Join-Path $Fixture '.claude\specialists\lenses\specialist-06-16-lens.md'
+    $emptyByConvention = Join-Path $Fixture '.dkj\dkj-subagents\lenses\specialist-06-16-lens.md'
     [System.IO.File]::WriteAllText($emptyByConvention, "---`nid: 16`ngroup: 06`n---`n`n# 06-16 repo-lens`n`n## Eigen aan deze repo`n`nSchone lei: hier staan alleen repo-eigen regels. Nog niets vastgelegd.")
     $r = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture)
     Assert-True ($r.Out -match [regex]::Escape('specialist-06-16-lens.md') ) 'own convention: the lens appears in the report'
@@ -563,12 +564,12 @@ function Get-LintScript { return `$script:LintScript }
     #     after a teardown of an untouched consumer, the specialist surface is GONE -- not "smaller".
     Write-Host "the seam -- an untouched consumer tears down to nothing" -ForegroundColor Cyan
     New-BootstrappedConsumer | Out-Null
-    $seamDir = Join-Path $Fixture '.claude\specialists'
+    $seamDir = Join-Path $Fixture '.dkj\dkj-subagents'
     Assert-True (Test-Path -LiteralPath (Join-Path $seamDir 'SPECIALISTS.md')) 'seam: the bootstrap placed the inclusion'
     Assert-Equal 1 (Get-ImportCount) 'seam: CLAUDE.md carries exactly one import'
     $r = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture, '-Apply')
     Assert-Equal 0 $r.Code 'seam: exit-code 0'
-    Assert-True (-not (Test-Path -LiteralPath $seamDir)) 'seam: the whole .claude/specialists directory is gone -- one directory'
+    Assert-True (-not (Test-Path -LiteralPath $seamDir)) 'seam: the whole .dkj/dkj-subagents directory is gone -- one directory'
     Assert-Equal 0 (Get-ImportCount) 'seam: CLAUDE.md has no import left -- one line'
     $ownMd = [System.IO.File]::ReadAllText((Join-Path $Fixture 'CLAUDE.md'), [System.Text.Encoding]::UTF8)
     Assert-True ($ownMd -match 'Feature work goes on a branch') "seam: the owner's own prose is untouched"
@@ -580,7 +581,7 @@ function Get-LintScript { return `$script:LintScript }
     #     trade is the seam's actual payoff, so the report has to say it out loud.
     Write-Host "the seam -- an authored SPECIALISTS.md is kept and reported" -ForegroundColor Cyan
     New-BootstrappedConsumer | Out-Null
-    $inclusion = Join-Path $Fixture '.claude\specialists\SPECIALISTS.md'
+    $inclusion = Join-Path $Fixture '.dkj\dkj-subagents\SPECIALISTS.md'
     # A roster somebody wrote: the VUL-IN slot heading is gone, which is exactly the signal.
     [System.IO.File]::WriteAllText($inclusion, "# The Claude Specialists`n`n## Our roster`n`n| signal | specialist |`n|---|---|`n| branches | Derek |`n")
     $r = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture, '-Apply')
@@ -733,7 +734,7 @@ function Get-LintScript { return `$script:LintScript }
     Assert-True (Test-Path -LiteralPath (Join-Path $Fixture 'scripts\lib\branch-info.ps1')) 'occupied: nor the branch taxonomy -- removing it would take the repo workflow with it'
     Assert-Equal $hashConfig (Get-FileHash -LiteralPath (Join-Path $Fixture 'scripts\repo-config.ps1')).Hash 'occupied: repo-config still byte-identical after the full round trip'
     Assert-Equal $hashBranch (Get-FileHash -LiteralPath (Join-Path $Fixture 'scripts\lib\branch-info.ps1')).Hash 'occupied: branch taxonomy still byte-identical after the full round trip'
-    Assert-True (-not (Test-Path -LiteralPath (Join-Path $Fixture '.claude\specialists'))) 'occupied: what the plugin DID write is gone -- the seam directory'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $Fixture '.dkj\dkj-subagents'))) 'occupied: what the plugin DID write is gone -- the seam directory'
     Assert-True ([System.IO.File]::ReadAllText((Join-Path $Fixture 'CLAUDE.md')) -match 'Feature work goes on a branch') "occupied: the consumer's own prose survived both directions"
     # The occupied repo-config has Get-RepoName but none of the plugin's own contract functions -- which
     # is normal for a file that predates the plugin. Keeping it is right; saying nothing about it left the
@@ -796,7 +797,7 @@ function Get-LintScript { return `$script:LintScript }
     # should see coming rather than discover in the tally afterwards.
     Assert-True ($pv.Out -match '(?m)^\s*\[remove\].*lenses\\ \(empty directory\)') 'same total: the preview lists the emptied lens directory'
     Assert-True ($ap.Out -match '(?m)^\s*\[remove\].*lenses\\ \(empty directory\)') 'same total: so does the apply run'
-    Assert-True ($pv.Out -match '(?m)^\s*\[remove\].*specialists\\ \(empty directory\)') 'same total: and the seam directory'
+    Assert-True ($pv.Out -match '(?m)^\s*\[remove\].*dkj-subagents\\ \(empty directory\)') 'same total: and the seam directory'
 
     # --- inbound #275: the audit excludes the LINES the same run removes, not just whole files -------
     #     The bootstrap's orchestrator note is on the [remove] list AND was reported as a surviving
@@ -975,20 +976,20 @@ function Get-LintScript { return `$script:LintScript }
     # directory is still there.
     #
     # THE FIXTURE IS THE COMMON CASE RATHER THAN A CONTRIVED ONE. Since #2186 a repo running dkj-repo-workflow
-    # keeps its always-on baseline at .claude/specialists/always-on-baseline.json -- inside the seam
+    # keeps its always-on baseline at .dkj/dkj-subagents/always-on-baseline.json -- inside the seam
     # directory, placed by a different plugin -- so this arm is taken on every teardown in such a repo.
     # Before that it was close to unreachable, which is why the defect survived thirteen test rounds.
     New-BootstrappedConsumer | Out-Null
-    $baseline = Join-Path $Fixture '.claude\specialists\always-on-baseline.json'
+    $baseline = Join-Path $Fixture '.dkj\dkj-subagents\always-on-baseline.json'
     [System.IO.File]::WriteAllText($baseline, '{ "budget": 1 }')
 
     $kp = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture)
     Assert-Equal 0 $kp.Code 'kept-dir/preview: exit-code 0'
-    Assert-True ($kp.Out -match '(?m)^\s*\[KEEP\]\s+\.claude\\specialists\\ --') `
+    Assert-True ($kp.Out -match '(?m)^\s*\[KEEP\]\s+\.dkj\\dkj-subagents\\ --') `
         'kept-dir/preview: the seam directory gets a [KEEP] marker of its own (#2192)'
     Assert-True ($kp.Out -match 'it still holds 1 file\(s\) this run does not remove') `
         'kept-dir/preview: and the marker says HOW MANY files kept it -- the part that differs per directory'
-    Assert-True (-not ($kp.Out -match '(?m)^\s*\[remove\].*specialists\\ \(empty directory\)')) `
+    Assert-True (-not ($kp.Out -match '(?m)^\s*\[remove\].*dkj-subagents\\ \(empty directory\)')) `
         'kept-dir/preview: it is NOT also announced as going -- the two markers are exclusive'
     # The nested directory still goes. Proves the keep is targeted at the one directory that has a
     # leftover, rather than a blanket bail that leaves the whole tree standing.
@@ -1007,11 +1008,11 @@ function Get-LintScript { return `$script:LintScript }
 
     $ka = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture, '-Apply')
     Assert-Equal 0 $ka.Code 'kept-dir/apply: exit-code 0'
-    Assert-True (Test-Path -LiteralPath (Join-Path $Fixture '.claude\specialists')) `
+    Assert-True (Test-Path -LiteralPath (Join-Path $Fixture '.dkj\dkj-subagents')) `
         'kept-dir/apply: the directory really does survive -- the report was true'
     Assert-True (Test-Path -LiteralPath $baseline) `
         "kept-dir/apply: and so does the other plugin's baseline inside it"
-    Assert-True ($ka.Out -match '(?m)^\s*\[KEEP\]\s+\.claude\\specialists\\ --') `
+    Assert-True ($ka.Out -match '(?m)^\s*\[KEEP\]\s+\.dkj\\dkj-subagents\\ --') `
         'kept-dir/apply: the apply run says it too -- preview and apply report the same fate (#275)'
 
     # --- #2192b: a NESTED kept pair is counted once, and the second call site is pinned ---------------
@@ -1026,17 +1027,17 @@ function Get-LintScript { return `$script:LintScript }
     # read. The scripts\ leftover covers the SECOND call site at the same time -- the one the code's own
     # comment argues for and the first case never reached.
     New-BootstrappedConsumer | Out-Null
-    [System.IO.File]::WriteAllText((Join-Path $Fixture '.claude\specialists\always-on-baseline.json'), '{ "budget": 1 }')
-    [System.IO.File]::WriteAllText((Join-Path $Fixture '.claude\specialists\lenses\my-own-notes.md'), 'mine')
+    [System.IO.File]::WriteAllText((Join-Path $Fixture '.dkj\dkj-subagents\always-on-baseline.json'), '{ "budget": 1 }')
+    [System.IO.File]::WriteAllText((Join-Path $Fixture '.dkj\dkj-subagents\lenses\my-own-notes.md'), 'mine')
     [System.IO.File]::WriteAllText((Join-Path $Fixture 'scripts\my-own.ps1'), '# mine')
 
     $np = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture)
     Assert-Equal 0 $np.Code 'nested/preview: exit-code 0'
-    Assert-True ($np.Out -match '(?m)^\s*\[KEEP\]\s+\.claude\\specialists\\lenses\\ -- .*still holds 1 file\(s\)') `
+    Assert-True ($np.Out -match '(?m)^\s*\[KEEP\]\s+\.dkj\\dkj-subagents\\lenses\\ -- .*still holds 1 file\(s\)') `
         'nested/preview: the child directory reports its own leftover'
-    Assert-True ($np.Out -match '(?m)^\s*\[KEEP\]\s+\.claude\\specialists\\ -- .*still holds 1 file\(s\)') `
+    Assert-True ($np.Out -match '(?m)^\s*\[KEEP\]\s+\.dkj\\dkj-subagents\\ -- .*still holds 1 file\(s\)') `
         'nested/preview: and the parent reports ONE -- its own leftover, not the child''s as well (#2192)'
-    Assert-True (-not ($np.Out -match '(?m)^\s*\[KEEP\]\s+\.claude\\specialists\\ -- .*still holds 2 file\(s\)')) `
+    Assert-True (-not ($np.Out -match '(?m)^\s*\[KEEP\]\s+\.dkj\\dkj-subagents\\ -- .*still holds 2 file\(s\)')) `
         'nested/preview: the double-count is gone rather than merely reworded'
     # The second call site, with a leftover directly in it. scripts\lib\ empties as usual, so this also
     # shows the subtraction does not suppress a directory that has something of its own.

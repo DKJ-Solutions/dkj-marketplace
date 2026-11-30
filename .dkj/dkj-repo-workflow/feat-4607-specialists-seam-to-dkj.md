@@ -39,23 +39,42 @@
 
 ### PLAN
 
-Resolver first with fallback; then init/sync-roster; docs; git mv last.
+Resolves #4607. Decided on the issue (November 30, 2026): the seam leaves the protected path for
+`.dkj/dkj-subagents/`, the `.dkj/<plugin>/` home #3870 adopted. One branch, as #3870 was: the resolver
+answers the new folder first and falls back to the old one, so an unmoved consumer keeps working; this
+repo moves its own folder with the new migration script; consumers follow through a release.
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-SeamPaths` resolves `.dkj/dkj-subagents/` first and falls back to `.claude/specialists/` (`Legacy`, `-Canonical`, the `Legacy*` properties); `Resolve-SeamRosterPath` reads a stale repo-config roster path through it; `Get-LensDirCandidates` also reads the old lens folder in a half-moved repo.
+- [x] Every hardcoded path routes through the new location with the fallback: check-roster-sync, the always-on baseline, the teardown, the bootstrap fallback, check-plugin-integrity, sibling-divergence, the consumer dashboard and the Admin lens pages, repo-config, script-contract, docs-coverage.
+- [x] `move-seam.ps1` in the sync-roster skill moves a consumer's folder (`git mv`) and repoints the CLAUDE.md import and the repo-config roster path; `roster-sessioncheck` prints a `[MOVE]` line while the old folder is there.
+- [x] This repo moved its own folder with `move-seam.ps1 -Apply`; relative links into and out of the folder recomputed (history link targets included, their text kept); prose, manuals and agent defs name the new location; mirrors and the blueprint rebuilt.
 
 ### TEST
 
+- [x] New `move-seam.tests.ps1` (dry run, apply, git rename, comment left alone, rerun, both folders refused, no seam); `check-report-lib.tests.ps1` section 1b covers the fallback and the roster-path resolver.
+- [x] The 19 suites that named the old path moved to the new one and pass; check-plugin-integrity, check-roster-sync, check-script-contract, check-unfolded-entry and the always-on budget gate are green locally.
+
 ### DEPLOY: feat/4607-specialists-seam-to-dkj
 
-**Score:**
+The specialists seam moves from `.claude/specialists/` to `.dkj/dkj-subagents/`, out of Claude Code's
+protected path, so editing a lens or the roster no longer prompts for permission. Every shared reader
+still finds the old folder, and the `roster-sessioncheck` hook names the one command that moves it,
+`move-seam.ps1` in the
+[`sync-roster`](../../plugins/dkj-subagents/dkj-subagents-developers/skills/sync-roster/SKILL.md) skill
+(#4607).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A consumer's specialists folder leaves `.claude/` with one command, and from then on a lens or roster
+edit no longer stops for a permission prompt that no allow rule could pre-approve. Nothing breaks before
+the move: the old folder keeps working until you run it.
+
+**Score:** 3
 
 #### Pull Request
 
 Move the specialists seam to .dkj/dkj-subagents/
-

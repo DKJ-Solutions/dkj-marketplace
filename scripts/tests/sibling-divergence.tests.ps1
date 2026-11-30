@@ -100,8 +100,8 @@ Write-Host '-- case 3: what is repo-specific BY DESIGN is excluded --' -Foregrou
 # seam holding the other store's ids. On the real BWJ pair these five patterns remove 27 of the 48
 # shared paths, i.e. more than half the report.
 
-Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/specialists/lenses/05-15-extension.md')) 'a repo lens is excluded'
-Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/specialists/SPECIALISTS.md'))            'SPECIALISTS.md is excluded'
+Assert-True (-not (Test-IsSiblingComparablePath -Path '.dkj/dkj-subagents/lenses/05-15-extension.md')) 'a repo lens is excluded'
+Assert-True (-not (Test-IsSiblingComparablePath -Path '.dkj/dkj-subagents/SPECIALISTS.md'))            'SPECIALISTS.md is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path 'scripts/repo-config.ps1'))                       'the seam is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/memory/a-note.md'))                      'session memory is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.github/dependabot.yml'))                        'dependabot config is excluded'

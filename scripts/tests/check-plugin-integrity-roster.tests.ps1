@@ -391,7 +391,7 @@ try {
     #     much as the positives: a check that reported every file it walked would satisfy a
     #     positive-only suite.
     Write-Host "check 3d: a kind's written spelling vs. the names on disk" -ForegroundColor Cyan
-    $wnDir = Join-Path $Fixture '.claude\specialists\lenses'
+    $wnDir = Join-Path $Fixture '.dkj\dkj-subagents\lenses'
     New-Item -ItemType Directory -Path $wnDir -Force | Out-Null
     # THE NAMES COME FROM THE LIB, NEVER FROM A LITERAL HERE. A test that typed 'specialist-01-01-lens.md'
     # would pass the day the Lens row flips and the files do not -- which is the exact defect this check

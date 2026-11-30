@@ -98,8 +98,10 @@ function Get-SiblingExcludedPathPattern {
         this check exists to surface.
     #>
     @(
-        '^\.claude/specialists/lenses/',
-        '^\.claude/specialists/SPECIALISTS\.md$',
+        '^\.dkj/dkj-subagents/lenses/',
+        '^\.dkj/dkj-subagents/SPECIALISTS\.md$',
+        '^\.dkj/dkj-subagents/lenses/',
+        '^\.dkj/dkj-subagents/SPECIALISTS\.md$',
         '^\.claude/memory/',
         '^scripts/repo-config\.ps1$',
         '^\.github/pull_request_template\.md$',

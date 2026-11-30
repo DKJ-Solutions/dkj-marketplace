@@ -13,9 +13,9 @@ dated decisions, measurements and issue numbers are kept as recorded. The other 
 document went to [`../ADOPTION.md`](../ADOPTION.md) (consumption, the bootstrap path, removal,
 invocation, where this runs), `../dkj-repo-workflow/README.md` (versioning, the
 skills-design philosophy — retired in turn on October 2, 2026, its versioning now in
-[`../dkj-repo-workflow/RELEASES-portable.md`](../dkj-repo-workflow/RELEASES-portable.md#cutting-a-release)), [`../../.claude/specialists/lenses/specialist-06-16-lens.md`](../../.claude/specialists/lenses/specialist-06-16-lens.md)
+[`../dkj-repo-workflow/RELEASES-portable.md`](../dkj-repo-workflow/RELEASES-portable.md#cutting-a-release)), [`../../.dkj/dkj-subagents/lenses/specialist-06-16-lens.md`](../../.dkj/dkj-subagents/lenses/specialist-06-16-lens.md)
 (one product, one repository) and
-[`../../.claude/specialists/lenses/specialist-05-15-lens.md`](../../.claude/specialists/lenses/specialist-05-15-lens.md)
+[`../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md`](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md)
 (the repo layout).
 
 ## What is in here
@@ -442,10 +442,10 @@ A specialist handbook splits into a **portable** part (repo-neutral, identical i
 craft, the hard rules, the tone) and a **repo lens** (the `## Specific to this repo` part: which
 content/context of that repo the specialist serves). The portable part lives in
 `plugins/<plugin>/manuals/specialist-<group>-<id>-manual.md` in this marketplace; the consuming repo keeps only
-the lens in `.claude/specialists/lenses/<group>-<id>-extension.md`. The agent def points to both.
+the lens in `.dkj/dkj-subagents/lenses/<group>-<id>-extension.md`. The agent def points to both.
 
 **All four teams have now been migrated** — every handbook lives here in the `manuals/` folder of
-its plugin, and every consuming repo keeps only its repo lens in `.claude/specialists/lenses/`:
+its plugin, and every consuming repo keeps only its repo lens in `.dkj/dkj-subagents/lenses/`:
 
 - **`dkj-subagents-alpha` (the core team)** → `dkj-subagents-alpha/manuals/` (Chris, Paula, Priya, Rebecca, Vera, Gwen,
   Uma, Iris, Edith, Marlowe, Auden).
@@ -542,7 +542,7 @@ deliberately have **no** agent def; their portable source lives in
 `dkj-subagents-developers/personas/` (Derek, Rendall) as a **self-contained template** (portable body
 + a repo-lens placeholder). The consumer loads the **portable body straight from the plugin install**
 via an `@` import in its `CLAUDE.md` (the orchestrator always, the other personas on demand). The
-local extension `.claude/specialists/lenses/<group>-<id>-extension.md` is
+local extension `.dkj/dkj-subagents/lenses/<group>-<id>-extension.md` is
 therefore **lens-only**: only the repo-specific `## Specific to this repo` part, no copy of the body. The
 drift lint (see the [consumers README](../../consumers/README.md#maintenance-drift-lint)) recognizes
 such a lens-only extension and reports it as `LENS-ONLY`. The lint's agent-def↔manual coupling
@@ -556,7 +556,7 @@ first. The lens and the references both extend the portable specialist, each fro
 
 | | Extends the specialist by | Lives in | Maintained by |
 |---|---|---|---|
-| **Repo lens** | the preferences of one repo: what it serves there, its agreements | `.claude/specialists/lenses/` in the consuming repo, in git | the technical writer, through a branch + PR |
+| **Repo lens** | the preferences of one repo: what it serves there, its agreements | `.dkj/dkj-subagents/lenses/` in the consuming repo, in git | the technical writer, through a branch + PR |
 | **References** | research: the sources it opened before, each with its key finding and grade | the source store the repo lens names (in a life hub, its Notion source library) | **the specialist itself**, in the same task |
 | **Canon** (`knowledge/`) | the handful of sources that define the craft | this plugin, public | nobody locally: the inbound route and a release |
 
@@ -839,5 +839,5 @@ reminder is what a derivation makes unnecessary.
 
 **A new *product*, on the other hand, does not belong here at all** — it gets its own repository and
 its own marketplace. See
-[One product, one repository](../../.claude/specialists/lenses/specialist-06-16-lens.md#one-product-one-repository)
+[One product, one repository](../../.dkj/dkj-subagents/lenses/specialist-06-16-lens.md#one-product-one-repository)
 in Tessa's repo lens.

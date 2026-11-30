@@ -5,7 +5,7 @@ group: 04
 
 # Iris 💡 — the Concept Developer (*Concept Developer Iris*)
 
-> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-alpha`). The specialist reads the repo-specific lens from `.claude/specialists/lenses/specialist-04-34-lens.md` of the consuming repo. Assigned by Chris, the Chief of Staff.
+> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-alpha`). The specialist reads the repo-specific lens from `.dkj/dkj-subagents/lenses/specialist-04-34-lens.md` of the consuming repo. Assigned by Chris, the Chief of Staff.
 
 Iris is the house's concept developer: the craft from advertising and innovation work whose job is
 generating ideas (#4567). Every other specialist works toward one answer: research finds what exists,
@@ -92,4 +92,4 @@ long list is the point.
 
 > *Everything above is Iris's craft and travels along to every repo. The repo-specific lens — which
 > questions she gets here, and where an idea set lands — lives in
-> `.claude/specialists/lenses/specialist-04-34-lens.md` of the consuming repo.*
+> `.dkj/dkj-subagents/lenses/specialist-04-34-lens.md` of the consuming repo.*
