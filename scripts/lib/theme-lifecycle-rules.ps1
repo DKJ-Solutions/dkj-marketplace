@@ -410,7 +410,7 @@ function Get-ThemeSlotVerdict {
     }
     $full = $Count -ge $Limit
     $message = if ($full) {
-        "the store is full ($Count/$Limit themes), so Shopify cannot duplicate live into a backup. Sweep spent previews first (the theme-lifecycle skill, sweep-preview-themes), then run this again."
+        "the store is full ($Count/$Limit themes), so Shopify cannot duplicate live into a backup. Sweep the previews an earlier release already took live first (the theme-lifecycle skill, sweep-preview-themes -BeforePush), then run this again. Previews merged since the last release tag are not spent until the push; if only those remain, free a slot by hand."
     } else { '' }
     return [pscustomobject]@{ Full = $full; LimitExceeded = $false; Count = $Count; Limit = $Limit; Message = $message }
 }
@@ -739,6 +739,14 @@ function Get-ThemeSweepPlan {
         alive" and not as "this is the branch you are standing on", which would be false for every row
         but one.
 
+        -NotYetLiveNames IS EVERY PREVIEW NOT SHOWN TO BE LIVE, for a sweep run BEFORE the live push
+        (#4613). The live guard calls a theme spent only when "its work merged and, if it was ever
+        pushed, already live". Before the push, this release's own previews are merged and not yet live,
+        so by that definition they are not spent. The caller computes the set fail-closed: a preview is
+        left OUT of it only when its branch is named merged at or before the last release tag and not
+        merged again since (Get-MergedBranchNamesFromSubjects); a squash merge names no branch, so its
+        preview stays held. After the push the list stays empty, which is the unchanged aftercare sweep.
+
         THE THIRD-PARTY PREFIXES ARE READ TOO, even though ownership already excludes those themes.
         It is belt and braces on the one class where being wrong is unrecoverable, and it costs a
         string compare: if a third party ever adopts a name that starts with this repo's reserved
@@ -749,12 +757,14 @@ function Get-ThemeSweepPlan {
         [AllowEmptyString()][string]$LiveThemeId = '',
         [AllowNull()][string[]]$KeepNames = @(),
         [AllowNull()][string[]]$LivingBranchNames = @(),
+        [AllowNull()][string[]]$NotYetLiveNames = @(),
         [AllowNull()][string[]]$ExternalPrefixes = @()
     )
 
     $live = ([string]$LiveThemeId).Trim()
     $keep = @(@($KeepNames) | Where-Object { $_ } | ForEach-Object { ([string]$_).Trim() })
     $living = @(@($LivingBranchNames) | Where-Object { $_ } | ForEach-Object { ([string]$_).Trim() })
+    $notYetLive = @(@($NotYetLiveNames) | Where-Object { $_ } | ForEach-Object { ([string]$_).Trim() })
     $plan = @()
 
     foreach ($t in @($Themes)) {
@@ -765,8 +775,8 @@ function Get-ThemeSweepPlan {
         $role = ([string]$t.role).Trim().ToLower()
 
         $verdict = {
-            param($Sweep, $Reason)
-            [pscustomobject]@{ Id = $id; Name = $name; Role = $role; Sweep = $Sweep; Reason = $Reason }
+            param($Sweep, $Reason, $HeldForPush = $false)
+            [pscustomobject]@{ Id = $id; Name = $name; Role = $role; Sweep = $Sweep; Reason = $Reason; HeldForPush = [bool]$HeldForPush }
         }
 
         if (-not $id) { $plan += (& $verdict $false 'no theme id -- nothing that cannot be named can be deleted'); continue }
@@ -818,6 +828,13 @@ function Get-ThemeSweepPlan {
             continue
         }
 
+        # 6b. NOT SHOWN TO BE LIVE (#4613). Before the push, this release's own previews are not spent
+        #     by the live guard's definition; they become spent with the push.
+        if ($notYetLive -contains $name) {
+            $plan += (& $verdict $false 'not shown to be live yet -- its branch is not named merged at or before the last release tag, so it is spent only once the push is done; sweep it after the push' $true)
+            continue
+        }
+
         # 7. BELT AND BRACES on the unrecoverable class.
         $external = Get-ExternalPrefixHit -Name $name -ExternalPrefixes $ExternalPrefixes
         if ($external) {
@@ -829,6 +846,32 @@ function Get-ThemeSweepPlan {
     }
 
     return ,@($plan)
+}
+
+function Get-MergedBranchNamesFromSubjects {
+    <#
+    .SYNOPSIS
+        The branch names a list of first-parent commit subjects says were merged. Pure; returns a
+        unique, sorted string array, empty when none is named.
+
+    .DESCRIPTION
+        THE BRANCH IS GONE AFTER THE MERGE (#4613), so which previews belong to work merged since the
+        last release tag cannot be read off the branch list. The trunk's history still names them: this
+        workflow's ship-pr writes 'merge: <branch> (#n)', and GitHub's own merge button writes
+        'Merge pull request #n from <owner>/<branch>'. Both shapes are read. A squash merge names no
+        branch at all and is not guessed at; the caller states that limit rather than this function
+        inventing a name.
+    #>
+    param([AllowNull()][AllowEmptyCollection()][string[]]$Subjects)
+    $names = @()
+    foreach ($raw in @($Subjects)) {
+        if ($null -eq $raw) { continue }
+        $s = ([string]$raw).Trim()
+        if ($s -match '^merge: (\S+)') { $names += $Matches[1]; continue }
+        if ($s -match '^Merge pull request #\d+ from [^/\s]+/(\S+)') { $names += $Matches[1] }
+    }
+    # Unwrapped on purpose: every caller takes this as @(...), and a comma-return would nest inside it.
+    return @($names | Where-Object { $_ } | Sort-Object -Unique)
 }
 
 function Get-ExternalPrefixHit {

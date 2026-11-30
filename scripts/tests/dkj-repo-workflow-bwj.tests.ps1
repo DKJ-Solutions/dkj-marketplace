@@ -1198,7 +1198,10 @@ foreach ($badBranch in @('main', '-live', "live`n")) {
 $prSweep = (Format-ReleaseRunbook -Store 's.myshopify.com' -LiveThemeId '42' -PushFiles @('sections/a.liquid') -SweepFirst -SweepReason "the store is full (20/20 themes)$([char]27)[2J") -join "`n"
 Assert-True ($prSweep.IndexOf('0. Preview sweep FIRST') -ge 0 -and $prSweep.IndexOf('0. Preview sweep FIRST') -lt $prSweep.IndexOf('1. Preflight')) 'sweep-first puts the sweep before the preflight'
 Assert-True ($prSweep.Contains('20/20') -and -not $prSweep.Contains([char]27)) '...with the reason, control characters stripped'
-Assert-True $prSweep.Contains('5. Preview sweep -- done as step 0') 'and step 5 says it was done as step 0'
+Assert-True $prSweep.Contains('5. Preview sweep -- step 0 took the earlier releases') 'and step 5 says step 0 took the earlier releases'' previews'
+# #4613: step 0 runs -BeforePush, so this release's own previews wait for step 5, and the way out is named.
+Assert-True ($prSweep.Contains('sweep-preview-themes -BeforePush') -and $prSweep.Contains('free a slot by hand')) 'step 0 runs the before-push sweep and names the hand-freed slot'
+Assert-True $prSweep.Contains('without -BeforePush') 'step 5 runs the sweep again without -BeforePush'
 Assert-True ($prBook -notmatch '0\. Preview sweep') 'without it, the sweep stays at step 5, after the push'
 $prDrvSweep = [System.IO.File]::ReadAllText((Join-Path $PluginRoot 'scripts\task\prepare-release.ps1'))
 Assert-True ($prDrvSweep.Contains('Get-ThemeSweepOrder -Count') -and $prDrvSweep.Contains('-SweepFirst:$sweepOrder.SweepFirst')) 'prepare-release reads the theme count and hands the verdict to the runbook'

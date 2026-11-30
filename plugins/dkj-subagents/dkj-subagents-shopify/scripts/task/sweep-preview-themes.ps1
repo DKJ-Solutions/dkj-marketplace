@@ -54,6 +54,24 @@
     loud warning and reports anyway, since nothing is removed by looking.
     ------------------------------------------------------------------------------------------------
 
+    ------------------------------------------------------------------------------------------------
+    #4613: BEFORE THE PUSH, ONLY AN EARLIER RELEASE'S PREVIEWS ARE SPENT.
+
+    At or near the theme limit the runbook sweeps before the preflight's backup. The live guard calls
+    a theme spent only when "its work merged and, if it was ever pushed, already live" -- and before
+    the push this release's own previews are merged but not live. So -BeforePush narrows the sweep to
+    previews whose branch the trunk's first-parent history names merged at or before the last vX.Y.Z
+    tag (and not merged again since). Everything else is kept with its reason, a squash-merged branch
+    included, since its subject names no branch: fail closed. Where only this release's previews are
+    left, the run says so and names the way out -- free a slot by hand, and sweep these after the push.
+    A tag list or history this run cannot read refuses -BeforePush -Execute, as a branch list does.
+
+    TWO LIMITS, STATED RATHER THAN GUARDED: a branch name merged at or before the tag and re-used since
+    under a squash merge (whose subject names no branch) reads as live, and so does a preview re-pushed
+    after the tag from a branch merged before it. new-branch refuses a name a merged PR used up (#3376),
+    so neither arises on this workflow's own route; a branch still alive is spared regardless.
+    ------------------------------------------------------------------------------------------------
+
     DRY RUN IS THE DEFAULT. A destructive step whose safe mode has to be remembered is one that gets
     run without it; -Execute is the opt-in.
 
@@ -74,6 +92,11 @@
 .PARAMETER Execute
     Actually remove the swept themes. Without it this run reports and changes nothing.
 
+.PARAMETER BeforePush
+    The run comes BEFORE the live push (step 0 of the runbook, at or near the theme limit). Only
+    previews an earlier release already took live are swept; this release's own wait for the push.
+    Run it on the trunk.
+
 .PARAMETER Keep
     Extra theme names to spare, beyond the current branch's own preview and every other branch this
     run finds still alive. Exact names, never patterns.
@@ -86,6 +109,9 @@
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/task/sweep-preview-themes.ps1 -Execute
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/task/sweep-preview-themes.ps1 -BeforePush -Execute
 
 .NOTES
     COVERAGE. scripts/tests/theme-lifecycle-rules.tests.ps1 pins the plan this script prints and acts
@@ -101,6 +127,7 @@
 param(
     [string]$Store = '',
     [switch]$Execute,
+    [switch]$BeforePush,
     [string[]]$Keep = @(),
     [string]$RootOverride = ''
 )
@@ -116,6 +143,7 @@ if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCo
 . (Join-Path $PSScriptRoot '..\lib\native-capture-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\theme-lifecycle-rules.ps1')
 . (Join-Path $PSScriptRoot '..\lib\theme-archive-rules.ps1')
+. (Join-Path $PSScriptRoot '..\lib\live-push-rules.ps1')
 . (Join-Path $PSScriptRoot '..\lib\shopify-cli-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\check-report-lib.ps1')
 
@@ -133,7 +161,7 @@ $branch = "$(git rev-parse --abbrev-ref HEAD)".Trim()
 
 $seam = & {
     Set-StrictMode -Off
-    $answers = @{ LiveThemeId = ''; StoreDomain = ''; DeleteMarker = ''; External = @(); ThemePrefix = '' }
+    $answers = @{ LiveThemeId = ''; StoreDomain = ''; DeleteMarker = ''; External = @(); ThemePrefix = ''; Trunk = 'main' }
     $cfg = Join-Path $repoRoot 'scripts\repo-config.ps1'
     if (Test-Path -LiteralPath $cfg -PathType Leaf) {
         try { . $cfg } catch { Write-Warning "scripts/repo-config.ps1 could not be read: $(Format-SafeProseToken -Value $_.Exception.Message)" }
@@ -143,6 +171,7 @@ $seam = & {
     if (Test-FunctionDefined 'Get-ShopifyThemeDeleteMarker')  { $answers.DeleteMarker = [string](Get-ShopifyThemeDeleteMarker) }
     if (Test-FunctionDefined 'Get-ShopifyExternalThemePrefixes') { $answers.External  = @(Get-ShopifyExternalThemePrefixes) }
     if (Test-FunctionDefined 'Get-ShopifyThemePrefix')        { $answers.ThemePrefix  = [string](Get-ShopifyThemePrefix) }
+    if (Test-FunctionDefined 'Get-TrunkBranchName')           { $answers.Trunk        = [string](Get-TrunkBranchName) }
     [pscustomobject]$answers
 }
 
@@ -182,14 +211,21 @@ if (Test-Path -LiteralPath $biPath -PathType Leaf) {
     try { . $biPath; $hasGetBranchInfo = Test-FunctionDefined 'Get-BranchInfo' } catch { }
 }
 
+# Every preview name a branch may carry (each owned prefix), or none -- the one mapping read for the current
+# branch, every living branch and, under -BeforePush, every branch already live.
+function Get-BranchPreviewNames {
+    param([string]$Branch)
+    $flat = if ($hasGetBranchInfo) { [string]((Get-BranchInfo -Branch $Branch).SafeName) } else { $Branch -replace '/', '-' }
+    if ($flat) { Get-RepoPreviewThemeNames -FlatBranchName $flat }
+}
+
 # The current branch's own preview, spared by name -- under every owned prefix (#3952), so a store that
 # moved off 'dkj-' does not sweep the old-named preview of the branch it is standing on.
 $ownPreview = ''
 $ownPreviews = @()
 if ($branch -and $branch -ne 'HEAD') {
-    $flat = if ($hasGetBranchInfo) { [string]((Get-BranchInfo -Branch $branch).SafeName) } else { $branch -replace '/', '-' }
-    if ($flat) {
-        $ownPreviews = @(Get-RepoPreviewThemeNames -FlatBranchName $flat)
+    $ownPreviews = @(Get-BranchPreviewNames -Branch $branch)
+    if ($ownPreviews.Count -gt 0) {
         $ownPreview = $ownPreviews[0]
     }
 }
@@ -237,16 +273,50 @@ if (-not $refListReliable) {
 }
 
 $livingBranchNames = @(@($remoteBranchNames) + @($localBranchNames) | Where-Object { $_ } | Sort-Object -Unique)
-$livingPreviewNames = @($livingBranchNames | ForEach-Object {
-    $flat = if ($hasGetBranchInfo) { [string]((Get-BranchInfo -Branch $_).SafeName) } else { $_ -replace '/', '-' }
-    if ($flat) { Get-RepoPreviewThemeNames -FlatBranchName $flat }
-} | Where-Object { $_ })
+$livingPreviewNames = @($livingBranchNames | ForEach-Object { Get-BranchPreviewNames -Branch $_ } | Where-Object { $_ })
 
 $keepNames = @(@($Keep) | Where-Object { $_ } | ForEach-Object { ([string]$_).Trim() })
 if ($ownPreview) { $keepNames += $ownPreviews }
 
+# BEFORE THE PUSH, ONLY WHAT AN EARLIER RELEASE TOOK LIVE (#4613) -- see the header banner. The set read
+# here is the previews SHOWN live: branches named merged at or before the last tag, minus any merged again
+# since. Every other theme name is handed to the plan as not yet live, so an unnamed (squash) merge is held.
+$alreadyLivePreviewNames = @()
+$sinceTag = ''
+if ($BeforePush) {
+    # RUN IT ON THE TRUNK. Elsewhere it is still safe -- a branch's own merges are fewer, so the sweep only
+    # shrinks -- but the reader is told, since the runbook names the trunk.
+    $trunkName = ([string]$seam.Trunk).Trim()
+    if ($branch -and $branch -ne $trunkName) { Write-Host "WARNING: -BeforePush is meant for the trunk ('$(Format-SafeProseToken -Value $trunkName)'); this run reads the history of the current branch, so it may keep more than it needs to." -ForegroundColor Yellow }
+    $historyWarning = ''
+    $tagList = Invoke-NativeCapture -FilePath 'git' -Arguments @('tag', '--list') -DiscardStderr
+    if ($tagList.ExitCode -eq 0) { $sinceTag = Get-HighestReleaseTag -Tags @($tagList.Output) }
+    if (-not $sinceTag) {
+        $historyWarning = "no vX.Y.Z release tag could be read, so no preview can be shown to be live already"
+    } else {
+        $upTo = Invoke-NativeCapture -FilePath 'git' -Arguments @('log', '--first-parent', '--format=%s', $sinceTag) -DiscardStderr
+        $since = Invoke-NativeCapture -FilePath 'git' -Arguments @('log', '--first-parent', '--format=%s', "$sinceTag..HEAD") -DiscardStderr
+        if ($upTo.ExitCode -ne 0 -or $since.ExitCode -ne 0) {
+            $historyWarning = "the trunk's history around $sinceTag could not be read, so no preview can be shown to be live already"
+        } else {
+            $sinceNames = @(Get-MergedBranchNamesFromSubjects -Subjects @($since.Output))
+            $liveBranches = @(Get-MergedBranchNamesFromSubjects -Subjects @($upTo.Output) | Where-Object { $sinceNames -notcontains $_ })
+            $alreadyLivePreviewNames = @($liveBranches | ForEach-Object { Get-BranchPreviewNames -Branch $_ } | Where-Object { $_ })
+        }
+    }
+    if ($historyWarning) {
+        if ($Execute) {
+            Write-Host "REFUSED: $historyWarning." -ForegroundColor Red
+            Write-Host 'Nothing was changed. Run it on the trunk with its tags fetched, or free a slot by hand.' -ForegroundColor Red
+            exit 1
+        }
+        Write-Host "WARNING: $historyWarning -- this dry run keeps every preview." -ForegroundColor Yellow
+    }
+}
+
 Write-Host "== sweep-preview-themes -- $store ==" -ForegroundColor Cyan
 if (-not $Execute) { Write-Host '   DRY RUN (the default): every verdict is reported and nothing is removed. -Execute acts.' -ForegroundColor Yellow }
+if ($BeforePush) { Write-Host "   BEFORE THE PUSH: only previews whose branch merged at or before $(if ($sinceTag) { $sinceTag } else { 'the last release tag' }) are spent; this release's own wait for the push." -ForegroundColor Yellow }
 if ($ownPreview)   { Write-Host "   sparing this branch's own preview: '$ownPreview'" }
 Write-Host "   sparing $($livingPreviewNames.Count) preview(s) of branch(es) still alive (local or on origin)"
 
@@ -262,11 +332,18 @@ try { $parsed = ($list.Output | Out-String) | ConvertFrom-Json } catch {
 }
 $themes = if ($parsed -isnot [System.Array] -and $parsed.PSObject.Properties.Name -contains 'themes') { @($parsed.themes) } else { @($parsed) }
 
+$notYetLiveNames = @()
+if ($BeforePush) {
+    $notYetLiveNames = @(@($themes) | ForEach-Object { ([string]$_.name).Trim() } |
+        Where-Object { $_ -and $alreadyLivePreviewNames -notcontains $_ })
+}
+
 $plan = Get-ThemeSweepPlan -Themes $themes -LiveThemeId $liveId -KeepNames $keepNames `
-    -LivingBranchNames $livingPreviewNames -ExternalPrefixes @($seam.External)
+    -LivingBranchNames $livingPreviewNames -NotYetLiveNames $notYetLiveNames -ExternalPrefixes @($seam.External)
 
 $going = @($plan | Where-Object { $_.Sweep })
 $staying = @($plan | Where-Object { -not $_.Sweep })
+$heldForPush = @($staying | Where-Object { $_.HeldForPush })
 
 Write-Host ''
 Write-Host "Kept -- $($staying.Count) theme(s):" -ForegroundColor Cyan
@@ -278,6 +355,13 @@ foreach ($row in $staying) {
 }
 
 Write-Host ''
+if ($heldForPush.Count -gt 0) {
+    # THE WAY OUT IS NAMED, NOT A SWEEP THE GUARD REFUSES (#4613).
+    Write-Host "$($heldForPush.Count) preview(s) are held for the push: their work is not shown to be live, so they are not spent yet." -ForegroundColor Yellow
+    Write-Host '   Sweep them after the push (this script without -BeforePush). If the backup still lacks a slot,' -ForegroundColor Yellow
+    Write-Host '   free one by hand: a theme you know is no longer needed.' -ForegroundColor Yellow
+    Write-Host ''
+}
 if ($going.Count -eq 0) {
     Write-Host 'Nothing to sweep: no spent preview theme of this repo is standing.' -ForegroundColor Green
     exit 0

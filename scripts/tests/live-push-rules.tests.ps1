@@ -488,6 +488,10 @@ Assert-True $threw 'an unprintable root is a throw, never a command'
 $so = Get-ThemeSweepOrder -Count 20
 Assert-True ($so.Full -and $so.SweepFirst) 'a full store (20/20) sweeps first'
 Assert-True $so.Message.Contains('20/20') 'and the message names the count'
+# #4613: the sweep before the push takes only an earlier release's previews, and the way out is named.
+Assert-True ($so.Message.Contains('-BeforePush') -and $so.Message.Contains('free a slot by hand')) 'a full store names the before-push sweep and the hand-freed slot'
+$soNear = Get-ThemeSweepOrder -Count 19
+Assert-True ($soNear.Message.Contains('-BeforePush') -and $soNear.Message.Contains('earlier release')) 'a near-full store says only an earlier release''s previews go before the push'
 Assert-True ((Get-ThemeSweepOrder -Count 18).SweepFirst -and -not (Get-ThemeSweepOrder -Count 18).Full) 'two free slots is near: the sweep still moves first'
 Assert-True (-not (Get-ThemeSweepOrder -Count 17).SweepFirst) 'three free slots: the sweep stays aftercare'
 $soUnknown = Get-ThemeSweepOrder -Count -1

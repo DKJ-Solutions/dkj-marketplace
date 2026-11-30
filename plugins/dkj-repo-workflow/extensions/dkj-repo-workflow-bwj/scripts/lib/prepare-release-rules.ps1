@@ -296,6 +296,8 @@ function Format-ReleaseRunbook {
 
         THE SWEEP FIRST (#4157). With -SweepFirst (Get-ThemeSweepOrder found the store at or near Shopify's
         theme limit), a step 0 puts the preview sweep before the preflight, whose backup needs a free slot.
+        That step runs -BeforePush (#4613): only an earlier release's previews are spent before the push,
+        so this release's own are swept at step 5, and a store with nothing else left frees a slot by hand.
         -SweepReason is that verdict's message, printed under it.
     #>
     param(
@@ -336,7 +338,9 @@ function Format-ReleaseRunbook {
     # THE SWEEP MOVES IN FRONT OF THE PREFLIGHT AT OR NEAR THE THEME LIMIT (#4157): the preflight's backup
     # needs a free slot, so a sweep after the push would come too late. The reason is the store's count.
     if ($SweepFirst) {
-        $out += '0. Preview sweep FIRST -- the `theme-lifecycle` skill, sweep-preview-themes (dry run, then -Execute).'
+        $out += '0. Preview sweep FIRST -- the `theme-lifecycle` skill, sweep-preview-themes -BeforePush (dry run, then -Execute).'
+        $out += '   It takes only previews an earlier release already took live; this release''s own wait for the push (#4613).'
+        $out += '   If only those remain and the store is still full, free a slot by hand.'
         if (([string]$SweepReason).Trim()) { $out += "   $(ConvertTo-ConsoleStrippedText -Text $SweepReason)" }
         $out += ''
     }
@@ -416,7 +420,7 @@ function Format-ReleaseRunbook {
     $out += ''
 
     if ($SweepFirst) {
-        $out += '5. Preview sweep -- done as step 0. Run it again (dry run first) only for the previews this release made spent.'
+        $out += '5. Preview sweep -- step 0 took the earlier releases'' previews. Run it again without -BeforePush (dry run first) for the previews this release made spent.'
     } else {
         $out += '5. Preview sweep -- the `theme-lifecycle` skill, sweep-preview-themes (dry run first).'
     }
