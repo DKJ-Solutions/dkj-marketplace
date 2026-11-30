@@ -63,14 +63,19 @@ Every session now loads `ASANA_PAT` and `CLOUDFLARE_API_TOKEN` from a cloud-sync
 `%OneDrive%\.dkj\secrets.env` (or the file `DKJ_SECRETS_FILE` names) at start, so a machine no longer
 needs them set by hand and a stale machine token is overridden by the current one. The session start
 names which keys are loaded, which come from the machine instead, and which are missing -- never a value.
+A secrets file inside a git working tree is refused.
 
-**Score:** 3 -- a clear improvement for anyone running the Asana or publish-page steps on more than one machine.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-The values reach the Bash tool's commands through `CLAUDE_ENV_FILE`; a check proves no value is printed.
+For anyone who runs the Asana or publish-page steps on more than one machine: the tokens come from one
+synced file, so the expired-token and missing-token failures of a release day stop recurring, with no
+per-machine setup.
 
-**Score:** 1 -- prevents the expired-token and missing-token failures measured on a release day.
+**Score:** 3
 
 #### Pull Request
+
+Load the workflow's tokens from a cloud-synced secrets file at session start
 
