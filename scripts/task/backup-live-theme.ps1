@@ -84,7 +84,7 @@
     else is not a shared fact.
 
     NEVER PUBLISHES, NEVER TOUCHES LIVE EXCEPT TO READ IT. The duplicate is unpublished by definition,
-    the rotation deletes only themes in this repo's own backup namespace, and dkj-subagents-shopify's
+    the rotation deletes only themes in this repo's own backup namespace, and dkj-specialists-shopify's
     PreToolUse guard blocks a publish independently of anything here.
 
     THE DELETE IS GUARDED AND IT HAS TO CARRY THE MARKER. That guard refuses every 'shopify theme

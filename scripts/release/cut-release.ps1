@@ -1090,7 +1090,7 @@ if ($pluginTier) {
     $marketplaceName = Get-MarketplaceName -MarketplaceJson (Get-MarketplaceJsonText)
     # KEYED ON THE PLUGIN NAME rather than the manifest path. The key is only ever read back in
     # Get-LockstepVersion's error text, where a lockstep disagreement has to be readable at a glance --
-    # 'dkj-subagents-alpha: 5.4.0' says which plugin is out of step; an absolute path makes the reader
+    # 'dkj-specialists-alpha: 5.4.0' says which plugin is out of step; an absolute path makes the reader
     # work out the same fact from a folder name. That pair is an illustration of the shape, so it is
     # kept true as names change rather than frozen the way a quotation is (#2144).
     $manifestContents = @{}
@@ -2398,8 +2398,8 @@ function Write-SelfConsumptionReminder {
         declarative way has no record -- and this function used to read only the settings key, which made
         the very source it consulted the one that guaranteed the command it printed could not succeed:
 
-            claude plugin update dkj-subagents-alpha@dkj-marketplace --scope project
-            -> Failed to update plugin "...": Plugin "dkj-subagents-alpha" is not installed
+            claude plugin update dkj-specialists-alpha@dkj-marketplace --scope project
+            -> Failed to update plugin "...": Plugin "dkj-specialists-alpha" is not installed
 
         Both halves were measured rather than reasoned about, because the report that found this flagged
         the second as inferred and the repair differs per answer:

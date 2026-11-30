@@ -398,7 +398,7 @@ Assert-True ($probeOut -contains 'CLEARED')   'native-capture-lib: Clear-GatePro
 # byte-perfect and still dead.
 foreach ($mirror in @(
         'plugins\dkj-repo-workflow\scripts\lib\native-capture-lib.ps1',
-        'plugins\dkj-subagents\dkj-subagents-shopify\scripts\lib\native-capture-lib.ps1')) {
+        'plugins\dkj-specialists\dkj-specialists-shopify\scripts\lib\native-capture-lib.ps1')) {
     $full = Join-Path $RepoRoot $mirror
     Assert-True (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $full) 'run-progress-lib.ps1')) `
         "mirror: $mirror has run-progress-lib beside it, so the guarded dot-source resolves there"

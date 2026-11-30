@@ -1,0 +1,15 @@
+{
+  "name": "dkj-specialists-shopify",
+  "displayName": "Claude Specialists — team Shopify (subagent scaffold)",
+  "description": "An extra team for a Shopify store repo: three specialists -- Liam, Sandra and Steven -- and the tools to work on a theme safely. WHAT YOU GET: start-task opens a branch for a task; push-preview gives that branch its own unpublished preview theme, so you can look before anything goes live; sync-main first brings what changed on the live theme into your repo, without overwriting your own work. THE SAFETY NET: a guard refuses to publish a theme, delete one or push to the live theme without permission, however the command is typed, and adopt-shopify-floor sets that guard and its checks up in your repo. Enable it only in a Shopify repo, alongside 'dkj-specialists-alpha'; a store usually adds 'dkj-specialists-ecomm' too.",
+  "agents": [
+    "./subagents/specialist-04-20-subagent.md",
+    "./subagents/specialist-05-21-subagent.md",
+    "./subagents/specialist-05-22-subagent.md"
+  ],
+  "version": "7.10.0",
+  "dependencies": ["dkj-specialists-alpha"],
+  "defaultEnabled": false,
+  "author": { "name": "DaveKJohn" },
+  "keywords": ["specialists", "team", "claude-code", "shopify", "liquid"]
+}

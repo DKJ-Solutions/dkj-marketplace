@@ -75,7 +75,7 @@ function Get-RepoBlobUrl {
 #
 # The published repo keeps the marketplace NAME 'claude-code-specialists' even though it is called
 # claude-plugins-bwj: the name is the key in every consumer's enabledPlugins
-# ('dkj-subagents-alpha@claude-code-specialists'), so aligning it with the repo name would break that line in
+# ('dkj-specialists-alpha@claude-code-specialists'), so aligning it with the repo name would break that line in
 # every consuming repo. Decision by Dave, August 14, 2026.
 #
 # AMENDED September 10, 2026 (#1769) -- the paragraph above stays as written, both readings legible.
@@ -141,8 +141,8 @@ function Get-BusinessMarketplaceRepo {
 # THE UNIT IS THE PLUGIN, NOT THE ITEM, AND THAT IS DELIBERATE. The plugin published here has to be
 # byte-identical to the plugin released here, or its version number stops meaning one thing, so an item
 # that cannot work in the Claude App is kept out by living in a plugin that does not travel. That is why
-# the base team is two plugins (#4211): dkj-subagents-alpha, the core team, works without a checkout and
-# travels; dkj-subagents-developers holds the specialists whose craft needs a repository, the three
+# the base team is two plugins (#4211): dkj-specialists-alpha, the core team, works without a checkout and
+# travels; dkj-specialists-developers holds the specialists whose craft needs a repository, the three
 # PowerShell skills (specialists-init, specialists-teardown, sync-roster) and the roster hook, and is
 # left out here by not being named. Before that split those items travelled inside the core team, made
 # non-model-invocable (#672) so the model could not walk an App user into one.
@@ -151,10 +151,10 @@ function Get-BusinessMarketplaceRepo {
 # manifest", which is what the script did before this function existed -- so a consumer that has never
 # heard of it publishes exactly as it did.
 $script:BusinessMarketplacePlugins = @(
-    'dkj-subagents-alpha'
-    'dkj-subagents-lifehub'
-    'dkj-subagents-shopify'
-    'dkj-subagents-ecomm'
+    'dkj-specialists-alpha'
+    'dkj-specialists-lifehub'
+    'dkj-specialists-shopify'
+    'dkj-specialists-ecomm'
 )
 
 function Get-BusinessMarketplacePlugins {
@@ -210,7 +210,7 @@ function Get-CiTestCheckName {
 # so check-roster-sync must read the inclusion instead. Getting this wrong is silent in the worst way --
 # the check would find zero specialists in a file that legitimately has none, and report the whole roster
 # as missing.
-$script:RosterPath = '.dkj/dkj-subagents/SPECIALISTS.md'
+$script:RosterPath = '.dkj/dkj-specialists/SPECIALISTS.md'
 
 function Get-RosterPath {
     <# Repo-root-relative path to the file that holds the roster (specialists table/list). #>
@@ -479,7 +479,7 @@ function Get-MachineLocalPaths {
 
 # --- THIS REPO HAS NO SHOPIFY STORE, AND SAYS SO (issue #1579; the seam from inbound #1570) --------
 #
-# This repo is not a store. dkj-subagents-shopify was enabled here from 2026-09-08 for validation (the
+# This repo is not a store. dkj-specialists-shopify was enabled here from 2026-09-08 for validation (the
 # repo that ships a plugin is also a repo that loads it), and is set to false since 2026-09-30, so the
 # floor check does not run here today. The answer below stays, so re-enabling the plugin -- for a
 # validation pass -- does not bring back the [ERROR] this seam was built to answer.
@@ -511,7 +511,7 @@ function Get-MachineLocalPaths {
 $script:ShopifyRepoHasNoStore = $true
 
 function Get-ShopifyRepoHasNoStore {
-    <# $true when this repo enables dkj-subagents-shopify without owning a store, which is what stops
+    <# $true when this repo enables dkj-specialists-shopify without owning a store, which is what stops
        shopify-floor-sessioncheck.ps1 asking for a live-theme id this repo cannot truthfully give.
        Remove the function outright if this repo ever gets a store. #>
     return $script:ShopifyRepoHasNoStore
@@ -1150,35 +1150,35 @@ $script:ExpectedRepoSettings = @(
         Field    = 'ruleset.rules'
         Expected = @('deletion', 'non_fast_forward', 'required_status_checks')
         Recorded = '2026-09-09'
-        Where    = '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md (the ruleset bullet)'
+        Where    = '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md (the ruleset bullet)'
         Why      = 'every record in that lens names required_status_checks as THE rule the three direct-on-main exceptions are bypassed for, and a rejected push reports one line per rule -- a fourth rule makes an extra line read as an unexplained second cause (#1499, #1720)'
     },
     @{
         Field    = 'ruleset.required_checks'
         Expected = @('lint-en-tests')
         Recorded = '2026-09-09'
-        Where    = 'scripts/repo-config.ps1 (Get-CiTestCheckName) and .dkj/dkj-subagents/lenses/specialist-05-15-lens.md'
+        Where    = 'scripts/repo-config.ps1 (Get-CiTestCheckName) and .dkj/dkj-specialists/lenses/specialist-05-15-lens.md'
         Why      = 'ship-pr dates a PR certificate from the run behind a REQUIRED check and skips its staleness guard entirely when none is named; open-pr skips the local test gate on this same context going green (#1715)'
     },
     @{
         Field    = 'ruleset.strict_required_status_checks_policy'
         Expected = $false
         Recorded = '2026-09-09'
-        Where    = '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md (the #1325 block)'
+        Where    = '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md (the #1325 block)'
         Why      = 'strict was on for ~45 minutes on #1325 and reverted: GitHub performs no server-side base-sync outside a merge queue, so strict converts the ~44% behind-at-merge rate into a hard block with no automatic resolution and no valve -- PR #1316 had to be landed with --admin'
     },
     @{
         Field    = 'repo.allow_auto_merge'
         Expected = $false
         Recorded = '2026-09-09'
-        Where    = '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md, .github/workflows/ci.yml, scripts/tests/merge-queue-prereq.tests.ps1'
+        Where    = '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md, .github/workflows/ci.yml, scripts/tests/merge-queue-prereq.tests.ps1'
         Why      = 'with strict off, "up to date" is not a merge requirement, so auto-merge lands a stale-but-green certificate unattended -- #1292 exactly, and ship-pr step 3b cannot see it because an auto-merge happens without a shipping session (#1730)'
     },
     @{
         Field    = 'repo.allow_update_branch'
         Expected = $false
         Recorded = '2026-09-09'
-        Where    = '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md (the #1325 block)'
+        Where    = '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md (the #1325 block)'
         Why      = 'reverted with strict on #1325; it only shows a UI button to a human with write access and acts on nothing, so it buys no convergence and its being on misreports that it does'
     },
     @{
@@ -1192,7 +1192,7 @@ $script:ExpectedRepoSettings = @(
         Field    = 'ruleset.bypass_actor_types'
         Expected = @('OrganizationAdmin', 'RepositoryRole')
         Recorded = '2026-09-09'
-        Where    = '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md (the #1284 and #1244 blocks)'
+        Where    = '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md (the #1284 and #1244 blocks)'
         Why      = 'the bypass list is the only thing between a green main-ci-gate and three exceptions that cannot satisfy it -- a required status check can never be satisfied by a direct push. The transfer emptied it for a day and nothing reported that (#1244). Read only by a token that can administer the repo, so a CI run reports this one as unreadable rather than green'
     }
 )
@@ -1207,7 +1207,7 @@ function Get-ExpectedRepoSettings {
 
 # --- The triage-priority labels every dkj-repo-workflow consumer is invited to share (issue #1895) ---------
 #
-# THE GAP. `.dkj/dkj-subagents/lenses/specialist-01-01-lens.md` already prescribes a priority label on
+# THE GAP. `.dkj/dkj-specialists/lenses/specialist-01-01-lens.md` already prescribes a priority label on
 # every issue filed HERE -- 'prio-1' (lowest) through 'prio-4' (highest) -- but until now that scale
 # was prose in one family's page and `dkj-policy` itself knew none of it. #1895 (split from #1843)
 # asked three questions, and Dave answered all three on September 12, 2026:

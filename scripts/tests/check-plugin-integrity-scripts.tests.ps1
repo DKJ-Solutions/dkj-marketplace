@@ -151,11 +151,11 @@ try {
     # nothing -- four shopify scripts shipped exactly that way and the gate reported 0 error(s).
     #
     # THE SUBJECT IS A PLUGIN SCRIPT, so unlike checks 18 and 39 the fixture's own scripts\ cannot
-    # serve: the defect only exists in the copy that lands somewhere without the lib. dkj-subagents-shopify is
+    # serve: the defect only exists in the copy that lands somewhere without the lib. dkj-specialists-shopify is
     # the plugin, which is the measured instance's own plugin rather than a convenience.
     Write-Host "check 40: a plugin script's load vs. the plugin that carries it" -ForegroundColor Cyan
-    $libDir  = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-shopify\scripts\lib'
-    $taskDir = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-shopify\scripts\task'
+    $libDir  = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-shopify\scripts\lib'
+    $taskDir = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-shopify\scripts\task'
     New-Item -ItemType Directory -Path $libDir -Force | Out-Null
     New-Item -ItemType Directory -Path $taskDir -Force | Out-Null
     $ownLib  = Join-Path $libDir 'own-lib.ps1'
@@ -277,7 +277,7 @@ try {
     #        names that layer explicitly, and a SessionStart hook that does not parse fails silently --
     #        the harness reports it and the session simply continues without what the hook was there to
     #        say. A parse error there was invisible to this gate for as long as the hooks were out.
-    $hookProbe = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-developers\hooks\probe-sessioncheck.ps1'
+    $hookProbe = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-developers\hooks\probe-sessioncheck.ps1'
     New-Item -ItemType Directory -Path (Split-Path -Parent $hookProbe) -Force | Out-Null
     [System.IO.File]::WriteAllText($hookProbe, ($asciiCleanBody + '$sep = ' + "'" + [char]0x00B7 + "'`n"), $Utf8NoBom)
     $sa4 = Invoke-Integrity -FixtureRoot $Fixture
@@ -484,9 +484,9 @@ try {
   "name": "fixture-marketplace",
   "lspServers": { "clangd": { "extensionToLanguage": { ".c": "c", ".C": "cpp" } } },
   "plugins": [
-    { "name": "dkj-subagents-alpha",         "source": "./plugins/dkj-subagents/dkj-subagents-alpha" },
-    { "name": "dkj-subagents-developers",    "source": "./plugins/dkj-subagents/dkj-subagents-developers" },
-    { "name": "dkj-subagents-shopify",       "source": "./plugins/dkj-subagents/dkj-subagents-shopify" },
+    { "name": "dkj-specialists-alpha",         "source": "./plugins/dkj-specialists/dkj-specialists-alpha" },
+    { "name": "dkj-specialists-developers",    "source": "./plugins/dkj-specialists/dkj-specialists-developers" },
+    { "name": "dkj-specialists-shopify",       "source": "./plugins/dkj-specialists/dkj-specialists-shopify" },
     { "name": "dkj-repo-workflow", "source": "./plugins/dkj-repo-workflow" },
     { "name": "dkj-repo-workflow-bwj",              "source": "./plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj" }
   ]

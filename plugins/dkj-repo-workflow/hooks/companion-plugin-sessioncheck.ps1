@@ -6,10 +6,10 @@
 .DESCRIPTION
     THE GAP THIS CLOSES. #4211 split the developers team off the core team: ten specialists, the skills
     specialists-init, specialists-teardown and sync-roster, and the roster-sessioncheck hook moved out of
-    dkj-subagents-alpha into dkj-subagents-developers. A consumer that takes that release with
+    dkj-specialists-alpha into dkj-specialists-developers. A consumer that takes that release with
     update-plugins and never adds the new plugin gets a session with the core team only, and nothing says
     so: the hook that would have reported the roster gap is one of the things that moved, and the
-    dkj-subagents-alpha it still has ships no hooks and no scripts at all. The `Requires ...` sentences in
+    dkj-specialists-alpha it still has ships no hooks and no scripts at all. The `Requires ...` sentences in
     plugin descriptions are prose, and the retired-name machinery covers renames, not splits.
 
     WHY HERE. Nearly every consumer enables this workflow plugin, and its session checks already read the
@@ -25,7 +25,7 @@
     exit 0. Read-only: it reads the settings chain and writes nothing.
 
     Matcher note: hooks.json matches "startup|resume|clear|compact" -- see roster-sessioncheck.ps1's
-    docstring (dkj-subagents-developers) for why a startup-only matcher goes silent after a /compact.
+    docstring (dkj-specialists-developers) for why a startup-only matcher goes silent after a /compact.
 
 .PARAMETER RepoRootOverride
     (Optional, for tests) The repo root whose settings chain is read, instead of the session's.
@@ -43,7 +43,7 @@ Set-StrictMode -Version Latest
 
 function Get-CompanionPluginTable {
     <# Plugin name -> the plugin names a session needs enabled beside it. One row per measured split:
-       dkj-subagents-alpha lost the developers team to dkj-subagents-developers in #4211, and the
+       dkj-specialists-alpha lost the developers team to dkj-specialists-developers in #4211, and the
        subagents README names the two as the foundation every consuming repo enables together.
        One row per team-family name (#4618): the companion carries the same prefix as the plugin, so a
        consumer migrated to 'dkj-specialists-*' is checked under the new names. #>

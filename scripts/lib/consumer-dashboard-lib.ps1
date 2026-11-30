@@ -49,18 +49,18 @@ function Get-ProductPages {
         The pages the product's home page links, in the order it lists them: each a route on this server, its
         label the page's own name as its breadcrumb reads it, and one line on what it shows. The general pages
         are the plugin admin's, which the home page links as one card (#3540). Specialists is no longer one of
-        them: the specialists are the dkj-subagents teams', so they live on those teams' own Plugins pages.
+        them: the specialists are the dkj-specialists teams', so they live on those teams' own Plugins pages.
         Here rather than in dev-pages-lib (which loads this lib) because the Consumers page below draws them as its
         header's menu (Get-ProductMenu).
         Items are the sub-pages the home page lists under a page on a phone (Format-ProductHomeHtml), each
         @{ Href; Label }: the owner groups under Consumers, and under Plugins its two top-level entries -- the
-        dkj-subagents teams' group and dkj-repo-workflow, which carries the add-ons -- as /plugins lists them.
+        dkj-specialists teams' group and dkj-repo-workflow, which carries the add-ons -- as /plugins lists them.
     #>
     $groups = @(Get-DashboardOwnerGroups | ForEach-Object { @{ Href = '/consumers/' + $_.Key; Label = $_.Label } })
     @(
         @{ Href = '/consumers';  Label = 'Consumers';   Sub = 'Every repo that installs plugins from this marketplace, registered under consumers/ and checked by check-consumers.ps1 on this machine'; Icon = 'consumers'; Items = $groups }
         @{ Href = '/plugins';     Label = 'Plugins'; Sub = 'Every plugin this marketplace ships, its version and what it holds'; Icon = 'marketplace'
-            Items = @(@{ Href = '/plugins/dkj-subagents'; Label = 'dkj-subagents' }, @{ Href = '/plugins/dkj-repo-workflow'; Label = 'dkj-repo-workflow' }) }
+            Items = @(@{ Href = '/plugins/dkj-specialists'; Label = 'dkj-specialists' }, @{ Href = '/plugins/dkj-repo-workflow'; Label = 'dkj-repo-workflow' }) }
         # The ten opportunities a comparison of the Claude Code docs against this repo found, one page each (#3906).
         @{ Href = '/docs-coverage'; Label = 'Docs coverage'; Sub = 'Every Claude Code docs page and how this repo stands to it'; Icon = 'claude' }
         # The product's own Settings, last as on Admin (Maikel, November 4, 2026): its theme. No width, which is full
@@ -377,7 +377,7 @@ function Format-DashboardBytes {
 function Get-CheckoutLenses {
     <#
         A DKJ repo page's Lenses (Maikel, October 28, 2026): each specialist-<id>-lens.md in -Path's
-        .dkj/dkj-subagents/lenses/ (or the pre-#4607 .claude/specialists/lenses/) with its size, whether it is filled in (Test-LensFilled) and whether it still
+        .dkj/dkj-specialists/lenses/ (or the pre-#4607 .claude/specialists/lenses/) with its size, whether it is filled in (Test-LensFilled) and whether it still
         carries VUL-IN; $null where -Path is empty or holds no lens folder. A lens that cannot be read counts as a
         scaffold. The server reads it on every request -- one folder of small files -- and hands the answer to
         Format-RepoLensesCardHtml. THIS FUNCTION READS THE DISK, unlike the formatters beside it.
@@ -402,7 +402,7 @@ function Get-CheckoutLenses {
 function Format-RepoLensesCardHtml {
     <#
         The Lenses card on a DKJ repo's own page, /consumers/dkj/<name> (Maikel, October 28, 2026): what the
-        checkout's .dkj/dkj-subagents/lenses/ holds. -Lenses is a list of @{ Id; Bytes; Filled; Marked }, or
+        checkout's .dkj/dkj-specialists/lenses/ holds. -Lenses is a list of @{ Id; Bytes; Filled; Marked }, or
         $null where there is no checkout here or it has no lens folder; -Names maps an id to its specialist's
         name, and an id it lacks is shown bare. The filled-in lenses (Test-LensFilled) are the house facts list in columns, big to
         small (Maikel, the same day), and a lens filled in yet still marked VUL-IN is tagged; the scaffolds
@@ -429,9 +429,9 @@ function Format-RepoLensesCardHtml {
     [void]$sb.AppendLine('<section class="card grid__full">')
     [void]$sb.AppendLine('<div>')
     if ($null -eq $Lenses) {
-        [void]$sb.AppendLine('<p class="note">No checkout of this repo on this machine holds <code>.dkj/dkj-subagents/lenses/</code>.</p>')
+        [void]$sb.AppendLine('<p class="note">No checkout of this repo on this machine holds <code>.dkj/dkj-specialists/lenses/</code>.</p>')
     } elseif (-not $all.Count) {
-        [void]$sb.AppendLine('<p class="note">Its <code>.dkj/dkj-subagents/lenses/</code> holds no lens.</p>')
+        [void]$sb.AppendLine('<p class="note">Its <code>.dkj/dkj-specialists/lenses/</code> holds no lens.</p>')
     } else {
         if ($filled.Count) {
             [void]$sb.AppendLine('<dl class="facts cd-lenses">')

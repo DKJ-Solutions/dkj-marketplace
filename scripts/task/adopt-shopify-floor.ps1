@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Adopts dkj-subagents-shopify's operational floor into a consuming Shopify repo: the guard's two seams, a
+    Adopts dkj-specialists-shopify's operational floor into a consuming Shopify repo: the guard's two seams, a
     starter theme-check config, and the CI workflow that runs it (issues #769, #776).
 
 .DESCRIPTION
-    THE PLUGIN SHIPS THE FLOOR; NOTHING SHIPPED THE INSTALL PATH. dkj-subagents-shopify's PreToolUse guard
+    THE PLUGIN SHIPS THE FLOOR; NOTHING SHIPPED THE INSTALL PATH. dkj-specialists-shopify's PreToolUse guard
     arrives with the plugin and starts working on its own -- for two of its three rules. The third, a
     push aimed at the LIVE theme, needs this repo to say which theme that is, and no install step owned
     that answer: an install is a clone into the plugin cache and writes nothing into a repo. So every
@@ -42,7 +42,7 @@
     decision in here worth reading. A stub returning 'VUL-IN' is WORSE than an absent function: the
     SessionStart check treats a non-empty answer as answered, so the stub would silence the report and
     leave the hole exactly where it was -- a hole with a comment on it, which is the failure
-    dkj-subagents-shopify's own README warns about. adopt-config settled the same question the same way for its
+    dkj-specialists-shopify's own README warns about. adopt-config settled the same question the same way for its
     'decide' records. So the block arrives as a paste-ready comment in the right file with the command
     that produces the id, and the check keeps reporting until a real id is there. Pass -LiveThemeId to
     have it written answered in one move, which is the route the skill takes.
@@ -170,9 +170,9 @@ function Get-SeamBlock([string]$Id, [string]$StoreDomain) {
     $storeAnswered = [bool](([string]$StoreDomain).Trim())
     $lines = @(
         '',
-        '# --- dkj-subagents-shopify: the live-theme guard''s two seams ----------------------------------------------',
+        '# --- dkj-specialists-shopify: the live-theme guard''s two seams ----------------------------------------------',
         '#',
-        '# Placed by adopt-shopify-floor. The guard is a PreToolUse hook in the dkj-subagents-shopify plugin: it',
+        '# Placed by adopt-shopify-floor. The guard is a PreToolUse hook in the dkj-specialists-shopify plugin: it',
         '# refuses a theme publish and a theme delete unconditionally, and refuses a push aimed at the LIVE',
         '# theme unless the command carries the authorisation marker. That third rule has two triggers, and',
         '# only ''--allow-live'' is self-declaring -- the id half can fire only where this repo names the id.',
@@ -208,7 +208,7 @@ function Get-SeamBlock([string]$Id, [string]$StoreDomain) {
         '#',
         '# function Get-ShopifyLivePushMarker { return ''VUL-IN-LIVE-PUSH-AUTHORIZED'' }',
         '',
-        '# --- dkj-subagents-shopify: the pre-task sync ------------------------------------------------------------',
+        '# --- dkj-specialists-shopify: the pre-task sync ------------------------------------------------------------',
         '#',
         '# For sync-main, which mirrors the live theme into the trunk without letting live overwrite what',
         '# the trunk has done since. Only the STORE is worth answering on day one; the other three have',
@@ -291,7 +291,7 @@ function Get-SeamBlock([string]$Id, [string]$StoreDomain) {
 # config with no reason in it reads as laziness rather than as arithmetic.
 $themeCheckYml = @'
 # Theme-check configuration -- for the CI workflow beside it (.github/workflows/theme-check.yml) and
-# for local runs. Placed by dkj-subagents-shopify's adopt-shopify-floor as a STARTER: it is yours now, and
+# for local runs. Placed by dkj-specialists-shopify's adopt-shopify-floor as a STARTER: it is yours now, and
 # raising it is how a repo reports that it has cleaned something up.
 #
 # DELIBERATELY MINIMAL, AND THE MEASUREMENT IS THE REASON. The recommended check set is written for a
@@ -342,7 +342,7 @@ name: Theme check
 # Static analysis only: no store access, no secrets, and it never touches a theme. Which checks count
 # is .theme-check.yml in the repo root, so a green run there means a green run here.
 #
-# Placed by dkj-subagents-shopify's adopt-shopify-floor. It is this repo's workflow now.
+# Placed by dkj-specialists-shopify's adopt-shopify-floor. It is this repo's workflow now.
 
 on:
   pull_request:
@@ -384,13 +384,13 @@ jobs:
 # script came from. See adopt-ci-floor.ps1 for the full argument (#2333, #4237).
 $sharedRepo  = 'DKJ-Solutions/dkj-marketplace'
 $sharedPath  = '.workflow-scripts'
-$pluginName  = 'dkj-subagents-shopify'
+$pluginName  = 'dkj-specialists-shopify'
 $checkoutPin = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1'
 
 function Get-ShopifyPluginVersion {
     # This plugin's own version, off its plugin.json: the mirror layout (two levels up is the plugin
     # root) or the source layout (the plugin sits under plugins/). '' when neither yields a version.
-    foreach ($rel in @('..\..\.claude-plugin\plugin.json', "..\..\plugins\dkj-subagents\$pluginName\.claude-plugin\plugin.json")) {
+    foreach ($rel in @('..\..\.claude-plugin\plugin.json', "..\..\plugins\dkj-specialists\$pluginName\.claude-plugin\plugin.json")) {
         $p = Join-Path $PSScriptRoot $rel
         if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
         try {
@@ -430,12 +430,12 @@ function Get-LiveDirectWritesWorkflow {
     $template = @'
 # Flags a direct FILE write to the live theme -- a CLI theme push or an admin code-editor save -- that
 # reached the `@@BRANCH@@` branch outside the promotion and the hotfix lane, and opens one issue for it.
-# Placed by dkj-subagents-shopify's adopt-shopify-floor (#4289). It is this repo's workflow now.
+# Placed by dkj-specialists-shopify's adopt-shopify-floor (#4289). It is this repo's workflow now.
 #
 # WHY A SCHEDULE. Every guard on the live theme is session-side or git-side; a `shopify theme push
 # --allow-live` from a shell that loaded none of this repo's harness passes all of them, and the only
 # trace is the shopify[bot] commit on `@@BRANCH@@` afterwards. This reads that trace. The script it runs,
-# live-direct-writes.ps1 in the dkj-subagents-shopify plugin, says which commit shape counts and why.
+# live-direct-writes.ps1 in the dkj-specialists-shopify plugin, says which commit shape counts and why.
 #
 # NO push TRIGGER ON `@@BRANCH@@`, on purpose: a push-triggered workflow runs from the file in the PUSHED
 # branch, and this file lives on the default branch until the next promotion. A schedule always runs from
@@ -450,7 +450,7 @@ function Get-LiveDirectWritesWorkflow {
 # LEAST PRIVILEGE: contents: read for the history, issues: write for the one issue (and the label once).
 # The job runs a script fetched from another repository beside that write scope, so the SCRIPTS and the
 # ACTION are pinned to a release, not to a branch tip (see adopt-ci-floor's #2333). Move the `ref:` pin
-# when you update the dkj-subagents-shopify plugin.
+# when you update the dkj-specialists-shopify plugin.
 name: Live direct writes
 
 permissions:
@@ -501,7 +501,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File @@SHARED_PATH@@/plugins/dkj-subagents/@@PLUGIN@@/scripts/task/live-direct-writes.ps1 -RepoPath live-history -Ref HEAD -Since '@@SINCE@@'
+          powershell -NoProfile -ExecutionPolicy Bypass -File @@SHARED_PATH@@/plugins/dkj-specialists/@@PLUGIN@@/scripts/task/live-direct-writes.ps1 -RepoPath live-history -Ref HEAD -Since '@@SINCE@@'
           exit $LASTEXITCODE
 '@
     $text = $template.Replace('@@BRANCH@@', $Branch).Replace('@@SINCE@@', $Since).Replace('@@SCRIPTS_REF@@', $ScriptsRef).Replace('@@CHECKOUT@@', $checkoutPin).Replace('@@SHARED_REPO@@', $sharedRepo).Replace('@@SHARED_PATH@@', $sharedPath).Replace('@@PLUGIN@@', $pluginName)
@@ -537,7 +537,7 @@ else {
 
 switch ($seamState) {
     'already' { Write-Host "  [skip]   $configRel -- Get-ShopifyLiveThemeId is already answered here" -ForegroundColor DarkGray }
-    'no-lib'  { Write-Host "  [STOP]   $configRel does not exist -- type /dkj-subagents-developers:specialists-init first (reserved for explicit user invocation, so an agent hands it to the repo owner); it owns that file's existence." -ForegroundColor Yellow }
+    'no-lib'  { Write-Host "  [STOP]   $configRel does not exist -- type /dkj-specialists-developers:specialists-init first (reserved for explicit user invocation, so an agent hands it to the repo owner); it owns that file's existence." -ForegroundColor Yellow }
     default   {
         $how = if (([string]$LiveThemeId).Trim()) { "answered with $(([string]$LiveThemeId).Trim())" } else { 'commented out, so the session check keeps reporting' }
         Write-Host "  [append] $configRel -- the Shopify seam block, $how" -ForegroundColor Green
@@ -668,7 +668,7 @@ Write-Host 'ONE THING TO READ BEFORE YOUR FIRST PULL FROM LIVE: the CLI rewrites
 Write-Host 'reports files as modified that nobody modified -- 37 with zero changed lines on one real'
 Write-Host 'theme. Read the drift after a ''git add -A'', never off the raw git status, and do NOT pin'
 Write-Host 'eol=lf in .gitattributes: that is the obvious fix and it makes the noise permanent. The'
-Write-Host 'measurements are in the dkj-subagents-shopify README, under the git status section.'
+Write-Host 'measurements are in the dkj-specialists-shopify README, under the git status section.'
 Write-Host ''
 Write-Host 'Already had a hand-written guard? See "Converging off a hand-written guard" in the'
-Write-Host 'dkj-subagents-shopify README before you keep both -- two PreToolUse hooks fire on every command.'
+Write-Host 'dkj-specialists-shopify README before you keep both -- two PreToolUse hooks fire on every command.'

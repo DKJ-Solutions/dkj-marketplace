@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for dkj-subagents-shopify's live-direct-writes: the pure rules in
+    Tests for dkj-specialists-shopify's live-direct-writes: the pure rules in
     scripts/lib/live-direct-writes-rules.ps1 and the script itself against a tiny local git repo and a
     stand-in gh (issue #4289).
 
@@ -23,7 +23,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Plugin   = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify'
+$Plugin   = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify'
 $Script   = Join-Path $Plugin 'scripts\task\live-direct-writes.ps1'
 
 . (Join-Path $RepoRoot 'scripts\lib\fixture-git-lib.ps1')

@@ -1,20 +1,20 @@
 {
-    "dkj-subagents-alpha/orchestrator":  {
+    "dkj-specialists-alpha/orchestrator":  {
                                     "AlwaysOn":  160,
                                     "OnInvoke":  1300,
                                     "Version":  "4.17.0"
                                 },
-    "dkj-subagents-developers/specialists-init":  {
+    "dkj-specialists-developers/specialists-init":  {
                                         "AlwaysOn":  200,
                                         "OnInvoke":  13700,
                                         "Version":  "4.17.0"
                                     },
-    "dkj-subagents-developers/specialists-teardown":  {
+    "dkj-specialists-developers/specialists-teardown":  {
                                             "AlwaysOn":  190,
                                             "OnInvoke":  12400,
                                             "Version":  "4.17.0"
                                         },
-    "dkj-subagents-developers/sync-roster":  {
+    "dkj-specialists-developers/sync-roster":  {
                                    "AlwaysOn":  150,
                                    "OnInvoke":  2600,
                                    "Version":  "4.17.0"

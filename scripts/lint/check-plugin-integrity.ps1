@@ -50,7 +50,7 @@
          which it also names, and conversely every manual is backed by an agent def OR a persona of
          the same id (no orphan manual) -- a persona-backed manual must be named by that persona.
       7. shared agent-def blocks: every <!-- BEGIN/END shared:NAME --> region in an agent def still
-         equals its canonical source in dkj-subagents/subagent-shared/<name>.md (see scripts/agents/build-agent-defs.ps1)
+         equals its canonical source in dkj-specialists/specialist-shared/<name>.md (see scripts/agents/build-agent-defs.ps1)
          -- a hand-edit inside the sentinels or a forgotten rebuild is thus caught at the gate.
       8. shared workflow scripts: every plugin mirror of a repo-agnostic script (issue #81) is
          still LF-identical to its root source -- a hand-edit in the mirror or a forgotten
@@ -164,7 +164,7 @@
          the '-File' argument rather than paths in general, because a tree-wide rule would be born
          accusing three correct comments that quote a user path to explain a path-mangling bug.
      23. a plugin's name says which kind it is, and where that name claims a directory it must sit
-         there: 'team-*' under plugins/dkj-subagents/, and '*-policy' / '*-policy-*' under plugins/dkj-repo-workflow/.
+         there: 'team-*' under plugins/dkj-specialists/, and '*-policy' / '*-policy-*' under plugins/dkj-repo-workflow/.
          'workflow-*', 'contributing-*' and '*-codex' are accepted names held to no directory since
          #1467, because plugins/workflows/ -- which used to name their kind -- is gone. Every plugin is
          still one or the other BY NAME. The directory rule is DERIVED from the
@@ -999,11 +999,11 @@ Write-Coverage -Category 'persona' -Checked $personas.Count `
 # folder to be filtered by, so its four candidate directories are walked in the order check 4 walks
 # them.
 $wnLensDirs = @(
-    (Join-Path $RepoRoot '.dkj\dkj-subagents\lenses'),
-    (Join-Path $RepoRoot '.dkj\dkj-subagents'),
+    (Join-Path $RepoRoot '.dkj\dkj-specialists\lenses'),
+    (Join-Path $RepoRoot '.dkj\dkj-specialists'),
     (Join-Path $RepoRoot '.claude\specialists\lenses'),
     (Join-Path $RepoRoot '.claude\specialists'),
-    (Join-Path $RepoRoot '.claude\plugins\claude-specialists\dkj-subagents-alpha'),
+    (Join-Path $RepoRoot '.claude\plugins\claude-specialists\dkj-specialists-alpha'),
     (Join-Path $RepoRoot '.claude\extensions'))
 $wnChecked = 0
 foreach ($wnSpec in @(
@@ -1048,7 +1048,7 @@ Write-Coverage -Category 'written-name' -Checked $wnChecked `
 
 # --- 4. dead relative links + broken anchors ---------------------------------------------------------
 # Scanned files: README.md, CHANGELOG.md, CLAUDE.md, CONTRIBUTING.md, the repo lenses (the seam
-# .dkj/dkj-subagents/, its pre-seam and legacy locations), every <plugin>/skills/*/SKILL.md, every
+# .dkj/dkj-specialists/, its pre-seam and legacy locations), every <plugin>/skills/*/SKILL.md, every
 # <plugin>/manuals/*-manual.md, every releases/**/*.md and the consumers README. For every relative
 # link it is checked (a) that the linked file exists, and (b) if the link has a #anchor: that anchor
 # exists as a heading in the target file (GitHub slug rules). External http(s)/mailto links are skipped.
@@ -1164,7 +1164,7 @@ $linkFiles += @(Get-ChildItem -Path $RepoRoot -Filter '*.md' -File |
 # agent defs, skills, manuals, personas and the plugin CHANGELOGs, and false of anything else. A markdown
 # file at PLUGIN level matched no rule at all, which is where a plugin's own README.md sits: the first page
 # a consumer reads, its links never once validated. Measured on the day this was widened: six such files,
-# five of them already in the tree (plugins\dkj-subagents\README.md, plugins\workflows\README.md -- the latter
+# five of them already in the tree (plugins\dkj-specialists\README.md, plugins\workflows\README.md -- the latter
 # merged into the plugin's own page by #1467 -- both workflow
 # plugin READMEs, and dkj-repo-workflow\scripts\README.md) and the sixth the portable contribution guide
 # added by that same change -- a consumer-facing page whose whole purpose is to be copied, and whose dead
@@ -1211,7 +1211,7 @@ if (Test-Path -LiteralPath $consumersReadme) { $linkFiles += $consumersReadme }
 $linkFiles += (Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Recurse -Filter 'CHANGELOG.md' -File |
     Where-Object { $_.FullName -notmatch '\\consumers\\' } |
     Select-Object -ExpandProperty FullName)
-# The repo lenses live in the seam (.dkj/dkj-subagents/, the canonical location since #253), on the
+# The repo lenses live in the seam (.dkj/dkj-specialists/, the canonical location since #253), on the
 # pre-seam plugin path, or on the legacy path -- scan all of them, wherever they are.
 #
 # THIS IS THE CATEGORY THAT DISAPPEARS ON A TEARDOWN, which is why it is counted separately from the
@@ -1221,11 +1221,11 @@ $linkFiles += (Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Recurse -Fil
 # a silent skip cannot tell those apart.
 $lensLinkFiles = @()
 foreach ($extDir in @(
-    (Join-Path $RepoRoot '.dkj\dkj-subagents\lenses'),
-    (Join-Path $RepoRoot '.dkj\dkj-subagents'),
+    (Join-Path $RepoRoot '.dkj\dkj-specialists\lenses'),
+    (Join-Path $RepoRoot '.dkj\dkj-specialists'),
     (Join-Path $RepoRoot '.claude\specialists\lenses'),
     (Join-Path $RepoRoot '.claude\specialists'),
-    (Join-Path $RepoRoot '.claude\plugins\claude-specialists\dkj-subagents-alpha'),
+    (Join-Path $RepoRoot '.claude\plugins\claude-specialists\dkj-specialists-alpha'),
     (Join-Path $RepoRoot '.claude\extensions'))) {
     if (Test-Path -LiteralPath $extDir) {
         $lensLinkFiles += (Get-ChildItem -Path $extDir -Filter '*.md' -File | Select-Object -ExpandProperty FullName)
@@ -1240,7 +1240,7 @@ $linkFiles += (Get-SpecialistFiles -Path $RepoRoot -Kind Persona -Recurse |
     Where-Object { $_.FullName -match '\\personas\\' } | Select-Object -ExpandProperty FullName)
 # THE AGENT DEFS, THE SHARED BLOCKS, AND THE TWO CONFIG-ADJACENT DOC LAYERS (#481). Every category above
 # names a shape of file, and four kinds of markdown matched none of them: */subagents/*.md (26 files),
-# plugins/dkj-subagents/subagent-shared/*.md (11), .github/**/*.md (2) and .claude/rules/*.md (2, since
+# plugins/dkj-specialists/specialist-shared/*.md (11), .github/**/*.md (2) and .claude/rules/*.md (2, since
 # #2374's this-repo.md joined language-layers.md). Agent defs are the
 # glaring one -- they are the largest single body of prose this repo ships, they are payload, and their
 # links had never been read by anything. Measured on the day this was added: one genuinely dead link had
@@ -1250,7 +1250,7 @@ $linkFiles += (Get-SpecialistFiles -Path $RepoRoot -Kind Persona -Recurse |
 # directory is guarded, for the reason the plugins/ glob is: a consumer has some of these and not others.
 foreach ($payloadSpec in @(
     @{ Dir = 'plugins';        Recurse = $true;  Filter = '*.md'; Match = '\\subagents\\' },
-    @{ Dir = 'plugins\dkj-subagents\subagent-shared'; Recurse = $false; Filter = '*.md'; Match = $null },
+    @{ Dir = 'plugins\dkj-specialists\specialist-shared'; Recurse = $false; Filter = '*.md'; Match = $null },
     @{ Dir = '.github';        Recurse = $true;  Filter = '*.md'; Match = $null },
     @{ Dir = '.claude\rules';  Recurse = $false; Filter = '*.md'; Match = $null })) {
     $payloadDir = Join-Path $RepoRoot $payloadSpec.Dir
@@ -1824,7 +1824,7 @@ Write-Coverage -Category 'specialist' -Checked ($agentDefs.Count + $manuals.Coun
 
 # --- 7. shared agent-def blocks in sync with their source ---------------------------------------------
 # Verbatim-shared bullets (e.g. the inbound rule, 19/19) are maintained in ONE place in
-# subagent-shared/<name>.md and filled into the agent defs between <!-- BEGIN/END shared:NAME -->
+# specialist-shared/<name>.md and filled into the agent defs between <!-- BEGIN/END shared:NAME -->
 # sentinels (built via scripts/agents/build-agent-defs.ps1). Here we guard that every marked
 # region still equals its source -- this catches a hand-edit inside the sentinels or a forgotten
 # rebuild.
@@ -1834,7 +1834,7 @@ Write-Coverage -Category 'specialist' -Checked ($agentDefs.Count + $manuals.Coun
 # whose craft IS a way of working ship as personas rather than agent defs; a gate that kept looking only
 # at agents/ would have let a hand-edit inside a persona's sentinels stand, which is the one failure
 # this check exists to prevent. Both collections are built from the same two filters as there.
-. (Join-Path $PSScriptRoot '..\lib\subagent-shared-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\specialist-shared-lib.ps1')
 $agentSharedDir = Get-AgentSharedDir -RepoRoot $RepoRoot
 # The outer @() is load-bearing, not decoration: Sort-Object returns a SCALAR for a single-element
 # collection, and $scalar.Count then throws under StrictMode. The real repo has 30 of these so it would
@@ -2015,7 +2015,7 @@ function Invoke-MarkedSpanWalk {
         $endMatch = $endRegex.Match($MaskedText, $spanStart)
         if (-not $endMatch.Success) {
             # An unpaired marker is a hard error, never a silent pass -- same principle as the
-            # BEGIN-without-END guard in subagent-shared-lib.ps1's Expand-AgentDefShared (check 7): a
+            # BEGIN-without-END guard in specialist-shared-lib.ps1's Expand-AgentDefShared (check 7): a
             # typo'd sentinel must not read as "no span here". Keep scanning past it, rather than
             # abandoning the file, so a later well-formed pair is still checked. (A BEGIN inside a
             # fence never reaches here at all -- it was masked to whitespace before the match.)
@@ -2158,7 +2158,7 @@ if ($skillSpanCount -eq 0) {
 #
 # THE DISCRIMINATOR, and it is the whole reason this can be a generic scan where check 10 could not be.
 # A command with an explicit @-TARGET is an instruction someone runs:
-#     claude plugin install dkj-subagents-alpha@dkj-marketplace --scope project
+#     claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project
 #     claude plugin update <plugin>@<marketplace> --scope project
 # A BARE mention is prose discussing the command, and demanding flags there would be nonsense:
 #     "`claude plugin update` has the same default", "Because `claude plugin update` pins the cache"
@@ -2881,10 +2881,10 @@ $sampleChecked = 0
 #
 # AND THE ROOT README.md LEFT THE SAME DAY, retired outright. Its samples and figures travelled with its
 # sections: the adoption half into plugins/ADOPTION.md, already listed, and the marketplace architecture
-# into plugins/dkj-subagents/README.md, which takes its place here -- the #408 lesson one more time.
+# into plugins/dkj-specialists/README.md, which takes its place here -- the #408 lesson one more time.
 $consumerDocs = @(
     'plugins\ADOPTION.md',
-    'plugins\dkj-subagents\README.md'
+    'plugins\dkj-specialists\README.md'
 )
 # What counts as saying "here is what this is bound to". A version or a year pins the capture in time; the
 # hedges pin it to a condition. Deliberately not 'measured' on its own -- that says the author saw it,
@@ -3381,10 +3381,10 @@ Write-Coverage -Category 'skill-command' -Checked $skillCmdChecked `
 # hook in another plugin.
 #
 # ANCHORED ON THE PUBLISHED SET, so a directory that is not a plugin is not held to a rule about
-# plugins. That is what lets plugins/dkj-subagents/subagent-shared/ sit beside the teams it feeds without being
+# plugins. That is what lets plugins/dkj-specialists/specialist-shared/ sit beside the teams it feeds without being
 # read as a team whose name is missing its 'team-' prefix -- it is in no marketplace, so this loop
 # never sees it. Worth knowing before anyone hardens the directory half into a filesystem sweep:
-# 'every directory under plugins/dkj-subagents/ is named team-*' is a DIFFERENT check from this one, and it
+# 'every directory under plugins/dkj-specialists/ is named team-*' is a DIFFERENT check from this one, and it
 # would be false the moment it was written.
 
 # SEVERAL NAME SHAPES MAP TO THE SAME KIND SINCE AUGUST 26, 2026 (#886), AND THAT IS DELIBERATE.
@@ -3420,22 +3420,23 @@ Write-Coverage -Category 'skill-command' -Checked $skillCmdChecked `
 # failure it guards -- a plugin silently held to nothing at all -- is the one that has actually happened.
 #
 # 'dkj-team-*' JOINED THAT NAME-ONLY GROUP ON SEPTEMBER 9, 2026 (#1698), when this family's own teams were
-# renamed 'dkj-subagents-*' and the directory rule moved with them to plugins\dkj-subagents\. It is the
+# renamed 'dkj-subagents-*' (since #4618 'dkj-specialists-*') and the directory rule moved with them to
+# plugins\dkj-subagents\ (since #4618 plugins\dkj-specialists\). It is the
 # retired-shapes rule above applied to this rename: the shape stays recognised so a tree or a marketplace
 # still carrying the old name reads as a team rather than as unclassifiable, and it is held to no location
 # because plugins/dkj-teams/ no longer exists to hold it to. It cannot shadow the branch above it --
-# 'dkj-subagents-alpha' does not match 'dkj-team-*' -- which is the property the first-match warning at the
+# 'dkj-specialists-alpha' does not match 'dkj-team-*' -- which is the property the first-match warning at the
 # end of this block is about.
 #
 # 'team-*' JOINED THAT NAME-ONLY GROUP ON SEPTEMBER 5, 2026 (#1480), and the directory rule then moved with
 # the teams to 'dkj-team-*' -> plugins\dkj-teams\, which is what #1698 renamed again. The reasoning is the paragraph above applied to the half it
 # had not reached yet: once this family's own teams carry the owner prefix, a bare 'team-*' is exactly what
-# a team from ANYBODY ELSE is called, and holding it to plugins/dkj-subagents/ orders a stranger's team into
+# a team from ANYBODY ELSE is called, and holding it to plugins/dkj-specialists/ orders a stranger's team into
 # this family's directory -- the same failure the workflow half already refuses to commit. So the shape is
 # still recognised as a team by name (an unclassifiable plugin remains an error), and only the location
 # question is dropped for it. What must NOT happen is the tempting third option: leaving 'team-*' pointed
-# at plugins\dkj-subagents\ and adding 'dkj-subagents-*' beside it. The first branch that matches wins, and
-# 'dkj-subagents-alpha' does not match 'team-*', so that arrangement reads as harmless and is -- until somebody
+# at plugins\dkj-specialists\ and adding 'dkj-specialists-*' beside it. The first branch that matches wins, and
+# 'dkj-specialists-alpha' does not match 'team-*', so that arrangement reads as harmless and is -- until somebody
 # publishes a plugin literally named 'team-something', which is the one case the rule exists for.
 #
 # THE POLICY EXTENSIONS ARE CLASSIFIED BY LIST SINCE OCTOBER 4, 2026 (#2788), when 'dkj-policy-bwj' became
@@ -3449,8 +3450,8 @@ foreach ($p in $publishedPlugins) {
     $kindChecked++
     $rel = $p.RelativeRoot
     if (Test-IsTeamPluginName -Name $p.Name) {
-        # EITHER FAMILY NAME, EACH HELD TO ITS OWN FOLDER (#4618): 'dkj-subagents-*' under plugins/dkj-subagents/,
-        # 'dkj-specialists-*' under plugins/dkj-specialists/. The rename moves name and folder in one commit,
+        # EITHER FAMILY NAME, EACH HELD TO ITS OWN FOLDER (#4618): 'dkj-specialists-*' under plugins/dkj-specialists/,
+        # 'dkj-subagents-*' under plugins/dkj-subagents/ (the legacy name, which the deprecation stubs keep until step 5). The rename moves name and folder in one commit,
         # so a team whose name and folder disagree is half-renamed, not a second layout.
         $umbrella = $p.Name.Substring(0, $p.Name.Length - (Get-TeamPluginShortName -Name $p.Name).Length - 1)
         if ($rel -notmatch ('^plugins\\' + [regex]::Escape($umbrella) + '\\')) {
@@ -3471,7 +3472,7 @@ foreach ($p in $publishedPlugins) {
     }
 }
 Write-Coverage -Category 'plugin-kind' -Checked $kindChecked `
-    -Note $(if ($kindChecked -eq 0) { 'no published plugin was read, so neither the naming rule nor the directory rule could be applied' } else { "every published plugin is a team or a way of working by name. Two name shapes still carry a directory rule: 'dkj-subagents-*' maps to plugins/dkj-subagents/, and '*-policy' / '*-policy-*' map to plugins/dkj-repo-workflow/ -- the government, with the prime ministry at its root and every other ministry one level inside it. 'workflow-*', 'contributing-*' and '*-codex' are accepted by name and held to no location since #1467, because the directory that used to name their kind is gone; bare 'team-*' joined them on #1480, when this family's own teams took the owner prefix and a prefixless team became what SOMEBODY ELSE's team is called, and 'dkj-team-*' joined them on #1698, when those teams were renamed again and the directory it pointed at was gone. The naming half is the one that cannot be seen by reading the tree: a directory rule is derived from the name, so an unclassifiable plugin is silently held to nothing" })
+    -Note $(if ($kindChecked -eq 0) { 'no published plugin was read, so neither the naming rule nor the directory rule could be applied' } else { "every published plugin is a team or a way of working by name. Two name shapes still carry a directory rule: 'dkj-specialists-*' maps to plugins/dkj-specialists/, and '*-policy' / '*-policy-*' map to plugins/dkj-repo-workflow/ -- the government, with the prime ministry at its root and every other ministry one level inside it. 'workflow-*', 'contributing-*' and '*-codex' are accepted by name and held to no location since #1467, because the directory that used to name their kind is gone; bare 'team-*' joined them on #1480, when this family's own teams took the owner prefix and a prefixless team became what SOMEBODY ELSE's team is called, and 'dkj-team-*' joined them on #1698, when those teams were renamed again and the directory it pointed at was gone. The naming half is the one that cannot be seen by reading the tree: a directory rule is derived from the name, so an unclassifiable plugin is silently held to nothing" })
 
 # --- 24. the PR template keeps the two promises open-pr makes about it ------------------------------------
 # WHAT THIS IS FOR, measured at a consumer rather than imagined (#573). open-pr fills the PR body's
@@ -3912,8 +3913,8 @@ Write-Coverage -Category 'import' -Checked $importScanFiles.Count `
 #
 # WHY IT MUST STAY OPT-IN, measured across all four plugins before it was proposed (#920): a generic
 # rule -- 'a plugin README lists every skill it ships' -- would be born needing an exemption list.
-# dkj-repo-workflow ships 16 and lists 16; dkj-subagents-alpha ships 4 and lists 0; dkj-subagents-shopify ships 4
-# and lists 0; dkj-subagents-ecomm ships 0. So a non-opt-in version produces 8 findings on two documents that
+# dkj-repo-workflow ships 16 and lists 16; dkj-specialists-alpha ships 4 and lists 0; dkj-specialists-shopify ships 4
+# and lists 0; dkj-specialists-ecomm ships 0. So a non-opt-in version produces 8 findings on two documents that
 # never claimed to enumerate anything, which is the shape this repo has scar tissue from (check 10's
 # own prose scan rejected at 147 hits, the stale-path check declined at 124, check 27's exemption
 # argument). An explicit sentinel fires on exactly the one table that means it.
@@ -4033,7 +4034,7 @@ Write-Coverage -Category 'skill-list-plugin' -Checked $pluginSkillSpanCount `
 # where the family level does not exist. Verified against the installed v4.22.0 copy on disk, not
 # inferred. The manual it names does travel -- it simply never travels to that path.
 # QUOTED AS v4.22.0 SHIPPED IT -- DO NOT SWEEP. 'team-alpha' is what that directory was called then;
-# 'dkj-subagents-alpha' is a name from two renames later, so rewriting it here rewrites the evidence
+# 'dkj-specialists-alpha' is a name from two renames later, so rewriting it here rewrites the evidence
 # rather than the convention. The test is whether a path is a pointer somebody follows or a quotation
 # somebody checks: this one is checked, against a tag, and the tag does not change.
 #
@@ -4844,7 +4845,7 @@ foreach ($def in @($agentDefs)) {
         if ($raw -notmatch [regex]::Escape("<!-- BEGIN shared:$blockName")) {
             Add-Error ("[tool-block] ${rel}: holds '$tool' (named in its tools line, or inherited: no tools line and not in disallowedTools) but carries no" +
                 " 'shared:$blockName' block. That block is placed by CAPABILITY rather than by craft" +
-                " (.dkj/dkj-subagents/lenses/specialist-06-24-lens.md says why), so holding the tool is what obliges it. Add the" +
+                " (.dkj/dkj-specialists/lenses/specialist-06-24-lens.md says why), so holding the tool is what obliges it. Add the" +
                 " sentinel pair and run scripts/agents/build-agent-defs.ps1.")
             $toolBlockFindings++
         }
@@ -5325,8 +5326,8 @@ if (Test-CheckEnabled 'mirror-depth') {
 #
 # MEASURED, September 13, 2026, on the #1917 branch: adopt-shopify-floor.ps1, archive-theme.ps1,
 # push-preview.ps1 and sync-main.ps1 each gained '. (Join-Path $PSScriptRoot ''..\lib\check-report-lib.ps1'')',
-# check-report-lib was registered for dkj-repo-workflow and dkj-subagents-alpha, and those four mirror into
-# dkj-subagents-shopify, whose scripts\lib\ held no such file. All four would have died ON LOAD in a
+# check-report-lib was registered for dkj-repo-workflow and dkj-specialists-alpha, and those four mirror into
+# dkj-specialists-shopify, whose scripts\lib\ held no such file. All four would have died ON LOAD in a
 # consumer, at their first statement, before any of their own logic ran -- and this gate reported
 # 0 error(s) over them.
 #
@@ -6286,7 +6287,7 @@ Write-Coverage -Category 'marker-column' -Checked $mcChecked `
 # THE SUBJECT IS WHAT GIT TRACKS (check 43's reasoning: an untracked scratch file is what a scratchpad is
 # for) AND THE EXTENSION SET IS MEASURED, NOT GUESSED. Over all 930 tracked non-image files the tree holds
 # .ps1, .md, .json, .yml, .js, .html and four files with no extension (.gitignore, .gitattributes, LICENSE,
-# .dkj/dkj-subagents/UPDATE) -- all text. The set below is those plus .yaml, .txt and the other plain-text
+# .dkj/dkj-specialists/UPDATE) -- all text. The set below is those plus .yaml, .txt and the other plain-text
 # kinds a plugin may add; an EXTENSIONLESS file is read as text, and a file with any other extension (the
 # three .png) is counted in the coverage line as not read rather than passed over in silence. A denylist of
 # binaries was declined: the first unlisted binary format would be an invented false finding, and a gate

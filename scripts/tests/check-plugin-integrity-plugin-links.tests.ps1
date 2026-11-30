@@ -42,15 +42,15 @@ try {
     # cache gives each plugin its own versioned directory, so a sibling is not a neighbour. Without 37
     # a wrong-but-plausible rule passes every other scenario here.
     $PluginLinkFindingPattern = '\[plugin-link\] \.'
-    $plNotes = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\NOTES.md'
+    $plNotes = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\NOTES.md'
     # Real targets, so each scenario tests CONTAINMENT and not existence. A dead target would make the
     # finding appear for the wrong reason and the scenario would keep passing after the rule was broken.
     [System.IO.File]::WriteAllText((Join-Path $Fixture 'README.md'), "# Fixture root`n", $Utf8NoBom)
-    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-shopify\GUIDE.md'), "# Shopify guide`n", $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-shopify\GUIDE.md'), "# Shopify guide`n", $Utf8NoBom)
 
     Write-Host "check 30 -- a link out of the plugin root is a finding, at the right line" -ForegroundColor Cyan
     $p36Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         'Line three is prose.'
         ''
@@ -60,7 +60,7 @@ try {
     $q36 = Invoke-Integrity -FixtureRoot $Fixture
     Assert-True ($q36.Out -match $PluginLinkFindingPattern) 'scenario 36: a link leaving the plugin root is reported'
     Assert-True ($q36.Out -match 'NOTES\.md:5 ') 'scenario 36: the finding names the line the link is on, not the file'
-    Assert-True ($q36.Out -match "leaves the 'dkj-subagents-alpha' plugin root") 'scenario 36: the finding names the plugin the file belongs to'
+    Assert-True ($q36.Out -match "leaves the 'dkj-specialists-alpha' plugin root") 'scenario 36: the finding names the plugin the file belongs to'
     # The link resolves in this tree, so check 4 has nothing to say about it. Asserted head-on: if this
     # ever fails, the two checks have started overlapping and 30's findings are no longer its own.
     Assert-True (-not ($q36.Out -match 'dead link .\.\./\.\./\.\./README\.md')) 'scenario 36: check 4 stays silent -- the link is live HERE, which is the whole premise'
@@ -70,18 +70,18 @@ try {
 
     Write-Host "check 30 -- a SIBLING plugin is not a neighbour, though it shares plugins/" -ForegroundColor Cyan
     $p37Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
-        'See [the shopify guide](../dkj-subagents-shopify/GUIDE.md) for the rest.'
+        'See [the shopify guide](../dkj-specialists-shopify/GUIDE.md) for the rest.'
     )
     [System.IO.File]::WriteAllText($plNotes, (($p37Lines -join "`n") + "`n"), $Utf8NoBom)
     $q37 = Invoke-Integrity -FixtureRoot $Fixture
     Assert-True ($q37.Out -match $PluginLinkFindingPattern) 'scenario 37: a link into a sibling plugin is reported, though it never leaves plugins/'
-    Assert-True ($q37.Out -match "leaves the 'dkj-subagents-alpha' plugin root") 'scenario 37: the finding is attributed to the plugin the FILE sits in, not the one it points at'
+    Assert-True ($q37.Out -match "leaves the 'dkj-specialists-alpha' plugin root") 'scenario 37: the finding is attributed to the plugin the FILE sits in, not the one it points at'
 
     Write-Host "check 30 -- a link inside the plugin root is not a finding" -ForegroundColor Cyan
     $p38Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         'See [skill alpha](skills/skill-alpha/SKILL.md) and [beta](./skills/skill-beta/SKILL.md).'
     )
@@ -94,7 +94,7 @@ try {
     # preserving its length would still suppress these three and then misreport the fourth's line. That is
     # the failure this scenario is shaped to catch -- a passing absence assert would hide it.
     $p39Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         '```'
         'See [fenced](../../../README.md) -- illustration, not a link.'
@@ -113,7 +113,7 @@ try {
 
     Write-Host "check 30 -- three forms are passed over rather than reported" -ForegroundColor Cyan
     $p40Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         'An [absolute URL](https://github.com/DaveKJohn/claude-code-specialists/blob/main/README.md) is the repair, not the defect.'
         ''
@@ -121,7 +121,7 @@ try {
         ''
         'A [marketplace-clone path](~/.claude/plugins/marketplaces/x/README.md) points there deliberately.'
         ''
-        'A [pure anchor](#dkj-subagents-alpha-notes) never leaves the file.'
+        'A [pure anchor](#dkj-specialists-alpha-notes) never leaves the file.'
     )
     [System.IO.File]::WriteAllText($plNotes, (($p40Lines -join "`n") + "`n"), $Utf8NoBom)
     $q40 = Invoke-Integrity -FixtureRoot $Fixture
@@ -142,7 +142,7 @@ try {
 
     # Now the other branch: one link, contained, so something was genuinely resolved and passed.
     $p41Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         'See [skill alpha](skills/skill-alpha/SKILL.md).'
     )
@@ -156,7 +156,7 @@ try {
     # cannot span a newline, so the placeholder reached IsPathRooted, which threw on '<' and ended the
     # whole lint naming no file. Check 4's mask does span the newline, so it stays silent on this one.
     $p41cLines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         'The form is `See'
         '[<Label>](<url>)` in the body.'
@@ -166,13 +166,13 @@ try {
     Assert-True ($q41c.Out -match '\[plugin-link\] checked') 'scenario 41c: the run reaches the coverage line -- one bad target no longer ends the lint'
     Assert-True ($q41c.Out -match '\[plugin-link\] \S*NOTES\.md:4 -> .<url>. holds a character no file path can carry') 'scenario 41c: the finding names the file, the line and the target'
     # And in plain prose, where check 4 sees it too: its Test-Path threw the same way under 'Stop'.
-    [System.IO.File]::WriteAllText($plNotes, "# dkj-subagents-alpha notes`n`nSee [<Label>](<url>) here.`n", $Utf8NoBom)
+    [System.IO.File]::WriteAllText($plNotes, "# dkj-specialists-alpha notes`n`nSee [<Label>](<url>) here.`n", $Utf8NoBom)
     $q41d = Invoke-Integrity -FixtureRoot $Fixture
     Assert-True ($q41d.Out -match '\[link\] \S*NOTES\.md -> .<url>. holds a character no file path can carry') 'scenario 41c: check 4 reports it as a finding rather than crashing on Test-Path'
     Assert-True ($q41d.Out -match '\[plugin-link\] \S*NOTES\.md:3 -> .<url>.') 'scenario 41c: and check 30 still reports it at its line'
 
     Remove-Item -LiteralPath $plNotes -Force
-    Remove-Item -LiteralPath (Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-shopify\GUIDE.md') -Force
+    Remove-Item -LiteralPath (Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-shopify\GUIDE.md') -Force
     $q41b = Invoke-Integrity -FixtureRoot $Fixture
     Assert-True (-not ($q41b.Out -match $PluginLinkFindingPattern)) 'scenario 41: the fixture is clean again once the notes file is gone'
 
@@ -191,7 +191,7 @@ try {
     # beside the absence one, on the sentence that admits it.
     $plTruncBase = 'https://github.com/Fixture-Owner/fixture-repo'
     $p41tLines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         "Read [the install page]($plTruncBase/blob/main/) before you start."
     )
@@ -223,7 +223,7 @@ try {
     # working link. The fenced fifth proves the branch sits inside the same masked scan as the rest of
     # the check rather than reading the raw text.
     $p41t3Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         "A [tree form]($plTruncBase/tree/main/) points at the root too."
         ''
@@ -251,7 +251,7 @@ try {
     # scenario rather than a silent change of behaviour. The reasoning for leaving it -- recognising a
     # retired owner path would bless a spelling the repo-citation rule is retiring -- is above the check.
     $p41t4Lines = @(
-        '# dkj-subagents-alpha notes'
+        '# dkj-specialists-alpha notes'
         ''
         "The repair is [the install page]($plTruncBase/blob/main/INSTALL.md#staying-up-to-date)."
         ''

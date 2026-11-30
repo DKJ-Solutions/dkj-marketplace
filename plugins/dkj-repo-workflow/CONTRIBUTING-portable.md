@@ -128,7 +128,7 @@ A repo that never states it gets the failure this rule was written for: every se
 the conversation it happened to be in, and the drift is invisible until somebody searches.
 
 **Those rules are stated here and owned elsewhere.** They are an orchestrator's, and they ship with the
-`dkj-subagents-alpha` plugin — which this workflow does not depend on, so a repo can run this cycle with none of
+`dkj-specialists-alpha` plugin — which this workflow does not depend on, so a repo can run this cycle with none of
 them in context. Where this section and that persona body disagree, the body is the source and this is the
 bug. They are written out anyway because a contributor reading this page has no guarantee of having that
 plugin, and **a route with a step that is only legible to an agent is not a route**.

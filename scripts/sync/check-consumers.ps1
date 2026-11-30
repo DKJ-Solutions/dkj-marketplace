@@ -366,7 +366,7 @@ try {
 #
 # IT ASKS THE MARKETPLACE INSTEAD OF JOINING A PATH. This used to be Join-Path <plugins root> <name>,
 # which answers "is there a folder with this name" -- a different question, and one that gives the wrong
-# answer in both directions: a folder that is not a published plugin resolved happily (subagent-shared/
+# answer in both directions: a folder that is not a published plugin resolved happily (specialist-shared/
 # would have -- it sat directly under plugins/ then, and has since moved down beside the teams it
 # feeds), while a plugin whose folder is not named after it, or does not sit exactly one level down,
 # resolved to nothing.
@@ -1533,13 +1533,13 @@ foreach ($mf in $manifestFiles) {
     # 'dkj-repo-workflow@...'), while .claude/settings.json enables six ids. Running the unmodified script
     # against that manifest prints exactly one line about the whole six: '[OK] plugin is enabled' for
     # dkj-repo-workflow@, the one id that happens to appear, verbatim, in the manifest's own list. The other
-    # five -- dkj-subagents-alpha@, dkj-subagents-ecomm@, dkj-subagents-lifehub@, dkj-subagents-shopify@
+    # five -- dkj-specialists-alpha@, dkj-specialists-ecomm@, dkj-specialists-lifehub@, dkj-specialists-shopify@
     # and dkj-repo-workflow-bwj@ -- produce no line whatsoever from the loop above; #1775 describes four of
-    # those five as 'completely silent' and folds the fifth (dkj-subagents-alpha@) into 'one printed an
+    # those five as 'completely silent' and folds the fifth (dkj-specialists-alpha@) into 'one printed an
     # [INFO] because it carries a retired id', on the reading that the manifest's 'dkj-team-alpha@' entry
     # is that plugin's old name. That reading is about the underlying PLUGIN; this check compares ID
     # STRINGS, and 'dkj-team-alpha@dkj-marketplace' is not
-    # 'dkj-subagents-alpha@dkj-marketplace' -- so, run today, this check reports dkj-subagents-alpha@
+    # 'dkj-specialists-alpha@dkj-marketplace' -- so, run today, this check reports dkj-specialists-alpha@
     # as unlisted too, a fifth finding rather than folding into the retired-name one. That is not a
     # contradiction of #1775's count, only a sharper reading of the same five ids: every one of them was
     # unchecked, and this block is what makes each of the five say so on its own.

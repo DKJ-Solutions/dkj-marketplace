@@ -75,8 +75,8 @@
       "previousTokens": 3010
     },
     {
-      "id": "plugin-dkj-subagents-alpha",
-      "name": "dkj-subagents-alpha skill listing",
+      "id": "plugin-dkj-specialists-alpha",
+      "name": "dkj-specialists-alpha skill listing",
       "sub": "1 skill in the session, 3 excluded",
       "influence": "direct",
       "tokens": 230,
@@ -335,23 +335,23 @@
         "previousBytes": 8150
       },
       {
-        "id": ".dkj/dkj-subagents/SPECIALISTS.md",
+        "id": ".dkj/dkj-specialists/SPECIALISTS.md",
         "name": "SPECIALISTS.md",
-        "sub": ".dkj/dkj-subagents/SPECIALISTS.md",
+        "sub": ".dkj/dkj-specialists/SPECIALISTS.md",
         "bytes": 8514,
         "previousBytes": 8514
       },
       {
-        "id": "external:~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-subagents/dkj-subagents-alpha/personas/specialist-01-01-persona.md",
+        "id": "external:~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-alpha/personas/specialist-01-01-persona.md",
         "name": "specialist-01-01-persona.md",
-        "sub": "~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-subagents/dkj-subagents-alpha/personas/specialist-01-01-persona.md",
+        "sub": "~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-alpha/personas/specialist-01-01-persona.md",
         "bytes": 19165,
         "previousBytes": 21300
       },
       {
-        "id": ".dkj/dkj-subagents/lenses/specialist-01-01-lens.md",
+        "id": ".dkj/dkj-specialists/lenses/specialist-01-01-lens.md",
         "name": "specialist-01-01-lens.md",
-        "sub": ".dkj/dkj-subagents/lenses/specialist-01-01-lens.md",
+        "sub": ".dkj/dkj-specialists/lenses/specialist-01-01-lens.md",
         "bytes": 13959,
         "previousBytes": 13959
       }

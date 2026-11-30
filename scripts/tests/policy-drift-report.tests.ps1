@@ -242,8 +242,8 @@ try {
     Write-Host 'Rank 2 -- the repo lenses'
 
     $lensTree = New-Tree -Label 'lenses'
-    $seamLens = '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md'
-    $importedLens = '.dkj/dkj-subagents/lenses/specialist-01-01-lens.md'
+    $seamLens = '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md'
+    $importedLens = '.dkj/dkj-specialists/lenses/specialist-01-01-lens.md'
     Set-Text -Dir $lensTree -Rel 'CLAUDE.md' -Text "# Consumer`n`n@$importedLens"
     Set-Text -Dir $lensTree -Rel $importedLens -Text '# The orchestrator lens'
     Set-Text -Dir $lensTree -Rel $seamLens -Text "# Our system-administration lens`n`nThis repo's answer to a seam."

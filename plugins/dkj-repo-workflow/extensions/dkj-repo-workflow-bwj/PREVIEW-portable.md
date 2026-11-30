@@ -28,7 +28,7 @@ are the evidence behind a rule, never your repo's own record.
 
 ## Why this is policy and not mechanism
 
-`dkj-subagents-shopify` ships the **mechanism** -- `push-preview.ps1`, the theme it creates, the
+`dkj-specialists-shopify` ships the **mechanism** -- `push-preview.ps1`, the theme it creates, the
 live-theme guard. That is generic: any repo serving a Shopify theme needs a preview theme, and every
 one of them gets the machinery through a plugin update whether or not it ever reads this page.
 
@@ -149,7 +149,7 @@ Three consequences, in descending order of how easily they are missed:
   because it is the first thing anyone tries, and because that same message is what a reader reports
   when they hit it.
 - **The live id is already answered by the repo.** `Get-ShopifyLiveThemeId` in
-  `scripts/repo-config.ps1` -- the seam `dkj-subagents-shopify`'s live-theme guard reads -- states it
+  `scripts/repo-config.ps1` -- the seam `dkj-specialists-shopify`'s live-theme guard reads -- states it
   once. Read it from there rather than pasting a number into a handover, and a store that republishes
   under a new theme id keeps one place to correct.
 
@@ -464,7 +464,7 @@ print site too, in the generic plugin and in generic terms:
   material rather than the handover and pointing at whatever handover rule the repo's workflow states.
   One URL is left alone -- a single line in a terminal genuinely is a usable handover, and the count is
   the honest trigger.
-- [`push-preview`'s own page](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/push-preview/SKILL.md)
+- [`push-preview`'s own page](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/push-preview/SKILL.md)
   carries the same thing in prose, under its own heading.
 
 **Neither of those names BWJ or this page**, and that is the mechanism/policy split holding rather than

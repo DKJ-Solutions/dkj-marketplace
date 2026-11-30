@@ -309,7 +309,7 @@ function Get-MarketplaceShippedScript {
         names -- including one whose mirror has not been written yet. Walking each published plugin's
         own scripts/ and hooks/ catches what a plugin ships DIRECTLY and no registry knows about, and
         that is where the four scripts #1885 measured actually sit: push-preview.ps1, sync-main.ps1,
-        preview-theme.ps1 and sync-rules.ps1 are dkj-subagents-shopify's own, registered nowhere.
+        preview-theme.ps1 and sync-rules.ps1 are dkj-specialists-shopify's own, registered nowhere.
 
         hooks/ IS WALKED ALONGSIDE scripts/. A consumer re-implementing a plugin's hook does not put
         it in a hooks/ folder of its own -- it lands in scripts/, which is where the comparable roots

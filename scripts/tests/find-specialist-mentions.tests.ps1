@@ -117,7 +117,7 @@ function New-Fixture {
     }
 
     # --- the roster, in both shapes -------------------------------------------------
-    Write-Fixture 'plugins\dkj-subagents\team-test\agents\09-91-agent.md' @(
+    Write-Fixture 'plugins\dkj-specialists\team-test\agents\09-91-agent.md' @(
         '---',
         'name: zephyr',
         'id: 91',
@@ -126,7 +126,7 @@ function New-Fixture {
         '',
         '# Zephyr -- the Test Specialist'
     )
-    Write-Fixture 'plugins\dkj-subagents\team-test\personas\09-92-persona.md' @(
+    Write-Fixture 'plugins\dkj-specialists\team-test\personas\09-92-persona.md' @(
         '---',
         'id: 92',
         'group: 09',
@@ -140,12 +140,12 @@ function New-Fixture {
         '# Fixture',
         '',
         'Zephyr owns the manuals.',                                   # prose
-        'See [Zephyr #91](plugins/dkj-subagents/team-test/agents/09-91-agent.md) for detail.',  # link text
+        'See [Zephyr #91](plugins/dkj-specialists/team-test/agents/09-91-agent.md) for detail.',  # link text
         'Quill routes the work.',                                     # prose, persona name
         # THE REGRESSION LINE. Two occurrences of one name on a single line: one inside a link's text,
         # one in prose after it. The line-based version of Find-Mentions reported this as ONE hit and
         # filed it as link text, hiding the prose half behind a 'safe to leave' label -- the exact shape
-        # of .dkj/dkj-subagents/lenses/06-25-extension.md:430 in the real tree.
+        # of .dkj/dkj-specialists/lenses/06-25-extension.md:430 in the real tree.
         'Owned by [Zephyr #91](x.md); Zephyr also signs off the release.'
     )
 
@@ -156,7 +156,7 @@ function New-Fixture {
     )
 
     # A README that no hardcoded allowlist would have named. Classification is by FILENAME, so this
-    # must land in DOCS rather than CONTEXT -- the gap review found, where .dkj/dkj-subagents/README.md
+    # must land in DOCS rather than CONTEXT -- the gap review found, where .dkj/dkj-specialists/README.md
     # (eleven mentions of Chris) was being reported as model context.
     Write-Fixture 'deep\nested\place\README.md' @(
         '# Nested readme',

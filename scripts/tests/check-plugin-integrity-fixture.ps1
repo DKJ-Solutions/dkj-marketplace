@@ -25,7 +25,7 @@
     A NEW NUMBERED CHECK JOINS THE FILE ABOVE THAT OWNS ITS SUBJECT (issue #2411), and widens that
     file's line here. A new file is justified only when the receiving file's CI median would exceed
     the gate's work bound -- the rule and its measurement are in the test engineer's repo lens,
-    .dkj/dkj-subagents/lenses/specialist-04-18-lens.md. Fewer files would not buy time: a file's own
+    .dkj/dkj-specialists/lenses/specialist-04-18-lens.md. Fewer files would not buy time: a file's own
     start costs ~0.3s of the family's ~2,500s; the rest is gate invocations, which grouping leaves alone.
 
     WHY THERE IS MORE THAN ONE, MEASURED FOUR TIMES. The gate parallelises per FILE, so the only way
@@ -94,7 +94,7 @@ $ErrorActionPreference = 'Stop'
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 $IntegritySrc      = Join-Path $RepoRoot 'scripts\lint\check-plugin-integrity.ps1'
-$AgentSharedLibSrc = Join-Path $RepoRoot 'scripts\lib\subagent-shared-lib.ps1'
+$AgentSharedLibSrc = Join-Path $RepoRoot 'scripts\lib\specialist-shared-lib.ps1'
 $SharedScriptsLibSrc = Join-Path $RepoRoot 'scripts\lib\shared-scripts-lib.ps1'
 # Third dot-sourced dependency since #221: check-report-lib.ps1, for the non-counting Write-Coverage
 # line every category closes with. Copied like the other two, so the fixture runs the REAL script.
@@ -292,8 +292,8 @@ function New-IntegrityFixture {
     # check 10 fixture: two canonical skills (skill-alpha, skill-beta) plus a DEPTH DECOY -- a
     # SKILL.md one level deeper (skills/<name>/references/SKILL.md) that must NOT be picked up as a
     # third canonical skill, exercising the exact-depth binding of check 10's canonical-skillset scan.
-    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-alpha\references') -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-beta') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-alpha\references') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-beta') -Force | Out-Null
 
     # The marketplace: what makes those directories PLUGINS rather than just directories. EVERY plugin
     # the shared-scripts registry names is declared here, each with a manifest, so checks 1 and 2 pass
@@ -311,36 +311,36 @@ function New-IntegrityFixture {
     # Get-DefaultChangelogPath, so its changelog resolves to .dkj/dkj-repo-workflow/CHANGELOG.md (#4209) like
     # every other repo's. The three suites that write a changelog into this fixture write it there.
     New-Item -ItemType Directory -Path (Join-Path $Fixture '.dkj\dkj-repo-workflow') -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\.claude-plugin') -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-developers\.claude-plugin') -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-shopify\.claude-plugin') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\.claude-plugin') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-developers\.claude-plugin') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-shopify\.claude-plugin') -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-repo-workflow\.claude-plugin') -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $Fixture 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\.claude-plugin') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $Fixture '.claude-plugin\marketplace.json'), (@'
 {
   "name": "fixture-marketplace",
   "plugins": [
-    { "name": "dkj-subagents-alpha",         "source": "./plugins/dkj-subagents/dkj-subagents-alpha" },
-    { "name": "dkj-subagents-developers",    "source": "./plugins/dkj-subagents/dkj-subagents-developers" },
-    { "name": "dkj-subagents-shopify",       "source": "./plugins/dkj-subagents/dkj-subagents-shopify" },
+    { "name": "dkj-specialists-alpha",         "source": "./plugins/dkj-specialists/dkj-specialists-alpha" },
+    { "name": "dkj-specialists-developers",    "source": "./plugins/dkj-specialists/dkj-specialists-developers" },
+    { "name": "dkj-specialists-shopify",       "source": "./plugins/dkj-specialists/dkj-specialists-shopify" },
     { "name": "dkj-repo-workflow", "source": "./plugins/dkj-repo-workflow" },
     { "name": "dkj-repo-workflow-bwj",              "source": "./plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj" }
   ]
 }
 '@), $Utf8NoBom)
-    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\.claude-plugin\plugin.json'),
-        "{ `"name`": `"dkj-subagents-alpha`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
-    # dkj-subagents-developers joined with the split of the core team (#4211): the roster check, sync-roster and
+    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\.claude-plugin\plugin.json'),
+        "{ `"name`": `"dkj-specialists-alpha`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
+    # dkj-specialists-developers joined with the split of the core team (#4211): the roster check, sync-roster and
     # the bootstrap moved there with their lib mirrors, so the registry names it -- the fourth instance of the
     # failure the paragraph below describes.
-    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-developers\.claude-plugin\plugin.json'),
-        "{ `"name`": `"dkj-subagents-developers`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
-    # dkj-subagents-shopify joined the registry on August 20, 2026 with adopt-shopify-floor and its copy of the
+    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-developers\.claude-plugin\plugin.json'),
+        "{ `"name`": `"dkj-specialists-developers`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
+    # dkj-specialists-shopify joined the registry on August 20, 2026 with adopt-shopify-floor and its copy of the
     # source-repo guard lib. It is here for exactly the reason the paragraph above gives, and it cost
     # 22 unrelated failures across this suite's siblings before the list grew with it -- the second
     # measured instance of that same failure, after workflow-default.
-    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-shopify\.claude-plugin\plugin.json'),
-        "{ `"name`": `"dkj-subagents-shopify`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-shopify\.claude-plugin\plugin.json'),
+        "{ `"name`": `"dkj-specialists-shopify`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
     [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-repo-workflow\.claude-plugin\plugin.json'),
         "{ `"name`": `"dkj-repo-workflow`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
     # bwj-development (then dkj-policy-bwj) joined the registry on September 26, 2026 (#2509), with its mirrors of live-push-rules,
@@ -350,7 +350,7 @@ function New-IntegrityFixture {
         "{ `"name`": `"dkj-repo-workflow-bwj`", `"version`": `"0.0.1`" }`n", $Utf8NoBom)
 
     Copy-Item -Path $IntegritySrc -Destination (Join-Path $Fixture 'scripts\lint\check-plugin-integrity.ps1') -Force
-    Copy-Item -Path $AgentSharedLibSrc -Destination (Join-Path $Fixture 'scripts\lib\subagent-shared-lib.ps1') -Force
+    Copy-Item -Path $AgentSharedLibSrc -Destination (Join-Path $Fixture 'scripts\lib\specialist-shared-lib.ps1') -Force
     Copy-Item -Path $SharedScriptsLibSrc -Destination (Join-Path $Fixture 'scripts\lib\shared-scripts-lib.ps1') -Force
     Copy-Item -Path $CheckReportLibSrc -Destination (Join-Path $Fixture 'scripts\lib\check-report-lib.ps1') -Force
     Copy-Item -Path $ReleaseLibSrc -Destination (Join-Path $Fixture 'scripts\lib\release-lib.ps1') -Force
@@ -416,18 +416,18 @@ Copy-Item -LiteralPath (Join-Path $RepoRoot 'scripts\lib\plugin-payload-lib.ps1'
         (((Get-PrTemplateReference) -join "`n") + "`n"), $Utf8NoBom)
 
     $skillAlphaMd = "---`nname: skill-alpha`ndescription: Fixture skill alpha.`n---`n`n# Skill Alpha`n"
-    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-alpha\SKILL.md'), $skillAlphaMd, $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-alpha\SKILL.md'), $skillAlphaMd, $Utf8NoBom)
     # SKILL-BETA IS THE BARRED ONE (check 33), and skill-alpha above deliberately is not. That pair is
     # the whole fixture check 33 needs: the same sentence about the two must come out differently, which
     # is what makes the rule frontmatter-driven rather than a phrasing convention. Adding the line here
     # rather than in a fifth fixture skill keeps the canonical set at two, which check 10's scenarios
     # count on.
     $skillBetaMd = "---`nname: skill-beta`ndescription: Fixture skill beta.`ndisable-model-invocation: true`n---`n`n# Skill Beta`n"
-    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-beta\SKILL.md'), $skillBetaMd, $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-beta\SKILL.md'), $skillBetaMd, $Utf8NoBom)
     # The depth decoy claims its own name (skill-deep-decoy) in frontmatter -- if check 10 ever
     # regressed to a looser depth match, that name would silently become a 3rd canonical skill.
     $skillDeepDecoyMd = "---`nname: skill-deep-decoy`ndescription: Depth decoy -- must not count as a canonical skill.`n---`n`n# Skill Deep Decoy`n"
-    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-alpha\references\SKILL.md'), $skillDeepDecoyMd, $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-alpha\references\SKILL.md'), $skillDeepDecoyMd, $Utf8NoBom)
 }
 
 # The closing summary, identical in every suite: one place, so the files cannot drift on how

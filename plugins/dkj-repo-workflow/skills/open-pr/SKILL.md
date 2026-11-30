@@ -197,7 +197,7 @@ run against the result. Four went red, and not one of them reads a release note:
 | `repo-config.tests.ps1` | one **existence** assert over the path set `Get-MojibakePaths` returns. It reads the list, never a file in it — and a cut only ever *adds* notes, so the assert can only become more true |
 | `bootstrap-drift.tests.ps1` | runs `check-plugin-integrity.ps1` over the live repo as a smoke assert |
 | `fix-mojibake.tests.ps1` | the same |
-| `subagent-shared.tests.ps1` | the same |
+| `specialist-shared.tests.ps1` | the same |
 
 So the suites' entire coverage of that tree **is** the lint gate, run three more times. That is the
 inversion worth stating plainly: lint-only here is not an *approximation* of the test gate's answer over a
@@ -206,7 +206,7 @@ release note, it is that answer.
 **That table is the September 18 measurement, and two of its three smokes are gone since
 [#2793](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2793)** (October 4, 2026), which only
 strengthens the deduction. `bootstrap-drift` no longer runs the gate. `fix-mojibake` runs only check 14's
-own tool, which the lint half runs too. `subagent-shared` still runs the gate for two coverage lines, but no
+own tool, which the lint half runs too. `specialist-shared` still runs the gate for two coverage lines, but no
 longer asserts its exit code.
 
 **It proves; it does not filter.** #2102 declined a docs-only path predicate by name, on the grounds that a

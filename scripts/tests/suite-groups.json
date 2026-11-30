@@ -124,7 +124,8 @@
                                       "script-contract.tests.ps1",
                                       "script-contract-tables.tests.ps1",
                                       "shared-scripts.tests.ps1",
-                                      "subagent-shared.tests.ps1"
+                                      "specialist-shared.tests.ps1",
+                                      "team-family-stubs.tests.ps1"
                                   ],
                        "tips":  [
                                     "These suites test the lint; the lint itself runs in its own CI job. A red check-plugin-integrity-* suite means a check changed, not that the tree broke it.",
@@ -311,7 +312,7 @@
                    {
                        "key":  "shopify",
                        "title":  "The Shopify team",
-                       "guards":  "dkj-subagents-shopify: the pre-task sync, the live-theme guard and backups, theme pushes and the live-push rules",
+                       "guards":  "dkj-specialists-shopify: the pre-task sync, the live-theme guard and backups, theme pushes and the live-push rules",
                        "suites":  [
                                       "adopt-shopify-floor.tests.ps1",
                                       "guard-live-theme.tests.ps1",
@@ -334,7 +335,7 @@
                                       "theme-lifecycle-rules.tests.ps1"
                                   ],
                        "tips":  [
-                                    "dkj-subagents-shopify is not enabled in this repo, but its suites still run on every PR here, because this repo is its source."
+                                    "dkj-specialists-shopify is not enabled in this repo, but its suites still run on every PR here, because this repo is its source."
                                 ]
                    },
                    {
@@ -364,7 +365,7 @@
                                       "write-target-lib.tests.ps1"
                                   ],
                        "tips":  [
-                                    "native-capture-lib.ps1 also ships as plugin mirrors in dkj-repo-workflow and dkj-subagents-shopify; change the copy in scripts/lib and keep the mirrors identical."
+                                    "native-capture-lib.ps1 also ships as plugin mirrors in dkj-repo-workflow and dkj-specialists-shopify; change the copy in scripts/lib and keep the mirrors identical."
                                 ],
                        "split":  "console output and escaping (check-report-lib, ref-print-lib, the exception and wording guards, run-progress); git and native-command capture (git-porcelain-lib, native-capture, fetch-attempt, command-probe-lib); and the repo root, config and seams (repo-config, repo-root-lib, seam-lib, source-repo-guard and the consumer libs)."
                    }

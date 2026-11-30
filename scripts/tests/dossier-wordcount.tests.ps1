@@ -12,7 +12,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Counter  = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-lifehub\skills\dossier-wordcount\count-words.ps1'
+$Counter  = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-lifehub\skills\dossier-wordcount\count-words.ps1'
 
 $script:pass = 0
 $script:fail = 0

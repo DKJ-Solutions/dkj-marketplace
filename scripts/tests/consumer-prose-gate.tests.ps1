@@ -210,12 +210,12 @@ try {
 
     $lensTree = New-Tree -Label 'lenscorpus'
     Set-Text -Dir $lensTree -Rel 'CLAUDE.md' -Text "# Consumer`n`nWe point at the shared pages."
-    Set-Text -Dir $lensTree -Rel '.dkj/dkj-subagents/lenses/specialist-05-05-lens.md' -Text "# Derek`n`nThis repo's answer to the branch seam."
+    Set-Text -Dir $lensTree -Rel '.dkj/dkj-specialists/lenses/specialist-05-05-lens.md' -Text "# Derek`n`nThis repo's answer to the branch seam."
     $lensRows = @(Get-AlwaysOnRows -Dir $lensTree)
 
     $withRoot = @(Get-ConsumerProseDocuments -Documents $lensRows -RepoRoot $lensTree)
     $noRoot   = @(Get-ConsumerProseDocuments -Documents $lensRows)
-    Assert-True (@($withRoot | Where-Object { $_ -eq '.dkj/dkj-subagents/lenses/specialist-05-05-lens.md' }).Count -eq 1) `
+    Assert-True (@($withRoot | Where-Object { $_ -eq '.dkj/dkj-specialists/lenses/specialist-05-05-lens.md' }).Count -eq 1) `
         'a repo lens is in the corpus when -RepoRoot is supplied -- the other half of RANK 2'
     Assert-True (@($noRoot | Where-Object { $_ -match 'lenses/' }).Count -eq 0) `
         'and it is NOT, with -RepoRoot omitted -- the seam that keeps an older caller at the two-kind corpus'
@@ -223,8 +223,8 @@ try {
     # A lens the always-on closure already carries must appear ONCE. A duplicated path is a duplicated
     # FINDING -- the same line reported twice for one thing to repair.
     $lensImported = New-Tree -Label 'lensimported'
-    Set-Text -Dir $lensImported -Rel 'CLAUDE.md' -Text "# Consumer`n`n@.dkj/dkj-subagents/lenses/specialist-01-01-lens.md"
-    Set-Text -Dir $lensImported -Rel '.dkj/dkj-subagents/lenses/specialist-01-01-lens.md' -Text "# Chris`n`nThe orchestrator's repo lens."
+    Set-Text -Dir $lensImported -Rel 'CLAUDE.md' -Text "# Consumer`n`n@.dkj/dkj-specialists/lenses/specialist-01-01-lens.md"
+    Set-Text -Dir $lensImported -Rel '.dkj/dkj-specialists/lenses/specialist-01-01-lens.md' -Text "# Chris`n`nThe orchestrator's repo lens."
     $importedCorpus = @(Get-ConsumerProseDocuments -Documents (Get-AlwaysOnRows -Dir $lensImported) -RepoRoot $lensImported)
     Assert-True (@($importedCorpus | Where-Object { $_ -match 'specialist-01-01-lens\.md$' }).Count -eq 1) `
         "a lens the root document '@'-imports is in the corpus exactly once, not once per kind"
@@ -272,10 +272,10 @@ try {
 
     # An '@'-imported document one hop down: the closure is walked, not just the root.
     $retiredImported = New-Tree -Label 'retiredimported'
-    Set-Text -Dir $retiredImported -Rel 'CLAUDE.md' -Text "# Consumer`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
-    Set-Text -Dir $retiredImported -Rel '.dkj/dkj-subagents/SPECIALISTS.md' -Text "# Roster`n`nDe cyclus staat in $retired."
+    Set-Text -Dir $retiredImported -Rel 'CLAUDE.md' -Text "# Consumer`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
+    Set-Text -Dir $retiredImported -Rel '.dkj/dkj-specialists/SPECIALISTS.md' -Text "# Roster`n`nDe cyclus staat in $retired."
     $f = @(Get-Mentions -Dir $retiredImported)
-    Assert-True ($f.Count -eq 1 -and $f[0].Rel -eq '.dkj/dkj-subagents/SPECIALISTS.md') `
+    Assert-True ($f.Count -eq 1 -and $f[0].Rel -eq '.dkj/dkj-specialists/SPECIALISTS.md') `
         "an '@'-imported always-on document is scanned too, not only the root"
 
     # The second measured instance, and the one #1380's detector missed: the folder's own contributor
@@ -464,18 +464,18 @@ try {
 
     $lensRetired = New-Tree -Label 'lensretired'
     Set-Text -Dir $lensRetired -Rel 'CLAUDE.md' -Text "# Consumer`n`nWe point at the shared pages."
-    Set-Text -Dir $lensRetired -Rel '.dkj/dkj-subagents/lenses/specialist-05-05-lens.md' `
+    Set-Text -Dir $lensRetired -Rel '.dkj/dkj-specialists/lenses/specialist-05-05-lens.md' `
         -Text "# Derek`n`nElke branch krijgt zijn eigen ``dkj-policy/$retired``."
     $f = @(Get-Mentions -Dir $lensRetired)
-    Assert-True ($f.Count -eq 1 -and $f[0].Rel -eq '.dkj/dkj-subagents/lenses/specialist-05-05-lens.md' -and $f[0].Line -eq 3) `
+    Assert-True ($f.Count -eq 1 -and $f[0].Rel -eq '.dkj/dkj-specialists/lenses/specialist-05-05-lens.md' -and $f[0].Line -eq 3) `
         'a retired name in a repo LENS is reported -- the half the always-on closure never reached'
 
     $lensSupremacy = New-Tree -Label 'lenssupremacy'
     Set-Text -Dir $lensSupremacy -Rel 'CLAUDE.md' -Text "# Consumer`n`nWe point at the shared pages."
-    Set-Text -Dir $lensSupremacy -Rel '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md' `
+    Set-Text -Dir $lensSupremacy -Rel '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md' `
         -Text "# Sylvester`n`nOn any real conflict ``CLAUDE.md`` wins."
     $d = @(Get-Declarations -Dir $lensSupremacy)
-    Assert-True ($d.Count -eq 1 -and $d[0].Rel -eq '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md') `
+    Assert-True ($d.Count -eq 1 -and $d[0].Rel -eq '.dkj/dkj-specialists/lenses/specialist-05-15-lens.md') `
         'an inverted supremacy declaration in a repo LENS is reported too'
 
     # THE PREFILTER'S LOSSLESSNESS, PINNED BY THE CASE THAT WOULD BREAK IT. The filter is a whole-TEXT
@@ -484,7 +484,7 @@ try {
     # exactly the shape #1415 built Get-ProseParagraphUnits for. This is the assert that fails first.
     $lensWrapped = New-Tree -Label 'lenswrapped'
     Set-Text -Dir $lensWrapped -Rel 'CLAUDE.md' -Text "# Consumer`n`nWe point at the shared pages."
-    Set-Text -Dir $lensWrapped -Rel '.dkj/dkj-subagents/lenses/specialist-06-16-lens.md' `
+    Set-Text -Dir $lensWrapped -Rel '.dkj/dkj-specialists/lenses/specialist-06-16-lens.md' `
         -Text "# Tessa`n`nOn any real conflict between the two, ``CLAUDE.md```nwins, and the shared page is simply wrong."
     $w = @(Get-Declarations -Dir $lensWrapped)
     Assert-True ($w.Count -eq 1 -and $w[0].Line -eq 3) `
@@ -494,7 +494,7 @@ try {
     # stay rejected by the detector. This is what proves the filter is not merely inert.
     $lensHalf = New-Tree -Label 'lenshalf'
     Set-Text -Dir $lensHalf -Rel 'CLAUDE.md' -Text "# Consumer`n`nWe point at the shared pages."
-    Set-Text -Dir $lensHalf -Rel '.dkj/dkj-subagents/lenses/specialist-06-17-lens.md' `
+    Set-Text -Dir $lensHalf -Rel '.dkj/dkj-specialists/lenses/specialist-06-17-lens.md' `
         -Text "# Edith`n`nThe rank order is described in ``CLAUDE.md`` and we do not restate it."
     Assert-True (@(Get-Declarations -Dir $lensHalf).Count -eq 0) `
         "a lens naming 'CLAUDE.md' with no verb beside it -- no finding, prefiltered or not"
@@ -548,10 +548,10 @@ try {
 
     # An '@'-imported document one hop down: the closure is walked, not just the root.
     $supImported = New-Tree -Label 'supimported'
-    Set-Text -Dir $supImported -Rel 'CLAUDE.md' -Text "# Consumer`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
-    Set-Text -Dir $supImported -Rel '.dkj/dkj-subagents/SPECIALISTS.md' -Text "# Roster`n`nBij tegenspraak wint ``CLAUDE.md``."
+    Set-Text -Dir $supImported -Rel 'CLAUDE.md' -Text "# Consumer`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
+    Set-Text -Dir $supImported -Rel '.dkj/dkj-specialists/SPECIALISTS.md' -Text "# Roster`n`nBij tegenspraak wint ``CLAUDE.md``."
     $f = @(Get-Declarations -Dir $supImported)
-    Assert-True ($f.Count -eq 1 -and $f[0].Rel -eq '.dkj/dkj-subagents/SPECIALISTS.md') `
+    Assert-True ($f.Count -eq 1 -and $f[0].Rel -eq '.dkj/dkj-specialists/SPECIALISTS.md') `
         "an '@'-imported always-on document is scanned too, not only the root"
 
     # --- check-consumer-prose.ps1, the gate --------------------------------------------------------
@@ -829,34 +829,34 @@ try {
         'a repo root that does not exist -- no findings, no throw'
 
     $importsOnly = New-Tree -Label 'importsonly'
-    Set-Text -Dir $importsOnly -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!-- Repo facts belong in .claude/rules/, not here. -->`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $importsOnly -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!-- Repo facts belong in .claude/rules/, not here. -->`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     Assert-True (@(Get-RootClaudeMdProseLines -RepoRoot $importsOnly).Count -eq 0) `
         'an imports-only CLAUDE.md -- H1, a comment, blanks and one @-import -- carries no findings'
 
     $withProse = New-Tree -Label 'rootwithprose'
-    Set-Text -Dir $withProse -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`nThis repo is public and its trunk is main.`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $withProse -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`nThis repo is public and its trunk is main.`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     $rp = @(Get-RootClaudeMdProseLines -RepoRoot $withProse)
     Assert-True ($rp.Count -eq 1 -and $rp[0].Line -eq 3 -and $rp[0].Text -eq 'This repo is public and its trunk is main.') `
         'a fact sentence beneath the H1 is reported at its own line'
 
     $h2 = New-Tree -Label 'rooth2'
-    Set-Text -Dir $h2 -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n## Facts`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $h2 -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n## Facts`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     Assert-True (@(Get-RootClaudeMdProseLines -RepoRoot $h2).Count -eq 1) `
         "a second-level heading is NOT the allowed H1 -- 'at most an H1 title' means depth 1 only"
 
     $multiComment = New-Tree -Label 'rootmulticomment'
-    Set-Text -Dir $multiComment -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!--`n  Repo facts belong in .claude/rules/, not here.`n-->`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $multiComment -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!--`n  Repo facts belong in .claude/rules/, not here.`n-->`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     Assert-True (@(Get-RootClaudeMdProseLines -RepoRoot $multiComment).Count -eq 0) `
         'an HTML comment spanning several lines is skipped in full, not just its opening line'
 
     $twoProse = New-Tree -Label 'roottwoprose'
-    Set-Text -Dir $twoProse -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`nFirst fact.`nSecond fact.`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $twoProse -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`nFirst fact.`nSecond fact.`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     Assert-True (@(Get-RootClaudeMdProseLines -RepoRoot $twoProse).Count -eq 2) `
         'two separate prose lines are two findings, one per line'
 
     # -RootDocument, exactly like Get-CheckProseCorpus: a caller naming a different root is honoured.
     $altRootDir = New-Tree -Label 'rootaltdoc'
-    Set-Text -Dir $altRootDir -Rel 'OTHER.md' -Text "# CLAUDE.md`n`nA fact stated here.`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $altRootDir -Rel 'OTHER.md' -Text "# CLAUDE.md`n`nA fact stated here.`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     Assert-True (@(Get-RootClaudeMdProseLines -RepoRoot $altRootDir -RootDocument (Join-Path $altRootDir 'OTHER.md')).Count -eq 1) `
         '-RootDocument overrides the default <RepoRoot>/CLAUDE.md, matching Get-CheckProseCorpus'
 
@@ -865,13 +865,13 @@ try {
     # and a multi-line comment whose CLOSING line carried trailing text did the same -- swallowing the
     # rest of the file as an unclosed comment.
     $trailingSingle = New-Tree -Label 'roottrailingsingle'
-    Set-Text -Dir $trailingSingle -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!-- note --> a fact right after it`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $trailingSingle -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!-- note --> a fact right after it`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     $ts = @(Get-RootClaudeMdProseLines -RepoRoot $trailingSingle)
     Assert-True ($ts.Count -eq 1 -and $ts[0].Line -eq 3 -and $ts[0].Text -eq 'a fact right after it') `
         'a single-line comment with trailing text on the SAME line -- the trailing text is reported, not swallowed'
 
     $trailingMulti = New-Tree -Label 'roottrailingmulti'
-    Set-Text -Dir $trailingMulti -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!--`n  a comment`n--> and a fact after the close`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $trailingMulti -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n<!--`n  a comment`n--> and a fact after the close`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     $tm = @(Get-RootClaudeMdProseLines -RepoRoot $trailingMulti)
     Assert-True ($tm.Count -eq 1 -and $tm[0].Line -eq 5 -and $tm[0].Text -eq 'and a fact after the close') `
         "a multi-line comment whose CLOSING line carries trailing text -- reported once, at the line it closes on"
@@ -882,20 +882,20 @@ try {
 
     # --- Victor #19, code review, MEDIUM: an '@'-import needs column 0 on the RAW line ---------------
     $indentedImport = New-Tree -Label 'rootindentedimport'
-    Set-Text -Dir $indentedImport -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n  @not-actually-an-import.md`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $indentedImport -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n  @not-actually-an-import.md`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     $ii = @(Get-RootClaudeMdProseLines -RepoRoot $indentedImport)
     Assert-True ($ii.Count -eq 1 -and $ii[0].Line -eq 3 -and $ii[0].Text -eq '@not-actually-an-import.md') `
         "an INDENTED '@line' is prose to Claude Code and must be reported, not exempted as if it were an import"
 
     # --- Victor #19, code review, LOW/MED: only ONE H1, only as the FIRST non-blank line -------------
     $secondH1 = New-Tree -Label 'rootsecondh1'
-    Set-Text -Dir $secondH1 -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n@.dkj/dkj-subagents/SPECIALISTS.md`n`n# A second title further down"
+    Set-Text -Dir $secondH1 -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n@.dkj/dkj-specialists/SPECIALISTS.md`n`n# A second title further down"
     $sh = @(Get-RootClaudeMdProseLines -RepoRoot $secondH1)
     Assert-True ($sh.Count -eq 1 -and $sh[0].Line -eq 5 -and $sh[0].Text -eq '# A second title further down') `
         'a SECOND H1-shaped line later in the file counts as prose -- only the very first one is exempt'
 
     $h1NotFirst = New-Tree -Label 'rooth1notfirst'
-    Set-Text -Dir $h1NotFirst -Rel 'CLAUDE.md' -Text "@.dkj/dkj-subagents/SPECIALISTS.md`n`n# CLAUDE.md"
+    Set-Text -Dir $h1NotFirst -Rel 'CLAUDE.md' -Text "@.dkj/dkj-specialists/SPECIALISTS.md`n`n# CLAUDE.md"
     $hf = @(Get-RootClaudeMdProseLines -RepoRoot $h1NotFirst)
     Assert-True ($hf.Count -eq 1 -and $hf[0].Line -eq 3) `
         'an H1 that is not the FIRST non-blank line of the file -- an import precedes it here -- is not exempt either'
@@ -939,10 +939,10 @@ try {
     # The real seam tail, not an arbitrary sentence -- Test-IsOrchestratorNoteLine matches the head by
     # exact text but the tail only by TailPattern, so a made-up 'from somewhere.' line would (correctly)
     # NOT be recognised and this fixture would prove nothing.
-    $orchTail = "from ``.dkj/dkj-subagents/``; that file carries the body import, the lens import and this repo's roster."
+    $orchTail = "from ``.dkj/dkj-specialists/``; that file carries the body import, the lens import and this repo's roster."
     $legacyScaffoldLine = (Get-ClaudeMdScaffold).Legacy[0]
     $generatedTree = New-Tree -Label 'rootgenerated'
-    Set-Text -Dir $generatedTree -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n$orchNote`n$orchTail`n`n$legacyScaffoldLine`n`n@.dkj/dkj-subagents/SPECIALISTS.md"
+    Set-Text -Dir $generatedTree -Rel 'CLAUDE.md' -Text "# CLAUDE.md`n`n$orchNote`n$orchTail`n`n$legacyScaffoldLine`n`n@.dkj/dkj-specialists/SPECIALISTS.md"
     $r = Invoke-Script -Dir $generatedTree
     Assert-True ($r.Code -eq 0 -and $r.Out -notmatch 'root CLAUDE\.md carries') `
         "the orchestrator note and legacy scaffold prose are the plugin's own generated text -- silent"

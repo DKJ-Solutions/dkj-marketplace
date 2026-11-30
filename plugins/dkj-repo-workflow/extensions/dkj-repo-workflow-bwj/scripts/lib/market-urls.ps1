@@ -473,7 +473,7 @@ function Get-ControlThemeId {
         The theme id a CONTROL url must name -- the store's live theme.
 
         -LiveThemeId wins where a caller holds one; otherwise this reads the consuming repo's own
-        Get-ShopifyLiveThemeId, which is the seam dkj-subagents-shopify's live-theme guard already
+        Get-ShopifyLiveThemeId, which is the seam dkj-specialists-shopify's live-theme guard already
         reads, so a store that republishes under a new id keeps ONE place to correct. The seam probe
         is the inline GetCommands expression for the reason written out in Get-MarketTable.
 
@@ -489,7 +489,7 @@ function Get-ControlThemeId {
     if (-not [bool](@($ExecutionContext.InvokeCommand.GetCommands('Get-ShopifyLiveThemeId', 'Function', $false)).Count)) {
         throw ("market-urls: no live theme id, so no control URL can be built. Either pass " +
                "-LiveThemeId, or add Get-ShopifyLiveThemeId to scripts/repo-config.ps1 -- the same " +
-               "seam dkj-subagents-shopify's live-theme guard reads. A control without it would be " +
+               "seam dkj-specialists-shopify's live-theme guard reads. A control without it would be " +
                "the bare URL, which renders the PREVIEW theme once the preview link has been opened " +
                "on that domain.")
     }

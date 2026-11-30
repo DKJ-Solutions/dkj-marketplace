@@ -346,11 +346,11 @@ function Format-ReleaseRunbook {
     }
 
     if ($connected) {
-        $out += '1. Preflight, on the trunk -- the dkj-subagents-shopify `live-preflight` skill. It re-derives what'
+        $out += '1. Preflight, on the trunk -- the dkj-specialists-shopify `live-preflight` skill. It re-derives what'
         $out += '   goes live, refuses while the deploy branch holds live edits the trunk lacks, reads the rule-suite'
         $out += '   log for rejected write-backs, takes the rollback backup, and prints the promotion PR.'
     } else {
-        $out += '1. Preflight, on the trunk -- the dkj-subagents-shopify `live-preflight` skill. It re-derives the push'
+        $out += '1. Preflight, on the trunk -- the dkj-specialists-shopify `live-preflight` skill. It re-derives the push'
         $out += '   list, runs the drift check for real, takes the rollback backup, and prints the push command.'
     }
     $out += ''

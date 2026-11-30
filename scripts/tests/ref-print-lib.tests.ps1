@@ -570,7 +570,7 @@ Write-Host 'The mirrors' -ForegroundColor Cyan
 
 foreach ($m in @(
     @{ Path = 'plugins\dkj-repo-workflow\scripts\lib\ref-print-lib.ps1';      Label = 'dkj-repo-workflow (ship-pr)' },
-    @{ Path = 'plugins\dkj-subagents\dkj-subagents-shopify\scripts\lib\ref-print-lib.ps1'; Label = 'dkj-subagents-shopify (sync-main)' }
+    @{ Path = 'plugins\dkj-specialists\dkj-specialists-shopify\scripts\lib\ref-print-lib.ps1'; Label = 'dkj-specialists-shopify (sync-main)' }
 )) {
     $full = Join-Path $RepoRoot $m.Path
     Assert-True (Test-Path -LiteralPath $full) "the lib is mirrored into $($m.Label)"

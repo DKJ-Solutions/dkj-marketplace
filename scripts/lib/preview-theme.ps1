@@ -24,7 +24,7 @@
 
     WHAT THE WHITELIST ANSWERS, AND WHAT IT DELIBERATELY DOES NOT. It answers "is this a real CLI flag",
     never "may this repo use it" -- so it ADMITS --allow-live. Refusing a live push is the live-theme
-    guard's job (dkj-subagents-shopify's PreToolUse hook), and a validator answering both questions would give two
+    guard's job (dkj-specialists-shopify's PreToolUse hook), and a validator answering both questions would give two
     different answers to the same one.
 
     WHAT THIS DELIBERATELY DOES NOT DO. It runs nothing. It builds and validates argument lists and reads

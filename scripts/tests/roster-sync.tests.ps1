@@ -21,7 +21,7 @@
         practice this script is not a hook, so that env var is normally unset. The cache-resolution
         branch (incl. semantically-highest-version) IS covered.
       - TWO simultaneously-enabled plugins (the cross-plugin orphan aggregation over the shared
-        $allBackingIds/$pluginNames) IS covered (scenario 12): 'dkj-subagents-alpha' + a second fixture
+        $allBackingIds/$pluginNames) IS covered (scenario 12): 'dkj-specialists-alpha' + a second fixture
         plugin 'widgets' each ship one agent and one orphan; the test asserts neither plugin's own
         agent is misreported as an orphan by the other plugin's pass, and that BOTH orphans surface
         (not just the first plugin's), proving the aggregation is a union across the whole loop, not
@@ -34,7 +34,7 @@ $Script   = Join-Path $RepoRoot 'scripts\sync\check-roster-sync.ps1'
 $Fixture  = Join-Path ([System.IO.Path]::GetTempPath()) "roster-sync-test-fixture-$PID-$([guid]::NewGuid().ToString('n'))"
 
 $Marketplace = 'dkj-marketplace'
-$PluginName  = 'dkj-subagents-alpha'
+$PluginName  = 'dkj-specialists-alpha'
 $PluginId    = "$PluginName@$Marketplace"
 
 $script:pass = 0
@@ -122,7 +122,7 @@ function Write-ChildStderr {
 }
 
 # Builds a throwaway ~/.claude/plugins/installed_plugins.json and returns the profile dir to point
-# $env:USERPROFILE at (inbound #302). -Records: @{ 'dkj-subagents-alpha@dkj-marketplace' = '<projectPath>' };
+# $env:USERPROFILE at (inbound #302). -Records: @{ 'dkj-specialists-alpha@dkj-marketplace' = '<projectPath>' };
 # pass an empty string as the value for a record carrying NO projectPath (the user-scope shape, which
 # covers every repo).
 #
@@ -170,7 +170,7 @@ function New-FixtureAdmin {
 
 # Builds a fixture plugin cache. -VersionAgents: @{ '1.11.0' = @('06-16','06-24') }.
 # -VersionPersonas: @{ '1.11.0' = @('01-01') }. -Plugin: which plugin name to build under the cache
-# root (default the module-level $PluginName, 'dkj-subagents-alpha'). -KeepExisting: do NOT wipe the cache
+# root (default the module-level $PluginName, 'dkj-specialists-alpha'). -KeepExisting: do NOT wipe the cache
 # root first -- needed to build a SECOND plugin into the same cache (scenario 12, two enabled plugins
 # sharing one cache root, matching the real $env:USERPROFILE\.claude\plugins\cache layout). Returns
 # the cache root.
@@ -199,7 +199,7 @@ function New-FixtureCache {
 }
 
 # Builds a fixture consumer repo-root. RosterIds -> written into the roster file; SeamLensIds -> lens
-# files in THE SEAM (.dkj/dkj-subagents/lenses, issue #221 -- where a fresh consumer's lenses land);
+# files in THE SEAM (.dkj/dkj-specialists/lenses, issue #221 -- where a fresh consumer's lenses land);
 # LensIds -> lens files on the pre-seam plugin-path; LegacyLensIds -> lens files on the legacy path;
 # OffPathLensIds -> lens files on a NON-canonical family segment, the way a pre-#179 bootstrap wrote them.
 function New-FixtureConsumer {
@@ -287,7 +287,7 @@ function New-FixtureConsumer {
         }
     }
     if ($SeamLensIds.Count -gt 0) {
-        $sdir = Join-Path $root '.dkj\dkj-subagents\lenses'
+        $sdir = Join-Path $root '.dkj\dkj-specialists\lenses'
         New-Item -ItemType Directory -Path $sdir -Force | Out-Null
         foreach ($id in $SeamLensIds) {
             $txt = if ($SeamLensContent.ContainsKey($id)) { $SeamLensContent[$id] } else { $SeamLensText }
@@ -295,7 +295,7 @@ function New-FixtureConsumer {
         }
     }
     if ($UnknownNamingLensIds.Count -gt 0) {
-        $udir = Join-Path $root '.dkj\dkj-subagents\lenses'
+        $udir = Join-Path $root '.dkj\dkj-specialists\lenses'
         New-Item -ItemType Directory -Path $udir -Force | Out-Null
         foreach ($id in $UnknownNamingLensIds) {
             [System.IO.File]::WriteAllText((Join-Path $udir "specialist-$id.md"), 'a real, filled-in lens')
@@ -412,10 +412,10 @@ try {
     Set-CheckScope ('x' * 400)
     Assert-Equal 120 (Format-CheckScoped '').Trim().TrimEnd(':').Length 'scope label: an absurdly long label is capped, so one manifest field cannot flood the summary'
     # The other half of sanitizing: a REAL label must survive untouched. A sanitizer that also mangles
-    # 'davekokbwj/smartwatchbanden / dkj-subagents-alpha@dkj-marketplace' would destroy the very
+    # 'davekokbwj/smartwatchbanden / dkj-specialists-alpha@dkj-marketplace' would destroy the very
     # attribution this whole change exists to add.
-    Set-CheckScope 'davekokbwj/smartwatchbanden / dkj-subagents-alpha@dkj-marketplace'
-    Assert-Equal 'davekokbwj/smartwatchbanden / dkj-subagents-alpha@dkj-marketplace: real finding' (Format-CheckScoped 'real finding') 'scope label: a real repo/plugin label passes through the sanitizer unchanged'
+    Set-CheckScope 'davekokbwj/smartwatchbanden / dkj-specialists-alpha@dkj-marketplace'
+    Assert-Equal 'davekokbwj/smartwatchbanden / dkj-specialists-alpha@dkj-marketplace: real finding' (Format-CheckScoped 'real finding') 'scope label: a real repo/plugin label passes through the sanitizer unchanged'
     Set-CheckScope
 
     # --- 1. Happy path: agents present in roster + lens -> exit 0 --------------------------------
@@ -553,7 +553,7 @@ try {
     #     roster rows must be reported per specialist.
     $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16', '06-24') }
     $c = New-FixtureConsumer -RosterIds @() -LensIds @('06-16', '06-24') -ExtraRosterLines @(
-        '', '@.claude/plugins/claude-specialists/dkj-subagents-alpha/06-16-extension.md')
+        '', '@.claude/plugins/claude-specialists/dkj-specialists-alpha/06-16-extension.md')
     $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-CacheRootOverride', $cache)
     Assert-Equal 1 $r.Code 'import line: exit-code 1 -- the missing roster rows are real'
     Assert-Match "\[ERROR\].*'06-16'.*has no roster row" $r.Out 'import line: the id in the @-import is still reported missing'
@@ -568,7 +568,7 @@ try {
     # Leaving the target dangling would make this case exit 1 for a reason it does not test, and a test
     # that passes for the wrong reason is the one you cannot trust when it eventually fails.
     #
-    # It is written OUTSIDE any lens directory (notes/, not .dkj/dkj-subagents/lenses/) so the id '09-99'
+    # It is written OUTSIDE any lens directory (notes/, not .dkj/dkj-specialists/lenses/) so the id '09-99'
     # still appears only in the import path -- which is precisely the #227 subject. Putting it in a lens
     # dir would have made it a real lens, and a real lens for an unbacked id IS a legitimate orphan.
     $c = New-FixtureConsumer -RosterIds @('06-16') -LensIds @('06-16') -ExtraRosterLines @(
@@ -1020,7 +1020,7 @@ try {
     #      'widgets' is enabled ONLY through the admin profile's own settings.json, so -ExtraEnabledPluginIds
     #      is deliberately NOT used: that parameter writes into the CONSUMER's settings, which would make it
     #      repo-enabled and erase the very distinction under test.
-    $mixCache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16') } -Plugin 'dkj-subagents-alpha'
+    $mixCache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16') } -Plugin 'dkj-specialists-alpha'
     $mixCache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('07-07') } -Plugin 'widgets' -KeepExisting
     $secondId = 'widgets@dkj-marketplace'
     $cMix = New-FixtureConsumer -RosterIds @('06-16', '07-07') -LensIds @('06-16') `
@@ -1153,7 +1153,7 @@ try {
     #      An ordinary README in the lens directory must not become evidence. The id is matched with the
     #      shared Get-RosterIdTokenPattern, so only a name actually carrying the id counts.
     $cNoise = New-FixtureConsumer -RosterIds @('06-16', '06-24')
-    $noiseDir = Join-Path $cNoise '.dkj\dkj-subagents\lenses'
+    $noiseDir = Join-Path $cNoise '.dkj\dkj-specialists\lenses'
     New-Item -ItemType Directory -Path $noiseDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $noiseDir 'README.md'), 'what lives in this directory')
     $r = Invoke-Ps -ScriptArgs @('-ConsumerPathOverride', $cNoise, '-CacheRootOverride', $cacheTwo)
@@ -1167,7 +1167,7 @@ try {
     #      a misplaced file of a KNOWN generation, and admitting it would downgrade a genuine finding to a
     #      yellow line saying nothing needs changing -- the inversion this marker exists to prevent.
     $cMisplaced = New-FixtureConsumer -RosterIds @('06-16', '06-24')
-    $misDir = Join-Path $cMisplaced '.dkj\dkj-subagents\lenses'
+    $misDir = Join-Path $cMisplaced '.dkj\dkj-specialists\lenses'
     New-Item -ItemType Directory -Path $misDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $misDir 'specialist-06-24-manual.md'), 'a manual in the wrong place')
     $r = Invoke-Ps -ScriptArgs @('-ConsumerPathOverride', $cMisplaced, '-CacheRootOverride', $cacheTwo)
@@ -1181,7 +1181,7 @@ try {
     #      nothing but letters and hyphens around it. A space, a date or a numeric suffix says nothing
     #      about a naming generation.
     $cScratch = New-FixtureConsumer -RosterIds @('06-16', '06-24')
-    $scrDir = Join-Path $cScratch '.dkj\dkj-subagents\lenses'
+    $scrDir = Join-Path $cScratch '.dkj\dkj-specialists\lenses'
     New-Item -ItemType Directory -Path $scrDir -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $scrDir '06-24 notes.md'), 'a scratch note')
     [System.IO.File]::WriteAllText((Join-Path $scrDir '2026-06-16-meeting.md'), 'a dated note')
@@ -1207,14 +1207,14 @@ try {
     #      git mv here that no plugin refresh ever performs. 06-16 on the current spelling stays present,
     #      so the case is the mixed one a half-finished rename leaves.
     $cRetired = New-FixtureConsumer -RosterIds @('06-16', '06-24') -SeamLensIds @('06-16')
-    $retDir = Join-Path $cRetired '.dkj\dkj-subagents\lenses'
+    $retDir = Join-Path $cRetired '.dkj\dkj-specialists\lenses'
     [System.IO.File]::WriteAllText((Join-Path $retDir '06-24-extension.md'), 'a lens under the retired spelling')
     $r = Invoke-Ps -ScriptArgs @('-ConsumerPathOverride', $cRetired, '-CacheRootOverride', $cacheTwo)
     Write-ChildStderr $r "retired spelling"
     Assert-NotMatch '\[LENS-NAMING\]' $r.Out 'retired spelling: the naming marker does NOT fire'
     Assert-NotMatch 'NOTHING IN THE REPO NEEDS CHANGING' $r.Out 'retired spelling: and nothing says no edit here helps'
-    Assert-Match "agent '06-24' .* under the retired spelling '\.dkj/dkj-subagents/lenses/06-24-extension\.md'" $r.Out 'retired spelling: the finding names the file'
-    Assert-Match 'git mv \.dkj/dkj-subagents/lenses/06-24-extension\.md \.dkj/dkj-subagents/lenses/specialist-06-24-lens\.md' $r.Out 'retired spelling: and the rename that repairs it'
+    Assert-Match "agent '06-24' .* under the retired spelling '\.dkj/dkj-specialists/lenses/06-24-extension\.md'" $r.Out 'retired spelling: the finding names the file'
+    Assert-Match 'git mv \.dkj/dkj-specialists/lenses/06-24-extension\.md \.dkj/dkj-specialists/lenses/specialist-06-24-lens\.md' $r.Out 'retired spelling: and the rename that repairs it'
     Assert-NotMatch "agent '06-24' .* has no repo-lens \(" $r.Out 'retired spelling: NOT the generic create-a-file line beside it'
     Assert-Match "agent '06-16' present in roster \+ lens" $r.Out 'retired spelling: the current-spelling lens is just present'
     Assert-Equal 1 $r.Code 'retired spelling: exit 1 -- the specialist really does run without its lens'
@@ -1265,7 +1265,7 @@ try {
     Assert-Match 'Summary: \d+ error\(s\)' $r.Out 'crafted id: the check still ran to completion'
 
     # --- Hook (roster-sessioncheck.ps1): soft, surfaces only [ERROR], always exit 0 ---------------
-    $Hook = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\hooks\roster-sessioncheck.ps1'
+    $Hook = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\hooks\roster-sessioncheck.ps1'
     # A stub "check" script with fixed output + exit code, so the hook is tested in isolation.
     function New-StubCheck {
         param([string]$Name, [string[]]$OutputLines, [int]$ExitCode)
@@ -1447,7 +1447,7 @@ try {
     # disable-model-invocation, and the reader of a SessionStart hook is the model, which cannot invoke it
     # and cannot even read the page saying so. So the assert is on the slash-command AND on the handover
     # -- a hint the reader cannot act on is the same failure #225 was about, one layer further in.
-    Assert-Match '/dkj-subagents-developers:sync-roster' $r.Out 'hook orphans-clean: points at the recovery command, not a repo path a consumer lacks'
+    Assert-Match '/dkj-specialists-developers:sync-roster' $r.Out 'hook orphans-clean: points at the recovery command, not a repo path a consumer lacks'
     Assert-Match 'TYPED by the repo owner' $r.Out 'hook orphans-clean: and says whose command it is, since the model reading this may not run it'
     Assert-NotMatch 'scripts/sync/check-roster-sync' $r.Out 'hook orphans-clean: no workshop-shaped path in a consumer-facing message'
 
@@ -1476,13 +1476,13 @@ try {
     #      genuinely be in sync, but leading with that answers a question nobody can act on yet -- the
     #      reader's first move is the install, not the roster.
     $stub = New-StubCheck -Name 'stub-not-installed' -ExitCode 0 -OutputLines @(
-        '  [NOT-INSTALLED-HERE] 1 of 2 enabled plugin(s) have no install record for this path (dkj-subagents-lifehub@dkj-marketplace) -- a session here will not load them.',
+        '  [NOT-INSTALLED-HERE] 1 of 2 enabled plugin(s) have no install record for this path (dkj-specialists-lifehub@dkj-marketplace) -- a session here will not load them.',
         '  [OK]    all present',
         'Summary: 0 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Equal 0 $r.Code 'hook not-installed: exit 0 (the hook never blocks)'
     Assert-Match 'not installed for this path' $r.Out 'hook not-installed: its own verdict line'
-    Assert-Match 'dkj-subagents-lifehub@dkj-marketplace' $r.Out 'hook not-installed: the marker reaches the session context, naming the plugin'
+    Assert-Match 'dkj-specialists-lifehub@dkj-marketplace' $r.Out 'hook not-installed: the marker reaches the session context, naming the plugin'
     Assert-NotMatch 'in sync' $r.Out 'hook not-installed: NOT reported as in sync'
     Assert-NotMatch 'drift found' $r.Out 'hook not-installed: NOT reported as drift either'
 
@@ -1491,7 +1491,7 @@ try {
     #       misleading about which end to start at. Same reasoning as [ORPHANS] in H8.
     $stub = New-StubCheck -Name 'stub-not-installed-drift' -ExitCode 1 -OutputLines @(
         "  [ERROR]  agent '06-24' has no roster row in CLAUDE.md -- add it to the roster.",
-        '  [NOT-INSTALLED-HERE] 1 of 1 enabled plugin(s) have no install record for this path (dkj-subagents-alpha@dkj-marketplace) -- a session here will not load them.',
+        '  [NOT-INSTALLED-HERE] 1 of 1 enabled plugin(s) have no install record for this path (dkj-specialists-alpha@dkj-marketplace) -- a session here will not load them.',
         'Summary: 1 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Match 'blocking finding\(s\)' $r.Out 'hook not-installed-drift: the drift branch still fires'
@@ -1503,7 +1503,7 @@ try {
     #       surface that still will not load.
     $stub = New-StubCheck -Name 'stub-not-installed-bootstrap' -ExitCode 0 -OutputLines @(
         '  [BOOTSTRAP] this repo has no lenses and no roster rows -- run the specialists-init skill.',
-        '  [NOT-INSTALLED-HERE] 1 of 1 enabled plugin(s) have no install record for this path (dkj-subagents-alpha@dkj-marketplace) -- a session here will not load them.',
+        '  [NOT-INSTALLED-HERE] 1 of 1 enabled plugin(s) have no install record for this path (dkj-specialists-alpha@dkj-marketplace) -- a session here will not load them.',
         'Summary: 0 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Match 'has not been set up yet' $r.Out 'hook not-installed-bootstrap: the bootstrap verdict still leads'
@@ -1526,7 +1526,7 @@ try {
     #      thing the hook can say, because a record administered at 'local' scope is reported by nothing
     #      else on the machine. Same argument that gave [BOOTSTRAP] its own line.
     $stub = New-StubCheck -Name 'stub-record-shape' -ExitCode 0 -OutputLines @(
-        "  [RECORD-SHAPE] 1 of 1 enabled plugin(s) have an install record for this path that differs from the assumed shape (dkj-subagents-alpha@dkj-marketplace).",
+        "  [RECORD-SHAPE] 1 of 1 enabled plugin(s) have an install record for this path that differs from the assumed shape (dkj-specialists-alpha@dkj-marketplace).",
         '  [OK]    all present',
         'Summary: 0 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
@@ -1537,7 +1537,7 @@ try {
     # forwarded detail lines that may say the state needs no action at all.
     Assert-Match 'say whether that needs action' $r.Out 'hook record-shape: the verdict is deferred to the lines it forwards'
     Assert-NotMatch 'its record is not the shape' $r.Out 'hook record-shape: the header no longer asserts a defect on their behalf'
-    Assert-Match 'dkj-subagents-alpha@dkj-marketplace' $r.Out 'hook record-shape: the marker reaches the session context, naming the plugin'
+    Assert-Match 'dkj-specialists-alpha@dkj-marketplace' $r.Out 'hook record-shape: the marker reaches the session context, naming the plugin'
     Assert-NotMatch 'in sync' $r.Out 'hook record-shape: NOT reported as in sync -- the whole point of the branch'
     Assert-NotMatch 'drift found' $r.Out 'hook record-shape: NOT reported as drift either'
 
@@ -1546,7 +1546,7 @@ try {
     #       run -- an [INFO] the hook suppresses is indistinguishable from no finding at all.
     $stub = New-StubCheck -Name 'stub-record-shape-drift' -ExitCode 1 -OutputLines @(
         "  [ERROR]  agent '06-24' has no roster row in CLAUDE.md -- add it to the roster.",
-        "  [RECORD-SHAPE] 1 of 1 enabled plugin(s) have an install record for this path that differs from the assumed shape (dkj-subagents-alpha@dkj-marketplace).",
+        "  [RECORD-SHAPE] 1 of 1 enabled plugin(s) have an install record for this path that differs from the assumed shape (dkj-specialists-alpha@dkj-marketplace).",
         'Summary: 1 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Match 'blocking finding\(s\)' $r.Out 'hook record-shape-drift: the drift branch still leads'
@@ -1557,8 +1557,8 @@ try {
     #       Ordering matters here -- not-installed leads, because its remedy comes first -- but neither may
     #       swallow the other.
     $stub = New-StubCheck -Name 'stub-both-install-markers' -ExitCode 0 -OutputLines @(
-        '  [NOT-INSTALLED-HERE] 1 of 2 enabled plugin(s) have no install record for this path (dkj-subagents-lifehub@dkj-marketplace).',
-        "  [RECORD-SHAPE] 1 of 2 enabled plugin(s) have an install record for this path that differs from the assumed shape (dkj-subagents-alpha@dkj-marketplace).",
+        '  [NOT-INSTALLED-HERE] 1 of 2 enabled plugin(s) have no install record for this path (dkj-specialists-lifehub@dkj-marketplace).',
+        "  [RECORD-SHAPE] 1 of 2 enabled plugin(s) have an install record for this path that differs from the assumed shape (dkj-specialists-alpha@dkj-marketplace).",
         'Summary: 0 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Match 'not installed for this path' $r.Out 'hook both-markers: the not-installed verdict leads'
@@ -1570,7 +1570,7 @@ try {
     #      neighbour will do: [BOOTSTRAP] advises running specialists-init, which this reader has just done
     #      successfully, and "in sync" is worse still for a repo whose roster is empty.
     $stub = New-StubCheck -Name 'stub-roster-pending' -ExitCode 0 -OutputLines @(
-        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 19 specialist(s) have a lens scaffold and no roster row in .dkj/dkj-subagents/SPECIALISTS.md.',
+        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 19 specialist(s) have a lens scaffold and no roster row in .dkj/dkj-specialists/SPECIALISTS.md.',
         'Summary: 0 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Equal 0 $r.Code 'hook roster-pending: exit 0 (the hook never blocks)'
@@ -1584,8 +1584,8 @@ try {
     #       alongside. The drift headline leads, but without the pending line the reader would be told one
     #       specialist is missing with no hint that the other eighteen are deliberately absent.
     $stub = New-StubCheck -Name 'stub-roster-pending-drift' -ExitCode 1 -OutputLines @(
-        "  [ERROR]  agent '06-24' has no repo-lens (.dkj/dkj-subagents/lenses/06-24-extension.md).",
-        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 18 specialist(s) have a lens scaffold and no roster row in .dkj/dkj-subagents/SPECIALISTS.md.',
+        "  [ERROR]  agent '06-24' has no repo-lens (.dkj/dkj-specialists/lenses/06-24-extension.md).",
+        '  [ROSTER-PENDING] this repo was bootstrapped but the roster is still empty: 18 specialist(s) have a lens scaffold and no roster row in .dkj/dkj-specialists/SPECIALISTS.md.',
         'Summary: 1 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Match 'blocking finding\(s\)' $r.Out 'hook roster-pending-drift: the drift branch leads'
@@ -1649,14 +1649,14 @@ try {
     Assert-Match "\[ERROR\].*invalid plugin id" $r.Out 'guardrail: malformed plugin id rejected'
 
     # --- 12. Cross-plugin orphan aggregation: TWO enabled plugins, each with its own orphan --------
-    #     Documented test-gap (see file header). 'dkj-subagents-alpha' ships agent 06-16, 'widgets' ships
+    #     Documented test-gap (see file header). 'dkj-specialists-alpha' ships agent 06-16, 'widgets' ships
     #     agent 07-07; both are satisfied (roster + own lens dir). 09-90 (lens under specialists'
     #     dir) and 09-91 (lens under widgets' dir) are backed by NEITHER plugin -- true orphans.
     #     Assertions prove: (1) 06-16/07-07 are NOT misreported as orphans by the OTHER plugin's
     #     pass (the union $allBackingIds must survive across both loop iterations, not just the
     #     last one), and (2) BOTH orphans surface -- not just the first plugin's -- via the
     #     '2 info signal(s)' summary count.
-    $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16') } -Plugin 'dkj-subagents-alpha'
+    $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16') } -Plugin 'dkj-specialists-alpha'
     $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('07-07') } -Plugin 'widgets' -KeepExisting
     $c = New-FixtureConsumer -RosterIds @('06-16', '07-07', '09-90', '09-91') -LensIds @('06-16', '09-90') `
         -ExtraEnabledPluginIds @('widgets@dkj-marketplace') `
@@ -1821,12 +1821,12 @@ try {
     Assert-NotMatch 'Repair the path in' $r.Out 'home-relative dead import: NOT the unconditional edit instruction -- that is what reverted a correct path in #2224'
 
     # 18d. Not every '@' is an import. The roster's own prose says a specialist can be invoked as
-    #      '@dkj-subagents-alpha:<name>', and a fenced block may quote an example import -- neither is a line
+    #      '@dkj-specialists-alpha:<name>', and a fenced block may quote an example import -- neither is a line
     #      the bootstrap wrote, and reporting either would train the reader to ignore this check.
     $c = New-FixtureConsumer -RosterIds @('06-16') -LensIds @('06-16') -ExtraRosterLines @(
         '',
-        '@dkj-subagents-developers:tessa',
-        'Invoke them directly as `@dkj-subagents-alpha:<name>`.',
+        '@dkj-specialists-developers:tessa',
+        'Invoke them directly as `@dkj-specialists-alpha:<name>`.',
         '```',
         '@this/is/an/example.md',
         '```'
@@ -1844,7 +1844,7 @@ try {
     #      claims a specialist is missing when nothing about the roster is wrong.
     $stub = New-StubCheck -Name 'stub-dead-import' -ExitCode 1 -OutputLines @(
         '  [SCOPE] check-roster-sync inspected C:\fixture\consumer (from CLAUDE_PROJECT_DIR)',
-        "  [ERROR]  the '@'-import '~/.claude/plugins/marketplaces/nope/personas/01-01-persona.md' in .dkj/dkj-subagents/SPECIALISTS.md points at a path which does not exist -- and Claude Code fails an unresolvable import SILENTLY.",
+        "  [ERROR]  the '@'-import '~/.claude/plugins/marketplaces/nope/personas/01-01-persona.md' in .dkj/dkj-specialists/SPECIALISTS.md points at a path which does not exist -- and Claude Code fails an unresolvable import SILENTLY.",
         'Summary: 1 error(s), 0 info signal(s).')
     $r = Invoke-Hook @('-CheckScriptOverride', $stub)
     Assert-Equal 0 $r.Code 'hook dead-import: exit 0 -- a finding is surfaced, never a block'
@@ -1934,7 +1934,7 @@ foreach ($g in @(@{ Name = 'check-roster-sync'; Path = $Script; Anchor = "\. \(J
     $anchor = [regex]::Match($src, $g.Anchor)
     Assert-Equal $true ($guard.Success -and $anchor.Success -and $guard.Index -lt $anchor.Index) "$($g.Name): the guard runs before anything that could fail on that host"
 }
-Assert-Equal ([System.IO.File]::ReadAllText($Script)) ([System.IO.File]::ReadAllText((Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\scripts\sync\check-roster-sync.ps1'))) 'the plugin mirror of check-roster-sync carries the same guard'
+Assert-Equal ([System.IO.File]::ReadAllText($Script)) ([System.IO.File]::ReadAllText((Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\scripts\sync\check-roster-sync.ps1'))) 'the plugin mirror of check-roster-sync carries the same guard'
 
 Write-Host "`nResult: $($script:pass) pass, $($script:fail) fail." -ForegroundColor $(if ($script:fail -gt 0) { 'Red' } else { 'Green' })
 if ($script:fail -gt 0) { exit 1 }

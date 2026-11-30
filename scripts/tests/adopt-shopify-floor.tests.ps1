@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for scripts/task/adopt-shopify-floor.ps1 -- the command that places dkj-subagents-shopify's operational
+    Tests for scripts/task/adopt-shopify-floor.ps1 -- the command that places dkj-specialists-shopify's operational
     floor in a consuming Shopify repo.
 
 .DESCRIPTION
@@ -194,7 +194,7 @@ try {
     Assert-True ($ldw -match "-Since '2026-11-18'") 'workflow: carries the floor it was given'
     Assert-True ($ldw -match 'repository: DKJ-Solutions/dkj-marketplace') 'workflow: fetches the scripts from the plugin source repo -- adopt-ci-floor''s mechanism'
     Assert-True ($ldw -match '(?m)^\s+ref: abc123 # v9\.9\.9$') 'workflow: the scripts are pinned to the release ref it was handed'
-    Assert-True ($ldw -match 'plugins/dkj-subagents/dkj-subagents-shopify/scripts/task/live-direct-writes\.ps1') 'workflow: runs the plugin''s own script, not a copy'
+    Assert-True ($ldw -match 'plugins/dkj-specialists/dkj-specialists-shopify/scripts/task/live-direct-writes\.ps1') 'workflow: runs the plugin''s own script, not a copy'
     Assert-True ($ldw -match '(?m)^\s+issues: write$' -and $ldw -match '(?m)^\s+contents: read$') 'workflow: least privilege -- read the history, write the one issue'
     Assert-True ($ldw -match 'cron:') 'workflow: scheduled'
     Assert-True ($ldw -notmatch '(?m)^\s+push:') 'workflow: no push trigger (it would run the file from the pushed branch)'

@@ -15,7 +15,7 @@
 
     ONE WORD COVERS THE CHAIN FOR ONE RELEASE (the owner's decision on #4402, November 23, 2026):
 
-      1. THE WORD IS THE LIVE-PUSH MARKER ON THIS COMMAND LINE. guard-live-theme (dkj-subagents-shopify)
+      1. THE WORD IS THE LIVE-PUSH MARKER ON THIS COMMAND LINE. guard-live-theme (dkj-specialists-shopify)
          refuses any line that runs this script without it (its rule 6), because every act below happens
          inside a script that guard cannot read. So this script never checks for the marker itself, and
          never prints it: the line a person authorises is theirs to write.
@@ -24,7 +24,7 @@
 
     THE STEPS, AND IT STOPS AT THE FIRST REFUSAL:
 
-      1 preflight  live-preflight (dkj-subagents-shopify), unchanged, with -ResultPath; refused = stop.
+      1 preflight  live-preflight (dkj-specialists-shopify), unchanged, with -ResultPath; refused = stop.
       2 promote    the promotion PR, trunk into the deploy branch -- an open one is reused.
       3 checks     the PR's required checks, polled until they settle; a failure or the timeout stops.
                    The merge below bypasses the deploy ruleset, so THIS wait is the gate it would have been.
@@ -231,7 +231,7 @@ $appChanged = $true
 # === 1 preflight =====================================================================================
 if (Test-Runs 'preflight') {
     Write-Step 'preflight' 'live-preflight, unchanged -- every gate, the drift and write-back reads, the backup.'
-    try { $preflight = Resolve-PluginScript -Plugin 'dkj-subagents-shopify' -RelativePath 'scripts\task\live-preflight.ps1' }
+    try { $preflight = Resolve-PluginScript -Plugin 'dkj-specialists-shopify' -RelativePath 'scripts\task\live-preflight.ps1' }
     catch { Stop-GoLive 'preflight' $_.Exception.Message }
     $resultPath = Join-Path ([System.IO.Path]::GetTempPath()) ("go-live-preflight-{0}.json" -f [guid]::NewGuid().ToString('N'))
     $pfArgs = @('-ResultPath', $resultPath, '-BackupTimeoutMinutes', [string]$A.BackupMin)

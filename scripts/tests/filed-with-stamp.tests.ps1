@@ -54,11 +54,11 @@ Assert-Equal 1 @(Get-CreatedIssueRef -Text @(Get-FiledWithResponseText -Value 'h
 $admin = '{"version":2,"plugins":{
   "dkj-repo-workflow@dkj-marketplace":[{"scope":"project","projectPath":"C:\\repo\\store","version":"6.18.0"},{"scope":"project","projectPath":"C:\\repo\\other","version":"6.10.0"}],
   "dkj-repo-workflow-bwj@dkj-marketplace":[{"scope":"user","version":"6.17.0"}],
-  "dkj-subagents-alpha@dkj-marketplace":[{"scope":"project","projectPath":"C:\\repo\\store","version":"6.18.0"},{"scope":"project","projectPath":"C:\\repo\\store\\","version":"6.16.0"}]
+  "dkj-specialists-alpha@dkj-marketplace":[{"scope":"project","projectPath":"C:\\repo\\store","version":"6.18.0"},{"scope":"project","projectPath":"C:\\repo\\store\\","version":"6.16.0"}]
 }}' | ConvertFrom-Json
 Assert-Equal '6.18.0' (Get-FiledWithVersion -Admin $admin -Name 'dkj-repo-workflow' -ProjectDir 'c:\repo\store\') 'this checkout''s record, matched case-insensitively and without the trailing separator'
 Assert-Equal '6.17.0' (Get-FiledWithVersion -Admin $admin -Name 'dkj-repo-workflow-bwj' -ProjectDir 'C:\repo\store') 'a pathless record where none names this checkout'
-Assert-Equal '' (Get-FiledWithVersion -Admin $admin -Name 'dkj-subagents-alpha' -ProjectDir 'C:\repo\store') 'two disagreeing records are no one version'
+Assert-Equal '' (Get-FiledWithVersion -Admin $admin -Name 'dkj-specialists-alpha' -ProjectDir 'C:\repo\store') 'two disagreeing records are no one version'
 Assert-Equal '' (Get-FiledWithVersion -Admin $admin -Name 'dkj-repo-workflow' -ProjectDir 'C:\repo\gone') 'no record for this checkout is no version'
 Assert-Equal '' (Get-FiledWithVersion -Admin $null -Name 'dkj-repo-workflow' -ProjectDir 'C:\repo\store') 'nor is an unreadable file'
 

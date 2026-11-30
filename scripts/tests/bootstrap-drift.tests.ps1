@@ -18,7 +18,7 @@
 #>
 
 # What this suite's live-tree walks read (#3309): the core-team payload, copied whole into its fixtures, and its persona pages.
-# gate-selection: walks plugins/dkj-subagents/*
+# gate-selection: walks plugins/dkj-specialists/*
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot   = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
@@ -26,19 +26,19 @@ $RepoRoot   = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 # JUDGING THIS SUITE'S OWN FIXTURE git CALLS -- issue #1635. See the lib for why an unjudged fixture
 # command is worse than an unjudged production one, and why the count decides the exit code.
 . (Join-Path $PSScriptRoot '..\lib\fixture-git-lib.ps1')
-$Bootstrap  = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\skills\specialists-init\bootstrap.ps1'
+$Bootstrap  = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\skills\specialists-init\bootstrap.ps1'
 $DriftLint  = Join-Path $RepoRoot 'scripts\lint\check-consumer-drift.ps1'
 $Fixture    = Join-Path ([System.IO.Path]::GetTempPath()) "specialists-init-test-fixture-$PID-$([guid]::NewGuid().ToString('n'))"
 # Where a FRESH consumer's lenses land as of the seam (issue #221): one flat directory, no per-plugin
 # segment, because <group>-<id> is unique family-wide.
-$Pp         = '.dkj\dkj-subagents\lenses'
-$Seam       = '.dkj\dkj-subagents'
-$SeamInclusion = '.dkj\dkj-subagents\SPECIALISTS.md'
-$SeamImport = '@.dkj/dkj-subagents/SPECIALISTS.md'
+$Pp         = '.dkj\dkj-specialists\lenses'
+$Seam       = '.dkj\dkj-specialists'
+$SeamInclusion = '.dkj\dkj-specialists\SPECIALISTS.md'
+$SeamImport = '@.dkj/dkj-specialists/SPECIALISTS.md'
 # The pre-seam plugin path (family = claude-specialists). Still READ by every reader, and still WRITTEN
 # for a consumer that already has a lens tree there -- the bootstrap never relocates one.
-$PpLegacy   = '.claude\plugins\claude-specialists\dkj-subagents-alpha'
-$PersonaSrc = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-alpha\personas\specialist-01-01-persona.md'
+$PpLegacy   = '.claude\plugins\claude-specialists\dkj-specialists-alpha'
+$PersonaSrc = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-alpha\personas\specialist-01-01-persona.md'
 
 $script:pass = 0
 $script:fail = 0
@@ -251,7 +251,7 @@ try {
         Assert-Equal 0 @(Get-ChildItem -LiteralPath $jOutScripts -Recurse -Force).Count 'junction: nothing was written through the scripts/ junction'
         Assert-True ($rj.Out -match '\[refused\] lens-only [^\r\n]*specialist-01-01-lens\.md') 'junction: a persona lens is reported refused'
         Assert-True ($rj.Out -match '\[refused\] lens scaffold ') 'junction: a subagent lens scaffold is reported refused'
-        Assert-True ($rj.Out -match '\[refused\] \.dkj/dkj-subagents/SPECIALISTS\.md') 'junction: SPECIALISTS.md is reported refused'
+        Assert-True ($rj.Out -match '\[refused\] \.dkj/dkj-specialists/SPECIALISTS\.md') 'junction: SPECIALISTS.md is reported refused'
         Assert-True ($rj.Out -match '\[refused\] script scaffold scripts/repo-config\.ps1') 'junction: the repo-config scaffold is reported refused'
         Assert-True ($rj.Out -match 'file\(s\) refused') 'junction: the summary counts the refusals'
         Assert-True (Test-Path -LiteralPath (Join-Path $jRoot 'CLAUDE.md') -PathType Leaf) 'junction: CLAUDE.md, outside both junctions, is still created'
@@ -375,7 +375,7 @@ try {
     # Without this, a file the bootstrap just wrote is classified as authored and kept forever --
     # adoption exactly as irreversible as specialists-teardown promises it is not.
     Write-Host "bootstrap.ps1 -- the core-only scaffold stays removable by the teardown" -ForegroundColor Cyan
-    $teardownScript = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\skills\specialists-teardown\teardown.ps1'
+    $teardownScript = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\skills\specialists-teardown\teardown.ps1'
     function Test-TeardownSeesGenerated {
         param([string]$Path)
         # The classifier alone, lifted out of the script text: running the whole teardown here would
@@ -410,7 +410,7 @@ try {
     if (Test-Path -LiteralPath $FixtureWf) { Remove-Item -Recurse -Force -LiteralPath $FixtureWf }
     New-Item -ItemType Directory -Path (Join-Path $FixtureWf '.claude') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $FixtureWf '.claude\settings.json'),
-        '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true } }', $Utf8NoBom)
+        '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true } }', $Utf8NoBom)
     $rWf = Invoke-Script -Path $Bootstrap -ScriptArgs @('-ConsumerRoot', $FixtureWf)
     Assert-Equal 0 $rWf.Code 'workflow plugin: bootstrap exit 0'
     $rcScaffold = Join-Path $FixtureWf 'scripts\repo-config.ps1'
@@ -478,7 +478,7 @@ try {
         # THE DEFECT ITSELF. Without this the paste produces a valid settings file with no plugin
         # surface at all -- 3 -> 0 SessionStart hooks, 6 -> 0 skills, 15 -> 0 subagents, and no message
         # (the state #1076 measured). Both plugins, because losing one is the same failure for that one.
-        foreach ($id in @('dkj-subagents-alpha@dkj-marketplace', 'dkj-repo-workflow@dkj-marketplace')) {
+        foreach ($id in @('dkj-specialists-alpha@dkj-marketplace', 'dkj-repo-workflow@dkj-marketplace')) {
             Assert-True (@($wfObj.enabledPlugins.PSObject.Properties | Where-Object { $_.Name -eq $id }).Count -eq 1) `
                 "workflow plugin: the merged file KEEPS enabledPlugins['$id'] -- the key a whole-file paste deleted (#1124)"
         }
@@ -525,7 +525,7 @@ try {
     # written for it.
     Assert-True ($rWf.Out -match '(?s)"id":\s*"dkj-repo-workflow@dkj-marketplace",\s*\r?\n\s*"extensions":\s*\[\s*\]') `
         'workflow plugin: the agent-less plugin IS in the register proposal, with an empty extensions array (#1084)'
-    Assert-True ($rWf.Out -match '(?s)"id":\s*"dkj-subagents-alpha@dkj-marketplace",\s*\r?\n\s*"extensions":\s*\["01-01"') `
+    Assert-True ($rWf.Out -match '(?s)"id":\s*"dkj-specialists-alpha@dkj-marketplace",\s*\r?\n\s*"extensions":\s*\["01-01"') `
         'workflow plugin: and the agent-bearing plugin still carries its ids -- the widening did not flatten the inventory'
     # The notice is the other half of the repair: it was worded as a missing DIRECTORY, so the reader
     # had to infer several hundred lines later what it meant for the manifest they were about to paste.
@@ -574,10 +574,10 @@ try {
     if (Test-Path -LiteralPath $FixtureMp) { Remove-Item -Recurse -Force -LiteralPath $FixtureMp }
     New-Item -ItemType Directory -Path (Join-Path $FixtureMp '.claude') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $FixtureMp '.claude\settings.json'),
-        '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true, "somewidget@some-other-marketplace": true } }', $Utf8NoBom)
+        '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true, "somewidget@some-other-marketplace": true } }', $Utf8NoBom)
     $rMp = Invoke-Script -Path $Bootstrap -ScriptArgs @('-ConsumerRoot', $FixtureMp)
     Assert-Equal 0 $rMp.Code 'marketplace scope: bootstrap exit 0 with a foreign plugin enabled'
-    Assert-True ($rMp.Out -match 'dkj-subagents-alpha@dkj-marketplace') 'marketplace scope: our own plugins are in the proposal'
+    Assert-True ($rMp.Out -match 'dkj-specialists-alpha@dkj-marketplace') 'marketplace scope: our own plugins are in the proposal'
     Assert-True ($rMp.Out -match 'dkj-repo-workflow@dkj-marketplace') 'marketplace scope: including the agent-less one (#1084)'
     Assert-True (-not ($rMp.Out -match 'somewidget@some-other-marketplace')) 'marketplace scope: a plugin of ANOTHER marketplace is NOT in the proposal'
     # And it says so where the reader is, rather than dropping it in silence -- the same rule the skip
@@ -606,7 +606,7 @@ try {
     $hookCmd = 'powershell -File C:\uadded\check.ps1 && echo <done>'
     [System.IO.File]::WriteAllText((Join-Path $FixtureEsc '.claude\settings.json'), (@'
 {
-  "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": true },
+  "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true },
   "permissions": { "allow": null },
   "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": "HOOKCMD" } ] } ] }
 }
@@ -639,7 +639,7 @@ try {
     Invoke-FixtureGitIn $FixtureIgn init --quiet
     [System.IO.File]::WriteAllText((Join-Path $FixtureIgn '.gitignore'), ".claude/settings.json`n", $Utf8NoBom)
     [System.IO.File]::WriteAllText((Join-Path $FixtureIgn '.claude\settings.json'),
-        '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": true }, "env": { "SOME_TOKEN": "x" } }', $Utf8NoBom)
+        '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true }, "env": { "SOME_TOKEN": "x" } }', $Utf8NoBom)
     $rIgn = Invoke-Script -Path $Bootstrap -ScriptArgs @('-ConsumerRoot', $FixtureIgn)
     Assert-Equal 0 $rIgn.Code 'ignore-gap: bootstrap exit 0'
     Assert-True ($rIgn.Out -match 'gitignored here and the merged copy beside it is NOT') `
@@ -707,7 +707,7 @@ try {
     # ONE [ERROR] IS THE DESIGNED STATE SINCE AUGUST 14, 2026, and it is not about anything the
     # bootstrap wrote: the workflow folder (dkj-policy/) arrives through the workflow plugin's
     # own adopt-dkj-repo-workflow skill (Part 1), a step AFTER the bootstrap -- the same split that keeps
-    # specialists-init (dkj-subagents-alpha) out of workflow-specific territory. So the guarantee #226 bought is
+    # specialists-init (dkj-specialists-alpha) out of workflow-specific territory. So the guarantee #226 bought is
     # asserted at its true width: every FUNCTION the bootstrap scaffolds satisfies the contract, and
     # the single finding left is the pointer at that next step.
     Assert-Equal 1 $rc.Code 'scaffolds vs contract: exit-code 1 -- the one finding is the workflow-folder pointer, by design'
@@ -723,12 +723,12 @@ try {
     # --- 1c3. Get-RosterPath must POINT AT THE SEAM, not merely exist (inbound #333) -----------------
     #     Present-and-wrong was the actual defect, and it was invisible to the assertion above. The
     #     scaffold said 'CLAUDE.md' -- where the roster lived before the seam existed -- while this same
-    #     bootstrap writes the roster slot into .dkj/dkj-subagents/SPECIALISTS.md and its own next-steps
+    #     bootstrap writes the roster slot into .dkj/dkj-specialists/SPECIALISTS.md and its own next-steps
     #     block says the roster does NOT go in CLAUDE.md. So on a freshly bootstrapped consumer the check
     #     read a file containing only the @-import, found no roster rows, and reported every specialist as
     #     missing -- naming the wrong file as the place to fix it. Measured on a virgin profile: nineteen
     #     [ERROR] lines on the documented happy path.
-    Assert-True ($rcText -match [regex]::Escape("'.dkj/dkj-subagents/SPECIALISTS.md'")) 'roster path: the scaffold points at the seam inclusion'
+    Assert-True ($rcText -match [regex]::Escape("'.dkj/dkj-specialists/SPECIALISTS.md'")) 'roster path: the scaffold points at the seam inclusion'
     Assert-True (-not ($rcText -match "RosterPath = 'CLAUDE\.md'")) 'roster path: and NOT at CLAUDE.md, which the bootstrap itself rules out'
     # The placeholder must be gone: a consumer receiving the literal token would be worse off than with the
     # wrong-but-real path this replaced.
@@ -762,7 +762,7 @@ try {
             # below would pass or fail for the wrong reason.
             New-Item -ItemType Directory -Path (Join-Path $gitFix '.claude') -Force | Out-Null
             [System.IO.File]::WriteAllText((Join-Path $gitFix '.claude\settings.json'),
-                '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true } }', $Utf8NoBom)
+                '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true, "dkj-repo-workflow@dkj-marketplace": true } }', $Utf8NoBom)
             $rg = Invoke-Script -Path $Bootstrap -ScriptArgs @('-ConsumerRoot', $gitFix)
             Assert-Equal 0 $rg.Code "git derivation ($Label): bootstrap exit 0"
             $txt = [System.IO.File]::ReadAllText((Join-Path $gitFix 'scripts\repo-config.ps1'), [System.Text.Encoding]::UTF8)
@@ -806,7 +806,7 @@ try {
     Write-Host "bootstrap.ps1 -- the skill doc lists every persona the payload ships (inbound #275)" -ForegroundColor Cyan
     $personaIds = @(
         # Both persona sources since the split (#4211): the core team's and the developers team's.
-        Get-ChildItem -LiteralPath @((Split-Path $PersonaSrc -Parent), (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\personas')) -Filter '*-persona.md' -File |
+        Get-ChildItem -LiteralPath @((Split-Path $PersonaSrc -Parent), (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\personas')) -Filter '*-persona.md' -File |
             ForEach-Object { if ($_.BaseName -match '^specialist-(\d{2}-\d{2})-persona$') { $Matches[1] } }
     )
     Assert-True ($personaIds.Count -gt 0) "payload ships personas ($($personaIds.Count))"
@@ -842,19 +842,19 @@ try {
     $cacheRoot = Join-Path $Fixture 'cache\dkj-marketplace'
     $ownCache  = Join-Path $cacheRoot 'specialists\1.4.0'
     New-Item -ItemType Directory -Path $ownCache -Force | Out-Null
-    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\*') -Destination $ownCache -Recurse
+    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\*') -Destination $ownCache -Recurse
     # The core team sits beside it, as a real install has it (#4211): the bootstrap reads Chris from there.
-    $coreCache = Join-Path $cacheRoot 'dkj-subagents-alpha\1.4.0'
+    $coreCache = Join-Path $cacheRoot 'dkj-specialists-alpha\1.4.0'
     New-Item -ItemType Directory -Path $coreCache -Force | Out-Null
-    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-alpha\*') -Destination $coreCache -Recurse
+    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-alpha\*') -Destination $coreCache -Recurse
     foreach ($v in '1.9.0', '1.10.0') {
-        New-Item -ItemType Directory -Path (Join-Path $cacheRoot "dkj-subagents-lifehub\$v\agents") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $cacheRoot "dkj-specialists-lifehub\$v\agents") -Force | Out-Null
     }
-    [System.IO.File]::WriteAllText((Join-Path $cacheRoot 'dkj-subagents-lifehub\1.9.0\agents\04-88-agent.md'), "---`nname: oldie`nid: 88`ngroup: 04`n---`nfixture")
-    [System.IO.File]::WriteAllText((Join-Path $cacheRoot 'dkj-subagents-lifehub\1.10.0\agents\04-99-agent.md'), "---`nname: newest`nid: 99`ngroup: 04`n---`nfixture")
+    [System.IO.File]::WriteAllText((Join-Path $cacheRoot 'dkj-specialists-lifehub\1.9.0\agents\04-88-agent.md'), "---`nname: oldie`nid: 88`ngroup: 04`n---`nfixture")
+    [System.IO.File]::WriteAllText((Join-Path $cacheRoot 'dkj-specialists-lifehub\1.10.0\agents\04-99-agent.md'), "---`nname: newest`nid: 99`ngroup: 04`n---`nfixture")
     $cacheConsumer = Join-Path $Fixture 'cache-consumer'
     New-Item -ItemType Directory -Path (Join-Path $cacheConsumer '.claude') -Force | Out-Null
-    [System.IO.File]::WriteAllText((Join-Path $cacheConsumer '.claude\settings.json'), '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true, "dkj-subagents-developers@dkj-marketplace": true, "dkj-subagents-lifehub@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText((Join-Path $cacheConsumer '.claude\settings.json'), '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true, "dkj-specialists-lifehub@dkj-marketplace": true } }')
     $cachedBootstrap = Join-Path $ownCache 'skills\specialists-init\bootstrap.ps1'
     $rc = Invoke-Script -Path $cachedBootstrap -ScriptArgs @('-ConsumerRoot', $cacheConsumer)
     Assert-Equal 0 $rc.Code 'version cache: bootstrap exit 0'
@@ -880,24 +880,24 @@ try {
     $mp = 'mp-fixture'
     # The cache directory is named after the PLUGIN, and the bootstrap derives its own name from exactly
     # that segment -- so this has to be the same plugin the clone below carries. It said 'specialists'
-    # while the clone said 'dkj-subagents-alpha' for the length of one rename sweep, and the symptom was precisely
+    # while the clone said 'dkj-specialists-alpha' for the length of one rename sweep, and the symptom was precisely
     # what this scenario exists to catch: the @-import fell back to the version-pinned cache path,
     # because the durable clone it was looking for was under a name nothing had put there.
     # Since the split (#4211) the bootstrap runs from the developers team and reads Chris from the core team
     # beside it, so both are cached and both are in the clone.
-    $cacheInit = Join-Path $pluginsRoot "cache\$mp\dkj-subagents-developers\9.9.9"
+    $cacheInit = Join-Path $pluginsRoot "cache\$mp\dkj-specialists-developers\9.9.9"
     New-Item -ItemType Directory -Path $cacheInit -Force | Out-Null
-    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\*') -Destination $cacheInit -Recurse
-    $cacheCore = Join-Path $pluginsRoot "cache\$mp\dkj-subagents-alpha\9.9.9"
+    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\*') -Destination $cacheInit -Recurse
+    $cacheCore = Join-Path $pluginsRoot "cache\$mp\dkj-specialists-alpha\9.9.9"
     New-Item -ItemType Directory -Path $cacheCore -Force | Out-Null
-    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-alpha\*') -Destination $cacheCore -Recurse
-    $cloneDevP = Join-Path $pluginsRoot "marketplaces\$mp\plugins\dkj-subagents\dkj-subagents-developers\personas"
+    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-alpha\*') -Destination $cacheCore -Recurse
+    $cloneDevP = Join-Path $pluginsRoot "marketplaces\$mp\plugins\dkj-specialists\dkj-specialists-developers\personas"
     New-Item -ItemType Directory -Path $cloneDevP -Force | Out-Null
-    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\personas\*') -Destination $cloneDevP -Recurse
+    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\personas\*') -Destination $cloneDevP -Recurse
     # Versionless marketplaces clone with (at minimum) the personas under plugins/<plugin>/.
-    $cloneP = Join-Path $pluginsRoot "marketplaces\$mp\plugins\dkj-subagents\dkj-subagents-alpha\personas"
+    $cloneP = Join-Path $pluginsRoot "marketplaces\$mp\plugins\dkj-specialists\dkj-specialists-alpha\personas"
     New-Item -ItemType Directory -Path $cloneP -Force | Out-Null
-    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-alpha\personas\*') -Destination $cloneP -Recurse
+    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-alpha\personas\*') -Destination $cloneP -Recurse
     $durConsumer = Join-Path $Fixture 'durable-consumer'
     New-Item -ItemType Directory -Path $durConsumer -Force | Out-Null
     $rd = Invoke-Script -Path (Join-Path $cacheInit 'skills\specialists-init\bootstrap.ps1') -ScriptArgs @('-ConsumerRoot', $durConsumer)
@@ -905,7 +905,7 @@ try {
     # The body import now lives in SPECIALISTS.md, not in CLAUDE.md -- so that is where the durability
     # property has to be asserted. Reading the wrong file here would make this pass vacuously.
     $durIncl = [System.IO.File]::ReadAllText((Join-Path $durConsumer $SeamInclusion), [System.Text.Encoding]::UTF8)
-    Assert-True ($durIncl -match [regex]::Escape("marketplaces/$mp/plugins/dkj-subagents/dkj-subagents-alpha/personas/specialist-01-01-persona.md")) 'durable body path: @-import points to the marketplaces clone'
+    Assert-True ($durIncl -match [regex]::Escape("marketplaces/$mp/plugins/dkj-specialists/dkj-specialists-alpha/personas/specialist-01-01-persona.md")) 'durable body path: @-import points to the marketplaces clone'
     Assert-True (-not ($durIncl -match '/cache/')) 'durable body path: @-import does NOT point to the version-pinned cache'
     # And CLAUDE.md itself must be free of the cache path too -- the one line it carries is repo-relative.
     $durMd = [System.IO.File]::ReadAllText((Join-Path $durConsumer 'CLAUDE.md'), [System.Text.Encoding]::UTF8)
@@ -927,15 +927,15 @@ try {
     Write-Host "bootstrap.ps1 -- own-plugin dual-version cache: the RUNNING payload wins, not the highest (#2426)" -ForegroundColor Cyan
     # The running plugin is the developers team since the split (#4211); 04-18 ships there. The core team
     # it reads Chris from is the 1.4.0 copy 2b placed.
-    $dualOld = Join-Path $cacheRoot 'dkj-subagents-developers\1.4.0'
-    $dualNew = Join-Path $cacheRoot 'dkj-subagents-developers\1.10.0'
+    $dualOld = Join-Path $cacheRoot 'dkj-specialists-developers\1.4.0'
+    $dualNew = Join-Path $cacheRoot 'dkj-specialists-developers\1.10.0'
     New-Item -ItemType Directory -Path $dualOld -Force | Out-Null
-    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\*') -Destination $dualOld -Recurse
+    Copy-Item -Path (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\*') -Destination $dualOld -Recurse
     New-Item -ItemType Directory -Path (Join-Path $dualNew 'subagents') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $dualNew 'subagents\specialist-04-99-subagent.md'), "---`nname: fictional`nid: 99`ngroup: 04`n---`nfixture: the higher-numbered, non-running cached version")
     $dualConsumer = Join-Path $Fixture 'own-dual-version-consumer'
     New-Item -ItemType Directory -Path (Join-Path $dualConsumer '.claude') -Force | Out-Null
-    [System.IO.File]::WriteAllText((Join-Path $dualConsumer '.claude\settings.json'), '{ "enabledPlugins": { "dkj-subagents-developers@dkj-marketplace": true } }')
+    [System.IO.File]::WriteAllText((Join-Path $dualConsumer '.claude\settings.json'), '{ "enabledPlugins": { "dkj-specialists-developers@dkj-marketplace": true } }')
     $dualBootstrap = Join-Path $dualOld 'skills\specialists-init\bootstrap.ps1'
     $rdual = Invoke-Script -Path $dualBootstrap -ScriptArgs @('-ConsumerRoot', $dualConsumer)
     Assert-Equal 0 $rdual.Code 'own dual-version cache: bootstrap exit 0'
@@ -951,7 +951,7 @@ try {
     # the loop never even reaches the "no agents/ directory" branch, and without the notice a reader had no
     # way to tell this apart from a directory that legitimately has nothing further to scaffold.
     Write-Host "bootstrap.ps1 -- an agents directory that recognises nothing prints a [notice] (#2426)" -ForegroundColor Cyan
-    $noticePlugin = 'dkj-subagents-noshape'
+    $noticePlugin = 'dkj-specialists-noshape'
     New-Item -ItemType Directory -Path (Join-Path $cacheRoot "$noticePlugin\1.0.0\subagents") -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $cacheRoot "$noticePlugin\1.0.0\subagents\readme-agent.md"), 'not shaped like a subagent def at all')
     $noticeConsumer = Join-Path $Fixture 'notice-consumer'

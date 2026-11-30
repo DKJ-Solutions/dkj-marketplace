@@ -10,7 +10,7 @@
     why the sibling check reported them as ALIASED and no grep in either repo would ever have found
     the other.
 
-    IT IS dkj-subagents-shopify AND NOT bwj-development, WHICH IS A DEPARTURE FROM THE #1881 RULING'S
+    IT IS dkj-specialists-shopify AND NOT bwj-development, WHICH IS A DEPARTURE FROM THE #1881 RULING'S
     DEFAULT AND NOT FROM ITS REASONING. That ruling sends what the two stores share to dkj-repo-workflow-bwj
     unless it is obviously universal, and its test for the exception is a demonstrated reader outside
     the two stores. This bullet does not need that test, because the ruling's axis is the wrong axis
@@ -709,7 +709,7 @@ function Format-ThemeArchiveManifest {
     $verifier = ([string]$VerifierPath).Trim()
 
     $lines = @()
-    $lines += '# Shopify theme archive manifest -- written by dkj-subagents-shopify''s archive-theme.'
+    $lines += '# Shopify theme archive manifest -- written by dkj-specialists-shopify''s archive-theme.'
     $lines += '#'
     $lines += '# THIS FILE IS THE RECEIPT, NOT THE BACKUP. The bytes live in theme-archive/, which is'
     $lines += '# gitignored and does not survive the machines named below. This file is committed, so'

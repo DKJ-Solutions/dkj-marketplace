@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Regression tests for scripts/lib/theme-archive-rules.ps1 -- the decisions dkj-subagents-shopify's
+    Regression tests for scripts/lib/theme-archive-rules.ps1 -- the decisions dkj-specialists-shopify's
     theme archive is built on (issue #1886 candidate 4).
 
 .DESCRIPTION

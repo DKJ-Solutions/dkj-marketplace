@@ -22,7 +22,7 @@
           from <plugin-dir>/personas/<g>-<id>-persona.md (inbound #204 -- see the persona note below).
       (b) The consumer's roster. Its path comes from Get-RosterPath in scripts/repo-config.ps1
           (repo-root-relative; the bootstrap scaffolds it to the seam inclusion
-          .dkj/dkj-subagents/SPECIALISTS.md, which is where specialists-init writes the roster slot --
+          .dkj/dkj-specialists/SPECIALISTS.md, which is where specialists-init writes the roster slot --
           it used to scaffold 'CLAUDE.md' and that made this check read a file holding only the
           @-import, inbound #333). 'CLAUDE.md' remains the fallback when repo-config is absent
           entirely. "Present in the roster" is decided by scanning the
@@ -30,7 +30,7 @@
           deliberately NOT a brittle table parser).
       (c) The lens files, looked up via Get-LensDirCandidates (check-report-lib.ps1 -- the same source
           the writers use, issues #179 and #221): the canonical seam
-          .dkj/dkj-subagents/lenses/<g>-<id>-extension.md, the pre-seam
+          .dkj/dkj-specialists/lenses/<g>-<id>-extension.md, the pre-seam
           .claude/plugins/claude-specialists/<plugin>/ path that is still written for a consumer with a
           tree there, a non-canonical family segment left behind by a pre-#179 bootstrap, and the
           legacy .claude/extensions/<g>-<id>-extension.md.
@@ -173,7 +173,7 @@ if ([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {
 . (Join-Path $PSScriptRoot '..\lib\command-probe-lib.ps1')
 
 # Get-NextFenceState (issue #2536): the import scan skips fenced blocks the CommonMark way. Mirrored
-# beside this script into dkj-subagents-developers, so the relative path resolves there too.
+# beside this script into dkj-specialists-developers, so the relative path resolves there too.
 . (Join-Path $PSScriptRoot '..\lib\fence-lib.ps1')
 
 Set-StrictMode -Version Latest
@@ -416,7 +416,7 @@ function Get-RetiredLensPath {
 }
 
 # The directories a lens may live in WITHOUT being off-path -- what the writers actually produce today,
-# canonical first. Candidates 0 and 1 of Get-LensDirCandidates: the seam .dkj/dkj-subagents/lenses/
+# canonical first. Candidates 0 and 1 of Get-LensDirCandidates: the seam .dkj/dkj-specialists/lenses/
 # (issue #221, where a FRESH consumer's lenses land) and the pre-seam .claude/plugins/<family>/<plugin>/
 # path (where Get-LensWriteDir still writes for a consumer that already has a tree there). Neither is a
 # misalignment, so neither belongs in the off-path report.
@@ -983,7 +983,7 @@ if ($enabledIds.Count -gt 0) {
 # holds the other way round. Only the state where neither exists is "never bootstrapped".
 #
 # The seam directory belongs in this scan, and its absence was the same pre-seam hardcode as
-# Get-OnPathLensDirs': a consumer whose lenses live in .dkj/dkj-subagents/lenses/ (i.e. any consumer
+# Get-OnPathLensDirs': a consumer whose lenses live in .dkj/dkj-specialists/lenses/ (i.e. any consumer
 # bootstrapped since #221) looked lens-less here, so one empty roster slot was enough to declare it
 # never bootstrapped -- and the [BOOTSTRAP] line would then swallow every real finding behind advice to
 # run specialists-init on a repo that already has its whole lens tree in place.
@@ -1216,7 +1216,7 @@ foreach ($plugId in ($enabledIds | Sort-Object -Unique)) {
                     # The finding names the spelling a reader should CREATE, not every spelling the check
                     # looked for (#2130): this line is advice, and offering two names invites the reader to
                     # pick the one that is on its way out.
-                    Write-Failure "$kind '$id' ($plugIdShown) has no repo-lens (.dkj/dkj-subagents/lenses/$(Get-SpecialistFileName -Kind Lens -Id $id), the pre-seam .claude/plugins/$(Get-LensFamily)/$name/ path, or the legacy .claude/extensions/ path)."
+                    Write-Failure "$kind '$id' ($plugIdShown) has no repo-lens (.dkj/dkj-specialists/lenses/$(Get-SpecialistFileName -Kind Lens -Id $id), the pre-seam .claude/plugins/$(Get-LensFamily)/$name/ path, or the legacy .claude/extensions/ path)."
                 }
             }
         }
@@ -1261,7 +1261,7 @@ foreach ($plugId in ($enabledIds | Sort-Object -Unique)) {
                     # disable-model-invocation, so a session reading this cannot invoke it and cannot
                     # read the page that would explain the route. Check 33 holds every printed
                     # message to this; the reasoning in full is at the [BOOTSTRAP] marker below.
-                    Write-Info "lens '$id' ($plugIdShown) header still names '$staleName' (agent is now '$current') -- type /dkj-subagents-developers:sync-roster to reconcile the header; that command is reserved for explicit user invocation, so an agent has to hand it to the repo owner."
+                    Write-Info "lens '$id' ($plugIdShown) header still names '$staleName' (agent is now '$current') -- type /dkj-specialists-developers:sync-roster to reconcile the header; that command is reserved for explicit user invocation, so an agent has to hand it to the repo owner."
                 }
             }
         }
@@ -1330,14 +1330,14 @@ if ($suppressedForBootstrap -gt 0) {
     # "Ask the user to run ..." -- correct for the model and odd for the OWNER, who reads this same line
     # on their own terminal and is not a third party to themselves. Naming the command and stating who
     # must type it serves both: the owner reads an instruction they can follow, the model reads a
-    # handover it can make. The '/dkj-subagents-developers:' prefix is deliberate and load-bearing -- before this fix
+    # handover it can make. The '/dkj-specialists-developers:' prefix is deliberate and load-bearing -- before this fix
     # that string appeared in no shipped file in either plugin, so a model that correctly gave up had to
     # reconstruct the command it was handing over.
     #
     # The 'adopt-dkj-repo-workflow' line in the contract check stays a bare imperative on purpose: that
     # skill has no such flag, so its reader CAN comply. The rule is not a phrasing convention -- it is
     # that a message must not name a skill barred to the reader it addresses.
-    Write-Host "  [BOOTSTRAP] the specialists plugin is enabled here but this repo has not been set up yet: no repo lenses and no roster rows exist, so all $suppressedForBootstrap specialist(s) would each be reported missing twice over. Nothing is broken -- the subagents work; what is missing is the orchestrator and the repo-specific setup. Run /dkj-subagents-developers:specialists-init to put them in place -- that command must be TYPED by the repo owner, because the skill is reserved for explicit user invocation and an agent cannot start it. It is additive and never overwrites anything you have written." -ForegroundColor Yellow
+    Write-Host "  [BOOTSTRAP] the specialists plugin is enabled here but this repo has not been set up yet: no repo lenses and no roster rows exist, so all $suppressedForBootstrap specialist(s) would each be reported missing twice over. Nothing is broken -- the subagents work; what is missing is the orchestrator and the repo-specific setup. Run /dkj-specialists-developers:specialists-init to put them in place -- that command must be TYPED by the repo owner, because the skill is reserved for explicit user invocation and an agent cannot start it. It is additive and never overwrites anything you have written." -ForegroundColor Yellow
 }
 
 if ($suppressedForRosterPending -gt 0) {

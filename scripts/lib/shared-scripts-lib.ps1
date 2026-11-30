@@ -89,7 +89,7 @@ function Get-SharedScriptPairs {
         @{
             Name   = 'check-roster-sync'
             Source = 'scripts\sync\check-roster-sync.ps1'
-            Plugin = 'dkj-subagents-developers'
+            Plugin = 'dkj-specialists-developers'
             Skill  = 'sync-roster'
             # All three exist so the test suite can point the check at a fixture instead of the real
             # machine. A consumer never types them, and documenting them would invite someone to.
@@ -659,7 +659,7 @@ function Get-SharedScriptPairs {
             # THE REPARSE-POINT GUARD (#2533), checked before every write into a file a consumer already
             # has. A leaf with no dependencies, mirrored into each plugin that carries such a writer:
             # dkj-repo-workflow (adopt-workflow-folder, claude-md-import-lib), dkj-repo-workflow-bwj
-            # (claude-md-import-lib-bwj) and dkj-subagents-developers (specialists-init's bootstrap.ps1).
+            # (claude-md-import-lib-bwj) and dkj-specialists-developers (specialists-init's bootstrap.ps1).
             Name    = 'write-target-lib'
             Source  = 'scripts\lib\write-target-lib.ps1'
             Plugin  = 'dkj-repo-workflow'
@@ -690,14 +690,14 @@ function Get-SharedScriptPairs {
         @{
             Name    = 'write-target-lib-alpha'
             Source  = 'scripts\lib\write-target-lib.ps1'
-            Plugin  = 'dkj-subagents-developers'
+            Plugin  = 'dkj-specialists-developers'
             LibOnly = $true
         },
         @{
             # THE ONE FENCE TRACKER (#2536), Get-NextFenceState. A leaf with no dependencies, mirrored
             # into each plugin that carries a reader of it: dkj-repo-workflow (measure-context-lib, pr-body-lib,
             # pr-issues-lib, entry-scaffold-lib), dkj-repo-workflow-bwj (measure-context-lib-bwj) and
-            # dkj-subagents-developers (check-roster-sync).
+            # dkj-specialists-developers (check-roster-sync).
             Name    = 'fence-lib'
             Source  = 'scripts\lib\fence-lib.ps1'
             Plugin  = 'dkj-repo-workflow'
@@ -712,7 +712,7 @@ function Get-SharedScriptPairs {
         @{
             Name    = 'fence-lib-alpha'
             Source  = 'scripts\lib\fence-lib.ps1'
-            Plugin  = 'dkj-subagents-developers'
+            Plugin  = 'dkj-specialists-developers'
             LibOnly = $true
         },
         @{
@@ -731,13 +731,13 @@ function Get-SharedScriptPairs {
             #
             # ITS READERS ARE THE THREE ROOT RESOLVERS, and they are already mirrored across exactly
             # these three plugins -- check-report-lib into all three, consumer-check-lib and
-            # source-repo-guard-lib into dkj-repo-workflow, source-repo-guard-lib into dkj-subagents-shopify.
+            # source-repo-guard-lib into dkj-repo-workflow, source-repo-guard-lib into dkj-specialists-shopify.
             # check-report-lib loads this one UNGUARDED at file scope, so a payload missing it would
             # fail on load rather than degrade: these three entries are what makes that safe, and they
             # are the reason the other two readers guard instead (their own comments say which and why).
             Name    = 'repo-root-lib'
             Source  = 'scripts\lib\repo-root-lib.ps1'
-            Plugin  = 'dkj-subagents-developers'
+            Plugin  = 'dkj-specialists-developers'
             LibOnly = $true
         },
         @{
@@ -749,13 +749,13 @@ function Get-SharedScriptPairs {
         @{
             Name    = 'repo-root-lib-shopify'
             Source  = 'scripts\lib\repo-root-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
             Name    = 'check-report-lib'
             Source  = 'scripts\lib\check-report-lib.ps1'
-            Plugin  = 'dkj-subagents-developers'
+            Plugin  = 'dkj-specialists-developers'
             LibOnly = $true
         },
         @{
@@ -784,19 +784,19 @@ function Get-SharedScriptPairs {
             # and for the same mechanical reason: a script may only dot-source a lib that ships in ITS
             # OWN plugin, because the mirror resolves '..\lib\' inside the plugin it landed in.
             #
-            # WHY dkj-subagents-shopify NEEDS ITS OWN COPY: four of its shared scripts -- adopt-shopify-floor,
+            # WHY dkj-specialists-shopify NEEDS ITS OWN COPY: four of its shared scripts -- adopt-shopify-floor,
             # archive-theme, push-preview and sync-main -- resolve their repo root through
             # Resolve-RepoRootOrFail, which lives here. Without this entry each of them ships pointing at
             # a file that plugin does not have, and every one fails ON LOAD in a consumer: strictly worse
             # than the unjudged .Trim() #1917 is about, which at least ran wherever git could answer.
             #
             # MEASURED RATHER THAN REASONED: the four mirrors were generated, shipped and read back
-            # before this entry existed, and plugins/dkj-subagents/dkj-subagents-shopify/scripts/lib/ held no
+            # before this entry existed, and plugins/dkj-specialists/dkj-specialists-shopify/scripts/lib/ held no
             # check-report-lib.ps1. The lint gate passed over it -- check 8 proves a registered mirror
             # matches its source and has no opinion about a dot-source naming a file no entry produces.
             Name    = 'check-report-lib-shopify'
             Source  = 'scripts\lib\check-report-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -825,7 +825,7 @@ function Get-SharedScriptPairs {
         @{
             # THE FALSE-POSITIVE MACHINERY A PreToolUse COMMAND GUARD NEEDS (issue #1669), dot-sourced
             # by hooks/guard-working-copy.ps1. It exists as a lib rather than inside that hook because
-            # this repo already ships a second command guard -- dkj-subagents-shopify's guard-live-theme.ps1 --
+            # this repo already ships a second command guard -- dkj-specialists-shopify's guard-live-theme.ps1 --
             # whose header records what learning these exemptions the hard way cost it, and #1669's
             # point is that the second guard must not pay that price again.
             #
@@ -847,11 +847,11 @@ function Get-SharedScriptPairs {
             # precedent -- read its two banners for why a second entry rather than a list of mirrors,
             # and why the name carries the plugin. Nothing here needs restating.
             #
-            # WHY dkj-subagents-shopify NEEDS ITS OWN COPY: hooks/guard-live-theme.ps1 dot-sources this
+            # WHY dkj-specialists-shopify NEEDS ITS OWN COPY: hooks/guard-live-theme.ps1 dot-sources this
             # lib instead of carrying the heredoc stripping, the here-string stripping, the
             # leading-command reader and the segment split itself -- which is where all of it was
             # learned, and which is why #1669 extracted it from that file in the first place. A plugin
-            # must not reach into another plugin's tree: dkj-repo-workflow and dkj-subagents-shopify are
+            # must not reach into another plugin's tree: dkj-repo-workflow and dkj-specialists-shopify are
             # separately versioned and separately installed, and a Shopify consumer may run this team
             # without the workflow plugin, so a cross-plugin dot-source is a dependency a version
             # mismatch breaks silently.
@@ -862,7 +862,7 @@ function Get-SharedScriptPairs {
             # consumer, so the hook degrades to matching the whole payload and says so on stderr.
             Name    = 'command-guard-lib-shopify'
             Source  = 'scripts\lib\command-guard-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -902,17 +902,17 @@ function Get-SharedScriptPairs {
             # up -- read its two banners for why a second entry rather than a list of mirrors, and why the
             # name carries the plugin. Nothing here needs restating.
             #
-            # WHY dkj-subagents-shopify NEEDS ITS OWN COPY (inbound #1181, September 1, 2026): sync-main.ps1 became
+            # WHY dkj-specialists-shopify NEEDS ITS OWN COPY (inbound #1181, September 1, 2026): sync-main.ps1 became
             # a caller. Its five git network calls ran unguarded and unbounded -- the same hang #1179
             # measured, in the script that pushes a commit holding a third party's in-flight edits -- and
-            # the guard lives in this lib. dkj-subagents-shopify and dkj-repo-workflow are separately
+            # the guard lives in this lib. dkj-specialists-shopify and dkj-repo-workflow are separately
             # versioned and separately installed, and a Shopify consumer may run the first without the
             # second, so reaching into the workflow plugin's cache would be a dependency a version
             # mismatch breaks silently. sync-main.ps1's dot-source is UNGUARDED for the matching reason:
             # a payload missing this file must fail at load, not push unbounded.
             Name    = 'native-capture-lib-shopify'
             Source  = 'scripts\lib\native-capture-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -920,7 +920,7 @@ function Get-SharedScriptPairs {
             # above -- read check-report-lib-workflow's banner for why a second entry rather than a list
             # of mirrors, and why the name carries the plugin. Nothing there needs restating.
             #
-            # WHY dkj-subagents-shopify NEEDS ITS OWN COPY: it is the entry above that needs it. The gate's
+            # WHY dkj-specialists-shopify NEEDS ITS OWN COPY: it is the entry above that needs it. The gate's
             # publish sites live in native-capture-lib.ps1, which is mirrored into this plugin too, and
             # their guarded dot-source resolves '..\lib\run-progress-lib.ps1' INSIDE the plugin the mirror
             # landed in. Registered only for dkj-repo-workflow, a Shopify consumer running this team without the
@@ -933,7 +933,7 @@ function Get-SharedScriptPairs {
             # released before this one.
             Name    = 'run-progress-lib-shopify'
             Source  = 'scripts\lib\run-progress-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -963,7 +963,7 @@ function Get-SharedScriptPairs {
             # dkj-repo-workflow's cache would be a dependency a version mismatch breaks silently.
             Name    = 'hook-check-lib-alpha'
             Source  = 'scripts\lib\hook-check-lib.ps1'
-            Plugin  = 'dkj-subagents-developers'
+            Plugin  = 'dkj-specialists-developers'
             LibOnly = $true
         },
         @{
@@ -992,7 +992,7 @@ function Get-SharedScriptPairs {
             # arrived the way the argument for sharing is usually only made in hindsight: the same
             # mechanism was repaired TWICE on one day, in two neighbouring scripts, by two branches that
             # were open at the same time and did not know about each other -- inbound #1190 in
-            # dkj-subagents-shopify's sync-main.ps1 and #1191 in the workflow plugin's prune-merged.ps1. Both
+            # dkj-specialists-shopify's sync-main.ps1 and #1191 in the workflow plugin's prune-merged.ps1. Both
             # repairs were correct. By the evening the copies had already diverged, over the comparer the
             # map is keyed with: one ordinal with a comment saying why git refs are case-sensitive, the
             # other a bare '@{}'. That is #81's and #815's argument arriving from the inside, so it is
@@ -1008,7 +1008,7 @@ function Get-SharedScriptPairs {
             LibOnly = $true
         },
         @{
-            # The second mirror of merged-pr-lib. dkj-subagents-shopify and dkj-repo-workflow are separately
+            # The second mirror of merged-pr-lib. dkj-specialists-shopify and dkj-repo-workflow are separately
             # versioned and separately installed, and a Shopify consumer may run the first without the
             # second, so reaching into the workflow plugin's cache would be a dependency a version
             # mismatch breaks silently -- the same reason native-capture-lib is registered twice five
@@ -1017,7 +1017,7 @@ function Get-SharedScriptPairs {
             # standing.
             Name    = 'merged-pr-lib-shopify'
             Source  = 'scripts\lib\merged-pr-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -1332,7 +1332,7 @@ function Get-SharedScriptPairs {
             # measured drifting within a day.
             Name    = 'ref-print-lib-shopify'
             Source  = 'scripts\lib\ref-print-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -1373,7 +1373,7 @@ function Get-SharedScriptPairs {
             # The caller here is that plugin's own native-capture-lib copy, which dot-sources this one.
             Name    = 'command-probe-lib-shopify'
             Source  = 'scripts\lib\command-probe-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -1383,7 +1383,7 @@ function Get-SharedScriptPairs {
             # already does for the same caller.
             Name    = 'command-probe-lib-alpha'
             Source  = 'scripts\lib\command-probe-lib.ps1'
-            Plugin  = 'dkj-subagents-developers'
+            Plugin  = 'dkj-specialists-developers'
             LibOnly = $true
         },
         @{
@@ -1548,7 +1548,7 @@ function Get-SharedScriptPairs {
             # THE SECOND MIRROR OF THE SAME SOURCE (issue #1689, September 9, 2026), on
             # native-capture-lib-shopify's and merged-pr-lib-shopify's precedent -- read either of those for
             # the argument in full. Convert-GitQuotedPath moved in here from sync-rules.ps1, and sync-main.ps1
-            # dot-sources this file directly and unguarded for it, so dkj-subagents-shopify needs its own copy:
+            # dot-sources this file directly and unguarded for it, so dkj-specialists-shopify needs its own copy:
             # the two plugins are separately versioned and separately installed, and a cross-plugin path is a
             # dependency a version mismatch breaks silently.
             #
@@ -1558,7 +1558,7 @@ function Get-SharedScriptPairs {
             # id. It never called the function it defined, so losing it cost that file nothing.
             Name    = 'git-porcelain-lib-shopify'
             Source  = 'scripts\lib\git-porcelain-lib.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -1575,7 +1575,7 @@ function Get-SharedScriptPairs {
         },
         @{
             # THE LIVE-PUSH RECORD (#2570, #2586, September 28, 2026): its format, its parser, and the
-            # "is this entry live" rule. Its WRITER is live-preflight (dkj-subagents-shopify) and its READER
+            # "is this entry live" rule. Its WRITER is live-preflight (dkj-specialists-shopify) and its READER
             # is cut-release (dkj-repo-workflow), and the two documents the reader builds from it -- the GitHub
             # body and the audience note -- contradicted each other at a BWJ store's v1.3.0 because each had
             # decided "live" on its own. So the format is one file, mirrored into both plugins and held
@@ -1590,7 +1590,7 @@ function Get-SharedScriptPairs {
             # The same file, for its writer. See the entry one up.
             Name    = 'live-record-lib-shopify'
             Source  = 'scripts\lib\live-record-lib.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -1997,13 +1997,13 @@ function Get-SharedScriptPairs {
             # clone into the plugin cache and writes nothing into a repo. So every refreshed consumer met
             # a standing [ERROR] and a guard with a known hole in it.
             #
-            # IT TRAVELS IN dkj-subagents-shopify RATHER THAN IN THE CORE TEAM, and that is the same call issue
-            # #776 argued from both directions: specialists-init is dkj-subagents-developers' skill, so teaching it the
+            # IT TRAVELS IN dkj-specialists-shopify RATHER THAN IN THE CORE TEAM, and that is the same call issue
+            # #776 argued from both directions: specialists-init is dkj-specialists-developers' skill, so teaching it the
             # two Shopify seam functions would give the core team knowledge of an add-on it must not
             # depend on. The plugin that owns the guard owns the answer to the guard.
             Name   = 'adopt-shopify-floor'
             Source = 'scripts\task\adopt-shopify-floor.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             Skill  = 'adopt-shopify-floor'
             # A fixture root, so the suite can adopt into a scratch tree instead of a real Shopify repo --
             # and so the marketplace refusal can be bypassed in a repo that is one. A consumer never types
@@ -2011,14 +2011,14 @@ function Get-SharedScriptPairs {
             SkillParamsExempt = @('RootOverride', 'SharedRefOverride')
         },
         @{
-            # THE GUARD LIB HAS TO REACH dkj-subagents-shopify TOO, now that a shared script travels there. It only
+            # THE GUARD LIB HAS TO REACH dkj-specialists-shopify TOO, now that a shared script travels there. It only
             # ever fires from inside the copy a reader wrongly ran, so a version that stayed behind in
             # dkj-repo-workflow's mirror could never fire for adopt-shopify-floor. Registered per plugin
             # rather than per script for the same reason check-report-lib is: the pair names a destination,
             # and one destination cannot serve two.
             Name    = 'source-repo-guard-lib'
             Source  = 'scripts\lib\source-repo-guard-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -2347,7 +2347,7 @@ function Get-SharedScriptPairs {
             # repeat would be exactly as invisible as the first.
             #
             # IT TRAVELS IN dkj-repo-workflow for the reason claim-issue does, and it is the same split: the
-            # RULE lives in the orchestrator's manual in dkj-subagents-alpha (Chris owes a reconciliation
+            # RULE lives in the orchestrator's manual in dkj-specialists-alpha (Chris owes a reconciliation
             # step after a fan-out), the MECHANISM sits here with the other git mechanics -- new-branch,
             # park-cycle, prune-merged. Nothing in it knows what a specialist is.
             #
@@ -2389,14 +2389,14 @@ function Get-SharedScriptPairs {
             # has done since. One consumer recorded that procedure reverting merged work three times in
             # one week.
             #
-            # IT TRAVELS IN dkj-subagents-shopify, like adopt-shopify-floor and for the same reason: the plugin
+            # IT TRAVELS IN dkj-specialists-shopify, like adopt-shopify-floor and for the same reason: the plugin
             # that owns the live theme owns the step that reads from it. It depends on NO workflow plugin
             # at all -- every seam it reads is fetched through Get-Command, so a consumer that enables no
             # workflow gets identical behaviour. That was written when a second workflow existed to name
             # as the comparison; the guarantee is the same one, stated against the case that remains.
             Name   = 'sync-main'
             Source = 'scripts\task\sync-main.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             Skill  = 'sync-main'
             # A fixture root, so the suite can drive the script against a scratch tree instead of a real
             # store -- and so the marketplace refusal can be bypassed in a repo that is one. A consumer
@@ -2418,11 +2418,11 @@ function Get-SharedScriptPairs {
             # script and passed in.
             Name    = 'sync-rules'
             Source  = 'scripts\lib\sync-rules.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
-            # The preview push (inbound #805, August 21, 2026). IT TRAVELS IN dkj-subagents-shopify for the same
+            # The preview push (inbound #805, August 21, 2026). IT TRAVELS IN dkj-specialists-shopify for the same
             # reason sync-main does: the plugin that owns the live theme owns the estate around it. It
             # depends on NEITHER workflow plugin -- every seam it reads, the branch-name flattening
             # included, is fetched through Get-Command.
@@ -2440,7 +2440,7 @@ function Get-SharedScriptPairs {
             # theme at all, so what is left to share is a push, which is the same call everywhere.
             Name   = 'push-preview'
             Source = 'scripts\task\push-preview.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             Skill  = 'push-preview'
             # A fixture root, as for sync-main: a consumer never types it, and documenting it would invite
             # someone to.
@@ -2458,7 +2458,7 @@ function Get-SharedScriptPairs {
             # questions would give two different answers to the same one.
             Name    = 'preview-theme'
             Source  = 'scripts\lib\preview-theme.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -2474,12 +2474,12 @@ function Get-SharedScriptPairs {
             # cannot run the npm .ps1 shim 'shopify' actually resolves to. Reasons in the lib's header.
             Name    = 'shopify-cli-lib'
             Source  = 'scripts\lib\shopify-cli-lib.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
             # The theme archive (issue #1886 candidate 4, September 13, 2026). IT TRAVELS IN
-            # dkj-subagents-shopify for the same reason sync-main and push-preview do: the plugin that
+            # dkj-specialists-shopify for the same reason sync-main and push-preview do: the plugin that
             # owns the live theme owns the estate around it. That is a DEPARTURE from the #1881
             # ruling's default -- which sends what the two BWJ stores share to dkj-repo-workflow-bwj -- and
             # the reason is that the ruling's axis is the wrong axis here. Archiving a theme is not a
@@ -2500,7 +2500,7 @@ function Get-SharedScriptPairs {
             # that script was. The command is printed for the caller to run as its own visible act.
             Name   = 'archive-theme'
             Source = 'scripts\task\archive-theme.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             Skill  = 'archive-theme'
             # A fixture root, as for sync-main and push-preview: a consumer never types it, and
             # documenting it would invite someone to.
@@ -2525,7 +2525,7 @@ function Get-SharedScriptPairs {
             # the script and passed in.
             Name    = 'theme-archive-rules'
             Source  = 'scripts\lib\theme-archive-rules.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -2533,9 +2533,9 @@ function Get-SharedScriptPairs {
             # owns, what a backup is called, when a duplicate has finished filling, which backup rotates
             # out, and which previews a sweep may remove.
             #
-            # IT TRAVELS IN dkj-subagents-shopify RATHER THAN dkj-repo-workflow-bwj, WHICH IS NOT WHERE THE
+            # IT TRAVELS IN dkj-specialists-shopify RATHER THAN dkj-repo-workflow-bwj, WHICH IS NOT WHERE THE
             # ISSUE ASKED FOR IT. The #1881 ruling sends what the two BWJ stores share to that plugin --
-            # and names the exception this falls under in the same breath: dkj-subagents-shopify
+            # and names the exception this falls under in the same breath: dkj-specialists-shopify
             # 'already owns the theme mechanisms', and its own README says the chapters there are
             # 'policy, never mechanism'. Backing up a theme and sweeping an estate are Shopify craft,
             # not BWJ practice; any Shopify repo wants a verified backup and a prefix-keyed sweep. What
@@ -2554,7 +2554,7 @@ function Get-SharedScriptPairs {
             # would be a way to disarm a guard. The seam answers are read by the scripts and passed in.
             Name    = 'theme-lifecycle-rules'
             Source  = 'scripts\lib\theme-lifecycle-rules.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -2562,7 +2562,7 @@ function Get-SharedScriptPairs {
             # which of a release's changed files actually exist on a theme, which tag the range starts
             # at, the push command's shape, and whether a run's steps add up to "allowed".
             #
-            # IT TRAVELS IN dkj-subagents-shopify for the same reason theme-lifecycle-rules does, one
+            # IT TRAVELS IN dkj-specialists-shopify for the same reason theme-lifecycle-rules does, one
             # entry up: a live theme push is Shopify craft rather than BWJ practice -- any repo serving a
             # theme has to decide which of its changed files exist on one. What IS BWJ's is the policy
             # binding this to their release day, and that stays a page in dkj-repo-workflow-bwj.
@@ -2583,7 +2583,7 @@ function Get-SharedScriptPairs {
             # guard. The seam answers are read by the script and passed in.
             Name    = 'live-push-rules'
             Source  = 'scripts\lib\live-push-rules.ps1'
-            Plugin  = 'dkj-subagents-shopify'
+            Plugin  = 'dkj-specialists-shopify'
             LibOnly = $true
         },
         @{
@@ -2591,7 +2591,7 @@ function Get-SharedScriptPairs {
             # #2509, September 26, 2026). That script derives the push list days before release day, and
             # the issue asked for it to reuse the preflight's derivation rather than copy it. The plugin's
             # scripts may not reach a second plugin's libs -- a store forwards to them from the plugin
-            # cache, where dkj-subagents-shopify's folder is not a sibling path anybody can rely on -- so
+            # cache, where dkj-specialists-shopify's folder is not a sibling path anybody can rely on -- so
             # the reuse is a registered mirror: one source, held byte-identical in both plugins by check 8.
             #
             # A MIRROR AND NOT A MOVE. The preflight still owns these rules, and nothing in dkj-repo-workflow-bwj
@@ -2624,7 +2624,7 @@ function Get-SharedScriptPairs {
             # IT ROTATES ONLY AFTER THAT VERDICT, so there is never a window with no backup at all.
             Name   = 'backup-live-theme'
             Source = 'scripts\task\backup-live-theme.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             Skill  = 'theme-lifecycle'
             # A fixture root, as for sync-main, push-preview and archive-theme: a consumer never types
             # it, and documenting it would invite someone to.
@@ -2650,7 +2650,7 @@ function Get-SharedScriptPairs {
             # guard's absolute default absolute.
             Name   = 'sweep-preview-themes'
             Source = 'scripts\task\sweep-preview-themes.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             Skill  = 'theme-lifecycle'
             SkillParamsExempt = @('RootOverride')
         },
@@ -2673,7 +2673,7 @@ function Get-SharedScriptPairs {
             # minutes first.
             Name   = 'live-preflight'
             Source = 'scripts\task\live-preflight.ps1'
-            Plugin = 'dkj-subagents-shopify'
+            Plugin = 'dkj-specialists-shopify'
             Skill  = 'live-preflight'
             # A fixture root, as for sync-main, push-preview, archive-theme and the two lifecycle
             # scripts: a consumer never types it, and documenting it would invite someone to.

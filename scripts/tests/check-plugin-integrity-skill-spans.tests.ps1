@@ -399,8 +399,8 @@ try {
     Assert-True (-not ($r17.Out -match '\[skill-description\] plugins/')) 'scenario 17: no [skill-description] finding on the fixture as written'
 
     Write-Host "check 48 -- a model-invocable description past 250 characters is a finding; a barred one is not" -ForegroundColor Cyan
-    $sdAlphaPath = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-alpha\SKILL.md'
-    $sdBetaPath = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-beta\SKILL.md'
+    $sdAlphaPath = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-alpha\SKILL.md'
+    $sdBetaPath = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-beta\SKILL.md'
     $sdAlphaOrig = [System.IO.File]::ReadAllText($sdAlphaPath)
     $sdBetaOrig = [System.IO.File]::ReadAllText($sdBetaPath)
     $sdLong = 'x' * 251
@@ -409,7 +409,7 @@ try {
     [System.IO.File]::WriteAllText($sdBetaPath, ("---`nname: skill-beta`ndescription: " + ('y' * 400) + "`ndisable-model-invocation: true`n---`n`n# Skill Beta`n"), $Utf8NoBom)
     $r18 = Invoke-Integrity -FixtureRoot $Fixture
     Assert-Equal 1 $r18.Code 'scenario 18: exit 1 -- an over-long model-invocable description fails the gate'
-    Assert-True ($r18.Out -match '\[skill-description\] plugins/dkj-subagents/dkj-subagents-alpha/skills/skill-alpha/SKILL\.md has a 252-character description') 'scenario 18: the finding names skill-alpha and its length (two folded lines joined by one space)'
+    Assert-True ($r18.Out -match '\[skill-description\] plugins/dkj-specialists/dkj-specialists-alpha/skills/skill-alpha/SKILL\.md has a 252-character description') 'scenario 18: the finding names skill-alpha and its length (two folded lines joined by one space)'
     Assert-True (-not ($r18.Out -match '\[skill-description\] plugins/.*skill-beta')) 'scenario 18: the barred skill-beta, 400 characters long, is not a finding'
     [System.IO.File]::WriteAllText($sdAlphaPath, $sdAlphaOrig, $Utf8NoBom)
     [System.IO.File]::WriteAllText($sdBetaPath, $sdBetaOrig, $Utf8NoBom)

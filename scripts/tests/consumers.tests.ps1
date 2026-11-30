@@ -108,7 +108,7 @@ function Invoke-HookIsolated {
 
 # Builds a fixture consumer with settings.json + given extensions. -Layout chooses where the
 # lenses live: 'legacy' (.claude/extensions/) or 'plugins'
-# (.claude/plugins/claude-specialists/dkj-subagents-alpha/, since life-hub parity).
+# (.claude/plugins/claude-specialists/dkj-specialists-alpha/, since life-hub parity).
 # -Root defaults to $Fixture (every pre-#1821 call site) and exists so the arm-4 nested-checkout
 # scenarios (#1821) can build a consumer at a path that itself sits INSIDE another, separately
 # git-init'd directory -- $Fixture's own parent is the shared system temp folder, which is not a
@@ -117,12 +117,12 @@ function New-FixtureConsumer {
     param([string[]]$ExtensionIds, [bool]$PluginEnabled = $true, [string]$Layout = 'legacy', [string]$Root = $Fixture)
     if (Test-Path -LiteralPath $Root) { Remove-Item -Recurse -Force -LiteralPath $Root }
     $extDir = if ($Layout -eq 'plugins') {
-        Join-Path $Root '.claude\plugins\claude-specialists\dkj-subagents-alpha'
+        Join-Path $Root '.claude\plugins\claude-specialists\dkj-specialists-alpha'
     } else {
         Join-Path $Root '.claude\extensions'
     }
     New-Item -ItemType Directory -Path $extDir -Force | Out-Null
-    $enabled = if ($PluginEnabled) { '{ "dkj-subagents-alpha@dkj-marketplace": true }' } else { '{ }' }
+    $enabled = if ($PluginEnabled) { '{ "dkj-specialists-alpha@dkj-marketplace": true }' } else { '{ }' }
     $settings = '{ "enabledPlugins": ' + $enabled + ' }'
     [System.IO.File]::WriteAllText((Join-Path $Root '.claude\settings.json'), $settings)
     foreach ($id in $ExtensionIds) {
@@ -143,7 +143,7 @@ function New-FixtureManifest {
         # string form -- what every manifest but the two BWJ ones still carries -- would stop being
         # exercised at all.
         $LocalCheckout = 'nonexistent-fixture-path',
-        [string]$Plugin = 'dkj-subagents-alpha@dkj-marketplace',
+        [string]$Plugin = 'dkj-specialists-alpha@dkj-marketplace',
         # The register's own name for the consumer. A parameter since #1808: it is what the network
         # read turns into an API owner and name, so a scenario has to be able to hand it a slug the
         # guard must refuse.
@@ -184,7 +184,7 @@ function New-StubWorkshop {
 
 # Overwrites the fixture's settings.json to enable exactly these ids (helper for check 5 / the
 # [UNLISTED] scenarios, #1775). New-FixtureConsumer only ever enables the one hardcoded plugin id
-# ('dkj-subagents-alpha@dkj-marketplace'), and check 5's whole subject is a SECOND id sitting
+# ('dkj-specialists-alpha@dkj-marketplace'), and check 5's whole subject is a SECOND id sitting
 # beside it that the manifest does not list -- so those scenarios need a settings.json this helper can
 # shape freely, written AFTER New-FixtureConsumer (which rebuilds $Fixture from scratch and would wipe
 # this file if called afterwards).
@@ -415,7 +415,7 @@ try {
     # identical to the character once the '-- plugin:' header is filtered out. Found live in this repo's
     # own register while verifying the consumer-name fix, so the plugin id is part of the fix, not a
     # nice-to-have.
-    Assert-Match '\[ERROR\]\s+fixture/consumer / dkj-subagents-alpha@dkj-marketplace:' $r.Out 'missing extension: the ERROR line names the consumer AND the plugin block it belongs to'
+    Assert-Match '\[ERROR\]\s+fixture/consumer / dkj-specialists-alpha@dkj-marketplace:' $r.Out 'missing extension: the ERROR line names the consumer AND the plugin block it belongs to'
 
     # --- 3. Plugin not enabled -> exit 1 --------------------------------------------------------
     New-FixtureConsumer -ExtensionIds @('06-29') -PluginEnabled $false
@@ -435,7 +435,7 @@ try {
     #     reader who cross-referenced the two gates learned to trust neither.
     New-FixtureConsumer -ExtensionIds @('06-29') -PluginEnabled $false
     [System.IO.File]::WriteAllText((Join-Path $Fixture '.claude\settings.local.json'),
-        '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
+        '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }')
     $mf = New-FixtureManifest -Extensions @('06-29')
     $r = Invoke-Ps $Script ($base + @('-Manifest', $mf, '-ConsumerPathOverride', $Fixture))
     Assert-Equal 0 $r.Code 'local-only enable: exit code 0 (no false alarm)'
@@ -636,7 +636,7 @@ try {
         # 8a. Stale record (projectPath does not exist) -> no crash, INFO, exit 0.
         New-FixtureConsumer -ExtensionIds @('06-29')
         $mf = New-FixtureManifest -Extensions @('06-29')
-        Set-FixtureAdmin '{ "version": 2, "plugins": { "dkj-subagents-alpha@dkj-marketplace": [ { "scope": "project", "projectPath": "C:\\does-not-exist-consumers-fixture", "installPath": "x", "version": "0.0.1" } ] } }'
+        Set-FixtureAdmin '{ "version": 2, "plugins": { "dkj-specialists-alpha@dkj-marketplace": [ { "scope": "project", "projectPath": "C:\\does-not-exist-consumers-fixture", "installPath": "x", "version": "0.0.1" } ] } }'
         $env:USERPROFILE = $Fixture
         $r = Invoke-Ps $Script @('-SkipDrift', '-Manifest', $mf, '-ConsumerPathOverride', $Fixture)
         Assert-Equal 0 $r.Code 'stale record: exit code 0 (no crash)'
@@ -644,7 +644,7 @@ try {
 
         # 8b. Record points to the fixture but with an older version than the source -> ERROR, exit 1.
         $fixtureEscaped = ($Fixture -replace '\\', '\\')
-        Set-FixtureAdmin ('{ "version": 2, "plugins": { "dkj-subagents-alpha@dkj-marketplace": [ { "scope": "project", "projectPath": "' + $fixtureEscaped + '", "installPath": "x", "version": "0.0.1" } ] } }')
+        Set-FixtureAdmin ('{ "version": 2, "plugins": { "dkj-specialists-alpha@dkj-marketplace": [ { "scope": "project", "projectPath": "' + $fixtureEscaped + '", "installPath": "x", "version": "0.0.1" } ] } }')
         $r = Invoke-Ps $Script @('-SkipDrift', '-Manifest', $mf, '-ConsumerPathOverride', $Fixture)
         Assert-Equal 1 $r.Code 'outdated record: exit code 1'
         Assert-Match '\[ERROR\].*machine record is on v0\.0\.1' $r.Out 'outdated record: ERROR message'
@@ -655,7 +655,7 @@ try {
         #     versions for one repo. An honest "cannot determine" is the only defensible output, and it
         #     must NOT be an INFO -- while the records disagree, every version claim about this consumer
         #     is unreliable.
-        Set-FixtureAdmin ('{ "version": 2, "plugins": { "dkj-subagents-alpha@dkj-marketplace": [ ' +
+        Set-FixtureAdmin ('{ "version": 2, "plugins": { "dkj-specialists-alpha@dkj-marketplace": [ ' +
             '{ "scope": "project", "projectPath": "' + $fixtureEscaped + '", "installPath": "x", "version": "0.0.1" }, ' +
             '{ "scope": "project", "projectPath": "' + $fixtureEscaped + '", "installPath": "x", "version": "0.0.2" }, ' +
             '{ "scope": "project", "projectPath": "' + $fixtureEscaped + '", "installPath": "x", "version": "0.0.3" } ] } }')
@@ -670,7 +670,7 @@ try {
         #     the casing are noise, and reporting them as a conflict would trade a confident wrong
         #     number for a confident false alarm.
         $fixtureLowerEscaped = ($Fixture.ToLowerInvariant() -replace '\\', '\\')
-        Set-FixtureAdmin ('{ "version": 2, "plugins": { "dkj-subagents-alpha@dkj-marketplace": [ ' +
+        Set-FixtureAdmin ('{ "version": 2, "plugins": { "dkj-specialists-alpha@dkj-marketplace": [ ' +
             '{ "scope": "project", "projectPath": "' + $fixtureEscaped + '\\", "installPath": "x", "version": "0.0.1" }, ' +
             '{ "scope": "project", "projectPath": "' + $fixtureLowerEscaped + '", "installPath": "x", "version": "0.0.1" } ] } }')
         $r = Invoke-Ps $Script @('-SkipDrift', '-Manifest', $mf, '-ConsumerPathOverride', $Fixture)
@@ -688,7 +688,7 @@ try {
         Assert-Equal 0 $r.Code 'enabled but no record: exit 0 -- INFO, never a gate breach'
         Assert-Match '\[INFO\].*no machine record for this consumer, while the plugin IS enabled' $r.Out 'enabled but no record: the consequence is stated, not just the skipped version check'
         Assert-Match 'loads none of this plugin' $r.Out 'enabled but no record: says what a session there actually gets'
-        Assert-Match 'claude plugin install dkj-subagents-alpha@dkj-marketplace --scope project' $r.Out 'enabled but no record: names the one command that settles it'
+        Assert-Match 'claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project' $r.Out 'enabled but no record: names the one command that settles it'
         # ...and NOT the marker, because this run is walking a consumer that is not the session's repo.
         # This is the half that keeps the [INFO]-silence rule intact: promoting the line for every
         # consumer would put another machine's business back into every session start.
@@ -705,7 +705,7 @@ try {
         Assert-Equal 0 $r.Code 'enabled but no record, SESSION repo: still exit 0 -- non-counting, nothing is broken about the source'
         Assert-Match '\[NOT-INSTALLED-HERE\]' $r.Out 'enabled but no record, SESSION repo: the marker fires'
         Assert-Match 'loads none of it' $r.Out 'enabled but no record, SESSION repo: says what a session here actually gets'
-        Assert-Match 'claude plugin install dkj-subagents-alpha@dkj-marketplace --scope project' $r.Out 'enabled but no record, SESSION repo: the marker carries the fix, not just the diagnosis'
+        Assert-Match 'claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project' $r.Out 'enabled but no record, SESSION repo: the marker carries the fix, not just the diagnosis'
         Assert-Match '\[INFO\].*no machine record for this consumer, while the plugin IS enabled' $r.Out 'enabled but no record, SESSION repo: the [INFO] is kept -- a deliberate run should still list everything'
 
         # 8e3 (#533). Every 'source on vX' in a run is read from THIS checkout, now -- a point-in-time fact
@@ -929,7 +929,7 @@ try {
     #     wrong story -- its entry simply lists fewer lenses than the repo holds. The check emits the
     #     line only about the repo the session is in, so the hook can surface it unconditionally.
     $stub = New-StubWorkshop -Name 'stub-inventory' -ExitCode 0 -OutputLines @(
-        "  [INFO]  DKJ-Solutions/claude-code-specialists / dkj-subagents-alpha@dkj-marketplace: extension '04-11' exists in the consumer but is not in the register -- update the register or review the change.",
+        "  [INFO]  DKJ-Solutions/claude-code-specialists / dkj-specialists-alpha@dkj-marketplace: extension '04-11' exists in the consumer but is not in the register -- update the register or review the change.",
         "  [INVENTORY] this repo has 1 lens(es) that its own entry in the consumer register does not list (04-11) -- add them to the 'extensions' array in dkj-marketplace.json, in the same change that landed the lens. Nothing is broken: the register's view of this repo is simply behind reality.",
         'Summary: 0 error(s), 1 info signal(s).'
     )
@@ -955,7 +955,7 @@ try {
     #     $unregistered -- a regression here would silently drop the marker whenever anything else is
     #     also wrong, which is exactly when a session is busiest).
     $stub = New-StubWorkshop -Name 'stub-inv-mixed' -ExitCode 1 -OutputLines @(
-        '  [ERROR] life-hub / dkj-subagents-alpha@dkj-marketplace: machine record is on v2.9.0, source on v2.11.0',
+        '  [ERROR] life-hub / dkj-specialists-alpha@dkj-marketplace: machine record is on v2.9.0, source on v2.11.0',
         "  [INVENTORY] this repo has 1 lens(es) that its own entry in the consumer register does not list (04-11) -- add them to the 'extensions' array in dkj-marketplace.json, in the same change that landed the lens. Nothing is broken: the register's view of this repo is simply behind reality.",
         'Summary: 1 error(s), 1 info signal(s).'
     )
@@ -966,7 +966,7 @@ try {
 
     # 9h. Real signals AND an unregistered notice in one run: both surface, neither crowds out the other.
     $stub = New-StubWorkshop -Name 'stub-unreg-mixed' -ExitCode 1 -OutputLines @(
-        '  [ERROR] life-hub / dkj-subagents-alpha@dkj-marketplace: machine record is on v2.1.0, source on v2.9.0',
+        '  [ERROR] life-hub / dkj-specialists-alpha@dkj-marketplace: machine record is on v2.1.0, source on v2.9.0',
         '  [UNREGISTERED] this repo has no manifest in the workshop register.',
         'Summary: 1 error(s), 1 info signal(s).'
     )
@@ -978,7 +978,7 @@ try {
     # 9l (#533). The marker on its own: its own verdict, and NOT an errors summary. The distinction it has
     #     to keep is that nothing is wrong with the source -- this machine simply does not have the plugin
     #     -- which is why it rides in $notices rather than $signals.
-    $notInstalledLine = "  [NOT-INSTALLED-HERE] 'dkj-subagents-alpha@dkj-marketplace' is enabled in .claude/settings.json but has no install record for this checkout -- a session here loads none of it (no skills, no subagents, no hooks). Fix: 'claude plugin install dkj-subagents-alpha@dkj-marketplace --scope project' from this root. Nothing is wrong with the source; this machine simply does not have the plugin."
+    $notInstalledLine = "  [NOT-INSTALLED-HERE] 'dkj-specialists-alpha@dkj-marketplace' is enabled in .claude/settings.json but has no install record for this checkout -- a session here loads none of it (no skills, no subagents, no hooks). Fix: 'claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project' from this root. Nothing is wrong with the source; this machine simply does not have the plugin."
     $stub = New-StubWorkshop -Name 'stub-notinstalled' -ExitCode 0 -OutputLines @(
         $notInstalledLine,
         'Summary: 0 error(s), 1 info signal(s).'
@@ -1005,7 +1005,7 @@ try {
     #     must not be dropped precisely when something else is also wrong, which is when a session is
     #     busiest and least able to notice its absence.
     $stub = New-StubWorkshop -Name 'stub-notinstalled-mixed' -ExitCode 1 -OutputLines @(
-        '  [ERROR] life-hub / dkj-subagents-alpha@dkj-marketplace: machine record is on v2.9.0, source on v2.11.0',
+        '  [ERROR] life-hub / dkj-specialists-alpha@dkj-marketplace: machine record is on v2.9.0, source on v2.11.0',
         $notInstalledLine,
         'Summary: 1 error(s), 1 info signal(s).'
     )
@@ -1032,7 +1032,7 @@ try {
     #     were read at, and a second git call could put a wrong timestamp on a right number.
     $stub = New-StubWorkshop -Name 'stub-stamp' -ExitCode 1 -OutputLines @(
         '== check-consumers -- 4 manifest(s) -- source read at 855fd40 ==',
-        '  [ERROR] life-hub / dkj-subagents-alpha@dkj-marketplace: machine record is on v3.4.0, source on v3.9.0',
+        '  [ERROR] life-hub / dkj-specialists-alpha@dkj-marketplace: machine record is on v3.4.0, source on v3.9.0',
         'Summary: 1 error(s), 0 info signal(s).'
     )
     $r = Invoke-Ps $Hook @('-WorkshopPathOverride', $stub)
@@ -1046,7 +1046,7 @@ try {
     #     trust this whole change is trying to make earnable.
     $stub = New-StubWorkshop -Name 'stub-nostamp' -ExitCode 1 -OutputLines @(
         '== check-consumers -- 4 manifest(s) ==',
-        '  [ERROR] life-hub / dkj-subagents-alpha@dkj-marketplace: machine record is on v3.4.0, source on v3.9.0',
+        '  [ERROR] life-hub / dkj-specialists-alpha@dkj-marketplace: machine record is on v3.4.0, source on v3.9.0',
         'Summary: 1 error(s), 0 info signal(s).'
     )
     $r = Invoke-Ps $Hook @('-WorkshopPathOverride', $stub)
@@ -1072,8 +1072,8 @@ try {
     #     scenarios: a whole plugin block the register never named is a different situation, with a
     #     different fix, from "not registered at all" or "an extension list is behind".
     $stub = New-StubWorkshop -Name 'stub-unlisted' -ExitCode 0 -OutputLines @(
-        "  [INFO]  DKJ-Solutions/claude-code-specialists / dkj-repo-workflow@dkj-marketplace: plugin 'dkj-subagents-ecomm@dkj-marketplace' is enabled in .claude/settings.json but this manifest's 'plugins' list does not name it -- it was never looped over above, so nothing about it was checked here (no extension check, no version check). Add a plugins[] block for it to dkj-marketplace.json, in the same change that enabled it, or remove the enable if that was not intended.",
-        "  [UNLISTED] this repo has 1 plugin(s) enabled that its own entry in the consumer register does not list (dkj-subagents-ecomm@dkj-marketplace) -- add a plugins[] block for each to dkj-marketplace.json, in the same change that enabled it. Nothing is broken: the register's view of this repo is simply behind reality.",
+        "  [INFO]  DKJ-Solutions/claude-code-specialists / dkj-repo-workflow@dkj-marketplace: plugin 'dkj-specialists-ecomm@dkj-marketplace' is enabled in .claude/settings.json but this manifest's 'plugins' list does not name it -- it was never looped over above, so nothing about it was checked here (no extension check, no version check). Add a plugins[] block for it to dkj-marketplace.json, in the same change that enabled it, or remove the enable if that was not intended.",
+        "  [UNLISTED] this repo has 1 plugin(s) enabled that its own entry in the consumer register does not list (dkj-specialists-ecomm@dkj-marketplace) -- add a plugins[] block for each to dkj-marketplace.json, in the same change that enabled it. Nothing is broken: the register's view of this repo is simply behind reality.",
         'Summary: 0 error(s), 1 info signal(s).'
     )
     $r = Invoke-Ps $Hook @('-WorkshopPathOverride', $stub)
@@ -1098,8 +1098,8 @@ try {
     # 9t. Real signals AND [UNLISTED] in one run: both surface -- same regression guard as 9k/9n, the
     #     marker must not be dropped precisely when something else is also wrong.
     $stub = New-StubWorkshop -Name 'stub-unlisted-mixed' -ExitCode 1 -OutputLines @(
-        '  [ERROR] life-hub / dkj-subagents-alpha@dkj-marketplace: machine record is on v2.9.0, source on v2.11.0',
-        '  [UNLISTED] this repo has 1 plugin(s) enabled that its own entry in the consumer register does not list (dkj-subagents-ecomm@dkj-marketplace) -- add a plugins[] block for each to dkj-marketplace.json, in the same change that enabled it. Nothing is broken: the register''s view of this repo is simply behind reality.',
+        '  [ERROR] life-hub / dkj-specialists-alpha@dkj-marketplace: machine record is on v2.9.0, source on v2.11.0',
+        '  [UNLISTED] this repo has 1 plugin(s) enabled that its own entry in the consumer register does not list (dkj-specialists-ecomm@dkj-marketplace) -- add a plugins[] block for each to dkj-marketplace.json, in the same change that enabled it. Nothing is broken: the register''s view of this repo is simply behind reality.',
         'Summary: 1 error(s), 1 info signal(s).'
     )
     $r = Invoke-Ps $Hook @('-WorkshopPathOverride', $stub)
@@ -1174,7 +1174,7 @@ try {
 
         # 10b3. retired + NOT enabled in the consumer -> the new line does not fire either: the finding
         #       is conditioned on the id being enabled, not merely on being retired and recordless.
-        Set-FixtureEnabledPlugins -Ids @('dkj-subagents-alpha@claude-code-specialists')
+        Set-FixtureEnabledPlugins -Ids @('dkj-specialists-alpha@claude-code-specialists')
         Set-FixtureAdmin '{ "version": 2, "plugins": { } }'
         $r = Invoke-Ps $Script @('-SkipDrift', '-Manifest', $mfRetiredRec, '-ConsumerPathOverride', $Fixture)
         Assert-Equal 0 $r.Code 'retired+not enabled: exit code 0'
@@ -1235,11 +1235,11 @@ try {
 
     # 11a. Enabled, not listed -> a counting [INFO] naming it, exit 0 (informational, not a gate breach).
     New-FixtureConsumer -ExtensionIds @('06-29')
-    Set-FixtureEnabledPlugins -Ids @('dkj-subagents-alpha@dkj-marketplace', 'dkj-subagents-ecomm@dkj-marketplace')
+    Set-FixtureEnabledPlugins -Ids @('dkj-specialists-alpha@dkj-marketplace', 'dkj-specialists-ecomm@dkj-marketplace')
     $mf = New-FixtureManifest -Extensions @('06-29')
     $r = Invoke-Ps $Script ($base + @('-Manifest', $mf, '-ConsumerPathOverride', $Fixture))
     Assert-Equal 0 $r.Code 'unlisted plugin: exit code 0 (INFO, not an error)'
-    Assert-Match "\[INFO\].*'dkj-subagents-ecomm@dkj-marketplace'.*does not name it" $r.Out 'unlisted plugin: INFO names the id the manifest never lists'
+    Assert-Match "\[INFO\].*'dkj-specialists-ecomm@dkj-marketplace'.*does not name it" $r.Out 'unlisted plugin: INFO names the id the manifest never lists'
     # 11a / item 3: NOT the session repo (no -OnlyConsumer) -> the [INFO] stands, the [UNLISTED] must not.
     Assert-NotMatch '\[UNLISTED\]' $r.Out 'unlisted plugin, NOT the session repo: no [UNLISTED] marker'
 
@@ -1248,14 +1248,14 @@ try {
     $r = Invoke-Ps $Script ($base + @('-Manifest', $mf, '-ConsumerPathOverride', $Fixture, '-OnlyConsumer', $Fixture))
     Assert-Equal 0 $r.Code 'unlisted plugin, SESSION repo: exit 0 -- non-counting, nothing is broken about the source'
     Assert-Match '\[UNLISTED\]' $r.Out 'unlisted plugin, SESSION repo: the marker fires'
-    Assert-Match 'dkj-subagents-ecomm@dkj-marketplace' $r.Out 'unlisted plugin, SESSION repo: the marker names the id'
-    Assert-Match "\[INFO\].*'dkj-subagents-ecomm@dkj-marketplace'" $r.Out 'unlisted plugin, SESSION repo: the [INFO] is kept too -- a deliberate run should still list everything'
+    Assert-Match 'dkj-specialists-ecomm@dkj-marketplace' $r.Out 'unlisted plugin, SESSION repo: the marker names the id'
+    Assert-Match "\[INFO\].*'dkj-specialists-ecomm@dkj-marketplace'" $r.Out 'unlisted plugin, SESSION repo: the [INFO] is kept too -- a deliberate run should still list everything'
 
     # 11c. An id naming a DIFFERENT marketplace is silently out of scope -- not this register's business
     #      to judge a catalogue it does not own. Checked with -OnlyConsumer too, the stronger claim: even
     #      when this IS the session repo, an out-of-scope id raises neither line.
     New-FixtureConsumer -ExtensionIds @('06-29')
-    Set-FixtureEnabledPlugins -Ids @('dkj-subagents-alpha@dkj-marketplace', 'some-plugin@other-marketplace')
+    Set-FixtureEnabledPlugins -Ids @('dkj-specialists-alpha@dkj-marketplace', 'some-plugin@other-marketplace')
     $mf = New-FixtureManifest -Extensions @('06-29')
     $r = Invoke-Ps $Script ($base + @('-Manifest', $mf, '-ConsumerPathOverride', $Fixture, '-OnlyConsumer', $Fixture))
     Assert-Equal 0 $r.Code 'different marketplace id: exit code 0'
@@ -1264,7 +1264,7 @@ try {
 
     # 11d. An id with NO '@' at all cannot be attributed to any marketplace -- also silently excluded.
     New-FixtureConsumer -ExtensionIds @('06-29')
-    Set-FixtureEnabledPlugins -Ids @('dkj-subagents-alpha@dkj-marketplace', 'no-at-sign-id')
+    Set-FixtureEnabledPlugins -Ids @('dkj-specialists-alpha@dkj-marketplace', 'no-at-sign-id')
     $mf = New-FixtureManifest -Extensions @('06-29')
     $r = Invoke-Ps $Script ($base + @('-Manifest', $mf, '-ConsumerPathOverride', $Fixture, '-OnlyConsumer', $Fixture))
     Assert-Equal 0 $r.Code 'id without @: exit code 0'
@@ -1285,7 +1285,7 @@ try {
     #      branch already treats as worth recording. 'specialists@dkj-marketplace' is the id case
     #      10 above already establishes as retired for this marketplace.
     New-FixtureConsumer -ExtensionIds @('06-29')
-    Set-FixtureEnabledPlugins -Ids @('dkj-subagents-alpha@dkj-marketplace', 'specialists@dkj-marketplace')
+    Set-FixtureEnabledPlugins -Ids @('dkj-specialists-alpha@dkj-marketplace', 'specialists@dkj-marketplace')
     $mf = New-FixtureManifest -Extensions @('06-29')
     $r = Invoke-Ps $Script ($base + @('-Manifest', $mf, '-ConsumerPathOverride', $Fixture, '-OnlyConsumer', $Fixture))
     Assert-Equal 0 $r.Code 'retired id, unlisted: exit code 0 (non-error)'
@@ -1312,7 +1312,7 @@ try {
     #      Deliberately excluded, same as an id with no '@' at all (11d): there is no plugin name to write
     #      an 'add a plugins[] block for it' finding about. Checked with -OnlyConsumer, the stronger claim.
     New-FixtureConsumer -ExtensionIds @('06-29')
-    Set-FixtureEnabledPlugins -Ids @('dkj-subagents-alpha@dkj-marketplace', '@dkj-marketplace')
+    Set-FixtureEnabledPlugins -Ids @('dkj-specialists-alpha@dkj-marketplace', '@dkj-marketplace')
     $mf = New-FixtureManifest -Extensions @('06-29')
     $r = Invoke-Ps $Script ($base + @('-Manifest', $mf, '-ConsumerPathOverride', $Fixture, '-OnlyConsumer', $Fixture))
     Assert-Equal 0 $r.Code 'id with empty plugin name: exit code 0'
@@ -1519,7 +1519,7 @@ try {
     # THE FIXTURE MANIFEST HAS TO NAME THE WORKFLOW PLUGIN, because that is the gate: the runners come
     # from adopt-dkj-repo-workflow, so a consumer registered for the subagent teams alone is not asked. 12m is
     # that gate's own scenario, and it is the one that keeps every scenario ABOVE this block silent --
-    # each of them writes the default manifest, which names dkj-subagents-alpha only.
+    # each of them writes the default manifest, which names dkj-specialists-alpha only.
     $wfPlugin = 'dkj-repo-workflow@dkj-marketplace'
 
     # 12j. ADOPTED -- silence. The case every healthy consumer is in, asserted first for the same
@@ -2075,12 +2075,12 @@ exit 1
             [string[]]$Id = @('06-29', '06-17'),
             [string[]]$Extra = @()
         )
-        $extDir = Join-Path $Path '.dkj\dkj-subagents\lenses'
+        $extDir = Join-Path $Path '.dkj\dkj-specialists\lenses'
         New-Item -ItemType Directory -Path $extDir -Force | Out-Null
         # The seam no longer sits under .claude/ (#4607), so that folder is made on its own.
         New-Item -ItemType Directory -Path (Join-Path $Path '.claude') -Force | Out-Null
         [System.IO.File]::WriteAllText((Join-Path $Path '.claude\settings.json'),
-            '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
+            '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }')
         $i = 0
         foreach ($id in $Id) {
             $i++
@@ -2106,7 +2106,7 @@ exit 1
             repo          = $Repo
             visibility    = 'private'
             localCheckout = '..\..\' + (Split-Path $LensFixtureRoot -Leaf) + '\' + $Leaf
-            plugins       = @([ordered]@{ id = 'dkj-subagents-alpha@dkj-marketplace'; extensions = @() })
+            plugins       = @([ordered]@{ id = 'dkj-specialists-alpha@dkj-marketplace'; extensions = @() })
         }
         $path = Join-Path $dir 'c1.json'
         [System.IO.File]::WriteAllText($path, ($obj | ConvertTo-Json -Depth 8))

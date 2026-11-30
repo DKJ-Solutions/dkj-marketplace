@@ -27,7 +27,7 @@
     Test gap (honest, inherited from the single file): the anchor-slug logic and the full scan engine
     are not re-exercised here -- they are covered by the lint gate's own run over the repo (the CI lint
     job and open-pr's local gate), not by a suite: the live-repo lint smokes that used to stand in for it
-    in subagent-shared.tests.ps1 and bootstrap-drift.tests.ps1 were removed by #2793.
+    in specialist-shared.tests.ps1 and bootstrap-drift.tests.ps1 were removed by #2793.
 
     Pure ASCII (repo convention for .ps1).
 #>
@@ -82,15 +82,15 @@ try {
     Assert-True (-not ($b.Out -match [regex]::Escape('.\consumers\README.md') + '.*dead link')) 'consumers README dead-link finding is gone once fixed'
 
     # --- Scenario B2: the four payload layers added in #481 are IN the scan set ---------------------
-    # Agent defs, subagent-shared, .github and .claude/rules matched no category until August 6, 2026 --
+    # Agent defs, specialist-shared, .github and .claude/rules matched no category until August 6, 2026 --
     # 40 files, the largest of them the agent defs, which are the biggest body of prose this repo ships.
     # A real dead link had been sitting in one of them, seen by nothing. Each layer gets its own broken
     # link here rather than one shared assertion, because they are four separate rules and a single
     # combined check would pass while three of them were absent.
     Write-Host "check 4 coverage -- the payload layers (#481) are IN the scan set" -ForegroundColor Cyan
     $payloadTargets = @(
-        @{ Rel = 'plugins\dkj-subagents\dkj-subagents-alpha\subagents\09-99-agent.md';   Label = 'an agent def' },
-        @{ Rel = 'plugins\dkj-subagents\subagent-shared\fixture-block.md';  Label = 'a shared agent-def block' },
+        @{ Rel = 'plugins\dkj-specialists\dkj-specialists-alpha\subagents\09-99-agent.md';   Label = 'an agent def' },
+        @{ Rel = 'plugins\dkj-specialists\specialist-shared\fixture-block.md';  Label = 'a shared agent-def block' },
         @{ Rel = '.github\pull_request_template.md';             Label = 'a .github template' },
         @{ Rel = '.claude\rules\fixture-rule.md';                Label = 'a path-scoped rule' }
     )
@@ -177,14 +177,14 @@ try {
     # the tree", which is the property scenarios A and B2 already defend at their own boundaries.
     Write-Host "check 4 coverage -- a plugin-level document is IN the scan set, and counted once" -ForegroundColor Cyan
     $pluginDocTargets = @(
-        @{ Rel = 'plugins\dkj-subagents\dkj-subagents-alpha\README.md';         Label = "a plugin's own README (plugin level, no shape rule matches it)" },
-        @{ Rel = 'plugins\dkj-subagents\dkj-subagents-developers\scripts\README.md'; Label = 'a README in a plugin subdirectory that no shape rule reaches' }
+        @{ Rel = 'plugins\dkj-specialists\dkj-specialists-alpha\README.md';         Label = "a plugin's own README (plugin level, no shape rule matches it)" },
+        @{ Rel = 'plugins\dkj-specialists\dkj-specialists-developers\scripts\README.md'; Label = 'a README in a plugin subdirectory that no shape rule reaches' }
     )
     # The dedupe witness: an agent def is gathered by the */agents/*.md payload rule AND by the recursive
     # plugins/ glob. One dead link in it must produce exactly one [link] finding. Counted on LINES carrying
     # both the path and the [link] tag, because check 3 also names this file (no frontmatter) and a naive
     # match on the path alone would count that too.
-    $dupWitnessRel = 'plugins\dkj-subagents\dkj-subagents-alpha\subagents\09-98-agent.md'
+    $dupWitnessRel = 'plugins\dkj-specialists\dkj-specialists-alpha\subagents\09-98-agent.md'
     foreach ($pd in @($pluginDocTargets.Rel + $dupWitnessRel)) {
         $pdFull = Join-Path $Fixture $pd
         New-Item -ItemType Directory -Path (Split-Path -Parent $pdFull) -Force | Out-Null
@@ -204,9 +204,9 @@ try {
     # Removing them clears exactly those findings, so the assertions above are bound to these files rather
     # than to other noise this near-empty fixture produces.
     foreach ($pd in @($pluginDocTargets.Rel + $dupWitnessRel)) { Remove-Item -LiteralPath (Join-Path $Fixture $pd) -Force }
-    Remove-Item -LiteralPath (Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-developers\scripts') -Recurse -Force
+    Remove-Item -LiteralPath (Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-developers\scripts') -Recurse -Force
     $b6 = Invoke-Integrity -FixtureRoot $Fixture
-    Assert-True (-not ($b6.Out -match [regex]::Escape('.\plugins\dkj-subagents\dkj-subagents-alpha\README.md'))) `
+    Assert-True (-not ($b6.Out -match [regex]::Escape('.\plugins\dkj-specialists\dkj-specialists-alpha\README.md'))) `
         "plugin-doc scan: removing the plugin README clears its finding -- the report tracked the file, not the fixture"
 
 
@@ -226,7 +226,7 @@ try {
     #        wrong everywhere else, and a check without the discriminators would be born accusing correct
     #        files -- which is the shape this repo refuses on principle (see check 27's exemption note).
     Write-Host "check 28: '@'-import targets resolve" -ForegroundColor Cyan
-    $impDir     = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha'
+    $impDir     = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha'
     $impProbe   = Join-Path $impDir 'import-probe.md'
     $impSibling = Join-Path $impDir 'import-sibling.md'
     [System.IO.File]::WriteAllText($impSibling, "# The sibling`n`nA target that exists.`n", $Utf8NoBom)

@@ -6,9 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/roster-sessioncheck.ps1\"",
-            "timeout": 120,
-            "statusMessage": "dkj-subagents: checking the specialists roster..."
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/renamed-notice.ps1\"",
+            "timeout": 30,
+            "statusMessage": "dkj-subagents: this plugin was renamed to dkj-specialists..."
           }
         ]
       }

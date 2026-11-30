@@ -943,7 +943,7 @@ function Get-EnabledPlugins {
     # bootstrap walks its plugins in.
     #
     # THE PAIR THAT MEASUREMENT WAS TAKEN ON NO LONGER DEMONSTRATES IT. Those two plugins were renamed to
-    # 'dkj-subagents-alpha' and 'dkj-subagents-lifehub' on August 9, 2026, and for that pair the two collations agree --
+    # 'dkj-specialists-alpha' and 'dkj-specialists-lifehub' on August 9, 2026, and for that pair the two collations agree --
     # so anyone re-checking the claim against today's plugin names will find no difference and conclude
     # this sort is pointless. It is not: the divergence needs a name that is a prefix of another with
     # punctuation between, which the next plugin added here may well be. The property is asserted on a
@@ -1874,7 +1874,7 @@ function Get-RosterIdTokenPattern {
        IT WAS '(?<![\d-])' UNTIL ISSUE #2130, AND THAT FORM HAD A SILENT BREAK IN IT. Excluding EVERY
        preceding hyphen is a wider rule than the ISO date needs, and the #2128 rename series walks
        straight into the gap: once a lens is 'specialist-01-01-lens.md' the id is preceded by the hyphen
-       of an ordinary WORD, so the token stops matching. In '.dkj/dkj-subagents/SPECIALISTS.md' the four
+       of an ordinary WORD, so the token stops matching. In '.dkj/dkj-specialists/SPECIALISTS.md' the four
        main-loop personas carry their id ONLY inside that filename -- the subagent rows write bare ids and
        are unaffected -- so Chris, Bianca, Derek and Rendall would quietly stop counting as rostered, in a
        file no '^(\d{2})-(\d{2})-...$' anchor sweep reaches. Splitting the one lookbehind into two keeps
@@ -1917,21 +1917,21 @@ function Get-RosterIdTokenPattern {
 
 function Get-TeamFamilyNames {
     <# THE TEAM FAMILY'S NAMES, ONE ANSWER (#4618). The specialist teams ship as a family of plugins under one
-       prefix, and that prefix is being renamed from 'dkj-subagents' to 'dkj-specialists'. Every script that
+       prefix, and that prefix was renamed from 'dkj-subagents' to 'dkj-specialists'. Every script that
        recognises a team BY NAME -- a plugin name, the umbrella folder under plugins/, the seam folder under
        .dkj/ -- reads it here, so the rename turns one value instead of a literal per site.
 
-       BOTH NAMES ARE ACCEPTED BEFORE EITHER IS WRITTEN. Step 1 of #4618 is compatibility only: nothing is
-       renamed yet, so Current is still the legacy spelling and Accepted lists the new one beside it. A
-       consumer meets the rename through a plugin update rather than by choosing to (the #4607 seam move
-       argued the same way), so a reader has to answer for both before the release that writes the new one.
-       Step 2 swaps Current; step 5 drops the legacy entry once no consumer carries it.
+       BOTH NAMES ARE ACCEPTED, THE NEW ONE IS WRITTEN. Step 1 of #4618 taught every reader both spellings
+       while Current was still the legacy one; step 2 renamed the tree and swapped Current, so every writer
+       now writes 'dkj-specialists'. A consumer meets the rename through a plugin update rather than by
+       choosing to (the #4607 seam move argued the same way), so the legacy entry stays accepted until
+       step 5 drops it, once no consumer carries it.
 
        Accepted is ordered NEW FIRST, so a repo holding both answers for the new one -- the same preference
        Get-SeamValue gives a renamed seam. #>
     $accepted = @('dkj-specialists', 'dkj-subagents')
     return [pscustomobject]@{
-        Current          = 'dkj-subagents'
+        Current          = 'dkj-specialists'
         Accepted         = $accepted
         AcceptedPrefixes = @($accepted | ForEach-Object { "$_-" })
     }
@@ -1964,11 +1964,11 @@ function Get-SeamPaths {
        CLAUDE.md. One source for the literal strings, because the bootstrap WRITES them and the
        teardown MATCHES them -- the pair that must never drift apart.
 
-         .dkj/dkj-subagents/SPECIALISTS.md    the inclusion: body import, lens import, roster slot
-         .dkj/dkj-subagents/lenses/           every <group>-<id>-extension.md, flat (ids are unique
+         .dkj/dkj-specialists/SPECIALISTS.md    the inclusion: body import, lens import, roster slot
+         .dkj/dkj-specialists/lenses/           every <group>-<id>-extension.md, flat (ids are unique
                                               family-wide, so no per-plugin subdirectory is needed)
 
-       THE SEAM MOVED OUT OF .claude/ (#4607), from '.claude/specialists/' to '.dkj/dkj-subagents/',
+       THE SEAM MOVED OUT OF .claude/ (#4607), from '.claude/specialists/' to '.dkj/dkj-specialists/',
        following the '.dkj/<plugin>/' rule #3870 adopted. '.claude/' is a Claude Code protected path, so
        every lens or roster edit there paid a permission prompt no allow rule can pre-approve. The old
        folder is still RESOLVED: where only '.claude/specialists/' exists, every property below answers
@@ -1989,7 +1989,7 @@ function Get-SeamPaths {
        pair this function exists for. It was a hand-typed literal in the scaffold, and it was typed
        wrong: 'CLAUDE.md', while the bootstrap puts the roster slot in SPECIALISTS.md (inbound #333).
 
-       THE .dkj/ FOLDER ANSWERS FOR EITHER TEAM-FAMILY NAME (#4618). The family renames 'dkj-subagents' ->
+       THE .dkj/ FOLDER ANSWERS FOR EITHER TEAM-FAMILY NAME (#4618). The family renamed 'dkj-subagents' ->
        'dkj-specialists', and the seam folder is named after it. Each name Get-TeamFamilyNames accepts is
        probed in its order, new first, and the first that exists is the seam. Where none exists the answer
        is the Current name, which is what a writer creates for a fresh consumer. Legacy keeps its one
@@ -2027,7 +2027,7 @@ function Get-SeamPaths {
 
 function Resolve-SeamRosterPath {
     <# A repo-config's Get-RosterPath, read through the seam move (#4607). A consumer scaffolded before the
-       move carries '.dkj/dkj-subagents/SPECIALISTS.md' in its repo-config; once sync-roster has moved the
+       move carries '.dkj/dkj-specialists/SPECIALISTS.md' in its repo-config; once sync-roster has moved the
        folder, that literal names a file that no longer exists and the roster check would read nothing.
        So a value naming EITHER seam inclusion is answered with the one Get-SeamPaths resolves today, and
        any other value (a repo keeping its roster elsewhere, CLAUDE.md) passes through untouched. #>
@@ -2152,7 +2152,7 @@ function Test-IsClaudeMdScaffoldProseLine {
 
 function Get-LensDirCandidates {
     <# The ordered directories a repo lens for $PluginName may live in, most canonical first:
-         0. .dkj/dkj-subagents/lenses/                   -- THE SEAM (#221, moved by #4607); where writers
+         0. .dkj/dkj-specialists/lenses/                   -- THE SEAM (#221, moved by #4607); where writers
                                                             write for a FRESH consumer. Plugin-independent
                                                             on purpose: one directory holds the lenses of
                                                             every enabled plugin, since <group>-<id> is

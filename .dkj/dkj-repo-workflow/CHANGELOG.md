@@ -59,11 +59,11 @@ Plugins: dkj-repo-workflow, dkj-subagents-developers, dkj-subagents-shopify
 ### DEPLOY: feat/4638-lifehub-vault-task-skills · 20261130-114637Z
 
 Three new lifehub skills run the daily task jobs on a markdown vault as well as on Notion:
-[`task-phases`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/task-phases/SKILL.md) moves
+[`task-phases`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/task-phases/SKILL.md) moves
 open cards forward along the Fase timeline and copies a finished yearly card to next year,
-[`tasks-to-dossier`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/tasks-to-dossier/SKILL.md)
+[`tasks-to-dossier`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/tasks-to-dossier/SKILL.md)
 dates a finished card and logs it in its dossier, and
-[`inbox-sync`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/inbox-sync/SKILL.md) makes one
+[`inbox-sync`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/inbox-sync/SKILL.md) makes one
 card per mail that asks for action, deduplicated on Mail ID. In a vault, a card with a Dossier is now
 also listed on that dossier file (#4638).
 
@@ -446,7 +446,7 @@ The specialists seam moves from `.claude/specialists/` to `.dkj/dkj-subagents/`,
 protected path, so editing a lens or the roster no longer prompts for permission. Every shared reader
 still finds the old folder, and the `roster-sessioncheck` hook names the one command that moves it,
 `move-seam.ps1` in the
-[`sync-roster`](../../plugins/dkj-subagents/dkj-subagents-developers/skills/sync-roster/SKILL.md) skill
+[`sync-roster`](../../plugins/dkj-specialists/dkj-specialists-developers/skills/sync-roster/SKILL.md) skill
 (#4607).
 
 **Score:** 3

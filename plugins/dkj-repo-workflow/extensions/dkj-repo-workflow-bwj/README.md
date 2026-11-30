@@ -36,7 +36,7 @@ questions for different readers, and each of the last three was added later -- t
 pages is the established form here -- `dkj-repo-workflow` carries three.
 
 **The chapters are policy, never mechanism.** The sync machinery lives
-elsewhere (`dkj-subagents-shopify`); what this plugin states is what
+elsewhere (`dkj-specialists-shopify`); what this plugin states is what
 the two repos *owe*, which is Dave's house rule for them rather than a fact about Asana or Shopify.
 
 **Beside the chapters, it now also ships mechanism the two stores share** -- see
@@ -62,12 +62,12 @@ below). What it still enumerates nowhere is which changes count as visible -- th
 consumer's own reach rule, are untouched.
 
 That is the deliberate reading of the "second workflow" note left in
-[the `dkj-subagents` README](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/README.md#teams-and-workflows--whats-the-difference) after
+[the `dkj-specialists` README](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/README.md#teams-and-workflows--whats-the-difference) after
 [#886](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/886): a second workflow plugin is
 safe here **because it is additive and non-overlapping**, not because the old guard was wrong.
 
 **It carries no specialists.** A workflow changes how the existing ones work, not who they are.
-Enabling this without `dkj-subagents-alpha` gives you a skill with nobody to invoke it; it also expects
+Enabling this without `dkj-specialists-alpha` gives you a skill with nobody to invoke it; it also expects
 `dkj-repo-workflow` to be enabled, because its rule begins where that workflow's ticket-work
 step begins.
 
@@ -97,7 +97,7 @@ empty, because that repo declares no markets.
 ## Chapter one -- ticket handling, in one paragraph
 
 A discovered issue is **created on GitHub first** -- GitHub is the source of truth, full technical
-detail, the normal `dkj-subagents-alpha` filing bar unchanged. It is **classified in the same breath**: always a `bug`
+detail, the normal `dkj-specialists-alpha` filing bar unchanged. It is **classified in the same breath**: always a `bug`
 or a `feature` label, plus the reach label where management and the commissioner would notice
 it, both set at creation so nobody has to classify a tracker by hand a second time. It is then
 **mirrored to Asana** as a colleague-friendly variant: plain language, outcome-framed, no code or
@@ -141,7 +141,7 @@ for review. So a sync now owes a **sync-log entry** where an ordinary branch owe
 and committed by `sync-main.ps1` in the same breath as the branch itself. It is never folded, never
 cut, and never reaches a release note.
 
-The mechanism is `dkj-subagents-shopify`'s and reaches every Shopify consumer; the **policy** is this
+The mechanism is `dkj-specialists-shopify`'s and reaches every Shopify consumer; the **policy** is this
 plugin's, and it is silent until a repo answers one seam -- `Get-ShopifySyncLogPath`. The whole rule,
 the entry's shape, and why there is no gate are in
 [`SYNC-LOG-portable.md`](SYNC-LOG-portable.md).
@@ -221,7 +221,7 @@ reader outside these two repos, not that one can be imagined.
 
 **Two homes this ruling does not touch:**
 
-- **`dkj-subagents-shopify`** already owns the theme mechanisms -- `push-preview.ps1`, `sync-main.ps1`,
+- **`dkj-specialists-shopify`** already owns the theme mechanisms -- `push-preview.ps1`, `sync-main.ps1`,
   `preview-theme.ps1`, `sync-rules.ps1`. A store still carrying its own copy of one of those is an
   **adoption gap**, not an ownership question; the answer is to forward to the plugin, not to move
   anything.
@@ -352,7 +352,7 @@ Both chapters answer themselves out of your repo-owned `scripts/repo-config.ps1`
 
 - `Get-ShopifySyncLogPath` -- where the log lives, repo-root-relative. Answer it `'.dkj/dkj-repo-workflow-bwj/SYNC-LOG.md'`
   in **both** repos. Leave it out and no log is written at all, which is the default every other
-  Shopify consumer gets. The machinery is `dkj-subagents-shopify`'s, so it is already present; this answer is
+  Shopify consumer gets. The machinery is `dkj-specialists-shopify`'s, so it is already present; this answer is
   what asks it to run. `adopt-shopify-floor` lists it among the optional Shopify seams it writes into
   that file as commented guidance.
 
@@ -461,7 +461,7 @@ shared lib:
 
 ## Enabling it
 
-An ordinary plugin change: enable `dkj-repo-workflow-bwj` in `.claude/settings.json` alongside `dkj-subagents-alpha`
+An ordinary plugin change: enable `dkj-repo-workflow-bwj` in `.claude/settings.json` alongside `dkj-specialists-alpha`
 and `dkj-repo-workflow`, then run [`adopt-dkj-repo-workflow-bwj`](skills/adopt-dkj-repo-workflow-bwj/SKILL.md) once for
 chapter one, and answer `Get-ShopifySyncLogPath` for chapter two.
 

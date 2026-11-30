@@ -1,0 +1,15 @@
+{
+  "name": "dkj-specialists-ecomm",
+  "displayName": "Claude Specialists — team e-commerce (subagent scaffold)",
+  "description": "An extra team for a webshop on any platform: Sergio for SEO, Craig for conversion (CRO) and Sean for site speed and paid search (SEA). Enable it only in a webshop repo, alongside 'dkj-specialists-alpha' and, where it applies, a platform team such as 'dkj-specialists-shopify'.",
+  "agents": [
+    "./subagents/specialist-06-26-subagent.md",
+    "./subagents/specialist-06-27-subagent.md",
+    "./subagents/specialist-06-28-subagent.md"
+  ],
+  "version": "7.10.0",
+  "dependencies": ["dkj-specialists-alpha"],
+  "defaultEnabled": false,
+  "author": { "name": "DaveKJohn" },
+  "keywords": ["specialists", "team", "claude-code", "ecommerce", "seo", "cro", "sea", "webshop"]
+}

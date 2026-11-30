@@ -42,7 +42,7 @@
     Get-ThemeDuplicateArgs in the preview-theme lib.
 
     NEVER TOUCHES LIVE. A newly created theme is unpublished by definition, the live id is refused
-    outright here, and dkj-subagents-shopify's PreToolUse guard blocks a push aimed at live independently of this
+    outright here, and dkj-specialists-shopify's PreToolUse guard blocks a push aimed at live independently of this
     script.
 
     IT DEPENDS ON NO WORKFLOW PLUGIN. Every seam it reads is fetched through Get-Command, exactly as
@@ -143,7 +143,7 @@ if ($pathRefusal) {
 # it around the call is the repair and a try/catch at the call site is not. Its header has the detail.
 #
 # UNGUARDED, unlike the source-repo guard above: a copy of this script without the lib must fail at
-# load rather than push a theme whose failure path cannot be reached. Registered for dkj-subagents-shopify in
+# load rather than push a theme whose failure path cannot be reached. Registered for dkj-specialists-shopify in
 # scripts/lib/shared-scripts-lib.ps1, so it travels beside this script in the mirror.
 . (Join-Path $PSScriptRoot '..\lib\shopify-cli-lib.ps1')
 
@@ -168,7 +168,7 @@ Set-Location -LiteralPath $repoRoot
 $branch = "$(git rev-parse --abbrev-ref HEAD)".Trim()
 
 # --- The seam answers ------------------------------------------------------------------------------
-# Read in a child scope with StrictMode OFF and inside a try, exactly as dkj-subagents-shopify's live-theme guard
+# Read in a child scope with StrictMode OFF and inside a try, exactly as dkj-specialists-shopify's live-theme guard
 # and sync-main read the same file. The reason is the same: repo-config.ps1 belongs to the consumer, so a
 # fault in it must degrade to defaults rather than take this script down with it.
 #
@@ -232,7 +232,7 @@ $liveId = ([string]$seam.LiveThemeId).Trim()
 if ($liveId -notmatch '^\d+$') {
     $liveId = ''
     Write-Warning ("Get-ShopifyLiveThemeId does not answer with a theme id, so this script cannot " +
-        "recognise the live theme by id. dkj-subagents-shopify's guard hook still blocks a live-aimed push; answer " +
+        "recognise the live theme by id. dkj-specialists-shopify's guard hook still blocks a live-aimed push; answer " +
         "the seam to get the second refusal back (see the adopt-shopify-floor skill).")
 }
 

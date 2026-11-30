@@ -197,13 +197,13 @@ function New-CutFixture {
   "name": "dkj-claude-plugins",
   "owner": { "name": "fixture" },
   "plugins": [
-    { "name": "team-fixture",     "source": "./plugins/dkj-subagents/team-fixture" },
+    { "name": "team-fixture",     "source": "./plugins/dkj-specialists/team-fixture" },
     { "name": "workflow-fixture", "source": "./plugins/workflows/workflow-fixture" }
   ]
 }
 "@
     foreach ($p in @(
-        @{ Path = 'plugins\dkj-subagents\team-fixture';         Name = 'team-fixture' },
+        @{ Path = 'plugins\dkj-specialists\team-fixture';         Name = 'team-fixture' },
         @{ Path = 'plugins\workflows\workflow-fixture'; Name = 'workflow-fixture' })) {
         Write-Utf8 (Join-Path $root "$($p.Path)\.claude-plugin\plugin.json") @"
 {
@@ -366,7 +366,7 @@ try {
 
     # Lockstep is the property a consumer depends on: team-fixture and workflow-fixture must move
     # together, because a consumer running both needs matching versions.
-    $v1 = (Get-Content -LiteralPath (Join-Path $root 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v1 = (Get-Content -LiteralPath (Join-Path $root 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     $v2 = (Get-Content -LiteralPath (Join-Path $root 'plugins\workflows\workflow-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.1' $v1 'happy path: the team plugin was bumped to the patch version'
     Assert-Equal '1.4.1' $v2 'happy path: the workflow plugin moved with it -- lockstep, not per plugin'
@@ -438,7 +438,7 @@ try {
     $root2 = New-CutFixture -Name 'unearned'
     $r2 = Invoke-Cut -Root $root2 -Arguments @('-Bump', 'minor', '-NoPush', '-SkipLint', '-SkipTests')
     Assert-True ($r2.Code -ne 0) 'unearned minor: refused with a non-zero exit'
-    $v3 = (Get-Content -LiteralPath (Join-Path $root2 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v3 = (Get-Content -LiteralPath (Join-Path $root2 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v3 'unearned minor: NOTHING was written -- the gate runs before the first write'
     Assert-Equal '' (Get-GitOut -Root $root2 -GitArgs @('tag','--list')).Trim() 'unearned minor: and no tag was created'
 
@@ -451,7 +451,7 @@ try {
     $r3 = Invoke-Cut -Root $root3 -Arguments @('-Version', '2.0.0', '-NoPush', '-SkipLint', '-SkipTests', '-SkipTierGate')
     Assert-True ($r3.Code -ne 0) 'new major: refused with a non-zero exit'
     Assert-Equal '' (Get-GitOut -Root $root3 -GitArgs @('tag','--list')).Trim() 'new major: no tag was created'
-    $v4 = (Get-Content -LiteralPath (Join-Path $root3 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v4 = (Get-Content -LiteralPath (Join-Path $root3 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v4 'new major: and no version was bumped -- the refusal leaves the tree untouched'
 
     # --- 4. The audience section follows the repo's tier, not the literal 2 (inbound #747) ---------
@@ -530,7 +530,7 @@ try {
     # is behind -- a refusal naming one of them leaves exactly the question that caused the defect.
     Assert-Says '1.4.0' $r6.Out 'baseline: the message names the baseline it read'
     Assert-Says '1.9.9' $r6.Out 'baseline: and the version the overview records'
-    $v6 = (Get-Content -LiteralPath (Join-Path $root6 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v6 = (Get-Content -LiteralPath (Join-Path $root6 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v6 'baseline: nothing was written -- the check runs with the other guardrails, before the first write'
     Assert-Equal '' (Get-GitOut -Root $root6 -GitArgs @('tag','--list')).Trim() 'baseline: and no tag was created'
 
@@ -631,7 +631,7 @@ https://github.com/DaveKJohn/claude-code-specialists/pull/2
     $r10 = Invoke-Cut -Root $root10 -Arguments @('-Bump', 'minor', '-NoPush', '-SkipLint', '-SkipTests')
     Assert-True ($r10.Code -ne 0) 'retraction typo: refused with a non-zero exit'
     Assert-Says 'do not name any pending entry' $r10.Out 'retraction typo: and says why'
-    $v10 = (Get-Content -LiteralPath (Join-Path $root10 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v10 = (Get-Content -LiteralPath (Join-Path $root10 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v10 'retraction typo: nothing was written -- the guardrail runs before the first write'
     Assert-Equal '' (Get-GitOut -Root $root10 -GitArgs @('tag','--list')).Trim() 'retraction typo: and no tag was created'
 
@@ -861,7 +861,7 @@ $sh Pull Request
     $r12 = Invoke-Cut -Root $root12 -Arguments @('-Bump', 'patch', '-NoPush', '-SkipLint', '-SkipTests', '-LivePushRecord', $recordPath12)
     Assert-True ($r12.Code -ne 0) 'malformed record: refused with a non-zero exit'
     Assert-Says 'expected' $r12.Out 'malformed record: the message names what the parser expected'
-    $v12 = (Get-Content -LiteralPath (Join-Path $root12 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v12 = (Get-Content -LiteralPath (Join-Path $root12 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v12 'malformed record: nothing was written -- the record is parsed before the first write'
     Assert-Equal '' (Get-GitOut -Root $root12 -GitArgs @('tag','--list')).Trim() 'malformed record: and no tag was created'
     Assert-Equal '' (Get-GitOut -Root $root12 -GitArgs @('status','--porcelain')).Trim() 'malformed record: and the tree stays exactly as committed'
@@ -907,7 +907,7 @@ $sh Pull Request
     Assert-True ($r14.Code -ne 0) 'origin behind: refused with a non-zero exit'
     Assert-Says 'BEHIND origin/main' $r14.Out 'origin behind: the refusal says which way main differs'
     Assert-Says 'merged-while-the-gates-ran' $r14.Out 'origin behind: and names the commit it is missing'
-    $v14 = (Get-Content -LiteralPath (Join-Path $o14.Root 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v14 = (Get-Content -LiteralPath (Join-Path $o14.Root 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v14 'origin behind: nothing was written'
     Assert-Equal '' (Get-GitOut -Root $o14.Root -GitArgs @('tag','--list')).Trim() 'origin behind: and no tag was created'
 
@@ -954,7 +954,7 @@ $sh Pull Request
     $r19 = Invoke-Cut -Root $o19.Root -Arguments @('-Bump', 'patch', '-NoPush', '-SkipLint', '-SkipTests', '-CatchUpCertifiedSha', ('d' * 40), '-CatchUpRound', '3')
     Assert-True ($r19.Code -ne 0) 'catch-up rounds spent: refused with a non-zero exit'
     Assert-Says 'not settling' $r19.Out 'catch-up rounds spent: the refusal says the trunk is not settling'
-    $v19 = (Get-Content -LiteralPath (Join-Path $o19.Root 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v19 = (Get-Content -LiteralPath (Join-Path $o19.Root 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v19 'catch-up rounds spent: nothing was written'
     Assert-Equal '' (Get-GitOut -Root $o19.Root -GitArgs @('tag','--list')).Trim() 'catch-up rounds spent: and no tag was created'
 
@@ -969,7 +969,7 @@ $sh Pull Request
     $r17 = Invoke-Cut -Root $root17 -Arguments @('-Bump', 'patch', '-NoPush', '-SkipLint', '-SkipTests')
     Assert-True ($r17.Code -ne 0) 'pin missing: refused with a non-zero exit'
     Assert-Says 'Get-ReleaseVersionPins names' $r17.Out 'pin missing: the refusal names the seam'
-    $v17 = (Get-Content -LiteralPath (Join-Path $root17 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v17 = (Get-Content -LiteralPath (Join-Path $root17 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v17 'pin missing: nothing was written'
     Assert-Equal '' (Get-GitOut -Root $root17 -GitArgs @('status', '--porcelain')).Trim() 'pin missing: the tree is as clean as it was'
 
@@ -984,7 +984,7 @@ $sh Pull Request
     $r17b = Invoke-Cut -Root $root17b -Arguments @('-Bump', 'patch', '-NoPush', '-SkipLint', '-SkipTests')
     Assert-True ($r17b.Code -ne 0) 'checksum cell missing: refused with a non-zero exit'
     Assert-Says "names 'plugins/dkj-repo-workflow/assets/dkj-brandbook/house-theme.js' beside a sha256 on 0 line(s)" $r17b.Out 'checksum cell missing: the refusal names the file and the count'
-    $v17b = (Get-Content -LiteralPath (Join-Path $root17b 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v17b = (Get-Content -LiteralPath (Join-Path $root17b 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v17b 'checksum cell missing: nothing was written'
 
     # A Ref the page no longer carries refuses the same way (#4246): the caller would otherwise stay on the old tag.
@@ -997,7 +997,7 @@ $sh Pull Request
     $r17c = Invoke-Cut -Root $root17c -Arguments @('-Bump', 'patch', '-NoPush', '-SkipLint', '-SkipTests')
     Assert-True ($r17c.Code -ne 0) 'ref missing: refused with a non-zero exit'
     Assert-Says "carries no 'scripts-ref: vX.Y.Z'" $r17c.Out 'ref missing: the refusal names the ref'
-    $v17c = (Get-Content -LiteralPath (Join-Path $root17c 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v17c = (Get-Content -LiteralPath (Join-Path $root17c 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v17c 'ref missing: nothing was written'
 
     # --- 14. A release build that fails, or builds where git can see it, refuses the cut (#3210) -------
@@ -1007,7 +1007,7 @@ $sh Pull Request
     $r18 = Invoke-Cut -Root $root18 -Arguments @('-Bump', 'patch', '-NoPush', '-SkipLint', '-SkipTests')
     Assert-True ($r18.Code -ne 0) 'build fails: refused with a non-zero exit'
     Assert-Says "release build 'app': 'exit 3' exited 3" $r18.Out 'build fails: the refusal names the build and its command'
-    $v18 = (Get-Content -LiteralPath (Join-Path $root18 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v18 = (Get-Content -LiteralPath (Join-Path $root18 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v18 'build fails: nothing was written'
     Assert-Equal '' (Get-GitOut -Root $root18 -GitArgs @('status', '--porcelain')).Trim() 'build fails: the tree is as clean as it was'
 
@@ -1040,7 +1040,7 @@ $sh Pull Request
     Assert-Says "release build 'app': holder.exe is in use by a running process" $r21.Out 'build held: the refusal names the build and the held file'
     Assert-NotMatch 'lint gate:' $r21.Out 'build held: refused before the lint gate ran'
     Assert-True (Test-Path -LiteralPath $holderExe) 'build held: refused before the build removed its output'
-    $v21 = (Get-Content -LiteralPath (Join-Path $root21 'plugins\dkj-subagents\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
+    $v21 = (Get-Content -LiteralPath (Join-Path $root21 'plugins\dkj-specialists\team-fixture\.claude-plugin\plugin.json') -Raw | ConvertFrom-Json).version
     Assert-Equal '1.4.0' $v21 'build held: nothing was written'
 
     # --- 15. A first release in a repo with no plugins and no tag: the tier gate's advice runs (#3581) ---

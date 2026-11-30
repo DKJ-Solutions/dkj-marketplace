@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Shared setup, assert helpers and guard runners for the two guard-live-theme suites -- the tests for
-    plugins/dkj-subagents/dkj-subagents-shopify/hooks/guard-live-theme.ps1 and the session check beside it.
+    plugins/dkj-specialists/dkj-specialists-shopify/hooks/guard-live-theme.ps1 and the session check beside it.
 
 .DESCRIPTION
     NOT NAMED *.tests.ps1 ON PURPOSE: the test gate globs that pattern, and this file asserts nothing.
@@ -37,8 +37,8 @@ $ErrorActionPreference = 'Continue'
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 # Rule 5's fixtures need a git repo, built through the judged helper so a failed git is seen (#1635).
 . (Join-Path $PSScriptRoot '..\lib\fixture-git-lib.ps1')
-$Guard   = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify\hooks\guard-live-theme.ps1'
-$Check    = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify\hooks\shopify-floor-sessioncheck.ps1'
+$Guard   = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify\hooks\guard-live-theme.ps1'
+$Check    = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify\hooks\shopify-floor-sessioncheck.ps1'
 # Fixture paths carry $PID: the test gate is a throttled PARALLEL scheduler, so two runs at one fixed
 # temp path tear down each other's tree mid-assert.
 $Fixture  = Join-Path ([System.IO.Path]::GetTempPath()) "guard-live-theme-fixture-$PID-$([guid]::NewGuid().ToString('n'))"

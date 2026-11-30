@@ -102,7 +102,7 @@ Write-Host '-- case 3: what is repo-specific BY DESIGN is excluded --' -Foregrou
 
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/specialists/lenses/05-15-extension.md')) 'a repo lens is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/specialists/SPECIALISTS.md'))            'SPECIALISTS.md is excluded'
-Assert-True (-not (Test-IsSiblingComparablePath -Path '.dkj/dkj-subagents/lenses/05-15-extension.md')) 'the moved seam is outside every comparable root (#4607)'
+Assert-True (-not (Test-IsSiblingComparablePath -Path '.dkj/dkj-specialists/lenses/05-15-extension.md')) 'the moved seam is outside every comparable root (#4607)'
 Assert-True (-not (Test-IsSiblingComparablePath -Path 'scripts/repo-config.ps1'))                       'the seam is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/memory/a-note.md'))                      'session memory is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.github/dependabot.yml'))                        'dependabot config is excluded'
@@ -271,8 +271,8 @@ Write-Host '-- case 11: the shipped index is bounded to .ps1, and that bound is 
 # on the lane whose whole value is that a reader believes it.
 
 $index = Get-ShippedScriptIndex -Shipped @(
-    [pscustomobject]@{ Plugin = 'dkj-subagents-shopify'; Path = 'plugins/dkj-subagents/dkj-subagents-shopify/scripts/task/push-preview.ps1' }
-    [pscustomobject]@{ Plugin = 'dkj-subagents-shopify'; Path = 'plugins\dkj-subagents\dkj-subagents-shopify\scripts\lib\sync-rules.ps1' }
+    [pscustomobject]@{ Plugin = 'dkj-specialists-shopify'; Path = 'plugins/dkj-specialists/dkj-specialists-shopify/scripts/task/push-preview.ps1' }
+    [pscustomobject]@{ Plugin = 'dkj-specialists-shopify'; Path = 'plugins\dkj-specialists\dkj-specialists-shopify\scripts\lib\sync-rules.ps1' }
     [pscustomobject]@{ Plugin = 'dkj-repo-workflow';            Path = 'plugins/dkj-repo-workflow/README.md' }
     [pscustomobject]@{ Plugin = 'dkj-repo-workflow';            Path = 'plugins/dkj-repo-workflow/skills/new-branch/SKILL.md' }
 )
@@ -303,14 +303,14 @@ Assert-Equal 0 (@((Get-ShippedScriptIndex -Shipped @()).Keys).Count) 'an empty s
 # ---------------------------------------------------------------------------------------------------
 Write-Host ''
 Write-Host '-- case 12: the adoption gap neither ONLY-IN nor DRIFTED can state --' -ForegroundColor Cyan
-# #1885's measurement, in its two real shapes. dkj-subagents-shopify ships push-preview.ps1 and
+# #1885's measurement, in its two real shapes. dkj-specialists-shopify ships push-preview.ps1 and
 # sync-rules.ps1; both stores carry their own push-preview (DRIFTED) and only one still carries a
 # sync-rules (ONLY-IN). Neither verdict contains the fact that decides what to do -- that the
 # mechanism already has an owner.
 
 $shopIndex = Get-ShippedScriptIndex -Shipped @(
-    [pscustomobject]@{ Plugin = 'dkj-subagents-shopify'; Path = 'plugins/dkj-subagents/dkj-subagents-shopify/scripts/task/push-preview.ps1' }
-    [pscustomobject]@{ Plugin = 'dkj-subagents-shopify'; Path = 'plugins/dkj-subagents/dkj-subagents-shopify/scripts/lib/sync-rules.ps1' }
+    [pscustomobject]@{ Plugin = 'dkj-specialists-shopify'; Path = 'plugins/dkj-specialists/dkj-specialists-shopify/scripts/task/push-preview.ps1' }
+    [pscustomobject]@{ Plugin = 'dkj-specialists-shopify'; Path = 'plugins/dkj-specialists/dkj-specialists-shopify/scripts/lib/sync-rules.ps1' }
 )
 $comparison = Compare-SiblingInventory -Inventory @{
     'org/a' = @{
@@ -331,8 +331,8 @@ Assert-Equal 'org/b'                         (@($gaps[0].Members) -join ',') 'na
 Assert-Equal 'scripts/task/push-preview.ps1' $gaps[1].Path  'the drifted path is reported'
 Assert-Equal 'drifted'                       $gaps[1].Class 'and it carries the class it came from'
 Assert-Equal 2 (@($gaps[1].Members).Count)   'naming both members that carry a copy'
-Assert-Equal 'dkj-subagents-shopify' $gaps[1].Shipped[0].Plugin 'the finding names the plugin that already owns it'
-Assert-True  ($gaps[1].Shipped[0].Path -like '*dkj-subagents-shopify*push-preview.ps1') 'and the path it ships at'
+Assert-Equal 'dkj-specialists-shopify' $gaps[1].Shipped[0].Plugin 'the finding names the plugin that already owns it'
+Assert-True  ($gaps[1].Shipped[0].Path -like '*dkj-specialists-shopify*push-preview.ps1') 'and the path it ships at'
 
 # THE FINDING THIS LANE MUST NOT MAKE: a path nothing ships. scripts/lib/only-ours.ps1 is only-in and
 # stays only-in -- an index miss is silence, not a weaker claim.

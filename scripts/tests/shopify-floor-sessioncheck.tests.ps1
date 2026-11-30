@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for plugins/dkj-subagents/dkj-subagents-shopify/hooks/shopify-floor-sessioncheck.ps1 -- the session check that
+    Tests for plugins/dkj-specialists/dkj-specialists-shopify/hooks/shopify-floor-sessioncheck.ps1 -- the session check that
     reports a half-armed live-theme guard and a second, hand-written guard registered beside the shipped
     one.
 
@@ -40,7 +40,7 @@
 $ErrorActionPreference = 'Continue'
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Hook     = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify\hooks\shopify-floor-sessioncheck.ps1'
+$Hook     = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify\hooks\shopify-floor-sessioncheck.ps1'
 # $PID in the fixture path: the test gate is a throttled PARALLEL scheduler, so two runs at one fixed
 # temp path tear down each other's tree mid-assert. Same reasoning as adopt-shopify-floor.tests.ps1.
 $Fixture  = Join-Path ([System.IO.Path]::GetTempPath()) "shopify-floor-sessioncheck-fixture-$PID-$([guid]::NewGuid().ToString('n'))"

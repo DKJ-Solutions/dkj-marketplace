@@ -24,7 +24,7 @@ them, and this file points there
 
 - **The home repo of one product** — the Claude Specialists system — and the **single source of truth**
   for every shareable subagent definition. One product, one repository, one marketplace, and lockstep
-  versioning *within* it is correct: [Tessa's lens](../../.dkj/dkj-subagents/lenses/specialist-06-16-lens.md#one-product-one-repository).
+  versioning *within* it is correct: [Tessa's lens](../../.dkj/dkj-specialists/lenses/specialist-06-16-lens.md#one-product-one-repository).
 - **It consumes itself, with four of the eight plugins enabled** in
   [`.claude/settings.json`](../settings.json): the core team, the developers team split off it (#4211),
   `dkj-repo-workflow` and `dkj-repo-workflow-dkj`, the last
@@ -33,13 +33,13 @@ them, and this file points there
   (Dave, September 30, 2026) and the BWJ extension, then `dkj-policy-bwj` (October 1), are set to `false`. That reverses the
   September 8 choice to enable every plugin for validation, because none of the four has work here, so
   an issue here is filed with a plain `gh issue create`. The roster is in
-  [`SPECIALISTS.md`](../../.dkj/dkj-subagents/SPECIALISTS.md); what the old choice cost, and why the four are
+  [`SPECIALISTS.md`](../../.dkj/dkj-specialists/SPECIALISTS.md); what the old choice cost, and why the four are
   `false` rather than absent, is in
-  [Sylvester's lens](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#the-plugins-enabled-here-and-what-that-costs).
+  [Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#the-plugins-enabled-here-and-what-that-costs).
 - **A session here runs the installed copy, not this tree** — so a change reaches a session after a
   release, while the CI runners scaffolded into consumers track `main` and reach them at once. **Name
   the two channels together or name neither**:
-  [Sylvester's lens](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#updating-the-plugins--in-every-other-checkout-of-this-repo).
+  [Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#updating-the-plugins--in-every-other-checkout-of-this-repo).
 
 ### Language
 
@@ -47,7 +47,7 @@ them, and this file points there
 separate and follows the user.** The per-layer detail and its deliberate exceptions are in
 [`language-layers.md`](language-layers.md), path-scoped so it loads only when you touch one of those
 layers; the system-wide norm is in
-[the technical writer's portable manual](../../plugins/dkj-subagents/dkj-subagents-developers/manuals/specialist-06-16-manual.md#what-tessa-covers).
+[the technical writer's portable manual](../../plugins/dkj-specialists/dkj-specialists-developers/manuals/specialist-06-16-manual.md#what-tessa-covers).
 
 ### Repo citation — one owner name
 
@@ -56,12 +56,12 @@ and `owner/name` reference. No retired spelling — `DaveKJohn/claude-code-speci
 `DKJ-Solutions/claude-code-specialists` or `DKJ-Solutions/dkj-claude-plugins` — may ever be recreated,
 because each resolves only through a redirect. Old citations are corrected when a file is edited for
 other reasons, not swept; the renames, `Get-RetiredRepoNames` and the one-command `origin` fix are in
-[Sylvester's lens](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#repo-citation--the-two-renames-behind-the-one-owner-name).
+[Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#repo-citation--the-two-renames-behind-the-one-owner-name).
 
 ### Structure — where everything lives
 
-The layout is in [Sylvester's lens](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#repo-layout); how the tree reached it is in
-[Sylvester's lens](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#how-the-plugin-tree-got-its-current-address).
+The layout is in [Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#repo-layout); how the tree reached it is in
+[Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#how-the-plugin-tree-got-its-current-address).
 
 ### claude-code-specialists's safety implementation
 
@@ -78,9 +78,9 @@ this section.
 - **The lint and test gates run before every PR**, locally through `open-pr.ps1` and again as the
   required CI check. What each gate checks, the workflow's branch-document gates, the staleness guard,
   and the post-merge fold runners are in
-  [Sylvester's lens](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#what-sylvester-owns-here); why the
+  [Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#what-sylvester-owns-here); why the
   checks have the shape they do, and every rule measured and declined, is in
-  [the same lens](../../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#how-the-gate-checks-got-their-shape-and-the-measurements-behind-them-august-15-2026).
+  [the same lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#how-the-gate-checks-got-their-shape-and-the-measurements-behind-them-august-15-2026).
   **Read it before changing a check.**
 - **Three bounded exceptions land directly on `main`**, and read end to end they are one procedure:
   1. The **fold commit** after a merge — bounded to `.dkj/dkj-repo-workflow/CHANGELOG.md` and the branch's
@@ -95,16 +95,16 @@ this section.
 
   **An exception is only safe while it stays the size it was granted at.** How each runs, and the
   measurements behind them, are in
-  [the release lens](../../.dkj/dkj-subagents/lenses/specialist-05-06-lens.md#versioning--releases).
+  [the release lens](../../.dkj/dkj-specialists/lenses/specialist-05-06-lens.md#versioning--releases).
 - **This repo is `public`**, deliberately, so the `github` marketplace source reads without auth. So
   **nothing confidential** goes in it: no personal information, credentials or secrets. A measurement
   taken in a private consumer quotes only the fragment the finding turns on:
-  [Tessa's lens](../../.dkj/dkj-subagents/lenses/specialist-06-16-lens.md#the-conventions-she-guards).
+  [Tessa's lens](../../.dkj/dkj-specialists/lenses/specialist-06-16-lens.md#the-conventions-she-guards).
 - **Changes to shared agent defs land here first**, and only then reach the consumers. Because this repo
   *is* the source, **the shared source is the default home for a lesson learned here, not the lens**
   (Dave, August 4, 2026); personas and manuals carry an issue number as provenance and no repo or
   person name (check 47, #3987), while skills carry the evidence behind a procedure:
-  [Tessa's lens](../../.dkj/dkj-subagents/lenses/specialist-06-16-lens.md#where-a-new-rule-goes--the-source-is-the-default-the-lens-is-the-exception).
+  [Tessa's lens](../../.dkj/dkj-specialists/lenses/specialist-06-16-lens.md#where-a-new-rule-goes--the-source-is-the-default-the-lens-is-the-exception).
 
 ### The how (the plugin) vs. the what (this repo only)
 

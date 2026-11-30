@@ -54,7 +54,7 @@ function Resolve-BwjRepoRoot {
         #
         # INLINE RATHER THAN SHARED, deliberately: scripts\lib\repo-root-lib.ps1 in the workshop root
         # carries the same mechanism with its full measurement, but it mirrors into dkj-repo-workflow,
-        # dkj-subagents-alpha and dkj-subagents-shopify -- not into this plugin -- and reaching for it
+        # dkj-specialists-alpha and dkj-specialists-shopify -- not into this plugin -- and reaching for it
         # would cross exactly the plugin boundary this file's own header keeps.
         $raw  = & git rev-parse --is-inside-work-tree --show-cdup 2>$null
         $code = $LASTEXITCODE

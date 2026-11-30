@@ -1,18 +1,8 @@
 {
   "name": "dkj-subagents-lifehub",
-  "displayName": "Claude Specialists — team life-hub (subagent scaffold)",
-  "description": "An extra team for a life hub: a personal knowledge repo where you keep your notes, plans and the facts of your life. It adds six specialists -- Astrid, Fiona, Hugo, Ian, Onyx and Rutger -- to the core team. Enable it only in a life-hub repo, alongside 'dkj-subagents-alpha'.",
-  "agents": [
-    "./subagents/specialist-02-10-subagent.md",
-    "./subagents/specialist-03-08-subagent.md",
-    "./subagents/specialist-03-14-subagent.md",
-    "./subagents/specialist-03-33-subagent.md",
-    "./subagents/specialist-04-03-subagent.md",
-    "./subagents/specialist-04-04-subagent.md"
-  ],
+  "displayName": "DEPRECATED: renamed to dkj-specialists-lifehub",
+  "description": "DEPRECATED. This plugin was renamed to dkj-specialists-lifehub in 8.0.0 (#4618). It carries no specialists: only a SessionStart notice naming the migration command, so a repo that updates before it migrates sees the rename instead of silently losing its team. Install dkj-specialists-lifehub instead and remove this one. It is dropped in a later release.",
   "version": "7.10.0",
-  "dependencies": ["dkj-subagents-alpha"],
-  "defaultEnabled": false,
   "author": { "name": "DaveKJohn" },
-  "keywords": ["specialists", "team", "claude-code", "life-hub", "brain"]
+  "keywords": ["deprecated", "specialists"]
 }

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Regression tests for the roster-sync RECOVERY (LAYER 3):
-    plugins/dkj-subagents/dkj-subagents-developers/skills/sync-roster/sync-roster.ps1.
+    plugins/dkj-specialists/dkj-specialists-developers/skills/sync-roster/sync-roster.ps1.
 
 .DESCRIPTION
     Dependency-free: no Pester, plain PowerShell. Integration-style -- runs the real sync-roster.ps1
@@ -34,11 +34,11 @@ $ErrorActionPreference = 'Stop'
 $env:CLAUDE_PLUGIN_ROOT = $null
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Script   = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\skills\sync-roster\sync-roster.ps1'
+$Script   = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\skills\sync-roster\sync-roster.ps1'
 $Fixture  = Join-Path ([System.IO.Path]::GetTempPath()) "sync-roster-test-fixture-$PID-$([guid]::NewGuid().ToString('n'))"
 
 $Marketplace = 'dkj-marketplace'
-$PluginName  = 'dkj-subagents-alpha'
+$PluginName  = 'dkj-specialists-alpha'
 $PluginId    = "$PluginName@$Marketplace"
 
 $script:pass = 0
@@ -101,7 +101,7 @@ function New-FixtureCache {
 }
 
 # Fixture consumer. RosterIds -> written into CLAUDE.md; LensIds -> lens files on the PRE-SEAM plugin
-# path; SeamLensIds -> lens files in the seam (.dkj/dkj-subagents/lenses/).
+# path; SeamLensIds -> lens files in the seam (.dkj/dkj-specialists/lenses/).
 #
 # THE TEST GAP THIS PARAMETER CLOSES (issue #221). Every scenario below used to hand the fixture a
 # pre-seam lens tree, and Get-LensWriteDir follows an existing tree by design -- so the suite only ever
@@ -133,7 +133,7 @@ function New-FixtureConsumer {
         }
     }
     if ($SeamLensIds.Count -gt 0) {
-        $sdir = Join-Path $root '.dkj\dkj-subagents\lenses'
+        $sdir = Join-Path $root '.dkj\dkj-specialists\lenses'
         New-Item -ItemType Directory -Path $sdir -Force | Out-Null
         foreach ($id in $SeamLensIds) {
             $body = if ($LensContent.ContainsKey($id)) { $LensContent[$id] } else { "existing-lens-$id" }
@@ -318,7 +318,7 @@ try {
     #     7a. fresh consumer  (no lens tree at all)      -> the seam
     #     7b. migrated consumer (lenses in the seam)     -> the seam, alongside them
     #     7c. pre-seam consumer (lenses on the old path) -> that tree, NOT the seam (never relocate)
-    $seamRel    = '.dkj\dkj-subagents\lenses'
+    $seamRel    = '.dkj\dkj-specialists\lenses'
     $preSeamRel = ".claude\plugins\claude-specialists\$PluginName"
     $cache = New-FixtureCache -Agents @{
         '06-16' = @{ Name = 'victor'; Desc = 'Code Reviewer.' }
@@ -333,7 +333,7 @@ try {
         'seam 7a: a fresh consumer gets the scaffold in the seam'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $c7a "$preSeamRel\specialist-06-24-lens.md") -PathType Leaf)) `
         'seam 7a: nothing written to the pre-seam plugin path -- the defect this test exists for'
-    Assert-Match '\.dkj/dkj-subagents/lenses/specialist-06-24-lens\.md' $r.Out `
+    Assert-Match '\.dkj/dkj-specialists/lenses/specialist-06-24-lens\.md' $r.Out `
         'seam 7a: the reported path is the seam, forward-slashed'
 
     # 7b. Migrated: a lens already sits in the seam, so the writer must stay there.
@@ -360,7 +360,7 @@ try {
     $c7d = New-FixtureConsumer -RosterIds @() -SeamLensIds @('06-16')
     $r = Invoke-Ps @('-ConsumerPathOverride', $c7d, '-CacheRootOverride', $cache)
     Assert-Equal 0 $r.Code 'seam 7d: exit-code 0'
-    Assert-Match '\(\.dkj/dkj-subagents/lenses/specialist-06-16-lens\.md\)' $r.Out `
+    Assert-Match '\(\.dkj/dkj-specialists/lenses/specialist-06-16-lens\.md\)' $r.Out `
         'seam 7d: the proposed roster row links into the seam, not the pre-seam path'
     Assert-NotMatch '\.claude/plugins/claude-specialists' $r.Out `
         'seam 7d: no pre-seam path anywhere in the output of a migrated consumer'

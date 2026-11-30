@@ -324,7 +324,7 @@ Write-Host 'fixture'
     #        BOM before any regex in this script runs, and no editor shows it -- so the assertions below
     #        pin the byte-level reading as much as the finding.
     Write-Host "  check 26: frontmatter opens with '---', with no byte-order mark" -ForegroundColor DarkCyan
-    $bomSkill = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-alpha\SKILL.md'
+    $bomSkill = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-alpha\SKILL.md'
     $bomGoodBytes = [System.IO.File]::ReadAllBytes($bomSkill)
 
     # 66. The measured defect, in the exact shape it shipped: three bytes in front of a correct file.
@@ -366,7 +366,7 @@ Write-Host 'fixture'
     # 70. THE REGISTRATION SCOPE. A deeper references/SKILL.md is a progressive-disclosure page that
     #     nothing registers, so there is no positional frontmatter parse for a BOM to break. The depth
     #     decoy already in this fixture is the subject, given a BOM it must NOT be reported for.
-    $bomDecoy = Join-Path $Fixture 'plugins\dkj-subagents\dkj-subagents-alpha\skills\skill-alpha\references\SKILL.md'
+    $bomDecoy = Join-Path $Fixture 'plugins\dkj-specialists\dkj-specialists-alpha\skills\skill-alpha\references\SKILL.md'
     $bomDecoyGood = [System.IO.File]::ReadAllBytes($bomDecoy)
     [System.IO.File]::WriteAllBytes($bomDecoy, (@([byte]0xEF, [byte]0xBB, [byte]0xBF) + $bomDecoyGood))
     $fmb4 = Invoke-Integrity -FixtureRoot $Fixture

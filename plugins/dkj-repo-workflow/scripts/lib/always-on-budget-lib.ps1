@@ -56,7 +56,7 @@
     verdict rather than counted as zero -- a smaller, healthier-looking path is the one wrong answer
     this whole lib exists to stop.
 
-    THE BASELINE FILE LIVES IN THE SPECIALISTS SEAM, '.dkj/dkj-subagents/always-on-baseline.json'
+    THE BASELINE FILE LIVES IN THE SPECIALISTS SEAM, '.dkj/dkj-specialists/always-on-baseline.json'
     (#2186, September 20, 2026; the seam was '.claude/specialists/' until #4607, and that path is
     still read). It used to sit in the workflow's own folder beside the changelog and
     the release history, and it moved because that folder is where PROSE a person writes and reviews
@@ -102,7 +102,7 @@ $script:AlwaysOnBaselineSchema = 1
 # would have to be split at the point of use. The seam directory is check-report-lib's Get-SeamPaths
 # answer, deliberately copied -- that function's header and the test that pins the two together say
 # why. Forward slashes nowhere: these are filesystem segments, joined with Join-Path.
-$script:AlwaysOnSeamDir = '.dkj\dkj-subagents'
+$script:AlwaysOnSeamDir = '.dkj\dkj-specialists'
 # The same seam under the team family's new name (#4618), read first; a writer uses it once step 2 of #4618
 # makes it Current (see Get-TeamFamilyNames in check-report-lib.ps1).
 $script:AlwaysOnRenamedSeamDir = '.dkj\dkj-specialists'

@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/roster-sessioncheck.ps1\"",
+            "timeout": 120,
+            "statusMessage": "dkj-specialists: checking the specialists roster..."
+          }
+        ]
+      }
+    ]
+  }
+}

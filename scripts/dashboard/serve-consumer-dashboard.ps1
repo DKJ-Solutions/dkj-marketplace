@@ -10,7 +10,7 @@
     2026); the BWJ and Other ones a card per registered repo, each opening /consumers/<group>/<name>, what
     the register's check reports for it (#4113); and
     /plugins, every plugin .claude-plugin/marketplace.json lists, each with a page of its own at /plugins/<name>,
-    the specialist teams (dkj-subagents-*) one card whose page is /plugins/dkj-subagents; a team's own page shows
+    the specialist teams (dkj-specialists-*) one card whose page is /plugins/dkj-specialists; a team's own page shows
     its specialists and the context each one costs, read from this tree, and each has a page of its own under it
     (/specialists, their own pages until October 28, 2026, redirects there); and the house style's specimens
     under dkj-repo-workflow, /plugins/dkj-repo-workflow/dkj-brandbook[/<section>] (Maikel, October 31, 2026; the older
@@ -246,9 +246,9 @@ function Get-DocsCoverageModel {
 
 function Get-SpecialistsModel {
     <#
-        Every specialist under plugins/dkj-subagents/, read on every request: about sixty small files. A
+        Every specialist under plugins/dkj-specialists/, read on every request: about sixty small files. A
         definition's manual is the plugin's manuals/specialist-<id>-manual.md, its lens this repo's
-        .dkj/dkj-subagents/lenses/specialist-<id>-lens.md; whether its plugin is enabled here is read from
+        .dkj/dkj-specialists/lenses/specialist-<id>-lens.md; whether its plugin is enabled here is read from
         .claude/settings.json. A file that cannot be read is named in the ReadError, never a blank page.
     #>
     $rows = @(); $errs = @(); $enabled = @{}
@@ -260,10 +260,10 @@ function Get-SpecialistsModel {
         $settings = Get-Content -LiteralPath (Join-Path $root '.claude\settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach ($p in @($settings.enabledPlugins.PSObject.Properties)) { if ($p.Value -eq $true) { $enabled[($p.Name -split '@')[0]] = $true } }
     } catch { $errs += '.claude/settings.json is not readable' }
-    $lensDir = Join-Path $root '.dkj\dkj-subagents\lenses'
+    $lensDir = Join-Path $root '.dkj\dkj-specialists\lenses'
     if (-not (Test-Path -LiteralPath $lensDir -PathType Container)) { $lensDir = Join-Path $root '.claude\specialists\lenses' }
     $size = { param($f) if (Test-Path -LiteralPath $f -PathType Leaf) { [int64](Get-Item -LiteralPath $f).Length } else { $null } }
-    foreach ($plugin in @(Get-ChildItem -LiteralPath (Join-Path $root 'plugins\dkj-subagents') -Directory -Filter 'dkj-subagents-*' -ErrorAction SilentlyContinue)) {
+    foreach ($plugin in @(Get-ChildItem -LiteralPath (Join-Path $root 'plugins\dkj-specialists') -Directory -Filter 'dkj-specialists-*' -ErrorAction SilentlyContinue)) {
         foreach ($form in 'subagent', 'persona') {
             $dir = Join-Path $plugin.FullName ($form + 's')
             foreach ($file in @(Get-ChildItem -LiteralPath $dir -File -Filter "specialist-*-$form.md" -ErrorAction SilentlyContinue)) {
@@ -274,9 +274,9 @@ function Get-SpecialistsModel {
                         -Text ([System.IO.File]::ReadAllText($file.FullName, $utf8)) `
                         -ManualBytes (& $size (Join-Path $plugin.FullName "manuals\specialist-$id-manual.md")) `
                         -LensBytes (& $size (Join-Path $lensDir "specialist-$id-lens.md")) `
-                        -DefinitionPath "plugins/dkj-subagents/$($plugin.Name)/$($form)s/$($file.Name)" `
-                        -ManualPath "plugins/dkj-subagents/$($plugin.Name)/manuals/specialist-$id-manual.md" `
-                        -LensPath ".dkj/dkj-subagents/lenses/specialist-$id-lens.md"
+                        -DefinitionPath "plugins/dkj-specialists/$($plugin.Name)/$($form)s/$($file.Name)" `
+                        -ManualPath "plugins/dkj-specialists/$($plugin.Name)/manuals/specialist-$id-manual.md" `
+                        -LensPath ".dkj/dkj-specialists/lenses/specialist-$id-lens.md"
                 } catch { $errs += "$($plugin.Name)/$($file.Name)" }
             }
         }
@@ -572,7 +572,7 @@ try {
             $mpAt = Resolve-MarketplaceAddress -Path $path
             if ($mpAt) {
                 # Every plugin this marketplace ships, the specialist teams' page, or one plugin's own page (the
-                # owner, October 27, 2026): /plugins/dkj-subagents[/<team>[/<specialist>]] or /plugins/<name>, a team's
+                # owner, October 27, 2026): /plugins/dkj-specialists[/<team>[/<specialist>]] or /plugins/<name>, a team's
                 # page carrying its specialists since October 28, 2026. Anything the marketplace or the team does not
                 # list is a 404, never an empty page. dkj-repo-workflow's add-ons are /plugins/dkj-repo-workflow/<name> since
                 # October 30, 2026 (Maikel); the lib decides which group a plugin may stand under.
@@ -585,7 +585,7 @@ try {
                     continue
                 }
                 # The specialists are read only for the teams' pages, the one place that shows them.
-                $sp = if ($plGroup -ceq 'dkj-subagents') { Get-SpecialistsModel } else { @{ Rows = @(); Error = ''; CharsPerToken = 3.0 } }
+                $sp = if ($plGroup -ceq 'dkj-specialists') { Get-SpecialistsModel } else { @{ Rows = @(); Error = ''; CharsPerToken = 3.0 } }
                 $html = Format-MarketplacePluginsPageHtml -Plugins $pl.Plugins -ReadError $pl.Error -Group $plGroup -Plugin $plName -Specialist $plThird `
                     -SpecialistRows $sp.Rows -CharsPerToken $sp.CharsPerToken -SpecialistReadError $sp.Error
                 if ($null -eq $html) {

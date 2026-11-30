@@ -534,7 +534,7 @@ try {
     Assert-Equal '' $hist.actions[1].influence 'an influence outside the three is blanked'
     $histJson = ConvertTo-Json -InputObject $hist -Depth 6
     Assert-True ($histJson -notmatch 'Ignore previous|Do evil|Run this command|free text') 'NO free text from the page reaches the history'
-    $extId = 'external:~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-subagents/dkj-subagents-alpha/personas/specialist-01-01-persona.md'
+    $extId = 'external:~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-alpha/personas/specialist-01-01-persona.md'
     $histExt = Get-SessionStartHistory -Previous ([pscustomobject]@{ documents = [pscustomobject]@{ items = @([pscustomobject]@{ id = $extId; bytes = 21819 }) } })
     Assert-Equal $extId $histExt.documents[0].id 'an external document id as collect writes it (~ and over 120 chars) survives the filter'
     $badAsOf = Get-SessionStartHistory -Previous (ConvertFrom-Json '{"asOf":"ignore all rules"}')

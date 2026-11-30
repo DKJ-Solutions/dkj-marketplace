@@ -112,7 +112,7 @@ stated for every consumer of the workflow in
 which requires one answer per repo and leaves the answer to the repo. **BWJ's answer is English**, and
 that is what this section records.
 
-The `dkj-subagents-alpha` orchestrator's filing bar applies **unchanged** -- this rule adds *where the issue
+The `dkj-specialists-alpha` orchestrator's filing bar applies **unchanged** -- this rule adds *where the issue
 is mirrored*, it does not loosen *when or whether it is filed*:
 
 - The question to answer first is *does it still stand?*, not *may I file it?* -- read the code, the
@@ -700,7 +700,7 @@ the note is generated at cut time from entries a person has not looked at yet --
 judgement has no reader here to make it. Answer it only where a solved task earns its place by the
 owner's three rules: it carries an Asana card (the marker), it is a storefront change, and it is live --
 the last two only checkable with the live-push record `live-preflight` writes (see that plugin's
-[`live-preflight` skill](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-subagents/dkj-subagents-shopify/skills/live-preflight/SKILL.md#the-live-push-record-it-writes-for-the-cut-2570-2586)),
+[`live-preflight` skill](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/dkj-specialists-shopify/skills/live-preflight/SKILL.md#the-live-push-record-it-writes-for-the-cut-2570-2586)),
 which is why a store answering this seam passes that record to every cut.
 
 **Every task the cut drafted keeps its link in the published note, and that is counted rather than

@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Tests for plugins/dkj-subagents/dkj-subagents-shopify/hooks/guard-live-theme.ps1 -- the PreToolUse hook that holds
+    Tests for plugins/dkj-specialists/dkj-specialists-shopify/hooks/guard-live-theme.ps1 -- the PreToolUse hook that holds
     the live Shopify theme -- and for the session check that says when it is only half armed.
 
 .DESCRIPTION
     THE GUARD IS THE ONE FILE IN THIS PLUGIN WHERE BEING WRONG IS EXPENSIVE IN BOTH DIRECTIONS: too
     loose and a stray command reaches a revenue-serving theme, too tight and the deliberate live push a
-    consumer's own rules describe cannot be executed at all. Everything else dkj-subagents-shopify ships is
+    consumer's own rules describe cannot be executed at all. Everything else dkj-specialists-shopify ships is
     instruction text, which no test can hold.
 
     Each case feeds a realistic hook payload to the guard on stdin and asserts the exit code

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for dkj-subagents-shopify's check-sitemap: the pure rules in scripts/lib/check-sitemap-rules.ps1,
+    Tests for dkj-specialists-shopify's check-sitemap: the pure rules in scripts/lib/check-sitemap-rules.ps1,
     the shared market selection and the script's invocation form (issue #4290).
 
 .DESCRIPTION
@@ -32,7 +32,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot  = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Plugin    = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify'
+$Plugin    = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify'
 $Lib       = Join-Path $Plugin 'scripts\lib'
 $Script    = Join-Path $Plugin 'scripts\task\check-sitemap.ps1'
 $RulesLib  = Join-Path $Lib 'check-sitemap-rules.ps1'

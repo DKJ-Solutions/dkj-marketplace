@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Tests for move-seam.ps1 (the sync-roster skill): moving a consumer's specialists seam from
-    .claude/specialists/ to .dkj/dkj-subagents/ (#4607).
+    .claude/specialists/ to .dkj/dkj-specialists/ (#4607).
 
 .DESCRIPTION
     The move rewrites two files a person owns -- CLAUDE.md and scripts/repo-config.ps1 -- so what it may
@@ -15,7 +15,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Script = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-developers\skills\sync-roster\move-seam.ps1'
+$Script = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\skills\sync-roster\move-seam.ps1'
 
 $script:pass = 0
 $script:fail = 0
@@ -84,26 +84,26 @@ try {
     $a = Invoke-MoveSeam -Root $r -Apply
     Assert-Equal 0 $a.Code 'apply: exit 0'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $r '.claude\specialists'))) 'apply: the old folder is gone'
-    Assert-True (Test-Path -LiteralPath (Join-Path $r '.dkj\dkj-subagents\lenses\specialist-01-01-lens.md')) 'apply: the lens sits in the new folder'
+    Assert-True (Test-Path -LiteralPath (Join-Path $r '.dkj\dkj-specialists\lenses\specialist-01-01-lens.md')) 'apply: the lens sits in the new folder'
     $status = @(Invoke-Git -Root $r -GitArgs @('status', '--porcelain'))
-    Assert-True (@($status | Where-Object { "$_" -match '^R  \.claude/specialists/SPECIALISTS\.md -> \.dkj/dkj-subagents/SPECIALISTS\.md' }).Count -eq 1) 'apply: the move is staged as a git rename, so history follows'
+    Assert-True (@($status | Where-Object { "$_" -match '^R  \.claude/specialists/SPECIALISTS\.md -> \.dkj/dkj-specialists/SPECIALISTS\.md' }).Count -eq 1) 'apply: the move is staged as a git rename, so history follows'
     $claude = [System.IO.File]::ReadAllText((Join-Path $r 'CLAUDE.md'))
-    Assert-True ($claude -match '(?m)^@\.dkj/dkj-subagents/SPECIALISTS\.md$') 'apply: the import line names the new folder'
+    Assert-True ($claude -match '(?m)^@\.dkj/dkj-specialists/SPECIALISTS\.md$') 'apply: the import line names the new folder'
     Assert-True ($claude -match '(?m)^@some/other\.md$') 'apply: another import is left alone'
     Assert-True ($claude.Contains('Prose naming @.claude/specialists/SPECIALISTS.md stays.')) 'apply: prose mentioning the old line is left alone'
     $cfg = [System.IO.File]::ReadAllText((Join-Path $r 'scripts\repo-config.ps1'))
-    Assert-True ($cfg.Contains("`$script:RosterPath = '.dkj/dkj-subagents/SPECIALISTS.md'")) 'apply: the roster path on a code line is repointed'
+    Assert-True ($cfg.Contains("`$script:RosterPath = '.dkj/dkj-specialists/SPECIALISTS.md'")) 'apply: the roster path on a code line is repointed'
     Assert-True ($cfg.Contains("# was '.claude/specialists/SPECIALISTS.md' before #4607")) 'apply: the same path in a comment is history and is left alone (#3885)'
     Assert-True ($claude.EndsWith("stays.`n")) 'apply: CLAUDE.md keeps its trailing newline and its LF endings'
 
     # --- 3. A second run finds nothing to do --------------------------------------------------------
     $again = Invoke-MoveSeam -Root $r -Apply
     Assert-Equal 0 $again.Code 'rerun: exit 0'
-    Assert-True ($again.Out -match 'already sits in \.dkj/dkj-subagents/') 'rerun: says the seam has already moved'
+    Assert-True ($again.Out -match 'already sits in \.dkj/dkj-specialists/') 'rerun: says the seam has already moved'
 
     # --- 4. Both folders present: refused, nothing written -----------------------------------------
     $b = New-SeamConsumer -Name 'both'
-    New-Item -ItemType Directory -Path (Join-Path $b '.dkj\dkj-subagents') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $b '.dkj\dkj-specialists') -Force | Out-Null
     $bc = Invoke-MoveSeam -Root $b -Apply
     Assert-Equal 1 $bc.Code 'both folders: exit 1'
     Assert-True ($bc.Out -match 'REFUSED') 'both folders: refused, not merged'

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for dkj-subagents-shopify's check-jsonld: the pure rules in scripts/lib/check-jsonld-rules.ps1,
+    Tests for dkj-specialists-shopify's check-jsonld: the pure rules in scripts/lib/check-jsonld-rules.ps1,
     the comma split in scripts/lib/comma-list.ps1 and the shared market reader (issue #4290).
 
 .DESCRIPTION
@@ -25,7 +25,7 @@
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot  = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$Plugin    = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-shopify'
+$Plugin    = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-shopify'
 $Lib       = Join-Path $Plugin 'scripts\lib'
 $Script    = Join-Path $Plugin 'scripts\task\check-jsonld.ps1'
 $RulesLib  = Join-Path $Lib 'check-jsonld-rules.ps1'
