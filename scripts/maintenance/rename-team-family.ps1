@@ -35,6 +35,9 @@
     UTF-8 is skipped and named, rather than rewritten through a code page.
 
     -DryRun prints what would move and how many names each file would change, and writes nothing.
+
+    RUN ONCE. After step 2 the tree still names 'dkj-subagents' on purpose (the deprecated stubs, the
+    legacy-name tests, the history notes), so a second run would rename exactly what must stay.
 #>
 [CmdletBinding()]
 param(
@@ -43,10 +46,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$top = (& git rev-parse --is-inside-work-tree --show-cdup 2>$null)
-if ($LASTEXITCODE -ne 0) { throw 'Not inside a git work tree.' }
-$cdup = @($top)[1]
-$repoRoot = (Resolve-Path -LiteralPath (Join-Path (Get-Location).Path ([string]$cdup))).Path
+. (Join-Path $PSScriptRoot '..\lib\repo-root-lib.ps1')
+$repoRoot = (Get-GitTopLevelPath).Path
 Set-Location -LiteralPath $repoRoot
 
 $self = 'scripts/maintenance/rename-team-family.ps1'
