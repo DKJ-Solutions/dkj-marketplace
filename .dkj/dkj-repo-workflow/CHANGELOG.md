@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**1 / 3 minor entries** <!-- pending-tally -->
+**1 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4639-vault-write-rule-older-skills · 20261130-205047Z
+
+The lifehub skills `agenda-sync`, `agenda`, `inbox-sweep` and `ai-radar` now build a vault file from a
+calendar title, a mail or a post under the same confinement and escaping rule as the newer vault skills,
+instead of a name check that left drive prefixes, streams and unescaped frontmatter open.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- the hub's owner sees the same files written; only a hostile title is now kept in one value.
+
+**Score:** N/A
+
+#### Pull Request
+
+Point the older lifehub vault-writing skills at the vault-write rule
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4649](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4649)
+
+---
 
 ### DEPLOY: feat/4643-move-seam-repoint-links · 20261130-203740Z
 
