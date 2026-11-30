@@ -39,19 +39,42 @@
 
 ### PLAN
 
+Issue #4610, the three steps its parking comment left: the credential gate went to #4612, the
+preparation close-out to #4609 (PR #4615).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `cut-release.ps1`: where `Get-BwjPagesConfig` answers and the worker seam does not, withhold the cleared-receipt and end on the owed page, naming the new skill
+- [x] `dkj-repo-workflow-bwj`: new `publish-release-notes` script and skill (note gate, login check, build without `-Worker`, publish, verified URL), helpers in `page-publish-rules.ps1`
+- [x] `prepare-release` runbook step 9 and the `cut-release` skill page name the one-line route
+- [x] `check-script-contract.ps1`: a record's `AnsweredBy` seam settles it, and `Get-ReleasePageWorkerName` names `Get-BwjPagesConfig`
+- [x] plugin mirrors synced
 
 ### TEST
 
+- [x] `bwj-page-publish.tests.ps1` (237 pass), `cut-release-guardrail.tests.ps1` (134 pass), `script-contract.tests.ps1` (455 pass), `check-plugin-integrity.ps1` (0 errors)
+
 ### DEPLOY: feat/4610-bwj-cut-ends-on-notes-page
 
-**Score:**
+A cut in a repo that answers `Get-BwjPagesConfig` no longer prints the "session can be cleared"
+receipt. It ends on *"The release-notes page is still OWED"* and names the new
+`dkj-repo-workflow-bwj` skill `publish-release-notes`. That skill checks that the note commit
+`release: vX.Y.Z release notes` exists and that the publish login works, builds the page without
+`-Worker`, publishes it through `publish-page -Kind notes`, and leads its close-out with the verified
+URL. Any other ending says the page is still owed and prints the command that finishes it. The
+script-contract check takes a new optional record field, `AnsweredBy`. `Get-ReleasePageWorkerName`
+names `Get-BwjPagesConfig` there, so a BWJ store is no longer told the worker seam is unanswered.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+For the owner of a BWJ store: a release day now ends on the release-notes link to share with
+colleagues, published and checked, instead of four manual steps after a receipt that already said
+"cleared". The session check also stops listing `Get-ReleasePageWorkerName` as an open question in
+a store.
+
+**Score:** 4
 
 #### Pull Request
 

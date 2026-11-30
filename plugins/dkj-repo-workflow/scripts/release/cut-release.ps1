@@ -2198,6 +2198,16 @@ function Write-FollowUpSteps {
         Write-Host "  then run the deploy it prints, and verify the bytes the URL serves (fetch twice), not the deploy's own output."
     }
 
+    # A BWJ STORE PUBLISHES THROUGH THE SHARED PAGES WORKER, NOT THROUGH THE SEAM ABOVE (#4610). Such a
+    # store leaves Get-ReleasePageWorkerName unanswered on purpose and answers Get-BwjPagesConfig, so the
+    # block above printed nothing and the receipt below said "cleared" with the page still on the previous
+    # release. Measured at a store's v1.10.0 (November 30, 2026): the owner expects every cut session to
+    # END on the shareable notes page. The page is built from the finished note, which this run only
+    # drafts, so the cut cannot publish it itself: it hands the session on to publish-release-notes, whose
+    # own close-out leads with the verified URL. So on this route the receipt is NOT printed here -- a
+    # receipt is what reads as the end -- and the owed page is the last thing this run says.
+    $bwjNotesRoute = (-not $pageWorker) -and (Test-FunctionDefined 'Get-BwjPagesConfig')
+
     # ONE DOCUMENT, AND NO SECOND SCRIPT TO INVOKE (Dave, August 10, 2026). This block used to name two
     # follow-ups: the consumer draft, and an invocation of new-internal-note.ps1 gated on that script being
     # present in one of two trees -- machinery that existed only because the second document was written by
@@ -2211,10 +2221,30 @@ function Write-FollowUpSteps {
     # sites, so the early-exit path and the full cut are covered by one edit and cannot drift apart.
     # It sits above the hand-written-document block deliberately: that block is a genuine next STEP,
     # and a reminder about the close-out must not read as the last item on a to-do list.
-    if (Test-FunctionDefined 'Write-CloseOutReceipt') {
+    if (-not $bwjNotesRoute -and (Test-FunctionDefined 'Write-CloseOutReceipt')) {
         Write-CloseOutReceipt -Cite "the release notes for $tagName"
     }
 
+    Write-HandWrittenNoteSteps
+    if ($bwjNotesRoute) { Write-BwjNotesPageOwed }
+}
+
+function Write-BwjNotesPageOwed {
+    # The owed page, printed LAST so it is the line a session acts on (#4610). Named by skill rather than
+    # by path: the step runs from the dkj-repo-workflow-bwj plugin, whose cache folder this script cannot see.
+    Write-Host ""
+    Write-Host "The release-notes page is still OWED -- this session does not end here, and is not cleared yet:" -ForegroundColor Yellow
+    if ($cutNote) {
+        Write-Host "  1. Brief the note-writer with the draft above, then commit it as 'release: $tagName release notes'."
+        Write-Host "  2. Run the dkj-repo-workflow-bwj 'publish-release-notes' skill. It builds the page, publishes it to the"
+    } else {
+        Write-Host "  Run the dkj-repo-workflow-bwj 'publish-release-notes' skill. It builds the page, publishes it to the"
+    }
+    Write-Host "     shared pages worker, verifies the bytes the URL serves, and its close-out leads with that URL."
+}
+
+function Write-HandWrittenNoteSteps {
+    # The hand-written note owed after the cut; nothing when this cut drafts none.
     if (-not $cutNote) { return }
     Write-Host ""
     Write-Host "Still to write by hand (commit it straight onto main -- the release-notes exception):" -ForegroundColor Cyan

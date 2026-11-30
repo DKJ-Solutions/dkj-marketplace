@@ -200,6 +200,26 @@ Assert-True ((Format-BwjPageCloseOut -Kind 'notes' -Url $coUrl) -like "Close-out
 $coLine = Format-BwjPageCloseOut -Kind 'notes' -Url $coUrl
 Assert-True ($coLine -match 'MAIN link' -and $coLine -match 'FIRST' -and $coLine -match 'Admin' -and $coLine -match 'GitHub release') 'the notes close-out names itself the main link, given before the Admin page and the GitHub release URL'
 Assert-Equal '' (Format-BwjPageCloseOut -Kind 'backlog' -Url $coUrl) 'the backlog page is no cut''s receipt, so it prints none'
+
+# THE RELEASE-DAY ROUTE ENDS ON THE PAGE (#4610). The note gate, the URL read and the close-out shape.
+Assert-True (Test-BwjNotesCommitted -Subjects @('fold: x', 'release: v1.10.0 release notes') -Version '1.10.0') 'the note gate finds the exact subject cut-release prints'
+Assert-True (Test-BwjNotesCommitted -Subjects @('release: v1.10.0 release notes') -Version 'v1.10.0') '...with -Version given as vX.Y.Z too'
+Assert-True (-not (Test-BwjNotesCommitted -Subjects @('release: v1.10.0') -Version '1.10.0')) '...and the release commit itself is not the note'
+Assert-True (-not (Test-BwjNotesCommitted -Subjects @('release: v1.10.01 release notes', 'release: v1.1.0 release notes') -Version '1.10.0')) '...nor another version''s note'
+Assert-True (-not (Test-BwjNotesCommitted -Subjects @() -Version '1.10.0')) '...nor an empty history'
+Assert-Equal $coUrl (Get-BwjPublishedNotesUrl -Lines @('== publish-page ==', $coLine)) 'the verified URL is read off publish-page''s own close-out line'
+Assert-Equal '' (Get-BwjPublishedNotesUrl -Lines @("url      : $coUrl", 'upload failed')) '...and a run without that line has no URL to share, whatever else it printed'
+$done = @(Format-BwjNotesDayCloseOut -Version '1.10.0' -Url $coUrl -RetryCommand 'retry')
+Assert-Equal "  $coUrl" $done[1] 'a verified close-out puts the URL on a line of its own, right after its heading'
+Assert-True ($done[0] -match 'v1\.10\.0' -and $done[-1] -match 'Session can be cleared') '...and says the session can be cleared only after it'
+$owed = (@(Format-BwjNotesDayCloseOut -Version '1.10.0' -RetryCommand 'the-retry-line' -Reason 'no login') -join "`n")
+Assert-True ($owed -match 'still OWED' -and $owed -match 'NOT cleared' -and $owed -match 'the-retry-line' -and $owed -match 'no login') 'without a URL the close-out says the page is owed, why, and the command that finishes it'
+Assert-True ($owed -notmatch 'Session can be cleared') '...and never says the session can be cleared'
+Assert-True ((@(Format-BwjNotesDayCloseOut -Version '' -RetryCommand 'r') -join ' ') -match 'this release') 'an unknown version reads as "this release", not as a bare "v"'
+$prnSrc = Get-Content -LiteralPath (Join-Path $PluginRoot 'scripts\task\publish-release-notes.ps1') -Raw
+Assert-True ($prnSrc -match '-CheckAuth' -and $prnSrc.IndexOf('-CheckAuth') -lt $prnSrc.IndexOf('build-release-notes-page.ps1')) 'the route checks the login before it builds anything'
+Assert-True ($prnSrc -match 'Test-BwjNotesCommitted' -and $prnSrc.IndexOf('Test-BwjNotesCommitted -Subjects') -lt $prnSrc.IndexOf('-CheckAuth -RootOverride')) '...and the committed note before the login'
+Assert-True ($prnSrc -match "-File \`$builder -RootOverride" -and $prnSrc -notmatch "\`$builder -Worker") '...and builds without -Worker, the way a store publishes'
 $ppSrc = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\scripts\task\publish-page.ps1') -Raw
 Assert-Equal 1 ([regex]::Matches($ppSrc, 'Format-BwjPageCloseOut -Kind \$Kind -Url \$url')).Count 'one verified exit path, shared by wrangler and the KV API, prints it'
 Assert-True ($ppSrc -match '\[switch\]\$NoVerifyServed') '-NoVerifyServed is a parameter of publish-page (#4323)'
