@@ -39,19 +39,33 @@
 
 ### PLAN
 
+Step 4 of #4618 (part of it, does not close it): the register follows the consumers that migrated to the
+`dkj-specialists-*` names after v8.0.0. Their PRs: DKJ-Solutions/dkj-lifehub#839, dkj-etf-tracker#82 and
+dkj-thumbnail-generator#62 are merged; dkj-recipes#135, dkj-maplestory-classic-mesowise#304 and
+dkj-music-library#183 are armed `merge-when-green`. The BWJ stores and djcylow-react keep their old ids
+until they migrate.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `consumers/*.json` for the six: each `dkj-subagents-<team>` id becomes `dkj-specialists-<team>`
+- [x] `dkj-etf-tracker.json`: its ids still named the retired marketplace `dkj-claude-plugins`, while the repo's own settings name `dkj-marketplace`; corrected to what the repo enables
 
 ### TEST
 
+- [x] `check-consumers`: the six records read without a record-shape error; the remaining `[ERROR]` lines are this machine's install state for recipes and the two BWJ stores (still on 7.10.0), which those repos' own installs clear
+
 ### DEPLOY: docs/4618-consumer-records
 
-**Score:**
+The consumer register names the new `dkj-specialists-*` plugin ids for the six repos that migrated after
+v8.0.0, and the etf-tracker record names the marketplace it actually uses.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- the register is this repo's own bookkeeping; no consumer reads it.
+
+**Score:** N/A
 
 #### Pull Request
 
