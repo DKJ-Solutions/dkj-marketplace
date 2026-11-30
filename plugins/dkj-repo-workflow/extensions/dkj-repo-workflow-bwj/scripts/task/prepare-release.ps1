@@ -548,6 +548,7 @@ Write-Host '[8/8] runbook -- the day, in order' -ForegroundColor Cyan
 $notesUrl = ''
 $notesPublished = $false
 $notesAuthFailed = $false
+$notesLoginBlocks = $false
 if (@($ExecutionContext.InvokeCommand.GetCommands('Get-BwjPagesConfig', 'Function', $false)).Count -gt 0) {
     $notesPublished = $true
     $publishPage = Join-Path $PSScriptRoot 'publish-page.ps1'
@@ -557,7 +558,14 @@ if (@($ExecutionContext.InvokeCommand.GetCommands('Get-BwjPagesConfig', 'Functio
         Add-Step -Name 'release-notes page' -State 'ready' -Detail "the page can be published, and its shareable link is $(if ($notesUrl) { ConvertTo-ConsoleStrippedText -Text $notesUrl } else { '(not printed)' })."
     } else {
         $notesAuthFailed = $true
-        Add-Step -Name 'release-notes page' -State 'attention' -Detail "publish-page -Kind notes -CheckAuth refused (exit $($chk.Code)) -- no path token, or no CLOUDFLARE_API_TOKEN and no wrangler login to the pages account. Run it to see which; it writes nothing."
+        # A LINK PRINTED MEANS THE TOKEN IS THERE, SO THE LOGIN IS WHAT REFUSED (#4612): -CheckAuth prints the url
+        # before it proves the route. Only then does the cut refuse; without a token it steps aside with a warning.
+        $notesLoginBlocks = [bool]$notesUrl
+        if ($notesLoginBlocks) {
+            Add-Step -Name 'release-notes page' -State 'attention' -Detail "BLOCKER: publish-page -Kind notes -CheckAuth refused (exit $($chk.Code)) -- no CLOUDFLARE_API_TOKEN and no wrangler login to the pages account. The cut will refuse until this is fixed (#4612): set CLOUDFLARE_API_TOKEN, or run ! npx wrangler login (a login expires, so the cut checks it again on the day). It writes nothing."
+        } else {
+            Add-Step -Name 'release-notes page' -State 'attention' -Detail "publish-page -Kind notes -CheckAuth refused (exit $($chk.Code)) -- no path token for the notes page, so no link could be derived. Run it to see the way back; it writes nothing."
+        }
     }
 }
 
@@ -630,9 +638,13 @@ Write-Host '== summary ==' -ForegroundColor Cyan
 # rather than hiding it; the close-out relays this line as the cut's does (#4347).
 if ($notesPublished) {
     $notesShown = if ($notesUrl) { ConvertTo-ConsoleStrippedText -Text $notesUrl } else { '(not derived -- run publish-page -Kind notes -ShowUrl)' }
-    $notesNote  = if ($notesAuthFailed) { '  -- not publishable from this machine yet: the login check refused (see ATTENTION below)' } else { '' }
+    $notesNote  = if ($notesLoginBlocks) { '  -- not publishable from this machine yet: the login check refused, and the cut will refuse too (see BLOCKER below)' } elseif ($notesAuthFailed) { '  -- not publishable: no path token (see ATTENTION below)' } else { '' }
     Write-Host "  NOTES URL  $notesShown$notesNote" -ForegroundColor $(if ($notesAuthFailed -or -not $notesUrl) { 'Yellow' } else { 'Green' })
 }
+# A REFUSED LOGIN IS A BLOCKER FOR THE DAY, NOT AN ADVISORY (#4612): cut-release proves the same route before
+# its gates and refuses without it, so it gets a line of its own beside the link. A wrangler login expires,
+# which is why the cut checks it again on the day.
+if ($notesLoginBlocks) { Write-Host "  BLOCKER    release-notes login: the cut will refuse until this is fixed -- set CLOUDFLARE_API_TOKEN (Workers KV Storage: Edit) or run ! npx wrangler login; a login expires, so the cut checks it again on the day (#4612)" -ForegroundColor Red }
 foreach ($s in $attention) { Write-Host "  ATTENTION  $($s.Name): $($s.Detail)" -ForegroundColor Red }
 foreach ($s in $skipped)   { Write-Host "  SKIPPED    $($s.Name): $($s.Detail)" -ForegroundColor Yellow }
 Write-Host ''

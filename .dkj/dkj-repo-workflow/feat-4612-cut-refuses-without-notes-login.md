@@ -39,19 +39,36 @@
 
 ### PLAN
 
+#4612: turn the advisory release-notes login check into a refusing gate. The gate goes in `cut-release`, the
+one release-day step this tree owns that comes before the cut's own irreversible acts (commit, tag, push).
+The live push runs through `live-preflight` in the Shopify team plugin, outside this tree. Built after
+#4624, which added the BWJ notes route this gate sits on.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `cut-release.ps1` (root + mirror): where the cut drafts a note, the worker seam is unanswered and `Get-BwjPagesConfig` is, the cut resolves `dkj-repo-workflow-bwj`'s `publish-page.ps1` through `Resolve-PluginScript`. Before the lint and test gates it runs `-ShowUrl` (no notes token: a warning, and the gate steps aside), then `-CheckAuth` (refused: exit 1 with both fixes, `! npx wrangler login` typed out). It has no bypass switch.
+- [x] `prepare-release.ps1`: a refused login with a token present is a `BLOCKER` (its own summary line plus ATTENTION detail) saying the cut will refuse. A missing token keeps a plain ATTENTION, because the cut only warns there.
+- [x] Docs: the `cut-release`, `prepare-release` and `publish-page` skill pages, plus `publish-page.ps1`'s `-CheckAuth` help.
 
 ### TEST
 
+- [x] `cut-release-guardrail.tests.ps1`: the gate sits before the lint/test block, has its condition, probes `-ShowUrl` and then `-CheckAuth`, refuses with exit 1, and names `npx wrangler login` and `CLOUDFLARE_API_TOKEN` (139 asserts green).
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: the BLOCKER line, gated on the token being present (1100 asserts green). `build-shared-scripts -Check` is in sync.
+
 ### DEPLOY: feat/4612-cut-refuses-without-notes-login
 
-**Score:**
+Before this, a BWJ store's cut could tag a release whose release-notes page could not be published from this
+machine: the login check only advised, days ahead. Now a cut that owes the notes page refuses before its gates
+until a publish route is proven (`CLOUDFLARE_API_TOKEN`, or `! npx wrangler login`, which only a person can
+type). `prepare-release` names a refused login as a BLOCKER for the day (#4612).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+For a BWJ store maintainer: a release cut now stops at its start, rather than after the tag, when this machine has no Cloudflare login for the release-notes page, and it says the one line to type.
+
+**Score:** 3
 
 #### Pull Request
 

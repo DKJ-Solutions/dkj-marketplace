@@ -1217,8 +1217,10 @@ Assert-True ($prDriver -notmatch "(?m)^[^#]*\b(theme',\s*'(push|publish|delete|d
 Assert-True ($prDriver -notmatch 'Get-ShopifyLivePushMarker|LIVE-PUSH-AUTHORIZED') 'the driver never reads the authorisation marker'
 # Inbound #4609: the audience notes link was printed only under runbook step 9, so the close-out built from
 # the summary went out without it. The summary prints it on its own line, the refused login beside it.
-Assert-True ($prDriver -match "(?s)Write-Host '== summary =='.{0,900}NOTES URL  \`$notesShown\`$notesNote.{0,400}foreach \(\`$s in \`$attention\)") 'the summary leads with the audience notes URL, before the ATTENTION lines (#4609)'
-Assert-True ($prDriver -match "(?s)\`$notesAuthFailed = \`$true\s+Add-Step -Name 'release-notes page' -State 'attention'") 'a refused login marks the notes URL line rather than suppressing it (#4609)'
+Assert-True ($prDriver -match "(?s)Write-Host '== summary =='.{0,900}NOTES URL  \`$notesShown\`$notesNote.{0,1200}foreach \(\`$s in \`$attention\)") 'the summary leads with the audience notes URL, before the ATTENTION lines (#4609)'
+Assert-True ($prDriver -match "(?s)\`$notesAuthFailed = \`$true.{0,600}Add-Step -Name 'release-notes page' -State 'attention'") 'a refused login marks the notes URL line rather than suppressing it (#4609)'
+Assert-True ($prDriver -match "(?s)if \(\`$notesLoginBlocks\) \{ Write-Host .{1,3}  BLOCKER    release-notes login: the cut will refuse until this is fixed") 'a refused login also prints a BLOCKER line of its own (#4612)'
+Assert-True ($prDriver -match '\$notesLoginBlocks = \[bool\]\$notesUrl') 'BLOCKER only where the token is there, so the cut would refuse rather than step aside (#4612)'
 # Inbound #3144: Windows PowerShell 5.1 strips an embedded double quote from a native argument, so a quoted jq
 # filter reaches gh as several arguments and the check-run read failed on every 5.1 run.
 Assert-True ($prDriver -notmatch "(?m)^[^#]*(--jq|-q)'?,?\s+'[^']*""") 'no jq filter the driver hands gh carries a double quote'

@@ -83,7 +83,8 @@
          RELEASE OVERVIEW'S NEWEST ROW (-Type overrules by stating the type outright), THE BUMP EARNED BY
          THE PENDING TIERS (the bump follows the highest tier pending -- tier 0 only is a patch, tier 1 or
          higher earns a minor, a major needs enough minors behind it -- Test-ReleaseBumpEarned;
-         -SkipTierGate overrules), lint gate green, AND all test suites green (-SkipTests overrules).
+         -SkipTierGate overrules), THE RELEASE-NOTES PUBLISH LOGIN PROVEN where a cut owes the BWJ notes page
+         (#4612, no bypass), lint gate green, AND all test suites green (-SkipTests overrules).
       2. Determines the current version -- the lockstep value from every
          <plugin>/.claude-plugin/plugin.json where this repo publishes plugins, otherwise the newest
          vX.Y.Z tag -- CROSS-CHECKS IT AGAINST THE NEWEST ROW OF THE RELEASE OVERVIEW and refuses on a
@@ -1444,6 +1445,48 @@ This release is v$new, but a new row in $historyRelPath would be filed under '$t
 $advice
 "@
         exit 1
+    }
+}
+
+# --- The release-notes publish login, proven BEFORE anything runs (#4612) -------------------------
+# A BWJ store publishes its audience release-notes page through the shared pages worker, and a cut that
+# drafts a note owes that page (#4610). The route to it is a CLOUDFLARE_API_TOKEN in the environment or a
+# wrangler login, and only a person can make a login (browser OAuth). Measured on a consumer's release day:
+# neither was present, and the cut would have tagged a release it could not publish. prepare-release only
+# ADVISES days ahead, so the cut itself refuses here: before the gates below and long before the write, the
+# commit, the tag and the push. The probe is publish-page's own -CheckAuth, so it cannot disagree with the
+# publish, and it writes nothing. NO BYPASS SWITCH: a route that is not proven is exactly what this guards.
+# Where the repo has no tracked notes token it is not on the notes route, and the gate says so and steps aside.
+# The step name is not marked: stopwatch-lib enumerates the cut's steps, and this one is seconds.
+$notesLoginOwed = ($consumerBumps -contains $bumpType) -and
+    (-not [string](Get-SeamValue -Name 'Get-ReleasePageWorkerName' -Default '')) -and
+    (Test-FunctionDefined 'Get-BwjPagesConfig')
+if ($notesLoginOwed) {
+    . (Join-Path $PSScriptRoot '..\lib\plugin-payload-lib.ps1')
+    $publishPage = $null
+    try { $publishPage = Resolve-PluginScript -Plugin 'dkj-repo-workflow-bwj' -RelativePath 'scripts\task\publish-page.ps1' -RepoRoot $repoRoot } catch { $publishPage = $null }
+    if (-not $publishPage) {
+        Write-Error "cut-release refuses -- the dkj-repo-workflow-bwj plugin's publish-page.ps1 could not be found, so the release-notes page this cut owes cannot be published (#4612). Enable the plugin (enabledPlugins in .claude/settings.json) and update it, then re-run the cut. Nothing was changed."
+        exit 1
+    }
+    $pagePs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $publishPage, '-Kind', 'notes', '-RootOverride', $repoRoot)
+    $urlProbe = Invoke-NativeCapture -FilePath 'powershell' -Arguments ($pagePs + '-ShowUrl')
+    if ($urlProbe.ExitCode -ne 0) {
+        Write-Host '  release-notes publish login: gate not applied -- this repo has no tracked notes token, so it is not on the notes route (#4612).' -ForegroundColor Yellow
+    } else {
+        $authProbe = Invoke-NativeCapture -FilePath 'powershell' -Arguments ($pagePs + '-CheckAuth')
+        if ($authProbe.ExitCode -eq 0) {
+            Write-Host '  release-notes publish login: proven (#4612)' -ForegroundColor Green
+        } else {
+            $authTail = (@($authProbe.Output | Where-Object { $_ } | ForEach-Object { [string]$_ } | Select-Object -Last 6) -join "`n")
+            Write-Error ("cut-release refuses -- this cut drafts a release note, so it owes the release-notes page, and there is no proven route to publish it (#4612). Nothing was changed.`n`n" +
+                "$authTail`n`n" +
+                "Fix ONE of these, then re-run the cut:`n" +
+                "  1. CLOUDFLARE_API_TOKEN in the environment (Workers KV Storage: Edit on the pages account; never in a file or a seam).`n" +
+                "  2. A wrangler login, which only a person can make (browser OAuth). Type this line in Claude Code:`n" +
+                "     ! npx wrangler login")
+            exit 1
+        }
     }
 }
 

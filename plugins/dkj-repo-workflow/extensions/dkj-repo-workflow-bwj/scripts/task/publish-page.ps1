@@ -96,7 +96,7 @@
 
 .PARAMETER CheckAuth
     Print this kind's link, then prove a route to KV exists -- CLOUDFLARE_API_TOKEN, or a wrangler login to
-    the seam's account -- and stop. Publishes nothing. prepare-release runs it days ahead (#4155), so a missing
+    the seam's account -- and stop. Publishes nothing. prepare-release runs it days ahead (#4155) and cut-release runs it as a refusing gate (#4612), so a missing
     login is found before the release day instead of at the publish.
 
 .PARAMETER DryRun
