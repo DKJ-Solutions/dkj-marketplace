@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**14 / 16 minor entries** <!-- pending-tally -->
+**15 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4623-asana-assignee-decide-seam · 20261130-124323Z
+
+The script-contract check gains a record that applies only where a named function is defined
+(`AppliesWhen`, the inverse of `AnsweredBy`), and uses it for `Get-AsanaDefaultAssignee`: in a repo that
+defines `Get-AsanaWorkspaceGid` and not the assignee, the session check now lists it under
+`[UNANSWERED]`. Every other repo sees nothing new, and the generic config blueprint does not carry it.
+`adopt-dkj-repo-workflow-bwj` asks for the assignee instead of placing `$null` (#4623).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: a store whose Asana tasks land on nobody is now told so at every session
+start, until the store names an assignee or answers `$null` on purpose.
+
+**Score:** 2
+
+#### Pull Request
+
+Make an unanswered Get-AsanaDefaultAssignee loud: a scoped 'decide' seam, and adopt asks for it
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4636](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4636)
+
+---
 
 ### DEPLOY: feat/4618-team-family-name-compat · 20261130-121342Z
 
