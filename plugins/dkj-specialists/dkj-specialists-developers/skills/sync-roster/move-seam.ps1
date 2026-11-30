@@ -176,7 +176,7 @@ if (Test-Path -LiteralPath $config -PathType Leaf) {
 # 4. The relative markdown links the move breaks (#4643): into the folder from outside it, and out of it
 #    to a sibling under .claude/. Link targets only; prose naming the old folder is history and stays.
 if ($linkPlan.Count -gt 0) {
-    [void](Invoke-SeamLinkPlan -Plan $linkPlan -RepoRoot $repoRoot -Apply:$Apply)
+    [void](Invoke-SeamLinkPlan -Plan $linkPlan -RepoRoot $repoRoot -OldRel $oldRel -NewRel $newRel -Apply:$Apply)
 } else {
     Write-Host "  [skip]    no markdown link the move would break." -ForegroundColor Gray
 }

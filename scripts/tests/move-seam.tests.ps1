@@ -136,7 +136,11 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $l '.claude\specialists\lenses') -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $l '.claude\rules') -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $l 'scripts\vault') -Force | Out-Null
-    [System.IO.File]::WriteAllText((Join-Path $l 'CLAUDE.md'), "@.claude/specialists/SPECIALISTS.md`n", $Utf8NoBom)
+    # CLAUDE.md carries the import line (step 2) AND a link (step 4): the link write must not undo step 2
+    # (Victor's and Sebastian's review: the plan once wrote its pre-move snapshot back over it).
+    [System.IO.File]::WriteAllText((Join-Path $l 'CLAUDE.md'), "@.claude/specialists/SPECIALISTS.md`n`nSee [the roster](.claude/specialists/SPECIALISTS.md).`n", $Utf8NoBom)
+    # A Latin-1 file with a link into the seam: not UTF-8, so it is skipped rather than corrupted.
+    [System.IO.File]::WriteAllBytes((Join-Path $l 'latin1.md'), [byte[]](@(0x63, 0x61, 0x66, 0xE9, 0x20) + [System.Text.Encoding]::ASCII.GetBytes("[r](.claude/specialists/SPECIALISTS.md)`n")))
     [System.IO.File]::WriteAllText((Join-Path $l '.claude\specialists\SPECIALISTS.md'), "# Roster`n`n@lenses/a-lens.md`n[a](lenses/a-lens.md)`n", $Utf8NoBom)
     $lensText = "# Lens`r`n" +
         "See [the facts](../../rules/this-repo.md#language) and [b](b-lens.md).`r`n" +
@@ -161,6 +165,9 @@ try {
 
     $la = Invoke-MoveSeam -Root $l -Apply
     Assert-Equal 0 $la.Code 'links apply: exit 0'
+    Assert-Equal "@.dkj/dkj-specialists/SPECIALISTS.md`n`nSee [the roster](.dkj/dkj-specialists/SPECIALISTS.md).`n" ([System.IO.File]::ReadAllText((Join-Path $l 'CLAUDE.md'))) 'links apply: CLAUDE.md keeps the repointed import AND gets its link repointed'
+    $latin = [System.IO.File]::ReadAllBytes((Join-Path $l 'latin1.md'))
+    Assert-True ($latin[3] -eq 0xE9 -and [System.Text.Encoding]::ASCII.GetString($latin, 5, $latin.Length - 5).Contains('.claude/specialists/')) 'links apply: a non-UTF-8 file is left byte for byte, not corrupted'
     $rule = [System.IO.File]::ReadAllText((Join-Path $l '.claude\rules\this-repo.md'))
     Assert-True ($rule.Contains('[roster](../../.dkj/dkj-specialists/SPECIALISTS.md)')) 'links apply: a rule link into the seam names the new folder'
     Assert-True ($rule.Contains('[a](../../.dkj/dkj-specialists/lenses/a-lens.md#top)')) 'links apply: the anchor survives the repoint'

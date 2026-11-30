@@ -53,7 +53,7 @@
 
 - [x] `move-seam.tests.ps1`: outside-in (rule, deeper README), inside-out to `.claude/rules/` incl. a reference definition and CRLF, and the links that must stay byte for byte (lens to lens, repo root, URL, anchor, fence, prose); 42 passed
 - [x] `migrate-team-family.tests.ps1`: an outside-in link across the `.dkj/` rename; 39 passed
-- [ ] Review (Victor, Sebastian, Edith) and the gates via open-pr
+- [x] Review (Victor, Sebastian, Edith): the stale write over `CLAUDE.md`'s repointed import fixed (each file re-read at write time, regression test added); symlinked, out-of-root and non-UTF-8 files skipped (test added); git absent falls back to the walk; quoted paths skipped; Edith's wording fixes applied
 
 ### DEPLOY: feat/4643-move-seam-repoint-links
 

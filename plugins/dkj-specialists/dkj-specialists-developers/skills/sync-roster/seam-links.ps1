@@ -25,9 +25,15 @@
     precedent). Lines inside a fenced code block are skipped (Get-NextFenceState, fence-lib.ps1), and so is
     any target that is not a relative path: a URL, a 'mailto:', an anchor alone, an absolute path, or one
     in angle brackets. A target that climbs above the repo root is left alone, because there is nothing to
-    re-derive it against.
+    re-derive it against. Known limits of the line scan: a target holding ')' is read only up to it (and
+    then normally fails to resolve, so it is left alone), and a '](' inside an inline code span is read as
+    a link.
 
-    The caller loads fence-lib.ps1 first.
+    A file is never rewritten through a symlink or junction, outside the repo root, or when its bytes are
+    not UTF-8 (Read-SeamMarkdown), and each file is re-read at write time, so a step that rewrote it
+    between the plan and the write (move-seam's CLAUDE.md import line) is kept.
+
+    The caller loads fence-lib.ps1 and check-report-lib.ps1 first.
 #>
 
 function ConvertTo-SeamNormalPath {
@@ -130,51 +136,84 @@ function Get-SeamLinkRewrite {
 
 function Get-SeamMarkdownFiles {
     <# Every markdown file of the repo, repo-relative with forward slashes: what git tracks or would track
-       (ignored files are skipped), or a walk of the tree outside '.git' where git cannot answer. #>
+       (ignored files are skipped), or a walk of the tree outside '.git' where git is absent or cannot
+       answer. A path git quotes (a non-ASCII name, under the forced core.quotePath=true) is skipped rather
+       than decoded through the console code page; its links are left for a dead-link check to find. #>
     param([string]$RepoRoot)
     $ErrorActionPreference = 'Continue'
-    $out = @(& git -C $RepoRoot ls-files -co --exclude-standard -- '*.md' 2>$null)
-    if ($LASTEXITCODE -eq 0) { return @($out | Where-Object { $_ } | ForEach-Object { "$_" -replace '\\', '/' } | Select-Object -Unique) }
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $global:LASTEXITCODE = 0
+        $out = @(& git -C $RepoRoot -c core.quotePath=true ls-files -co --exclude-standard -- '*.md' 2>$null)
+        if ($LASTEXITCODE -eq 0) {
+            return @($out | Where-Object { $_ -and -not "$_".StartsWith('"') } | ForEach-Object { "$_" -replace '\\', '/' } | Select-Object -Unique)
+        }
+    }
     $root = (Resolve-Path -LiteralPath $RepoRoot).Path.TrimEnd('\', '/')
     return @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.md' -Force |
         Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } |
         ForEach-Object { $_.FullName.Substring($root.Length).TrimStart('\', '/') -replace '\\', '/' })
 }
 
+function Read-SeamMarkdown {
+    <# The text of one markdown file, or $null where rewriting it would be unsafe: a symlink or junction
+       (a write through it lands outside the repo), a path that does not sit under the repo root, or bytes
+       that are not UTF-8 (decoding and re-encoding would corrupt them). #>
+    param([string]$RepoRoot, [string]$Rel)
+    $abs = Join-Path $RepoRoot ($Rel -replace '/', '\')
+    if (-not (Test-Path -LiteralPath $abs -PathType Leaf)) { return $null }
+    $full = [System.IO.Path]::GetFullPath($abs)
+    $rootFull = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+    if (-not $full.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) { return $null }
+    if ((Get-Item -LiteralPath $abs -Force).Attributes -band [System.IO.FileAttributes]::ReparsePoint) { return $null }
+    $bytes = [System.IO.File]::ReadAllBytes($abs)
+    $bom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+    $offset = if ($bom) { 3 } else { 0 }
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes, $offset, $bytes.Length - $offset)
+    $back = (New-Object System.Text.UTF8Encoding($false)).GetBytes($text)
+    if ($back.Length -ne ($bytes.Length - $offset)) { return $null }
+    for ($i = 0; $i -lt $back.Length; $i++) { if ($back[$i] -ne $bytes[$i + $offset]) { return $null } }
+    return [pscustomobject]@{ Path = $abs; Text = $text; Bom = $bom }
+}
+
 function Get-SeamLinkPlan {
     <# Run BEFORE the move: one entry per markdown file whose links the move from $OldRel to $NewRel breaks.
-       Each carries Old (its path now), New (its path after the move), Text (its repaired text) and Changes.
-       The caller writes Text to New once the folder has moved. #>
+       Each carries Old (its path now), New (its path after the move) and Changes. It holds no text to
+       write: another step of the caller may rewrite the same file between the plan and the write (the
+       CLAUDE.md import line), so Invoke-SeamLinkPlan re-reads each file at write time. #>
     param([string]$RepoRoot, [string]$OldRel, [string]$NewRel)
     $plan = New-Object System.Collections.Generic.List[object]
     foreach ($rel in (Get-SeamMarkdownFiles -RepoRoot $RepoRoot)) {
-        $abs = Join-Path $RepoRoot ($rel -replace '/', '\')
-        if (-not (Test-Path -LiteralPath $abs -PathType Leaf)) { continue }
+        $doc = Read-SeamMarkdown -RepoRoot $RepoRoot -Rel $rel
+        if ($null -eq $doc) { continue }
         $newRelPath = if (Test-SeamPathUnder -Path $rel -Folder $OldRel) { $NewRel + $rel.Substring($OldRel.Length) } else { $rel }
-        $bytes = [System.IO.File]::ReadAllBytes($abs)
-        $bom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
-        $offset = if ($bom) { 3 } else { 0 }
-        $text = [System.Text.Encoding]::UTF8.GetString($bytes, $offset, $bytes.Length - $offset)
-        $r = Get-SeamLinkRewrite -Text $text -FileOld $rel -FileNew $newRelPath -OldRel $OldRel -NewRel $NewRel
+        $r = Get-SeamLinkRewrite -Text $doc.Text -FileOld $rel -FileNew $newRelPath -OldRel $OldRel -NewRel $NewRel
         if ($r.Changes.Count -gt 0) {
-            $plan.Add([pscustomobject]@{ Old = $rel; New = $newRelPath; Text = $r.Text; Bom = $bom; Changes = $r.Changes })
+            $plan.Add([pscustomobject]@{ Old = $rel; New = $newRelPath; Changes = $r.Changes })
         }
     }
     return $plan.ToArray()
 }
 
 function Invoke-SeamLinkPlan {
-    <# Reports the plan and, with -Apply, writes each repaired file at its post-move path. Every path and
-       link target printed is the repo's own text, so it goes through Format-SafePathToken
-       (check-report-lib.ps1, loaded by the caller). Returns the number of links repointed. #>
-    param([object[]]$Plan, [string]$RepoRoot, [switch]$Apply)
+    <# Reports the plan and, with -Apply, repairs each file at its post-move path, reading it afresh there:
+       the rewrite is a function of the text and the two paths alone, so it gives the same repoints on the
+       current text without undoing what another step wrote meanwhile. Every path and link target printed is
+       the repo's own text, so it goes through Format-SafePathToken (check-report-lib.ps1, loaded by the
+       caller). Returns the number of links repointed. #>
+    param([object[]]$Plan, [string]$RepoRoot, [string]$OldRel, [string]$NewRel, [switch]$Apply)
     $total = 0
     foreach ($p in $Plan) {
         if ($Apply) {
-            $dest = Join-Path $RepoRoot ($p.New -replace '/', '\')
-            $out = (New-Object System.Text.UTF8Encoding($false)).GetBytes($p.Text)
-            if ($p.Bom) { $out = [byte[]](@(0xEF, 0xBB, 0xBF) + $out) }
-            [System.IO.File]::WriteAllBytes($dest, $out)
+            $doc = Read-SeamMarkdown -RepoRoot $RepoRoot -Rel $p.New
+            if ($null -eq $doc) {
+                Write-Host ("  [skip]     {0}: could not be re-read safely after the move -- repoint its links by hand." -f (Format-SafePathToken $p.New)) -ForegroundColor Yellow
+                continue
+            }
+            $r = Get-SeamLinkRewrite -Text $doc.Text -FileOld $p.Old -FileNew $p.New -OldRel $OldRel -NewRel $NewRel
+            $p = [pscustomobject]@{ Old = $p.Old; New = $p.New; Changes = $r.Changes }
+            $out = (New-Object System.Text.UTF8Encoding($false)).GetBytes($r.Text)
+            if ($doc.Bom) { $out = [byte[]](@(0xEF, 0xBB, 0xBF) + $out) }
+            [System.IO.File]::WriteAllBytes($doc.Path, $out)
         }
         $tag = if ($Apply) { '[repointed]' } else { '[repoint] ' }
         Write-Host ("  {0} {1}: {2} link(s)" -f $tag, (Format-SafePathToken $p.New), $p.Changes.Count) -ForegroundColor $(if ($Apply) { 'Green' } else { 'Yellow' })

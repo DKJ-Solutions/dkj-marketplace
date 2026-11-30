@@ -12,9 +12,10 @@
 
     WHAT IT DOES, in this order. Each step is idempotent, so a second run reports nothing to do:
       1. The seam folder. '.dkj/dkj-subagents/' moves to '.dkj/dkj-specialists/' ('git mv' where it is
-         tracked, so history follows), and a relative markdown link from outside it into it is repointed
-         (#4643, seam-links.ps1 beside this script; link targets only). A seam still under the pre-#4607 '.claude/specialists/' is moved
-         by move-seam.ps1 beside this script, which this run calls: its target is the new name already.
+         tracked, so history follows). A relative markdown link from outside it into it is repointed
+         (#4643, seam-links.ps1 beside this script; link targets only).
+         A seam still under the pre-#4607 '.claude/specialists/' is moved by move-seam.ps1 beside this
+         script, which this run calls: its target is the new name already.
          A repo holding BOTH '.dkj/' names is refused before anything is written, because merging two trees nobody has compared is not a mechanical act, and the
          imports the next step would rewrite point into whichever tree survives.
       2. The text. 'dkj-subagents' becomes 'dkj-specialists' in exactly these files, on every line --
@@ -189,7 +190,7 @@ if ($hasOld -and $hasNew) {
         }
         Write-Step (Get-Verb '[moved]' '[move]') "$oldSeamRel/ -> $newSeamRel/" $(if ($Apply) { 'Green' } else { 'Yellow' })
         $script:changes++
-        if ($linkPlan.Count -gt 0) { [void](Invoke-SeamLinkPlan -Plan $linkPlan -RepoRoot $repoRoot -Apply:$Apply); $script:changes++ }
+        if ($linkPlan.Count -gt 0) { [void](Invoke-SeamLinkPlan -Plan $linkPlan -RepoRoot $repoRoot -OldRel $oldSeamRel -NewRel $newSeamRel -Apply:$Apply); $script:changes++ }
         $seamAbs = if ($Apply) { $newSeamAbs } else { $oldSeamAbs }
     }
 } elseif ($hasNew) {
