@@ -286,6 +286,10 @@ $libCache = @{}
 $records  = @()
 
 foreach ($rec in $contract) {
+    # A record with AppliesWhen (#4623) is a seam only some consumers ask (the Asana assignee, BWJ stores
+    # only). The generic blueprint is scaffolded into every consumer, so it does not carry such a record:
+    # that extension's own adopt skill asks the question.
+    if ($rec.ContainsKey('AppliesWhen')) { continue }
     $libRel  = $rec.Lib
     $libPath = Join-Path $repoRoot $libRel
 

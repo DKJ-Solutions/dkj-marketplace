@@ -388,8 +388,11 @@ skill needs to know which workspace and project a mirrored task lands in:
   default, which keeps those three names; a kind the map leaves out keeps its own.
 - `Get-AsanaDefaultAssignee` -- the Asana user GID that a task `report-issue` **creates** is assigned
   to, so the card reaches that person's *My Tasks* rather than waiting unseen on the board
-  ([#2877](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2877)). **Optional**, `$null` by
-  default, which creates the task unassigned. A colleague's own task that the procedure moves keeps
+  ([#2877](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2877)). **Asked, not defaulted**
+  ([#4623](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4623)): the adopt skill asks the
+  owner for it, and the session check lists it as unanswered in a store that defines
+  `Get-AsanaWorkspaceGid` but not this. Returning `$null` is the deliberate answer for an unassigned
+  task, which is also what an unanswered seam does. A colleague's own task that the procedure moves keeps
   its assignee.
 - `Get-AsanaReviewFollowers` -- a hashtable keyed by area (`seo`, `ux`, `cro`), each value one Asana user
   GID or an array of them, so the colleague who owns an area is a follower of a task `report-issue`

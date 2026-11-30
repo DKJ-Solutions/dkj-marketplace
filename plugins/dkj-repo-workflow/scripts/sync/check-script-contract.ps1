@@ -707,7 +707,10 @@ $unansweredDecide = [System.Collections.Generic.List[string]]::new()
 $isSourceRepo = Test-IsWorkflowSourceRepo -RepoRoot $repoRoot
 
 foreach ($libRel in $contractLibs) {
-    $records = @($script:Contract | Where-Object { $_.Lib -eq $libRel })
+    $allRecords = @($script:Contract | Where-Object { $_.Lib -eq $libRel })
+    # A record with AppliesWhen (#4623) is judged only where its function is defined. Until the lib has loaded
+    # none can be known to apply, so a missing or unloadable lib reports the unconditional records only.
+    $records = @($allRecords | Where-Object { -not $_.ContainsKey('AppliesWhen') })
     $libPath = Join-Path $repoRoot $libRel
 
     Write-Host "`n-- lib: $libRel" -ForegroundColor Cyan
@@ -764,7 +767,7 @@ foreach ($libRel in $contractLibs) {
             catch { $result.TriageThrew = $true }
         }
         return $result
-    } $libPath (@($records.Function) + @($records | Where-Object { $_.ContainsKey('AnsweredBy') } | ForEach-Object { $_.AnsweredBy })) $sourceBranch $sourceTriage
+    } $libPath (@($allRecords.Function) + @($allRecords | Where-Object { $_.ContainsKey('AnsweredBy') } | ForEach-Object { $_.AnsweredBy }) + @($allRecords | Where-Object { $_.ContainsKey('AppliesWhen') } | ForEach-Object { $_.AppliesWhen })) $sourceBranch $sourceTriage
 
     if (-not $probe.Loaded) {
         foreach ($r in $records) {
@@ -832,7 +835,9 @@ foreach ($libRel in $contractLibs) {
         }
     }
 
-    foreach ($r in $records) {
+    foreach ($r in $allRecords) {
+        # APPLIES ONLY WHERE ITS CONDITION IS DEFINED (#4623): skipped without a line, never a gap or a roll-up entry.
+        if ($r.ContainsKey('AppliesWhen') -and -not $probe.Present[$r.AppliesWhen]) { continue }
         $scriptList = $r.Scripts -join ', '
         $needed = if (Test-OptionalRecord -Record $r) { 'used by' } else { 'required by' }
         if ($probe.Present[$r.Function]) {

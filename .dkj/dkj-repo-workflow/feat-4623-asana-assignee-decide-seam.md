@@ -39,19 +39,41 @@
 
 ### PLAN
 
+#### The decision
+
+#4623, option (2) as decided on the issue: make an unanswered `Get-AsanaDefaultAssignee` loud rather
+than give it a BWJ-wide default, so no person's Asana ID enters this public repo. Item 3 of the issue
+(report-issue names an unassigned task) already shipped in #4627.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Contract record `Get-AsanaDefaultAssignee` (`Adopt = 'decide'`, optional) in `script-contract-lib.ps1`, plugin copy and root mirror identical
+- [x] New record field `AppliesWhen`, the inverse of `AnsweredBy`: `check-script-contract` judges the record only where the lib defines the named function (`Get-AsanaWorkspaceGid`, placed in every BWJ store and nowhere else), and skips it silently elsewhere
+- [x] `build-config-blueprint` skips `AppliesWhen` records, so the generic blueprint asks no non-BWJ consumer about Asana (regenerated: unchanged, 50 records)
+- [x] `adopt-dkj-repo-workflow-bwj` proposes a placeholder for the assignee and asks the owner for it, instead of placing `$null`; the extension README follows
 
 ### TEST
 
+- [x] `script-contract.tests.ps1`: record count 50 to 51, plus asserts that the seam is silent without `Get-AsanaWorkspaceGid`, rolled into `[UNANSWERED]` with it, and answered by any definition including `{ $null }` (460 pass, 0 fail)
+- [x] `config-blueprint.tests.ps1`: count compared against the contract minus `AppliesWhen` records, and the assignee absent from the blueprint (240 pass, 0 fail)
+- [x] `shared-scripts.tests.ps1` mirror check green (1375 pass); changed `.ps1` files hold no non-ASCII byte
+
 ### DEPLOY: feat/4623-asana-assignee-decide-seam
 
-**Score:**
+The script-contract check gains a record that applies only where a named function is defined
+(`AppliesWhen`, the inverse of `AnsweredBy`), and uses it for `Get-AsanaDefaultAssignee`: in a repo that
+defines `Get-AsanaWorkspaceGid` and not the assignee, the session check now lists it under
+`[UNANSWERED]`. Every other repo sees nothing new, and the generic config blueprint does not carry it.
+`adopt-dkj-repo-workflow-bwj` asks for the assignee instead of placing `$null` (#4623).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+For a BWJ store maintainer: a store whose Asana tasks land on nobody is now told so at every session
+start, until the store names an assignee or answers `$null` on purpose.
+
+**Score:** 2
 
 #### Pull Request
 

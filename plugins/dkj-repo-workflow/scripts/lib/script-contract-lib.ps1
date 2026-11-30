@@ -588,6 +588,20 @@ $script:ContractRecords = @(
        # there anyway listed a decided question as an open one at every session start.
        AnsweredBy = 'Get-BwjPagesConfig';
        Returns = "the name of the Cloudflare Worker that serves the generated page, or '' when this repo hosts it nowhere. The worker serves the page at /notes/<32 hex>, and that path is the ONLY lock on it -- there is no login, so anyone with the link can read. Answer this only where the notes are safe to be read by whoever receives the link, and keep the token file out of version control wherever the repository is public" },
+    # A SEAM ONLY A BWJ STORE ASKS, AND NOBODY WAS ASKING IT (#4623). dkj-repo-workflow-bwj's report-issue
+    # assigns the Asana task it creates to this function's answer. Two stores never defined it and one did,
+    # and the session check never listed it, so an unassigned task read as a working setup. 'decide', because
+    # it names a person in the consumer's own Asana workspace: the source answers nothing, and a copied value
+    # would put somebody's ID into another store, or into this public repo. AppliesWhen is the inverse of
+    # AnsweredBy above: the record is judged only where the lib defines Get-AsanaWorkspaceGid, which the BWJ
+    # adopt places in every BWJ store and nothing else does. Elsewhere it is skipped without a line, and the
+    # blueprint does not carry it, so no other consumer is asked about Asana. report-issue is a skill, so no
+    # shared script resolves for it; that is a normal state, not a gap.
+    @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-AsanaDefaultAssignee'; Scripts = @('report-issue');
+       Adopt = 'decide'; AdoptWhy = "it names a person in the consumer's own Asana workspace -- a fact only that store can state. The source answers nothing, and a copied value would assign tasks to somebody who is not on this store's board, and put a person's ID in another repo";
+       Optional = $true; Default = "`$null -- the Asana task is created unassigned, and report-issue says so in its report";
+       AppliesWhen = 'Get-AsanaWorkspaceGid';
+       Returns = "the Asana user GID (a string of digits) that report-issue assigns each task it creates to, or `$null for a deliberately unassigned task. `$null is an answer too: it states that nobody gets the task by default" },
     # RETIRED, NOVEMBER 7, 2026: Get-IssueDashboardWorkerName (#3872). It named the Cloudflare Worker of the
     # optional live issue dashboard (#2643), which nothing ran: Admin's GitHub page lists the open issues
     # locally, without a deploy or a path token. Removed rather than left declared: a record for a knob
