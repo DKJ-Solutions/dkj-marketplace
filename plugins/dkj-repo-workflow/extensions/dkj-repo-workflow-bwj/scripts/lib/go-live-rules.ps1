@@ -182,6 +182,181 @@ function Compare-GoLiveTheme {
     return @($out)
 }
 
+function Test-GoLiveJsonThemePath {
+    <#
+        True for a theme file Shopify writes as JSON and may re-serialise: templates/*.json (subfolders too),
+        sections/*.json, config/settings_data*.json. Matched on the whole path, case-sensitively, so
+        'sections/x.json.liquid' and 'assets/templates/a.json' are not. Used only when the hash differs (#4611).
+    #>
+    param([string]$Path)
+    $p = ([string]$Path).Trim() -replace '\\', '/'
+    return ($p -cmatch '\Atemplates/([^/]+/)*[^/]+\.json\z') -or ($p -cmatch '\Asections/[^/]+\.json\z') -or ($p -cmatch '\Aconfig/settings_data[^/]*\.json\z')
+}
+
+function Test-GoLiveDefaultTolerantPath {
+    <# The JSON theme files that carry sections.<key>.{type,settings,blocks}: templates and section groups, not settings_data (#4611). #>
+    param([string]$Path)
+    $p = ([string]$Path).Trim() -replace '\\', '/'
+    return ($p -cmatch '\Atemplates/([^/]+/)*[^/]+\.json\z') -or ($p -cmatch '\Asections/[^/]+\.json\z')
+}
+
+function ConvertFrom-GoLiveJsonText {
+    <#
+        Parses a JSON theme file, after dropping a BOM and the leading /* ... */ comment block Shopify prepends
+        to the files it writes (#4611). Returns { Ok; Value }: a holder, because a bare parsed array would be
+        unrolled by the pipeline. Windows PowerShell 5.1's ConvertFrom-Json refuses some valid JSON (empty-string
+        keys, keys differing only in case), and that reads as Ok = $false, never as an error.
+    #>
+    param([AllowEmptyString()][string]$Text)
+    $ws = [char[]]@(0xFEFF, 32, 9, 13, 10)
+    $t = ([string]$Text).TrimStart($ws)
+    while ($t.StartsWith('/*')) {
+        $end = $t.IndexOf('*/')
+        if ($end -lt 0) { return [pscustomobject]@{ Ok = $false; Value = $null } }
+        $t = $t.Substring($end + 2).TrimStart($ws)
+    }
+    try { $v = ConvertFrom-Json -InputObject $t } catch { return [pscustomobject]@{ Ok = $false; Value = $null } }
+    return [pscustomobject]@{ Ok = $true; Value = $v }
+}
+
+function Test-GoLiveJsonEqual {
+    <#
+        Deep JSON equality: object key order ignored (keys compared case-sensitively), array order significant,
+        strings, booleans and null by value, numbers by numeric value (1 equals 1.0). Works on what
+        ConvertFrom-Json returns (PSCustomObject, object[], scalars) (#4611: Shopify reformatted
+        templates/page.advent.json, equal as parsed JSON).
+    #>
+    param($A, $B)
+    if ($null -eq $A -or $null -eq $B) { return ($null -eq $A -and $null -eq $B) }
+    if ($A -is [System.Management.Automation.PSCustomObject]) {
+        if ($B -isnot [System.Management.Automation.PSCustomObject]) { return $false }
+        $na = @($A.PSObject.Properties | ForEach-Object { $_.Name })
+        $nb = @($B.PSObject.Properties | ForEach-Object { $_.Name })
+        if ($na.Count -ne $nb.Count) { return $false }
+        foreach ($n in $na) {
+            if ($nb -cnotcontains $n) { return $false }
+            if (-not (Test-GoLiveJsonEqual $A.PSObject.Properties[$n].Value $B.PSObject.Properties[$n].Value)) { return $false }
+        }
+        return $true
+    }
+    if ($A -is [System.Array]) {
+        if ($B -isnot [System.Array] -or $A.Count -ne $B.Count) { return $false }
+        for ($i = 0; $i -lt $A.Count; $i++) {
+            if (-not (Test-GoLiveJsonEqual $A[$i] $B[$i])) { return $false }
+        }
+        return $true
+    }
+    if ($A -is [string]) { return ($B -is [string]) -and ($A -ceq $B) }
+    if ($A -is [bool]) { return ($B -is [bool]) -and ($A -eq $B) }
+    $numeric = @([int], [long], [double], [decimal], [single])
+    $aNum = @($numeric | Where-Object { $A -is $_ }).Count -gt 0
+    $bNum = @($numeric | Where-Object { $B -is $_ }).Count -gt 0
+    if ($aNum -or $bNum) { return $aNum -and $bNum -and ([double]$A -eq [double]$B) }
+    return ([string]$A -ceq [string]$B)
+}
+
+function Get-GoLiveSchemaDefaults {
+    <#
+        The setting defaults of a section's Liquid file, from the JSON between the schema tags (#4611). Returns
+        { Settings = id -> default; Blocks = type -> (id -> default) } holding only settings that declare a
+        'default', or $null when the schema is absent or does not parse: no default tolerance then.
+    #>
+    param([AllowEmptyString()][string]$LiquidText)
+    $m = [regex]::Match([string]$LiquidText, '\{%-?\s*schema\s*-?%\}(.*?)\{%-?\s*endschema\s*-?%\}', 'Singleline')
+    if (-not $m.Success) { return $null }
+    try { $schema = ConvertFrom-Json -InputObject $m.Groups[1].Value } catch { return $null }
+    if ($schema -isnot [System.Management.Automation.PSCustomObject]) { return $null }
+    $readSettings = {
+        param($List)
+        $h = @{}
+        foreach ($s in @($List)) {
+            if ($s -is [System.Management.Automation.PSCustomObject] -and $s.PSObject.Properties['id'] -and $s.PSObject.Properties['default']) {
+                $h[[string]$s.id] = $s.default
+            }
+        }
+        return , $h
+    }
+    $blocks = @{}
+    foreach ($b in @($schema.blocks)) {
+        if ($b -is [System.Management.Automation.PSCustomObject] -and $b.PSObject.Properties['type']) {
+            $blocks[[string]$b.type] = & $readSettings $b.settings
+        }
+    }
+    return [pscustomobject]@{ Settings = (& $readSettings $schema.settings); Blocks = $blocks }
+}
+
+function Remove-GoLiveDroppedDefaults {
+    <#
+        Mutates the parsed -Expected (the promoted file): for each section and block present on both sides with
+        the same 'type', a setting that LIVE lacks and whose promoted value equals the schema default is removed
+        from -Expected and named in -Dropped (#4611: Shopify dropped announcement-bar's ann_layout 'marquee', the
+        default of swb-announce-v2). -GetSchema is called with a section type and returns Get-GoLiveSchemaDefaults'
+        answer or $null. Only a missing setting is tolerated; a present one must still be equal.
+    #>
+    param($Expected, $Live, [scriptblock]$GetSchema, $Dropped)
+    $drop = {
+        param($E, $L, $Defaults, [string]$Label)
+        $es = $E.PSObject.Properties['settings']
+        if ($null -eq $es -or $es.Value -isnot [System.Management.Automation.PSCustomObject]) { return }
+        $ls = $L.PSObject.Properties['settings']
+        if ($null -ne $ls -and $ls.Value -isnot [System.Management.Automation.PSCustomObject]) { return }
+        foreach ($p in @($es.Value.PSObject.Properties)) {
+            if ($null -ne $ls -and $null -ne $ls.Value.PSObject.Properties[$p.Name]) { continue }
+            if ($Defaults.ContainsKey($p.Name) -and (Test-GoLiveJsonEqual $p.Value $Defaults[$p.Name])) {
+                [void]$es.Value.PSObject.Properties.Remove($p.Name)
+                $Dropped.Add("$Label.settings.$($p.Name)")
+            }
+        }
+        if ($null -eq $ls -and @($es.Value.PSObject.Properties).Count -eq 0) { [void]$E.PSObject.Properties.Remove('settings') }
+    }
+    $expSecs = $Expected.PSObject.Properties['sections']
+    $liveSecs = $Live.PSObject.Properties['sections']
+    if ($null -eq $expSecs -or $null -eq $liveSecs) { return }
+    if ($expSecs.Value -isnot [System.Management.Automation.PSCustomObject] -or $liveSecs.Value -isnot [System.Management.Automation.PSCustomObject]) { return }
+    foreach ($sp in @($expSecs.Value.PSObject.Properties)) {
+        $lp = $liveSecs.Value.PSObject.Properties[$sp.Name]
+        if ($null -eq $lp -or $sp.Value -isnot [System.Management.Automation.PSCustomObject] -or $lp.Value -isnot [System.Management.Automation.PSCustomObject]) { continue }
+        $type = [string]$sp.Value.type
+        if (-not $type -or $type -cne [string]$lp.Value.type) { continue }
+        $schema = & $GetSchema $type
+        if ($null -eq $schema) { continue }
+        & $drop $sp.Value $lp.Value $schema.Settings "sections.$($sp.Name)"
+        $eb = $sp.Value.PSObject.Properties['blocks']
+        $lb = $lp.Value.PSObject.Properties['blocks']
+        if ($null -eq $eb -or $null -eq $lb -or $eb.Value -isnot [System.Management.Automation.PSCustomObject] -or $lb.Value -isnot [System.Management.Automation.PSCustomObject]) { continue }
+        foreach ($bp in @($eb.Value.PSObject.Properties)) {
+            $lbp = $lb.Value.PSObject.Properties[$bp.Name]
+            if ($null -eq $lbp -or $bp.Value -isnot [System.Management.Automation.PSCustomObject] -or $lbp.Value -isnot [System.Management.Automation.PSCustomObject]) { continue }
+            $bt = [string]$bp.Value.type
+            if (-not $bt -or $bt -cne [string]$lbp.Value.type -or -not $schema.Blocks.ContainsKey($bt)) { continue }
+            & $drop $bp.Value $lbp.Value $schema.Blocks[$bt] "sections.$($sp.Name).blocks.$($bp.Name)"
+        }
+    }
+}
+
+function Compare-GoLiveThemeJson {
+    <#
+        Whether a JSON theme file that failed the hash check is still the promoted content (#4611, measured on a
+        release day: 2 of 101 files could never match, one reformatted by Shopify, one with a default-valued
+        setting dropped). Both texts are parsed (leading comment stripped) and compared as JSON, key order
+        ignored. For templates and section groups, a setting LIVE lacks counts as equal when the promoted value
+        is the schema default (-GetSchema, see Remove-GoLiveDroppedDefaults); an unreadable schema stays strict.
+        Returns { Equal; Dropped (the defaulted settings tolerated) }. Any parse failure is not equal.
+    #>
+    param([string]$Path, [AllowEmptyString()][string]$ExpectedText, [AllowEmptyString()][string]$LiveText, [scriptblock]$GetSchema = $null)
+    $no = [pscustomobject]@{ Equal = $false; Dropped = @() }
+    if (-not (Test-GoLiveJsonThemePath $Path)) { return $no }
+    $e = ConvertFrom-GoLiveJsonText $ExpectedText
+    $l = ConvertFrom-GoLiveJsonText $LiveText
+    if (-not $e.Ok -or -not $l.Ok) { return $no }
+    $dropped = New-Object System.Collections.Generic.List[string]
+    if ($GetSchema -and (Test-GoLiveDefaultTolerantPath $Path)) {
+        Remove-GoLiveDroppedDefaults -Expected $e.Value -Live $l.Value -GetSchema $GetSchema -Dropped $dropped
+    }
+    if (-not (Test-GoLiveJsonEqual $e.Value $l.Value)) { return $no }
+    return [pscustomobject]@{ Equal = $true; Dropped = @($dropped) }
+}
+
 function Set-GoLiveRecordAppHold {
     <#
         The record's text with every 'live <path>' under the app root turned into 'hold <path>', for a run
