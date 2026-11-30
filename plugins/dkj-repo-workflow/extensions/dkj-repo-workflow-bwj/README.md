@@ -447,6 +447,14 @@ shared lib:
   `CLOUDFLARE_API_TOKEN` in the environment, because a seam answer is committed by construction and a
   committed write token to an account is a different class of thing from an id that only identifies
   one.
+  **How it reaches the environment on every machine** (#4626): put it, with `ASANA_PAT`, in a
+  cloud-synced file -- `%OneDrive%\.dkj\secrets.env` by default, or wherever a user-level
+  `DKJ_SECRETS_FILE` points -- as `KEY=value` lines. `dkj-repo-workflow`'s
+  `secrets-env-sessioncheck` loads exactly those two keys from it into the session at every start
+  (through `CLAUDE_ENV_FILE`, so the Bash tool's commands see them), lets the file win over a stale
+  machine variable, and names which keys are present or missing without ever printing a value. A file
+  inside a git working tree is refused. The cost: the two tokens are ambient to every Bash command, so
+  the allow-list stays at what a shared script reads.
 
 ## Enabling it
 
