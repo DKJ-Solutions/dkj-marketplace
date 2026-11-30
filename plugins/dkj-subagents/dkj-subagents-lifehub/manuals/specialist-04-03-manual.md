@@ -225,17 +225,33 @@ he decides where something belongs and keeps the whole navigable.
   where it stands and another by what runs on it is the mismatch this rule removes: use is the one
   yardstick that explains both.
 - **A task card's Deadline and SMART answers come from the owner or a source, never from the writer**
-  (#4399). Whoever creates a card in the hub's task store (Ian, `inbox-sweep`, `agenda`) fills the
+  (#4399). Whoever creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`) fills the
   deadline only with a date the owner gave or a source states (a mail, a letter, an official date), and
-  the SMART fields only with answers the owner or that source supplies. Where none does, the field stays
+  the SMART fields only with answers the owner or that source supplies. (`task-phases`' yearly copy takes
+  the original's deadline one year on: the owner set that occurrence by ticking the yearly box.) Where none does, the field stays
   empty: a derived deadline puts a card in the overdue column the owner never set, and a generic answer
   ("Yes.") reads as filled while it says nothing. A later step that wants them filled asks the owner.
 - **A task card's short text property holds one line** (#4497). Whoever writes a card (Ian,
-  `inbox-sweep`, `agenda`) puts in that property only what the owner has to do, or the single fact
+  `inbox-sweep`, `inbox-sync`, `agenda`) puts in that property only what the owner has to do, or the single fact
   needed to do it (a code, a place). The facts, the source lines and their URLs go in the card's page
   body, newest first (#4379), or in the linked dossier where the hub's conventions say so, and a later
   addition goes there too, never into the property. A card has one free-text property and it shows on
   the board, so anything longer than a line makes the board unreadable.
+- **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
+  by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
+  other. So whoever writes a card with a Dossier into a vault Tasks folder (Ian, `inbox-sync`,
+  `task-phases`) also adds that card's wikilink to the list of tasks in the dossier file's frontmatter
+  (the key the hub's settings name), in the same step, and reads both files back. A card the dossier does
+  not list is invisible to every formula or view the dossier builds from that list, such as its next task.
+- **A vault write stays in its folder, and foreign text stays one value** (#4638). A title can come from
+  a mail, so whoever writes a vault file from one (`inbox-sync`, `task-phases`, `tasks-to-dossier`)
+  holds three lines. **The file name** is built from letters, digits, spaces, `-` and `_` only, at most
+  80 characters, with no leading dot. A new file whose name already exists is not written; the report
+  names it. **The target** is a file directly inside the folder the settings name for that database
+  (Tasks or Dossiers). A relation that resolves anywhere else is skipped and reported, never followed.
+  **Text from a mail or a card** goes into frontmatter as one quoted single-line value, with line breaks
+  collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
+  are removed. That way foreign text can never add a key (a deadline, a done box) or a link.
 - **Milestones, task cards and Updates form one loop** (#4468). Where the hub keeps a milestones store,
   a task store and an updates store beside its dossiers:
   - **Containment** runs Dossier › Milestone › Task: a milestone belongs to a dossier, and a task card
