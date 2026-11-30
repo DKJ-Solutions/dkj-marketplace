@@ -39,19 +39,50 @@
 
 ### PLAN
 
+#4622: `publish-page -Kind notes` read each key back straight after its put and threw on the first
+mismatch. Cloudflare KV is eventually consistent, so an overwrite read back at once answered the key's
+previous bytes (verified in the reported run: the read-back hash was the old page, and the URL served the
+new one a minute later). The throw sat inside the upload loop, so the index key, uploaded last, was never
+written. The issue offered two fixes for the second half; this branch takes the first, uploading
+everything and then verifying.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `publish-page.ps1`: `Publish-BwjKvValue` split into `Send-BwjKvValue` (put) and `Test-BwjKvValue`
+  (read-back, returns a state instead of throwing). Every key is put first. A failed put is collected and
+  the loop goes on. Then every sent key is read back every 10 s for up to 90 s, and the record is
+  written only for a key that matches.
+- [x] `page-publish-rules.ps1`: `Get-BwjReadBackPace` (10 s / 90 s, overridable by
+  `BWJ_PAGE_READBACK_INTERVAL` / `BWJ_PAGE_READBACK_DEADLINE`) and `Format-BwjReadBackFailure`, which
+  names every key not uploaded or not proven
+- [x] Script header and the `publish-page` skill page describe the new order and the wait
 
 ### TEST
 
+- [x] `bwj-page-publish.tests.ps1`: the shim keeps one store file per key (a set is now put before it is
+  read), and a stale-once fixture holds the propagation case: the first read-back answers the previous
+  bytes, the run waits, says so, and publishes. The tamper refusal names the key. Unit asserts cover the
+  pace and the refusal text, and structural asserts cover put-before-verify and record-after-proof.
+  236 pass, 0 fail during the build.
+- [x] The full lint and test gate runs in `ship-pr`
+
 ### DEPLOY: fix/4622-kv-readback-waits-for-propagation
 
-**Score:**
+`publish-page` no longer refuses a release-notes republish just because Cloudflare KV is still showing a
+page's previous version. It uploads every page first, then checks each one again every 10 seconds for up
+to 90 seconds. If a page is still wrong after that, the refusal names every page that is not proven, so
+the overview page is never silently left behind.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A BWJ store's release day republishes the notes after the hand-written pass, and that overwrite was
+exactly the case that failed: the run threw on the changed release page, left the index unwritten, and
+told the owner not to send a link that was, a minute later, correct. Now that run passes on its own, and
+the next tool call can share the link.
+
+**Score:** 3
 
 #### Pull Request
 

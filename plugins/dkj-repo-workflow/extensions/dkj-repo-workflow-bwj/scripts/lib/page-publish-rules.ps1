@@ -599,6 +599,58 @@ function Test-BwjPageUnchanged {
     return ($Record.ContainsKey($digest) -and $Record[$digest] -eq $ContentHash.ToUpperInvariant())
 }
 
+function Get-BwjReadBackPace {
+    <#
+        How long the KV read-back waits for an upload to become visible (inbound #4622): every IntervalSeconds,
+        until DeadlineSeconds are up. Cloudflare KV is eventually consistent -- a write can take up to ~60 s to
+        reach a read -- so an OVERWRITE read back at once can still answer the previous value.
+
+        MEASURED NOVEMBER 30, 2026, in a store's notes publish: the read-back of the one changed release page
+        answered exactly the key's PREVIOUS bytes, the public URL served the same, and about a minute later,
+        with nothing re-run, the URL served the new page. The run had thrown on that key, so the index key
+        after it was never uploaded.
+
+        90 s covers Cloudflare's stated window with room. BWJ_PAGE_READBACK_INTERVAL and
+        BWJ_PAGE_READBACK_DEADLINE replace the two numbers (whole seconds, 0 or more; anything else is
+        ignored), which is how a test suite runs the refusal without sitting through the wait.
+    #>
+    $pace = [ordered]@{ IntervalSeconds = 10; DeadlineSeconds = 90 }
+    $n = 0
+    if ([int]::TryParse([string]$env:BWJ_PAGE_READBACK_INTERVAL, [ref]$n) -and $n -ge 0) { $pace.IntervalSeconds = $n }
+    if ([int]::TryParse([string]$env:BWJ_PAGE_READBACK_DEADLINE, [ref]$n) -and $n -ge 0) { $pace.DeadlineSeconds = $n }
+    return [pscustomobject]$pace
+}
+
+function Format-BwjReadBackFailure {
+    <#
+        Pure: the refusal when the read-back window closes with keys still unproven (inbound #4622). It names
+        EVERY key that is not proven -- the ones whose upload failed and the ones KV still answers wrongly --
+        because a run that names only the first leaves the rest, the index among them, silently behind.
+        Each entry is an object with Key and State. Returns '' when there is nothing to report.
+    #>
+    param(
+        [AllowEmptyCollection()][object[]]$NotUploaded = @(),
+        [AllowEmptyCollection()][object[]]$NotVerified = @(),
+        [int]$DeadlineSeconds = 0
+    )
+    $NotUploaded = @($NotUploaded | Where-Object { $null -ne $_ })
+    $NotVerified = @($NotVerified | Where-Object { $null -ne $_ })
+    if ($NotUploaded.Count -eq 0 -and $NotVerified.Count -eq 0) { return '' }
+    $lines = @()
+    if ($NotUploaded.Count -gt 0) {
+        $lines += "$($NotUploaded.Count) page(s) were NOT uploaded:"
+        foreach ($e in $NotUploaded) { $lines += "  - $($e.Key): $($e.State)" }
+    }
+    if ($NotVerified.Count -gt 0) {
+        $lines += "$($NotVerified.Count) page(s) were uploaded, but after $DeadlineSeconds s KV still answers them with different bytes than were uploaded:"
+        foreach ($e in $NotVerified) { $lines += "  - $($e.Key): $($e.State)" }
+        $lines += "KV can take about a minute to show an overwrite, so a key still answering its previous bytes may yet turn right."
+    }
+    $lines += "The page at the URL is NOT proven to be the file that was just built -- do not send the link on."
+    $lines += "Run the publish again: pages this machine already verified are skipped, so it repeats only these."
+    return ($lines -join "`n")
+}
+
 function Test-BwjPageSize {
     <#
         Is this page small enough for one KV value? Returns $true, or throws naming both numbers.
