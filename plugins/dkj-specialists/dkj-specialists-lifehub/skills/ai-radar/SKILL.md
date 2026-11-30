@@ -48,7 +48,10 @@ A new product gets its own page beside the other product pages once its first it
 exactly the format the page shows, only ever adding to existing text: in Notion with
 `notion-update-page` (insert new text), **in the vault as an edit of the file** that inserts the new
 lines and changes nothing else, frontmatter included; a new product page there is a new file beside the
-other product files, with the same frontmatter keys. Always **newest first** (Ian's rule, #4379): a new
+other product files, with the same frontmatter keys, and its name, folder and values follow
+*A vault write stays in its folder, and foreign text stays one value* in
+[Ian's manual](../../manuals/specialist-04-03-manual.md), because a product name comes from a post
+(#4639). Always **newest first** (Ian's rule, #4379): a new
 item goes directly under that marker line, above the older items, and an addition to an existing item
 goes at the top of it, its newest source first.
 

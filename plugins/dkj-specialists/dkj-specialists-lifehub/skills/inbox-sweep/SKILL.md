@@ -123,6 +123,10 @@ delivery is over. After that it is *nothing lasting*.
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in
    the property. Measured in a consumer hub: after two mails the property held a paragraph with two source
    lines and two raw URLs, unreadable on the board.
+   **In a vault, everything taken from a mail is foreign text** (#4639): a new file's name, the folder it
+   lands in, a relation it adds, every frontmatter value and a wikilink label follow
+   *A vault write stays in its folder, and foreign text stays one value* in
+   [Ian's manual](../../manuals/specialist-04-03-manual.md).
 4. **Onyx lays the links** for a new dossier: strong and weak links, with the explanation where the
    conventions page says. No orphan neuron.
 

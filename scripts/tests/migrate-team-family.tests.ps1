@@ -67,6 +67,7 @@ function New-LegacyConsumer {
     Set-Text (Join-Path $root '.dkj\dkj-subagents\SPECIALISTS.md') ("# Roster`n`n@~/" + ($PersonaRel -f 'dkj-subagents') + "`n`n@lenses/specialist-01-01-lens.md`n`nAgent: dkj-subagents-alpha:rebecca`n")
     Set-Text (Join-Path $root '.dkj\dkj-subagents\lenses\specialist-01-01-lens.md') "# Chris lens`n`nRun /dkj-subagents-developers:sync-roster.`n"
     Set-Text (Join-Path $root '.claude\settings.json') "{`n  `"enabledPlugins`": {`n    `"dkj-subagents-alpha@dkj-marketplace`": true,`n    `"dkj-subagents-developers@dkj-marketplace`": true,`n    `"dkj-subagents-lifehub@dkj-marketplace`": false,`n    `"dkj-repo-workflow@dkj-marketplace`": true`n  }`n}`n"
+    Set-Text (Join-Path $root 'docs\notes.md') "[lens](../.dkj/dkj-subagents/lenses/specialist-01-01-lens.md)`n"
     Set-Text (Join-Path $root 'scripts\repo-config.ps1') "# Get-RosterPath was '.dkj/dkj-subagents/SPECIALISTS.md' until #4618`nfunction Get-RosterPath { return '.dkj/dkj-subagents/SPECIALISTS.md' }`n"
     Invoke-Git $root @('init', '-q') | Out-Null
     Invoke-Git $root @('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A') | Out-Null
@@ -86,6 +87,7 @@ try {
     Assert-True ((Get-Text (Join-Path $root '.claude\settings.json')) -eq $before) 'dry run: settings.json is untouched'
     Assert-True ($r.Out -match '\[move\]\s+\.dkj/dkj-subagents/ -> \.dkj/dkj-specialists/') 'dry run: names the folder move'
     Assert-True ($r.Out -match "every '@'-import .* resolves") 'dry run: the imports resolve as they will read after the move'
+    Assert-True ($r.Out -match '\[repoint\]\s+docs/notes\.md: 1 link') 'dry run: names the link from outside the seam into it (#4643)'
 
     Write-Host "a legacy consumer -- -Apply" -ForegroundColor Cyan
     $r = Invoke-Migrate $root $home_ -Apply
@@ -96,6 +98,7 @@ try {
     Assert-True ($status -match 'R.\s\.dkj/dkj-subagents/SPECIALISTS\.md -> \.dkj/dkj-specialists/SPECIALISTS\.md') 'apply: the move is a git rename, so history follows'
     $md = Get-Text (Join-Path $root 'CLAUDE.md')
     Assert-True ($md.Contains("`n@.dkj/dkj-specialists/SPECIALISTS.md`n")) 'apply: CLAUDE.md imports the new seam'
+    Assert-True ((Get-Text (Join-Path $root 'docs\notes.md')) -eq "[lens](../.dkj/dkj-specialists/lenses/specialist-01-01-lens.md)`n") 'apply: a link from outside the seam into it names the new folder (#4643)'
     $settings = Get-Text (Join-Path $root '.claude\settings.json')
     Assert-True ($settings.Contains('"dkj-specialists-alpha@dkj-marketplace": true') -and $settings.Contains('"dkj-specialists-lifehub@dkj-marketplace": false')) 'apply: every enabledPlugins key is renamed, its value kept'
     Assert-True (-not $settings.Contains('dkj-subagents')) 'apply: settings.json names no old key'

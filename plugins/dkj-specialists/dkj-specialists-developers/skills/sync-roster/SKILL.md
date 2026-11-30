@@ -138,15 +138,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/skills/sync-roster
 powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/skills/sync-roster/move-seam.ps1" -Apply
 ```
 
-It does three things and nothing else: it moves the folder (`git mv` where it is tracked, so history
+It repairs three addresses, then the links: it moves the folder (`git mv` where it is tracked, so history
 follows), it replaces the exact line `@.claude/specialists/SPECIALISTS.md` in `CLAUDE.md`, and it
 repoints a quoted `.claude/specialists/...` path on a **code** line of `scripts/repo-config.ps1` (a path
-in a comment is history and stays, #3885). The folder keeps its depth, so the relative links and
-`@lenses/...` imports inside it still resolve; a link from **outside** the folder into it (a lens cited
-from a rule, say) is yours to repoint, and a dead-link check finds them. A repo holding both folders is
-refused, because merging two trees nobody has compared is not a mechanical act. It commits nothing.
+in a comment is history and stays, #3885). The folder keeps its depth, so the `@lenses/...` imports, a
+link between two files inside it and a link to the repo root all still resolve. **The links that do not
+are repointed too** (#4643, `seam-links.ps1` beside it): a link from **outside** the folder into it (a
+lens cited from a rule, say), and a link from **inside** it out to a sibling under `.claude/`
+(`../../rules/this-repo.md` becomes `../../../.claude/rules/this-repo.md`). Only link targets change,
+outside code fences; prose naming the old folder in backticks is history and stays. A line in
+`.claude/settings.json`, `.claude/settings.local.json` or `.gitignore` that still names the old folder is
+named, never written: a permission pattern is your call. A repo holding both folders is refused, because
+merging two trees nobody has compared is not a mechanical act. It commits nothing.
 
-**`move-seam.ps1` writes only that one line of `CLAUDE.md`**: the move is a repair of an address, not a
+**`move-seam.ps1` writes only that one line of `CLAUDE.md`**, and elsewhere only link targets: the move is a repair of an address, not a
 judgment about the roster, so the rule below stays true of `sync-roster.ps1` itself.
 `migrate-team-family.ps1` below is the other script here that writes to `CLAUDE.md`, for the same reason.
 
@@ -169,8 +174,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME/.claude/plugins/marke
 It does four things, each idempotent:
 
 1. **The seam folder.** `.dkj/dkj-subagents/` moves to `.dkj/dkj-specialists/` (`git mv` where it is
-   tracked). A seam still under `.claude/specialists/` is moved by `move-seam.ps1` above, which this script
-   calls, straight to the new name. A repo holding both `.dkj/` names is refused before anything is written.
+   tracked), and a relative markdown link from outside it into it is repointed (#4643). A seam still
+   under `.claude/specialists/` is moved by `move-seam.ps1` above, which this script calls, straight to
+   the new name. A repo holding both `.dkj/` names is refused before anything is written.
 2. **The text.** `dkj-subagents` becomes `dkj-specialists` in `.claude/settings.json` (the
    `enabledPlugins` keys and any permissions pattern), `CLAUDE.md`, every `.md` in the seam (the roster's
    imports, agent and skill names in the lenses), `.claude/rules/*.md`, and the **code** lines of
