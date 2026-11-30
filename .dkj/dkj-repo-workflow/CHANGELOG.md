@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4611-go-live-verify-json-equal · 20261130-090146Z
+
+go-live's verify step reads a JSON theme file Shopify rewrote as live, so a store release no longer
+stalls on a 15-minute poll that cannot pass (#4611).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ store's go-live no longer burns its 15-minute verify poll on JSON templates and section groups
+Shopify rewrote: a file equal as JSON, or equal but for settings Shopify dropped at their schema
+default, counts as live and is named in a `NOTE`, so `-AcceptUnverified` is left for files that
+really differ (#4611).
+
+**Score:** 3
+
+#### Pull Request
+
+go-live verify: accept JSON templates Shopify rewrote
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4616](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4616)
+
+---
 
 ### DEPLOY: feat/4609-prepare-release-notes-url-summary · 20261130-084805Z
 
