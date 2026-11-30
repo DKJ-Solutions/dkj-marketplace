@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**3 / 7 minor entries** <!-- pending-tally -->
+**4 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4618-drop-legacy-team-family-names · 20261130-221922Z
+
+The last step of the team-family rename: the `dkj-subagents` compatibility layer goes now that no registered consumer carries the old names. The scripts recognise one family name again, and the five deprecated stub plugins leave the marketplace.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo that still enables a `dkj-subagents-*` plugin no longer gets the stub's rename notice: the id resolves to nothing. Every registered consumer has migrated; a straggler migrates with `sync-roster`'s `migrate-team-family.ps1`, as before.
+
+**Score:** 1
+
+#### Pull Request
+
+Drop the legacy dkj-subagents names and stubs (#4618 step 5)
+
+Plugins: dkj-repo-workflow, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #4653](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4653)
+
+---
 
 ### DEPLOY: fix/4646-migrate-lists-consumer-script-hits · 20261130-212705Z
 
