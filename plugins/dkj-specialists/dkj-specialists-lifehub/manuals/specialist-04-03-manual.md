@@ -244,11 +244,13 @@ he decides where something belongs and keeps the whole navigable.
   (the key the hub's settings name), in the same step, and reads both files back. A card the dossier does
   not list is invisible to every formula or view the dossier builds from that list, such as its next task.
 - **A vault write stays in its folder, and foreign text stays one value** (#4638). A title can come from
-  a mail, so whoever writes a vault file from one (`inbox-sync`, `task-phases`, `tasks-to-dossier`)
-  holds three lines. **The file name** is built from letters, digits, spaces, `-` and `_` only, at most
+  a mail, a calendar event or a web post, so whoever writes a vault file from one (`inbox-sync`,
+  `task-phases`, `tasks-to-dossier`, `agenda-sync`, `agenda`, `inbox-sweep`, `ai-radar`, #4639) holds
+  three lines. **The file name** is built from letters, digits, spaces, `-` and `_` only, at most
   80 characters, with no leading dot. A new file whose name already exists is not written; the report
   names it. **The target** is a file directly inside the folder the settings name for that database
-  (Tasks or Dossiers). A relation that resolves anywhere else is skipped and reported, never followed.
+  (Tasks, Dossiers, the Agenda, a dossier's product pages). A relation that resolves anywhere else is
+  skipped and reported, never followed.
   **Text from a mail or a card** goes into frontmatter as one quoted single-line value, with line breaks
   collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
   are removed. That way foreign text can never add a key (a deadline, a done box) or a link.

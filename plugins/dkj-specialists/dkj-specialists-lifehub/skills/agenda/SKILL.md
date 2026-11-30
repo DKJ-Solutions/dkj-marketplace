@@ -67,7 +67,9 @@ When the conversation teaches something new (a present idea, what was given, a n
 back at once, without asking first:
 
 - **A new date:** a new Agenda row (`notion-create-pages` with the data source as parent; in the vault,
-  a new file named by `agenda-sync`'s file-name pattern, no `/`, `\` or `..` in the name), with Wat,
+  a new file named by `agenda-sync`'s file-name pattern, following
+  *A vault write stays in its folder, and foreign text stays one value* in
+  [Ian's manual](../../manuals/specialist-04-03-manual.md), #4639), with Wat,
   Datum, Jaarlijks, Wie and where known Vooraf (dagen), Dossier and Notitie. A row with a time or a
   place belongs in Google Calendar first; that is `agenda-sync`'s, so say so rather than writing both.
 - **A present idea, or what was given:** in that row's `Notitie`, or on the person's dossier page, at
@@ -79,7 +81,7 @@ back at once, without asking first:
   name) points at the Agenda row. Take the property names from the Tasks data source's own schema, and
   never assume them. The Agenda holds the rhythm, and Tasks holds one card per occurrence.
   **With the Agenda in the vault, the card goes in the vault too** (#4594): a new file in the Tasks
-  folder, named by the settings' pattern with no `/`, `\` or `..` in the name. Its keys are the
+  folder, named by the settings' pattern under that same rule. Its keys are the
   frontmatter keys of the existing card files, never assumed (an empty folder: no card, said in one
   line), and the link key the settings name holds
   the Agenda file as a wikilink with its path (`[[folder/Name|Name]]`). **Agenda and Tasks on different

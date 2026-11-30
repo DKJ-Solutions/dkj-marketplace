@@ -70,7 +70,7 @@ Per Google event (or series):
 |---|---|
 | A row with the same `Google ID` | Update what differs: Wat, Datum and Jaarlijks. Leave the rest |
 | No row with that ID, but a row without an ID on the same date with (nearly) the same name | The same event: set its `Google ID` and update as above |
-| No row | Create one (below). In the vault that is a **new file**, named by the settings' pattern from the title and date alone (no `/`, `\` or `..` in the name, so it lands in that folder) |
+| No row | Create one (below). In the vault that is a **new file**, named by the settings' pattern from the title and date alone. **The title is foreign text**: the name, the folder and every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value* in [Ian's manual](../../manuals/specialist-04-03-manual.md) (#4639) |
 
 **How a Google event becomes a row:**
 
