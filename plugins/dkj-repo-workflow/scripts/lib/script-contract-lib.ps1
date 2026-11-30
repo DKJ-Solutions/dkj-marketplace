@@ -583,6 +583,10 @@ $script:ContractRecords = @(
     @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-ReleasePageWorkerName'; Scripts = @('build-release-notes-page');
        Adopt = 'decide'; AdoptWhy = "it names a Cloudflare Worker in somebody's account. Copying the source's answer points your deploy at a worker that is not yours -- and unlike most wrong values here, this one is only discovered at the moment you publish";
        Optional = $true; Default = "'' -- the page is built and hosted nowhere, and -Worker refuses while naming this function";
+       # A BWJ STORE ANSWERS THIS QUESTION ELSEWHERE (#4610): it publishes through the shared pages worker
+       # (dkj-repo-workflow-bwj's Get-BwjPagesConfig), and leaves this seam unanswered on purpose. Asking it
+       # there anyway listed a decided question as an open one at every session start.
+       AnsweredBy = 'Get-BwjPagesConfig';
        Returns = "the name of the Cloudflare Worker that serves the generated page, or '' when this repo hosts it nowhere. The worker serves the page at /notes/<32 hex>, and that path is the ONLY lock on it -- there is no login, so anyone with the link can read. Answer this only where the notes are safe to be read by whoever receives the link, and keep the token file out of version control wherever the repository is public" },
     # RETIRED, NOVEMBER 7, 2026: Get-IssueDashboardWorkerName (#3872). It named the Cloudflare Worker of the
     # optional live issue dashboard (#2643), which nothing ran: Admin's GitHub page lists the open issues

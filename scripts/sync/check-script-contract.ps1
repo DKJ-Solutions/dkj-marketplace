@@ -764,7 +764,7 @@ foreach ($libRel in $contractLibs) {
             catch { $result.TriageThrew = $true }
         }
         return $result
-    } $libPath (@($records.Function)) $sourceBranch $sourceTriage
+    } $libPath (@($records.Function) + @($records | Where-Object { $_.ContainsKey('AnsweredBy') } | ForEach-Object { $_.AnsweredBy })) $sourceBranch $sourceTriage
 
     if (-not $probe.Loaded) {
         foreach ($r in $records) {
@@ -838,6 +838,11 @@ foreach ($libRel in $contractLibs) {
         if ($probe.Present[$r.Function]) {
             Write-Ok "'$($r.Function)' present in $libRel"
             Write-ReachabilityGaps -Record $r -LibRel $libRel
+        } elseif ((Test-OptionalRecord -Record $r) -and $r.ContainsKey('AnsweredBy') -and $probe.Present[$r.AnsweredBy]) {
+            # ANSWERED BY ANOTHER SEAM (#4610): an OPTIONAL record can name the function whose presence settles
+            # its question -- a BWJ store's Get-BwjPagesConfig for Get-ReleasePageWorkerName. Not asked again.
+            # Never a required one: a presence-only stub must not stand in for a function a script calls.
+            Write-Ok "'$($r.Function)' not needed in $libRel -- '$($r.AnsweredBy)' answers the same question there"
         } else {
             Write-ContractGap -Record $r -Message "'$($r.Function)' missing from $libRel ($needed`: $scriptList) -- this lib predates the contract the shared script(s) call; add the function.$(Get-RecordReturns -Record $r)"
             if ((Test-OptionalRecord -Record $r) -and $r.Adopt -eq 'decide') { $unansweredDecide.Add($r.Function) }
