@@ -26,6 +26,13 @@ is special: this repo is a **public supply chain**.
   release guardrails (`cut-release.ps1`), hooks and permissions in `.claude/settings.json`.
   [Sylvester #15](specialist-05-15-lens.md) builds those — Sebastian audits them independently: does the guard
   cover what it promises, and can it not be quietly bypassed?
+- **The always-loaded files outside `.claude/`** — the root `CLAUDE.md`, the constitution files under
+  `plugins/dkj-repo-workflow/`, `.claude/rules/this-repo.md` and the specialists seam
+  `.dkj/dkj-subagents/` — are guarded by **PR review, not by a permission prompt**: an agent edits
+  them without one (the seam since #4607). There is deliberately no `.github/CODEOWNERS` on them,
+  because a required code-owner review would stop the open-merge-fold movement on every PR that
+  touches them (#4608). So a diff touching one of them is read by Sebastian as instruction surface
+  that reaches every session, the same way as a persona or a manual.
 
 ### Working method in this repo
 

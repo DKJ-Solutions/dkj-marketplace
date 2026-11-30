@@ -2,7 +2,196 @@
 
 ## [Unreleased]
 
-**8 / 8 minor entries** <!-- pending-tally -->
+**14 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4638-lifehub-vault-task-skills · 20261130-114637Z
+
+Three new lifehub skills run the daily task jobs on a markdown vault as well as on Notion:
+[`task-phases`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/task-phases/SKILL.md) moves
+open cards forward along the Fase timeline and copies a finished yearly card to next year,
+[`tasks-to-dossier`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/tasks-to-dossier/SKILL.md)
+dates a finished card and logs it in its dossier, and
+[`inbox-sync`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/inbox-sync/SKILL.md) makes one
+card per mail that asks for action, deduplicated on Mail ID. In a vault, a card with a Dossier is now
+also listed on that dossier file (#4638).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner whose Tasks moved to a vault can cut each job's personal settings file back to paths,
+names and labels, because the procedure now arrives with the plugin. Each settings file is named for the
+new skill (`Instellingen task-phases`, `Instellingen tasks-to-dossier`, `Instellingen inbox-sync`).
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: agenda-taken, taken-naar-dossier and inbox-sync as plugin skills
+
+Plugins: dkj-subagents-lifehub
+
+[PR #4640](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4640)
+
+---
+
+### DEPLOY: fix/4625-note-lists-told-audience-na · 20261130-114122Z
+
+A cut that drafts the audience note in task form now names, in its `LEFT OUT OF THIS SECTION`
+comment, every entry outside the audience tier whose PR carries a solved, task-linked issue:
+`<name> -- audience N/A -- notify-live still tells its task: #n`. Before, notify-live told those
+requesters while the note neither listed them nor said it had left them out. Nobody stops being
+told. notify-live's skill page no longer claims the note and the tasks agree.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For the owner of a BWJ store: the draft release note now shows which requesters `notify-live` will
+tell about work the note leaves out. Before, you only found out after posting, when the two disagreed.
+
+**Score:** 2
+
+#### Pull Request
+
+Audience note lists each audience-N/A entry notify-live still tells
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4634](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4634)
+
+---
+
+### DEPLOY: docs/4608-always-loaded-pr-review · 20261130-112650Z
+
+Sebastian's repo lens now names the always-loaded files outside `.claude/` (the root `CLAUDE.md`,
+the constitution files, `.claude/rules/this-repo.md` and the `.dkj/dkj-subagents/` seam) as guarded by
+PR review rather than by a permission prompt. It also records why no `.github/CODEOWNERS` covers
+them: a required code-owner review would stop the open-merge-fold movement on every PR that touches
+them.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Sebastian's lens: always-loaded files outside .claude/ are guarded by PR review
+
+[PR #4632](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4632)
+
+---
+
+### DEPLOY: feat/4612-cut-refuses-without-notes-login · 20261130-112110Z
+
+Before this, a BWJ store's cut could tag a release whose release-notes page could not be published from this
+machine: the login check only advised, days ahead. Now a cut that owes the notes page refuses before its gates
+until a publish route is proven (`CLOUDFLARE_API_TOKEN`, or `! npx wrangler login`, which only a person can
+type). `prepare-release` names a refused login as a BLOCKER for the day (#4612).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: a release cut now stops at its start, rather than after the tag, when this machine has no Cloudflare login for the release-notes page, and it says the one line to type.
+
+**Score:** 3
+
+#### Pull Request
+
+BWJ store cut refuses to start until the release-notes publish login is proven
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4630](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4630)
+
+---
+
+### DEPLOY: fix/4622-kv-readback-waits-for-propagation · 20261130-110757Z
+
+`publish-page` no longer refuses a release-notes republish just because Cloudflare KV is still showing a
+page's previous version. It uploads every page first, then checks each one again every 10 seconds for up
+to 90 seconds. If a page is still wrong after that, the refusal names every page that is not proven, so
+the overview page is never silently left behind.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A BWJ store's release day republishes the notes after the hand-written pass, and that overwrite was
+exactly the case that failed: the run threw on the changed release page, left the index unwritten, and
+told the owner not to send a link that was, a minute later, correct. Now that run passes on its own, and
+the next tool call can share the link.
+
+**Score:** 3
+
+#### Pull Request
+
+publish-page: the KV read-back waits out propagation, and every key is uploaded before any is judged
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4629](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4629)
+
+---
+
+### DEPLOY: feat/4633-notify-live-urgent-push · 20261130-105616Z
+
+`notify-live` gains a route for an urgent push outside the release: `-Issue <n>[,<n>] -LiveSince
+<yyyy-MM-dd>` names the issues that push put live instead of a release range, and tells each owed task
+*"is now **live** (since <day>), ahead of the planned release."* The verdict and the marker are the
+range run's own, so the next cut's run skips a task already told rather than telling it again a week
+late under the wrong version.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store that pushes urgently outside its release can now tell the Asana requester the day it went live,
+with one command, instead of a hand-written comment the next cut would contradict.
+
+**Score:** 3
+
+#### Pull Request
+
+notify-live tells a task its issue went live in an urgent push outside the release
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4635](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4635)
+
+---
+
+### DEPLOY: fix/4620-notes-publish-refuses-draft · 20261130-104202Z
+
+`publish-page -Kind notes` (dkj-repo-workflow-bwj) now refuses to publish while any release note in
+the set still carries the cut's `<!-- DRAFT. ... -->` comment. The refusal names each such note
+(`3.x/3.3.0.md`) and the way out, and a `-DryRun` shows it too. The builder still renders drafts, so
+Admin keeps showing them for review. See #4620.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: an unedited release-note draft can no longer go out on the public
+notes page by accident. The publish stops, names the note, and says to finish the hand-written pass
+first. Until now, raw issue titles and internal test items reached everyone holding the link.
+
+**Score:** 3
+
+#### Pull Request
+
+BWJ notes publish refuses an audience note that still carries the cut's DRAFT marker
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4628](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4628)
+
+---
 
 ### DEPLOY: feat/4626-cloud-secrets-env · 20261130-102759Z
 

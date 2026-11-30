@@ -44,7 +44,11 @@
 
     IT VERIFIES BY READING THE VALUE BACK, not by believing the upload's own response. That is the
     same lesson dkj-repo-workflow's page carries one layer up -- "verify the bytes the URL serves, never
-    the deploy command's output" -- applied where it can actually be automated. The read-back proves the
+    the deploy command's output" -- applied where it can actually be automated. EVERY KEY IS UPLOADED
+    BEFORE ANY IS READ BACK, and the read-back waits out KV's propagation (#4622): an overwrite read back
+    at once can still answer the key's previous bytes, so an unproven key is read again every 10 s for up
+    to 90 s, and only then is the run refused, naming every key not uploaded or not proven -- never only
+    the first, which used to strand the index key behind it. The read-back proves the
     write reached KV, and KV is eventually consistent, so an edge that already held the old value may
     keep serving it for up to a minute. THAT HALF IS CHECKED TOO (#4323): unless -NoVerifyServed, the
     run then fetches every page's public URL (cache-buster, no auth header), compares the bytes with
@@ -96,7 +100,7 @@
 
 .PARAMETER CheckAuth
     Print this kind's link, then prove a route to KV exists -- CLOUDFLARE_API_TOKEN, or a wrangler login to
-    the seam's account -- and stop. Publishes nothing. prepare-release runs it days ahead (#4155), so a missing
+    the seam's account -- and stop. Publishes nothing. prepare-release runs it days ahead (#4155) and cut-release runs it as a refusing gate (#4612), so a missing
     login is found before the release day instead of at the publish.
 
 .PARAMETER DryRun
@@ -314,7 +318,7 @@ function Invoke-BwjNpx {
 
 # Which route reaches KV this run: CLOUDFLARE_API_TOKEN, else a wrangler login to the seam's account.
 # A function so a publish and a retirement (#3506) authenticate the one way; it sets $useWrangler and
-# $apiToken at script scope, which Publish-BwjKvValue and the retirement read.
+# $apiToken at script scope, which Send-BwjKvValue, Test-BwjKvValue and the retirement read.
 function Connect-BwjKv {
     $script:apiToken = $env:CLOUDFLARE_API_TOKEN
     $script:useWrangler = [string]::IsNullOrWhiteSpace($script:apiToken)
@@ -541,6 +545,19 @@ if (Test-BwjPageKindPaged -Kind $Kind) {
                    Where-Object { Test-BwjPageRelease -Release $_.BaseName } | Sort-Object Name)
     }
     $releases = @($files | ForEach-Object { $_.BaseName })
+    # A NOTE STILL CARRYING THE CUT'S DRAFT COMMENT IS NOT PUBLISHABLE (#4620). The builder renders it
+    # all the same -- Admin shows the draft locally, which is where it is reviewed -- so the refusal sits
+    # here, at the one step that makes it public. Before -DryRun, so a dry run shows it too.
+    if ($Kind -eq 'notes') {
+        $drafts = @(Find-BwjDraftNotes -NoteRoot $noteRoot -Releases $releases)
+        if ($drafts.Count) {
+            throw ("$($drafts.Count) release note(s) still carry the cut's DRAFT comment: " +
+                   "$($drafts -join ', ') (under $($config.NoteRoot)). The hand-written pass has not " +
+                   "landed, and publishing would put the unedited draft on the public page. Finish the " +
+                   "note, delete the DRAFT comment, commit it as 'release: vX.Y.Z release notes', rebuild " +
+                   "the page and publish again.")
+        }
+    }
     $set = @($files) + @(Get-Item -LiteralPath $Html)
     for ($i = 0; $i -lt $set.Count; $i++) {
         $f = $set[$i]
@@ -594,62 +611,80 @@ if ($DryRun) {
 Connect-BwjKv
 $headers = @{ Authorization = "Bearer $apiToken" }
 
-function Publish-BwjKvValue {
+function Send-BwjKvValue {
     <#
-        Upload one file to one key and read it back, by whichever route this run authenticated on.
-        Throws unless KV holds the exact bytes of the file (SHA-256).
+        Upload one file to one key, by whichever route this run authenticated on. Throws when the upload is
+        refused. An accepted upload proves nothing yet: Test-BwjKvValue is the proof.
     #>
     param(
         [Parameter(Mandatory)][string]$Key,
         [Parameter(Mandatory)][string]$Path
     )
-    $hash = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+    if ($useWrangler) {
+        $put = Invoke-BwjNpx -Arguments (Get-BwjPageWranglerArgs -Action put -Key $Key -NamespaceId $pages.NamespaceId -Path $Path)
+        if ($put.ExitCode -ne 0) {
+            throw "the upload through wrangler failed (exit $($put.ExitCode)): $($put.Text.Trim())"
+        }
+        return
+    }
+    $valueUrl = Get-BwjPageKvApiUrl -AccountId $pages.AccountId -NamespaceId $pages.NamespaceId -Key $Key
+    try {
+        $put = Invoke-RestMethod -Method Put -Uri $valueUrl -Headers $headers -InFile $Path `
+                                 -ContentType 'text/plain; charset=utf-8' -TimeoutSec 120
+    } catch {
+        # The message can carry the response body, which is Cloudflare's and safe; the token is only
+        # ever in the request headers, which are not echoed here.
+        throw "the upload to KV failed: $($_.Exception.Message)"
+    }
+    # READ DEFENSIVELY, because this runs under StrictMode Latest and the object comes off the
+    # network. A response without a 'success' field is not a success -- it is a shape nobody here
+    # has seen, and dying on a missing property would report it as a PowerShell fault.
+    $reported = $put.PSObject.Properties['success']
+    if ($null -eq $reported -or -not $reported.Value) {
+        $why = 'the response carried no success field'
+        $errs = $put.PSObject.Properties['errors']
+        if ($null -ne $errs -and $errs.Value) { $why = ((@($errs.Value) | ForEach-Object { $_.message }) -join '; ') }
+        throw "Cloudflare refused the upload: $why"
+    }
+}
+
+function Test-BwjKvValue {
+    <#
+        Read one key back and compare it with the uploaded bytes. Returns '' when KV holds exactly those
+        bytes (SHA-256), otherwise what it answered instead -- a state the caller waits on, never a throw,
+        because an overwrite read back too soon answers the key's previous value (#4622).
+    #>
+    param(
+        [Parameter(Mandatory)][string]$Key,
+        [Parameter(Mandatory)][string]$ContentHash
+    )
     $verifyPath = Join-Path ([System.IO.Path]::GetTempPath()) ("bwj-page-verify-" + [guid]::NewGuid().ToString('N') + '.tmp')
     try {
         if ($useWrangler) {
-            $put = Invoke-BwjNpx -Arguments (Get-BwjPageWranglerArgs -Action put -Key $Key -NamespaceId $pages.NamespaceId -Path $Path)
-            if ($put.ExitCode -ne 0) {
-                throw "The upload of $Key through wrangler failed (exit $($put.ExitCode)): $($put.Text.Trim())"
-            }
             $get = Invoke-BwjNpx -Arguments (Get-BwjPageWranglerArgs -Action get -Key $Key -NamespaceId $pages.NamespaceId) -StdoutPath $verifyPath
             if ($get.ExitCode -ne 0) {
-                throw ("The upload of $Key was accepted but the read-back through wrangler failed (exit $($get.ExitCode)): " +
-                       "$($get.Text.Trim()). Nothing proves what the URL serves -- fetch it before sending the link.")
+                return "the read-back through wrangler failed (exit $($get.ExitCode)): $($get.Text.Trim())"
             }
         } else {
             $valueUrl = Get-BwjPageKvApiUrl -AccountId $pages.AccountId -NamespaceId $pages.NamespaceId -Key $Key
-            try {
-                $put = Invoke-RestMethod -Method Put -Uri $valueUrl -Headers $headers -InFile $Path `
-                                         -ContentType 'text/plain; charset=utf-8' -TimeoutSec 120
-            } catch {
-                # The message can carry the response body, which is Cloudflare's and safe; the token is only
-                # ever in the request headers, which are not echoed here.
-                throw "The upload of $Key to KV failed: $($_.Exception.Message)"
-            }
-            # READ DEFENSIVELY, because this runs under StrictMode Latest and the object comes off the
-            # network. A response without a 'success' field is not a success -- it is a shape nobody here
-            # has seen, and dying on a missing property would report it as a PowerShell fault.
-            $reported = $put.PSObject.Properties['success']
-            if ($null -eq $reported -or -not $reported.Value) {
-                $why = 'the response carried no success field'
-                $errs = $put.PSObject.Properties['errors']
-                if ($null -ne $errs -and $errs.Value) { $why = ((@($errs.Value) | ForEach-Object { $_.message }) -join '; ') }
-                throw "Cloudflare refused the upload of ${Key}: $why"
-            }
             # -UseBasicParsing is not optional here. Without it Windows PowerShell hands the body to the
             # Internet Explorer engine to build a DOM -- and the body is a whole HTML page, which is exactly
             # the case that fails on a host where IE was never first-run. That would break the script's
             # own correctness proof after the upload has already landed.
-            Invoke-WebRequest -Method Get -Uri $valueUrl -Headers $headers -OutFile $verifyPath `
-                              -UseBasicParsing -TimeoutSec 120 | Out-Null
+            try {
+                Invoke-WebRequest -Method Get -Uri $valueUrl -Headers $headers -OutFile $verifyPath `
+                                  -UseBasicParsing -TimeoutSec 120 | Out-Null
+            } catch {
+                return "the read-back failed: $($_.Exception.Message)"
+            }
         }
         # THE READ-BACK IS THE PROOF, not the accepted upload. An accepted upload and a stored value are
         # different facts, and this is the one place the difference can be settled without a reader.
         $back = (Get-FileHash -LiteralPath $verifyPath -Algorithm SHA256).Hash
-        if ($back -ne $hash) {
-            throw ("KV answered $Key with different bytes than were uploaded (SHA-256 $back against $hash). " +
-                   "The page at the URL is NOT the file that was just built -- do not send the link on.")
+        if ($back -ne $ContentHash) {
+            return "different bytes than were uploaded (SHA-256 $back against $ContentHash)"
         }
+        return ''
     } finally {
         # THE FAILURE TO CLEAN UP IS REPORTED RATHER THAN SWALLOWED. This file is a copy of the page, and
         # in a store repo the page is private content sitting in a world-readable temp directory.
@@ -687,6 +722,11 @@ function Save-BwjPagePublishRecord {
 # their own and uploaded from there; the folder goes in the finally, warned about if it stays.
 $stage = $null
 $skipped = 0
+# EVERY KEY IS UPLOADED BEFORE ANY IS JUDGED (#4622). A run that threw on the first unproven key never
+# uploaded the ones after it -- the index key comes last, so the overview page stayed behind its release
+# pages. Uploading first also lets the keys' propagation run side by side instead of one wait per key.
+$sent = New-Object System.Collections.Generic.List[object]
+$notUploaded = New-Object System.Collections.Generic.List[object]
 try {
     $n = 0
     foreach ($u in $uploads) {
@@ -707,9 +747,14 @@ try {
         # A line per page: through a wrangler login each one is two npx calls, so a long history runs for
         # minutes, and a failure names its key while this line shows which ones already landed.
         if ($uploads.Count -gt 1) { Write-Host "  upload   : $n/$($uploads.Count) $($u.Key)" -ForegroundColor DarkGray }
-        Publish-BwjKvValue -Key $u.Key -Path $u.Path
-        $record[(Get-BwjSha256Hex -Text $u.Key)] = $contentHash.ToUpperInvariant()
-        Save-BwjPagePublishRecord
+        try {
+            Send-BwjKvValue -Key $u.Key -Path $u.Path
+            $sent.Add($u)
+        } catch {
+            # Named at the end with every other unproven key, never a throw that strands the keys after it.
+            $notUploaded.Add([pscustomobject]@{ Key = $u.Key; State = $_.Exception.Message })
+            Write-Host "  failed   : $($u.Key) was not uploaded -- the rest go on, and it is named at the end" -ForegroundColor Yellow
+        }
     }
 } finally {
     if ($stage) {
@@ -720,6 +765,36 @@ try {
         }
     }
 }
+
+# --- The read-back, which waits out KV's propagation (#4622) ------------------------------------------
+# A key is proven when KV answers exactly its uploaded bytes, and only then goes in the record, so a skip
+# rests on the same proof an upload ends in (#4160). A key still answering something else -- its previous
+# value, most often, for an overwrite read back at once -- is read again every IntervalSeconds until
+# DeadlineSeconds are up; only then is the run refused, naming every key that is not proven.
+$readBack = Get-BwjReadBackPace
+$unproven = New-Object System.Collections.Generic.List[object]
+foreach ($u in $sent) { $unproven.Add($u) }
+$readState = @{}
+$readDeadline = (Get-Date).AddSeconds($readBack.DeadlineSeconds)
+while ($unproven.Count -gt 0) {
+    $still = New-Object System.Collections.Generic.List[object]
+    foreach ($u in $unproven) {
+        $state = Test-BwjKvValue -Key $u.Key -ContentHash $u.ContentHash
+        if ($state) { $readState[$u.Key] = $state; $still.Add($u); continue }
+        $record[(Get-BwjSha256Hex -Text $u.Key)] = $u.ContentHash.ToUpperInvariant()
+        Save-BwjPagePublishRecord
+    }
+    $unproven = $still
+    if ($unproven.Count -eq 0) { break }
+    if ((Get-Date).AddSeconds($readBack.IntervalSeconds) -gt $readDeadline) { break }
+    Write-Host "  waiting  : KV does not answer $($unproven.Count) page(s) with the uploaded bytes yet (an overwrite can take a minute to show), reading again in $($readBack.IntervalSeconds) s" -ForegroundColor DarkGray
+    Start-Sleep -Seconds $readBack.IntervalSeconds
+}
+$notVerified = @($unproven | ForEach-Object { [pscustomobject]@{ Key = $_.Key; State = $readState[$_.Key] } })
+# .ToArray(), not @(): Windows PowerShell 5.1 refuses to bind @() around an EMPTY generic List to an
+# [object[]] parameter ("argument types do not match"), which is every run where all uploads land.
+$readFailure = Format-BwjReadBackFailure -NotUploaded $notUploaded.ToArray() -NotVerified $notVerified -DeadlineSeconds $readBack.DeadlineSeconds
+if ($readFailure) { throw $readFailure }
 Write-Host "  verified : KV holds the same $([math]::Round($totalBytes / 1KB)) KB, $($uploads.Count) page(s), that were built (SHA-256 matches)" -ForegroundColor Green
 if ($skipped -gt 0) {
     Write-Host "  skipped  : $skipped page(s) this machine already verified with these exact bytes (-All uploads them anyway)" -ForegroundColor DarkGray

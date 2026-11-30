@@ -222,21 +222,55 @@ function Get-LiveMessageLines {
         something can change. So this message does not say the review starts now and does not repeat the
         block's ask; the notice line says why. -Language is kept only because the header comes from
         Get-GoLiveBlockText, whose header is identical in both languages.
+
+        -LiveSince INSTEAD OF -Version (#4633): an urgent push outside the release has no version, so the
+        live line names the day it went live and says it came ahead of the planned release.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$IssueRef,
-        [Parameter(Mandatory = $true)][string]$Version,
+        [string]$Version = '',
+        [string]$LiveSince = '',
         [ValidateSet('nl', 'en')][string]$Language = 'nl'
     )
     $t = Get-GoLiveBlockText -Language $Language
-    $ver = if ($Version -match '^v') { $Version } else { "v$Version" }
     return @(
         $t.Header,
         '',
-        "GitHub issue $IssueRef is now **live**, as version $ver.",
+        "GitHub issue $IssueRef is now **live**$(Get-LiveMessageTail -Version $Version -LiveSince $LiveSince)",
         '',
         (Get-LiveMessageNoticeLine)
     )
+}
+
+function Get-LiveMessageTail {
+    <#
+        Pure: what follows 'is now live' -- ', as version vX.Y.Z.' after a release, or ' (since <day>), ahead
+        of the planned release.' after an urgent push outside it (#4633). Exactly one of the two is given;
+        the day is a yyyy-MM-dd date, written the way the message's fixed English reads it.
+    #>
+    param([string]$Version = '', [string]$LiveSince = '')
+    $hasVersion = [bool]([string]$Version).Trim()
+    $hasSince = [bool]([string]$LiveSince).Trim()
+    if ($hasVersion -eq $hasSince) { throw 'Get-LiveMessageTail: pass exactly one of -Version and -LiveSince.' }
+    if ($hasVersion) {
+        $ver = if ($Version -match '^v') { $Version } else { "v$Version" }
+        return ", as version $ver."
+    }
+    $day = ConvertTo-LiveSinceDate -Value $LiveSince
+    if ($null -eq $day) { throw 'Get-LiveMessageTail: -LiveSince is not a yyyy-MM-dd date.' }
+    return " (since $(Format-GoLiveDate -Date $day -Language 'en')), ahead of the planned release."
+}
+
+function ConvertTo-LiveSinceDate {
+    <#
+        Pure: a -LiveSince value as a [datetime], or $null where it is not exactly a yyyy-MM-dd calendar
+        date (#4633). Read invariantly, so the machine's locale cannot make it a different day.
+    #>
+    param([AllowEmptyString()][string]$Value)
+    $d = [datetime]::MinValue
+    $ok = [datetime]::TryParseExact(([string]$Value).Trim(), 'yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::None, [ref]$d)
+    if ($ok) { return $d }
+    return $null
 }
 
 function Get-LiveMessageNoticeLine {
@@ -254,15 +288,16 @@ function New-LiveMessageHtml {
     #>
     param(
         [Parameter(Mandatory = $true)][string]$IssueRef,
-        [Parameter(Mandatory = $true)][string]$Version,
+        [string]$Version = '',
+        [string]$LiveSince = '',
         [ValidateSet('nl', 'en')][string]$Language = 'nl'
     )
     if ($IssueRef -notmatch '\A([A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+)#(\d+)\z') { throw "New-LiveMessageHtml: '$IssueRef' is not owner/repo#<n>." }
     $url = "https://github.com/$($Matches[1])/issues/$($Matches[2])"
     $esc = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $t   = Get-GoLiveBlockText -Language $Language
-    $ver = if ($Version -match '^v') { $Version } else { "v$Version" }
-    $html = "<body>$(& $esc $t.Header)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>live</strong>$(& $esc ", as version $ver.")" +
+    $tail = Get-LiveMessageTail -Version $Version -LiveSince $LiveSince
+    $html = "<body>$(& $esc $t.Header)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>live</strong>$(& $esc $tail)" +
         "`n`n$(& $esc (Get-LiveMessageNoticeLine))</body>"
     return $html
 }
@@ -327,12 +362,21 @@ function Format-LiveMessageIssueComment {
     <#
         Pure: the GitHub comment notify-live.ps1 -Post leaves on the issue once its task was told --
         the marker, and one sentence a reader of the issue can check against the task.
+
+        -LiveSince instead of -Version for an urgent push outside the release (#4633): the SAME marker, so
+        the next cut's run finds it and does not tell the task a second time, under the wrong version.
     #>
     param(
-        [Parameter(Mandatory = $true)][string]$Version,
+        [string]$Version = '',
+        [string]$LiveSince = '',
         [Parameter(Mandatory = $true)][string]$Gid
     )
     if ($Gid -notmatch '\A[0-9]+\z') { throw "Format-LiveMessageIssueComment: non-numeric task GID." }
+    if ([bool]([string]$Version).Trim() -eq [bool]([string]$LiveSince).Trim()) { throw 'Format-LiveMessageIssueComment: pass exactly one of -Version and -LiveSince.' }
+    if (([string]$LiveSince).Trim()) {
+        if ($null -eq (ConvertTo-LiveSinceDate -Value $LiveSince)) { throw 'Format-LiveMessageIssueComment: -LiveSince is not a yyyy-MM-dd date.' }
+        return "$(Get-LiveMessageMarker)`nThe Asana task (https://app.asana.com/0/0/$Gid) was told this is live since $(([string]$LiveSince).Trim()), ahead of the planned release (notify-live -Issue)."
+    }
     $ver = if ($Version -match '^v') { $Version } else { "v$Version" }
     return "$(Get-LiveMessageMarker)`nThe Asana task (https://app.asana.com/0/0/$Gid) was told this is live as of $ver (notify-live)."
 }
