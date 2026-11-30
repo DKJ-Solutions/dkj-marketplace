@@ -64,6 +64,12 @@ before that line has nothing to share yet.
 index of cards and, in the `release-notes/` folder beside it, one page per release, and every card
 links to its release's own page. So `-Kind notes` uploads the whole set: each release page under
 `notes:<token>/v<x.y.z>` and the index **last** under `notes:<token>`, each read back and compared.
+**Every key is uploaded before any is read back**
+([#4622](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4622)), and the read-back waits out
+KV's propagation: an overwrite read back at once can still answer the key's previous bytes, so a key
+that does not match yet is read again every 10 s for up to 90 s. Only then is the run refused, and the
+refusal names every key that was not uploaded or not proven, so none is left behind unnamed. A re-run
+repeats only those, because the verified ones are skipped.
 The builder's links carry Admin's address (`/release-notes/v<x.y.z>`), and the publish moves them
 onto the worker's route (`/notes/<token>/v<x.y.z>`) in its own copy. The page is not rebuilt for the
 worker, because Admin serves the same folder. **Before anything is uploaded, every site-absolute link
@@ -71,6 +77,12 @@ in the set has to be one the worker will serve**, and a link that is not stops t
 measured failure: an index whose every card led to a 404. Two costs to know about. Through a wrangler
 login every page is two `npx` calls, so a long history takes minutes where the API token takes seconds.
 A release taken out of the history keeps its old key, reachable only by whoever holds that exact link.
+
+**A note that still carries the cut's `<!-- DRAFT. ... -->` comment stops a notes publish** (#4620),
+`-DryRun` included, and the refusal names every such note. The builder renders the draft all the same,
+because Admin is where it is reviewed. Publishing is the one step that makes it public, so the guard
+sits there. Finish the note, delete the comment, commit it as `release: vX.Y.Z release notes`, rebuild
+and publish again. Measured at a store's v3.3.0, where the unedited draft went out on the public page.
 
 **A worker deployed before #3500 serves the index and 404s every release page.** Redeploy it once
 (`-EmitWorker`, then `wrangler deploy`, as in the setup below) before the first publish of a set.
@@ -271,7 +283,7 @@ once. Pass `-All` when a key was changed or deleted in KV from somewhere else.
 | `-Token <32 hex>` | with `-RetireToken`: retire this token instead of the one on file, and leave the file alone |
 | `-EmitWorker` | write `worker.js` and (only when absent) `wrangler.toml` for the one-time deploy |
 | `-ShowUrl` | print this kind's link and stop |
-| `-CheckAuth` | print the link, then prove a route to KV (the token or the login below) and stop; `prepare-release` runs it days ahead (#4155) |
+| `-CheckAuth` | print the link, then prove a route to KV (the token or the login below) and stop; `prepare-release` runs it days ahead (#4155), and `cut-release` runs it as a refusing gate before its own gates (#4612) |
 | `-DryRun` | resolve the seam, read the page, name the key and the URL — upload nothing |
 | `-NoVerifyServed` | skip the served-bytes check, which otherwise runs by default after the upload (#4323) |
 | `-All` | upload every page, whatever this machine's record of the last verified publish says |

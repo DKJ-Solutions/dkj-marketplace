@@ -1217,8 +1217,10 @@ Assert-True ($prDriver -notmatch "(?m)^[^#]*\b(theme',\s*'(push|publish|delete|d
 Assert-True ($prDriver -notmatch 'Get-ShopifyLivePushMarker|LIVE-PUSH-AUTHORIZED') 'the driver never reads the authorisation marker'
 # Inbound #4609: the audience notes link was printed only under runbook step 9, so the close-out built from
 # the summary went out without it. The summary prints it on its own line, the refused login beside it.
-Assert-True ($prDriver -match "(?s)Write-Host '== summary =='.{0,900}NOTES URL  \`$notesShown\`$notesNote.{0,400}foreach \(\`$s in \`$attention\)") 'the summary leads with the audience notes URL, before the ATTENTION lines (#4609)'
-Assert-True ($prDriver -match "(?s)\`$notesAuthFailed = \`$true\s+Add-Step -Name 'release-notes page' -State 'attention'") 'a refused login marks the notes URL line rather than suppressing it (#4609)'
+Assert-True ($prDriver -match "(?s)Write-Host '== summary =='.{0,900}NOTES URL  \`$notesShown\`$notesNote.{0,1200}foreach \(\`$s in \`$attention\)") 'the summary leads with the audience notes URL, before the ATTENTION lines (#4609)'
+Assert-True ($prDriver -match "(?s)\`$notesAuthFailed = \`$true.{0,600}Add-Step -Name 'release-notes page' -State 'attention'") 'a refused login marks the notes URL line rather than suppressing it (#4609)'
+Assert-True ($prDriver -match "(?s)if \(\`$notesLoginBlocks\) \{ Write-Host .{1,3}  BLOCKER    release-notes login: the cut will refuse until this is fixed") 'a refused login also prints a BLOCKER line of its own (#4612)'
+Assert-True ($prDriver -match '\$notesLoginBlocks = \[bool\]\$notesUrl') 'BLOCKER only where the token is there, so the cut would refuse rather than step aside (#4612)'
 # Inbound #3144: Windows PowerShell 5.1 strips an embedded double quote from a native argument, so a quoted jq
 # filter reaches gh as several arguments and the check-run read failed on every 5.1 run.
 Assert-True ($prDriver -notmatch "(?m)^[^#]*(--jq|-q)'?,?\s+'[^']*""") 'no jq filter the driver hands gh carries a double quote'
@@ -1403,6 +1405,23 @@ Assert-True ($nlHtml -notmatch '<(?!/?(body|a|strong)\b)') 'html: only <body>, <
 Assert-Throws { New-LiveMessageHtml -IssueRef 'o/r#5"><x' -Version 'v1' } 'html: a ref that is not owner/repo#<n> is refused'
 Assert-Throws { Format-LiveMessageIssueComment -Version 'v1.0.0' -Gid '12/../x' } 'the issue comment refuses a non-numeric GID'
 
+# #4633: AN URGENT PUSH OUTSIDE THE RELEASE names its day instead of a version, and leaves the same marker.
+$nlUrgent = (Get-LiveMessageLines -IssueRef 'o/r#622' -LiveSince '2026-11-30' -Language 'nl') -join "`n"
+Assert-True $nlUrgent.Contains('GitHub issue o/r#622 is now **live** (since Monday 30 November 2026), ahead of the planned release.') 'urgent push: the live line names the day and says it is ahead of the release'
+Assert-True (-not $nlUrgent.Contains('as version')) '...and names no version'
+Assert-True $nlUrgent.Contains('the review already took place on the preview') '...with the same notice line'
+$nlUrgentHtml = New-LiveMessageHtml -IssueRef 'o/r#622' -LiveSince '2026-11-30' -Language 'en'
+Assert-True $nlUrgentHtml.Contains('is now <strong>live</strong> (since Monday 30 November 2026), ahead of the planned release.') 'urgent push html: the day, the state word in <strong>'
+Assert-Throws { Get-LiveMessageLines -IssueRef 'o/r#5' -Version 'v1.0.0' -LiveSince '2026-11-30' } 'a version AND a day is refused'
+Assert-Throws { Get-LiveMessageLines -IssueRef 'o/r#5' } '...and neither is refused'
+Assert-Throws { New-LiveMessageHtml -IssueRef 'o/r#5' -LiveSince '30-11-2026' } 'a day that is not yyyy-MM-dd is refused'
+Assert-Equal $null (ConvertTo-LiveSinceDate -Value '2026-02-30') 'a calendar day that does not exist is not a date'
+$nlUrgentMark = Format-LiveMessageIssueComment -LiveSince '2026-11-30' -Gid '1201'
+Assert-True ($nlUrgentMark.Contains((Get-LiveMessageMarker)) -and $nlUrgentMark.Contains('live since 2026-11-30')) 'urgent push: the issue comment carries the same marker and the day'
+Assert-Throws { Format-LiveMessageIssueComment -LiveSince '2026-11-30' -Gid '12/../x' } '...and still refuses a non-numeric GID'
+$nlUrgentTold = [pscustomobject]@{ Body = $nlUrgentMark; CreatedAt = '2026-11-30T15:00:00Z' }
+Assert-True (-not (Get-LiveMessageVerdict -Issue (New-NlIssue -Comments @((New-NlBlockComment -Kinds @('after-release')), $nlUrgentTold))).Owed) 'the next cut does not tell a task the urgent push already told'
+
 # THE DRIVER, STATICALLY AND IN THIS REPO: no store write, the post gated by -Post, and a refusal here.
 $nlDriver = [System.IO.File]::ReadAllText((Join-Path $PluginRoot 'scripts\task\notify-live.ps1'))
 Assert-True ($nlDriver -notmatch '(?m)^[^#]*shopify theme') 'the driver touches no theme'
@@ -1438,6 +1457,22 @@ try {
 
     $nlNone = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $nlDriverPath -RootOverride $nlRoot -Repo 'fixture/nl-3176' 2>&1) | ForEach-Object { "$_" }) -join "`n"
     Assert-True $nlNone.Contains('no -LivePushRecord') 'without a record the run says what it cannot see'
+
+    # #4633: the urgent-push route's refusals, all before git or gh is asked anything.
+    $nlUrg = { param([string[]]$Extra) (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $nlDriverPath -RootOverride $nlRoot -Repo 'fixture/nl-4633' @Extra 2>&1) | ForEach-Object { "$_" }) -join "`n" }
+    $o = & $nlUrg @('-Issue', '622')
+    Assert-Equal 1 $LASTEXITCODE '-Issue without -LiveSince is refused'
+    Assert-True $o.Contains('go together') '...and says the two go together'
+    $o = & $nlUrg @('-Issue', '622', '-LiveSince', '2026-11-30', '-Version', 'v1.1.0')
+    Assert-Equal 1 $LASTEXITCODE '-Issue beside a range parameter is refused'
+    Assert-True $o.Contains('-Version has no release range') '...naming the parameter'
+    $o = & $nlUrg @('-Issue', '62x', '-LiveSince', '2026-11-30')
+    Assert-Equal 1 $LASTEXITCODE 'a -Issue that is not a number is refused'
+    $o = & $nlUrg @('-Issue', '622', '-LiveSince', '30-11-2026')
+    Assert-Equal 1 $LASTEXITCODE 'a -LiveSince that is not yyyy-MM-dd is refused'
+    $o = & $nlUrg @('-Issue', '622', '-LiveSince', (Get-Date).AddDays(2).ToString('yyyy-MM-dd'))
+    Assert-Equal 1 $LASTEXITCODE 'a -LiveSince in the future is refused'
+    Assert-True $o.Contains('in the future') '...and says why'
 } finally {
     if (Test-Path -LiteralPath $nlRoot) { Remove-Item -LiteralPath $nlRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

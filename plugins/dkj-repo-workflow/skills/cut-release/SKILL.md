@@ -252,6 +252,13 @@ a release for a missing timestamp would be ceremony rather than a guard.
      too** (`1.4.0 -> 1.4.1, Patch`) — it did not until August 21, 2026, so the flag whose whole purpose is
      reading a release before it is public was the one path that hid the number every label hangs on
      (inbound [#802](https://github.com/DaveKJohn/claude-code-specialists/issues/802)).
+   - **The release-notes publish login is proven before the gates, and has no bypass flag.** In a repo that
+     answers `Get-BwjPagesConfig` and has a tracked notes token, a cut that drafts a note owes the audience
+     release-notes page, so it refuses before its gates, and long before the write, the commit and the tag,
+     until a route to publish is proven
+     ([#4612](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4612)). Fix one, then re-run: put
+     `CLOUDFLARE_API_TOKEN` in the environment (Workers KV Storage: Edit on the pages account; never in a
+     file or a seam), or log in with `! npx wrangler login`, which only a person can do (browser OAuth).
    - **`-SkipOriginCheck`** skips the origin check, and is for a cut that cannot reach `origin` at all.
      The check fetches `origin/main` and refuses unless local `main` is exactly that, naming the commits
      it is behind or ahead
