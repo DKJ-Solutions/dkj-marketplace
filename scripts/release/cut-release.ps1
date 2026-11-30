@@ -1718,6 +1718,7 @@ $changelogNew = Set-ChangelogPendingSummary -Content $changelogNew
 # In this repo the answer IS 2, so this call produces exactly the document it produced before -- the
 # change is only visible in a repo that answered 1, where the section existed in no release at all.
 $audienceEntries = @($tierGroups | Where-Object { [int]$_.Tier -eq $audienceTier } | ForEach-Object { $_.Entries } | Where-Object { $_ })
+$audienceTierEntries = @($audienceEntries)   # before the retraction and not-live filters: its complement is the non-audience entries (#4625)
 
 # RETRACTED (AND RETRACTING) WORK IS WITHHELD FROM THIS ONE DOCUMENT ONLY (inbound #2230). CHANGELOG.md
 # ($tierGroups above) and the generated GitHub Release body further down are both left untouched -- both
@@ -1926,6 +1927,26 @@ if ($cutNote -and $taskLink) {
             else { $leftOut += "$name -- no issue it closed or named is linked to a task" }
         }
     }
+    # NOTIFY-LIVE TELLS EVERY SOLVED TASK OF THE RANGE, WHATEVER THE ENTRY'S TIER, BUT THIS NOTE DRAWS ONLY FROM
+    # THE AUDIENCE TIER (#4625). An entry scored N/A for the audience therefore tells its requester through
+    # the skill and appears nowhere here; a real cut measured three such tasks. Requesters keep being told
+    # (the owner's choice), so no item is added: the hint names each such entry and its tasks, and the
+    # writer sees the difference before posting. Same predicate as above (a task marker, closed as completed).
+    foreach ($e in $entries) {
+        if ($audienceTierEntries -contains $e) { continue }
+        if ($withheldEverywhere -contains (Get-EntryDeclaredBranch -EntryText $e)) { continue }
+        if ($notLive.ContainsKey($e)) { continue }
+        $pr = Get-EntryPullRequestLink -EntryText $e
+        if (-not $pr) { continue }
+        try {
+            $carried = @(Get-PullRequestCarriedIssues -Number $pr.Number)
+        } catch {
+            Write-Error "The audience note's task form could not read PR #$($pr.Number): $(Format-SafeProseToken -Value $_.Exception.Message) Nothing was written -- run the cut again once gh answers."
+            exit 1
+        }
+        $told = @($carried | Where-Object { $_.Solved -and (Get-TaskMarkerId -Body $_.Body -Marker $taskLink.Marker) } | ForEach-Object { "#$($_.Number)" })
+        if ($told.Count -gt 0) { $leftOut += "$(Get-EntryNoteName -EntryText $e) -- audience N/A -- notify-live still tells its task: $($told -join ', ')" }
+    }
     $taskItems = Format-ReleaseTaskItems -Items $items -Label $taskLink.Label -EntryLevel (Get-EntryHeadingLevel)
     # THE SAME ITEMS, KEPT AS A LIST (#4346): written beside the note as its task record, which the form gate
     # holds the finished note to -- the draft may be rewritten, the count of links may not shrink.
@@ -1938,7 +1959,7 @@ if ($cutNote -and $taskLink) {
 if ($leftOut.Count -gt 0) {
     # '<' and '>' are stripped so a path or a branch cannot close the comment early.
     $lines = @($leftOut | ForEach-Object { '- ' + ($_ -replace '[<>]', '') })
-    $leftNote = "<!-- LEFT OUT OF THIS SECTION, and why (the live-push record and the task links decided it):`n     " +
+    $leftNote = "<!-- LEFT OUT OF THIS SECTION, and why (the live-push record, the audience tier and the task links decided it):`n     " +
         ($lines -join "`n     ") + "`n     What is not live yet goes into the note of the release that ships it. Delete this comment when you are done. -->"
     $noteWithheldNote = if ($noteWithheldNote) { "$noteWithheldNote`n`n$leftNote" } else { $leftNote }
 }
