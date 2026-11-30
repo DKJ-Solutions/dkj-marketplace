@@ -53,7 +53,8 @@ later option is out of scope.
 
 ### TEST
 
-- [x] the new suite: 12/12, including "no value reaches output" and "a key off the allow-list is never written"
+- [x] the new suite: 19/19, including "no value reaches output", "a key off the allow-list is never written", the lookup order and a refused in-repo file
+- [x] Victor + Sebastian reviewed: no blockers; applied -- a file inside a git tree is refused, a dangling `DKJ_SECRETS_FILE` is named, inline `#` comments cut, a refused line drops an earlier value, the report says "Bash commands"
 - [x] `sessioncheck-dispatch.tests.ps1` still green (63/63) with the new check discovered
 
 ### DEPLOY: feat/4626-cloud-secrets-env

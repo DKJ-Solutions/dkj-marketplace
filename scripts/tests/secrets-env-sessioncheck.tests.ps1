@@ -32,11 +32,12 @@ function New-Case {
     return [pscustomobject]@{ Secrets = (Join-Path $dir 'secrets.env'); EnvFile = (Join-Path $dir 'claude-env.sh') }
 }
 
-function Invoke-Hook($Case, [switch]$NoEnvFile, [hashtable]$MachineEnv = @{}) {
-    $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Hook, '-SecretsFileOverride', $Case.Secrets)
+function Invoke-Hook($Case, [switch]$NoEnvFile, [switch]$Lookup, [hashtable]$MachineEnv = @{}) {
+    $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Hook)
+    if (-not $Lookup) { $a += @('-SecretsFileOverride', $Case.Secrets) }
     if (-not $NoEnvFile) { $a += @('-EnvFileOverride', $Case.EnvFile) }
     $saved = @{}
-    foreach ($k in @('ASANA_PAT', 'CLOUDFLARE_API_TOKEN', 'CLAUDE_ENV_FILE')) {
+    foreach ($k in @('ASANA_PAT', 'CLOUDFLARE_API_TOKEN', 'CLAUDE_ENV_FILE', 'DKJ_SECRETS_FILE', 'OneDrive', 'OneDriveCommercial')) {
         $saved[$k] = [Environment]::GetEnvironmentVariable($k)
         [Environment]::SetEnvironmentVariable($k, $null)
     }
@@ -95,9 +96,45 @@ try {
     $r = Invoke-Hook $c -NoEnvFile
     Assert-True ($r.Code -eq 0 -and $r.Out -match 'no CLAUDE_ENV_FILE' -and -not (Test-Path -LiteralPath $c.EnvFile)) 'without CLAUDE_ENV_FILE nothing is written'
 
-    # no secrets file -> one quiet line, exit 0
+    # inline comment, lowercase key, CRLF, and a later refused line dropping an earlier value
     $c = New-Case
+    [System.IO.File]::WriteAllText($c.Secrets, "asana_pat=lower`r`nCLOUDFLARE_API_TOKEN=cf # note`r`nASANA_PAT=ok`r`nASANA_PAT=a" + [char]0x07 + "b`r`n")
     $r = Invoke-Hook $c
+    Assert-True ($r.Env -match "export CLOUDFLARE_API_TOKEN='cf'`n") 'an unquoted inline # comment is cut off, CRLF tolerated'
+    Assert-True ($r.Env -notmatch 'lower') 'a lowercase key is not the allow-listed key'
+    Assert-True ($r.Env -notmatch 'ASANA_PAT' -and $r.Out -match 'skipped ASANA_PAT') 'a refused later line drops the earlier value'
+
+    # lookup: DKJ_SECRETS_FILE is used without the override
+    $c = New-Case
+    [System.IO.File]::WriteAllText($c.Secrets, "ASANA_PAT=via-var`n")
+    $r = Invoke-Hook $c -Lookup -MachineEnv @{ DKJ_SECRETS_FILE = $c.Secrets }
+    Assert-True ($r.Env -match "ASANA_PAT='via-var'") 'DKJ_SECRETS_FILE names the file'
+
+    # lookup: %OneDrive%\.dkj\secrets.env when DKJ_SECRETS_FILE is unset
+    $c = New-Case
+    $od = Join-Path (Split-Path $c.Secrets) 'OneDrive'
+    New-Item -ItemType Directory -Path (Join-Path $od '.dkj') -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $od '.dkj\secrets.env'), "ASANA_PAT=via-onedrive`n")
+    $r = Invoke-Hook $c -Lookup -MachineEnv @{ OneDrive = $od }
+    Assert-True ($r.Env -match "ASANA_PAT='via-onedrive'") '%OneDrive% is the default location'
+
+    # lookup: a DKJ_SECRETS_FILE naming nothing is reported, not silently replaced by OneDrive
+    Remove-Item -LiteralPath $c.EnvFile -Force
+    $r = Invoke-Hook $c -Lookup -MachineEnv @{ OneDrive = $od; DKJ_SECRETS_FILE = (Join-Path $od 'nope.env') }
+    Assert-True ($r.Out -match 'nope\.env does not exist' -and $r.Env -notmatch 'via-onedrive') 'a dangling DKJ_SECRETS_FILE is named, never shadowed'
+
+    # a file inside a git working tree is refused
+    $c = New-Case
+    $repo = Join-Path (Split-Path $c.Secrets) 'repo'
+    New-Item -ItemType Directory -Path (Join-Path $repo '.git') -Force | Out-Null
+    $c.Secrets = Join-Path $repo 'secrets.env'
+    [System.IO.File]::WriteAllText($c.Secrets, "ASANA_PAT=in-repo`n")
+    $r = Invoke-Hook $c
+    Assert-True ($r.Code -eq 0 -and $r.Out -match 'inside a git working tree' -and $r.Env -notmatch 'in-repo') 'a secrets file inside a repo is refused'
+
+    # no secrets file anywhere -> one quiet line, exit 0
+    $c = New-Case
+    $r = Invoke-Hook $c -Lookup
     Assert-True ($r.Code -eq 0 -and $r.Out -match 'no cloud secrets file' -and ($r.Out -split "`n").Count -eq 1) 'missing file is one quiet line'
 } finally {
     foreach ($t in $script:trees) { Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue }

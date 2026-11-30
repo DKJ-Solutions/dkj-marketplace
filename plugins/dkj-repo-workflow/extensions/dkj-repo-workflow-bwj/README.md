@@ -452,7 +452,9 @@ shared lib:
   `DKJ_SECRETS_FILE` points -- as `KEY=value` lines. `dkj-repo-workflow`'s
   `secrets-env-sessioncheck` loads exactly those two keys from it into the session at every start
   (through `CLAUDE_ENV_FILE`, so the Bash tool's commands see them), lets the file win over a stale
-  machine variable, and names which keys are present or missing without ever printing a value.
+  machine variable, and names which keys are present or missing without ever printing a value. A file
+  inside a git working tree is refused. The cost: the two tokens are ambient to every Bash command, so
+  the allow-list stays at what a shared script reads.
 
 ## Enabling it
 
