@@ -239,9 +239,11 @@ function Get-AsanaTypeOptionMap { $null }
 function Get-AsanaPrioFieldGid { $null }
 
 # The Asana user GID a task report-issue CREATES is assigned to, so the card lands in that person's
-# My Tasks instead of only on the board. Optional: $null (the default) means the task is created
-# unassigned. A colleague's existing task that report-issue moves keeps its own assignee.
-function Get-AsanaDefaultAssignee { $null }
+# My Tasks instead of only on the board. ASK THE OWNER FOR IT (#4623), in the same sitting as the two GIDs
+# above: it names a person, so no default is placed and dkj-repo-workflow's session check lists it as
+# unanswered until it is defined. `$null` is a deliberate answer meaning the task is created unassigned.
+# A colleague's existing task that report-issue moves keeps its own assignee.
+function Get-AsanaDefaultAssignee { '<the Asana user GID a created task is assigned to, or $null for unassigned>' }
 
 # Who follows a task report-issue CREATES when the finding touches an area (#4442), so the colleague who
 # owns that area sees it from the start. A hashtable keyed seo / ux / cro, each value one Asana user GID

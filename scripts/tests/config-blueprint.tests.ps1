@@ -172,7 +172,10 @@ Write-Host "`n== the generated artefact ==" -ForegroundColor Cyan
 Assert-True (Test-Path -LiteralPath $Artefact -PathType Leaf) 'the blueprint artefact is committed'
 
 $bp = Get-Content -LiteralPath $Artefact -Raw | ConvertFrom-Json
-Assert-Equal $contract.Count $bp.records.Count 'the artefact carries exactly one record per contract entry'
+# Minus the records that apply only where a function is defined (AppliesWhen, #4623): a BWJ-only seam is not scaffolded into every consumer.
+$generic = @($contract | Where-Object { -not $_.ContainsKey('AppliesWhen') })
+Assert-Equal $generic.Count $bp.records.Count 'the artefact carries exactly one record per contract entry that applies to every consumer'
+Assert-Equal 0 @($bp.records | Where-Object { $_.function -eq 'Get-AsanaDefaultAssignee' }).Count 'an AppliesWhen record (the BWJ-only Asana assignee, #4623) is not in the generic blueprint'
 Assert-Equal 'DKJ-Solutions/dkj-marketplace' $bp.sourceRepo 'the artefact names the repo it came from'
 
 # In sync with the libs as they stand right now. This is the same thing the lint gate runs; asserting
