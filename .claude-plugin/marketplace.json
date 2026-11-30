@@ -42,31 +42,6 @@
       "name": "dkj-repo-workflow-dkj",
       "source": "./plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-dkj",
       "description": "DKJ-Solutions' codex: the binding rules every DKJ-Solutions app shares, packaged so they are written once instead of rebuilt per repo. The counterpart of dkj-repo-workflow-bwj for the other organisation, and an ADDITIVE add-on to dkj-repo-workflow that contradicts nothing it decides. Two chapters. THE BRAND BOOK: one set of design tokens, twelve themes a user picks from (six light, six dark) and one base stylesheet for every page, report or dashboard a DKJ-Solutions app renders. The canonical files live in the dkj-repo-workflow plugin's assets/dkj-brandbook folder, because its Admin renders in them in every repo; the dkj-brandbook skill points there and carries the rules a session needs before it fetches them. A repo adds its own domain tokens and components on top and never redefines a house token, and the CHECK-HOUSE-STYLE gate holds it to that: every vendored copy is the pinned one, no house token or class is redefined, no retired token name is used, no rule types or derives a colour instead of reading a token, no rule types a font size instead of reading the type scale or a font weight instead of reading a house weight -- run as a CI gate through a reusable workflow, and read-only at session start by its own SessionStart hook, HOUSE-STYLE-SESSIONCHECK. THE TRACKER LABELS: a feat/ pull request and a feature issue carry feature, a fix carries bug. Admin -- the dev-preview hook and Admin, with no opt-out -- is dkj-repo-workflow's, in every repo; this plugin brings the rule that a DKJ-Solutions product starts from the brand book. Carries no specialists. Requires dkj-specialists-alpha and dkj-repo-workflow. Enable this in DKJ-Solutions repos only -- never in BWJ-Development, which has its own styling."
-    },
-    {
-      "name": "dkj-subagents-alpha",
-      "source": "./plugins/dkj-subagents/dkj-subagents-alpha",
-      "description": "DEPRECATED: renamed to dkj-specialists-alpha in 8.0.0 (#4618). Carries no specialists, only a SessionStart notice naming the migration command. Install dkj-specialists-alpha instead; this stub is dropped in a later release."
-    },
-    {
-      "name": "dkj-subagents-developers",
-      "source": "./plugins/dkj-subagents/dkj-subagents-developers",
-      "description": "DEPRECATED: renamed to dkj-specialists-developers in 8.0.0 (#4618). Carries no specialists, only a SessionStart notice naming the migration command. Install dkj-specialists-developers instead; this stub is dropped in a later release."
-    },
-    {
-      "name": "dkj-subagents-lifehub",
-      "source": "./plugins/dkj-subagents/dkj-subagents-lifehub",
-      "description": "DEPRECATED: renamed to dkj-specialists-lifehub in 8.0.0 (#4618). Carries no specialists, only a SessionStart notice naming the migration command. Install dkj-specialists-lifehub instead; this stub is dropped in a later release."
-    },
-    {
-      "name": "dkj-subagents-shopify",
-      "source": "./plugins/dkj-subagents/dkj-subagents-shopify",
-      "description": "DEPRECATED: renamed to dkj-specialists-shopify in 8.0.0 (#4618). Carries no specialists, only a SessionStart notice naming the migration command. Install dkj-specialists-shopify instead; this stub is dropped in a later release."
-    },
-    {
-      "name": "dkj-subagents-ecomm",
-      "source": "./plugins/dkj-subagents/dkj-subagents-ecomm",
-      "description": "DEPRECATED: renamed to dkj-specialists-ecomm in 8.0.0 (#4618). Carries no specialists, only a SessionStart notice naming the migration command. Install dkj-specialists-ecomm instead; this stub is dropped in a later release."
     }
   ]
 }

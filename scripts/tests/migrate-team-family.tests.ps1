@@ -112,7 +112,7 @@ try {
     Assert-True ($cfg.Contains("# Get-RosterPath was '.dkj/dkj-subagents/SPECIALISTS.md' until #4618")) 'apply: the repo-config comment keeps the old value (#3885)'
     Assert-True ($r.Out.Contains('claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project') -and $r.Out.Contains('claude plugin install dkj-specialists-developers@dkj-marketplace --scope project')) 'apply: install lines for every plugin enabled true'
     Assert-True (-not $r.Out.Contains('install dkj-specialists-lifehub')) 'apply: no install line for a plugin set to false'
-    Assert-True ($r.Out.Contains('claude plugin uninstall dkj-subagents-alpha@dkj-marketplace --scope project')) 'apply: and the uninstall of the stub'
+    Assert-True ($r.Out.Contains('claude plugin uninstall dkj-subagents-alpha@dkj-marketplace --scope project')) 'apply: and the uninstall of the old plugin'
 
     Write-Host "a second run -- nothing to do" -ForegroundColor Cyan
     $r = Invoke-Migrate $root $home_ -Apply

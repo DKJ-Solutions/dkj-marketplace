@@ -312,13 +312,13 @@ try {
     $lensPage = Format-AdminLensPageHtml -Name 'specialist-05-05-lens' -RepoRoot $lensRoot -RepoName 'x'
     Assert-True ($lensPage -match '<h1>specialist-05-05-lens</h1>' -and $lensPage -match '<a href="/dev/claude">Claude</a>' -and $lensPage -match '<a href="/dev/claude/specialists">Specialists</a>') 'a lens''s page is titled as its card on the Specialists page reads, under Home > Claude > Specialists'
     Assert-True ($lensPage.Contains('.dkj/dkj-specialists/lenses/specialist-05-05-lens.md')) 'a lens page names the file where it actually sits'
-    # Get-AdminLensDir (#4618): the seam under either team-family name, then the pre-#4607 home, in Get-SeamPaths' order.
+    # Get-AdminLensDir (#4618): the seam under the team-family name, then the pre-#4607 home, in Get-SeamPaths' order.
     $famRoot = Join-Path $lensRoot 'fam'
     Assert-Equal '' (Get-AdminLensDir -RepoRoot $famRoot) 'no lens folder: Get-AdminLensDir answers empty'
     New-Item -ItemType Directory -Path (Join-Path $famRoot '.claude\specialists\lenses') -Force | Out-Null
     Assert-Equal (Join-Path $famRoot '.claude\specialists\lenses') (Get-AdminLensDir -RepoRoot $famRoot) 'only the pre-#4607 folder: it is read'
     New-Item -ItemType Directory -Path (Join-Path $famRoot '.dkj\dkj-subagents\lenses') -Force | Out-Null
-    Assert-Equal (Join-Path $famRoot '.dkj\dkj-subagents\lenses') (Get-AdminLensDir -RepoRoot $famRoot) 'the old family name beats the pre-#4607 folder'
+    Assert-Equal (Join-Path $famRoot '.claude\specialists\lenses') (Get-AdminLensDir -RepoRoot $famRoot) 'the retired family name is not read since #4618 step 5'
     New-Item -ItemType Directory -Path (Join-Path $famRoot '.dkj\dkj-specialists\lenses') -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $famRoot '.dkj\dkj-specialists\lenses\specialist-06-16-lens.md'), "# Tessa`n")
     Assert-Equal (Join-Path $famRoot '.dkj\dkj-specialists\lenses') (Get-AdminLensDir -RepoRoot $famRoot) 'the new family name wins'

@@ -82,38 +82,35 @@ try {
     Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude\specialists\SPECIALISTS.md') 'roster path: either separator'
     Assert-Equal 'CLAUDE.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath 'CLAUDE.md') 'roster path: any other value passes through'
 
-    # --- 1c. The team family answers for both names (#4618) -----------------------------------------
-    #     Step 1 of the dkj-subagents -> dkj-specialists rename: every reader accepts both before any
-    #     writer uses the new one, so a consumer that migrates first and one that updates first both work.
-    Write-Host "Get-TeamFamilyNames -- both names, the new one first, the old one still written" -ForegroundColor Cyan
+    # --- 1c. The team family answers for the new name only (#4618 step 5) ----------------------------
+    #     Steps 1-4 accepted both names while consumers migrated; step 5 dropped 'dkj-subagents' once no
+    #     consumer record carried it, so the retired name is no team plugin any more.
+    Write-Host "Get-TeamFamilyNames -- the new name only, since #4618 step 5" -ForegroundColor Cyan
     $fam = Get-TeamFamilyNames
-    Assert-Equal 'dkj-specialists' $fam.Current 'step 2 writes the new name: Current is dkj-specialists'
-    Assert-Equal 'dkj-specialists,dkj-subagents' ($fam.Accepted -join ',') 'Accepted lists the new name first'
-    Assert-Equal 'dkj-specialists-,dkj-subagents-' ($fam.AcceptedPrefixes -join ',') 'AcceptedPrefixes carry the dash'
-    foreach ($n in @('dkj-subagents-alpha', 'dkj-specialists-alpha', 'DKJ-Specialists-Shopify', 'dkj-subagents-developers')) {
+    Assert-Equal 'dkj-specialists' $fam.Current 'Current is dkj-specialists'
+    Assert-Equal 'dkj-specialists' ($fam.Accepted -join ',') 'Accepted holds the new name only'
+    Assert-Equal 'dkj-specialists-' ($fam.AcceptedPrefixes -join ',') 'AcceptedPrefixes carry the dash'
+    foreach ($n in @('dkj-specialists-alpha', 'DKJ-Specialists-Shopify', 'dkj-specialists-developers')) {
         Assert-True (Test-IsTeamPluginName -Name $n) "a team plugin: $n"
     }
-    foreach ($n in @('dkj-subagents', 'dkj-specialists', 'dkj-subagents-', 'dkj-repo-workflow', 'dkj-team-alpha', 'my-dkj-subagents-alpha', '')) {
+    foreach ($n in @('dkj-subagents-alpha', 'dkj-subagents-developers', 'dkj-subagents', 'dkj-specialists', 'dkj-specialists-', 'dkj-repo-workflow', 'dkj-team-alpha', 'my-dkj-specialists-alpha', '')) {
         Assert-True (-not (Test-IsTeamPluginName -Name $n)) "not a team plugin: '$n'"
     }
-    Assert-Equal 'alpha' (Get-TeamPluginShortName -Name 'dkj-subagents-alpha') 'short name under the old prefix'
-    Assert-Equal 'lifehub' (Get-TeamPluginShortName -Name 'dkj-specialists-lifehub') 'short name under the new prefix'
+    Assert-Equal 'dkj-subagents-alpha' (Get-TeamPluginShortName -Name 'dkj-subagents-alpha') 'the retired prefix is no longer stripped'
+    Assert-Equal 'lifehub' (Get-TeamPluginShortName -Name 'dkj-specialists-lifehub') 'short name under the family prefix'
     Assert-Equal 'dkj-repo-workflow' (Get-TeamPluginShortName -Name 'dkj-repo-workflow') 'a name outside the family comes back unchanged'
 
-    Write-Host "Get-SeamPaths -- .dkj/ under either family name (#4618)" -ForegroundColor Cyan
+    Write-Host "Get-SeamPaths -- .dkj/ under the family name (#4618)" -ForegroundColor Cyan
     $ren = Join-Path $Fixture 'seam-renamed'
     New-Item -ItemType Directory -Path (Join-Path $ren '.dkj\dkj-specialists\lenses') -Force | Out-Null
     $rs = Get-SeamPaths -RepoRoot $ren
     Assert-Equal (Join-Path $ren '.dkj\dkj-specialists') $rs.Dir 'only the renamed folder exists: it is the seam'
     Assert-Equal '@.dkj/dkj-specialists/SPECIALISTS.md' $rs.ImportLine 'only the renamed folder exists: the import line names it'
     Assert-True (-not $rs.Legacy) 'the renamed folder is not the pre-#4607 legacy'
-    Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $ren -RosterPath '.dkj/dkj-subagents/SPECIALISTS.md') 'roster path: a value naming the old .dkj/ name follows the renamed folder'
     Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $ren -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: and so does the pre-#4607 value'
-    New-Item -ItemType Directory -Path (Join-Path $ren '.dkj\dkj-subagents') -Force | Out-Null
-    Assert-Equal (Join-Path $ren '.dkj\dkj-specialists') (Get-SeamPaths -RepoRoot $ren).Dir 'both .dkj/ names exist: the new one wins'
-    $legacyFam = Join-Path $Fixture 'seam-legacy-family'
-    New-Item -ItemType Directory -Path (Join-Path $legacyFam '.dkj\dkj-subagents') -Force | Out-Null
-    Assert-Equal '.dkj/dkj-subagents/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $legacyFam -RosterPath '.dkj/dkj-specialists/SPECIALISTS.md') 'roster path: a value naming the new name, in a repo still on the old one, follows the repo'
+    $retiredFam = Join-Path $Fixture 'seam-retired-family'
+    New-Item -ItemType Directory -Path (Join-Path $retiredFam '.dkj\dkj-subagents') -Force | Out-Null
+    Assert-Equal (Join-Path $retiredFam '.dkj\dkj-specialists') (Get-SeamPaths -RepoRoot $retiredFam).Dir 'step 5: a .dkj/dkj-subagents folder is no longer the seam'
     Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists') (Get-SeamPaths -RepoRoot $Fixture).CanonicalDir 'a fresh repo is still scaffolded under the Current name'
 
     # --- 2. Get-LensDirCandidates: the seam is the most canonical, legacy still follows -------------

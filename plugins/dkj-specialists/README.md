@@ -62,8 +62,9 @@ September 9, 2026** ([#1698](https://github.com/DKJ-Solutions/claude-code-specia
 pairing the check held was `dkj-subagents-<name>` under `plugins/dkj-subagents/`, and **since November 30,
 2026** ([#4618](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4618)) it is
 `dkj-specialists-<name>` under `plugins/dkj-specialists/`; bare `team-*` and the
-retired `dkj-team-*` are still accepted as names, but held to no location at all, because the directory
-they once pointed at — `plugins/dkj-teams/` — no longer exists to hold them to.
+retired `dkj-team-*` and `dkj-subagents-*` are still accepted as names, but held to no location at all,
+because the directories they once pointed at — `plugins/dkj-teams/` and `plugins/dkj-subagents/` — no
+longer exist to hold them to.
 
 The half that matters is the naming, and until August 26, 2026 the reason sat one directory over: the
 core team's `workflow-sessioncheck` hook counted enabled workflows **by the `workflow-` prefix and

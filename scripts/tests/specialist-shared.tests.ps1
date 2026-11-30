@@ -194,9 +194,6 @@ try {
     Write-Host "repo-way-of-working reaches every specialist" -ForegroundColor Cyan
     $missing = @()
     foreach ($f in ($realAgents + $realPersonas)) {
-        # plugins/dkj-subagents/ holds the deprecated stubs of #4618: the one persona-named file there is a
-        # rename notice at the old import path, not a specialist, so no shared block belongs in it.
-        if ($f.FullName -match '\\plugins\\dkj-subagents\\') { continue }
         $text = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
         if ($text -notmatch 'BEGIN shared:repo-way-of-working') { $missing += $f.Name }
     }

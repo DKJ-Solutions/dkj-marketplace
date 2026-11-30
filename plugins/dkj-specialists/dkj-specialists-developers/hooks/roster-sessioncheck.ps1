@@ -366,8 +366,7 @@ try {
     # command that moves it; the move itself is the owner's, committed on a branch.
     $seamRoot = if ($ConsumerPathOverride) { $ConsumerPathOverride } elseif ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
     if ((Test-Path -LiteralPath (Join-Path $seamRoot '.claude\specialists') -PathType Container) -and
-        -not (Test-Path -LiteralPath (Join-Path $seamRoot '.dkj\dkj-specialists')) -and
-        -not (Test-Path -LiteralPath (Join-Path $seamRoot '.dkj\dkj-subagents'))) {   # either family name (#4618)
+        -not (Test-Path -LiteralPath (Join-Path $seamRoot '.dkj\dkj-specialists'))) {
         Write-Host '  [MOVE] the specialists seam still sits in .claude/specialists/ (a protected path); move it to .dkj/dkj-specialists/ on a branch with:'
         $moveScript = if ($env:CLAUDE_PLUGIN_ROOT) { Join-Path $env:CLAUDE_PLUGIN_ROOT 'skills\sync-roster\move-seam.ps1' } else { 'skills/sync-roster/move-seam.ps1' }
         # An environment value printed into session context: stripped inline, as the catch below does and
@@ -377,8 +376,7 @@ try {
     } elseif (Test-Path -LiteralPath (Join-Path $seamRoot '.claude\specialists') -PathType Container) {
         # Half-moved: both folders. The readers cope, but the roster is read from the new one only and a
         # teardown removes only the new one, so the owner merges them by hand (move-seam refuses this state).
-        $newSeam = if (Test-Path -LiteralPath (Join-Path $seamRoot '.dkj\dkj-specialists')) { '.dkj/dkj-specialists/' } else { '.dkj/dkj-subagents/' }
-        Write-Host "  [MOVE] both .claude/specialists/ and $newSeam exist -- merge the old folder into the new one by hand, then remove it (#4607)."
+        Write-Host "  [MOVE] both .claude/specialists/ and .dkj/dkj-specialists/ exist -- merge the old folder into the new one by hand, then remove it (#4607)."
     }
 } catch {
     # THE STRIP IS INLINED HERE, DELIBERATELY, AND IS NOT A CALL TO Format-SafeProseToken (#2271).
