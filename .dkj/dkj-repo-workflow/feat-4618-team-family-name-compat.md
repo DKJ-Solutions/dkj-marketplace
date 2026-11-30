@@ -39,19 +39,41 @@
 
 ### PLAN
 
+Step 1 of #4618 (part of it, does not close it): compatibility before the `dkj-subagents` ->
+`dkj-specialists` rename. Every script that recognises the team family by name, or reads the seam under
+`.dkj/`, accepts both names. Nothing is renamed, and every writer still writes `dkj-subagents`. Steps 2-5
+stay on the issue.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-report-lib.ps1`: `Get-TeamFamilyNames` (Current + Accepted, new first), `Test-IsTeamPluginName`, `Get-TeamPluginShortName`; `Get-SeamPaths` probes `.dkj/dkj-specialists`, then `.dkj/dkj-subagents`, then `.claude/specialists`; `Resolve-SeamRosterPath` knows every `.dkj/` name
+- [x] plugin-kind lint holds each prefix to its own umbrella folder
+- [x] `companion-plugin-sessioncheck`: one row per family name
+- [x] `roster-sessioncheck` move notice, `teardown.ps1` fallback probe and import recognition
+- [x] `always-on-budget-lib` reads a baseline under the new name first
+- [x] Admin: `Get-AdminLensDir` (general-pages-lib), used by the lens pages, the specialist page and the consumer dashboard; a lens page names the folder it sits in
+- [x] plugin mirrors rebuilt (`build-shared-scripts.ps1`)
 
 ### TEST
 
+- [x] `check-report-lib` 424/0 (family helpers, the seam under either name, roster-path mapping, fresh repo still scaffolded under the current name)
+- [x] `always-on-budget` 137/0, `dev-pages` 836/0, `companion-plugin-sessioncheck` 16/0, `teardown` 249/0, `consumer-dashboard` 258/0, `check-plugin-integrity-roster` green
+- [x] Victor's review applied
+
 ### DEPLOY: feat/4618-team-family-name-compat
 
-**Score:**
+The scripts now accept the specialist team family under both its current name `dkj-subagents` and its
+coming name `dkj-specialists`: plugin names, the umbrella folder and the `.dkj/` seam folder, new name
+first. Nothing is renamed and nothing new is written. This is step 1 of #4618, so the v8.0.0 rename does
+not break a consumer that updates before it migrates.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
