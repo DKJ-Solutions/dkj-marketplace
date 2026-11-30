@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**10 / 10 minor entries** <!-- pending-tally -->
+**11 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4622-kv-readback-waits-for-propagation · 20261130-110757Z
+
+`publish-page` no longer refuses a release-notes republish just because Cloudflare KV is still showing a
+page's previous version. It uploads every page first, then checks each one again every 10 seconds for up
+to 90 seconds. If a page is still wrong after that, the refusal names every page that is not proven, so
+the overview page is never silently left behind.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A BWJ store's release day republishes the notes after the hand-written pass, and that overwrite was
+exactly the case that failed: the run threw on the changed release page, left the index unwritten, and
+told the owner not to send a link that was, a minute later, correct. Now that run passes on its own, and
+the next tool call can share the link.
+
+**Score:** 3
+
+#### Pull Request
+
+publish-page: the KV read-back waits out propagation, and every key is uploaded before any is judged
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4629](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4629)
+
+---
 
 ### DEPLOY: feat/4633-notify-live-urgent-push · 20261130-105616Z
 
