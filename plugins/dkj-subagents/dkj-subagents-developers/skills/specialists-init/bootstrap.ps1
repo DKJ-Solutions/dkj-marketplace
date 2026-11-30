@@ -279,7 +279,7 @@ $padRel = ".claude/plugins/$family"
 $padDirRoot = Join-Path $ConsumerRoot (".claude/plugins/$family")
 
 # THE SEAM (issue #221). A FRESH consumer gets one directory and one line: lenses flat in
-# .claude/specialists/lenses/, everything specialist-shaped behind .claude/specialists/SPECIALISTS.md,
+# .dkj/dkj-subagents/lenses/, everything specialist-shaped behind .dkj/dkj-subagents/SPECIALISTS.md,
 # and a single '@'-import in CLAUDE.md -- so an uninstall is "remove one directory and one line" instead
 # of hand-cutting a roster woven through six sections.
 #
@@ -407,7 +407,7 @@ $personaFiles | Sort-Object Name | ForEach-Object {
     $bodyPath = "$($_.SourceTilde)/$($_.Name)"
     if ($g -eq '01' -and $id -eq '01') {
         $loadNote = if ($script:seamMode) {
-            'Chris loads his body automatically -- `CLAUDE.md` imports `.claude/specialists/SPECIALISTS.md`, which imports this lens and the body; other personas are read on-demand from this path.'
+            'Chris loads his body automatically -- `CLAUDE.md` imports `.dkj/dkj-subagents/SPECIALISTS.md`, which imports this lens and the body; other personas are read on-demand from this path.'
         } else {
             'Chris loads his body automatically via the `@` import at the bottom of `CLAUDE.md`; other personas are read on-demand from this path.'
         }
@@ -909,7 +909,7 @@ function Get-DerivedRepoName([string]$Root) {
 # The fallback matters for the one path where the lib is absent: without it the consumer would receive a
 # literal '__SEAM_ROSTER_PATH__' as its roster path, which is worse than the bug being fixed. It repeats the
 # literal knowingly, and the test asserts the two agree.
-$seamRosterRel = if ($seam) { $seam.RelInclusion } else { '.claude/specialists/SPECIALISTS.md' }
+$seamRosterRel = if ($seam) { $seam.RelInclusion } else { '.dkj/dkj-subagents/SPECIALISTS.md' }
 $repoConfigRosterPart = $repoConfigRosterPart.Replace('__SEAM_ROSTER_PATH__', $seamRosterRel)
 
 # Did this repo choose the workflow plugin? Read from the SAME enabled-plugin answer the lens loop uses

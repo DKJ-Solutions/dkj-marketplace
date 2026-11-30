@@ -335,9 +335,9 @@
         "previousBytes": 8150
       },
       {
-        "id": ".claude/specialists/SPECIALISTS.md",
+        "id": ".dkj/dkj-subagents/SPECIALISTS.md",
         "name": "SPECIALISTS.md",
-        "sub": ".claude/specialists/SPECIALISTS.md",
+        "sub": ".dkj/dkj-subagents/SPECIALISTS.md",
         "bytes": 8514,
         "previousBytes": 8514
       },
@@ -349,9 +349,9 @@
         "previousBytes": 21300
       },
       {
-        "id": ".claude/specialists/lenses/specialist-01-01-lens.md",
+        "id": ".dkj/dkj-subagents/lenses/specialist-01-01-lens.md",
         "name": "specialist-01-01-lens.md",
-        "sub": ".claude/specialists/lenses/specialist-01-01-lens.md",
+        "sub": ".dkj/dkj-subagents/lenses/specialist-01-01-lens.md",
         "bytes": 13959,
         "previousBytes": 13959
       }

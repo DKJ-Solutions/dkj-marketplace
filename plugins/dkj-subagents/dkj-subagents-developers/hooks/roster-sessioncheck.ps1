@@ -359,6 +359,25 @@ try {
     } else {
         Write-Host "roster-sessioncheck: the roster check could not complete (exit $code)."
     }
+
+    # THE SEAM MOVE (#4607). Independent of every verdict above, because it is true of the repo whatever
+    # the roster says: a seam still under '.claude/' keeps working (Get-SeamPaths falls back to it), and
+    # every edit there keeps paying the protected-path prompt the move exists to end. One line, naming the
+    # command that moves it; the move itself is the owner's, committed on a branch.
+    $seamRoot = if ($ConsumerPathOverride) { $ConsumerPathOverride } elseif ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
+    if ((Test-Path -LiteralPath (Join-Path $seamRoot '.claude\specialists') -PathType Container) -and
+        -not (Test-Path -LiteralPath (Join-Path $seamRoot '.dkj\dkj-subagents'))) {
+        Write-Host '  [MOVE] the specialists seam still sits in .claude/specialists/ (a protected path); move it to .dkj/dkj-subagents/ on a branch with:'
+        $moveScript = if ($env:CLAUDE_PLUGIN_ROOT) { Join-Path $env:CLAUDE_PLUGIN_ROOT 'skills\sync-roster\move-seam.ps1' } else { 'skills/sync-roster/move-seam.ps1' }
+        # An environment value printed into session context: stripped inline, as the catch below does and
+        # for the same reason (#2271, #309) -- no newline, control character or quote may forge a line.
+        $moveScript = (($moveScript -replace '\s+', ' ') -replace '\p{C}', '') -replace '"', ''
+        Write-Host "         powershell -NoProfile -ExecutionPolicy Bypass -File `"$moveScript`" -Apply   (#4607)"
+    } elseif (Test-Path -LiteralPath (Join-Path $seamRoot '.claude\specialists') -PathType Container) {
+        # Half-moved: both folders. The readers cope, but the roster is read from the new one only and a
+        # teardown removes only the new one, so the owner merges them by hand (move-seam refuses this state).
+        Write-Host '  [MOVE] both .claude/specialists/ and .dkj/dkj-subagents/ exist -- merge the old folder into the new one by hand, then remove it (#4607).'
+    }
 } catch {
     # THE STRIP IS INLINED HERE, DELIBERATELY, AND IS NOT A CALL TO Format-SafeProseToken (#2271).
     # This is the hook's last-resort catch, and hook-check-lib.ps1 is dot-sourced INSIDE the try above

@@ -377,14 +377,16 @@ function Format-DashboardBytes {
 function Get-CheckoutLenses {
     <#
         A DKJ repo page's Lenses (Maikel, October 28, 2026): each specialist-<id>-lens.md in -Path's
-        .claude/specialists/lenses/ with its size, whether it is filled in (Test-LensFilled) and whether it still
+        .dkj/dkj-subagents/lenses/ (or the pre-#4607 .claude/specialists/lenses/) with its size, whether it is filled in (Test-LensFilled) and whether it still
         carries VUL-IN; $null where -Path is empty or holds no lens folder. A lens that cannot be read counts as a
         scaffold. The server reads it on every request -- one folder of small files -- and hands the answer to
         Format-RepoLensesCardHtml. THIS FUNCTION READS THE DISK, unlike the formatters beside it.
     #>
     param([AllowEmptyString()][string]$Path)
     if (-not $Path) { return $null }
-    $dir = Join-Path $Path '.claude\specialists\lenses'
+    $dir = Join-Path $Path '.dkj\dkj-subagents\lenses'
+    # The seam's pre-#4607 home, for a consumer checkout not yet moved.
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { $dir = Join-Path $Path '.claude\specialists\lenses' }
     if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return $null }
     $lenses = @()
     foreach ($f in @(Get-ChildItem -LiteralPath $dir -File -Filter 'specialist-*-lens.md' -ErrorAction SilentlyContinue | Sort-Object Name)) {
@@ -401,7 +403,7 @@ function Get-CheckoutLenses {
 function Format-RepoLensesCardHtml {
     <#
         The Lenses card on a DKJ repo's own page, /consumers/dkj/<name> (Maikel, October 28, 2026): what the
-        checkout's .claude/specialists/lenses/ holds. -Lenses is a list of @{ Id; Bytes; Filled; Marked }, or
+        checkout's .dkj/dkj-subagents/lenses/ holds. -Lenses is a list of @{ Id; Bytes; Filled; Marked }, or
         $null where there is no checkout here or it has no lens folder; -Names maps an id to its specialist's
         name, and an id it lacks is shown bare. The filled-in lenses (Test-LensFilled) are the house facts list in columns, big to
         small (Maikel, the same day), and a lens filled in yet still marked VUL-IN is tagged; the scaffolds
@@ -428,9 +430,9 @@ function Format-RepoLensesCardHtml {
     [void]$sb.AppendLine('<section class="card grid__full">')
     [void]$sb.AppendLine('<div>')
     if ($null -eq $Lenses) {
-        [void]$sb.AppendLine('<p class="note">No checkout of this repo on this machine holds <code>.claude/specialists/lenses/</code>.</p>')
+        [void]$sb.AppendLine('<p class="note">No checkout of this repo on this machine holds <code>.dkj/dkj-subagents/lenses/</code>.</p>')
     } elseif (-not $all.Count) {
-        [void]$sb.AppendLine('<p class="note">Its <code>.claude/specialists/lenses/</code> holds no lens.</p>')
+        [void]$sb.AppendLine('<p class="note">Its <code>.dkj/dkj-subagents/lenses/</code> holds no lens.</p>')
     } else {
         if ($filled.Count) {
             [void]$sb.AppendLine('<dl class="facts cd-lenses">')

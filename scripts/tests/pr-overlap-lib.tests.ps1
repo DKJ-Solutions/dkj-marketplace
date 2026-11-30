@@ -159,10 +159,10 @@ Write-Host '3. Get-PrOverlapFindings -- the intersection' -ForegroundColor Cyan
 
 $openPrs = @(
     [pscustomobject]@{ Number = 2308; Title = 'a'; HeadRefName = 'feat/a'; Paths = @('.github/workflows/ci.yml', 'scripts/lib/ci-merge-skip-lib.ps1') },
-    [pscustomobject]@{ Number = 2310; Title = 'b'; HeadRefName = 'feat/b'; Paths = @('.github/workflows/ci.yml', '.claude/specialists/lenses/specialist-05-15-lens.md') },
+    [pscustomobject]@{ Number = 2310; Title = 'b'; HeadRefName = 'feat/b'; Paths = @('.github/workflows/ci.yml', '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md') },
     [pscustomobject]@{ Number = 2309; Title = 'c'; HeadRefName = 'feat/c'; Paths = @('README.md') }
 )
-$mine = @('.github/workflows/ci.yml', '.claude/specialists/lenses/specialist-05-15-lens.md', 'dkj-policy/fix-2296.md')
+$mine = @('.github/workflows/ci.yml', '.dkj/dkj-subagents/lenses/specialist-05-15-lens.md', 'dkj-policy/fix-2296.md')
 
 $found = @(Get-PrOverlapFindings -ChangedPaths $mine -OpenPrs $openPrs -SelfNumber 0 -SelfBranch 'fix/2296-workflow-job-timeouts')
 Assert-Equal 2 $found.Count 'the two PRs sharing a path are found and the third is not'

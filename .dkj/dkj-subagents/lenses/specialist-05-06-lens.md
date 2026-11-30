@@ -48,7 +48,7 @@ lint. Read it there rather than trusting any prose, this paragraph included.
 
 - **`## Latest Release`.** It used to accumulate a block per release and had reached **434 of 1,062 lines**
   across 72 blocks that each said no more than "see the notes", while
-  [`releases/history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md) already listed all 72 with a date, a type and a
+  [`releases/history.md`](../../dkj-repo-workflow/releases/history.md) already listed all 72 with a date, a type and a
   descriptive title — the same coverage, verified in both directions, and richer per row. `'latest'` mode cut
   it to one block; this removes the last one. The intro's one-line pointer to that page is what answers
   "which version is current" now, and being hand-written prose it cannot go stale at a cut that no longer
@@ -470,7 +470,7 @@ the trunk:
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release/open-pr.ps1 -GatesOnly
 ```
 
-**[`releases/history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md) is the living index** — the cut inserts
+**[`releases/history.md`](../../dkj-repo-workflow/releases/history.md) is the living index** — the cut inserts
 its own row, so **never add one by hand** for a release a script will write. It is now the only document in
 that folder anybody edits by hand: `releases/README.md` sat beside it carrying this repo's answers to the
 portable page, and #2196 retired it — those answers are
@@ -492,7 +492,7 @@ false line.**
 
 **Worth knowing why any of this is written down at all:** until August 4, 2026 the route was an
 *assumption* presented as a rule in `CLAUDE.md`,
-[`releases/history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md) and the `cut-release` skill — asked twice, unanswered,
+[`releases/history.md`](../../dkj-repo-workflow/releases/history.md) and the `cut-release` skill — asked twice, unanswered,
 and written in anyway. This lens, the one place Rendall would actually look, was the one that never said it.
 
 **Rendall notes the clock before he starts.** Step 0a of the
@@ -557,7 +557,7 @@ on `main`, ahead of the release commit** (deliberately unnumbered here, so they 
 the list above — they run before its first one):
 
 - add `#### <X>.x` plus its empty table header above the current top section in
-  [`releases/history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md) — the refusal prints the exact heading at the
+  [`releases/history.md`](../../dkj-repo-workflow/releases/history.md) — the refusal prints the exact heading at the
   level the document uses, so follow what it prints rather than what this page says;
 - repoint the live assert in [`release-lib.tests.ps1`](../../../scripts/tests/release-lib.tests.ps1)
   at the new major, **with a reason written above it** — the file asks for that in as many words.
@@ -616,7 +616,7 @@ hand-written note's *For consumers* section is written for them. A repo that del
 commissioner answers `1` and never writes that section.
 
 Every release document groups **per major** (`3.x`) — the consumer this model came from folders per minor.
-`Get-ReleaseHistoryPath` answers [`releases/history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md) — since
+`Get-ReleaseHistoryPath` answers [`releases/history.md`](../../dkj-repo-workflow/releases/history.md) — since
 August 27, 2026, which is also the answer its computed default has been giving every **consumer** since
 issue #885, so the source stopped being the one repo answering it differently. It pointed at the workflow
 folder once before, between August 14 and August 19, 2026, when the hand-kept release pages moved there and
@@ -723,7 +723,7 @@ The prose is unchanged from the day each paragraph was written; only relative li
 is the published-record rule this repo already applies to `releases/`. Dates and attributions stand as
 written.
 
-See [the safety rules](../../rules/this-repo.md#claude-code-specialistss-safety-implementation) for the operative half.
+See [the safety rules](../../../.claude/rules/this-repo.md#claude-code-specialistss-safety-implementation) for the operative half.
 
 ---
 
@@ -798,7 +798,7 @@ back to what this repo already did.
 `## Latest Release` block naming the version, the date, the type and a pointer to the notes. Measured
 before removing it: that accumulating section had grown to **434 of the changelog's 1,062 lines**
 across 72 blocks that each said no more than "see the notes", while
-[`releases/history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md) already listed every one of those 72 versions with a date,
+[`releases/history.md`](../../dkj-repo-workflow/releases/history.md) already listed every one of those 72 versions with a date,
 a type and a descriptive title — the same coverage, verified in both directions, and richer per row.
 So the intro carries a one-line pointer to that page and the cut leaves the document at its intro.
 One consequence worth knowing: the hand-written note's only inbound link is the **Version cell** of
@@ -1036,7 +1036,7 @@ the entry format**, so its consumer document correctly quotes `#### Tier 2`, `**
 separates an illustration from a leak**, and both would have needed an exemption list on the day they
 landed — the shape this repo has already been bitten by. Check 25 escapes it by reading the link
 **target** only: a path in prose is
-[check 4's declined territory](../../rules/this-repo.md#claude-code-specialistss-safety-implementation) (124 findings, none
+[check 4's declined territory](../../../.claude/rules/this-repo.md#claude-code-specialistss-safety-implementation) (124 findings, none
 real), while a link is not a path being discussed but a destination being offered, and whose repo it
 lives in stops being ambiguous. The other six tests stay prose that a person applies.
 

@@ -31,10 +31,10 @@ $DriftLint  = Join-Path $RepoRoot 'scripts\lint\check-consumer-drift.ps1'
 $Fixture    = Join-Path ([System.IO.Path]::GetTempPath()) "specialists-init-test-fixture-$PID-$([guid]::NewGuid().ToString('n'))"
 # Where a FRESH consumer's lenses land as of the seam (issue #221): one flat directory, no per-plugin
 # segment, because <group>-<id> is unique family-wide.
-$Pp         = '.claude\specialists\lenses'
-$Seam       = '.claude\specialists'
-$SeamInclusion = '.claude\specialists\SPECIALISTS.md'
-$SeamImport = '@.claude/specialists/SPECIALISTS.md'
+$Pp         = '.dkj\dkj-subagents\lenses'
+$Seam       = '.dkj\dkj-subagents'
+$SeamInclusion = '.dkj\dkj-subagents\SPECIALISTS.md'
+$SeamImport = '@.dkj/dkj-subagents/SPECIALISTS.md'
 # The pre-seam plugin path (family = claude-specialists). Still READ by every reader, and still WRITTEN
 # for a consumer that already has a lens tree there -- the bootstrap never relocates one.
 $PpLegacy   = '.claude\plugins\claude-specialists\dkj-subagents-alpha'
@@ -240,6 +240,8 @@ try {
     $jOutScripts = "$Fixture-junction-outside-scripts"
     foreach ($d in $jRoot, $jOutSeam, $jOutScripts) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
     New-Item -ItemType Directory -Path (Join-Path $jRoot '.claude') -Force | Out-Null
+    # The junction's parent must exist for mklink: the seam's is .dkj/ since #4607, not .claude/.
+    New-Item -ItemType Directory -Path (Split-Path -Parent (Join-Path $jRoot $Seam)) -Force | Out-Null
     & cmd /c mklink /J "$(Join-Path $jRoot $Seam)" "$jOutSeam" | Out-Null
     & cmd /c mklink /J "$(Join-Path $jRoot 'scripts')" "$jOutScripts" | Out-Null
     try {
@@ -249,7 +251,7 @@ try {
         Assert-Equal 0 @(Get-ChildItem -LiteralPath $jOutScripts -Recurse -Force).Count 'junction: nothing was written through the scripts/ junction'
         Assert-True ($rj.Out -match '\[refused\] lens-only [^\r\n]*specialist-01-01-lens\.md') 'junction: a persona lens is reported refused'
         Assert-True ($rj.Out -match '\[refused\] lens scaffold ') 'junction: a subagent lens scaffold is reported refused'
-        Assert-True ($rj.Out -match '\[refused\] \.claude/specialists/SPECIALISTS\.md') 'junction: SPECIALISTS.md is reported refused'
+        Assert-True ($rj.Out -match '\[refused\] \.dkj/dkj-subagents/SPECIALISTS\.md') 'junction: SPECIALISTS.md is reported refused'
         Assert-True ($rj.Out -match '\[refused\] script scaffold scripts/repo-config\.ps1') 'junction: the repo-config scaffold is reported refused'
         Assert-True ($rj.Out -match 'file\(s\) refused') 'junction: the summary counts the refusals'
         Assert-True (Test-Path -LiteralPath (Join-Path $jRoot 'CLAUDE.md') -PathType Leaf) 'junction: CLAUDE.md, outside both junctions, is still created'
@@ -721,12 +723,12 @@ try {
     # --- 1c3. Get-RosterPath must POINT AT THE SEAM, not merely exist (inbound #333) -----------------
     #     Present-and-wrong was the actual defect, and it was invisible to the assertion above. The
     #     scaffold said 'CLAUDE.md' -- where the roster lived before the seam existed -- while this same
-    #     bootstrap writes the roster slot into .claude/specialists/SPECIALISTS.md and its own next-steps
+    #     bootstrap writes the roster slot into .dkj/dkj-subagents/SPECIALISTS.md and its own next-steps
     #     block says the roster does NOT go in CLAUDE.md. So on a freshly bootstrapped consumer the check
     #     read a file containing only the @-import, found no roster rows, and reported every specialist as
     #     missing -- naming the wrong file as the place to fix it. Measured on a virgin profile: nineteen
     #     [ERROR] lines on the documented happy path.
-    Assert-True ($rcText -match [regex]::Escape("'.claude/specialists/SPECIALISTS.md'")) 'roster path: the scaffold points at the seam inclusion'
+    Assert-True ($rcText -match [regex]::Escape("'.dkj/dkj-subagents/SPECIALISTS.md'")) 'roster path: the scaffold points at the seam inclusion'
     Assert-True (-not ($rcText -match "RosterPath = 'CLAUDE\.md'")) 'roster path: and NOT at CLAUDE.md, which the bootstrap itself rules out'
     # The placeholder must be gone: a consumer receiving the literal token would be worse off than with the
     # wrong-but-real path this replaced.

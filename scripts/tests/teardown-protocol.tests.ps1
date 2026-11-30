@@ -87,7 +87,7 @@ try {
     # The trailing slash is load-bearing and the tempting "simpler fix" is to drop it. Measured: in a
     # CRLF repo that genuinely ignores node_modules/, `check-ignore -v node_modules` (no slash, directory
     # absent from disk) exits 1 -- so dropping the slash trades this false positive for a false NEGATIVE.
-    Assert-True ($preflight -match [regex]::Escape('git check-ignore -v .claude/specialists/lenses/')) `
+    Assert-True ($preflight -match [regex]::Escape('git check-ignore -v .dkj/dkj-subagents/lenses/')) `
         'pre-flight: still asks about the path WITH its trailing slash (dropping it trades a false positive for a false negative)'
 
     # Extract the doc's own filter and run THAT. Binding the test to the printed text is the point: a
@@ -122,18 +122,18 @@ try {
 
     # The fixture none of the three generations had: a tree that is STAGED and NOT committed.
     $staged = Join-Path $Fixture 'staged-not-committed'
-    New-Item -ItemType Directory -Path (Join-Path $staged '.claude\specialists\lenses') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $staged '.dkj\dkj-subagents\lenses') -Force | Out-Null
     $sInit = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $staged, 'init', '-q')
     if ($sInit.ExitCode -ne 0) { throw "git init failed in $staged : $($sInit.Output -join ' ')" }
-    [System.IO.File]::WriteAllText((Join-Path $staged '.claude\specialists\lenses\01-01-extension.md'), "# lens`n")
-    [System.IO.File]::WriteAllText((Join-Path $staged '.claude\specialists\SPECIALISTS.md'), "# seam`n")
+    [System.IO.File]::WriteAllText((Join-Path $staged '.dkj\dkj-subagents\lenses\01-01-extension.md'), "# lens`n")
+    [System.IO.File]::WriteAllText((Join-Path $staged '.dkj\dkj-subagents\SPECIALISTS.md'), "# seam`n")
     $sAdd = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $staged, 'add', '-A')
     if ($sAdd.ExitCode -ne 0) { throw "git add failed in $staged : $($sAdd.Output -join ' ')" }
     # Deliberately NO commit. That is the whole fixture.
 
     $docPattern = 'extension\.md|SPECIALISTS\.md'
-    $oldRaw = (Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $staged, 'ls-files', '.claude') -DiscardStderr).Output
-    $newRaw = (Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $staged, 'ls-tree', '-r', '--name-only', 'HEAD', '.claude') -DiscardStderr).Output
+    $oldRaw = (Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $staged, 'ls-files', '.dkj', '.claude') -DiscardStderr).Output
+    $newRaw = (Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $staged, 'ls-tree', '-r', '--name-only', 'HEAD', '.dkj', '.claude') -DiscardStderr).Output
     $oldHits = @($oldRaw | Where-Object { "$_" -match $docPattern })
     $newHits = @($newRaw | Where-Object { "$_" -match $docPattern })
 
@@ -154,14 +154,14 @@ try {
 
     # Six fixtures. The verdict column is what the operator acts on, and it must be right in all six
     # regardless of which of them git decides to answer with an artefact.
-    #   Content                                        | genuinely ignores .claude/specialists/lenses/?
+    #   Content                                        | genuinely ignores .dkj/dkj-subagents/lenses/?
     $cases = @(
         @{ Name = 'lf-blank';           Content = "node_modules/`n`ndist/`n";                      Ignored = $false; Why = 'LF endings with a blank line -- the control' }
         @{ Name = 'crlf-blank';         Content = "node_modules/`r`n`r`ndist/`r`n";                 Ignored = $false; Why = 'CRLF + blank line -- the false hit of #283' }
         @{ Name = 'crlf-no-blank';      Content = "node_modules/`r`ndist/`r`n";                     Ignored = $false; Why = 'CRLF without a blank line -- no artefact to filter' }
-        @{ Name = 'genuine-glob';       Content = "node_modules/`r`n`r`n.claude/*`r`n";              Ignored = $true;  Why = 'a real .claude/* rule, artefact present too' }
-        @{ Name = 'genuine-then-blank'; Content = ".claude/specialists/lenses/`r`n`r`n";            Ignored = $true;  Why = 'a real exact-path rule BEFORE the blank line -- must not be masked' }
-        @{ Name = 'blank-then-genuine'; Content = "node_modules/`r`n`r`n.claude/specialists/`r`n";  Ignored = $true;  Why = 'a real rule AFTER the blank line -- must not be masked either' }
+        @{ Name = 'genuine-glob';       Content = "node_modules/`r`n`r`n.dkj/*`r`n";                 Ignored = $true;  Why = 'a real .dkj/* rule, artefact present too' }
+        @{ Name = 'genuine-then-blank'; Content = ".dkj/dkj-subagents/lenses/`r`n`r`n";            Ignored = $true;  Why = 'a real exact-path rule BEFORE the blank line -- must not be masked' }
+        @{ Name = 'blank-then-genuine'; Content = "node_modules/`r`n`r`n.dkj/dkj-subagents/`r`n";  Ignored = $true;  Why = 'a real rule AFTER the blank line -- must not be masked either' }
     )
 
     $artefactSeen = 0
@@ -170,7 +170,7 @@ try {
         # @() at the call site, not only inside the function: `return @($one)` unrolls to a scalar, and
         # indexing a scalar string yields its first CHARACTER -- a silent wrong answer, in a suite whose
         # whole subject is silent wrong answers.
-        $raw  = @(Invoke-CheckIgnore -Dir $dir -RelPath '.claude/specialists/lenses/')
+        $raw  = @(Invoke-CheckIgnore -Dir $dir -RelPath '.dkj/dkj-subagents/lenses/')
         $kept = if ($docFilter) { @($raw | Where-Object $docFilter) } else { $raw }
         $verdict = ($kept.Count -gt 0)
         Assert-Equal $c.Ignored $verdict ("pre-flight [$($c.Name)]: verdict is " + $(if ($c.Ignored) { 'ignored -> stop' } else { 'not ignored -> proceed' }) + " ($($c.Why))")
@@ -182,7 +182,7 @@ try {
     # Proof the filter is load-bearing rather than decorative: without it, the CRLF fixture returns the
     # verdict that stops an adoption. Skipped (not failed) if a future git stops producing the artefact.
     $crlfDir = Join-Path $Fixture 'crlf-blank'
-    $crlfRaw = @(Invoke-CheckIgnore -Dir $crlfDir -RelPath '.claude/specialists/lenses/')
+    $crlfRaw = @(Invoke-CheckIgnore -Dir $crlfDir -RelPath '.dkj/dkj-subagents/lenses/')
     if ($crlfRaw.Count -gt 0) {
         Assert-True ($crlfRaw.Count -gt 0 -and @($crlfRaw | Where-Object $docFilter).Count -eq 0) `
             'pre-flight: the filter is doing real work -- unfiltered, the CRLF fixture reports the "stop here" hit'
