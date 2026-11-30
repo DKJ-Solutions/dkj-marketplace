@@ -67,6 +67,14 @@ try {
     $r = Invoke-Hook $fork
     Assert-True ($r.Text -match "'dkj-subagents-developers@a-fork' is not") 'the companion is looked for in the requiring plugin''s own marketplace'
 
+    # The team family's new name (#4618): the companion carries the same prefix as the plugin.
+    $renamedBoth = New-Case -Label 'renamed-both' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true, "dkj-specialists-developers@dkj-marketplace": true } }'
+    $r = Invoke-Hook $renamedBoth
+    Assert-True ($r.Text.Trim() -eq '') 'both halves under the new family name is silent'
+    $renamedAlone = New-Case -Label 'renamed-alone' -RepoJson '{ "enabledPlugins": { "dkj-specialists-alpha@dkj-marketplace": true } }'
+    $r = Invoke-Hook $renamedAlone
+    Assert-True ($r.Text -match "'dkj-specialists-developers@dkj-marketplace' is not") 'the new core team alone names the new companion'
+
     $developersOnly = New-Case -Label 'devonly' -RepoJson '{ "enabledPlugins": { "dkj-subagents-developers@dkj-marketplace": true } }'
     $r = Invoke-Hook $developersOnly
     Assert-True ($r.Text.Trim() -eq '') 'a plugin with no table row is never a finding'

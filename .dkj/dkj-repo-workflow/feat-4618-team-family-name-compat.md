@@ -64,7 +64,7 @@ stay on the issue.
 
 The scripts now accept the specialist team family under both its current name `dkj-subagents` and its
 coming name `dkj-specialists`: plugin names, the umbrella folder and the `.dkj/` seam folder, new name
-first. Nothing is renamed and nothing new is written. This is step 1 of #4618, so the v8.0.0 rename does
+first. Nothing is renamed and nothing new is written. This is step 1 of #4618, so the coming rename does
 not break a consumer that updates before it migrates.
 
 **Score:** 1

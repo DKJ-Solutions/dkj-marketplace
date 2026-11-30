@@ -587,8 +587,8 @@ function Format-PluginItemPageHtml {
             if ($it.Model) { $facts += & $fact 'Model' (& $e $it.Model) }
             if ($it.Tools) { $facts += & $fact 'Tools' (& $e $it.Tools) }
             $lensName = 'specialist-' + $it.Id + '-lens'
-            if ($RepoRoot -and ((Test-Path -LiteralPath (Join-Path $RepoRoot ('.dkj\dkj-subagents\lenses\' + $lensName + '.md')) -PathType Leaf) -or
-                                (Test-Path -LiteralPath (Join-Path $RepoRoot ('.claude\specialists\lenses\' + $lensName + '.md')) -PathType Leaf))) {
+            $lensDir = if ($RepoRoot) { Get-AdminLensDir -RepoRoot $RepoRoot } else { '' }
+            if ($lensDir -and (Test-Path -LiteralPath (Join-Path $lensDir ($lensName + '.md')) -PathType Leaf)) {
                 $facts += & $fact 'Lens in this repo' ('<a href="/dev/claude/specialists/lenses/' + $lensName + '">' + $lensName + '</a>')
             }
             $facts += & $fact 'Source' ('<code>' + (& $e $it.DocLabel) + '</code>')

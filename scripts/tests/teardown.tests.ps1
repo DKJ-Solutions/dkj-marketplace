@@ -592,6 +592,20 @@ function Get-LintScript { return `$script:LintScript }
     Assert-True ($r.Out -match 'nothing loads it') 'authored inclusion: the report says outright that nothing loads it any more'
     Assert-True ($r.Out -match 'one named file to decide about') 'authored inclusion: the report names the trade the seam makes'
 
+    # --- 10c. A seam under the team family's NEW name is torn down too (#4618) -----------------------
+    #     A consumer migrated to '.dkj/dkj-specialists/' carries that import line; the teardown must
+    #     recognise it as its own, or it leaves a dangling '@'-import behind -- silent, since nothing errors.
+    Write-Host "the seam -- under the family's new name (#4618)" -ForegroundColor Cyan
+    New-BootstrappedConsumer | Out-Null
+    Rename-Item -LiteralPath (Join-Path $Fixture '.dkj\dkj-subagents') -NewName 'dkj-specialists'
+    $mdPath = Join-Path $Fixture 'CLAUDE.md'
+    [System.IO.File]::WriteAllText($mdPath, ([System.IO.File]::ReadAllText($mdPath) -replace '@\.dkj/dkj-subagents/SPECIALISTS\.md', '@.dkj/dkj-specialists/SPECIALISTS.md'))
+    Assert-True ([System.IO.File]::ReadAllText($mdPath) -match '@\.dkj/dkj-specialists/SPECIALISTS\.md') 'renamed seam: the fixture carries the new import line'
+    $r = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture, '-Apply')
+    Assert-Equal 0 $r.Code 'renamed seam: exit-code 0'
+    Assert-Equal 0 (Get-ImportCount) 'renamed seam: the new import line is removed'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $Fixture '.dkj\dkj-specialists\SPECIALISTS.md'))) 'renamed seam: the generated inclusion under the new name is removed'
+
     # --- The free-standing audit: proving it, not claiming it (issue #221) ---------------------------
     # Everything above answers "what did the bootstrap put here". The audit answers the question the
     # requirement actually poses -- after this, does the repo STAND FREE? -- and it is the only half of

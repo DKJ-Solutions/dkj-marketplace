@@ -384,10 +384,9 @@ function Get-CheckoutLenses {
     #>
     param([AllowEmptyString()][string]$Path)
     if (-not $Path) { return $null }
-    $dir = Join-Path $Path '.dkj\dkj-subagents\lenses'
-    # The seam's pre-#4607 home, for a consumer checkout not yet moved.
-    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { $dir = Join-Path $Path '.claude\specialists\lenses' }
-    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return $null }
+    # Either team-family name, then the pre-#4607 home (#4618): general-pages-lib's Get-AdminLensDir.
+    $dir = Get-AdminLensDir -RepoRoot $Path
+    if (-not $dir) { return $null }
     $lenses = @()
     foreach ($f in @(Get-ChildItem -LiteralPath $dir -File -Filter 'specialist-*-lens.md' -ErrorAction SilentlyContinue | Sort-Object Name)) {
         if ($f.Name -notmatch '^specialist-(\d\d-\d\d)-lens\.md\z') { continue }
