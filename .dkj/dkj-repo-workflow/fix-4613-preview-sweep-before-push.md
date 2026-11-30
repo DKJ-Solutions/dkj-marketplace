@@ -61,7 +61,7 @@ The preview sweep that the runbook moves in front of the preflight at or near th
 goes only when the trunk's first-parent history names its branch merged at or before the last `vX.Y.Z` tag.
 This release's own previews are held with their reason until the after-push sweep, which is unchanged. That
 matches the live guard's definition of spent ("merged and, if pushed, already live"). A squash-merged
-branch names none and stays held, and an unreadable tag list refuses `-Execute`. Where only this release's
+branch names none and stays held, and an unreadable tag list or history refuses `-Execute`. Where only this release's
 previews remain, the run, the preflight and the runbook name the way out: free a slot by hand.
 
 **Score:** 2
