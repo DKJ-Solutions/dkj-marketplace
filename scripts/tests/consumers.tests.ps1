@@ -2077,6 +2077,8 @@ exit 1
         )
         $extDir = Join-Path $Path '.dkj\dkj-subagents\lenses'
         New-Item -ItemType Directory -Path $extDir -Force | Out-Null
+        # The seam no longer sits under .claude/ (#4607), so that folder is made on its own.
+        New-Item -ItemType Directory -Path (Join-Path $Path '.claude') -Force | Out-Null
         [System.IO.File]::WriteAllText((Join-Path $Path '.claude\settings.json'),
             '{ "enabledPlugins": { "dkj-subagents-alpha@dkj-marketplace": true } }')
         $i = 0

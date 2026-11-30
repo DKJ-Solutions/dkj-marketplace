@@ -86,7 +86,7 @@ if ($hasNew) {
 if ($Apply) {
     $parent = Split-Path -Path $newAbs -Parent
     if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
-    $tracked = @(& git -C $repoRoot ls-files -- $oldRel 2>$null)
+    $tracked = @(& git -C $repoRoot ls-files -- $oldRel)
     if ($tracked.Count -gt 0) {
         & git -C $repoRoot mv -- $oldRel $newRel
         if ($LASTEXITCODE -ne 0) {
