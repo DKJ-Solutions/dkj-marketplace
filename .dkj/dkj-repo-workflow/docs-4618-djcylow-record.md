@@ -39,21 +39,30 @@
 
 ### PLAN
 
+Step 4 of #4618, its last consumer (does not close it): the register follows djcylow-react, migrated from the
+pre-7.0.0 and pre-8.0.0 ids in its own PR DaveKJohn/djcylow-react#191. No registered consumer carries the old
+names any more, so step 5 is unblocked.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `consumers/djcylow-react.json`: `dkj-subagents-alpha` becomes `dkj-specialists-alpha`, and `dkj-repo-workflow-dkj` is registered, because the consumer enables it (it was the unregistered `dkj-solutions@` the record's notes named)
 
 ### TEST
 
+- [x] The record parses as JSON; `check-consumers` reports it `[SKIP]` on this machine (its `localCheckout` is not at `../djcylow-react` here), as before this change
+- [x] No record in `consumers/` names a `dkj-subagents-` id any more
+
 ### DEPLOY: docs/4618-djcylow-record
 
-**Score:**
+The consumer register names the new plugin ids for djcylow-react, the last consumer on the old names.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- the register is this repo's own bookkeeping; no consumer reads it.
 
+**Score:** N/A
 #### Pull Request
 
-The djcylow-react record follows its migration to the v8.0.0 names
-
+The djcylow-react record follows its migration to the v8.0.0 names (#4618 step 4)
