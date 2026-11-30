@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**8 / 8 minor entries** <!-- pending-tally -->
+**9 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4620-notes-publish-refuses-draft · 20261130-104202Z
+
+`publish-page -Kind notes` (dkj-repo-workflow-bwj) now refuses to publish while any release note in
+the set still carries the cut's `<!-- DRAFT. ... -->` comment. The refusal names each such note
+(`3.x/3.3.0.md`) and the way out, and a `-DryRun` shows it too. The builder still renders drafts, so
+Admin keeps showing them for review. See #4620.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: an unedited release-note draft can no longer go out on the public
+notes page by accident. The publish stops, names the note, and says to finish the hand-written pass
+first. Until now, raw issue titles and internal test items reached everyone holding the link.
+
+**Score:** 3
+
+#### Pull Request
+
+BWJ notes publish refuses an audience note that still carries the cut's DRAFT marker
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4628](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4628)
+
+---
 
 ### DEPLOY: feat/4626-cloud-secrets-env · 20261130-102759Z
 
