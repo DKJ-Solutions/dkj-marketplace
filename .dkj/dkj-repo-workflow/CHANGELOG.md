@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**12 / 12 minor entries** <!-- pending-tally -->
+**12 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4608-always-loaded-pr-review · 20261130-112650Z
+
+Sebastian's repo lens now names the always-loaded files outside `.claude/` (the root `CLAUDE.md`,
+the constitution files, `.claude/rules/this-repo.md` and the `.dkj/dkj-subagents/` seam) as guarded by
+PR review rather than by a permission prompt. It also records why no `.github/CODEOWNERS` covers
+them: a required code-owner review would stop the open-merge-fold movement on every PR that touches
+them.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Sebastian's lens: always-loaded files outside .claude/ are guarded by PR review
+
+[PR #4632](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4632)
+
+---
 
 ### DEPLOY: feat/4612-cut-refuses-without-notes-login · 20261130-112110Z
 
