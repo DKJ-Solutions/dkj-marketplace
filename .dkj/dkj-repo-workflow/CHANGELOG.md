@@ -2,7 +2,26 @@
 
 ## [Unreleased]
 
-**2 / 5 minor entries** <!-- pending-tally -->
+**2 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4618-djcylow-record · 20261130-211419Z
+
+The consumer register names the new plugin ids for djcylow-react, the last consumer on the old names.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A -- the register is this repo's own bookkeeping; no consumer reads it.
+
+**Score:** N/A
+#### Pull Request
+
+The djcylow-react record follows its migration to the v8.0.0 names (#4618 step 4)
+
+[PR #4652](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4652)
+
+---
 
 ### DEPLOY: feat/4645-seam-load-note · 20261130-210251Z
 
