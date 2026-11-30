@@ -918,6 +918,11 @@ function Get-ThemeSweepOrder {
         limit allows, so Count -gt Limit means the configured limit is not this store's: LimitExceeded is
         $true, Full and SweepFirst are $false (nothing is refused and no sweep is ordered on a wrong number),
         and the Message names the seam to answer. Count -eq Limit stays Full.
+
+        THE SWEEP BEFORE THE PUSH IS NARROWER THAN THE ONE AFTER IT (#4613). The live guard calls a theme
+        spent only when its work is merged AND live, and before the push this release's own previews are
+        only merged. So both messages name sweep-preview-themes -BeforePush, which takes an earlier
+        release's leftovers only, and name the way out when nothing else is left: a slot freed by hand.
     #>
     param(
         [Parameter(Mandatory = $true)][int]$Count,
@@ -935,10 +940,14 @@ function Get-ThemeSweepOrder {
     $free = [Math]::Max(0, $Limit - $Count)
     $full = $Count -ge $Limit
     $first = $free -le $Margin
+    # ONLY AN EARLIER RELEASE'S PREVIEWS GO BEFORE THE PUSH (#4613). This release's own previews are merged
+    # but not live, and the live guard calls a theme spent only once its work is live -- so -BeforePush
+    # holds them back, and where nothing else is left the way out is a slot freed by hand.
+    $earlier = "sweep-preview-themes -BeforePush takes only the previews an earlier release already took live; this release's own previews wait for the push. If only those remain, free a slot by hand."
     $message = if ($full) {
-        "the store is full ($Count/$Limit themes): the backup cannot duplicate live. Sweep spent previews FIRST (sweep-preview-themes -Execute), then run the preflight."
+        "the store is full ($Count/$Limit themes): the backup cannot duplicate live. Sweep FIRST (sweep-preview-themes -BeforePush -Execute), then run the preflight. $earlier"
     } elseif ($first) {
-        "the store is near its limit ($Count/$Limit themes, $free free): sweep spent previews BEFORE the preflight's backup, not after the push."
+        "the store is near its limit ($Count/$Limit themes, $free free): sweep BEFORE the preflight's backup, not after the push. $earlier"
     } else {
         "$Count/$Limit themes, $free free: the sweep stays aftercare, after the push."
     }

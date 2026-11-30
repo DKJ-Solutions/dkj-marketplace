@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Resolves #4613. The runbook's "sweep BEFORE the backup" asked for a sweep the live guard calls not spent:
+before the push, this release's own previews are merged but not live. Make the two agree by narrowing the
+before-push sweep, fail closed, and naming the way out where nothing else is left.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-ThemeSweepPlan` takes `-NotYetLiveNames` and holds those previews with their own reason; new pure `Get-MergedBranchNamesFromSubjects` reads `merge: <branch>` and GitHub's merge-button subject (theme-lifecycle-rules.ps1, mirror synced)
+- [x] `sweep-preview-themes -BeforePush`: a preview goes only when its branch is named merged at or before the last vX.Y.Z tag and not again since; a squash merge stays held; unreadable tags/history refuse `-Execute`; held previews name the way out (mirror synced)
+- [x] Advice texts: `Get-ThemeSweepOrder` near/full messages (live-push-rules.ps1, both mirrors), `Get-ThemeSlotVerdict`'s full message, prepare-release runbook steps 0 and 5, THEME-LIFECYCLE-portable.md, the bwj CLAUDE.md line, the theme-lifecycle and live-preflight skill pages
 
 ### TEST
 
+- [x] theme-lifecycle-rules.tests.ps1: held vs swept before the push, unchanged after it, living-branch order, both merge-subject shapes, squash not guessed, the script's fail-closed wiring
+- [x] live-push-rules.tests.ps1 and dkj-repo-workflow-bwj.tests.ps1: the new advice wording is pinned
+
 ### DEPLOY: fix/4613-preview-sweep-before-push
 
-**Score:**
+The preview sweep that the runbook moves in front of the preflight at or near the theme limit now runs as
+`sweep-preview-themes -BeforePush`, and takes only previews an earlier release already took live: a preview
+goes only when the trunk's first-parent history names its branch merged at or before the last `vX.Y.Z` tag.
+This release's own previews are held with their reason until the after-push sweep, which is unchanged. That
+matches the live guard's definition of spent ("merged and, if pushed, already live"). A squash-merged
+branch names none and stays held, and an unreadable tag list refuses `-Execute`. Where only this release's
+previews remain, the run, the preflight and the runbook name the way out: free a slot by hand.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store at or near its theme limit no longer gets told to sweep previews the live guard then refuses to
+delete: the runbook's step 0 now names a sweep that only takes an earlier release's leftovers, and says to
+free a slot by hand when that is not enough.
+
+**Score:** 3
 
 #### Pull Request
 

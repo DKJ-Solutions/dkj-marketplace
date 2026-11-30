@@ -164,7 +164,7 @@ held, goes through the same control-character strip.
 | 6 | **drift** -- the check, with the list as an array, and again with the deletions | the check says the live files about to be overwritten are not what this repo thinks. On the deletions alone it withholds the deletion command instead. |
 | 7 | **backup** -- one verified copy of live | the backup cannot be proven complete. |
 | 8 | **the push command, the deletion command and, where `Get-ShopifyAppRoot` is named, the app deploy command** -- all without the marker | never; with no list there is simply no command. |
-| 9 | **aftercare** -- what the sweep would take | never; the sweep's dry run is its default and no `-Execute` is passed. At or near the theme limit it warns that these candidates are not aftercare: sweep them before the next preflight. |
+| 9 | **aftercare** -- what the sweep would take | never; the sweep's dry run is its default and no `-Execute` is passed. At or near the theme limit it warns that the sweep moves before the next preflight -- as `sweep-preview-themes -BeforePush`, which takes only the previews an earlier release took live; this release's own wait for the push (#4613). |
 
 **The order is cost-ordered and that was asked for.** The backup polls until the copy is provably
 complete, which took roughly **eight minutes** in that store, so it runs after every cheap gate has

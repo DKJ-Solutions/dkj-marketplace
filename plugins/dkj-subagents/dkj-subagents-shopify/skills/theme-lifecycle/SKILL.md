@@ -241,6 +241,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 |---|---|
 | `-Store` | overrides `Get-ShopifyThemeEstateStore` for this run. |
 | `-Execute` | actually remove them. Without it the run reports and changes nothing. |
+| `-BeforePush` | the run comes **before** the live push (the runbook's step 0, at or near the theme limit). Only previews whose branch the trunk names merged at or before the last `vX.Y.Z` tag are swept; see below. |
 | `-Keep` | extra theme names to spare, beyond the current branch's own preview. Exact names, never patterns. |
 
 **Dry run is the default**, deliberately: a destructive step whose safe mode has to be remembered is
@@ -261,10 +262,19 @@ Never swept, each as its own refusal rather than one rule stretched over several
 | any role that is not `unpublished` | a `development` theme belongs to whoever is running `shopify theme dev` right now |
 | the current branch's own preview | legal by every other rule here, and almost never what was meant |
 | a name that also matches a third-party prefix | refusing beats resolving a namespace collision in favour of deleting |
+| with `-BeforePush`: a preview not shown to be live yet | the live guard calls a theme spent only once its work is merged **and** live, and before the push this release's own previews are only merged (#4613) |
 
 And when `Get-ShopifyLiveThemeId` is unanswered, **nothing is swept at all** -- not "everything except
 whatever has role `main`". Knowing which theme is live is the one thing standing between a sweep and
 the live theme.
+
+**Before the push, the sweep is narrower** ([#4613](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4613)).
+`-BeforePush` reads the trunk's first-parent history: a preview goes only when its branch is named merged
+(`merge: <branch>` or GitHub's `Merge pull request #n from <owner>/<branch>`) at or before the last release
+ tag and not merged again since. Everything else is held, a squash-merged branch included, because its
+ subject names no branch. Where only this release's previews remain and the store is still full, the run
+ names the way out: free a slot by hand, and sweep these after the push. A tag list or history it cannot
+ read refuses `-BeforePush -Execute`.
 
 ## The delete marker, and why neither script works around it
 

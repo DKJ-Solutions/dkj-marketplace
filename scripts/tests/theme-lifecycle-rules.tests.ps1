@@ -332,6 +332,55 @@ Assert-True ($bothPlan[0].Reason.Contains('current branch'))   '...under the CUR
 
 # ---------------------------------------------------------------------------------------------------
 Write-Host ''
+Write-Host '#4613 -- before the push, only a preview an earlier release took live is spent' -ForegroundColor Cyan
+
+# THE CONTRADICTION ITSELF: the live guard calls a theme spent only once its work is live, and before
+# the push this release's own preview is merged and not live. Named in -NotYetLiveNames, it is held.
+$twoReleases = @(
+    [pscustomobject]@{ id = '120'; name = ($prefix + 'feat-earlier-release'); role = 'unpublished' },
+    [pscustomobject]@{ id = '121'; name = ($prefix + 'feat-this-release');    role = 'unpublished' }
+)
+$prePush = Get-ThemeSweepPlan -Themes $twoReleases -LiveThemeId '100' -NotYetLiveNames @($prefix + 'feat-this-release')
+Assert-True       (@($prePush | Where-Object { $_.Id -eq '120' })[0].Sweep)  'before the push, an earlier release''s preview is still swept'
+$heldRow = @($prePush | Where-Object { $_.Id -eq '121' })[0]
+Assert-True (-not $heldRow.Sweep)                                             '...and this release''s own preview is held'
+Assert-True ($heldRow.Reason.StartsWith('not shown to be live yet'))          '...under its own reason, the prefix the script counts on'
+Assert-True ($heldRow.Reason.Contains('after the push'))                      '...which says when it may go'
+
+# AFTER THE PUSH NOTHING CHANGES: no -NotYetLiveNames, the aftercare sweep takes both.
+$postPush = Get-ThemeSweepPlan -Themes $twoReleases -LiveThemeId '100'
+Assert-Equal 2 (@($postPush | Where-Object { $_.Sweep }).Count) 'after the push (no -NotYetLiveNames) both previews are swept, as before'
+
+# THE EARLIER REFUSALS STILL WIN: a living branch's preview keeps the living-branch reason.
+$livingFirst = Get-ThemeSweepPlan -Themes $twoReleases -LiveThemeId '100' `
+    -LivingBranchNames @($prefix + 'feat-this-release') -NotYetLiveNames @($prefix + 'feat-this-release')
+Assert-True (@($livingFirst | Where-Object { $_.Id -eq '121' })[0].Reason.Contains('still exists')) 'a living branch is reported as living, since that test runs first'
+
+# THE MERGED-BRANCH READER: both merge-subject shapes, and nothing guessed out of a squash subject.
+$subjects = @(
+    'merge: feat/4609-prepare-release-notes-url-summary (#4615)',
+    'fold: feat/4609-prepare-release-notes-url-summary changelog (#4615)',
+    'Merge pull request #12 from DKJ-Solutions/fix/cart-badge',
+    'Fix the cart badge (#13)',
+    'merge: feat/4609-prepare-release-notes-url-summary (#4615)',
+    $null, ''
+)
+$merged = @(Get-MergedBranchNamesFromSubjects -Subjects $subjects)
+Assert-Equal 2 $merged.Count 'two merged branches are read, once each'
+Assert-True ($merged -contains 'feat/4609-prepare-release-notes-url-summary') 'the ship-pr merge subject names its branch'
+Assert-True ($merged -contains 'fix/cart-badge')                              'GitHub''s merge-button subject names its branch, owner stripped'
+Assert-Equal 0 @(Get-MergedBranchNamesFromSubjects -Subjects @('Fix the cart badge (#13)')).Count 'a squash subject names no branch, and none is guessed'
+Assert-Equal 0 @(Get-MergedBranchNamesFromSubjects -Subjects @()).Count 'an empty history names none'
+
+# THE SCRIPT IS WIRED FAIL-CLOSED: unreadable history refuses -BeforePush -Execute, and the plan gets
+# every name NOT shown live -- not the names shown unlive, which would let a squash merge through.
+$sweepSrc = Get-Content -Raw -LiteralPath (Join-Path $RepoRoot 'scripts\task\sweep-preview-themes.ps1')
+Assert-True ($sweepSrc.Contains('$alreadyLivePreviewNames -notcontains $_')) 'sweep-preview-themes hands the plan every name not shown live (fail closed)'
+Assert-True ($sweepSrc.Contains('-NotYetLiveNames $notYetLiveNames'))         '...and passes it to the plan'
+Assert-True ($sweepSrc.IndexOf('REFUSED: $historyWarning') -gt 0)             '...and refuses under -Execute when the tag or history cannot be read'
+
+# ---------------------------------------------------------------------------------------------------
+Write-Host ''
 Write-Host 'The sweep refuses wholesale in the states where it cannot be sure' -ForegroundColor Cyan
 
 # NO LIVE ID: the one thing standing between a sweep and the live theme is knowing which theme that
