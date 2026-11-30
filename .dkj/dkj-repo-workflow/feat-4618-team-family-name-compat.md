@@ -77,3 +77,5 @@ N/A
 
 #### Pull Request
 
+Accept dkj-specialists beside dkj-subagents for the team family and seam (#4618 step 1)
+
