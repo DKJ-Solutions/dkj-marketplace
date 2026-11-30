@@ -39,19 +39,34 @@
 
 ### PLAN
 
+#4608, decided by the owner on November 30, 2026: add one sentence to Sebastian's lens saying the
+always-loaded files outside `.claude/` are guarded by PR review, and add no `.github/CODEOWNERS`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Sebastian's lens (`.dkj/dkj-subagents/lenses/specialist-06-23-lens.md`), attack surface: a bullet
+  naming the always-loaded files outside `.claude/`, that PR review rather than a prompt guards them,
+  and why there is no CODEOWNERS.
 
 ### TEST
 
+- [x] Doc-only change to a lens; the gates `ship-pr` runs cover the links and the lens shape.
+
 ### DEPLOY: docs/4608-always-loaded-pr-review
 
-**Score:**
+Sebastian's repo lens now names the always-loaded files outside `.claude/` (the root `CLAUDE.md`,
+the constitution files, `.claude/rules/this-repo.md` and the `.dkj/dkj-subagents/` seam) as guarded by
+PR review rather than by a permission prompt. It also records why no `.github/CODEOWNERS` covers
+them: a required code-owner review would stop the open-merge-fold movement on every PR that touches
+them.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
