@@ -1,9 +1,9 @@
 ---
 name: publish-release-notes
 description: >-
-  Finish a BWJ store's cut: build the release-notes page, publish it to the shared pages worker, verify
-  the served bytes, and close out on that URL. Use after the cut's note is committed, when cut-release
-  says the page is still owed.
+  Finish a BWJ store cut the owner asked for: build the release-notes page, publish it to the shared
+  pages worker, verify the served bytes, close out on the URL. Only when cut-release says the page is
+  owed and the note is committed; never on its own.
 ---
 
 # publish-release-notes -- the cut session ends on the shared page
@@ -40,7 +40,7 @@ In order, stopping at the first that fails:
 |---|---|
 | seam | `Get-BwjPagesConfig` answered in `scripts/repo-config.ps1`, or this is not the BWJ pages route |
 | version | `-Version`, or the newest `vX.Y.Z` tag on HEAD's history |
-| note | a commit `release: vX.Y.Z release notes` on HEAD's history. The page is built **from** that note, so publishing before it would send the cut's draft to everyone holding the link |
+| note | a commit `release: vX.Y.Z release notes` **after** the tag on HEAD's history, **pushed**, with a clean working tree. The page is built **from** the tree, so publishing before that would send a draft or an uncommitted edit to everyone holding the link |
 | login | `publish-page -Kind notes -CheckAuth`, so a missing token or login stops before anything is built |
 | build | `dkj-repo-workflow`'s `build-release-notes-page.ps1`, **without** `-Worker` |
 | publish | `publish-page.ps1 -Kind notes`, which reads KV back and fetches the public URL |

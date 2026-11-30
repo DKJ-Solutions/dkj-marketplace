@@ -275,8 +275,8 @@ Assert-True ($cutReleaseText.IndexOf("Test-FunctionDefined 'Get-ReleasePageWorke
     'and it comes after the GitHub Release line, as the skill orders it'
 # A BWJ STORE'S CUT DOES NOT END ON "CLEARED" (#4610): where Get-BwjPagesConfig answers and the worker seam
 # does not, the receipt is withheld and the owed page is the last thing the run prints.
-Assert-True ($cutReleaseText -match "\`$bwjNotesRoute = \(-not \`$pageWorker\) -and \(Test-FunctionDefined 'Get-BwjPagesConfig'\)") `
-    'the BWJ pages route is read from Get-BwjPagesConfig, and only where the worker seam is unanswered'
+Assert-True ($cutReleaseText -match "\`$bwjNotesRoute = \`$cutNote -and \(-not \`$pageWorker\) -and \(Test-FunctionDefined 'Get-BwjPagesConfig'\)") `
+    'the BWJ pages route is read from Get-BwjPagesConfig, only where the worker seam is unanswered and the cut drafts a note'
 Assert-True ($cutReleaseText -match "if \(-not \`$bwjNotesRoute -and \(Test-FunctionDefined 'Write-CloseOutReceipt'\)\)") `
     'and on that route the cleared-receipt is not printed'
 $followUp = [regex]::Match($cutReleaseText, '(?s)function Write-FollowUpSteps \{.*?\r?\n\}\r?\n').Value

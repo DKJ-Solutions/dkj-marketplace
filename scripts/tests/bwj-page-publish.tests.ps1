@@ -220,6 +220,10 @@ $prnSrc = Get-Content -LiteralPath (Join-Path $PluginRoot 'scripts\task\publish-
 Assert-True ($prnSrc -match '-CheckAuth' -and $prnSrc.IndexOf('-CheckAuth') -lt $prnSrc.IndexOf('build-release-notes-page.ps1')) 'the route checks the login before it builds anything'
 Assert-True ($prnSrc -match 'Test-BwjNotesCommitted' -and $prnSrc.IndexOf('Test-BwjNotesCommitted -Subjects') -lt $prnSrc.IndexOf('-CheckAuth -RootOverride')) '...and the committed note before the login'
 Assert-True ($prnSrc -match "-File \`$builder -RootOverride" -and $prnSrc -notmatch "\`$builder -Worker") '...and builds without -Worker, the way a store publishes'
+# WHAT IS PUBLISHED IS WHAT WAS COMMITTED AND PUSHED (security review on #4610): the builder reads the tree.
+Assert-True ($prnSrc -match 'log "v\$Version\.\.HEAD"') 'the note commit is looked for AFTER the tag, not anywhere in history'
+Assert-True ($prnSrc -match 'status --porcelain' -and $prnSrc.IndexOf('status --porcelain') -lt $prnSrc.IndexOf("-File `$builder")) 'a dirty working tree stops the route before the build'
+Assert-True ($prnSrc -match "merge-base --is-ancestor `\`$noteSha '@\{upstream\}'") '...and so does a note commit that is not pushed'
 $ppSrc = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\scripts\task\publish-page.ps1') -Raw
 Assert-Equal 1 ([regex]::Matches($ppSrc, 'Format-BwjPageCloseOut -Kind \$Kind -Url \$url')).Count 'one verified exit path, shared by wrangler and the KV API, prints it'
 Assert-True ($ppSrc -match '\[switch\]\$NoVerifyServed') '-NoVerifyServed is a parameter of publish-page (#4323)'

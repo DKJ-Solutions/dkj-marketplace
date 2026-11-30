@@ -729,8 +729,8 @@ a release for a missing timestamp would be ceremony rather than a guard.
 
    **A BWJ store answers `Get-BwjPagesConfig` instead, and there the session does not end at the cut's
    receipt** ([#4610](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4610)). It publishes through
-   the shared pages worker, and the page is built from the finished note, so `cut-release.ps1` prints no
-   "cleared" receipt there and ends on *"The release-notes page is still OWED"*. Brief the note-writer,
+   the shared pages worker, and the page is built from the finished note, so where the cut drafts a note
+   `cut-release.ps1` prints no "cleared" receipt and ends on *"The release-notes page is still OWED"*. Brief the note-writer,
    commit the note, then run `dkj-repo-workflow-bwj`'s `publish-release-notes` skill: it builds, publishes and
    verifies the page, and its close-out leads with the URL.
 

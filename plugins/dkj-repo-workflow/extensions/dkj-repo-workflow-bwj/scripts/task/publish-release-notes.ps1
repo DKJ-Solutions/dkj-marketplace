@@ -100,17 +100,31 @@ if ($Version) {
 Write-Host "  version  : v$Version" -ForegroundColor DarkGray
 
 # --- 3. The note ----------------------------------------------------------------------------------
-$log = Invoke-Native -Compact { & git -C $repoRoot log --format=%s -n 200 }
-if ($log.Code -ne 0) { Stop-Owed -Version $Version -Reason "git log could not be read (exit $($log.Code))." }
-if (-not (Test-BwjNotesCommitted -Subjects $log.Lines -Version $Version)) {
-    Stop-Owed -Version $Version -Reason ("the note is not committed yet. Brief the note-writer with the cut's draft, commit it as " +
+$log = Invoke-Native -Compact { & git -C $repoRoot log "v$Version..HEAD" --format=%H%x09%s }
+if ($log.Code -ne 0) { Stop-Owed -Version $Version -Reason "the tag v$Version is not on HEAD's history, or git log could not be read (exit $($log.Code))." }
+$noteSha = ''
+foreach ($l in $log.Lines) {
+    $parts = $l -split "`t", 2
+    if ($parts.Count -eq 2 -and (Test-BwjNotesCommitted -Subjects @($parts[1]) -Version $Version)) { $noteSha = $parts[0]; break }
+}
+if (-not $noteSha) {
+    Stop-Owed -Version $Version -Reason ("the note is not committed after the tag yet. Brief the note-writer with the cut's draft, commit it as " +
         "'release: v$Version release notes' and push it, then run this again.")
 }
-Write-Host "  note     : committed ('release: v$Version release notes')" -ForegroundColor DarkGray
+# WHAT IS PUBLISHED IS WHAT WAS COMMITTED AND PUSHED (security review, #4610): the builder reads the working
+# tree, so an uncommitted edit would reach everyone holding the link, and an unpushed note is one nobody else
+# can see the source of.
+$dirty = Invoke-Native -Compact { & git -C $repoRoot status --porcelain }
+if ($dirty.Code -ne 0 -or $dirty.Lines.Count -gt 0) {
+    Stop-Owed -Version $Version -Reason "the working tree is not clean, and the page is built from it. Commit or stash first, so what is published is what was committed."
+}
+$pushed = Invoke-Native -Compact { & git -C $repoRoot merge-base --is-ancestor $noteSha '@{upstream}' }
+if ($pushed.Code -ne 0) { Stop-Owed -Version $Version -Reason "the note commit is not pushed yet (or this branch has no upstream). Push it, then run this again." }
+Write-Host "  note     : committed after the tag and pushed ('release: v$Version release notes')" -ForegroundColor DarkGray
 
 # --- 4. The login ---------------------------------------------------------------------------------
 $publishPage = Join-Path $PSScriptRoot 'publish-page.ps1'
-$auth = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $publishPage -Kind notes -CheckAuth -RootOverride $repoRoot }
+$auth = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $publishPage -Kind notes -CheckAuth -RootOverride $repoRoot 2>&1 }
 $auth.Lines | ForEach-Object { Write-Host $_ }
 if ($auth.Code -ne 0) {
     Stop-Owed -Version $Version -Reason ("publish-page -CheckAuth refused (exit $($auth.Code)): no path token, or no CLOUDFLARE_API_TOKEN " +
@@ -120,14 +134,14 @@ if ($auth.Code -ne 0) {
 # --- 5. The build ---------------------------------------------------------------------------------
 try { $builder = Resolve-PluginScript -Plugin 'dkj-repo-workflow' -RelativePath 'scripts\release\build-release-notes-page.ps1' -RepoRoot $repoRoot }
 catch { Stop-Owed -Version $Version -Reason $_.Exception.Message }
-$build = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $builder -RootOverride $repoRoot }
+$build = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $builder -RootOverride $repoRoot 2>&1 }
 $build.Lines | ForEach-Object { Write-Host $_ }
 if ($build.Code -ne 0) { Stop-Owed -Version $Version -Reason "build-release-notes-page exited $($build.Code) (its reason is above)." }
 
 # --- 6. The publish -------------------------------------------------------------------------------
 $pubArgs = @('-Kind', 'notes', '-RootOverride', $repoRoot)
 if ($All) { $pubArgs += '-All' }
-$pub = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $publishPage @pubArgs }
+$pub = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $publishPage @pubArgs 2>&1 }
 $pub.Lines | ForEach-Object { Write-Host $_ }
 $url = Get-BwjPublishedNotesUrl -Lines $pub.Lines
 if ($pub.Code -ne 0 -or -not $url) {

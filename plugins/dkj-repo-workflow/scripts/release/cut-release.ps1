@@ -2206,7 +2206,9 @@ function Write-FollowUpSteps {
     # drafts, so the cut cannot publish it itself: it hands the session on to publish-release-notes, whose
     # own close-out leads with the verified URL. So on this route the receipt is NOT printed here -- a
     # receipt is what reads as the end -- and the owed page is the last thing this run says.
-    $bwjNotesRoute = (-not $pageWorker) -and (Test-FunctionDefined 'Get-BwjPagesConfig')
+    # ONLY WHERE THIS CUT DRAFTS A NOTE (code review): the page is built from the audience notes, so a cut
+    # that drafts none changes nothing on it, and an owed block there could never be finished.
+    $bwjNotesRoute = $cutNote -and (-not $pageWorker) -and (Test-FunctionDefined 'Get-BwjPagesConfig')
 
     # ONE DOCUMENT, AND NO SECOND SCRIPT TO INVOKE (Dave, August 10, 2026). This block used to name two
     # follow-ups: the consumer draft, and an invocation of new-internal-note.ps1 gated on that script being
@@ -2234,12 +2236,9 @@ function Write-BwjNotesPageOwed {
     # by path: the step runs from the dkj-repo-workflow-bwj plugin, whose cache folder this script cannot see.
     Write-Host ""
     Write-Host "The release-notes page is still OWED -- this session does not end here, and is not cleared yet:" -ForegroundColor Yellow
-    if ($cutNote) {
-        Write-Host "  1. Brief the note-writer with the draft above, then commit it as 'release: $tagName release notes'."
-        Write-Host "  2. Run the dkj-repo-workflow-bwj 'publish-release-notes' skill. It builds the page, publishes it to the"
-    } else {
-        Write-Host "  Run the dkj-repo-workflow-bwj 'publish-release-notes' skill. It builds the page, publishes it to the"
-    }
+    $pushFirst = if ($NoPush) { ' Push the release and the note first (the -NoPush line above).' } else { ' Push it.' }
+    Write-Host "  1. Brief the note-writer with the draft above, then commit it as 'release: $tagName release notes'.$pushFirst"
+    Write-Host "  2. Run the dkj-repo-workflow-bwj 'publish-release-notes' skill. It builds the page, publishes it to the"
     Write-Host "     shared pages worker, verifies the bytes the URL serves, and its close-out leads with that URL."
 }
 
