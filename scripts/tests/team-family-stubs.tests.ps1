@@ -77,6 +77,9 @@ $text = if (Test-Path -LiteralPath $persona) { [System.IO.File]::ReadAllText($pe
 Assert-True ($text.Contains('dkj-specialists-alpha') -and $text.Contains('migrate-team-family.ps1')) 'and what it brings in is the rename notice with the migration command'
 Assert-True (Test-Path -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-alpha\personas\specialist-01-01-persona.md') -PathType Leaf) 'the real persona sits under the new name'
 
+Write-Host "the migration command the notices name exists" -ForegroundColor Cyan
+Assert-True (Test-Path -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-developers\skills\sync-roster\migrate-team-family.ps1') -PathType Leaf) 'sync-roster ships migrate-team-family.ps1'
+
 Write-Host ''
 Write-Host "team-family-stubs: $script:pass passed, $script:fail failed"
 if ($script:fail -gt 0) { exit 1 }

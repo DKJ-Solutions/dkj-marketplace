@@ -56,10 +56,14 @@ $repoRoot = if ($ConsumerPathOverride) { $ConsumerPathOverride }
             else { (Get-GitTopLevelPath).Path }
 $repoRoot = (Resolve-Path -LiteralPath $repoRoot).Path
 
+# The target is the team family's CURRENT name (#4618), so it swaps with Get-TeamFamilyNames rather than
+# with a literal here: a seam moved out of .claude/ lands straight under the name the readers prefer.
+. (Join-Path $PSScriptRoot '..\..\scripts\lib\check-report-lib.ps1')
+$family = (Get-TeamFamilyNames).Current
 $oldRel = '.claude/specialists'
-$newRel = '.dkj/dkj-specialists'
+$newRel = ".dkj/$family"
 $oldAbs = Join-Path $repoRoot '.claude\specialists'
-$newAbs = Join-Path $repoRoot '.dkj\dkj-specialists'
+$newAbs = Join-Path $repoRoot ".dkj\$family"
 
 Write-Host "== move-seam -- $repoRoot ==" -ForegroundColor Cyan
 if (-not $Apply) { Write-Host '   DRY RUN -- nothing will be changed. Re-run with -Apply to act.' -ForegroundColor Yellow }

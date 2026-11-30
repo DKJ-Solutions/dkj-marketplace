@@ -146,15 +146,51 @@ in a comment is history and stays, #3885). The folder keeps its depth, so the re
 from a rule, say) is yours to repoint, and a dead-link check finds them. A repo holding both folders is
 refused, because merging two trees nobody has compared is not a mechanical act. It commits nothing.
 
-**This is the one script in this skill that writes to `CLAUDE.md`**, and only that one line: the move
-is a repair of an address, not a judgment about the roster, so the rule below stays true of
-`sync-roster.ps1` itself.
+**`move-seam.ps1` writes only that one line of `CLAUDE.md`**: the move is a repair of an address, not a
+judgment about the roster, so the rule below stays true of `sync-roster.ps1` itself.
+`migrate-team-family.ps1` below is the other script here that writes to `CLAUDE.md`, for the same reason.
+
+## Moving off the old team-family name -- `migrate-team-family.ps1` (#4618)
+
+8.0.0 renamed the specialist plugins from `dkj-subagents-<team>` to `dkj-specialists-<team>`. A repo that
+still names the old ones loads **deprecated stubs**: no specialists, a session notice naming this script,
+and a Chris import that brings in a rename notice instead of his body. The script runs straight from the
+marketplace clone, because a repo that has not migrated has not installed the plugin it ships in. From
+the root of the consuming repo, on a branch:
+
+```powershell
+# Preview -- nothing is changed
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-developers/skills/sync-roster/migrate-team-family.ps1"
+
+# Act
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-developers/skills/sync-roster/migrate-team-family.ps1" -Apply
+```
+
+It does four things, each idempotent:
+
+1. **The seam folder.** `.dkj/dkj-subagents/` moves to `.dkj/dkj-specialists/` (`git mv` where it is
+   tracked). A seam still under `.claude/specialists/` is moved by `move-seam.ps1` above, which this script
+   calls, straight to the new name. A repo holding both `.dkj/` names is refused before anything is written.
+2. **The text.** `dkj-subagents` becomes `dkj-specialists` in `.claude/settings.json` (the
+   `enabledPlugins` keys and any permissions pattern), `CLAUDE.md`, every `.md` in the seam (the roster's
+   imports, agent and skill names in the lenses), `.claude/rules/*.md`, and the **code** lines of
+   `scripts/repo-config.ps1` (a comment records an earlier value and stays, #3885). A settings file that
+   already names the old and the new key of one plugin is refused before anything is written. Every line is
+   rewritten, prose that records the old name as history included, so read the diff before you commit.
+   `.claude/settings.local.json` is machine-local, so it is named and never written.
+3. **The check.** Every `@`-import in `CLAUDE.md` and the roster is resolved, and a dead one is named:
+   Claude Code skips an unresolvable import silently. In a dry run the check reads the paths as they will
+   read after the move.
+4. **The install lines.** It prints `claude plugin install dkj-specialists-<team>@dkj-marketplace --scope
+   project` for each renamed plugin enabled `true`, and the uninstall of the stub. Installing is yours.
+
+It commits nothing. Exit code 1 means a step was refused, or an import is still dead after `-Apply`.
 
 ## Important
 
 - **`sync-roster.ps1` never writes to `CLAUDE.md`, never commits, never touches a branch.** Recovery is
-  *staged*, not applied -- the governance doc and the branch stay entirely in your hands. (`move-seam.ps1`
-  above rewrites one import line, on your `-Apply`.)
+  *staged*, not applied -- the governance doc and the branch stay entirely in your hands.
+  (`move-seam.ps1` and `migrate-team-family.ps1` above repair addresses in it, on your `-Apply`.)
 - **Additive only.** An existing lens is left untouched; the skill is safe to run again.
 - This script is maintained in the source repo; do not modify it locally in a consumer. A
   change lands first in the source and travels via a release to the plugin mirror.
