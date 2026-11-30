@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Issue #4639: the four older lifehub skills that write vault files from foreign text (`agenda-sync`,
+`agenda`, `inbox-sweep`, `ai-radar`) carried only the thin "no `/`, `\` or `..`" guard. Verified on
+`main` that the rule they should point at (Ian's manual, #4638) has landed, so the repair is a pointer,
+not a copy.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync`, `agenda` (Agenda file and task card), `inbox-sweep` (step 3) and `ai-radar` (new
+  product page) point their vault writes at *A vault write stays in its folder, and foreign text stays
+  one value*; the thin guard is gone from all four.
+- [x] Ian's manual names the four as writers under the rule, and its target clause names the Agenda and
+  product-page folders beside Tasks and Dossiers.
 
 ### TEST
 
+- [x] `grep` for the thin guard over the lifehub plugin: no hit left. Doc-only change; the gates run in
+  `ship-pr`.
+
 ### DEPLOY: fix/4639-vault-write-rule-older-skills
 
-**Score:**
+The lifehub skills `agenda-sync`, `agenda`, `inbox-sweep` and `ai-radar` now build a vault file from a
+calendar title, a mail or a post under the same confinement and escaping rule as the newer vault skills,
+instead of a name check that left drive prefixes, streams and unescaped frontmatter open.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- the hub's owner sees the same files written; only a hostile title is now kept in one value.
+
+**Score:** N/A
 
 #### Pull Request
 
