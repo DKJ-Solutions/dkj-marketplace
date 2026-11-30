@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**16 / 18 minor entries** <!-- pending-tally -->
+**17 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4618-migrate-team-family · 20261130-175539Z
+
+`migrate-team-family.ps1`, in the `sync-roster` skill, moves a repo from the old team-family names to
+the new ones in one command. It moves the seam folder, rewrites the plugin keys in
+`.claude/settings.json`, the `@`-imports and the agent and skill names in the roster and lenses, checks
+that every import resolves, and prints the install lines. It is a dry run unless `-Apply`, and the
+deprecated `dkj-subagents-*` stubs name it. This is step 3 of #4618.
+
+**Score:** 4
+
+#### What makes this deploy extra special
+
+This is the command the 8.0.0 must-do list names. Run it on a branch from the root of the repo,
+straight from the marketplace clone (`$HOME/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-developers/skills/sync-roster/migrate-team-family.ps1`),
+first without `-Apply`. A repo whose seam still sits in `.claude/specialists/` is moved in the same run.
+Read the diff before committing: every line naming `dkj-subagents` is rewritten, prose that records it
+as history included.
+
+**Score:** 4
+
+#### Pull Request
+
+Add migrate-team-family: move a consumer from dkj-subagents to dkj-specialists (#4618 step 3)
+
+Plugins: dkj-specialists-developers
+
+[PR #4642](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4642)
+
+---
 
 ### DEPLOY: feat/4618-rename-team-family · 20261130-170306Z
 
