@@ -2,7 +2,7 @@
   "name": "dkj-subagents-shopify",
   "displayName": "DEPRECATED: renamed to dkj-specialists-shopify",
   "description": "DEPRECATED. This plugin was renamed to dkj-specialists-shopify in 8.0.0 (#4618). It carries no specialists: only a SessionStart notice naming the migration command, so a repo that updates before it migrates sees the rename instead of silently losing its team. Install dkj-specialists-shopify instead and remove this one. It is dropped in a later release.",
-  "version": "7.10.0",
+  "version": "8.0.0",
   "author": { "name": "DaveKJohn" },
   "keywords": ["deprecated", "specialists"]
 }

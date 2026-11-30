@@ -4,6 +4,7 @@
 
 | Version | Date | Type | Title |
 |---|---|---|---|
+| [8.0.0](audience/8.x/8.0.0.md) | 2026-11-30 | Major | The specialist team family is renamed to dkj-specialists |
 
 ### 7.x
 
