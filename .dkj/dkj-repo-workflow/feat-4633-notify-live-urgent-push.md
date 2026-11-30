@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Inbound #4633 verified: `notify-live.ps1` read only a tag range, so an urgent push had no route, and
+`Get-LiveMessageVerdict` already gives the right answer for a named issue. So the route is an alternative
+to steps 1-2 only; the verdict and the marker are reused unchanged.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `live-message-rules.ps1`: `-LiveSince` beside `-Version` on the message lines, the html and the issue comment (`Get-LiveMessageTail`, `ConvertTo-LiveSinceDate`)
+- [x] `notify-live.ps1`: `-Issue` + `-LiveSince` replace steps 1-2; range parameters, a bad number, a bad or future day refused
+- [x] `skills/notify-live/SKILL.md` and the script's help document the route
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: message form, refusals, marker suppresses the next cut's run -- 1117 asserts green
+- [x] Manual dry run against two real closed issues: named, judged, nothing written
+- [ ] Review: Victor, Sebastian, Edith
+
 ### DEPLOY: feat/4633-notify-live-urgent-push
 
-**Score:**
+`notify-live` gains a route for an urgent push outside the release: `-Issue <n>[,<n>] -LiveSince
+<yyyy-MM-dd>` names the issues that push put live instead of a release range, and tells each owed task
+*"is now **live** (since <day>), ahead of the planned release."* The verdict and the marker are the
+range run's own, so the next cut's run skips a task already told rather than telling it again a week
+late under the wrong version.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A store that pushes urgently outside its release can now tell the Asana requester the day it went live,
+with one command, instead of a hand-written comment the next cut would contradict.
+
+**Score:** 3
 
 #### Pull Request
 

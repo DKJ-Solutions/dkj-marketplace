@@ -33,6 +33,12 @@
       5 the post      -Post only: one html_text comment per owed task, then the marker comment on the
                       issue (Get-LiveMessageMarker), so a second run tells nobody twice.
 
+    AN URGENT PUSH OUTSIDE THE RELEASE (#4633): -Issue <n>[,<n>] -LiveSince <yyyy-MM-dd> replaces steps 1 and
+    2 with the issues named, because such a push has no tag and so no range. Steps 3 to 5 are unchanged: the
+    same verdict, and the same marker, so the next cut's run does not tell the task again under a version it
+    did not go live in. The message names the day instead of a version (Get-LiveMessageTail). The range
+    parameters are refused beside it, and a -LiveSince after today is refused, since the message says IS live.
+
     WHAT IT NEVER DOES: push, publish, cut, tag, move a card, complete a task, or write a label. Its one
     Asana write is a comment, and its one GitHub write is the marker comment.
 
@@ -86,11 +92,21 @@
 .PARAMETER RootOverride
     The repo root, when this is not run from inside the checkout -- and the fixture root for a suite.
 
+.PARAMETER Issue
+    The issues an urgent push outside the release put live, as one number or a comma list -- instead of a
+    release range (#4633). Needs -LiveSince.
+
+.PARAMETER LiveSince
+    With -Issue: the day that push went live, as yyyy-MM-dd. Not after today.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/notify-live.ps1"
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/notify-live.ps1" -Version v2.46.0 -Post
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/notify-live.ps1" -Issue 622 -LiveSince 2026-11-30 -Post
 #>
 [CmdletBinding()]
 param(
@@ -101,7 +117,9 @@ param(
     [string]$LivePushRecord = '',
     [string]$Repo = '',
     [string]$AsanaPat = $env:ASANA_PAT,
-    [string]$RootOverride = ''
+    [string]$RootOverride = '',
+    [string]$Issue = '',
+    [string]$LiveSince = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -111,6 +129,8 @@ Set-StrictMode -Version Latest
 # may bind any name it likes -- the guard prepare-release.ps1 keeps for the same reason.
 $VersionArg = $Version; $SinceArg = $SinceTag; $PostArg = [bool]$Post; $SkipArg = @($SkipIssue)
 $RepoArg = $Repo; $PatArg = $AsanaPat; $RootArg = $RootOverride; $RecordArg = $LivePushRecord
+$IssueArg = $Issue; $LiveSinceArg = $LiveSince
+$RangeArgsGiven = @(foreach ($p in @('Version', 'SinceTag', 'SkipIssue', 'LivePushRecord')) { if ($PSBoundParameters.ContainsKey($p)) { $p } })
 
 . (Join-Path $PSScriptRoot '..\lib\repo-root-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\git-porcelain-lib.ps1')
@@ -167,121 +187,168 @@ if ($repoName -notmatch '\A[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+\z') {
 }
 $owner, $name = $repoName -split '/', 2
 
+# THE URGENT-PUSH ROUTE (#4633): -Issue names the issues an urgent push outside the release put live, and
+# -LiveSince the day it did. Read and refused here, before anything is asked of git or gh.
+$issueMode = [bool]([string]$IssueArg).Trim() -or [bool]([string]$LiveSinceArg).Trim()
+$issueList = @()
+$liveSince = ''
+if ($issueMode) {
+    if (-not ([string]$IssueArg).Trim() -or -not ([string]$LiveSinceArg).Trim()) {
+        Write-Host '[ERROR] -Issue and -LiveSince go together: the issues an urgent push put live, and the day it did (yyyy-MM-dd). Nothing was read or written.' -ForegroundColor Red
+        exit 1
+    }
+    if ($RangeArgsGiven.Count -gt 0) {
+        Write-Host "[ERROR] -Issue names the issues by hand, so -$($RangeArgsGiven -join ', -') has no release range to work on. Nothing was read or written." -ForegroundColor Red
+        exit 1
+    }
+    # A comma list arrives as ONE string under powershell -File, so it is split here, never bound as [int[]].
+    $parts = @(([string]$IssueArg) -split '[,\s]+' | Where-Object { $_ } | ForEach-Object { $_.TrimStart('#') })
+    $bad = @($parts | Where-Object { $_ -notmatch '\A[1-9][0-9]{0,8}\z' })
+    if ($parts.Count -eq 0 -or $bad.Count -gt 0) {
+        Write-Host '[ERROR] -Issue takes issue numbers, e.g. -Issue 622 or -Issue "622,623". Nothing was read or written.' -ForegroundColor Red
+        exit 1
+    }
+    $issueList = @($parts | ForEach-Object { [int]$_ })
+    $sinceDate = ConvertTo-LiveSinceDate -Value $LiveSinceArg
+    if ($null -eq $sinceDate) {
+        Write-Host '[ERROR] -LiveSince is the day the urgent push went live, as yyyy-MM-dd. Nothing was read or written.' -ForegroundColor Red
+        exit 1
+    }
+    if ($sinceDate.Date -gt (Get-Date).Date) {
+        Write-Host '[ERROR] -LiveSince is in the future: the message says the work IS live, so run this after the push. Nothing was read or written.' -ForegroundColor Red
+        exit 1
+    }
+    $liveSince = $sinceDate.ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture)
+}
+
 # === 1/5 -- the release ============================================================================
 Write-Host "== notify-live -- $repoName ==" -ForegroundColor Cyan
 Write-Host "   $(if ($PostArg) { 'POST: the live message goes to every task owed it.' } else { 'Dry run: nothing is written. Pass -Post to send.' })"
 Write-Host ''
 
-$tags = @((Invoke-Native { git -C $repoRoot tag --list }).Lines)
-$version = ([string]$VersionArg).Trim()
-if (-not $version) { $version = Get-HighestReleaseTag -Tags $tags }
-if ($version -notmatch '^v\d+\.\d+\.\d+$') {
-    Write-Host "[ERROR] No release to announce: '$version' is not a vX.Y.Z tag. Pass -Version. Nothing was written." -ForegroundColor Red
-    exit 1
-}
-if (-not ($tags -contains $version)) {
-    Write-Host "[ERROR] $version is not a tag in this checkout -- run it after the cut, or 'git fetch --tags'. Nothing was written." -ForegroundColor Red
-    exit 1
-}
-$since = ([string]$SinceArg).Trim()
-if (-not $since) { $since = Get-PreviousReleaseTag -Tags $tags -Version $version }
-if (-not $since -or -not ($tags -contains $since)) {
-    Write-Host "[ERROR] No release tag below $version to start the range at. Pass -SinceTag. Nothing was written." -ForegroundColor Red
-    exit 1
-}
-Write-Host "[1/5] release -- $version, carrying $since..$version" -ForegroundColor Cyan
-
-# THE RECORD, READ BEFORE ANYTHING ELSE IS ASKED (#3176). A record that cannot be read is a refusal, not a
-# run without it: the person passed it to hold something back, and a run that ignored it would tell them.
-$record = $null
-if (([string]$RecordArg).Trim()) {
-    try {
-        $record = ConvertFrom-LivePushRecord -Text ([System.IO.File]::ReadAllText(([string]$RecordArg).Trim()))
-    } catch {
-        Write-Host "[ERROR] The live-push record could not be read ($($_.Exception.GetType().Name)) -- fix it or pass the right file. Nothing was written." -ForegroundColor Red
+if ($issueMode) {
+    # THE NAMED ISSUES STAND IN FOR STEPS 1 AND 2 (#4633): an urgent push has no tag, so there is no range to
+    # read PRs from. Every named issue goes to the same verdict a range's issues go to.
+    $version = ''
+    $readFailures = 0
+    $issueNumbers = New-Object 'System.Collections.Generic.List[int]'
+    $heldCount = @{}
+    $closedByPr = @{}
+    foreach ($num in $issueList) { if (-not $issueNumbers.Contains($num)) { $issueNumbers.Add($num); $heldCount[$num] = 0 } }
+    Write-Host "[1/5] urgent push -- live since $liveSince, outside the release" -ForegroundColor Cyan
+    Write-Host "[2/5] issues named by hand -- $(@($issueNumbers | ForEach-Object { "#$_" }) -join ', ')" -ForegroundColor Cyan
+} else {
+    $tags = @((Invoke-Native { git -C $repoRoot tag --list }).Lines)
+    $version = ([string]$VersionArg).Trim()
+    if (-not $version) { $version = Get-HighestReleaseTag -Tags $tags }
+    if ($version -notmatch '^v\d+\.\d+\.\d+$') {
+        Write-Host "[ERROR] No release to announce: '$version' is not a vX.Y.Z tag. Pass -Version. Nothing was written." -ForegroundColor Red
         exit 1
     }
-    Write-Host "      live-push record -- $(@($record.Live).Count) live, $(@($record.Hold).Count) held" -ForegroundColor Cyan
-} else {
-    Write-Host '      no -LivePushRecord: a file held back from the push, or an app deploy not run, is not seen -- hold its issue out with -SkipIssue' -ForegroundColor Yellow
-}
+    if (-not ($tags -contains $version)) {
+        Write-Host "[ERROR] $version is not a tag in this checkout -- run it after the cut, or 'git fetch --tags'. Nothing was written." -ForegroundColor Red
+        exit 1
+    }
+    $since = ([string]$SinceArg).Trim()
+    if (-not $since) { $since = Get-PreviousReleaseTag -Tags $tags -Version $version }
+    if (-not $since -or -not ($tags -contains $since)) {
+        Write-Host "[ERROR] No release tag below $version to start the range at. Pass -SinceTag. Nothing was written." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "[1/5] release -- $version, carrying $since..$version" -ForegroundColor Cyan
 
-# === 2/5 -- the pull requests ======================================================================
-$rangeShas = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
-$revs = Invoke-Native { git -C $repoRoot rev-list "$since..$version" }
-$subjects = Invoke-Native { git -C $repoRoot log --first-parent --format=%s "$since..$version" }
-if ($revs.Code -ne 0 -or $subjects.Code -ne 0) {
-    Write-Host "[ERROR] Could not read $since..$version from git. Nothing was written." -ForegroundColor Red
-    exit 1
-}
-foreach ($s in $revs.Lines) { if ($s.Trim()) { [void]$rangeShas.Add($s.Trim()) } }
+    # THE RECORD, READ BEFORE ANYTHING ELSE IS ASKED (#3176). A record that cannot be read is a refusal, not a
+    # run without it: the person passed it to hold something back, and a run that ignored it would tell them.
+    $record = $null
+    if (([string]$RecordArg).Trim()) {
+        try {
+            $record = ConvertFrom-LivePushRecord -Text ([System.IO.File]::ReadAllText(([string]$RecordArg).Trim()))
+        } catch {
+            Write-Host "[ERROR] The live-push record could not be read ($($_.Exception.GetType().Name)) -- fix it or pass the right file. Nothing was written." -ForegroundColor Red
+            exit 1
+        }
+        Write-Host "      live-push record -- $(@($record.Live).Count) live, $(@($record.Hold).Count) held" -ForegroundColor Cyan
+    } else {
+        Write-Host '      no -LivePushRecord: a file held back from the push, or an app deploy not run, is not seen -- hold its issue out with -SkipIssue' -ForegroundColor Yellow
+    }
 
-$readFailures = 0
-$issueNumbers = New-Object 'System.Collections.Generic.List[int]'
-# Per issue, from the record: how many of its PRs' paths are held, or -1 where a PR's files could not be read.
-$heldCount = @{}
-$prsKept = 0
-# Per named number: $true an issue, $false a pull request, $null unread -- asked once per run.
-$isIssue = @{}
-# Issues a PR in the range CLOSED; every other carried issue was only named, and its row says so, so the
-# person reading the dry run before -Post sees which ones rest on a mention alone (security review).
-$closedByPr = @{}
-foreach ($n in @(Get-ReleaseRangePullNumbers -Subjects $subjects.Lines)) {
-    $pr = Invoke-Native { gh pr view "$n" --repo $repoName --json number,state,mergeCommit,closingIssuesReferences,files,changedFiles,headRefName,body }
-    if ($pr.Code -ne 0) { continue }   # an issue's number, or a PR of another repo: not this release's PR
-    try { $j = ($pr.Lines -join "`n") | ConvertFrom-Json } catch { $readFailures++; Write-Host "  PR #$n -- its reply did not parse" -ForegroundColor Yellow; continue }
-    $oid = if ($j.mergeCommit) { [string]$j.mergeCommit.oid } else { '' }
-    if ([string]$j.state -ne 'MERGED' -or -not $oid -or -not $rangeShas.Contains($oid)) { continue }
-    $prsKept++
-    $prHeld = 0
-    if ($record) {
-        # The merge against its first parent, joined with gh's file list for the PR: the diff alone is only the
-        # last commit of a rebase-merge (#3190). Get-PullChangedPaths says when the two together are not whole.
-        # core.quotePath forced on, so a path above 0x7F is decoded here rather than by the console code page.
-        $diff = Invoke-Native { git -C $repoRoot -c core.quotePath=true diff --no-renames --name-only "$oid^1" $oid }
-        $parents = Invoke-Native { git -C $repoRoot rev-list --parents -n 1 $oid }
-        if ($diff.Code -ne 0 -or $parents.Code -ne 0) {
-            $prHeld = -1
-        } else {
-            $changed = Get-PullChangedPaths `
-                -DiffPaths @($diff.Lines | Where-Object { $_.Trim() } | ForEach-Object { Convert-GitQuotedPath -Path $_ }) `
-                -PullFiles @(@($j.files) | Where-Object { $_ } | ForEach-Object { [string]$_.path }) `
-                -ChangedFiles ([int]$j.changedFiles) `
-                -ParentCount (@((@($parents.Lines) | Select-Object -First 1) -split '\s+' | Where-Object { $_ }).Count - 1)
-            $prHeld = if ($changed.Complete) { @((Get-EntryLiveState -ChangedPaths $changed.Paths -Record $record).HeldPaths).Count } else { -1 }
+    # === 2/5 -- the pull requests ======================================================================
+    $rangeShas = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $revs = Invoke-Native { git -C $repoRoot rev-list "$since..$version" }
+    $subjects = Invoke-Native { git -C $repoRoot log --first-parent --format=%s "$since..$version" }
+    if ($revs.Code -ne 0 -or $subjects.Code -ne 0) {
+        Write-Host "[ERROR] Could not read $since..$version from git. Nothing was written." -ForegroundColor Red
+        exit 1
+    }
+    foreach ($s in $revs.Lines) { if ($s.Trim()) { [void]$rangeShas.Add($s.Trim()) } }
+
+    $readFailures = 0
+    $issueNumbers = New-Object 'System.Collections.Generic.List[int]'
+    # Per issue, from the record: how many of its PRs' paths are held, or -1 where a PR's files could not be read.
+    $heldCount = @{}
+    $prsKept = 0
+    # Per named number: $true an issue, $false a pull request, $null unread -- asked once per run.
+    $isIssue = @{}
+    # Issues a PR in the range CLOSED; every other carried issue was only named, and its row says so, so the
+    # person reading the dry run before -Post sees which ones rest on a mention alone (security review).
+    $closedByPr = @{}
+    foreach ($n in @(Get-ReleaseRangePullNumbers -Subjects $subjects.Lines)) {
+        $pr = Invoke-Native { gh pr view "$n" --repo $repoName --json number,state,mergeCommit,closingIssuesReferences,files,changedFiles,headRefName,body }
+        if ($pr.Code -ne 0) { continue }   # an issue's number, or a PR of another repo: not this release's PR
+        try { $j = ($pr.Lines -join "`n") | ConvertFrom-Json } catch { $readFailures++; Write-Host "  PR #$n -- its reply did not parse" -ForegroundColor Yellow; continue }
+        $oid = if ($j.mergeCommit) { [string]$j.mergeCommit.oid } else { '' }
+        if ([string]$j.state -ne 'MERGED' -or -not $oid -or -not $rangeShas.Contains($oid)) { continue }
+        $prsKept++
+        $prHeld = 0
+        if ($record) {
+            # The merge against its first parent, joined with gh's file list for the PR: the diff alone is only the
+            # last commit of a rebase-merge (#3190). Get-PullChangedPaths says when the two together are not whole.
+            # core.quotePath forced on, so a path above 0x7F is decoded here rather than by the console code page.
+            $diff = Invoke-Native { git -C $repoRoot -c core.quotePath=true diff --no-renames --name-only "$oid^1" $oid }
+            $parents = Invoke-Native { git -C $repoRoot rev-list --parents -n 1 $oid }
+            if ($diff.Code -ne 0 -or $parents.Code -ne 0) {
+                $prHeld = -1
+            } else {
+                $changed = Get-PullChangedPaths `
+                    -DiffPaths @($diff.Lines | Where-Object { $_.Trim() } | ForEach-Object { Convert-GitQuotedPath -Path $_ }) `
+                    -PullFiles @(@($j.files) | Where-Object { $_ } | ForEach-Object { [string]$_.path }) `
+                    -ChangedFiles ([int]$j.changedFiles) `
+                    -ParentCount (@((@($parents.Lines) | Select-Object -First 1) -split '\s+' | Where-Object { $_ }).Count - 1)
+                $prHeld = if ($changed.Complete) { @((Get-EntryLiveState -ChangedPaths $changed.Paths -Record $record).HeldPaths).Count } else { -1 }
+            }
+        }
+        # THE ISSUES IT CARRIED, NOT ONLY THE ONES IT CLOSED (#3498): a -NoResolves PR closes nothing, so its
+        # branch and its body are read too. A named number is kept only once GitHub says it is an issue.
+        $cand = Get-PullIssueCandidates -PullNumber $n `
+            -ClosingNumbers @(@($j.closingIssuesReferences | Where-Object { $_ }) | ForEach-Object { [int]$_.number }) `
+            -HeadRefName ([string]$j.headRefName) -Body ([string]$j.body)
+        $carried = @($cand.Closing)
+        foreach ($c in $carried) { $closedByPr[$c] = $true }
+        foreach ($m in @($cand.Named)) {
+            if (-not $isIssue.ContainsKey($m)) {
+                # The issues endpoint answers a PR too, with a pull_request field. A filter with no double
+                # quote in it, so Windows PowerShell 5.1's native argument quoting has nothing to mangle.
+                # -i PUTS THE STATUS LINE ON STDOUT, which Invoke-Native keeps while it drops stderr: a 404 or a 410 is
+                # a definitive "no such issue here" (a '#<n>' copied from another tracker, a deleted issue, which answers 410, #3941)
+                # and must not fail every rerun, while any other failure is still an unread (code review).
+                $kind = Invoke-Native { gh api -i "repos/$repoName/issues/$m" --jq '.pull_request == null' }
+                $lines = @(@($kind.Lines) | Where-Object { $_.Trim() })
+                $status = if ($lines.Count -gt 0 -and $lines[0] -match '^HTTP/\S+\s+(\d{3})') { [int]$Matches[1] } else { 0 }
+                $answer = if ($lines.Count -gt 0) { $lines[-1].Trim() } else { '' }
+                $isIssue[$m] = if ($status -eq 404 -or $status -eq 410) { $false }
+                               elseif ($kind.Code -ne 0 -or $answer -notin @('true', 'false')) { $null }
+                               else { $answer -eq 'true' }
+                if ($null -eq $isIssue[$m]) { $readFailures++; Write-Host "  #$m  UNREAD   PR #$n names it, and GitHub could not say whether it is an issue -- not told" -ForegroundColor Yellow }
+            }
+            if ($isIssue[$m]) { $carried += $m }
+        }
+        foreach ($num in $carried) {
+            if (-not $issueNumbers.Contains($num)) { $issueNumbers.Add($num); $heldCount[$num] = 0 }
+            if ($prHeld -lt 0 -or $heldCount[$num] -lt 0) { $heldCount[$num] = -1 } else { $heldCount[$num] += $prHeld }
         }
     }
-    # THE ISSUES IT CARRIED, NOT ONLY THE ONES IT CLOSED (#3498): a -NoResolves PR closes nothing, so its
-    # branch and its body are read too. A named number is kept only once GitHub says it is an issue.
-    $cand = Get-PullIssueCandidates -PullNumber $n `
-        -ClosingNumbers @(@($j.closingIssuesReferences | Where-Object { $_ }) | ForEach-Object { [int]$_.number }) `
-        -HeadRefName ([string]$j.headRefName) -Body ([string]$j.body)
-    $carried = @($cand.Closing)
-    foreach ($c in $carried) { $closedByPr[$c] = $true }
-    foreach ($m in @($cand.Named)) {
-        if (-not $isIssue.ContainsKey($m)) {
-            # The issues endpoint answers a PR too, with a pull_request field. A filter with no double
-            # quote in it, so Windows PowerShell 5.1's native argument quoting has nothing to mangle.
-            # -i PUTS THE STATUS LINE ON STDOUT, which Invoke-Native keeps while it drops stderr: a 404 or a 410 is
-            # a definitive "no such issue here" (a '#<n>' copied from another tracker, a deleted issue, which answers 410, #3941)
-            # and must not fail every rerun, while any other failure is still an unread (code review).
-            $kind = Invoke-Native { gh api -i "repos/$repoName/issues/$m" --jq '.pull_request == null' }
-            $lines = @(@($kind.Lines) | Where-Object { $_.Trim() })
-            $status = if ($lines.Count -gt 0 -and $lines[0] -match '^HTTP/\S+\s+(\d{3})') { [int]$Matches[1] } else { 0 }
-            $answer = if ($lines.Count -gt 0) { $lines[-1].Trim() } else { '' }
-            $isIssue[$m] = if ($status -eq 404 -or $status -eq 410) { $false }
-                           elseif ($kind.Code -ne 0 -or $answer -notin @('true', 'false')) { $null }
-                           else { $answer -eq 'true' }
-            if ($null -eq $isIssue[$m]) { $readFailures++; Write-Host "  #$m  UNREAD   PR #$n names it, and GitHub could not say whether it is an issue -- not told" -ForegroundColor Yellow }
-        }
-        if ($isIssue[$m]) { $carried += $m }
-    }
-    foreach ($num in $carried) {
-        if (-not $issueNumbers.Contains($num)) { $issueNumbers.Add($num); $heldCount[$num] = 0 }
-        if ($prHeld -lt 0 -or $heldCount[$num] -lt 0) { $heldCount[$num] = -1 } else { $heldCount[$num] += $prHeld }
-    }
+    Write-Host "[2/5] pull requests -- $prsKept merged in the range, carrying $($issueNumbers.Count) issue(s)" -ForegroundColor Cyan
 }
-Write-Host "[2/5] pull requests -- $prsKept merged in the range, carrying $($issueNumbers.Count) issue(s)" -ForegroundColor Cyan
 
 # === 3/5 + 4/5 -- the issues and the verdict =======================================================
 Write-Host '[3/5] issues, [4/5] verdict' -ForegroundColor Cyan
@@ -311,7 +378,7 @@ foreach ($num in $issueNumbers) {
         Number = $num; State = [string]$ij.state; StateReason = [string]$ij.stateReason
         Body = $state.Body; Comments = $state.Comments; LastReopenedAt = $state.LastReopenedAt
     })
-    $source = if ($closedByPr.ContainsKey($num)) { '' } else { ' [named by a PR, not closed by one]' }
+    $source = if ($issueMode -or $closedByPr.ContainsKey($num)) { '' } else { ' [named by a PR, not closed by one]' }
     if ($verdict.Owed) {
         $owed += [pscustomobject]@{ Number = $num; Gid = $verdict.Gid; Language = $verdict.Language }
         # A NO-BLOCK ROW SAYS SO (#4165): it is owed on the owner's rule that every issue the cut's audience
@@ -350,7 +417,7 @@ Write-Host "[5/5] post -- $($owed.Count) task(s) owed the live message" -Foregro
 if ($owed.Count -gt 0 -and -not $PostArg) {
     Write-Host ''
     Write-Host '  It reads, for the first of them:' -ForegroundColor DarkGray
-    foreach ($l in (Get-LiveMessageLines -IssueRef "$repoName#$($owed[0].Number)" -Version $version -Language $owed[0].Language)) { Write-Host "    $l" }
+    foreach ($l in (Get-LiveMessageLines -IssueRef "$repoName#$($owed[0].Number)" -Version $version -LiveSince $liveSince -Language $owed[0].Language)) { Write-Host "    $l" }
 }
 
 $postFailures = 0
@@ -363,7 +430,7 @@ if ($PostArg -and $owed.Count -gt 0) {
     try {
         foreach ($o in $owed) {
             $ref = "$repoName#$($o.Number)"
-            $html = New-LiveMessageHtml -IssueRef $ref -Version $version -Language $o.Language
+            $html = New-LiveMessageHtml -IssueRef $ref -Version $version -LiveSince $liveSince -Language $o.Language
             $body = ConvertTo-Json @{ data = @{ html_text = $html } } -Compress -Depth 5
             try {
                 Invoke-RestMethod -Method POST -Uri "$script:AsanaApiBase/tasks/$($o.Gid)/stories" -Headers @{ Authorization = "Bearer $PatArg" } `
@@ -376,7 +443,7 @@ if ($PostArg -and $owed.Count -gt 0) {
             }
             # THE MARKER AFTER THE POST, never before: a marker for a post that failed would hold the
             # requester out of every later run.
-            [System.IO.File]::WriteAllText($tmp, (Format-LiveMessageIssueComment -Version $version -Gid $o.Gid), (New-Object System.Text.UTF8Encoding $false))
+            [System.IO.File]::WriteAllText($tmp, (Format-LiveMessageIssueComment -Version $version -LiveSince $liveSince -Gid $o.Gid), (New-Object System.Text.UTF8Encoding $false))
             $mark = Invoke-Native { gh issue comment "$($o.Number)" --repo $repoName --body-file $tmp }
             if ($mark.Code -ne 0) {
                 $postFailures++
@@ -413,5 +480,5 @@ if ($readFailures -gt 0 -or $postFailures -gt 0 -or $transient -gt 0) {
     Write-Host "$readFailures read(s), $postFailures marker comment(s) and $transient Asana call(s) failed -- the issues named above were not told. Run it again once gh and Asana answer." -ForegroundColor Red
 }
 if ($failed) { exit 1 }
-Write-Host $(if ($PostArg) { "Done: $($owed.Count) task(s) told $version is live." } else { "Dry run: $($owed.Count) task(s) would be told. Nothing was written." }) -ForegroundColor Green
+Write-Host $(if ($PostArg) { "Done: $($owed.Count) task(s) told $(if ($issueMode) { "it is live since $liveSince" } else { "$version is live" })." } else { "Dry run: $($owed.Count) task(s) would be told. Nothing was written." }) -ForegroundColor Green
 exit 0
