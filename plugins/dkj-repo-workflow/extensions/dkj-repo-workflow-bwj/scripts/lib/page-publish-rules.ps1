@@ -657,3 +657,67 @@ function Test-BwjPageSize {
     }
     return $true
 }
+
+# --- The release-day route: a cut session ends on the published notes page (#4610) -----------------
+# Pure helpers for publish-release-notes.ps1. The owner's expectation, measured at a store's v1.10.0
+# (November 30, 2026): every cut session ENDS on a shareable, verified release-notes page. These three
+# decide the route's gates and its close-out, so the suite can hold them without a network or a repo.
+
+function Test-BwjNotesCommitted {
+    <#
+        Has the hand-written note for this version been committed? True when any subject is exactly the
+        one cut-release prints, 'release: vX.Y.Z release notes' (#3647). The page is built FROM that note,
+        so a build before it would publish the cut's unedited draft to everyone holding the link.
+    #>
+    param(
+        [AllowEmptyCollection()][string[]]$Subjects = @(),
+        [Parameter(Mandatory)][string]$Version
+    )
+    $v = ([string]$Version).Trim().TrimStart('v')
+    $pattern = '^release: v' + [regex]::Escape($v) + ' release notes\b'
+    foreach ($s in @($Subjects)) { if (([string]$s) -match $pattern) { return $true } }
+    return $false
+}
+
+function Get-BwjPublishedNotesUrl {
+    <#
+        The URL a VERIFIED notes publish proved, read off publish-page's own 'Close-out:' line, or ''.
+        That line prints only after the public URL was fetched and compared (#4323, #4347), so its
+        absence means there is nothing to share yet -- whatever else the run printed.
+    #>
+    param([AllowEmptyCollection()][string[]]$Lines = @())
+    $url = ''
+    foreach ($l in @($Lines)) {
+        if (([string]$l) -match '^\s*Close-out:.*\s(https://\S+)\s*$') { $url = $Matches[1] }
+    }
+    return $url
+}
+
+function Format-BwjNotesDayCloseOut {
+    <#
+        The close-out of the release-day route. With a verified URL it LEADS with that URL on a line of
+        its own and only then says the session can be cleared. Without one it says the page is still
+        owed and names the command that finishes it -- never "cleared", because the owner's expectation
+        is the page, and a receipt is what reads as the end (#4610).
+    #>
+    param(
+        [string]$Version = '',
+        [string]$Url = '',
+        [Parameter(Mandatory)][string]$RetryCommand,
+        [string]$Reason = ''
+    )
+    $v = ([string]$Version).Trim().TrimStart('v')
+    $v = if ($v -match '^\d+\.\d+\.\d+$') { "v$v" } else { 'this release' }
+    if (([string]$Url).Trim()) {
+        return @(
+            "Release notes $v -- published and verified, share this link:",
+            "  $($Url.Trim())",
+            "Close-out: lead with the link above, before the local Admin page and the GitHub release URL. Session can be cleared."
+        )
+    }
+    $out = @("The release-notes page for $v is still OWED -- the session is NOT cleared.")
+    if (([string]$Reason).Trim()) { $out += "  Why: $($Reason.Trim())" }
+    $out += "  Finish it with:"
+    $out += "    $RetryCommand"
+    return $out
+}

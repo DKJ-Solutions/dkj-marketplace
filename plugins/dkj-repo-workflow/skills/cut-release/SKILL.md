@@ -727,6 +727,13 @@ a release for a missing timestamp would be ceremony rather than a guard.
    says. Do not trust the deploy command's own output. The request for the cut covers this step, just as it
    covers publishing the release document. A repo without the seam publishes no page and skips it.
 
+   **A BWJ store answers `Get-BwjPagesConfig` instead, and there the session does not end at the cut's
+   receipt** ([#4610](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4610)). It publishes through
+   the shared pages worker, and the page is built from the finished note, so where the cut drafts a note
+   `cut-release.ps1` prints no "cleared" receipt and ends on *"The release-notes page is still OWED"*. Brief the note-writer,
+   commit the note, then run `dkj-repo-workflow-bwj`'s `publish-release-notes` skill: it builds, publishes and
+   verifies the page, and its close-out leads with the URL.
+
 6. **Name the cache refresh in the closing report — pushing the tag is not the end of a release.** A
    `github` marketplace source is a **cached clone**, and `plugin install` compares against *that*, not
    against the repo you just tagged. So the safe closing line for a consumer is one idempotent command
