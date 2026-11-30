@@ -1,7 +1,7 @@
 ---
 name: notify-live
 description: >-
-  Tell the Asana tasks of the issues a store release carried that their work is now live. Use right after a release has gone live and been cut.
+  Tell the Asana tasks of the issues a store release carried that their work is now live. Use right after a release has gone live and been cut, or with -Issue -LiveSince right after an urgent push outside the release.
 ---
 
 # notify-live -- the message after the release
@@ -41,8 +41,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
    yet, and its newest go-live block is this round's and carries the after-release marker. Every other
    issue is listed with the reason it is skipped. **An issue with no go-live block at all is owed too**
    (#4165): closed as completed, linking one task and not told yet, it gets the same plain "now live as
-   version vX.Y.Z" message, and its row reads `no block`. That is the set the cut's audience note counts
-   as solved, so the release notes and the tasks agree on who was told.
+   version vX.Y.Z" message, and its row reads `no block`. The cut's audience note draws
+   only from audience-tier entries, so this set is wider than the note: the cut's LEFT OUT comment names
+   every audience-N/A entry this skill still tells, so the writer sees the gap before posting (#4625).
 5. **The post** -- with `-Post` only: one comment per owed task, then a marker comment on the GitHub
    issue, so a second run tells nobody twice.
 
@@ -65,6 +66,33 @@ itself. `FAILED`: a network failure, a rate limit or a 5xx, and only this kind e
 Measured on a store's v3.1.0: a task the account could not see answered HTTP 400, and the old advice to
 retry could not succeed.
 
+## After an urgent push outside the release: `-Issue` and `-LiveSince`
+
+**An urgent push has no tag, so it has no range to read**
+([#4633](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4633)). Measured in a store: an issue
+shipped with `-NoResolves`, got its go-live block for the planned release, and was closed, so the closed
+message said it goes live with Monday's release. The owner then approved an urgent push and it went live
+the same day. Nothing told the task, and the next cut's run would have told it *"now live, as version
+vX.Y.Z"* a week late, under a version it did not go live in.
+
+So name the issues and the day instead of a release:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/notify-live.ps1" -Issue 622 -LiveSince 2026-11-30
+```
+
+Steps 1 and 2 are replaced by the issues you name; steps 3 to 5 are the same verdict, the same dry run and
+the same marker. So an issue whose block was already told *live* at the close is skipped, and **the next
+cut's run finds the marker and does not tell the task a second time.** The message says *"is now **live**
+(since `<day>`), ahead of the planned release."* in place of the version.
+
+- `-Issue` takes one number or a comma list (`-Issue "622,623"`), and needs `-LiveSince`. `-LiveSince` is
+  `yyyy-MM-dd`, and a day after today is refused, because the message says the work *is* live.
+- `-Version`, `-SinceTag`, `-SkipIssue` and `-LivePushRecord` are refused beside it: they all describe a
+  release range, and this route has none. Name only the issues the push actually put live.
+- **The urgent-push procedure is the store's own**, so it is the store's lens that prints this line as its
+  last step, the way `prepare-release`'s runbook prints the plain run after the cut.
+
 ## The message
 
 In the automation's form, like the closed message: the header, then
@@ -82,6 +110,8 @@ question again, which contradicted the closed message.
 | parameter | what it is for |
 |---|---|
 | `-Version <vX.Y.Z>` | the release that went live. Defaults to the highest `vX.Y.Z` tag |
+| `-Issue <n>[,<n>]` | the issues an urgent push outside the release put live, instead of a release range (#4633) |
+| `-LiveSince <yyyy-MM-dd>` | with `-Issue`: the day that push went live |
 | `-SinceTag <vX.Y.Z>` | the tag the range starts at, instead of the highest one below `-Version` |
 | `-Post` | send the messages. Without it nothing is written |
 | `-LivePushRecord <path>` | the live-push record live-preflight wrote, as edited; an issue with a `hold` path is not told |

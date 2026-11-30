@@ -279,6 +279,17 @@ Assert-True ($cutReleaseText -match "\`$bwjNotesRoute = \`$cutNote -and \(-not \
     'the BWJ pages route is read from Get-BwjPagesConfig, only where the worker seam is unanswered and the cut drafts a note'
 Assert-True ($cutReleaseText -match "if \(-not \`$bwjNotesRoute -and \(Test-FunctionDefined 'Write-CloseOutReceipt'\)\)") `
     'and on that route the cleared-receipt is not printed'
+# THE RELEASE-NOTES PUBLISH LOGIN IS PROVEN BEFORE THE GATES (#4612): refuses, no bypass, names the fix.
+$notesGateAt = $cutReleaseText.IndexOf('$notesLoginOwed = ')
+Assert-True ($notesGateAt -gt 0 -and $notesGateAt -lt $cutReleaseText.IndexOf('$catchUpCertified = $false')) `
+    'the notes-login gate sits before the lint and test gates block'
+$notesGate = $cutReleaseText.Substring([Math]::Max($notesGateAt, 0), [Math]::Min(6000, $cutReleaseText.Length - [Math]::Max($notesGateAt, 0)))
+Assert-True ($notesGate -match "\`$consumerBumps -contains \`$bumpType" -and $notesGate -match "Test-FunctionDefined 'Get-BwjPagesConfig'") `
+    'the gate applies only where the cut drafts a note and the repo answers Get-BwjPagesConfig'
+Assert-True ($notesGate -match "'-CheckAuth'" -and $notesGate -match "'-ShowUrl'") 'the gate probes publish-page with -ShowUrl then -CheckAuth'
+Assert-True ($notesGate -match "(?s)cut-release refuses.{0,1800}exit 1" -and $notesGate -match 'npx wrangler login' -and $notesGate -match 'CLOUDFLARE_API_TOKEN') `
+    'and refuses with exit 1, naming CLOUDFLARE_API_TOKEN and npx wrangler login'
+Assert-True ($notesGate -match "Resolve-PluginScript -Plugin 'dkj-repo-workflow-bwj'") 'publish-page is resolved from the bwj plugin through plugin-payload-lib'
 $followUp = [regex]::Match($cutReleaseText, '(?s)function Write-FollowUpSteps \{.*?\r?\n\}\r?\n').Value
 Assert-True ($followUp.IndexOf('Write-HandWrittenNoteSteps') -ge 0 -and $followUp.IndexOf('Write-HandWrittenNoteSteps') -lt $followUp.IndexOf('if ($bwjNotesRoute) { Write-BwjNotesPageOwed }')) `
     'the owed-page block prints after the hand-written note, as the last thing the cut says'
