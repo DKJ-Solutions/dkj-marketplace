@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**7 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4623-report-issue-names-unassigned · 20261130-101351Z
+
+`report-issue` now says when a task it created landed on nobody, and names the unanswered
+`Get-AsanaDefaultAssignee` seam as the reason, instead of staying silent (#4623). A store that never
+answered that seam sees the gap the first time it files, rather than when someone asks why a card is on
+nobody's desk.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: the filing receipt now names an unassigned Asana task and the seam to answer.
+
+**Score:** 2
+
+#### Pull Request
+
+report-issue names a task it created unassigned
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4627](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4627)
+
+---
 
 ### DEPLOY: feat/4610-bwj-cut-ends-on-notes-page · 20261130-094735Z
 
