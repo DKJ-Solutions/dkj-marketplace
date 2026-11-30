@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Inbound #4609 (one part of #4610, its item 5): `prepare-release` printed the audience notes link only under
+runbook step 9, so the preparation close-out, built from the `== summary ==` block, went out without it.
+`publish-page -CheckAuth` prints the `url :` line before it checks the login, so the link is already parsed
+even when that check refuses. Only the summary has to print it. The optional `live-preflight` and
+`notify-live` part is left to #4610, which maps the whole release-day route.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `prepare-release.ps1`: the summary leads with a `NOTES URL` line wherever `Get-BwjPagesConfig` is
+  answered, whatever else the run reports. Where the login check refused, it still prints, with that failure beside it.
+- [x] `skills/prepare-release/SKILL.md`: names the line, and says the preparation close-out relays it.
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: two static asserts, one that the line leads the summary and one that a refusal marks it.
 
 ### TEST
 
+- [x] The script parses clean, and both new assert regexes match the edited driver (checked in isolation). The full suite is `ship-pr`'s gate.
+
 ### DEPLOY: feat/4609-prepare-release-notes-url-summary
 
-**Score:**
+`prepare-release`'s `== summary ==` now leads with a `NOTES URL` line, the audience release-notes page's
+shareable link, whatever else the run reports, and the skill page has the preparation close-out relay it
+([`prepare-release`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/skills/prepare-release/SKILL.md), #4609).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A BWJ store owner preparing a release gets the shareable release-notes link in the preparation close-out,
+even when the publish login is still missing. Until now it appeared only inside runbook step 9, and the
+close-out went out without it.
+
+**Score:** 3
 
 #### Pull Request
 
