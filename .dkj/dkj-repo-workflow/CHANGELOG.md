@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**1 / 4 minor entries** <!-- pending-tally -->
+**2 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4645-seam-load-note · 20261130-210251Z
+
+`specialists-init`'s `bootstrap.ps1` now names the seam in Chris's lens load note through the resolved
+seam, not a literal ([#4645](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4645)). It prevents
+a failure that has not happened yet: the literal went stale in six consumers when the seam moved
+(#4618), and a consumer still on `.dkj/dkj-subagents/` got a note naming a file it does not have.
+`bootstrap-drift.tests.ps1` pins both seam names.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer bootstrapped on a former-family seam reads a load note that names its real `SPECIALISTS.md`;
+nobody notices unless they read that line.
+
+**Score:** 1
+
+#### Pull Request
+
+specialists-init bootstrap: name the seam path in Chris's lens load note through $seam
+
+Plugins: dkj-specialists-developers
+
+[PR #4650](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4650)
+
+---
 
 ### DEPLOY: fix/4639-vault-write-rule-older-skills · 20261130-205047Z
 
