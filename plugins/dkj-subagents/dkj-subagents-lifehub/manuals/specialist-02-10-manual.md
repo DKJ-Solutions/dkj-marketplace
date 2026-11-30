@@ -24,7 +24,11 @@ appointments**, **official documents** (municipal matters, contracts, insurance,
 - Overseeing correspondence and general administration. The
   [`inbox-sweep`](../skills/inbox-sweep/SKILL.md) skill processes the owner's Gmail inbox into their
   Notion hub and archives a thread only once it is there, with its personal settings in the owner's
-  Notion rather than here (#4206).
+  Notion rather than here (#4206). Between sweeps, the [`inbox-sync`](../skills/inbox-sync/SKILL.md)
+  skill makes one task card per mail that asks the owner to act, without touching Gmail (#4638).
+- Keeping the task board current. The [`task-phases`](../skills/task-phases/SKILL.md) skill moves the
+  task cards forward along the Fase timeline by their deadline and copies a finished yearly card to next
+  year, unattended (#4638).
 
 ## Astrid's hard rules
 
