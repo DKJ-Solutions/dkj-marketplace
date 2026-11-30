@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**9 / 9 minor entries** <!-- pending-tally -->
+**10 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4633-notify-live-urgent-push · 20261130-105616Z
+
+`notify-live` gains a route for an urgent push outside the release: `-Issue <n>[,<n>] -LiveSince
+<yyyy-MM-dd>` names the issues that push put live instead of a release range, and tells each owed task
+*"is now **live** (since <day>), ahead of the planned release."* The verdict and the marker are the
+range run's own, so the next cut's run skips a task already told rather than telling it again a week
+late under the wrong version.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store that pushes urgently outside its release can now tell the Asana requester the day it went live,
+with one command, instead of a hand-written comment the next cut would contradict.
+
+**Score:** 3
+
+#### Pull Request
+
+notify-live tells a task its issue went live in an urgent push outside the release
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4635](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4635)
+
+---
 
 ### DEPLOY: fix/4620-notes-publish-refuses-draft · 20261130-104202Z
 
