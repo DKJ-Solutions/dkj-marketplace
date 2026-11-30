@@ -1404,7 +1404,7 @@ function Get-MissingCheckSuiteRefusalNote {
         # -DiscardStderr because this output is PARSED: a gh warning merged into it would break the
         # parse and cost the note. Nothing here reads anything but an app slug, all ASCII, so the
         # console code page cannot change the answer and -Utf8 would buy nothing.
-        $suiteFacts = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @(
+        $suiteFacts = Invoke-ChecksRead -DiscardStderr -Arguments @(
             'api', "repos/$Repo/commits/$sha/check-suites")
         if ($suiteFacts.ExitCode -ne 0) { return '' }
         # THE ONE CAUSE THAT IS CHECKABLE RATHER THAN GUESSED (#1247). A conflicting PR has no
@@ -1463,7 +1463,7 @@ function Test-BranchEntryAlreadyFolded {
 function Invoke-ChecksRead {
     <#
     .SYNOPSIS
-        Run one `gh` read of the CHECKS API (`gh pr checks`, `gh api .../check-runs/...`) as the
+        Run one `gh` read of the CHECKS API (`gh pr checks`, `gh api .../check-runs/...`, `.../check-suites`) as the
         token in SHIP_CHECKS_TOKEN where one is set, and as GH_TOKEN otherwise (#4617).
 
     .DESCRIPTION

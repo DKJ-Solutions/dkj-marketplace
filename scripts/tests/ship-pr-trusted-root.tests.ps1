@@ -365,6 +365,8 @@ Assert-Equal 0 ([regex]::Matches($ShipRaw, "Invoke-NativeCapture -FilePath 'gh'[
     'no `gh pr checks` read in ship-pr.ps1 bypasses Invoke-ChecksRead'
 Assert-Equal 0 ([regex]::Matches($ShipRaw, "Invoke-NativeCapture -FilePath 'gh'[^\n]*\n?[^\n]*check-runs/").Count) `
     'and no check-runs read bypasses it either'
+Assert-Equal 0 ([regex]::Matches($ShipRaw, "Invoke-NativeCapture -FilePath 'gh'[^\n]*\n?[^\n]*check-suites").Count) `
+    'nor a check-suites read -- the never-registered refusal''s own diagnosis (#4617 review)'
 if ($checksReadText) {
     $savedGh = $env:GH_TOKEN; $hadGh = Test-Path Env:GH_TOKEN
     $savedRead = $env:SHIP_CHECKS_TOKEN; $hadRead = Test-Path Env:SHIP_CHECKS_TOKEN
