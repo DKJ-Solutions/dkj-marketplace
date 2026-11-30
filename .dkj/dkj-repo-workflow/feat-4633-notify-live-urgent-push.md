@@ -53,7 +53,7 @@ to steps 1-2 only; the verdict and the marker are reused unchanged.
 
 - [x] `dkj-repo-workflow-bwj.tests.ps1`: message form, refusals, marker suppresses the next cut's run -- 1117 asserts green
 - [x] Manual dry run against two real closed issues: named, judged, nothing written
-- [ ] Review: Victor, Sebastian, Edith
+- [x] Review: Victor (GID check hoisted, a PR number skipped by name), Sebastian (no blocking findings), Edith (the -LiveSince block wording disambiguated)
 
 ### DEPLOY: feat/4633-notify-live-urgent-push
 

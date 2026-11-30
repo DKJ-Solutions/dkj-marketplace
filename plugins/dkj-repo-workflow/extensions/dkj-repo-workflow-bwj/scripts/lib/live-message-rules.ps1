@@ -371,13 +371,12 @@ function Format-LiveMessageIssueComment {
         [string]$LiveSince = '',
         [Parameter(Mandatory = $true)][string]$Gid
     )
+    if ($Gid -notmatch '\A[0-9]+\z') { throw "Format-LiveMessageIssueComment: non-numeric task GID." }
     if ([bool]([string]$Version).Trim() -eq [bool]([string]$LiveSince).Trim()) { throw 'Format-LiveMessageIssueComment: pass exactly one of -Version and -LiveSince.' }
     if (([string]$LiveSince).Trim()) {
-        if ($Gid -notmatch '\A[0-9]+\z') { throw "Format-LiveMessageIssueComment: non-numeric task GID." }
         if ($null -eq (ConvertTo-LiveSinceDate -Value $LiveSince)) { throw 'Format-LiveMessageIssueComment: -LiveSince is not a yyyy-MM-dd date.' }
         return "$(Get-LiveMessageMarker)`nThe Asana task (https://app.asana.com/0/0/$Gid) was told this is live since $(([string]$LiveSince).Trim()), ahead of the planned release (notify-live -Issue)."
     }
-    if ($Gid -notmatch '\A[0-9]+\z') { throw "Format-LiveMessageIssueComment: non-numeric task GID." }
     $ver = if ($Version -match '^v') { $Version } else { "v$Version" }
     return "$(Get-LiveMessageMarker)`nThe Asana task (https://app.asana.com/0/0/$Gid) was told this is live as of $ver (notify-live)."
 }

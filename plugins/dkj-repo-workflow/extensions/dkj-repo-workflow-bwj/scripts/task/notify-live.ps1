@@ -26,7 +26,7 @@
       4 the verdict   Get-LiveMessageVerdict: owed only where the issue is closed as completed, links one
                       task, has not been told yet, and its newest go-live block is this round's and
                       carries the after-release marker (#3069) -- the requesters told "visible with the
-                      release". A -LiveSince block (told 'live' at the close) and a research block are
+                      release". A go-live block written with build-golive-block -LiveSince (told 'live' at the close) and a research block are
                       skipped by that same marker. An issue with NO go-live block at all is owed the
                       same plain message (#4165): the cut's audience note counts it as solved, so its
                       task is told too, and its row reads 'no block'.
@@ -361,7 +361,10 @@ foreach ($num in $issueNumbers) {
         continue
     }
     if ($heldCount[$num] -gt 0) { Write-Host "  #$num  held     $($heldCount[$num]) of its file(s) are 'hold' in the live-push record" -ForegroundColor DarkGray; continue }
-    $iv = Invoke-Native { gh issue view "$num" --repo $repoName --json state,stateReason }
+    $iv = Invoke-Native { gh issue view "$num" --repo $repoName --json state,stateReason,url }
+    # A PULL REQUEST'S NUMBER IS NOT AN ISSUE (#4633): gh issue view answers for a PR too, and -Issue is typed
+    # by hand. Asked before the comment read, which fails on a PR and would report it as unread.
+    if ($iv.Code -eq 0 -and ($iv.Lines -join "`n") -match '"url"\s*:\s*"[^"]*/pull/\d+"') { Write-Host "  #$num  skipped  a pull request, not an issue" -ForegroundColor DarkGray; continue }
     $state = Read-AsanaIssueBlockState -Owner $owner -Repo $name -Number $num -WorkingDirectory $repoRoot
     if ($iv.Code -ne 0 -or -not $state.Ok) {
         $readFailures++
