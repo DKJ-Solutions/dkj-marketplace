@@ -666,6 +666,26 @@ Assert-True ($recPath -ne (Get-BwjPagePublishRecordPath -AccountId 'acct' -Names
 Assert-True ($scriptText -match '(?s)Publish-BwjKvValue -Key \$u\.Key -Path \$u\.Path\s+\$record\[') 'the record is written AFTER the read-back, so a skip rests on the same proof an upload ends in'
 Assert-True ($scriptText -match '(?s)if \(-not \$All -and \(Test-Path -LiteralPath \$recordPath') '-All ignores the record'
 
+# --- #4620: a note still carrying the cut's DRAFT comment is refused before it goes public -----------
+$draftHint = '<!-- DRAFT. One item per solved task: an audience entry that is live, changed the storefront, and' + "`n" + '     closed an issue. Delete this comment when you are done. -->'
+Assert-True (Test-BwjNoteIsDraft -Text ("## What changed`n`n" + $draftHint + "`n`n- [Test the app](https://x)")) 'the cut''s DRAFT comment marks a note as a draft'
+Assert-True (Test-BwjNoteIsDraft -Text '<!--DRAFT. tier-2 -->') '...with or without the space after the comment opener'
+Assert-True (-not (Test-BwjNoteIsDraft -Text "## What changed`n`nThe DRAFT banner on the cart page is gone.")) 'the word DRAFT in prose is not the marker'
+Assert-True (-not (Test-BwjNoteIsDraft -Text '<!-- DRAFTS are kept elsewhere -->')) '...nor a comment whose word only starts with it'
+Assert-True (-not (Test-BwjNoteIsDraft -Text '')) 'an empty note is not a draft'
+
+$draftRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('bwj-draft-notes-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path (Join-Path $draftRoot '3.x') | Out-Null
+[System.IO.File]::WriteAllText((Join-Path $draftRoot '3.x\3.3.0.md'), "# Release notes v3.3.0`n`n$draftHint`n")
+[System.IO.File]::WriteAllText((Join-Path $draftRoot '3.x\3.2.0.md'), "# Release notes v3.2.0`n`nWritten by hand.`n")
+$foundDrafts = @(Find-BwjDraftNotes -NoteRoot $draftRoot -Releases @('v3.3.0', 'v3.2.0', 'v3.1.0'))
+Assert-Equal 1 $foundDrafts.Count 'only the note still carrying the DRAFT comment is found'
+Assert-Equal '3.x/3.3.0.md' ([string]$foundDrafts[0]) '...named by its path under the note root'
+Assert-Equal 0 @(Find-BwjDraftNotes -NoteRoot $draftRoot -Releases @('v3.2.0')).Count 'a hand-written note passes'
+Assert-Equal 0 @(Find-BwjDraftNotes -NoteRoot (Join-Path $draftRoot 'absent') -Releases @('v3.3.0')).Count 'a missing note root finds nothing rather than throwing'
+Remove-Item -LiteralPath $draftRoot -Recurse -Force -ErrorAction SilentlyContinue
+Assert-True ($scriptText -match '(?s)Find-BwjDraftNotes -NoteRoot \$noteRoot -Releases \$releases.+?throw.+?if \(\$DryRun\)') 'publish-page refuses a draft note before -DryRun, so a dry run shows the refusal too'
+
 if (Test-Path -LiteralPath $Fixture) { Remove-Item -LiteralPath $Fixture -Recurse -Force -ErrorAction SilentlyContinue }
 
 Write-Host ''

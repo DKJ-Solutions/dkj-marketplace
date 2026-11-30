@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Issue #4620: at a store's v3.3.0 the audience note was published while it still carried the cut's
+`<!-- DRAFT. ... -->` comment. The guard sits in `publish-page -Kind notes`, not in the builder:
+Admin builds the same page locally, and that is where the draft gets reviewed, so a builder refusal
+would break the review. Complements #4610's commit-subject check on its own release-day route. This
+one reads the note itself, so it holds for every route that publishes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Test-BwjNoteIsDraft` (pure) and `Find-BwjDraftNotes` in `page-publish-rules.ps1`
+- [x] `publish-page.ps1` refuses a notes publish naming every draft note, before `-DryRun`
+- [x] `publish-page` SKILL.md states the refusal and the way out
 
 ### TEST
 
+- [x] `bwj-page-publish.tests.ps1`: marker vs prose, the two-note fixture, the absent root, and the
+      refusal sitting before `-DryRun` (232 pass, 0 fail standalone)
+
 ### DEPLOY: fix/4620-notes-publish-refuses-draft
 
-**Score:**
+`publish-page -Kind notes` (dkj-repo-workflow-bwj) now refuses to publish while any release note in
+the set still carries the cut's `<!-- DRAFT. ... -->` comment. The refusal names each such note
+(`3.x/3.3.0.md`) and the way out, and a `-DryRun` shows it too. The builder still renders drafts, so
+Admin keeps showing them for review. See #4620.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+For a BWJ store maintainer: an unedited release-note draft can no longer go out on the public
+notes page by accident. The publish stops, names the note, and says to finish the hand-written pass
+first. Until now, raw issue titles and internal test items reached everyone holding the link.
+
+**Score:** 3
 
 #### Pull Request
 
