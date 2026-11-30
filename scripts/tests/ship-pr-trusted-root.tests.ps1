@@ -350,6 +350,53 @@ if ($foldArmText) {
 # needs a real 'origin' remote a genuinely merged PR could fast-forward against, which is exactly the
 # live-run gap this file's own header names.
 
+# ====================================================================================================
+# PART 4 -- Invoke-ChecksRead reads the checks as SHIP_CHECKS_TOKEN and gives GH_TOKEN back (#4617)
+# ====================================================================================================
+# A fine-grained PAT is offered no Checks permission, so the merge-on-green sweep hands ship-pr the job
+# token as SHIP_CHECKS_TOKEN. The real function is extracted verbatim and run against a stub
+# Invoke-NativeCapture that reports which GH_TOKEN the child would have inherited -- the swap and the
+# restore are the whole behaviour, and neither needs gh.
+Write-Host ''
+Write-Host 'Part 4: Invoke-ChecksRead, extracted verbatim, swaps GH_TOKEN for one child only (#4617)' -ForegroundColor Cyan
+$checksReadText = Get-BalancedBlock -Text $ShipRaw -StartPattern 'function Invoke-ChecksRead\s*\{'
+Assert-True ([bool]$checksReadText) 'Invoke-ChecksRead is extracted verbatim from ship-pr.ps1 (brace-balanced)'
+Assert-Equal 0 ([regex]::Matches($ShipRaw, "Invoke-NativeCapture -FilePath 'gh'[^\n]*\n?[^\n]*'pr', 'checks'").Count) `
+    'no `gh pr checks` read in ship-pr.ps1 bypasses Invoke-ChecksRead'
+Assert-Equal 0 ([regex]::Matches($ShipRaw, "Invoke-NativeCapture -FilePath 'gh'[^\n]*\n?[^\n]*check-runs/").Count) `
+    'and no check-runs read bypasses it either'
+if ($checksReadText) {
+    $savedGh = $env:GH_TOKEN; $hadGh = Test-Path Env:GH_TOKEN
+    $savedRead = $env:SHIP_CHECKS_TOKEN; $hadRead = Test-Path Env:SHIP_CHECKS_TOKEN
+    try {
+        $probeResult = & {
+            function Invoke-NativeCapture { param($FilePath, $Arguments, [switch]$DiscardStderr, $TimeoutSeconds)
+                [pscustomobject]@{ Token = $env:GH_TOKEN; FilePath = $FilePath; Args = ($Arguments -join ' '); Discard = [bool]$DiscardStderr; Timeout = $TimeoutSeconds } }
+            . ([scriptblock]::Create($checksReadText))
+            $env:GH_TOKEN = 'pat-token'
+            $env:SHIP_CHECKS_TOKEN = 'job-token'
+            $a = Invoke-ChecksRead -Arguments @('pr', 'checks', '7') -DiscardStderr -TimeoutSeconds 30
+            $afterA = $env:GH_TOKEN
+            Remove-Item Env:SHIP_CHECKS_TOKEN
+            $b = Invoke-ChecksRead -Arguments @('pr', 'checks', '7')
+            Remove-Item Env:GH_TOKEN
+            $env:SHIP_CHECKS_TOKEN = 'job-token'
+            $c = Invoke-ChecksRead -Arguments @('pr', 'checks', '7')
+            $afterC = Test-Path Env:GH_TOKEN
+            [pscustomobject]@{ A = $a; AfterA = $afterA; B = $b; C = $c; AfterC = $afterC }
+        }
+        Assert-Equal 'job-token' $probeResult.A.Token 'with SHIP_CHECKS_TOKEN set, the check read runs as that token'
+        Assert-Equal 'gh|pr checks 7|True|30' "$($probeResult.A.FilePath)|$($probeResult.A.Args)|$($probeResult.A.Discard)|$($probeResult.A.Timeout)" 'and passes gh, the arguments, -DiscardStderr and -TimeoutSeconds through'
+        Assert-Equal 'pat-token' $probeResult.AfterA 'and GH_TOKEN is the PAT again afterwards, for the writes that follow'
+        Assert-Equal 'pat-token' $probeResult.B.Token 'without SHIP_CHECKS_TOKEN (a session), the read runs as GH_TOKEN, unchanged'
+        Assert-Equal 'job-token' $probeResult.C.Token 'with no GH_TOKEN at all, the read still runs as SHIP_CHECKS_TOKEN'
+        Assert-Equal 'False' "$($probeResult.AfterC)" 'and GH_TOKEN is left unset again, not created'
+    } finally {
+        if ($hadGh) { $env:GH_TOKEN = $savedGh } else { Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue }
+        if ($hadRead) { $env:SHIP_CHECKS_TOKEN = $savedRead } else { Remove-Item Env:SHIP_CHECKS_TOKEN -ErrorAction SilentlyContinue }
+    }
+}
+
 foreach ($f in ($script:fixtures | Select-Object -Unique)) {
     if ($f -and (Test-Path -LiteralPath $f)) { Remove-Item -Recurse -Force -LiteralPath $f -ErrorAction SilentlyContinue }
 }

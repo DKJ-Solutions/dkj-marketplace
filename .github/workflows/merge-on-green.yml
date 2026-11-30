@@ -352,6 +352,8 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.FOLD_PUSH_TOKEN }}
+          # The check reads go out under the job token (#4617): a fine-grained PAT cannot read checks.
+          SHIP_CHECKS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           CLAUDE_PROJECT_DIR: ${{ github.workspace }}/pr-branch
           SHIP_BRANCH: ${{ needs.pick.outputs.branch }}

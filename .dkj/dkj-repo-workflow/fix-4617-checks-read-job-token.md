@@ -39,21 +39,44 @@
 
 ### PLAN
 
+#4617: a fine-grained PAT is offered no Checks permission (GitHub Apps only, and GitHub's own token docs
+list the Checks API as a fine-grained-token gap), so #4447's four documented scopes cannot be set and
+ship-pr under FOLD_PUSH_TOKEN cannot read check runs in a private repo. The issue's second option is
+taken: the check reads go out under the job token.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `ship-pr.ps1`: `Invoke-ChecksRead` runs every Checks-API read (the six `gh pr checks` calls and the
+  annotations read) as `SHIP_CHECKS_TOKEN` when set, restoring `GH_TOKEN` in `finally`
+- [x] Runner template (`ci-floor-runners-lib.ps1`) and this repo's own `merge-on-green.yml`: the Ship it
+  step sets `SHIP_CHECKS_TOKEN: ${{ secrets.GITHUB_TOKEN }}`; the header names two PAT read scopes
+- [x] `adopt-ci-floor.ps1`: printout corrected, and a `[checks-token]` advisory for a runner placed before this
+- [x] `adopt-dkj-repo-workflow` skill: the scope paragraph corrected, with the one-line repair for old runners
 
 ### TEST
 
+- [x] `ship-pr-trusted-root.tests.ps1` Part 4: the extracted function swaps and restores the token, and no
+  check read in ship-pr bypasses it
+- [x] `adopt-ci-floor.tests.ps1`: scope wording, the Ship it step's two tokens, and the advisory
+- [x] Full lint + test gate through open-pr
+
 ### DEPLOY: fix/4617-checks-read-job-token
 
-**Score:**
+The merge-on-green sweep now reads a pull request's checks with the workflow's own job token, so a
+fine-grained PAT stored as `FOLD_PUSH_TOKEN` only has to write, plus read Actions and Issues. #4447 had
+asked for a Checks scope on that PAT, which GitHub does not offer on a fine-grained token at all.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+In a private repository the sweep could not merge a green pull request with any fine-grained PAT,
+because no settable scope let it read check runs. A runner adopted from this release on reads them with
+the job token. An existing runner needs one line, `SHIP_CHECKS_TOKEN: ${{ secrets.GITHUB_TOKEN }}`, under
+its Ship it step's `env:`, and re-running `adopt-ci-floor` names a runner that lacks it.
+
+**Score:** 4
 
 #### Pull Request
 
 merge-on-green reads checks with the job token, since a fine-grained PAT has no Checks permission
-

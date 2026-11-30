@@ -850,13 +850,18 @@ silence your CI on the trunk and the fold and resolves runners, all at once. Wit
 fails with a 403, loudly, and nothing is merged. It is not queue machinery: under a queue `ship-pr`
 enqueues instead of refusing, so nothing gets armed.
 
-**And it reads as that token too, so it needs four read scopes: `Checks`, `Commit statuses`, `Actions`
-and `Issues`, each `Read-only`** (#4447). The job's `permissions:` block lends them to the picker, which
-runs on `GITHUB_TOKEN`, but the Ship it step runs `ship-pr` under `FOLD_PUSH_TOKEN`, and `ship-pr` reads the
-required check through the status-check rollup and the issues it closes through `gh issue`. A token
-without them reads zero checks on every poll, so a green required check "never registered" and the sweep
-refuses after 1800s; measured five sweeps running in a private consumer. A public repository's checks
-and issues are readable without them, so the gap shows only in a private one.
+**And it reads as that token too, so it needs two read scopes: `Actions` and `Issues`, each
+`Read-only`** (#4447, #4617). The Ship it step runs `ship-pr` under `FOLD_PUSH_TOKEN`, and `ship-pr`
+reads workflow runs and the issues it closes as that token. **The checks are the exception, because a
+fine-grained PAT cannot read them**: its repository permissions offer no `Checks` at all (GitHub Apps
+only), so a PAT reads zero check runs on every poll, a green required check "never registered", and the
+sweep refuses after 1800s; measured five sweeps running in a private consumer. So the Ship it step also
+hands `ship-pr` the job token as `SHIP_CHECKS_TOKEN`, and every check read goes out under that, on the
+job's own `checks: read` and `statuses: read`. The PAT only writes, and reads runs and issues. **A runner
+you adopted before #4617 lacks that `SHIP_CHECKS_TOKEN` line**: add
+`SHIP_CHECKS_TOKEN: ${{ secrets.GITHUB_TOKEN }}` under the Ship it step's `env:`, or delete the file and
+re-run with `-Apply`. A public repository's checks and issues are readable without any of this, so the
+gap shows only in a private one.
 
 ### A fifth runner: close-parked-recurrences.yml (issue #3422)
 
