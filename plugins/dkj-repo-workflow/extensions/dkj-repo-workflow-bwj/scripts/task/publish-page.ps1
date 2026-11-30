@@ -541,6 +541,19 @@ if (Test-BwjPageKindPaged -Kind $Kind) {
                    Where-Object { Test-BwjPageRelease -Release $_.BaseName } | Sort-Object Name)
     }
     $releases = @($files | ForEach-Object { $_.BaseName })
+    # A NOTE STILL CARRYING THE CUT'S DRAFT COMMENT IS NOT PUBLISHABLE (#4620). The builder renders it
+    # all the same -- Admin shows the draft locally, which is where it is reviewed -- so the refusal sits
+    # here, at the one step that makes it public. Before -DryRun, so a dry run shows it too.
+    if ($Kind -eq 'notes') {
+        $drafts = @(Find-BwjDraftNotes -NoteRoot $noteRoot -Releases $releases)
+        if ($drafts.Count) {
+            throw ("$($drafts.Count) release note(s) still carry the cut's DRAFT comment: " +
+                   "$($drafts -join ', ') (under $($config.NoteRoot)). The hand-written pass has not " +
+                   "landed, and publishing would put the unedited draft on the public page. Finish the " +
+                   "note, delete the DRAFT comment, commit it as 'release: vX.Y.Z release notes', rebuild " +
+                   "the page and publish again.")
+        }
+    }
     $set = @($files) + @(Get-Item -LiteralPath $Html)
     for ($i = 0; $i -lt $set.Count; $i++) {
         $f = $set[$i]

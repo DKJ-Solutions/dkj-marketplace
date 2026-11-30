@@ -270,6 +270,48 @@ function Find-BwjDeadPageLinks {
     return $dead.ToArray()
 }
 
+function Test-BwjNoteIsDraft {
+    <#
+        Pure: does this hand-written release note still carry the cut's DRAFT comment? cut-release drafts
+        the audience section under an HTML comment that opens with 'DRAFT.' and ends "Delete this comment
+        when you are done" (Build-ReleaseNoteDraft's HintTasks / HintAudience). Its presence means the
+        hand-written pass never landed, so the note is not publishable: measured at a store's v3.3.0
+        (#4620), where the draft -- raw issue titles, an internal test item, no prose -- went out on the
+        public notes page without a word.
+        Only the comment is matched, never the word in prose: '<!--', optional space, 'DRAFT' as a word.
+    #>
+    param([AllowEmptyString()][string]$Text = '')
+    return [regex]::IsMatch([string]$Text, '<!--\s*DRAFT\b')
+}
+
+function Find-BwjDraftNotes {
+    <#
+        Every release in -Releases ('v3.3.0') whose note under -NoteRoot is still the cut's draft, as the
+        note's path relative to -NoteRoot. Empty means none is. A release with no note file is not this
+        function's business: the builder renders only releases that have one. Reads the note files; the
+        judgement is Test-BwjNoteIsDraft's.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$NoteRoot,
+        [AllowEmptyCollection()][string[]]$Releases = @()
+    )
+    $found = New-Object System.Collections.Generic.List[string]
+    if (-not (Test-Path -LiteralPath $NoteRoot -PathType Container)) { return $found.ToArray() }
+    $root = (Resolve-Path -LiteralPath $NoteRoot).Path.TrimEnd('\')
+    foreach ($r in @($Releases)) {
+        $v = ([string]$r).Trim().TrimStart('v')
+        if (-not $v) { continue }
+        foreach ($f in @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter "$v.md" -ErrorAction SilentlyContinue)) {
+            $text = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
+            if (Test-BwjNoteIsDraft -Text $text) {
+                $found.Add(($f.FullName.Substring($root.Length + 1) -replace '\\', '/'))
+            }
+        }
+    }
+    # Unrolled, so an empty answer is no output at all: wrap the call in @( ).
+    return $found.ToArray()
+}
+
 function Get-BwjPageUrl {
     <# The link a colleague receives: <base>/<kind>/<token>. #>
     param(
