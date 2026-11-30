@@ -128,6 +128,63 @@ try {
         if ($rm.ExitCode -ne 0) { Write-Host "  [NOTE] could not remove the junction: $($rm.Output | Out-String)" -ForegroundColor Yellow }
     }
 
+    # --- 4c. Relative links the move breaks are repointed; the ones it does not are left byte for byte (#4643) ---
+    # The shapes measured in #4618 step 4: a rule linking into the seam, a deeper README linking into it, and
+    # (the BWJ stores) a lens linking out to .claude/rules/. A lens-to-lens link, a link to the repo root, a
+    # URL, an anchor, a fenced example and prose in backticks must not change.
+    $l = Join-Path $Fixture 'links'
+    New-Item -ItemType Directory -Path (Join-Path $l '.claude\specialists\lenses') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $l '.claude\rules') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $l 'scripts\vault') -Force | Out-Null
+    # CLAUDE.md carries the import line (step 2) AND a link (step 4): the link write must not undo step 2
+    # (Victor's and Sebastian's review: the plan once wrote its pre-move snapshot back over it).
+    [System.IO.File]::WriteAllText((Join-Path $l 'CLAUDE.md'), "@.claude/specialists/SPECIALISTS.md`n`nSee [the roster](.claude/specialists/SPECIALISTS.md).`n", $Utf8NoBom)
+    # A Latin-1 file with a link into the seam: not UTF-8, so it is skipped rather than corrupted.
+    [System.IO.File]::WriteAllBytes((Join-Path $l 'latin1.md'), [byte[]](@(0x63, 0x61, 0x66, 0xE9, 0x20) + [System.Text.Encoding]::ASCII.GetBytes("[r](.claude/specialists/SPECIALISTS.md)`n")))
+    [System.IO.File]::WriteAllText((Join-Path $l '.claude\specialists\SPECIALISTS.md'), "# Roster`n`n@lenses/a-lens.md`n[a](lenses/a-lens.md)`n", $Utf8NoBom)
+    $lensText = "# Lens`r`n" +
+        "See [the facts](../../rules/this-repo.md#language) and [b](b-lens.md).`r`n" +
+        "Root: [x](../../../scripts/x.ps1), [web](https://example.invalid/a), [top](#lens).`r`n" +
+        "[facts]: ../../rules/this-repo.md`r`n" +
+        "``````text`r`n[fenced](../../rules/this-repo.md)`r`n```````r`n"
+    [System.IO.File]::WriteAllText((Join-Path $l '.claude\specialists\lenses\a-lens.md'), $lensText, $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $l '.claude\specialists\lenses\b-lens.md'), "# B`n", $Utf8NoBom)
+    $ruleText = "# Facts`n`nRoster: [roster](../specialists/SPECIALISTS.md), lens [a](../specialists/lenses/a-lens.md#top).`n" +
+        "Prose: ``CLAUDE.md imports .claude/specialists/SPECIALISTS.md`` stays.`n"
+    [System.IO.File]::WriteAllText((Join-Path $l '.claude\rules\this-repo.md'), $ruleText, $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $l 'scripts\vault\README.md'), "[lens](../../.claude/specialists/lenses/a-lens.md)`n", $Utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $l '.gitignore'), "!.claude/specialists/`n", $Utf8NoBom)
+    Invoke-Git -Root $l -GitArgs @('init', '-q') | Out-Null
+    Invoke-Git -Root $l -GitArgs @('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'add', '-A') | Out-Null
+    Invoke-Git -Root $l -GitArgs @('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'init') | Out-Null
+
+    $ruleBefore = [System.IO.File]::ReadAllText((Join-Path $l '.claude\rules\this-repo.md'))
+    $ld = Invoke-MoveSeam -Root $l
+    Assert-True ($ld.Out -match '\[repoint\]' -and $ld.Out -match 'this-repo\.md: 2 link') 'links dry run: names the rule and its two links'
+    Assert-Equal $ruleBefore ([System.IO.File]::ReadAllText((Join-Path $l '.claude\rules\this-repo.md'))) 'links dry run: the rule is untouched'
+
+    $la = Invoke-MoveSeam -Root $l -Apply
+    Assert-Equal 0 $la.Code 'links apply: exit 0'
+    Assert-Equal "@.dkj/dkj-specialists/SPECIALISTS.md`n`nSee [the roster](.dkj/dkj-specialists/SPECIALISTS.md).`n" ([System.IO.File]::ReadAllText((Join-Path $l 'CLAUDE.md'))) 'links apply: CLAUDE.md keeps the repointed import AND gets its link repointed'
+    $latin = [System.IO.File]::ReadAllBytes((Join-Path $l 'latin1.md'))
+    Assert-True ($latin[3] -eq 0xE9 -and [System.Text.Encoding]::ASCII.GetString($latin, 5, $latin.Length - 5).Contains('.claude/specialists/')) 'links apply: a non-UTF-8 file is left byte for byte, not corrupted'
+    $rule = [System.IO.File]::ReadAllText((Join-Path $l '.claude\rules\this-repo.md'))
+    Assert-True ($rule.Contains('[roster](../../.dkj/dkj-specialists/SPECIALISTS.md)')) 'links apply: a rule link into the seam names the new folder'
+    Assert-True ($rule.Contains('[a](../../.dkj/dkj-specialists/lenses/a-lens.md#top)')) 'links apply: the anchor survives the repoint'
+    Assert-True ($rule.Contains('`CLAUDE.md imports .claude/specialists/SPECIALISTS.md` stays.')) 'links apply: prose naming the old folder is left alone'
+    $readme = [System.IO.File]::ReadAllText((Join-Path $l 'scripts\vault\README.md'))
+    Assert-Equal "[lens](../../.dkj/dkj-specialists/lenses/a-lens.md)`n" $readme 'links apply: a deeper file outside the seam is repointed too'
+    $lens = [System.IO.File]::ReadAllText((Join-Path $l '.dkj\dkj-specialists\lenses\a-lens.md'))
+    Assert-True ($lens.Contains('[the facts](../../../.claude/rules/this-repo.md#language)')) 'links apply: a lens link out to .claude/rules/ gains the climb and the .claude/ segment'
+    Assert-True ($lens.Contains("[facts]: ../../../.claude/rules/this-repo.md" + [char]13)) 'links apply: a reference definition is repointed, CRLF kept'
+    Assert-True ($lens.Contains('[b](b-lens.md)')) 'links apply: a lens-to-lens link is left alone'
+    Assert-True ($lens.Contains('[x](../../../scripts/x.ps1)')) 'links apply: a link to the repo root is left alone'
+    Assert-True ($lens.Contains('[web](https://example.invalid/a)') -and $lens.Contains('[top](#lens)')) 'links apply: a URL and a bare anchor are left alone'
+    Assert-True ($lens.Contains("[fenced](../../rules/this-repo.md)")) 'links apply: a link inside a code fence is left alone'
+    Assert-Equal "# Roster`n`n@lenses/a-lens.md`n[a](lenses/a-lens.md)`n" ([System.IO.File]::ReadAllText((Join-Path $l '.dkj\dkj-specialists\SPECIALISTS.md'))) 'links apply: the roster, all links internal, is byte for byte unchanged'
+    Assert-True ($la.Out -match '\[note\]\s+\.gitignore still names') 'links apply: a .gitignore line naming the old folder is named, not written'
+    Assert-Equal "!.claude/specialists/`n" ([System.IO.File]::ReadAllText((Join-Path $l '.gitignore'))) 'links apply: the .gitignore is untouched'
+
     # --- 5. No seam at all: nothing to do -----------------------------------------------------------
     $n = Join-Path $Fixture 'none'
     New-Item -ItemType Directory -Path $n -Force | Out-Null
