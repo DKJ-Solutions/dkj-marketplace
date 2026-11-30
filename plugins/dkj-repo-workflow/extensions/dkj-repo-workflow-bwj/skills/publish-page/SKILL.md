@@ -64,6 +64,12 @@ before that line has nothing to share yet.
 index of cards and, in the `release-notes/` folder beside it, one page per release, and every card
 links to its release's own page. So `-Kind notes` uploads the whole set: each release page under
 `notes:<token>/v<x.y.z>` and the index **last** under `notes:<token>`, each read back and compared.
+**Every key is uploaded before any is read back**
+([#4622](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4622)), and the read-back waits out
+KV's propagation: an overwrite read back at once can still answer the key's previous bytes, so a key
+that does not match yet is read again every 10 s for up to 90 s. Only then is the run refused, and the
+refusal names every key that was not uploaded or not proven, so none is left behind unnamed. A re-run
+repeats only those, because the verified ones are skipped.
 The builder's links carry Admin's address (`/release-notes/v<x.y.z>`), and the publish moves them
 onto the worker's route (`/notes/<token>/v<x.y.z>`) in its own copy. The page is not rebuilt for the
 worker, because Admin serves the same folder. **Before anything is uploaded, every site-absolute link

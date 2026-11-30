@@ -287,6 +287,12 @@ function Invoke-PublishPage {
     if (-not $RecordDir) { $RecordDir = Join-Path $Fixture "record-$([guid]::NewGuid().ToString('n'))" }
     $savedRecordDir = $env:BWJ_PAGE_RECORD_DIR
     $env:BWJ_PAGE_RECORD_DIR = $RecordDir
+    # The read-back's wait (#4622) is set to nothing by default, so a refusal does not sit out 90 s;
+    # a scenario that needs the wait sets BWJ_PAGE_READBACK_DEADLINE itself before calling.
+    $savedInterval = $env:BWJ_PAGE_READBACK_INTERVAL
+    $savedDeadline = $env:BWJ_PAGE_READBACK_DEADLINE
+    $env:BWJ_PAGE_READBACK_INTERVAL = '0'
+    if (-not $savedDeadline) { $env:BWJ_PAGE_READBACK_DEADLINE = '0' }
     $prev = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
@@ -295,6 +301,8 @@ function Invoke-PublishPage {
     } finally {
         $ErrorActionPreference = $prev
         $env:BWJ_PAGE_RECORD_DIR = $savedRecordDir
+        $env:BWJ_PAGE_READBACK_INTERVAL = $savedInterval
+        $env:BWJ_PAGE_READBACK_DEADLINE = $savedDeadline
     }
     $err = ''
     if (Test-Path -LiteralPath $errFile) {
@@ -386,13 +394,27 @@ $shimList  = Join-Path $Fixture 'shim-list.json'
 $shim = "@echo off`r`n" +
         "echo %* [acct=%CLOUDFLARE_ACCOUNT_ID%]>>`"%FAKE_WRANGLER_LOG%`"`r`n" +
         "if `"%~3`"==`"whoami`" ( echo ^| Account ^| %FAKE_WRANGLER_ACCOUNT% ^| & exit /b 0 )`r`n" +
-        "if `"%~5`"==`"put`" ( copy /y `"%~8`" `"%FAKE_WRANGLER_STORE%`" >nul & exit /b 0 )`r`n" +
+        "if `"%~5`"==`"put`" goto put`r`n" +
         "if `"%~5`"==`"get`" goto get`r`n" +
         "if `"%~5`"==`"list`" ( type `"%FAKE_WRANGLER_LISTFILE%`" & exit /b 0 )`r`n" +
         "if `"%~5`"==`"delete`" goto del`r`n" +
         "exit /b 9`r`n" +
+        # ONE FILE PER KEY as well as the last-put store (#4622): every key of a set is put before any is
+        # read back, so a single shared file would answer every read-back with the last page put.
+        ":put`r`n" +
+        "set `"k=%~6`"`r`n" +
+        "set `"k=%k::=_%`"`r`n" +
+        "set `"k=%k:/=_%`"`r`n" +
+        "copy /y `"%~8`" `"%FAKE_WRANGLER_STORE%`" >nul`r`n" +
+        "copy /y `"%~8`" `"%FAKE_WRANGLER_STORE%-%k%`" >nul`r`n" +
+        "exit /b 0`r`n" +
         ":get`r`n" +
-        "if `"%FAKE_WRANGLER_TAMPER%`"==`"1`" ( echo tampered ) else ( type `"%FAKE_WRANGLER_STORE%`" )`r`n" +
+        "if exist `"%FAKE_WRANGLER_STALEFILE%`" ( type `"%FAKE_WRANGLER_STALEFILE%`" & del `"%FAKE_WRANGLER_STALEFILE%`" & exit /b 0 )`r`n" +
+        "if `"%FAKE_WRANGLER_TAMPER%`"==`"1`" ( echo tampered & exit /b 0 )`r`n" +
+        "set `"k=%~6`"`r`n" +
+        "set `"k=%k::=_%`"`r`n" +
+        "set `"k=%k:/=_%`"`r`n" +
+        "if exist `"%FAKE_WRANGLER_STORE%-%k%`" ( type `"%FAKE_WRANGLER_STORE%-%k%`" ) else ( type `"%FAKE_WRANGLER_STORE%`" )`r`n" +
         "exit /b 0`r`n" +
         ":del`r`n" +
         "if not `"%FAKE_WRANGLER_KEEP%`"==`"1`" echo []>`"%FAKE_WRANGLER_LISTFILE%`"`r`n" +
@@ -402,9 +424,11 @@ $shim = "@echo off`r`n" +
 function Invoke-WranglerRoute {
     # -ScriptArgs replaces the publish's own arguments, for the -RetireToken cases (#3506); -Keep makes the
     # shim's delete leave the listing as it was, the lagging-listing case.
-    param([string]$Account, [string]$Tamper = '', [string]$HtmlPath = '', [string[]]$ScriptArgs = @(), [string]$Keep = '', [string]$RecordDir = '')
+    # -StaleFile: a file the shim's first read-back answers instead of the store, then deletes -- an overwrite
+    # still propagating (#4622).
+    param([string]$Account, [string]$Tamper = '', [string]$HtmlPath = '', [string[]]$ScriptArgs = @(), [string]$Keep = '', [string]$RecordDir = '', [string]$StaleFile = '')
     $saved = @{}
-    foreach ($n in 'PATH', 'CLOUDFLARE_API_TOKEN', 'FAKE_WRANGLER_ACCOUNT', 'FAKE_WRANGLER_STORE', 'FAKE_WRANGLER_LOG', 'FAKE_WRANGLER_TAMPER', 'FAKE_WRANGLER_LISTFILE', 'FAKE_WRANGLER_KEEP') {
+    foreach ($n in 'PATH', 'CLOUDFLARE_API_TOKEN', 'FAKE_WRANGLER_ACCOUNT', 'FAKE_WRANGLER_STORE', 'FAKE_WRANGLER_LOG', 'FAKE_WRANGLER_TAMPER', 'FAKE_WRANGLER_LISTFILE', 'FAKE_WRANGLER_KEEP', 'FAKE_WRANGLER_STALEFILE') {
         $saved[$n] = [Environment]::GetEnvironmentVariable($n, 'Process')
     }
     try {
@@ -416,6 +440,7 @@ function Invoke-WranglerRoute {
         $env:FAKE_WRANGLER_TAMPER = $Tamper
         $env:FAKE_WRANGLER_LISTFILE = $shimList
         $env:FAKE_WRANGLER_KEEP = $Keep
+        $env:FAKE_WRANGLER_STALEFILE = if ($StaleFile) { $StaleFile } else { Join-Path $Fixture 'no-stale-file' }
         if (Test-Path -LiteralPath $shimLog) { Remove-Item -LiteralPath $shimLog -Force }
         $a = @('-Kind', 'notes')
         if ($HtmlPath) { $a += @('-Html', $HtmlPath) }
@@ -447,6 +472,18 @@ Assert-True ($log -notlike '*kv key put*') '...before anything was uploaded'
 $tampered = Invoke-WranglerRoute -Account $HexA -Tamper '1'
 Assert-True ($tampered.ExitCode -ne 0) 'a read-back through wrangler that differs from the upload fails the publish'
 Assert-True ($tampered.Text -like '*different bytes than were uploaded*') '...naming both hashes, as the API route does'
+Assert-True ($tampered.Text -like "*notes:$writtenToken*" -and $tampered.Text -like '*do not send the link on*') '...naming the key it could not prove, and that the link is not to be sent (#4622)'
+
+# #4622: an OVERWRITE read back at once answers the key's previous bytes. The run reads again instead of
+# refusing, and passes once KV answers the uploaded bytes.
+$staleFile = Join-Path $Fixture 'stale-once.html'
+[System.IO.File]::WriteAllText($staleFile, '<html>the previous release page</html>')
+$savedDeadlineEnv = $env:BWJ_PAGE_READBACK_DEADLINE
+$env:BWJ_PAGE_READBACK_DEADLINE = '30'
+try { $propagating = Invoke-WranglerRoute -Account $HexA -StaleFile $staleFile } finally { $env:BWJ_PAGE_READBACK_DEADLINE = $savedDeadlineEnv }
+Assert-Equal 0 $propagating.ExitCode 'a read-back that first answers the previous bytes, then the uploaded ones, publishes (#4622)'
+Assert-True ($propagating.Text -like '*waiting : KV does not answer 1 page(s)*') '...and says it is waiting while it reads again'
+Assert-True (-not (Test-Path -LiteralPath $staleFile)) '...the stale answer was actually served once (the fixture is spent)'
 
 # #4160, END TO END: one record folder across runs. The second publish of the same bytes uploads nothing,
 # -All uploads anyway, and a failed read-back records nothing, so the next run uploads again.
@@ -688,7 +725,33 @@ $recPath = Get-BwjPagePublishRecordPath -AccountId 'acct' -NamespaceId 'ns' -Bas
 Assert-True ($recPath.StartsWith('C:\base\dkj-repo-workflow\publish-page\') -and $recPath.EndsWith('.json')) 'the record lives under the user''s own folder, not in the repo'
 Assert-True (-not $recPath.Contains('acct') -and -not $recPath.Contains('ns.json')) '...and its name is a digest, naming neither the account nor the namespace'
 Assert-True ($recPath -ne (Get-BwjPagePublishRecordPath -AccountId 'acct' -NamespaceId 'other' -Base 'C:\base')) 'one record per namespace'
-Assert-True ($scriptText -match '(?s)Publish-BwjKvValue -Key \$u\.Key -Path \$u\.Path\s+\$record\[') 'the record is written AFTER the read-back, so a skip rests on the same proof an upload ends in'
+Assert-True ($scriptText -match '(?s)\$state = Test-BwjKvValue -Key \$u\.Key -ContentHash \$u\.ContentHash\s+if \(\$state\) \{[^\n]*continue \}\s+\$record\[') 'the record is written only AFTER a matching read-back, so a skip rests on the same proof an upload ends in'
+Assert-True ($scriptText -notmatch 'Publish-BwjKvValue') 'upload and read-back are two steps now: no key is judged before every key is uploaded (#4622)'
+Assert-True ($scriptText -match '(?s)Send-BwjKvValue -Key \$u\.Key -Path \$u\.Path\s+\$sent\.Add\(\$u\)\s+\} catch \{\s+[^\n]*\s+\$notUploaded\.Add') 'a failed upload is collected and the loop goes on, so the keys after it -- the index last -- are still uploaded'
+
+Write-Host ''
+Write-Host 'The read-back waits out KV propagation, and names every unproven key (#4622)' -ForegroundColor Cyan
+$savedI = $env:BWJ_PAGE_READBACK_INTERVAL; $savedD = $env:BWJ_PAGE_READBACK_DEADLINE
+try {
+    $env:BWJ_PAGE_READBACK_INTERVAL = $null; $env:BWJ_PAGE_READBACK_DEADLINE = $null
+    $pace = Get-BwjReadBackPace
+    Assert-Equal 10 $pace.IntervalSeconds 'the read-back reads again every 10 s by default'
+    Assert-Equal 90 $pace.DeadlineSeconds '...for up to 90 s, past KV''s stated ~60 s window'
+    $env:BWJ_PAGE_READBACK_INTERVAL = '0'; $env:BWJ_PAGE_READBACK_DEADLINE = '5'
+    $pace = Get-BwjReadBackPace
+    Assert-True ($pace.IntervalSeconds -eq 0 -and $pace.DeadlineSeconds -eq 5) 'the two environment variables replace the pace'
+    $env:BWJ_PAGE_READBACK_INTERVAL = 'soon'; $env:BWJ_PAGE_READBACK_DEADLINE = '-3'
+    $pace = Get-BwjReadBackPace
+    Assert-True ($pace.IntervalSeconds -eq 10 -and $pace.DeadlineSeconds -eq 90) '...and a value that is not a whole number of seconds, 0 or more, is ignored'
+} finally { $env:BWJ_PAGE_READBACK_INTERVAL = $savedI; $env:BWJ_PAGE_READBACK_DEADLINE = $savedD }
+Assert-Equal '' (Format-BwjReadBackFailure -DeadlineSeconds 90) 'nothing unproven: no refusal'
+$rbFail = Format-BwjReadBackFailure -DeadlineSeconds 90 `
+    -NotUploaded @([pscustomobject]@{ Key = 'notes:t/v1.0.0'; State = 'the upload to KV failed: 500' }) `
+    -NotVerified @([pscustomobject]@{ Key = 'notes:t/v1.1.0'; State = 'different bytes than were uploaded (SHA-256 A against B)' },
+                   [pscustomobject]@{ Key = 'notes:t'; State = 'the read-back failed: 404' })
+Assert-True ($rbFail -like '*notes:t/v1.0.0: the upload to KV failed*') 'the refusal names a key whose upload failed'
+Assert-True ($rbFail -like '*notes:t/v1.1.0: different bytes*' -and $rbFail -like '*- notes:t: the read-back failed*') '...and EVERY key KV still answers wrongly, the index included -- never only the first'
+Assert-True ($rbFail -like '*after 90 s*' -and $rbFail -like '*do not send the link on*' -and $rbFail -like '*Run the publish again*') '...with the window it waited, the link warning and the re-run'
 Assert-True ($scriptText -match '(?s)if \(-not \$All -and \(Test-Path -LiteralPath \$recordPath') '-All ignores the record'
 
 # --- #4620: a note still carrying the cut's DRAFT comment is refused before it goes public -----------
