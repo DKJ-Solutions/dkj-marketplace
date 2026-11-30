@@ -39,19 +39,33 @@
 
 ### PLAN
 
+#4623 asks three things. Item 3 (the report names an unassigned task) holds whichever way the policy goes,
+so this branch lands it alone (`-NoResolves`). Items 1 and 2 (a BWJ-wide default assignee, or a loud
+'decide' seam) are the owners' call, so the issue stays open and is parked as a decision.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `report-issue` step 2: a `$null` `Get-AsanaDefaultAssignee` no longer means "say nothing"; it points at step 4.
+- [x] `report-issue` step 4: the report names who the created task is assigned to, and prints a fixed line naming the unanswered seam when it is nobody.
 
 ### TEST
 
+- [x] Only copy of the skill (no mirror elsewhere); no remaining "assign nobody and say nothing" phrasing in the tree. The gates run in `ship-pr`.
+
 ### DEPLOY: fix/4623-report-issue-names-unassigned
 
-**Score:**
+`report-issue` now says when a task it created landed on nobody, and names the unanswered
+`Get-AsanaDefaultAssignee` seam as the reason, instead of staying silent (#4623). A store that never
+answered that seam sees the gap the first time it files, rather than when someone asks why a card is on
+nobody's desk.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+For a BWJ store maintainer: the filing receipt now names an unassigned Asana task and the seam to answer.
+
+**Score:** 2
 
 #### Pull Request
 
