@@ -25,7 +25,7 @@
     A NEW NUMBERED CHECK JOINS THE FILE ABOVE THAT OWNS ITS SUBJECT (issue #2411), and widens that
     file's line here. A new file is justified only when the receiving file's CI median would exceed
     the gate's work bound -- the rule and its measurement are in the test engineer's repo lens,
-    .claude/specialists/lenses/specialist-04-18-lens.md. Fewer files would not buy time: a file's own
+    .dkj/dkj-subagents/lenses/specialist-04-18-lens.md. Fewer files would not buy time: a file's own
     start costs ~0.3s of the family's ~2,500s; the rest is gate invocations, which grouping leaves alone.
 
     WHY THERE IS MORE THAN ONE, MEASURED FOUR TIMES. The gate parallelises per FILE, so the only way

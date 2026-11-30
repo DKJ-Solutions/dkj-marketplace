@@ -19,10 +19,10 @@ the governance of the entire specialists system live here.
   protocol, and the working method.
 - **`plugins/ADOPTION.md`** + **`plugins/dkj-subagents/README.md`** (which absorbed the root `README.md` retired on September 24, 2026): how the marketplace and
   the plugins work; how a specialist is structured *here* is [below](#how-a-specialist-is-structured-here).
-- **`.claude/specialists/SPECIALISTS.md`** — the seam's inclusion file: the roster, the routing, and
+- **`.dkj/dkj-subagents/SPECIALISTS.md`** — the seam's inclusion file: the roster, the routing, and
   the two `@`-imports `CLAUDE.md` reaches them through.
 - **The manuals in the plugins** (`<plugin>/manuals/specialist-<group>-<id>-manual.md`) and the **repo lenses**
-  in `.claude/specialists/lenses/`: creating, updating, restructuring.
+  in `.dkj/dkj-subagents/lenses/`: creating, updating, restructuring.
 - **The agent-def *texts*** (`<plugin>/subagents/*.md`) — the textual core, not the frontmatter config
   (that touches Sylvester's side).
 
@@ -107,7 +107,7 @@ first two (never commit directly to `main`, the required `lint-en-tests` check) 
 than a location. **The third is not, and that is the one the retirement nearly dropped**: *one change
 per branch, described in the PR, and the branch deleted after the merge* is kept by whoever opens the
 branch and by nothing else, and a check over the tree while this was being written found it stated in
-exactly one place — the page about to be deleted. It is in [`this-repo.md`](../../rules/this-repo.md)
+exactly one place — the page about to be deleted. It is in [`this-repo.md`](../../../.claude/rules/this-repo.md)
 now, beside the other two, which is where this repo keeps its floor. **That is the portable page's own
 retirement instruction working as written** — *for each section, find where that rule is actually
 decided, and move anything that lives nowhere else before the file goes* — and it is worth recording
@@ -128,7 +128,7 @@ answers that only the owning specialist has to keep true.
 
 - **The portable-vs-repo-lens split**: new or changed content lands on the right side of the line —
   the portable playbook (plugin) stays free of repo terms; the repo-specific part lives in the
-  `.claude/specialists/lenses/` lens of the consuming repo.
+  `.dkj/dkj-subagents/lenses/` lens of the consuming repo.
 - **The stable `<group>-<id>` system**: the filename matches the `id`/`group` frontmatter;
   names/emoji are labels that may change freely.
 - **Consistency first**: one source of truth per topic — link from the other docs instead of
@@ -264,7 +264,7 @@ Judged and recorded on August 15, 2026 after
 [#717](https://github.com/DaveKJohn/claude-code-specialists/issues/717) reported both as duplication.
 Both stay as they are; what follows is the note that was missing.
 
-- **The "chore is a contradiction" rule**, stated in full in [`this-repo.md`](../../rules/this-repo.md),
+- **The "chore is a contradiction" rule**, stated in full in [`this-repo.md`](../../../.claude/rules/this-repo.md),
   [Derek's lens](specialist-05-05-lens.md), and once more as a comment in
   [`scripts/lib/branch-info.ps1`](../../../scripts/lib/branch-info.ps1). Three readers, three doors: the
   constitution, the repository engineer opening his own lens, and whoever is editing the prefix table
@@ -371,7 +371,7 @@ the **what** (`CLAUDE.md`, `README.md`, this specialists system with its portabl
 ### The *portable* word, and the count that came with it
 
 Behind *"Neither half is a universal baseline"* in
-[`this-repo.md`](../../rules/this-repo.md#the-how-the-plugin-vs-the-what-this-repo-only). Two lessons
+[`this-repo.md`](../../../.claude/rules/this-repo.md#the-how-the-plugin-vs-the-what-this-repo-only). Two lessons
 from one day, August 19, 2026, and the second one is about the repair rather than the defect.
 
 **The word was wrong in three places.** `CLAUDE.md` called its own top half *portable* where it reaches
@@ -536,7 +536,7 @@ This section records only how that plays out **concretely in this repo**.
 
 #### The seam, and the two kinds of lens
 
-`CLAUDE.md` carries one line, `@.claude/specialists/SPECIALISTS.md`, and everything specialist-shaped
+`CLAUDE.md` carries one line, `@.dkj/dkj-subagents/SPECIALISTS.md`, and everything specialist-shaped
 hangs off it: `SPECIALISTS.md` and `lenses/`. A teardown is "one directory and one line". **That buys
 nothing in tokens** — an imported file loads at launch just like inline text — so it must not be sold
 that way.
@@ -548,7 +548,7 @@ that way.
   Derek and Rendall on demand from that same path. Either way it holds only the `## Specific to this
   repo` part, so every portable rule lives once, in the plugin.
 - **Subagent definitions are not local.** They come from this marketplace's own team plugins, enabled
-  in [`.claude/settings.json`](../../settings.json) (read the file for which are enabled),
+  in [`.claude/settings.json`](../../../.claude/settings.json) (read the file for which are enabled),
   and are invoked as `@<plugin>:<name>`.
 
 **Bianca has a lens and no caller** (she is the fourth persona): nothing in Chris's routing sends an

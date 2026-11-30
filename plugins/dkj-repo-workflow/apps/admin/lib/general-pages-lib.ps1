@@ -787,14 +787,16 @@ function Get-AdminGroupCrumbs {
 
 function Get-AdminLensPages {
     <#
-        Every specialist lens of the repo at -RepoRoot (.claude/specialists/lenses/specialist-NN-NN-lens.md), by name:
+        Every specialist lens of the repo at -RepoRoot (.dkj/dkj-subagents/lenses/specialist-NN-NN-lens.md), by name:
         each a card's @{ Href; Label; Sub; Icon; Path }, its Label the file's name and its Sub the lens's own '# ' title.
         Read per request, so a lens added to the checkout is on the page at once (Maikel, October 30, 2026). None where
         the repo keeps no lenses, or no -RepoRoot is given.
     #>
     param([AllowEmptyString()][string]$RepoRoot = '')
     if (-not $RepoRoot) { return @() }
-    $dir = Join-Path $RepoRoot '.claude\specialists\lenses'
+    $dir = Join-Path $RepoRoot '.dkj\dkj-subagents\lenses'
+    # The seam's pre-#4607 home, for a checkout not yet moved.
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { $dir = Join-Path $RepoRoot '.claude\specialists\lenses' }
     if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return @() }
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     foreach ($f in @(Get-ChildItem -LiteralPath $dir -File | Where-Object { $_.Name -cmatch '^specialist-\d{2}-\d{2}-lens\.md\z' } | Sort-Object Name)) {
@@ -952,7 +954,7 @@ function Format-AdminLensPageHtml {
     if (-not $lens) { return $null }
     return Format-AdminDocPageHtml -Doc $lens -RepoName $RepoName -AdminHref $AdminHref -What 'lens' `
         -ParentCrumbs @(@{ Label = 'Claude'; Href = '/dev/claude' }, @{ Label = 'Specialists'; Href = '/dev/claude/specialists' }) `
-        -SourceDisplay ('.claude/specialists/lenses/' + $lens.Label + '.md')
+        -SourceDisplay ('.dkj/dkj-subagents/lenses/' + $lens.Label + '.md')
 }
 
 function Format-AdminRulePageHtml {

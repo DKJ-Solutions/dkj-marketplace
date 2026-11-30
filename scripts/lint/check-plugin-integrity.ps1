@@ -999,6 +999,8 @@ Write-Coverage -Category 'persona' -Checked $personas.Count `
 # folder to be filtered by, so its four candidate directories are walked in the order check 4 walks
 # them.
 $wnLensDirs = @(
+    (Join-Path $RepoRoot '.dkj\dkj-subagents\lenses'),
+    (Join-Path $RepoRoot '.dkj\dkj-subagents'),
     (Join-Path $RepoRoot '.claude\specialists\lenses'),
     (Join-Path $RepoRoot '.claude\specialists'),
     (Join-Path $RepoRoot '.claude\plugins\claude-specialists\dkj-subagents-alpha'),
@@ -1046,7 +1048,7 @@ Write-Coverage -Category 'written-name' -Checked $wnChecked `
 
 # --- 4. dead relative links + broken anchors ---------------------------------------------------------
 # Scanned files: README.md, CHANGELOG.md, CLAUDE.md, CONTRIBUTING.md, the repo lenses (the seam
-# .claude/specialists/, its pre-seam and legacy locations), every <plugin>/skills/*/SKILL.md, every
+# .dkj/dkj-subagents/, its pre-seam and legacy locations), every <plugin>/skills/*/SKILL.md, every
 # <plugin>/manuals/*-manual.md, every releases/**/*.md and the consumers README. For every relative
 # link it is checked (a) that the linked file exists, and (b) if the link has a #anchor: that anchor
 # exists as a heading in the target file (GitHub slug rules). External http(s)/mailto links are skipped.
@@ -1209,7 +1211,7 @@ if (Test-Path -LiteralPath $consumersReadme) { $linkFiles += $consumersReadme }
 $linkFiles += (Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Recurse -Filter 'CHANGELOG.md' -File |
     Where-Object { $_.FullName -notmatch '\\consumers\\' } |
     Select-Object -ExpandProperty FullName)
-# The repo lenses live in the seam (.claude/specialists/, the canonical location since #253), on the
+# The repo lenses live in the seam (.dkj/dkj-subagents/, the canonical location since #253), on the
 # pre-seam plugin path, or on the legacy path -- scan all of them, wherever they are.
 #
 # THIS IS THE CATEGORY THAT DISAPPEARS ON A TEARDOWN, which is why it is counted separately from the
@@ -1219,6 +1221,8 @@ $linkFiles += (Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Recurse -Fil
 # a silent skip cannot tell those apart.
 $lensLinkFiles = @()
 foreach ($extDir in @(
+    (Join-Path $RepoRoot '.dkj\dkj-subagents\lenses'),
+    (Join-Path $RepoRoot '.dkj\dkj-subagents'),
     (Join-Path $RepoRoot '.claude\specialists\lenses'),
     (Join-Path $RepoRoot '.claude\specialists'),
     (Join-Path $RepoRoot '.claude\plugins\claude-specialists\dkj-subagents-alpha'),
@@ -4836,7 +4840,7 @@ foreach ($def in @($agentDefs)) {
         if ($raw -notmatch [regex]::Escape("<!-- BEGIN shared:$blockName")) {
             Add-Error ("[tool-block] ${rel}: holds '$tool' (named in its tools line, or inherited: no tools line and not in disallowedTools) but carries no" +
                 " 'shared:$blockName' block. That block is placed by CAPABILITY rather than by craft" +
-                " (.claude/specialists/lenses/specialist-06-24-lens.md says why), so holding the tool is what obliges it. Add the" +
+                " (.dkj/dkj-subagents/lenses/specialist-06-24-lens.md says why), so holding the tool is what obliges it. Add the" +
                 " sentinel pair and run scripts/agents/build-agent-defs.ps1.")
             $toolBlockFindings++
         }
@@ -6278,7 +6282,7 @@ Write-Coverage -Category 'marker-column' -Checked $mcChecked `
 # THE SUBJECT IS WHAT GIT TRACKS (check 43's reasoning: an untracked scratch file is what a scratchpad is
 # for) AND THE EXTENSION SET IS MEASURED, NOT GUESSED. Over all 930 tracked non-image files the tree holds
 # .ps1, .md, .json, .yml, .js, .html and four files with no extension (.gitignore, .gitattributes, LICENSE,
-# .claude/specialists/UPDATE) -- all text. The set below is those plus .yaml, .txt and the other plain-text
+# .dkj/dkj-subagents/UPDATE) -- all text. The set below is those plus .yaml, .txt and the other plain-text
 # kinds a plugin may add; an EXTENSIONLESS file is read as text, and a file with any other extension (the
 # three .png) is counted in the coverage line as not read rather than passed over in silence. A denylist of
 # binaries was declined: the first unlisted binary format would be an invented false finding, and a gate

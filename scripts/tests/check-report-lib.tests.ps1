@@ -49,13 +49,38 @@ try {
     #     find, and the consumer is left with a dangling import -- silent, because nothing errors.
     Write-Host "Get-SeamPaths -- the shared literals" -ForegroundColor Cyan
     $seam = Get-SeamPaths -RepoRoot $Fixture
-    Assert-Equal (Join-Path $Fixture '.claude\specialists') $seam.Dir 'seam dir is .claude\specialists'
-    Assert-Equal (Join-Path $Fixture '.claude\specialists\lenses') $seam.LensDir 'lenses live in the seam dir'
-    Assert-Equal (Join-Path $Fixture '.claude\specialists\SPECIALISTS.md') $seam.Inclusion 'the inclusion is SPECIALISTS.md'
-    Assert-Equal '@.claude/specialists/SPECIALISTS.md' $seam.ImportLine 'the import line is exactly the seam line'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-subagents') $seam.Dir 'seam dir is .dkj\dkj-subagents'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-subagents\lenses') $seam.LensDir 'lenses live in the seam dir'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-subagents\SPECIALISTS.md') $seam.Inclusion 'the inclusion is SPECIALISTS.md'
+    Assert-Equal '@.dkj/dkj-subagents/SPECIALISTS.md' $seam.ImportLine 'the import line is exactly the seam line'
     # An '@'-import path is not a filesystem path: it must read identically on every platform, so a
     # backslash must never leak into it from Join-Path.
     Assert-True (-not ($seam.ImportLine -match '\\')) 'the import line is forward-slashed, never backslashed'
+    Assert-True (-not $seam.Legacy) 'a fresh repo is not on the legacy seam'
+
+    # --- 1b. The seam moved out of .claude/ (#4607); an unmoved repo is still resolved -------------
+    #     A consumer scaffolded before the move keeps .claude/specialists/ until move-seam runs, and
+    #     every reader must keep finding it there -- or the roster check reads nothing and the
+    #     teardown misses the import line.
+    Write-Host "Get-SeamPaths -- the pre-#4607 folder is still resolved" -ForegroundColor Cyan
+    $old = Join-Path $Fixture 'seam-old'
+    New-Item -ItemType Directory -Path (Join-Path $old '.claude\specialists\lenses') -Force | Out-Null
+    $os = Get-SeamPaths -RepoRoot $old
+    Assert-True $os.Legacy 'only the old folder exists: Legacy is set'
+    Assert-Equal (Join-Path $old '.claude\specialists\lenses') $os.LensDir 'only the old folder exists: the lens dir is the old one'
+    Assert-Equal '@.claude/specialists/SPECIALISTS.md' $os.ImportLine 'only the old folder exists: the import line is the old one'
+    Assert-Equal '.claude/specialists/SPECIALISTS.md' $os.RelInclusion 'only the old folder exists: RelInclusion is the old one'
+    Assert-Equal '@.claude/specialists/SPECIALISTS.md' $os.LegacyImportLine 'LegacyImportLine names the old line'
+    Assert-Equal '@.claude/specialists/SPECIALISTS.md' $seam.LegacyImportLine 'and names it on a fresh repo too, for the teardown'
+    Assert-Equal '.claude/specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: unmoved repo, old value stays'
+    New-Item -ItemType Directory -Path (Join-Path $old '.dkj\dkj-subagents') -Force | Out-Null
+    $bs = Get-SeamPaths -RepoRoot $old
+    Assert-True ((-not $bs.Legacy) -and $bs.Dir -eq (Join-Path $old '.dkj\dkj-subagents')) 'both folders exist: the new one wins'
+    $bc = @(Get-LensDirCandidates -RepoRoot $old -PluginName 'dkj-subagents-alpha')
+    Assert-True ($bc[0] -eq $bs.LensDir -and $bc[1] -eq (Join-Path $old '.claude\specialists\lenses')) 'both folders exist: the old lens dir is still read, right after the new one'
+    Assert-Equal '.dkj/dkj-subagents/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: a stale repo-config value is answered with the moved inclusion'
+    Assert-Equal '.dkj/dkj-subagents/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude\specialists\SPECIALISTS.md') 'roster path: either separator'
+    Assert-Equal 'CLAUDE.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath 'CLAUDE.md') 'roster path: any other value passes through'
 
     # --- 2. Get-LensDirCandidates: the seam is the most canonical, legacy still follows -------------
     Write-Host "Get-LensDirCandidates -- order and back-compat" -ForegroundColor Cyan

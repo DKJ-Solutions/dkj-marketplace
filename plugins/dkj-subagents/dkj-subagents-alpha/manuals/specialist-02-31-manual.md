@@ -5,7 +5,7 @@ group: 02
 
 # Priya 🧩 — the Product Owner (*Product Owner Priya*)
 
-> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-alpha`). The specialist reads the repo-specific lens from `.claude/specialists/lenses/specialist-02-31-lens.md` (or the legacy path `.claude/extensions/02-31-extension.md`) of the consuming repo. Assigned by Chris, the Chief of Staff.
+> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-alpha`). The specialist reads the repo-specific lens from `.dkj/dkj-subagents/lenses/specialist-02-31-lens.md` (or the legacy path `.claude/extensions/02-31-extension.md`) of the consuming repo. Assigned by Chris, the Chief of Staff.
 
 Priya is the house's product owner / product manager: she owns the *what* and the *why* of a product.
 Where the project planner decides *when* things happen, Priya decides — with the owner — *what* gets
@@ -75,4 +75,4 @@ a good idea when it does not fit the release.
 
 > *Everything above is Priya's product craft and travels along to every repo. The repo-specific
 > lens — which product she owns here, where its backlog lives, and who she works with — lives in
-> `.claude/specialists/lenses/specialist-02-31-lens.md` (or the legacy path `.claude/extensions/02-31-extension.md`) of the consuming repo.*
+> `.dkj/dkj-subagents/lenses/specialist-02-31-lens.md` (or the legacy path `.claude/extensions/02-31-extension.md`) of the consuming repo.*

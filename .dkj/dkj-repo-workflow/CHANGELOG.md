@@ -2,4 +2,60 @@
 
 ## [Unreleased]
 
-**Nothing pending.** The last release took every entry. <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4609-prepare-release-notes-url-summary · 20261130-084805Z
+
+`prepare-release`'s `== summary ==` now leads with a `NOTES URL` line, the audience release-notes page's
+shareable link, whatever else the run reports, and the skill page has the preparation close-out relay it
+([`prepare-release`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/skills/prepare-release/SKILL.md), #4609).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ store owner preparing a release gets the shareable release-notes link in the preparation close-out,
+even when the publish login is still missing. Until now it appeared only inside runbook step 9, and the
+close-out went out without it.
+
+**Score:** 3
+
+#### Pull Request
+
+prepare-release: print the audience release-notes URL in the summary
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4615](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4615)
+
+---
+
+### DEPLOY: feat/4607-specialists-seam-to-dkj · 20261130-082653Z
+
+The specialists seam moves from `.claude/specialists/` to `.dkj/dkj-subagents/`, out of Claude Code's
+protected path, so editing a lens or the roster no longer prompts for permission. Every shared reader
+still finds the old folder, and the `roster-sessioncheck` hook names the one command that moves it,
+`move-seam.ps1` in the
+[`sync-roster`](../../plugins/dkj-subagents/dkj-subagents-developers/skills/sync-roster/SKILL.md) skill
+(#4607).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A consumer's specialists folder leaves `.claude/` with one command, and from then on a lens or roster
+edit no longer stops for a permission prompt that no allow rule could pre-approve. Nothing breaks before
+the move: the old folder keeps working until you run it.
+
+**Score:** 3
+
+#### Pull Request
+
+Move the specialists seam to .dkj/dkj-subagents/
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-subagents-alpha
+
+[PR #4614](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4614)
+
+---
+

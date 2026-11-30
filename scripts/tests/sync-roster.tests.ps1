@@ -101,7 +101,7 @@ function New-FixtureCache {
 }
 
 # Fixture consumer. RosterIds -> written into CLAUDE.md; LensIds -> lens files on the PRE-SEAM plugin
-# path; SeamLensIds -> lens files in the seam (.claude/specialists/lenses/).
+# path; SeamLensIds -> lens files in the seam (.dkj/dkj-subagents/lenses/).
 #
 # THE TEST GAP THIS PARAMETER CLOSES (issue #221). Every scenario below used to hand the fixture a
 # pre-seam lens tree, and Get-LensWriteDir follows an existing tree by design -- so the suite only ever
@@ -133,7 +133,7 @@ function New-FixtureConsumer {
         }
     }
     if ($SeamLensIds.Count -gt 0) {
-        $sdir = Join-Path $root '.claude\specialists\lenses'
+        $sdir = Join-Path $root '.dkj\dkj-subagents\lenses'
         New-Item -ItemType Directory -Path $sdir -Force | Out-Null
         foreach ($id in $SeamLensIds) {
             $body = if ($LensContent.ContainsKey($id)) { $LensContent[$id] } else { "existing-lens-$id" }
@@ -318,7 +318,7 @@ try {
     #     7a. fresh consumer  (no lens tree at all)      -> the seam
     #     7b. migrated consumer (lenses in the seam)     -> the seam, alongside them
     #     7c. pre-seam consumer (lenses on the old path) -> that tree, NOT the seam (never relocate)
-    $seamRel    = '.claude\specialists\lenses'
+    $seamRel    = '.dkj\dkj-subagents\lenses'
     $preSeamRel = ".claude\plugins\claude-specialists\$PluginName"
     $cache = New-FixtureCache -Agents @{
         '06-16' = @{ Name = 'victor'; Desc = 'Code Reviewer.' }
@@ -333,7 +333,7 @@ try {
         'seam 7a: a fresh consumer gets the scaffold in the seam'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $c7a "$preSeamRel\specialist-06-24-lens.md") -PathType Leaf)) `
         'seam 7a: nothing written to the pre-seam plugin path -- the defect this test exists for'
-    Assert-Match '\.claude/specialists/lenses/specialist-06-24-lens\.md' $r.Out `
+    Assert-Match '\.dkj/dkj-subagents/lenses/specialist-06-24-lens\.md' $r.Out `
         'seam 7a: the reported path is the seam, forward-slashed'
 
     # 7b. Migrated: a lens already sits in the seam, so the writer must stay there.
@@ -360,7 +360,7 @@ try {
     $c7d = New-FixtureConsumer -RosterIds @() -SeamLensIds @('06-16')
     $r = Invoke-Ps @('-ConsumerPathOverride', $c7d, '-CacheRootOverride', $cache)
     Assert-Equal 0 $r.Code 'seam 7d: exit-code 0'
-    Assert-Match '\(\.claude/specialists/lenses/specialist-06-16-lens\.md\)' $r.Out `
+    Assert-Match '\(\.dkj/dkj-subagents/lenses/specialist-06-16-lens\.md\)' $r.Out `
         'seam 7d: the proposed roster row links into the seam, not the pre-seam path'
     Assert-NotMatch '\.claude/plugins/claude-specialists' $r.Out `
         'seam 7d: no pre-seam path anywhere in the output of a migrated consumer'

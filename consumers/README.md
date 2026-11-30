@@ -558,7 +558,7 @@ consumer it prints a **paste-ready manifest block** (repo name derived from the 
 inventory per plugin, `visibility` and `localCheckout` left as `VUL-IN` because it cannot know them),
 which then lands here through the normal branch + PR flow. This hook is one of the named, repo-neutral
 exceptions to the rule that plugins carry no hooks/skills — the full list is in
-[Sylvester's repo lens](../.claude/specialists/lenses/specialist-05-15-lens.md#what-lives-here-and-what-doesnt), and it has grown since
+[Sylvester's repo lens](../.dkj/dkj-subagents/lenses/specialist-05-15-lens.md#what-lives-here-and-what-doesnt), and it has grown since
 this paragraph first named its two siblings — and shrank again on August 26, 2026: three SessionStart
 hooks (`consumer-sessioncheck` and `script-contract-sessioncheck` in `dkj-repo-workflow`,
 `roster-sessioncheck` in the developers team, the core team's until #4211), two Stop hooks (`cycle-autopark`, also

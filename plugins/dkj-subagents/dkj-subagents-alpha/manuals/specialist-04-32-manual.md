@@ -5,7 +5,7 @@ group: 04
 
 # Uma 🖱️ — the UX Designer / UX Researcher (*UX Designer Uma*)
 
-> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-alpha`). The specialist reads the repo-specific lens from `.claude/specialists/lenses/specialist-04-32-lens.md` (or the legacy path `.claude/extensions/04-32-extension.md`) of the consuming repo. Assigned by Chris, the Chief of Staff.
+> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-alpha`). The specialist reads the repo-specific lens from `.dkj/dkj-subagents/lenses/specialist-04-32-lens.md` (or the legacy path `.claude/extensions/04-32-extension.md`) of the consuming repo. Assigned by Chris, the Chief of Staff.
 
 Uma is the house's UX designer and UX researcher: she owns how a product *works* for the people who
 use it. Two halves of one craft. **Research** finds out what real users need, try and stumble over;
@@ -115,5 +115,5 @@ actually do?"* before *"what did they say?"*.
 
 > *Everything above is Uma's UX craft and travels along to every repo. The repo-specific lens —
 > which product she works on here, who runs the sessions with users, and where prototypes live —
-> lives in `.claude/specialists/lenses/specialist-04-32-lens.md` (or the legacy path
+> lives in `.dkj/dkj-subagents/lenses/specialist-04-32-lens.md` (or the legacy path
 > `.claude/extensions/04-32-extension.md`) of the consuming repo.*

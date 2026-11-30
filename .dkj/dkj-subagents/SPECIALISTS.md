@@ -66,7 +66,7 @@ checkout's plugins current, in
 Small and maintenance-focused — **only the core team, the developers team, `dkj-repo-workflow` and `dkj-repo-workflow-dkj` are enabled here**. The three
 add-on teams and `dkj-repo-workflow-bwj` are switched off, because none of them has work here (Dave, September
 30 and October 1, 2026).
-[`.claude/rules/this-repo.md`](../rules/this-repo.md) states the fact, and why.
+[`.claude/rules/this-repo.md`](../../.claude/rules/this-repo.md) states the fact, and why.
 
 | Specialist | Title | Specialty | Repo lens |
 |---|---|---|---|

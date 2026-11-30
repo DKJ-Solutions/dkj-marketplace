@@ -221,7 +221,7 @@ folding onto a trunk it was never tested against.
 
 **Two PRs cannot merge at the same time, and `CHANGELOG.md` is why.** Every branch's fold writes into the
 same file at the same place — the top of `## [Unreleased]` in
-[`.dkj/dkj-repo-workflow/CHANGELOG.md`](../../../.dkj/dkj-repo-workflow/CHANGELOG.md), newest to oldest — and it writes there
+[`.dkj/dkj-repo-workflow/CHANGELOG.md`](../../dkj-repo-workflow/CHANGELOG.md), newest to oldest — and it writes there
 *after* the merge, on `main`. Two folds racing each other break in the gap between the merge and the
 fold, which is the state nothing reports: the PR is already merged, the entry has not landed, and every
 gate stays green until a release trips over it.
@@ -361,7 +361,7 @@ a merge attempted before it goes green returns `BLOCKED`. **So a red `lint-en-te
 failure is** — read the leg that went red; `ci.yml`'s own banner names the ways that can happen. **That
 job id is deliberately not English**, and renaming it would silently break the ruleset binding: every
 future PR would sit unmergeable, waiting on a check that no longer exists. See
-[`.claude/rules/language-layers.md`](../../rules/language-layers.md).
+[`.claude/rules/language-layers.md`](../../../.claude/rules/language-layers.md).
 
 **And nobody sits through that check** (Dave,
 [#985](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/985), August 27, 2026). `ship-pr.ps1`
@@ -881,7 +881,7 @@ report is a snapshot of the moment somebody wrote it, and **six things fail inde
 the reason, the proposed repair, the size, the subject and the repo. Getting one wrong produces a repair
 that satisfies the report and is wrong, which is worse than the original defect because it now carries a
 citation. The measurement behind each is in the
-[`triage-inbound` skill](../../skills/triage-inbound/SKILL.md).
+[`triage-inbound` skill](../../../.claude/skills/triage-inbound/SKILL.md).
 
 **Claim an issue before working it** — and read the claim as well as write it: an issue that already
 carries an assignee is somebody's. The tracker is the only thing two sessions share, so an unassigned
@@ -922,7 +922,7 @@ anyway because a contributor reading a lens has no guarantee of having the plugi
 step that is only legible to an agent is not a route.
 
 Then the branch is opened over it, and the issue number goes in the DEPLOY body so the fold carries it
-into [`.dkj/dkj-repo-workflow/CHANGELOG.md`](../../../.dkj/dkj-repo-workflow/CHANGELOG.md) with the change that closed it — named
+into [`.dkj/dkj-repo-workflow/CHANGELOG.md`](../../dkj-repo-workflow/CHANGELOG.md) with the change that closed it — named
 with a closing keyword on the PR via `-Resolves`, per
 [Opening a pull request](#opening-a-pull-request) above.
 
@@ -1125,7 +1125,7 @@ gap: `.github/ISSUE_TEMPLATE/bug-inbound.md` and `feature-inbound.md` can only s
 line, and the
 reporter is a session in *another* repo, which is not the party who can rank this backlog. It asks for
 urgency in prose instead, and the rung is set here when the item is picked up — the same moment the
-[`triage-inbound`](../../skills/triage-inbound/SKILL.md) checks are run.
+[`triage-inbound`](../../../.claude/skills/triage-inbound/SKILL.md) checks are run.
 
 **Nothing enforces any of it, deliberately — the same shape as the inbound labels.** A gate would have
 to ask GitHub on every run, which puts the tracker on the critical path of a local check for a field
@@ -1272,7 +1272,7 @@ and does not need to: `minor` is the default.
   **public** — a deliberate choice, so the remote `github` marketplace source can be read without gh auth.
   If you get `Repository not found`, first run `gh auth setup-git`.
 - This repo is **public**: nothing confidential belongs in it (no personal information, credentials,
-  or secrets). See the general guidelines in [`this-repo.md`](../../rules/this-repo.md#claude-code-specialistss-safety-implementation).
+  or secrets). See the general guidelines in [`this-repo.md`](../../../.claude/rules/this-repo.md#claude-code-specialistss-safety-implementation).
 
 ### Derek is lazy — so he scripted everything
 
