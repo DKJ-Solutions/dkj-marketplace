@@ -1,5 +1,10 @@
 # Release history
 
+### 8.x
+
+| Version | Date | Type | Title |
+|---|---|---|---|
+
 ### 7.x
 
 | Version | Date | Type | Title |
