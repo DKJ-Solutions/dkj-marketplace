@@ -66,16 +66,12 @@ a failure that has not happened yet: the literal went stale in six consumers whe
 
 **Score:** 1
 
+#### What makes this deploy extra special
+
 A consumer bootstrapped on a former-family seam reads a load note that names its real `SPECIALISTS.md`;
 nobody notices unless they read that line.
 
 **Score:** 1
-
-#### What makes this deploy extra special
-
-Nothing beyond the fix itself.
-
-**Score:** N/A
 
 #### Pull Request
 
