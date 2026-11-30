@@ -3448,9 +3448,13 @@ $kindChecked = 0
 foreach ($p in $publishedPlugins) {
     $kindChecked++
     $rel = $p.RelativeRoot
-    if ($p.Name -like 'dkj-subagents-*') {
-        if ($rel -notmatch '^plugins\\dkj-subagents\\') {
-            Add-Error "[plugin-kind] '$($p.Name)' is one of this family's teams by its name but its source is '$rel' -- 'dkj-subagents-*' belongs under plugins/dkj-subagents/."
+    if (Test-IsTeamPluginName -Name $p.Name) {
+        # EITHER FAMILY NAME, EACH HELD TO ITS OWN FOLDER (#4618): 'dkj-subagents-*' under plugins/dkj-subagents/,
+        # 'dkj-specialists-*' under plugins/dkj-specialists/. The rename moves name and folder in one commit,
+        # so a team whose name and folder disagree is half-renamed, not a second layout.
+        $umbrella = $p.Name.Substring(0, $p.Name.Length - (Get-TeamPluginShortName -Name $p.Name).Length - 1)
+        if ($rel -notmatch ('^plugins\\' + [regex]::Escape($umbrella) + '\\')) {
+            Add-Error "[plugin-kind] '$($p.Name)' is one of this family's teams by its name but its source is '$rel' -- '$umbrella-*' belongs under plugins/$umbrella/."
         }
     } elseif ($policyExtensions -ccontains $p.Name) {
         if ($rel -notmatch '^plugins\\dkj-repo-workflow\\extensions\\[^\\]+$') {
@@ -3463,7 +3467,7 @@ foreach ($p in $publishedPlugins) {
     } elseif ($p.Name -like 'dkj-team-*' -or $p.Name -like 'team-*' -or $p.Name -like 'workflow-*' -or $p.Name -like 'contributing-*' -or $p.Name -like '*-codex') {
         # Accepted by name, held to no location: see the retired-shapes note above.
     } else {
-        Add-Error "[plugin-kind] '$($p.Name)' is none of 'dkj-subagents-*', 'dkj-team-*', 'team-*', 'workflow-*', 'contributing-*', '*-codex', '*-repo-workflow', '*-repo-workflow-*', '*-policy', '*-policy-*' or a listed dkj-repo-workflow extension. Every plugin here is a team or a way of working, and the name is what says which: the directory rule is DERIVED from the name, so a plugin whose name matches none of them has its location held against nothing at all -- this check switches itself off for it."
+        Add-Error "[plugin-kind] '$($p.Name)' is none of 'dkj-specialists-*', 'dkj-subagents-*', 'dkj-team-*', 'team-*', 'workflow-*', 'contributing-*', '*-codex', '*-repo-workflow', '*-repo-workflow-*', '*-policy', '*-policy-*' or a listed dkj-repo-workflow extension. Every plugin here is a team or a way of working, and the name is what says which: the directory rule is DERIVED from the name, so a plugin whose name matches none of them has its location held against nothing at all -- this check switches itself off for it."
     }
 }
 Write-Coverage -Category 'plugin-kind' -Checked $kindChecked `

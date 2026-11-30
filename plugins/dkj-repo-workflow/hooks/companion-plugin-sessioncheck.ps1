@@ -44,10 +44,12 @@ Set-StrictMode -Version Latest
 function Get-CompanionPluginTable {
     <# Plugin name -> the plugin names a session needs enabled beside it. One row per measured split:
        dkj-subagents-alpha lost the developers team to dkj-subagents-developers in #4211, and the
-       subagents README names the two as the foundation every consuming repo enables together. #>
-    return [ordered]@{
-        'dkj-subagents-alpha' = @('dkj-subagents-developers')
-    }
+       subagents README names the two as the foundation every consuming repo enables together.
+       One row per team-family name (#4618): the companion carries the same prefix as the plugin, so a
+       consumer migrated to 'dkj-specialists-*' is checked under the new names. #>
+    $table = [ordered]@{}
+    foreach ($fam in (Get-TeamFamilyNames).Accepted) { $table["$fam-alpha"] = @("$fam-developers") }
+    return $table
 }
 
 try {

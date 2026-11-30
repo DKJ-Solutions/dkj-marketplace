@@ -125,10 +125,16 @@ function Test-HasOrchestratorPersona([string]$Dir) {
 }
 function Resolve-CorePersonaDir {
     if (Test-HasOrchestratorPersona $ownPersonaDir) { return $ownPersonaDir }
-    $sibling = Join-Path $PSScriptRoot "../../../$($script:CorePluginName)/personas"
-    if (Test-HasOrchestratorPersona $sibling) { return $sibling }
-    $cachePlugin = Join-Path $PSScriptRoot "../../../../$($script:CorePluginName)"
-    if (Test-Path -LiteralPath $cachePlugin -PathType Container) {
+    # THE CORE TEAM UNDER EITHER FAMILY NAME (#4618): 'dkj-specialists-alpha' first, then the current
+    # 'dkj-subagents-alpha', so a payload laid out under the coming name still finds the orchestrator.
+    $coreNames = @('dkj-specialists-alpha', $script:CorePluginName)
+    foreach ($core in $coreNames) {
+        $sibling = Join-Path $PSScriptRoot "../../../$core/personas"
+        if (Test-HasOrchestratorPersona $sibling) { return $sibling }
+    }
+    foreach ($core in $coreNames) {
+        $cachePlugin = Join-Path $PSScriptRoot "../../../../$core"
+        if (-not (Test-Path -LiteralPath $cachePlugin -PathType Container)) { continue }
         $versions = @(Get-ChildItem -LiteralPath $cachePlugin -Directory -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '^\d+\.\d+\.\d+' } |
             Sort-Object { try { [version](($_.Name -split '[-+]')[0]) } catch { [version]'0.0.0' } } -Descending)

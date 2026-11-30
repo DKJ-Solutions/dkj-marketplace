@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**14 / 15 minor entries** <!-- pending-tally -->
+**14 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4618-team-family-name-compat · 20261130-121342Z
+
+The scripts now accept the specialist team family under both its current name `dkj-subagents` and its
+coming name `dkj-specialists`: plugin names, the umbrella folder and the `.dkj/` seam folder, new name
+first. Nothing is renamed and nothing new is written. This is step 1 of #4618, so the coming rename does
+not break a consumer that updates before it migrates.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Accept dkj-specialists beside dkj-subagents for the team family and seam (#4618 step 1)
+
+Plugins: dkj-repo-workflow, dkj-subagents-developers, dkj-subagents-shopify
+
+[PR #4637](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4637)
+
+---
 
 ### DEPLOY: feat/4638-lifehub-vault-task-skills · 20261130-114637Z
 
