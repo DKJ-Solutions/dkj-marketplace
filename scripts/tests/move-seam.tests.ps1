@@ -109,6 +109,25 @@ try {
     Assert-True ($bc.Out -match 'REFUSED') 'both folders: refused, not merged'
     Assert-True ([System.IO.File]::ReadAllText((Join-Path $b 'CLAUDE.md')).Contains("`n@.claude/specialists/SPECIALISTS.md`n")) 'both folders: CLAUDE.md is untouched'
 
+    # --- 4b. The old folder is a junction: refused, the target untouched (the bootstrap's #2540 guard) ---
+    $j = Join-Path $Fixture 'junction'
+    $jOut = Join-Path $Fixture 'junction-outside'
+    New-Item -ItemType Directory -Path (Join-Path $j '.claude') -Force | Out-Null
+    New-Item -ItemType Directory -Path $jOut -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $jOut 'SPECIALISTS.md'), "# outside`n", $Utf8NoBom)
+    $mk = Invoke-NativeCapture -FilePath 'cmd' -Arguments @('/c', 'mklink', '/J', (Join-Path $j '.claude\specialists'), $jOut)
+    if ($mk.ExitCode -ne 0) { throw "mklink failed: $($mk.Output | Out-String)" }
+    try {
+        $jc = Invoke-MoveSeam -Root $j -Apply
+        Assert-Equal 1 $jc.Code 'junction: exit 1'
+        Assert-True ($jc.Out -match 'junction or symlink') 'junction: refused, naming why'
+        Assert-True ((Test-Path -LiteralPath (Join-Path $jOut 'SPECIALISTS.md')) -and -not (Test-Path -LiteralPath (Join-Path $j '.dkj'))) 'junction: the target is untouched and nothing was moved'
+    } finally {
+        # rmdir on the junction itself, never recursively, or the delete would empty its target.
+        $rm = Invoke-NativeCapture -FilePath 'cmd' -Arguments @('/c', 'rmdir', (Join-Path $j '.claude\specialists'))
+        if ($rm.ExitCode -ne 0) { Write-Host "  [NOTE] could not remove the junction: $($rm.Output | Out-String)" -ForegroundColor Yellow }
+    }
+
     # --- 5. No seam at all: nothing to do -----------------------------------------------------------
     $n = Join-Path $Fixture 'none'
     New-Item -ItemType Directory -Path $n -Force | Out-Null

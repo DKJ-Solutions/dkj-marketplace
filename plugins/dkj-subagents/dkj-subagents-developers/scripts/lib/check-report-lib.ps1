@@ -1929,11 +1929,11 @@ function Get-SeamPaths {
        following the '.dkj/<plugin>/' rule #3870 adopted. '.claude/' is a Claude Code protected path, so
        every lens or roster edit there paid a permission prompt no allow rule can pre-approve. The old
        folder is still RESOLVED: where only '.claude/specialists/' exists, every property below answers
-       for it (Legacy = $true), so an unmigrated consumer keeps working until sync-roster moves it.
-       -Canonical skips that fallback and always answers the new location -- the writer's question
-       ("where should this go?"), as opposed to the reader's ("where is it?"). The Legacy* properties
-       name the old location whichever answer was given, for the migrator and the teardown, which must
-       recognise both import lines. The one filesystem query here is a Test-Path, which cannot throw.
+       for it (Legacy = $true), so an unmigrated consumer keeps working until move-seam moves it. The
+       writers ask the same question on purpose: the bootstrap never relocates a tree the owner has, so
+       an unmoved repo keeps getting its scaffolds where its lenses already are. The Legacy* properties
+       name the old location whichever answer was given, for the readers of a half-moved repo and the
+       teardown, which must recognise both import lines. The one filesystem query here is a Test-Path, which cannot throw.
 
        ImportLine is what goes into CLAUDE.md, forward-slashed: an '@'-import path is not a filesystem
        path, and it must read identically on every platform. Verified against the memory reference:
@@ -1946,15 +1946,13 @@ function Get-SeamPaths {
        pair this function exists for. It was a hand-typed literal in the scaffold, and it was typed
        wrong: 'CLAUDE.md', while the bootstrap puts the roster slot in SPECIALISTS.md (inbound #333). #>
     param(
-        [Parameter(Mandatory = $true)][string]$RepoRoot,
-        [switch]$Canonical
+        [Parameter(Mandatory = $true)][string]$RepoRoot
     )
     $newRel = '.dkj/dkj-subagents'
     $oldRel = '.claude/specialists'
     $newDir = Join-Path $RepoRoot '.dkj\dkj-subagents'
     $oldDir = Join-Path $RepoRoot '.claude\specialists'
-    $legacy = (-not $Canonical) -and
-              (-not (Test-Path -LiteralPath $newDir -PathType Container)) -and
+    $legacy = (-not (Test-Path -LiteralPath $newDir -PathType Container)) -and
               (Test-Path -LiteralPath $oldDir -PathType Container)
     $rel = if ($legacy) { $oldRel } else { $newRel }
     $dir = if ($legacy) { $oldDir } else { $newDir }
@@ -2139,7 +2137,9 @@ function Get-LensDirCandidates {
     $pluginsRoot = Join-Path $RepoRoot '.claude\plugins'
     $seam = Get-SeamPaths -RepoRoot $RepoRoot
     $dirs = @($seam.LensDir)
-    # A half-moved repo (#4607): the new seam exists but lenses still sit in the old one. Read, never written.
+    # A half-moved repo (#4607): the new seam exists but lenses still sit in the old one. Read so nothing
+    # goes missing; Get-LensWriteDir may then keep writing there too, which keeps the surface in one place
+    # until the owner merges the two folders (move-seam refuses that state, and the hook names it).
     $oldLensDir = Join-Path $seam.LegacyDir 'lenses'
     if ((-not $seam.Legacy) -and (Test-Path -LiteralPath $oldLensDir -PathType Container)) { $dirs += $oldLensDir }
     $dirs += (Join-Path (Join-Path $pluginsRoot $family) $PluginName)

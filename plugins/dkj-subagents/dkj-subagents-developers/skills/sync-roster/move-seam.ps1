@@ -71,6 +71,12 @@ if (-not $hasOld) {
     else         { Write-Host "  [OK]      no $oldRel/ here -- nothing to move." -ForegroundColor Green }
     exit 0
 }
+if ((Get-Item -LiteralPath $oldAbs -Force).Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+    # A junction or symlink: the recursive walk below would follow it out of the repo (the bootstrap's own
+    # guard, #2540). Moving a link is a decision about its target, which is not this script's to make.
+    Write-Host "  [REFUSED] $oldRel/ is a junction or symlink -- move its target by hand." -ForegroundColor Red
+    exit 1
+}
 if ($hasNew) {
     Write-Host "  [REFUSED] both $oldRel/ and $newRel/ exist -- a move by hand is under way. Merge the two by hand, then remove $oldRel/." -ForegroundColor Red
     exit 1

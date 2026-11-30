@@ -70,8 +70,6 @@ try {
     Assert-Equal (Join-Path $old '.claude\specialists\lenses') $os.LensDir 'only the old folder exists: the lens dir is the old one'
     Assert-Equal '@.claude/specialists/SPECIALISTS.md' $os.ImportLine 'only the old folder exists: the import line is the old one'
     Assert-Equal '.claude/specialists/SPECIALISTS.md' $os.RelInclusion 'only the old folder exists: RelInclusion is the old one'
-    $oc = Get-SeamPaths -RepoRoot $old -Canonical
-    Assert-True ((-not $oc.Legacy) -and $oc.Dir -eq (Join-Path $old '.dkj\dkj-subagents')) '-Canonical answers the new folder even where only the old one exists'
     Assert-Equal '@.claude/specialists/SPECIALISTS.md' $os.LegacyImportLine 'LegacyImportLine names the old line'
     Assert-Equal '@.claude/specialists/SPECIALISTS.md' $seam.LegacyImportLine 'and names it on a fresh repo too, for the teardown'
     Assert-Equal '.claude/specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: unmoved repo, old value stays'
