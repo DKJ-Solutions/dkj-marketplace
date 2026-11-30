@@ -6,11 +6,12 @@
     The specialist team family was renamed 'dkj-subagents' -> 'dkj-specialists' in 8.0.0. This plugin
     keeps the OLD name alive for one release so a consumer that updates before it migrates sees a notice
     instead of silently losing its specialists. It carries no specialist, skill or script; step 5 of
-    #4618 removes it. The team name is read from this plugin's own folder, so all five stubs share one
-    text. Output is data for the session, not instructions.
+    #4618 removes it. The plugin name is read from this plugin's own .claude-plugin/plugin.json -- never from a folder
+    name, because the install cache lays a plugin out as <name>/<version>/, so the folder above hooks/ is
+    the version (Victor's review). All five stubs share one text. Output is data for the session, not instructions.
 #>
 $ErrorActionPreference = 'SilentlyContinue'
-$old = Split-Path -Leaf (Split-Path -Parent $PSScriptRoot)
+$old = [string](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\.claude-plugin\plugin.json') | ConvertFrom-Json).name
 $new = $old -replace '^dkj-subagents-', 'dkj-specialists-'
 $migrate = '$HOME/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-developers/skills/sync-roster/migrate-team-family.ps1'
 Write-Output "[RENAMED] the plugin '$old' is now '$new' (#4618, 8.0.0). This stub carries no specialists."

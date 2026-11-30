@@ -54,6 +54,22 @@ foreach ($t in $Teams) {
     Assert-True ($out.Contains("claude plugin install $new@dkj-marketplace --scope project")) "$old : the notice names the install line, project-scoped"
 }
 
+Write-Host "the notice in the install cache's layout -- <name>/<version>/, where no folder is the name" -ForegroundColor Cyan
+# Victor's review: the first version read the name from the folder above hooks/, which in the cache is
+# the version. Copy one stub into that layout and run it there.
+$cache = Join-Path ([System.IO.Path]::GetTempPath()) "team-family-stubs-$PID-$([guid]::NewGuid().ToString('n'))"
+try {
+    $ver = Join-Path $cache 'dkj-subagents-lifehub\7.10.0'
+    New-Item -ItemType Directory -Force -Path $ver | Out-Null
+    Copy-Item -Recurse -Path (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-lifehub\*') -Destination $ver
+    Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-lifehub') -Force -Directory -Filter '.claude-plugin' | Copy-Item -Recurse -Destination $ver
+    $out = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $ver 'hooks\renamed-notice.ps1') 2>&1 | Out-String)
+    Assert-True ($out.Contains("'dkj-subagents-lifehub' is now 'dkj-specialists-lifehub'")) 'from <name>/<version>/ the notice still names the plugin, not the version'
+    Assert-True (-not $out.Contains("'7.10.0'")) 'and never the version folder'
+} finally {
+    if (Test-Path -LiteralPath $cache) { Remove-Item -Recurse -Force -LiteralPath $cache -ErrorAction SilentlyContinue }
+}
+
 Write-Host "the core team's stub -- the absolute import every consumer carries" -ForegroundColor Cyan
 $persona = Join-Path $RepoRoot 'plugins\dkj-subagents\dkj-subagents-alpha\personas\specialist-01-01-persona.md'
 Assert-True (Test-Path -LiteralPath $persona -PathType Leaf) 'the old import path still resolves'

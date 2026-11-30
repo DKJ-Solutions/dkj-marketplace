@@ -107,7 +107,7 @@ foreach ($path in $tracked) {
 
 # --- 2. Text ----------------------------------------------------------------------------------------
 $utf8 = New-Object System.Text.UTF8Encoding($false, $true)
-$tracked = if ($DryRun) { @(& git -c core.quotePath=false ls-files) } else { @(& git -c core.quotePath=false ls-files) }
+$tracked = @(& git -c core.quotePath=false ls-files)
 $binaryExt = @('.png', '.jpg', '.jpeg', '.gif', '.ico', '.webp', '.woff', '.woff2', '.ttf', '.otf', '.pdf', '.zip')
 $filesChanged = 0
 $namesChanged = 0

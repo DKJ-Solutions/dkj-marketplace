@@ -61,7 +61,8 @@ stubs name) follows on its own branch and must land before the v8.0.0 cut.
 
 - [x] `check-plugin-integrity` 0 errors; `check-script-contract` 0 errors; `check-roster-sync` red only on the clone-relative Chris import, expected until this machine's marketplace clone is refreshed past the merge
 - [x] The 71 suites the rename touched: green after repairs to `check-report-lib`, `consumers`, `plugin-payload-lib`, `specialist-shared` and `teardown` (fixtures that meant the legacy name now build it explicitly)
-- [x] New `team-family-stubs.tests.ps1` 63/0: one stub per team beside the real one, no payload, version lockstep, a notice naming old, new and the migration command, and the alpha import path still resolving
+- [x] New `team-family-stubs.tests.ps1` 65/0: one stub per team beside the real one, no payload, version lockstep, a notice naming old, new and the migration command (also run from the cache layout `<name>/<version>/`), and the alpha import path still resolving
+- [x] Victor's review applied: the notice read the plugin name from its folder, which in the install cache is the version; it reads `plugin.json` now
 
 ### DEPLOY: feat/4618-rename-team-family
 
