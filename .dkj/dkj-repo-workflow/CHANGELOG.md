@@ -2,7 +2,49 @@
 
 ## [Unreleased]
 
-**15 / 17 minor entries** <!-- pending-tally -->
+**16 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4618-rename-team-family · 20261130-170306Z
+
+The specialist team family is renamed from `dkj-subagents` to `dkj-specialists`: the five team plugins,
+their folder `plugins/dkj-specialists/`, the seam folder `.dkj/dkj-specialists/`, and the shared agent-def
+blocks (`specialist-shared`). The old names stay listed for one release as deprecated stubs. A stub carries
+no specialists, only a session notice that names the migration command. This is step 2 of #4618.
+
+**Score:** 5
+
+#### What makes this deploy extra special
+
+**Every repo that runs the specialists has to act once, on a branch, after it takes this update.** The
+team plugins have new names, so the `dkj-subagents-*` keys in `.claude/settings.json` now load a stub
+that carries no specialists, and the `SPECIALISTS.md` import of Chris loads a notice instead of his body.
+Nothing breaks silently: each stub says so at session start. What to do, in order:
+
+0. Refresh the marketplace clone: `claude plugin marketplace update dkj-marketplace`.
+1. Run the migration on a branch, a dry run first: `migrate-team-family.ps1` in the `sync-roster` skill
+   of `dkj-specialists-developers` (the stub prints the full path). It rewrites the `enabledPlugins` keys,
+   the absolute `@`-imports, the seam folder `.dkj/dkj-subagents/` to `.dkj/dkj-specialists/` with its
+   `CLAUDE.md` import and roster path, and the quoted agent and skill names in the lenses and roster.
+2. Install the new names: `claude plugin install dkj-specialists-alpha@dkj-marketplace --scope project`,
+   the same for `dkj-specialists-developers` and every add-on team the repo enables. Then remove the
+   `dkj-subagents-*` installs.
+3. Rewrite any `permissions.allow` pattern that names `dkj-subagents`. An old pattern matches nothing,
+   so the call starts asking for permission again.
+4. Check that every `@`-import resolves: `check-roster-sync` names a dead one, which Claude Code skips
+   silently.
+5. In the Claude App, reinstall `dkj-specialists-alpha` in place of `dkj-subagents-alpha`.
+
+**Score:** 5
+
+#### Pull Request
+
+Rename the team family dkj-subagents to dkj-specialists in the source (#4618 step 2)
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4641](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4641)
+
+---
 
 ### DEPLOY: feat/4623-asana-assignee-decide-seam · 20261130-124323Z
 
