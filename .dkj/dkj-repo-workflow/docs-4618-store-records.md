@@ -39,20 +39,29 @@
 
 ### PLAN
 
+Step 4 of #4618 (part of it, does not close it): the register follows the two BWJ stores, migrated to the
+`dkj-specialists-*` names after v8.0.0 (BWJ-Development/smartwatchbanden#1658,
+BWJ-Development/xoxowildhearts#632 with the follow-up #634). Only djcylow-react still carries the old ids.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `consumers/smartwatchbanden.json` and `consumers/xoxowildhearts.json`: each `dkj-subagents-<team>` id becomes `dkj-specialists-<team>`
 
 ### TEST
 
+- [x] `check-consumers`: 0 errors across every record, with both stores installed on 8.0.0 on this machine
+
 ### DEPLOY: docs/4618-store-records
 
-**Score:**
+The consumer register names the new `dkj-specialists-*` plugin ids for the two BWJ stores.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- the register is this repo's own bookkeeping; no consumer reads it.
 
+**Score:** N/A
 #### Pull Request
 
 Store records follow the migration to dkj-specialists (#4618 step 4)
