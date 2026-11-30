@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**5 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4617-checks-read-job-token · 20261130-093434Z
+
+The merge-on-green sweep now reads a pull request's checks with the workflow's own job token, so a
+fine-grained PAT stored as `FOLD_PUSH_TOKEN` only has to write, plus read Actions and Issues. #4447 had
+asked for a Checks scope on that PAT, which GitHub does not offer on a fine-grained token at all.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+In a private repository the sweep could not merge a green pull request with any fine-grained PAT,
+because no settable scope let it read check runs. A runner adopted from this release on reads them with
+the job token. An existing runner needs one line, `SHIP_CHECKS_TOKEN: ${{ secrets.GITHUB_TOKEN }}`, under
+its Ship it step's `env:`, and re-running `adopt-ci-floor` names a runner that lacks it.
+
+**Score:** 4
+
+#### Pull Request
+
+merge-on-green reads checks with the job token, since a fine-grained PAT has no Checks permission
+
+Plugins: dkj-repo-workflow
+
+[PR #4621](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4621)
+
+---
 
 ### DEPLOY: fix/4613-preview-sweep-before-push · 20261130-091918Z
 
