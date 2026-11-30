@@ -59,6 +59,12 @@ close-out relays that line**, the way the cut's close-out leads with the same li
 ([#4347](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4347),
 [#4609](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4609)).
 
+**A refused login is a blocker for the day, and the cut enforces it** (#4612): the summary adds a
+`BLOCKER` line, because `cut-release` runs the same check before its gates and refuses to start without it.
+Fix it with `CLOUDFLARE_API_TOKEN` in the environment or `! npx wrangler login`; a wrangler login expires, so
+the cut checks it again on the day.
+
+
 ## The parameters
 
 | parameter | what it is for |
