@@ -1149,8 +1149,9 @@ $prDriverTask = [System.IO.File]::ReadAllText((Join-Path $PluginRoot 'scripts\ta
 Assert-True $prDriverTask.Contains("Get-Seam 'Get-ReleaseNoteTaskLink'") 'the driver reads the same seam the cut drafts the task form from'
 Assert-True $prBook.Contains('- [ ] feat/12-strap-filter: Once this is live') 'the obligations become a checklist'
 # STEP 9 NAMES THE PUBLISH A STORE RUNS, AND THE LINK THE CLOSE-OUT LEADS WITH (#4155).
-Assert-True $prBook.Contains('publish-page.ps1 -Kind notes.') 'step 9 names publish-page -Kind notes, the publish a store actually runs'
-Assert-True $prBook.Contains('(without -Worker)') '...and not the -Worker deploy a store refuses'
+# ONE LINE SINCE #4610: the publish-release-notes skill builds without -Worker and publishes -Kind notes itself.
+Assert-True $prBook.Contains('the `publish-release-notes` skill builds it, publishes it') 'step 9 names the publish-release-notes route, the one line a store runs'
+Assert-True (-not $prBook.Contains('-Worker')) '...and not the -Worker deploy a store refuses'
 Assert-True $prBook.Contains('-Kind notes -ShowUrl prints') 'without a known link, it says which command prints it'
 Assert-True $prBook.Contains('GitHub Release second') '...and that the close-out names the GitHub Release second'
 $prUrl = (Format-ReleaseRunbook -PushFiles @() -NotesUrl "https://bwj-pages.acme.workers.dev/notes/abc$([char]27)[2K") -join "`n"

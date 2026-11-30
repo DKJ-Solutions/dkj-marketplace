@@ -70,6 +70,15 @@ function Stop-Owed {
     exit 1
 }
 
+function Invoke-ChildScript {
+    <# Runs a sibling .ps1 in its own interpreter, stdout AND stderr captured (code review, #4610): those
+       scripts report a refusal with `throw`, which lands on stderr, and the owed close-out says "its reason
+       is above" -- so the reason has to be there. Continue, so the merged stderr records do not terminate. #>
+    param([string]$Path, [string[]]$Arguments)
+    $ErrorActionPreference = 'Continue'
+    return (Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $Path @Arguments 2>&1 })
+}
+
 Write-Host ""
 Write-Host "== publish-release-notes ==" -ForegroundColor Cyan
 
@@ -124,7 +133,7 @@ Write-Host "  note     : committed after the tag and pushed ('release: v$Version
 
 # --- 4. The login ---------------------------------------------------------------------------------
 $publishPage = Join-Path $PSScriptRoot 'publish-page.ps1'
-$auth = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $publishPage -Kind notes -CheckAuth -RootOverride $repoRoot 2>&1 }
+$auth = Invoke-ChildScript -Path $publishPage -Arguments @('-Kind', 'notes', '-CheckAuth', '-RootOverride', $repoRoot)
 $auth.Lines | ForEach-Object { Write-Host $_ }
 if ($auth.Code -ne 0) {
     Stop-Owed -Version $Version -Reason ("publish-page -CheckAuth refused (exit $($auth.Code)): no path token, or no CLOUDFLARE_API_TOKEN " +
@@ -134,14 +143,14 @@ if ($auth.Code -ne 0) {
 # --- 5. The build ---------------------------------------------------------------------------------
 try { $builder = Resolve-PluginScript -Plugin 'dkj-repo-workflow' -RelativePath 'scripts\release\build-release-notes-page.ps1' -RepoRoot $repoRoot }
 catch { Stop-Owed -Version $Version -Reason $_.Exception.Message }
-$build = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $builder -RootOverride $repoRoot 2>&1 }
+$build = Invoke-ChildScript -Path $builder -Arguments @('-RootOverride', $repoRoot)
 $build.Lines | ForEach-Object { Write-Host $_ }
 if ($build.Code -ne 0) { Stop-Owed -Version $Version -Reason "build-release-notes-page exited $($build.Code) (its reason is above)." }
 
 # --- 6. The publish -------------------------------------------------------------------------------
 $pubArgs = @('-Kind', 'notes', '-RootOverride', $repoRoot)
 if ($All) { $pubArgs += '-All' }
-$pub = Invoke-Native { & powershell -NoProfile -ExecutionPolicy Bypass -File $publishPage @pubArgs 2>&1 }
+$pub = Invoke-ChildScript -Path $publishPage -Arguments $pubArgs
 $pub.Lines | ForEach-Object { Write-Host $_ }
 $url = Get-BwjPublishedNotesUrl -Lines $pub.Lines
 if ($pub.Code -ne 0 -or -not $url) {
