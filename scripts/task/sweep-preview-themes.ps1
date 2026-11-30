@@ -65,6 +65,11 @@
     included, since its subject names no branch: fail closed. Where only this release's previews are
     left, the run says so and names the way out -- free a slot by hand, and sweep these after the push.
     A tag list or history this run cannot read refuses -BeforePush -Execute, as a branch list does.
+
+    TWO LIMITS, STATED RATHER THAN GUARDED: a branch name merged at or before the tag and re-used since
+    under a squash merge (whose subject names no branch) reads as live, and so does a preview re-pushed
+    after the tag from a branch merged before it. new-branch refuses a name a merged PR used up (#3376),
+    so neither arises on this workflow's own route; a branch still alive is spared regardless.
     ------------------------------------------------------------------------------------------------
 
     DRY RUN IS THE DEFAULT. A destructive step whose safe mode has to be remembered is one that gets
@@ -156,7 +161,7 @@ $branch = "$(git rev-parse --abbrev-ref HEAD)".Trim()
 
 $seam = & {
     Set-StrictMode -Off
-    $answers = @{ LiveThemeId = ''; StoreDomain = ''; DeleteMarker = ''; External = @(); ThemePrefix = '' }
+    $answers = @{ LiveThemeId = ''; StoreDomain = ''; DeleteMarker = ''; External = @(); ThemePrefix = ''; Trunk = 'main' }
     $cfg = Join-Path $repoRoot 'scripts\repo-config.ps1'
     if (Test-Path -LiteralPath $cfg -PathType Leaf) {
         try { . $cfg } catch { Write-Warning "scripts/repo-config.ps1 could not be read: $(Format-SafeProseToken -Value $_.Exception.Message)" }
@@ -166,6 +171,7 @@ $seam = & {
     if (Test-FunctionDefined 'Get-ShopifyThemeDeleteMarker')  { $answers.DeleteMarker = [string](Get-ShopifyThemeDeleteMarker) }
     if (Test-FunctionDefined 'Get-ShopifyExternalThemePrefixes') { $answers.External  = @(Get-ShopifyExternalThemePrefixes) }
     if (Test-FunctionDefined 'Get-ShopifyThemePrefix')        { $answers.ThemePrefix  = [string](Get-ShopifyThemePrefix) }
+    if (Test-FunctionDefined 'Get-TrunkBranchName')           { $answers.Trunk        = [string](Get-TrunkBranchName) }
     [pscustomobject]$answers
 }
 
@@ -205,14 +211,21 @@ if (Test-Path -LiteralPath $biPath -PathType Leaf) {
     try { . $biPath; $hasGetBranchInfo = Test-FunctionDefined 'Get-BranchInfo' } catch { }
 }
 
+# Every preview name a branch may carry (each owned prefix), or none -- the one mapping read for the current
+# branch, every living branch and, under -BeforePush, every branch already live.
+function Get-BranchPreviewNames {
+    param([string]$Branch)
+    $flat = if ($hasGetBranchInfo) { [string]((Get-BranchInfo -Branch $Branch).SafeName) } else { $Branch -replace '/', '-' }
+    if ($flat) { Get-RepoPreviewThemeNames -FlatBranchName $flat }
+}
+
 # The current branch's own preview, spared by name -- under every owned prefix (#3952), so a store that
 # moved off 'dkj-' does not sweep the old-named preview of the branch it is standing on.
 $ownPreview = ''
 $ownPreviews = @()
 if ($branch -and $branch -ne 'HEAD') {
-    $flat = if ($hasGetBranchInfo) { [string]((Get-BranchInfo -Branch $branch).SafeName) } else { $branch -replace '/', '-' }
-    if ($flat) {
-        $ownPreviews = @(Get-RepoPreviewThemeNames -FlatBranchName $flat)
+    $ownPreviews = @(Get-BranchPreviewNames -Branch $branch)
+    if ($ownPreviews.Count -gt 0) {
         $ownPreview = $ownPreviews[0]
     }
 }
@@ -260,10 +273,7 @@ if (-not $refListReliable) {
 }
 
 $livingBranchNames = @(@($remoteBranchNames) + @($localBranchNames) | Where-Object { $_ } | Sort-Object -Unique)
-$livingPreviewNames = @($livingBranchNames | ForEach-Object {
-    $flat = if ($hasGetBranchInfo) { [string]((Get-BranchInfo -Branch $_).SafeName) } else { $_ -replace '/', '-' }
-    if ($flat) { Get-RepoPreviewThemeNames -FlatBranchName $flat }
-} | Where-Object { $_ })
+$livingPreviewNames = @($livingBranchNames | ForEach-Object { Get-BranchPreviewNames -Branch $_ } | Where-Object { $_ })
 
 $keepNames = @(@($Keep) | Where-Object { $_ } | ForEach-Object { ([string]$_).Trim() })
 if ($ownPreview) { $keepNames += $ownPreviews }
@@ -274,6 +284,10 @@ if ($ownPreview) { $keepNames += $ownPreviews }
 $alreadyLivePreviewNames = @()
 $sinceTag = ''
 if ($BeforePush) {
+    # RUN IT ON THE TRUNK. Elsewhere it is still safe -- a branch's own merges are fewer, so the sweep only
+    # shrinks -- but the reader is told, since the runbook names the trunk.
+    $trunkName = ([string]$seam.Trunk).Trim()
+    if ($branch -and $branch -ne $trunkName) { Write-Host "WARNING: -BeforePush is meant for the trunk ('$(Format-SafeProseToken -Value $trunkName)'); this run reads the history of the current branch, so it may keep more than it needs to." -ForegroundColor Yellow }
     $historyWarning = ''
     $tagList = Invoke-NativeCapture -FilePath 'git' -Arguments @('tag', '--list') -DiscardStderr
     if ($tagList.ExitCode -eq 0) { $sinceTag = Get-HighestReleaseTag -Tags @($tagList.Output) }
@@ -287,10 +301,7 @@ if ($BeforePush) {
         } else {
             $sinceNames = @(Get-MergedBranchNamesFromSubjects -Subjects @($since.Output))
             $liveBranches = @(Get-MergedBranchNamesFromSubjects -Subjects @($upTo.Output) | Where-Object { $sinceNames -notcontains $_ })
-            $alreadyLivePreviewNames = @($liveBranches | ForEach-Object {
-                $flat = if ($hasGetBranchInfo) { [string]((Get-BranchInfo -Branch $_).SafeName) } else { $_ -replace '/', '-' }
-                if ($flat) { Get-RepoPreviewThemeNames -FlatBranchName $flat }
-            } | Where-Object { $_ })
+            $alreadyLivePreviewNames = @($liveBranches | ForEach-Object { Get-BranchPreviewNames -Branch $_ } | Where-Object { $_ })
         }
     }
     if ($historyWarning) {
@@ -332,7 +343,7 @@ $plan = Get-ThemeSweepPlan -Themes $themes -LiveThemeId $liveId -KeepNames $keep
 
 $going = @($plan | Where-Object { $_.Sweep })
 $staying = @($plan | Where-Object { -not $_.Sweep })
-$heldForPush = @($staying | Where-Object { $_.Reason.StartsWith('not shown to be live yet') })
+$heldForPush = @($staying | Where-Object { $_.HeldForPush })
 
 Write-Host ''
 Write-Host "Kept -- $($staying.Count) theme(s):" -ForegroundColor Cyan

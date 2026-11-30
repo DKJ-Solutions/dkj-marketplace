@@ -775,8 +775,8 @@ function Get-ThemeSweepPlan {
         $role = ([string]$t.role).Trim().ToLower()
 
         $verdict = {
-            param($Sweep, $Reason)
-            [pscustomobject]@{ Id = $id; Name = $name; Role = $role; Sweep = $Sweep; Reason = $Reason }
+            param($Sweep, $Reason, $HeldForPush = $false)
+            [pscustomobject]@{ Id = $id; Name = $name; Role = $role; Sweep = $Sweep; Reason = $Reason; HeldForPush = [bool]$HeldForPush }
         }
 
         if (-not $id) { $plan += (& $verdict $false 'no theme id -- nothing that cannot be named can be deleted'); continue }
@@ -831,7 +831,7 @@ function Get-ThemeSweepPlan {
         # 6b. NOT SHOWN TO BE LIVE (#4613). Before the push, this release's own previews are not spent
         #     by the live guard's definition; they become spent with the push.
         if ($notYetLive -contains $name) {
-            $plan += (& $verdict $false 'not shown to be live yet -- its branch is not named merged at or before the last release tag, so it is spent only once the push is done; sweep it after the push')
+            $plan += (& $verdict $false 'not shown to be live yet -- its branch is not named merged at or before the last release tag, so it is spent only once the push is done; sweep it after the push' $true)
             continue
         }
 

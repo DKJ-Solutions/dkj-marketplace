@@ -344,7 +344,8 @@ $prePush = Get-ThemeSweepPlan -Themes $twoReleases -LiveThemeId '100' -NotYetLiv
 Assert-True       (@($prePush | Where-Object { $_.Id -eq '120' })[0].Sweep)  'before the push, an earlier release''s preview is still swept'
 $heldRow = @($prePush | Where-Object { $_.Id -eq '121' })[0]
 Assert-True (-not $heldRow.Sweep)                                             '...and this release''s own preview is held'
-Assert-True ($heldRow.Reason.StartsWith('not shown to be live yet'))          '...under its own reason, the prefix the script counts on'
+Assert-True $heldRow.HeldForPush                                             '...flagged HeldForPush, which the script counts on'
+Assert-True (-not (@($prePush | Where-Object { $_.Id -eq '120' })[0].HeldForPush)) '...and a swept row is not flagged'
 Assert-True ($heldRow.Reason.Contains('after the push'))                      '...which says when it may go'
 
 # AFTER THE PUSH NOTHING CHANGES: no -NotYetLiveNames, the aftercare sweep takes both.
@@ -377,6 +378,7 @@ Assert-Equal 0 @(Get-MergedBranchNamesFromSubjects -Subjects @()).Count 'an empt
 $sweepSrc = Get-Content -Raw -LiteralPath (Join-Path $RepoRoot 'scripts\task\sweep-preview-themes.ps1')
 Assert-True ($sweepSrc.Contains('$alreadyLivePreviewNames -notcontains $_')) 'sweep-preview-themes hands the plan every name not shown live (fail closed)'
 Assert-True ($sweepSrc.Contains('-NotYetLiveNames $notYetLiveNames'))         '...and passes it to the plan'
+Assert-True ($sweepSrc.Contains('Where-Object { $_.HeldForPush }'))             '...and counts the held rows by the flag, not by the reason''s wording'
 Assert-True ($sweepSrc.IndexOf('REFUSED: $historyWarning') -gt 0)             '...and refuses under -Execute when the tag or history cannot be read'
 
 # ---------------------------------------------------------------------------------------------------

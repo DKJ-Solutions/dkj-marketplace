@@ -271,10 +271,10 @@ the live theme.
 **Before the push, the sweep is narrower** ([#4613](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4613)).
 `-BeforePush` reads the trunk's first-parent history: a preview goes only when its branch is named merged
 (`merge: <branch>` or GitHub's `Merge pull request #n from <owner>/<branch>`) at or before the last release
- tag and not merged again since. Everything else is held, a squash-merged branch included, because its
- subject names no branch. Where only this release's previews remain and the store is still full, the run
- names the way out: free a slot by hand, and sweep these after the push. A tag list or history it cannot
- read refuses `-BeforePush -Execute`.
+tag and not merged again since. Everything else is held, a squash-merged branch included, because its
+subject names no branch. Where only this release's previews remain and the store is still full, the run
+names the way out: free a slot by hand, and sweep these after the push. A tag list or history it cannot
+read refuses `-BeforePush -Execute`.
 
 ## The delete marker, and why neither script works around it
 
