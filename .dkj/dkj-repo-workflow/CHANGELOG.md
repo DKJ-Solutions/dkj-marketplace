@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**2 / 6 minor entries** <!-- pending-tally -->
+**3 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4646-migrate-lists-consumer-script-hits · 20261130-212705Z
+
+`migrate-team-family` now lists every line in a consumer's tracked scripts and workflows that still names
+a `dkj-subagents-*` id or the old `.claude/specialists` seam path, in either slash form, as
+`[REVIEW] file:line`. A consumer finds those leftovers before its gate goes red, not after.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A maintainer migrating a repo sees which of their own scripts still call the old plugin id, a call that
+silently finds nothing once only the new plugin is installed.
+
+**Score:** 1
+
+#### Pull Request
+
+migrate-team-family lists a consumer's own scripts that still name an old team id or seam path
+
+Plugins: dkj-specialists-developers
+
+[PR #4651](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4651)
+
+---
 
 ### DEPLOY: docs/4618-djcylow-record · 20261130-211419Z
 
