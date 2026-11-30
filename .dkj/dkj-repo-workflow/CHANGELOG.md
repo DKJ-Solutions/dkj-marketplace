@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**11 / 11 minor entries** <!-- pending-tally -->
+**12 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4612-cut-refuses-without-notes-login · 20261130-112110Z
+
+Before this, a BWJ store's cut could tag a release whose release-notes page could not be published from this
+machine: the login check only advised, days ahead. Now a cut that owes the notes page refuses before its gates
+until a publish route is proven (`CLOUDFLARE_API_TOKEN`, or `! npx wrangler login`, which only a person can
+type). `prepare-release` names a refused login as a BLOCKER for the day (#4612).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: a release cut now stops at its start, rather than after the tag, when this machine has no Cloudflare login for the release-notes page, and it says the one line to type.
+
+**Score:** 3
+
+#### Pull Request
+
+BWJ store cut refuses to start until the release-notes publish login is proven
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4630](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4630)
+
+---
 
 ### DEPLOY: fix/4622-kv-readback-waits-for-propagation · 20261130-110757Z
 
