@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Closes #4626. One new session check in `dkj-repo-workflow` that loads an allow-list of tokens
+(`ASANA_PAT`, `CLOUDFLARE_API_TOKEN`) from a cloud-synced secrets file into the session through
+`CLAUDE_ENV_FILE`, and reports present/missing keys. It is a `*-sessioncheck.ps1`, so the dispatcher
+discovers it and no `hooks.json` entry is added. The password-manager provider the issue mentions as a
+later option is out of scope.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `plugins/dkj-repo-workflow/hooks/secrets-env-sessioncheck.ps1` -- lookup (`DKJ_SECRETS_FILE`, then `%OneDrive%` / `%OneDriveCommercial%` `\.dkj\secrets.env`), allow-list read, file wins, POSIX-quoted append to `CLAUDE_ENV_FILE`, no value in output
+- [x] `scripts/tests/secrets-env-sessioncheck.tests.ps1`, registered in `suite-groups.json` (hooks group)
+- [x] the BWJ extension README names where the two tokens now come from
 
 ### TEST
 
+- [x] the new suite: 12/12, including "no value reaches output" and "a key off the allow-list is never written"
+- [x] `sessioncheck-dispatch.tests.ps1` still green (63/63) with the new check discovered
+
 ### DEPLOY: feat/4626-cloud-secrets-env
 
-**Score:**
+Every session now loads `ASANA_PAT` and `CLOUDFLARE_API_TOKEN` from a cloud-synced
+`%OneDrive%\.dkj\secrets.env` (or the file `DKJ_SECRETS_FILE` names) at start, so a machine no longer
+needs them set by hand and a stale machine token is overridden by the current one. The session start
+names which keys are loaded, which come from the machine instead, and which are missing -- never a value.
+
+**Score:** 3 -- a clear improvement for anyone running the Asana or publish-page steps on more than one machine.
 
 #### What makes this deploy extra special
 
-**Score:**
+The values reach the Bash tool's commands through `CLAUDE_ENV_FILE`; a check proves no value is printed.
+
+**Score:** 1 -- prevents the expired-token and missing-token failures measured on a release day.
 
 #### Pull Request
 
