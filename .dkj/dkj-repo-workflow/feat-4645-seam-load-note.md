@@ -73,7 +73,9 @@ nobody notices unless they read that line.
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the fix itself.
+
+**Score:** N/A
 
 #### Pull Request
 
