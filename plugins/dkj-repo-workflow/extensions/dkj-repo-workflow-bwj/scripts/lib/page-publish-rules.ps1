@@ -270,6 +270,48 @@ function Find-BwjDeadPageLinks {
     return $dead.ToArray()
 }
 
+function Test-BwjNoteIsDraft {
+    <#
+        Pure: does this hand-written release note still carry the cut's DRAFT comment? cut-release drafts
+        the audience section under an HTML comment that opens with 'DRAFT.' and ends "Delete this comment
+        when you are done" (Build-ReleaseNoteDraft's HintTasks / HintAudience). Its presence means the
+        hand-written pass never landed, so the note is not publishable: measured at a store's v3.3.0
+        (#4620), where the draft -- raw issue titles, an internal test item, no prose -- went out on the
+        public notes page without a word.
+        Only the comment is matched, never the word in prose: '<!--', optional space, 'DRAFT' as a word.
+    #>
+    param([AllowEmptyString()][string]$Text = '')
+    return [regex]::IsMatch([string]$Text, '<!--\s*DRAFT\b')
+}
+
+function Find-BwjDraftNotes {
+    <#
+        Every release in -Releases ('v3.3.0') whose note under -NoteRoot is still the cut's draft, as the
+        note's path relative to -NoteRoot. Empty means none is. A release with no note file is not this
+        function's business: the builder renders only releases that have one. Reads the note files; the
+        judgement is Test-BwjNoteIsDraft's.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$NoteRoot,
+        [AllowEmptyCollection()][string[]]$Releases = @()
+    )
+    $found = New-Object System.Collections.Generic.List[string]
+    if (-not (Test-Path -LiteralPath $NoteRoot -PathType Container)) { return $found.ToArray() }
+    $root = (Resolve-Path -LiteralPath $NoteRoot).Path.TrimEnd('\')
+    foreach ($r in @($Releases)) {
+        $v = ([string]$r).Trim().TrimStart('v')
+        if (-not $v) { continue }
+        foreach ($f in @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter "$v.md" -ErrorAction SilentlyContinue)) {
+            $text = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
+            if (Test-BwjNoteIsDraft -Text $text) {
+                $found.Add(($f.FullName.Substring($root.Length + 1) -replace '\\', '/'))
+            }
+        }
+    }
+    # Unrolled, so an empty answer is no output at all: wrap the call in @( ).
+    return $found.ToArray()
+}
+
 function Get-BwjPageUrl {
     <# The link a colleague receives: <base>/<kind>/<token>. #>
     param(
@@ -597,6 +639,58 @@ function Test-BwjPageUnchanged {
     )
     $digest = Get-BwjSha256Hex -Text $Key
     return ($Record.ContainsKey($digest) -and $Record[$digest] -eq $ContentHash.ToUpperInvariant())
+}
+
+function Get-BwjReadBackPace {
+    <#
+        How long the KV read-back waits for an upload to become visible (inbound #4622): every IntervalSeconds,
+        until DeadlineSeconds are up. Cloudflare KV is eventually consistent -- a write can take up to ~60 s to
+        reach a read -- so an OVERWRITE read back at once can still answer the previous value.
+
+        MEASURED NOVEMBER 30, 2026, in a store's notes publish: the read-back of the one changed release page
+        answered exactly the key's PREVIOUS bytes, the public URL served the same, and about a minute later,
+        with nothing re-run, the URL served the new page. The run had thrown on that key, so the index key
+        after it was never uploaded.
+
+        90 s covers Cloudflare's stated window with room. BWJ_PAGE_READBACK_INTERVAL and
+        BWJ_PAGE_READBACK_DEADLINE replace the two numbers (whole seconds, 0 or more; anything else is
+        ignored), which is how a test suite runs the refusal without sitting through the wait.
+    #>
+    $pace = [ordered]@{ IntervalSeconds = 10; DeadlineSeconds = 90 }
+    $n = 0
+    if ([int]::TryParse([string]$env:BWJ_PAGE_READBACK_INTERVAL, [ref]$n) -and $n -ge 0) { $pace.IntervalSeconds = $n }
+    if ([int]::TryParse([string]$env:BWJ_PAGE_READBACK_DEADLINE, [ref]$n) -and $n -ge 0) { $pace.DeadlineSeconds = $n }
+    return [pscustomobject]$pace
+}
+
+function Format-BwjReadBackFailure {
+    <#
+        Pure: the refusal when the read-back window closes with keys still unproven (inbound #4622). It names
+        EVERY key that is not proven -- the ones whose upload failed and the ones KV still answers wrongly --
+        because a run that names only the first leaves the rest, the index among them, silently behind.
+        Each entry is an object with Key and State. Returns '' when there is nothing to report.
+    #>
+    param(
+        [AllowEmptyCollection()][object[]]$NotUploaded = @(),
+        [AllowEmptyCollection()][object[]]$NotVerified = @(),
+        [int]$DeadlineSeconds = 0
+    )
+    $NotUploaded = @($NotUploaded | Where-Object { $null -ne $_ })
+    $NotVerified = @($NotVerified | Where-Object { $null -ne $_ })
+    if ($NotUploaded.Count -eq 0 -and $NotVerified.Count -eq 0) { return '' }
+    $lines = @()
+    if ($NotUploaded.Count -gt 0) {
+        $lines += "$($NotUploaded.Count) page(s) were NOT uploaded:"
+        foreach ($e in $NotUploaded) { $lines += "  - $($e.Key): $($e.State)" }
+    }
+    if ($NotVerified.Count -gt 0) {
+        $lines += "$($NotVerified.Count) page(s) were uploaded, but after $DeadlineSeconds s KV still answers them with different bytes than were uploaded:"
+        foreach ($e in $NotVerified) { $lines += "  - $($e.Key): $($e.State)" }
+        $lines += "KV can take about a minute to show an overwrite, so a key still answering its previous bytes may yet turn right."
+    }
+    $lines += "The page at the URL is NOT proven to be the file that was just built -- do not send the link on."
+    $lines += "Run the publish again: pages this machine already verified are skipped, so it repeats only these."
+    return ($lines -join "`n")
 }
 
 function Test-BwjPageSize {

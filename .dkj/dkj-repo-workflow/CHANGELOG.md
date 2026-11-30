@@ -2,7 +2,142 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**11 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4622-kv-readback-waits-for-propagation · 20261130-110757Z
+
+`publish-page` no longer refuses a release-notes republish just because Cloudflare KV is still showing a
+page's previous version. It uploads every page first, then checks each one again every 10 seconds for up
+to 90 seconds. If a page is still wrong after that, the refusal names every page that is not proven, so
+the overview page is never silently left behind.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A BWJ store's release day republishes the notes after the hand-written pass, and that overwrite was
+exactly the case that failed: the run threw on the changed release page, left the index unwritten, and
+told the owner not to send a link that was, a minute later, correct. Now that run passes on its own, and
+the next tool call can share the link.
+
+**Score:** 3
+
+#### Pull Request
+
+publish-page: the KV read-back waits out propagation, and every key is uploaded before any is judged
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4629](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4629)
+
+---
+
+### DEPLOY: feat/4633-notify-live-urgent-push · 20261130-105616Z
+
+`notify-live` gains a route for an urgent push outside the release: `-Issue <n>[,<n>] -LiveSince
+<yyyy-MM-dd>` names the issues that push put live instead of a release range, and tells each owed task
+*"is now **live** (since <day>), ahead of the planned release."* The verdict and the marker are the
+range run's own, so the next cut's run skips a task already told rather than telling it again a week
+late under the wrong version.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store that pushes urgently outside its release can now tell the Asana requester the day it went live,
+with one command, instead of a hand-written comment the next cut would contradict.
+
+**Score:** 3
+
+#### Pull Request
+
+notify-live tells a task its issue went live in an urgent push outside the release
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4635](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4635)
+
+---
+
+### DEPLOY: fix/4620-notes-publish-refuses-draft · 20261130-104202Z
+
+`publish-page -Kind notes` (dkj-repo-workflow-bwj) now refuses to publish while any release note in
+the set still carries the cut's `<!-- DRAFT. ... -->` comment. The refusal names each such note
+(`3.x/3.3.0.md`) and the way out, and a `-DryRun` shows it too. The builder still renders drafts, so
+Admin keeps showing them for review. See #4620.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: an unedited release-note draft can no longer go out on the public
+notes page by accident. The publish stops, names the note, and says to finish the hand-written pass
+first. Until now, raw issue titles and internal test items reached everyone holding the link.
+
+**Score:** 3
+
+#### Pull Request
+
+BWJ notes publish refuses an audience note that still carries the cut's DRAFT marker
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4628](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4628)
+
+---
+
+### DEPLOY: feat/4626-cloud-secrets-env · 20261130-102759Z
+
+Every session now loads `ASANA_PAT` and `CLOUDFLARE_API_TOKEN` from a cloud-synced
+`%OneDrive%\.dkj\secrets.env` (or the file `DKJ_SECRETS_FILE` names) at start, so a machine no longer
+needs them set by hand and a stale machine token is overridden by the current one. The session start
+names which keys are loaded, which come from the machine instead, and which are missing -- never a value.
+A secrets file inside a git working tree is refused.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For anyone who runs the Asana or publish-page steps on more than one machine: the tokens come from one
+synced file, so the expired-token and missing-token failures of a release day stop recurring, with no
+per-machine setup.
+
+**Score:** 3
+
+#### Pull Request
+
+Load the workflow's tokens from a cloud-synced secrets file at session start
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4631](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4631)
+
+---
+
+### DEPLOY: fix/4623-report-issue-names-unassigned · 20261130-101351Z
+
+`report-issue` now says when a task it created landed on nobody, and names the unanswered
+`Get-AsanaDefaultAssignee` seam as the reason, instead of staying silent (#4623). A store that never
+answered that seam sees the gap the first time it files, rather than when someone asks why a card is on
+nobody's desk.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For a BWJ store maintainer: the filing receipt now names an unassigned Asana task and the seam to answer.
+
+**Score:** 2
+
+#### Pull Request
+
+report-issue names a task it created unassigned
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4627](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4627)
+
+---
 
 ### DEPLOY: feat/4610-bwj-cut-ends-on-notes-page · 20261130-094735Z
 
