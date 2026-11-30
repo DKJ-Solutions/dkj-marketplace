@@ -151,6 +151,25 @@ try {
     Assert-True ((Get-Text (Join-Path $pre 'CLAUDE.md')).Contains('@.dkj/dkj-specialists/SPECIALISTS.md')) 'pre-#4607 seam: CLAUDE.md imports the new seam'
     Assert-True ((Get-Text (Join-Path $pre '.claude\settings.json')).Contains('dkj-specialists-alpha@dkj-marketplace')) 'pre-#4607 seam: the other steps still run'
 
+    Write-Host "other scripts naming the old family (#4646)" -ForegroundColor Cyan
+    $rv = New-LegacyConsumer 'review'
+    $syncText = "param()`n& tool -Plugin 'dkj-subagents-shopify'`n"
+    $testText = "`$p = Join-Path `$r '.claude\specialists\'`n"
+    Set-Text (Join-Path $rv 'scripts\task\sync-main.ps1') $syncText
+    Set-Text (Join-Path $rv 'scripts\tests\seam.tests.ps1') "# header`n$testText"
+    Invoke-Git $rv @('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A') | Out-Null
+    Invoke-Git $rv @('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '-m', 'scripts') | Out-Null
+    Set-Text (Join-Path $rv 'scripts\untracked.ps1') "& tool -Plugin 'dkj-subagents-shopify'`n$testText"
+    foreach ($mode in @('dry', 'apply')) {
+        $r = if ($mode -eq 'apply') { Invoke-Migrate $rv (New-Home 'review') -Apply } else { Invoke-Migrate $rv (New-Home 'review') }
+        Assert-True ($r.Code -eq 0) "review ($mode): exit 0`n$($r.Out)"
+        Assert-True ($r.Out -match "\[REVIEW\]\s+scripts/task/sync-main\.ps1:2\s+.*dkj-subagents-shopify") "review ($mode): a quoted old id in a tracked script is listed with file:line"
+        Assert-True ($r.Out -match '\[REVIEW\]\s+scripts/tests/seam\.tests\.ps1:2\s') "review ($mode): the backslash .claude\specialists form is listed"
+        Assert-True (-not ($r.Out -match 'untracked\.ps1')) "review ($mode): an untracked file is not listed"
+        Assert-True (-not ($r.Out -match '\[REVIEW\]\s+scripts/repo-config\.ps1')) "review ($mode): repo-config.ps1 code lines, rewritten, are not listed"
+        Assert-True (((Get-Text (Join-Path $rv 'scripts\task\sync-main.ps1')) -eq $syncText) -and ((Get-Text (Join-Path $rv 'scripts\tests\seam.tests.ps1')) -eq "# header`n$testText")) "review ($mode): the listed files are byte-identical"
+    }
+
     Write-Host "a repo with nothing to migrate" -ForegroundColor Cyan
     $none = Join-Path $Fixture 'none'
     Set-Text (Join-Path $none 'CLAUDE.md') "# nothing`n"

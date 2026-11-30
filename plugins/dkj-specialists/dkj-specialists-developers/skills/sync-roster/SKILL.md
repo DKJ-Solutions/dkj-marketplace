@@ -177,7 +177,12 @@ It does four things, each idempotent:
    `scripts/repo-config.ps1` (a comment records an earlier value and stays, #3885). A settings file that
    already names the old and the new key of one plugin is refused before anything is written. Every line is
    rewritten, prose that records the old name as history included, so read the diff before you commit.
-   `.claude/settings.local.json` is machine-local, so it is named and never written.
+   `.claude/settings.local.json` is machine-local, so it is named and never written. The run then scans
+   the repo's other **tracked** `*.ps1` and workflow files (dry run included) for a quoted
+   `dkj-subagents-<team>` id and for `.claude/specialists` in either slash form, and lists each hit as
+   `[REVIEW] <file>:<line>`. It **lists and never rewrites** them, because a check that accepts several ids
+   on purpose (a plugin floor, say) must keep the old ones, and a suite that pins an id is the owner's call
+   (#4646).
 3. **The check.** Every `@`-import in `CLAUDE.md` and the roster is resolved, and a dead one is named:
    Claude Code skips an unresolvable import silently. In a dry run the check reads the paths as they will
    read after the move.

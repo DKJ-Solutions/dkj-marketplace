@@ -25,6 +25,9 @@
            scripts/repo-config.ps1          CODE lines only: a comment records an earlier value, and
                                             rewriting it claims a value that was never set (#3885)
          .claude/settings.local.json is machine-local and is named, never written.
+         Afterwards every TRACKED '*.ps1' and workflow file is scanned (read-only, dry run included) for a
+         quoted 'dkj-subagents-<team>' id and for '.claude/specialists' in either slash form; each hit is
+         listed as '[REVIEW] <file>:<line>', never rewritten (#4646).
          A settings.json that already names both the old and the new key of one plugin is refused
          before anything is written, rather than given a duplicate key.
       3. The check. Every '@'-import in CLAUDE.md and in the roster is resolved ('~/' against the home
@@ -242,6 +245,33 @@ foreach ($t in $targets) {
 $local = Join-Path $repoRoot '.claude\settings.local.json'
 if ((Test-Path -LiteralPath $local -PathType Leaf) -and (Read-TextFile -Path $local).Text.Contains($OldName)) {
     Write-Step '[NOTE]' ".claude/settings.local.json names $OldName -- it is machine-local, so edit it by hand on each machine." 'Yellow'
+}
+
+# --- 2b. The listing: other scripts and workflows that still name the old family (#4646) ----------------
+# Read-only, so it runs in a dry run too. LISTED and never rewritten: a check that accepts several ids on
+# purpose (a plugin floor) must keep the old ones, and only its owner can tell which hit is which.
+$lsTracked = Invoke-NativeQuiet -FilePath 'git' -Arguments @('-C', $repoRoot, 'ls-files', '--', '*.ps1', '.github/workflows/*.yml', '.github/workflows/*.yaml')
+if ($lsTracked.ExitCode -ne 0) {
+    Write-Step '[skip]' 'not a git checkout -- the scripts and workflows were not scanned for the old family name.'
+} else {
+    $idPattern = '["'']' + [regex]::Escape($OldName) + '-[a-z0-9-]+|\.claude[\\/]specialists'
+    $reviewHits = 0
+    foreach ($rel in @($lsTracked.Output | Where-Object { $_ })) {
+        $abs = Join-Path $repoRoot ($rel -replace '/', '\')
+        if (-not (Test-Path -LiteralPath $abs -PathType Leaf)) { continue }
+        $text = (Read-TextFile -Path $abs).Text
+        # A dry run reads repo-config.ps1 as step 2 will leave it: its code lines are already rewritten.
+        if (-not $Apply -and $rel -eq 'scripts/repo-config.ps1') { $text = (Convert-Lines -Text $text -CodeOnly).Text }
+        $n = 0
+        foreach ($line in ($text -split "\r?\n")) {
+            $n++
+            if ($line -match $idPattern) {
+                Write-Step '[REVIEW]' ("${rel}:${n}  " + $line.Trim()) 'Yellow'
+                $reviewHits++
+            }
+        }
+    }
+    if ($reviewHits -gt 0) { Write-Step '[NOTE]' "$reviewHits line(s) above name the old family or the pre-#4607 seam path in a script or workflow. They are listed, never rewritten: a check that accepts several ids on purpose must keep the old ones -- decide each by hand." 'Yellow' }
 }
 
 # --- 3. The check: every '@'-import resolves -----------------------------------------------------------
