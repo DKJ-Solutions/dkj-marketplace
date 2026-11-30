@@ -39,19 +39,47 @@
 
 ### PLAN
 
+Resolves #4638 (feature-inbound). A consumer runs three daily jobs (task phases, finished tasks into
+their dossier, mail into task cards) from personal settings files because the plugin has no skill for
+them. Three skills in `dkj-subagents-lifehub` beside `agenda-sync`, reading their settings through
+`settings-lookup.md` and working on a vault or Notion. The skills are named in English
+(`task-phases`, `tasks-to-dossier`, `inbox-sync`) rather than the issue's Dutch `agenda-taken` and
+`taken-naar-dossier`, because every other skill identifier in the plugin is English. The one-way vault
+relation the issue flags becomes a single rule in Ian's manual that both card-writing skills link to.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `task-phases` (Astrid): the eight-phase timeline from the deadline, only ever forward, overdue cards named first, and the yearly copy, listed on its dossier in a vault.
+- [x] `tasks-to-dossier` (Ian): the completion date from `last_edited_time` or the vault file's modification time, a log line at the top of the dossier's heading, the processed box, and the recount.
+- [x] `inbox-sync` (Astrid): one card per Gmail thread that asks for action, deduplicated on the thread id as Mail ID, with Gmail read-only.
+- [x] Ian's manual: *In a vault, a relation is written on both sides*; `inbox-sync` added to the card-writer lists.
+- [x] `inbox-sweep` recognises an `inbox-sync` card by its Mail ID; `settings-lookup.md` lists the three new skills.
 
 ### TEST
 
+- [x] Documentation-only change to skill pages and a manual; the gates in `ship-pr` (plugin integrity, suites) prove its shape. No script changed.
+- [x] Copy edit (Edith) and security review (Sebastian) on the diff; findings applied.
+
 ### DEPLOY: feat/4638-lifehub-vault-task-skills
 
-**Score:**
+Three new lifehub skills run the daily task jobs on a markdown vault as well as on Notion:
+[`task-phases`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/task-phases/SKILL.md) moves
+open cards forward along the Fase timeline and copies a finished yearly card to next year,
+[`tasks-to-dossier`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/tasks-to-dossier/SKILL.md)
+dates a finished card and logs it in its dossier, and
+[`inbox-sync`](../../plugins/dkj-subagents/dkj-subagents-lifehub/skills/inbox-sync/SKILL.md) makes one
+card per mail that asks for action, deduplicated on Mail ID. In a vault, a card with a Dossier is now
+also listed on that dossier file (#4638).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose Tasks moved to a vault can cut each job's personal settings file back to paths,
+names and labels, because the procedure now arrives with the plugin. Each settings file is named for the
+new skill (`Instellingen task-phases`, `Instellingen tasks-to-dossier`, `Instellingen inbox-sync`).
+
+**Score:** 3
 
 #### Pull Request
 
