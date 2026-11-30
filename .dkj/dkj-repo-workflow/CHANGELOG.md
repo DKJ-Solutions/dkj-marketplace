@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4613-preview-sweep-before-push · 20261130-091918Z
+
+The preview sweep that the runbook moves in front of the preflight at or near the theme limit now runs as
+`sweep-preview-themes -BeforePush`, and takes only previews an earlier release already took live: a preview
+goes only when the trunk's first-parent history names its branch merged at or before the last `vX.Y.Z` tag.
+This release's own previews are held with their reason until the after-push sweep, which is unchanged. That
+matches the live guard's definition of spent ("merged and, if pushed, already live"). A squash-merged
+branch names none and stays held, and an unreadable tag list or history refuses `-Execute`. Where only this release's
+previews remain, the run, the preflight and the runbook name the way out: free a slot by hand.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store at or near its theme limit no longer gets told to sweep previews the live guard then refuses to
+delete: the runbook's step 0 now names a sweep that only takes an earlier release's leftovers, and says to
+free a slot by hand when that is not enough.
+
+**Score:** 3
+
+#### Pull Request
+
+The preview sweep before a live push removes only previews an earlier release already took live
+
+Plugins: dkj-repo-workflow-bwj, dkj-subagents-shopify
+
+[PR #4619](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4619)
+
+---
 
 ### DEPLOY: fix/4611-go-live-verify-json-equal · 20261130-090146Z
 
