@@ -63,6 +63,7 @@ $ErrorActionPreference = 'Stop'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 . (Join-Path $PSScriptRoot '..\..\scripts\lib\repo-root-lib.ps1')
+. (Join-Path $PSScriptRoot '..\..\scripts\lib\fence-lib.ps1')
 
 $repoRoot = if ($ConsumerPathOverride) { $ConsumerPathOverride }
             elseif ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR }
@@ -258,10 +259,11 @@ function Get-Imports {
     $text = (Read-TextFile -Path $Path).Text
     if (-not $Apply) { $text = (Convert-Lines -Text $text).Text }
     $out = @()
-    $fence = $false
+    $fence = ''
     foreach ($line in ($text -split "\r?\n")) {
-        if ($line -match '^\s*(```|~~~)') { $fence = -not $fence; continue }
-        if ($fence) { continue }
+        # The shared CommonMark fence reader (fence-lib, #2534), the same one check-roster-sync reads imports with.
+        $was = Resolve-FenceState -Line $line -Fence $fence; $fence = Get-NextFenceState -Line $line -Fence $fence -AnyIndent
+        if ($was -or $fence) { continue }
         if ($line -match '^@(\S+)\s*$') { $out += $Matches[1] }
     }
     return $out
