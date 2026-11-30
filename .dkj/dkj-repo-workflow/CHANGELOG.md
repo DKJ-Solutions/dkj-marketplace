@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**12 / 13 minor entries** <!-- pending-tally -->
+**13 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4625-note-lists-told-audience-na · 20261130-114122Z
+
+A cut that drafts the audience note in task form now names, in its `LEFT OUT OF THIS SECTION`
+comment, every entry outside the audience tier whose PR carries a solved, task-linked issue:
+`<name> -- audience N/A -- notify-live still tells its task: #n`. Before, notify-live told those
+requesters while the note neither listed them nor said it had left them out. Nobody stops being
+told. notify-live's skill page no longer claims the note and the tasks agree.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For the owner of a BWJ store: the draft release note now shows which requesters `notify-live` will
+tell about work the note leaves out. Before, you only found out after posting, when the two disagreed.
+
+**Score:** 2
+
+#### Pull Request
+
+Audience note lists each audience-N/A entry notify-live still tells
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4634](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4634)
+
+---
 
 ### DEPLOY: docs/4608-always-loaded-pr-review · 20261130-112650Z
 
