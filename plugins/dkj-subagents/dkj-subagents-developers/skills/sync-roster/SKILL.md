@@ -83,7 +83,7 @@ The script:
    drift) -- it runs the check and parses its `[ERROR]` lines, rather than re-implementing the
    enabled-plugins / cache-version / specialist-id logic.
 2. **Creates a lens scaffold** for each specialist **missing a lens** -- agent or persona -- where
-   `specialists-init` would put it: the seam (`.claude/specialists/lenses/<group>-<id>-extension.md`)
+   `specialists-init` would put it: the seam (`.dkj/dkj-subagents/lenses/<group>-<id>-extension.md`)
    for a fresh or migrated consumer, and the repo's existing lens tree for one that has not migrated.
    Both writers resolve that through the one shared helper, so they cannot disagree. Uses the same additive,
    BOM-less-LF, never-overwrite format `specialists-init` writes (the lens-only blockquote intro + a
@@ -118,10 +118,43 @@ After the script:
    straight on `main`. Opening the PR follows this repo's own rules (in this workshop, on explicit
    request); the `open-pr` skill can do the push once you decide.
 
+## Moving the seam out of `.claude/` -- `move-seam.ps1` (#4607)
+
+The seam lives in `.dkj/dkj-subagents/` since #4607. It used to be `.claude/specialists/`, and
+`.claude/` is a Claude Code protected path: every write there prompts under `default` and
+`acceptEdits`, and no allow rule can pre-approve it, so every lens or roster edit paid a prompt.
+Nothing about the seam needs `.claude/` (it loads through an `@`-import, which resolves from any path),
+so it follows the `.dkj/<plugin>/` home #3870 adopted.
+
+**Until you move it, nothing breaks.** Every shared reader still finds the old folder (`Get-SeamPaths`
+falls back to it), and the `roster-sessioncheck` hook prints a `[MOVE]` line naming the command. From
+the root of the consuming repo, on a branch:
+
+```powershell
+# Preview -- nothing is changed
+powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/skills/sync-roster/move-seam.ps1"
+
+# Act
+powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/skills/sync-roster/move-seam.ps1" -Apply
+```
+
+It does three things and nothing else: it moves the folder (`git mv` where it is tracked, so history
+follows), it replaces the exact line `@.claude/specialists/SPECIALISTS.md` in `CLAUDE.md`, and it
+repoints a quoted `.claude/specialists/...` path on a **code** line of `scripts/repo-config.ps1` (a path
+in a comment is history and stays, #3885). The folder keeps its depth, so the relative links and
+`@lenses/...` imports inside it still resolve; a link from **outside** the folder into it (a lens cited
+from a rule, say) is yours to repoint, and a dead-link check finds them. A repo holding both folders is
+refused, because merging two trees nobody has compared is not a mechanical act. It commits nothing.
+
+**This is the one script in this skill that writes to `CLAUDE.md`**, and only that one line: the move
+is a repair of an address, not a judgment about the roster, so the rule below stays true of
+`sync-roster.ps1` itself.
+
 ## Important
 
-- **It never writes to `CLAUDE.md`, never commits, never touches a branch.** Recovery is *staged*, not
-  applied -- the governance doc and the branch stay entirely in your hands.
+- **`sync-roster.ps1` never writes to `CLAUDE.md`, never commits, never touches a branch.** Recovery is
+  *staged*, not applied -- the governance doc and the branch stay entirely in your hands. (`move-seam.ps1`
+  above rewrites one import line, on your `-Apply`.)
 - **Additive only.** An existing lens is left untouched; the skill is safe to run again.
 - This script is maintained in the source repo; do not modify it locally in a consumer. A
   change lands first in the source and travels via a release to the plugin mirror.

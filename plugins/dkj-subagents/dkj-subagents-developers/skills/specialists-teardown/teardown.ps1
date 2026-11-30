@@ -97,12 +97,17 @@ if (Test-Path -LiteralPath $seamLib -PathType Leaf) { . $seamLib }
 $seam = if (Get-Command Get-SeamPaths -ErrorAction SilentlyContinue) {
     Get-SeamPaths -RepoRoot $root
 } else {
+    # The seam moved out of .claude/ in #4607; a repo not yet moved still has the old folder.
+    $seamRel = if ((-not (Test-Path -LiteralPath (Join-Path $root '.dkj\dkj-subagents') -PathType Container)) -and
+                   (Test-Path -LiteralPath (Join-Path $root '.claude\specialists') -PathType Container)) { '.claude/specialists' } else { '.dkj/dkj-subagents' }
+    $seamDir = Join-Path $root ($seamRel -replace '/', '\')
     [pscustomobject]@{
-        Dir        = (Join-Path $root '.claude\specialists')
-        LensDir    = (Join-Path $root '.claude\specialists\lenses')
-        Inclusion  = (Join-Path $root '.claude\specialists\SPECIALISTS.md')
-        ImportLine = '@.claude/specialists/SPECIALISTS.md'
-        RelDir     = '.claude/specialists'
+        Dir              = $seamDir
+        LensDir          = (Join-Path $seamDir 'lenses')
+        Inclusion        = (Join-Path $seamDir 'SPECIALISTS.md')
+        ImportLine       = "@$seamRel/SPECIALISTS.md"
+        RelDir           = $seamRel
+        LegacyImportLine = '@.claude/specialists/SPECIALISTS.md'
     }
 }
 
@@ -129,6 +134,8 @@ $notes   = @()
 $isSpecialistImport = {
     param($line)
     if ($line.Trim() -eq $seam.ImportLine) { return $true }   # the seam: one line, knowably ours
+    if ($line.Trim() -eq $seam.LegacyImportLine) { return $true }   # its pre-#4607 spelling (#4607)
+    if ($line.Trim() -eq '@.dkj/dkj-subagents/SPECIALISTS.md') { return $true }   # and its new one, whichever resolved
     ($line -match '^\s*@') -and ($line -match '(-persona\.md|-extension\.md)\s*$')
 }
 $isOurClaudeMdLine = {

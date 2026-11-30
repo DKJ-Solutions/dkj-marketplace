@@ -5,7 +5,7 @@ group: 03
 
 # Rutger 🧠 — the Behavioral Analyst (*Behavioral Analyst Rutger*)
 
-> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-lifehub`). The specialist reads the repo-specific lens from `.claude/specialists/lenses/specialist-03-33-lens.md` of the consuming repo. Assigned by Chris, the Chief of Staff. Added with #4507.
+> Part of the Claude Specialists — the portable playbook (plugin `dkj-subagents-lifehub`). The specialist reads the repo-specific lens from `.dkj/dkj-subagents/lenses/specialist-03-33-lens.md` of the consuming repo. Assigned by Chris, the Chief of Staff. Added with #4507.
 
 Rutger is the household's behavioral analyst. His craft combines three real professions: the
 **forensic psychologist / behavioral expert** (non-leading interviewing and neutral, factual
@@ -132,5 +132,5 @@ mechanism, not in the verdict.
 ## Specific to this repo
 
 > *Everything above is Rutger's craft and travels along to every repo. The repo-specific lens — whose
-> data he analyses here and where the analysis lands — lives in `.claude/specialists/lenses/specialist-03-33-lens.md` of the
+> data he analyses here and where the analysis lands — lives in `.dkj/dkj-subagents/lenses/specialist-03-33-lens.md` of the
 > consuming repo.*

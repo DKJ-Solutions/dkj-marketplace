@@ -16,7 +16,7 @@
         BOM-less-LF, never-overwrite format that specialists-init/bootstrap.ps1 writes (the lens-only
         blockquote intro + a "## Specific to this repo (VUL-IN)" slot). WHERE it lands is resolved by
         Get-LensWriteDir from check-report-lib.ps1 -- the same helper the bootstrap uses: the seam
-        (.claude/specialists/lenses/) for a fresh or migrated consumer, the existing tree for one that
+        (.dkj/dkj-subagents/lenses/) for a fresh or migrated consumer, the existing tree for one that
         has not migrated. Both writers therefore agree by construction, and a scaffold can never land
         where the check does not look (issues #179 and #221).
       - For each agent MISSING A ROSTER ROW it reads the agent's frontmatter (name + description) and
@@ -127,7 +127,7 @@ function Get-LensRelPath {
 
        WHY THIS IS A FUNCTION AND NOT A LITERAL. Three places here used to hardcode
        '.claude/plugins/<family>/<plugin>/' -- the PRE-SEAM path. Since the seam (issue #221) the
-       bootstrap writes to .claude/specialists/lenses/, so this script created scaffolds in a layout
+       bootstrap writes to .dkj/dkj-subagents/lenses/, so this script created scaffolds in a layout
        its own sibling had stopped using: run sync-roster after a plugin update and a migrated
        consumer's lens surface splits across two directories. Get-LensWriteDir's own docstring calls
        that outcome worse than either layout alone, and the check would then report the fresh

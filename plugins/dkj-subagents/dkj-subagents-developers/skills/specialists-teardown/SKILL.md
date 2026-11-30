@@ -120,7 +120,7 @@ authored.
   ends and your own prose begins. The only line it touches there is the **single** seam `@`-import, which is
   knowably bootstrap-written and cannot be anything else -- the same property that let
   `check-roster-sync` stop counting them as roster rows. (The other two imports -- the persona body and the
-  lens -- live inside `.claude/specialists/SPECIALISTS.md`, which this script removes whole, so they need no
+  lens -- live inside `.dkj/dkj-subagents/SPECIALISTS.md`, which this script removes whole, so they need no
   line-level handling. This page and the skill description said "the two `@`-imports in `CLAUDE.md`" until
   August 1, 2026: a description left behind on the pre-seam layout, where both did sit in `CLAUDE.md`. It set
   a false expectation for the very step the `[create]` -> `[remove]` table rests on, inbound
@@ -148,11 +148,11 @@ about whether this procedure *can* have an undo:
 ```powershell
 # 1. Can this repo track the lens tree at all?
 #    A line that SURVIVES the filter = ignored -> there is NO undo, stop here
-git check-ignore -v .claude/specialists/lenses/ |
+git check-ignore -v .dkj/dkj-subagents/lenses/ |
   Where-Object { ($_ -split '\t')[0] -notmatch ':$' }   # keep only hits with a filled pattern field
 
 # 2. Is it COMMITTED right now? Staged does not count -- this reads the commit, not the index
-git ls-tree -r --name-only HEAD .claude | Select-String 'extension\.md|SPECIALISTS\.md'
+git ls-tree -r --name-only HEAD .dkj .claude | Select-String 'extension\.md|SPECIALISTS\.md'
 #    empty output      = not committed yet
 #    "fatal: ... HEAD" = no commits in this repo at all, so also not committed
 ```
@@ -163,7 +163,7 @@ and at least one blank line** that blank line is read as a pattern of a single `
 **every** path with a trailing slash. The result is a hit whose **pattern field is empty**, and only
 someone who knows the field should be filled can tell it from a real one. Measured in
 `DaveKJohn/life-hub` on July 30, 2026 (git 2.54.0.windows.1): `.gitignore:19:` + TAB +
-`.claude/specialists/lenses/`, exit `0` — while **the lens tree** was not ignored at all (no `claude`
+`.dkj/dkj-subagents/lenses/`, exit `0` — while **the lens tree** was not ignored at all (no `claude`
 line anywhere in `.gitignore`, 16 files under `.claude` tracked, no `core.excludesFile`, a default
 `info/exclude`), and line 19 of that file is blank.
 
@@ -235,12 +235,12 @@ real consumers on July 30, 2026:
 | `davekokbwj/smartwatchbanden` | `.claude/*` with `!.claude/plugins/` | tracked **only** on the pre-seam path |
 
 That second row is fine today and breaks silently on migration: the exception un-ignores
-`.claude/plugins/`, the **pre-seam** location. Move the lenses to `.claude/specialists/` and they match
+`.claude/plugins/`, the **pre-seam** location. Move the lenses to `.dkj/dkj-subagents/` and they match
 `.claude/*` with no exception covering them — so the tree leaves version control **without a single line
 of the migration looking wrong.** Every gate stays green (the readers accept the seam, which is the
 point), `git status` shows nothing (they are ignored), and the teardown's undo is gone.
 
-**So the two ignore-critical acts inside step 0 have an order:** add the `!.claude/specialists/`
+**So the two ignore-critical acts inside step 0 have an order:** add the `!.dkj/dkj-subagents/`
 exception (and commit it), *then* move the files. Reversed, the move lands untracked and the commit that
 would have captured it has nothing to capture.
 
@@ -313,11 +313,11 @@ like these, so on a fresh fixture the addresses are free and in any real consume
 which is why the round-trip suite now carries an explicit *occupied consumer* scenario.
 
 **And a `[KEEP]` line can name a directory, not only a file** (issue #2192). The run prunes a directory
-it emptied — the lens trees, `.claude/specialists/`, `scripts/lib/`, `scripts/` — and keeps any that
+it emptied — the lens trees, `.dkj/dkj-subagents/`, `scripts/lib/`, `scripts/` — and keeps any that
 still holds a file this run does not remove. Keeping it is right; being silent about it was not, and
 until that issue the leftover arm was a bare `continue`, so the directory appeared in no marker and no
 count. The occupied consumer above is exactly where that bites, and a repo running `dkj-repo-workflow` keeps
-its always-on baseline at `.claude/specialists/always-on-baseline.json`, inside the seam directory — so
+its always-on baseline at `.dkj/dkj-subagents/always-on-baseline.json`, inside the seam directory — so
 there the directory survives a teardown while the reader watches its files go.
 
 **Read the count as *what is left*, not as *what the plugin did not put there*.** A lens you filled in
@@ -413,7 +413,7 @@ and read by nothing. Both halves are correct, and the combination is worth namin
 line reads as "still working" when all it means is "still there".
 
 **On a seam consumer this leftover shrinks to one named file.** Where the specialist surface sits behind
-`.claude/specialists/` (issue #221), a teardown removes that whole directory and the single import line.
+`.dkj/dkj-subagents/` (issue #221), a teardown removes that whole directory and the single import line.
 If `SPECIALISTS.md` still carries its `## The roster (VUL-IN)` slot it goes with the rest; if the owner
 filled the roster in, it is kept, the import is still removed -- that line is what made the content
 *live* -- and the report says outright that nothing loads it any more. So the orphan is not gone, but it

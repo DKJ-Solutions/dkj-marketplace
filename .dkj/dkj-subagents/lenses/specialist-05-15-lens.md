@@ -33,7 +33,7 @@ infrastructure.
     calls and looks complete.
   - **Decided in:** [#1669](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1669). The
     measured figures are in this file's history.
-- **The `statusLine` in [`.claude/settings.json`](../../settings.json), and the progress mechanism behind
+- **The `statusLine` in [`.claude/settings.json`](../../../.claude/settings.json), and the progress mechanism behind
   it** — `scripts/task/show-progress.ps1` renders, `scripts/lib/run-progress-lib.ps1` is what a
   long-running script publishes to. The producers are the test gate (both lane events in
   `Invoke-TestSuiteGate`), `ship-pr`'s CI wait
@@ -55,7 +55,7 @@ infrastructure.
     the elapsed; the pid is paired with the process's start time so a recycled pid cannot resurrect a
     finished run's bar.
   - **The glyphs are ASCII**: a block-character bar would need the console-wide
-    `[Console]::OutputEncoding` that [`language-layers.md`](../../rules/language-layers.md) forbids.
+    `[Console]::OutputEncoding` that [`language-layers.md`](../../../.claude/rules/language-layers.md) forbids.
   - **No bar without counts, and no ETA ever** — a fraction nobody measured is an invention (#1717).
   - **It publishes only at gate depth 1** (`DKJ_TEST_GATE_DEPTH`), so a suite's fixture lint does not
     repaint the test gate's bar.
@@ -180,7 +180,7 @@ infrastructure.
     [#1720](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1720),
     [#1726](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1726),
     [#2314](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2314). The dated measurements are in
-    this file's history (`git log -p -- .claude/specialists/lenses/specialist-05-15-lens.md`).
+    this file's history (`git log -p -- .dkj/dkj-subagents/lenses/specialist-05-15-lens.md`).
 
 - **`.github/workflows/claude.yml` + `.github/workflows/claude-code-review.yml`** — the two Claude Code
   workflows: the first answers an `@claude` mention in a comment, the second reviews every PR under the
@@ -840,12 +840,12 @@ folder by folder:
   per-repo restatement beside
   [`CONTRIBUTING-portable.md`](../../../plugins/dkj-repo-workflow/CONTRIBUTING-portable.md) was retired and this repo's
   own answers moved into the specialist lenses. What is here is
-  [`CHANGELOG.md`](../../../.dkj/dkj-repo-workflow/CHANGELOG.md), the open branch's
+  [`CHANGELOG.md`](../../dkj-repo-workflow/CHANGELOG.md), the open branch's
   `<branch>.md` while one is open, and `releases/` — what a cut *generated*
   (`changelog/<X>.x/<X.Y.Z>.md`, the complete note per version, and `github/<X>.x/<X.Y.Z>.md`, that
   version's GitHub Release body), the hand-written note per version under `audience/`, the dated list of
   every release ever cut in
-  [`releases/history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md). **The folder carries no prose page of its
+  [`releases/history.md`](../../dkj-repo-workflow/releases/history.md). **The folder carries no prose page of its
   own** — this repo's seam answers sat in a `releases/README.md` until #2196 retired it, and they are in
   the lenses of the specialists who own them:
   [Rendall](specialist-05-06-lens.md#versioning--releases) for the release
@@ -896,13 +896,13 @@ days as hooks were added; each plugin's own `hooks/hooks.json` is the one place 
 
 This procedure was `dkj-policy/README.md`'s until #2179 retired that page and the `CONTRIBUTING.md`
 beside it ([why, and where the rest of it went](specialist-06-16-lens.md#the-two-pages-the-workflow-folder-used-to-carry-and-why-they-are-gone)).
-It landed in the specialists handbook (`.claude/specialists/README.md`), and moved here when that page
+It landed in the specialists handbook (`.dkj/dkj-subagents/README.md`), and moved here when that page
 was folded into [`SPECIALISTS.md`](../SPECIALISTS.md): it is a procedure about the harness this repo
 **consumes itself**, which is Sylvester's field.
 
 
 **This repo consumes itself**, so the system a session here runs is the *installed* copy, not the tree
-you are standing in. [`settings.json`](../../settings.json) enables two of the marketplace's six
+you are standing in. [`settings.json`](../../../.claude/settings.json) enables two of the marketplace's six
 plugins ([which, and why](#the-plugins-enabled-here-and-what-that-costs)) from a `github` marketplace
 source pointing at this repo itself, as [the seam section of Tessa's lens](specialist-06-16-lens.md#the-seam-and-the-two-kinds-of-lens) records.
 That is what makes the update a step of its own rather than something a merge does for you, and the
@@ -928,7 +928,7 @@ claude plugin update dkj-subagents-alpha@dkj-marketplace --scope project        
 claude plugin update dkj-repo-workflow@dkj-marketplace --scope project
 ```
 
-**The set step 2 walks is [`settings.json`](../../settings.json)'s own, and a plugin left off it simply
+**The set step 2 walks is [`settings.json`](../../../.claude/settings.json)'s own, and a plugin left off it simply
 stays on its old commit — no error, no verdict, nothing that reads as behind.** That is why the block
 names every enabled plugin rather than only the two with real work here: read the enabled set from that
 file when the two disagree, and let `plugin-versions` above say which of them actually need the command.
@@ -1111,7 +1111,7 @@ layer states the current answer once, in `scripts/repo-config.ps1`. Before chang
 - **Existing citations are corrected when a file is edited for other reasons, not swept**
   ([#1526](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1526)): both spellings resolve, and a
   sweep is a diff nobody can review. The archived release history under `.dkj/dkj-repo-workflow/releases/**` stays as
-  written, the carve-out [`language-layers.md`](../../rules/language-layers.md) makes too.
+  written, the carve-out [`language-layers.md`](../../../.claude/rules/language-layers.md) makes too.
 - **Every place the name is read rather than displayed must be current**: `Get-RepoName`, the
   `repository:` line the consumer scaffolders write, the matcher that finds it, and the marketplace source
   in `.claude/settings.json`. The test is whether something RESOLVES the name or merely prints it: a
@@ -1228,7 +1228,7 @@ unrelated tool's logs.
 **This section is an index.** The full reasoning and the measurements behind each check, guard and
 declined proposal live in the issue or pull request that decided it, and in this file's history, where
 the former write-ups (about 111 KB, dated August 7 to September 11, 2026) can be read whole:
-`git log -p -- .claude/specialists/lenses/specialist-05-15-lens.md`. **Open the issue in a check's row
+`git log -p -- .dkj/dkj-subagents/lenses/specialist-05-15-lens.md`. **Open the issue in a check's row
 before changing that check.** A row marked **DECLINED** was measured and refused: bring a new measurement
 or do not re-propose it.
 
@@ -1267,7 +1267,7 @@ or do not re-propose it.
 - Local green and CI red: read the merge commit (`git log origin/main`) before theorising; a fixture asks the registry for plugin paths and hard-codes none.
 - Batch fixture scenarios by expected verdict (each spawns about 1.1 s of PowerShell), with the shape in the probe's file name.
 - A quoted old name or version is frozen and marked at its line; an illustration stays true; an attribution keeps today's name.
-- A report's reason, and any "nothing makes this comparison" claim, is checked against the tree and the loader before the repair ([`triage-inbound`](../../skills/triage-inbound/SKILL.md)).
+- A report's reason, and any "nothing makes this comparison" claim, is checked against the tree and the loader before the repair ([`triage-inbound`](../../../.claude/skills/triage-inbound/SKILL.md)).
 - A `continue` or guard is only as narrow as its condition: ask whether every check inside the block depends on the reason it is skipped.
 - A count of siblings in prose is named, not counted (one sibling named beats "four").
 - Session checks sanitise every value read out of JSON, and their suites never touch the real `~/.claude`.
@@ -1323,7 +1323,7 @@ The cycle, the gates in run order and the escape valves (`-SkipLint`, `-SkipTest
 [`open-pr` skill](../../../plugins/dkj-repo-workflow/skills/open-pr/SKILL.md); the `-MaxParallel` measurement is in
 [#1443](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1443) and this file's git history. This repo's own lint gate is
 [`check-plugin-integrity.ps1`](../../../scripts/lint/check-plugin-integrity.ps1), followed by every
-`scripts/tests/*.tests.ps1` ([`this-repo.md`](../../rules/this-repo.md)). Each gate below keeps only what this
+`scripts/tests/*.tests.ps1` ([`this-repo.md`](../../../.claude/rules/this-repo.md)). Each gate below keeps only what this
 repo adds or what the portable pages do not carry; all but the CI gate run locally.
 
 #### The label gate, which reads nothing on the branch at all
@@ -1487,9 +1487,9 @@ plugin, and what follows is **this repo's own set of answers** to them. The fold
 
 | here | what it holds | portable half |
 |---|---|---|
-| [`CHANGELOG.md`](../../../.dkj/dkj-repo-workflow/CHANGELOG.md) | what is pending for the next release: one `##` entry per merged branch, folded in at the merge and emptied by a cut (`Get-ChangelogPath`) | *(the format travels in [`DEVELOPMENT-portable.md`](../../../plugins/dkj-repo-workflow/DEVELOPMENT-portable.md))* |
+| [`CHANGELOG.md`](../../dkj-repo-workflow/CHANGELOG.md) | what is pending for the next release: one `##` entry per merged branch, folded in at the merge and emptied by a cut (`Get-ChangelogPath`) | *(the format travels in [`DEVELOPMENT-portable.md`](../../../plugins/dkj-repo-workflow/DEVELOPMENT-portable.md))* |
 | `<branch>.md` | the branch's own document, one per branch and present only while that branch is open: its plan, and the DEPLOY section that folds into the changelog | [`DEVELOPMENT-portable.md`](../../../plugins/dkj-repo-workflow/DEVELOPMENT-portable.md) |
-| [`releases/`](../../../.dkj/dkj-repo-workflow/releases/) | the dated list of every release ever cut ([`history.md`](../../../.dkj/dkj-repo-workflow/releases/history.md)), the published audience notes, and the generated changelog and GitHub-Release trees. The release seam answers are [Rendall's](specialist-05-06-lens.md#versioning--releases) | [`RELEASES-portable.md`](../../../plugins/dkj-repo-workflow/RELEASES-portable.md) |
+| [`releases/`](../../dkj-repo-workflow/releases/) | the dated list of every release ever cut ([`history.md`](../../dkj-repo-workflow/releases/history.md)), the published audience notes, and the generated changelog and GitHub-Release trees. The release seam answers are [Rendall's](specialist-05-06-lens.md#versioning--releases) | [`RELEASES-portable.md`](../../../plugins/dkj-repo-workflow/RELEASES-portable.md) |
 
 In this repo the portable pages resolve as relative links because this is the plugin's **source**; in a
 consumer they live in the plugin install instead. The folder moved in whole on August 27, 2026 (Dave): every

@@ -102,6 +102,7 @@ Write-Host '-- case 3: what is repo-specific BY DESIGN is excluded --' -Foregrou
 
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/specialists/lenses/05-15-extension.md')) 'a repo lens is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/specialists/SPECIALISTS.md'))            'SPECIALISTS.md is excluded'
+Assert-True (-not (Test-IsSiblingComparablePath -Path '.dkj/dkj-subagents/lenses/05-15-extension.md')) 'the moved seam is outside every comparable root (#4607)'
 Assert-True (-not (Test-IsSiblingComparablePath -Path 'scripts/repo-config.ps1'))                       'the seam is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.claude/memory/a-note.md'))                      'session memory is excluded'
 Assert-True (-not (Test-IsSiblingComparablePath -Path '.github/dependabot.yml'))                        'dependabot config is excluded'

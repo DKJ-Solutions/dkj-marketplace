@@ -145,7 +145,7 @@ function New-Fixture {
         # THE REGRESSION LINE. Two occurrences of one name on a single line: one inside a link's text,
         # one in prose after it. The line-based version of Find-Mentions reported this as ONE hit and
         # filed it as link text, hiding the prose half behind a 'safe to leave' label -- the exact shape
-        # of .claude/specialists/lenses/06-25-extension.md:430 in the real tree.
+        # of .dkj/dkj-subagents/lenses/06-25-extension.md:430 in the real tree.
         'Owned by [Zephyr #91](x.md); Zephyr also signs off the release.'
     )
 
@@ -156,7 +156,7 @@ function New-Fixture {
     )
 
     # A README that no hardcoded allowlist would have named. Classification is by FILENAME, so this
-    # must land in DOCS rather than CONTEXT -- the gap review found, where .claude/specialists/README.md
+    # must land in DOCS rather than CONTEXT -- the gap review found, where .dkj/dkj-subagents/README.md
     # (eleven mentions of Chris) was being reported as model context.
     Write-Fixture 'deep\nested\place\README.md' @(
         '# Nested readme',

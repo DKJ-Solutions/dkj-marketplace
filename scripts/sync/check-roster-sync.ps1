@@ -22,7 +22,7 @@
           from <plugin-dir>/personas/<g>-<id>-persona.md (inbound #204 -- see the persona note below).
       (b) The consumer's roster. Its path comes from Get-RosterPath in scripts/repo-config.ps1
           (repo-root-relative; the bootstrap scaffolds it to the seam inclusion
-          .claude/specialists/SPECIALISTS.md, which is where specialists-init writes the roster slot --
+          .dkj/dkj-subagents/SPECIALISTS.md, which is where specialists-init writes the roster slot --
           it used to scaffold 'CLAUDE.md' and that made this check read a file holding only the
           @-import, inbound #333). 'CLAUDE.md' remains the fallback when repo-config is absent
           entirely. "Present in the roster" is decided by scanning the
@@ -30,7 +30,7 @@
           deliberately NOT a brittle table parser).
       (c) The lens files, looked up via Get-LensDirCandidates (check-report-lib.ps1 -- the same source
           the writers use, issues #179 and #221): the canonical seam
-          .claude/specialists/lenses/<g>-<id>-extension.md, the pre-seam
+          .dkj/dkj-subagents/lenses/<g>-<id>-extension.md, the pre-seam
           .claude/plugins/claude-specialists/<plugin>/ path that is still written for a consumer with a
           tree there, a non-canonical family segment left behind by a pre-#179 bootstrap, and the
           legacy .claude/extensions/<g>-<id>-extension.md.
@@ -416,7 +416,7 @@ function Get-RetiredLensPath {
 }
 
 # The directories a lens may live in WITHOUT being off-path -- what the writers actually produce today,
-# canonical first. Candidates 0 and 1 of Get-LensDirCandidates: the seam .claude/specialists/lenses/
+# canonical first. Candidates 0 and 1 of Get-LensDirCandidates: the seam .dkj/dkj-subagents/lenses/
 # (issue #221, where a FRESH consumer's lenses land) and the pre-seam .claude/plugins/<family>/<plugin>/
 # path (where Get-LensWriteDir still writes for a consumer that already has a tree there). Neither is a
 # misalignment, so neither belongs in the off-path report.
@@ -429,8 +429,10 @@ function Get-RetiredLensPath {
 # reader cannot drift from the writers again the way it did here.
 function Get-OnPathLensDirs {
     param([string]$RepoRoot, [string]$PluginName)
+    $seam = Get-SeamPaths -RepoRoot $RepoRoot
     return @(
-        (Get-SeamPaths -RepoRoot $RepoRoot).LensDir,
+        $seam.LensDir,
+        (Join-Path $seam.LegacyDir 'lenses'),
         (Join-Path (Join-Path (Join-Path $RepoRoot '.claude\plugins') (Get-LensFamily)) $PluginName)
     )
 }
@@ -598,6 +600,9 @@ if (Test-Path -LiteralPath $configPath -PathType Leaf) {
         Write-Info "scripts\repo-config.ps1 failed to load ($($probe.Error)) -- falling back to defaults (roster '$rosterRel', no ignored ids)."
     }
 }
+# A repo-config written before the seam move (#4607) still names '.claude/specialists/SPECIALISTS.md';
+# read it through the resolver so a moved repo is not read as roster-less.
+$rosterRel = Resolve-SeamRosterPath -RepoRoot $repoRoot -RosterPath $rosterRel
 $rosterPath = Join-Path $repoRoot $rosterRel
 if (Test-Path -LiteralPath $rosterPath -PathType Leaf) {
     $rosterText = [System.IO.File]::ReadAllText($rosterPath, [System.Text.Encoding]::UTF8)
@@ -978,13 +983,16 @@ if ($enabledIds.Count -gt 0) {
 # holds the other way round. Only the state where neither exists is "never bootstrapped".
 #
 # The seam directory belongs in this scan, and its absence was the same pre-seam hardcode as
-# Get-OnPathLensDirs': a consumer whose lenses live in .claude/specialists/lenses/ (i.e. any consumer
+# Get-OnPathLensDirs': a consumer whose lenses live in .dkj/dkj-subagents/lenses/ (i.e. any consumer
 # bootstrapped since #221) looked lens-less here, so one empty roster slot was enough to declare it
 # never bootstrapped -- and the [BOOTSTRAP] line would then swallow every real finding behind advice to
 # run specialists-init on a repo that already has its whole lens tree in place.
 $anyLensFile = $false
 $lensFiles = @()
-foreach ($dir in @((Get-SeamPaths -RepoRoot $repoRoot).Dir, (Join-Path $repoRoot '.claude\plugins'), (Join-Path $repoRoot '.claude\extensions'))) {
+$seamScan = Get-SeamPaths -RepoRoot $repoRoot
+$scanDirs = @($seamScan.Dir)
+if ((-not $seamScan.Legacy) -and (Test-Path -LiteralPath $seamScan.LegacyDir -PathType Container)) { $scanDirs += $seamScan.LegacyDir }
+foreach ($dir in @($scanDirs + (Join-Path $repoRoot '.claude\plugins') + (Join-Path $repoRoot '.claude\extensions'))) {
     $found = @(Get-SpecialistFiles -Path $dir -Kind Lens -Recurse)
     if ($found.Count -gt 0) {
         $anyLensFile = $true
@@ -1208,7 +1216,7 @@ foreach ($plugId in ($enabledIds | Sort-Object -Unique)) {
                     # The finding names the spelling a reader should CREATE, not every spelling the check
                     # looked for (#2130): this line is advice, and offering two names invites the reader to
                     # pick the one that is on its way out.
-                    Write-Failure "$kind '$id' ($plugIdShown) has no repo-lens (.claude/specialists/lenses/$(Get-SpecialistFileName -Kind Lens -Id $id), the pre-seam .claude/plugins/$(Get-LensFamily)/$name/ path, or the legacy .claude/extensions/ path)."
+                    Write-Failure "$kind '$id' ($plugIdShown) has no repo-lens (.dkj/dkj-subagents/lenses/$(Get-SpecialistFileName -Kind Lens -Id $id), the pre-seam .claude/plugins/$(Get-LensFamily)/$name/ path, or the legacy .claude/extensions/ path)."
                 }
             }
         }

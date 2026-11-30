@@ -469,7 +469,7 @@ function Get-SpecialistsFooter {
     <# Where the specialists' figures come from, at -CharsPerToken: the footer of every page that shows them. #>
     param([Parameter(Mandatory = $true)][double]$CharsPerToken)
     $factor = $CharsPerToken.ToString('0.00', [Globalization.CultureInfo]::InvariantCulture)
-    return 'The specialists are read from this checkout''s <code>plugins/dkj-subagents/</code> and <code>.claude/specialists/lenses/</code> on every request. Bytes are measured (hover a cell); tokens are an estimate at ' + $factor + ' characters per token, the factor in <code>scripts/lib/measure-context-lib.ps1</code>.'
+    return 'The specialists are read from this checkout''s <code>plugins/dkj-subagents/</code> and <code>.dkj/dkj-subagents/lenses/</code> on every request. Bytes are measured (hover a cell); tokens are an estimate at ' + $factor + ' characters per token, the factor in <code>scripts/lib/measure-context-lib.ps1</code>.'
 }
 
 function Resolve-SpecialistsRedirect {

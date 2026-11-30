@@ -312,13 +312,13 @@ Assert-True ((Format-RepoLensesCardHtml -Lenses $null).Html.Contains('No checkou
 Assert-True ((Format-RepoLensesCardHtml -Lenses @()).Html.Contains('holds no lens') -and (Format-RepoLensesCardHtml -Lenses @(@{ Id = '06-17'; Bytes = 709; Filled = $false })).Html.Contains('Every lens is still its scaffold')) 'an empty folder, and a folder of scaffolds only, each say so'
 $lensTree = Join-Path ([System.IO.Path]::GetTempPath()) "consumer-dashboard-lenses-$PID-$([guid]::NewGuid().ToString('n'))"
 try {
-    New-Item -ItemType Directory -Force -Path (Join-Path $lensTree '.claude\specialists\lenses') | Out-Null
-    Set-Content -LiteralPath (Join-Path $lensTree '.claude\specialists\lenses\specialist-05-05-lens.md') -Encoding ASCII -Value "## Specific to this repo`n`nThe theme lives in theme/."
-    Set-Content -LiteralPath (Join-Path $lensTree '.claude\specialists\lenses\specialist-06-17-lens.md') -Encoding ASCII -Value "## Specific to this repo (VUL-IN)`n`n<!-- TODO -->"
-    Set-Content -LiteralPath (Join-Path $lensTree '.claude\specialists\lenses\notes.md') -Encoding ASCII -Value 'x'
+    New-Item -ItemType Directory -Force -Path (Join-Path $lensTree '.dkj\dkj-subagents\lenses') | Out-Null
+    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses\specialist-05-05-lens.md') -Encoding ASCII -Value "## Specific to this repo`n`nThe theme lives in theme/."
+    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses\specialist-06-17-lens.md') -Encoding ASCII -Value "## Specific to this repo (VUL-IN)`n`n<!-- TODO -->"
+    Set-Content -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses\notes.md') -Encoding ASCII -Value 'x'
     $read = Get-CheckoutLenses -Path $lensTree
     Assert-True ($read.Count -eq 2 -and $read[0].Id -eq '05-05' -and $read[0].Filled -and -not $read[0].Marked -and $read[1].Id -eq '06-17' -and -not $read[1].Filled -and $read[1].Marked) 'a checkout''s lenses are read with their id, whether filled in and whether marked; another file is not a lens'
-    Get-ChildItem -LiteralPath (Join-Path $lensTree '.claude\specialists\lenses') -File | Remove-Item -Force
+    Get-ChildItem -LiteralPath (Join-Path $lensTree '.dkj\dkj-subagents\lenses') -File | Remove-Item -Force
     $none = Get-CheckoutLenses -Path $lensTree
     Assert-True ($null -ne $none -and @($none).Count -eq 0) 'an empty lens folder reads as no lens, not as no folder'
     Assert-True ($null -eq (Get-CheckoutLenses -Path (Join-Path $lensTree 'missing')) -and $null -eq (Get-CheckoutLenses -Path '')) 'no folder, or no checkout, reads as $null'

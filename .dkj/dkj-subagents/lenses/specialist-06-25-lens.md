@@ -220,7 +220,7 @@ Re-measured on `73579e8`, with the seam document that did not exist then:
 | `CLAUDE.md` | 24,388 chars | **73,298** | 277 → **875 lines** |
 | Chris's repo lens (`specialist-01-01-lens.md`) | 12,274 | 19,405 | |
 | Chris's portable body (`personas/01-01-persona.md`) | 6,628 | 11,075 | |
-| `.claude/specialists/SPECIALISTS.md` (the seam) | *did not exist* | 7,982 | a fourth document on the path |
+| `.dkj/dkj-subagents/SPECIALISTS.md` (the seam) | *did not exist* | 7,982 | a fourth document on the path |
 | **total** | **43,290 · ~11,700 tokens** | **111,760 · ~30,205 tokens** | **+158%** |
 
 > **Same caveat, and here it matters more: the token figures use 3.70 chars/token and are ~19% low**, and
@@ -276,7 +276,7 @@ earlier tables, which is the second half of the under-count):
 | `CLAUDE.md` | 73,298 | ~23,500 | 3.12 |
 | Chris's repo lens (`specialist-01-01-lens.md`) | 21,462 | ~6,900 | 3.12 |
 | Chris's portable body (`01-01-persona.md`) | 11,051 | ~3,500 | 3.12 |
-| `.claude/specialists/SPECIALISTS.md` (the seam) | 7,982 | ~2,600 | 3.12 |
+| `.dkj/dkj-subagents/SPECIALISTS.md` (the seam) | 7,982 | ~2,600 | 3.12 |
 | **documents** | **113,793** | **~36,500** | |
 | `dkj-subagents-alpha` listing | — | 3,009 | **API-measured** |
 | `dkj-repo-workflow` listing | — | 2,317 | **API-measured** |
@@ -449,7 +449,7 @@ only while it says when each one was opened.
    inside the writing and nobody waited for. The gate share breaks down as 231s of suites inside the cut,
    200s of the same suites when the note's pull request opened, and 8m 36s of `lint-en-tests` on that pull
    request, which is **56%** of the release and the only place a real reduction can come from. The full table
-   is in [`releases/audience/4.x/4.4.0.md`](../../../.dkj/dkj-repo-workflow/releases/audience/4.x/4.4.0.md).
+   is in [`releases/audience/4.x/4.4.0.md`](../../dkj-repo-workflow/releases/audience/4.x/4.4.0.md).
 
    **Two cautions travel with the number, and they matter more than it does.** That release carried **two**
    entries against `v4.2.0`'s seven, so it measures the clock well and the writing gain not at all — less to
@@ -545,7 +545,7 @@ only while it says when each one was opened.
    | minor / major (carries a document) | **14m 34s** | 231s suites in the cut · 200s the same suites at `open-pr` · **443s** median `lint-en-tests` on that pull request |
    | patch (no document, no pull request) | **3m 51s** | the 231s cut suites alone |
 
-   The two local legs are cited from [`releases/audience/4.x/4.4.0.md`](../../../.dkj/dkj-repo-workflow/releases/audience/4.x/4.4.0.md),
+   The two local legs are cited from [`releases/audience/4.x/4.4.0.md`](../../dkj-repo-workflow/releases/audience/4.x/4.4.0.md),
    which took them from git timestamps. **The 7m 48s CI run on the release commit is excluded** because it
    blocks nobody.
 
@@ -1681,7 +1681,7 @@ together are 0.65 ms, so this always-on path is the lens walk and nothing else.
   and the gate that runs them is `open-pr.ps1`, so the *script* half of any repair is
   [Sylvester #15](specialist-05-15-lens.md)'s and the *coverage* half is Tycho's.
 - **The safety rules are not Nolan's to trade.** The three gates exist because
-  [`this-repo.md`](../../rules/this-repo.md#claude-code-specialistss-safety-implementation) says so, and several
+  [`this-repo.md`](../../../.claude/rules/this-repo.md#claude-code-specialistss-safety-implementation) says so, and several
   of them were built after a measured failure. Nolan may quantify what one costs and put a
   coverage-for-time trade on the table with both sides numbered; whether to take it is Dave's.
 

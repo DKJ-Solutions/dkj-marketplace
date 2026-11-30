@@ -621,7 +621,7 @@ function Get-ScratchLeftoverVerdict {
 
     .DESCRIPTION
         THIS LANE REPORTS AND NEVER DELETES, AND THAT IS NOT CAUTION -- IT IS A DECISION THIS REPO HAS
-        ALREADY TAKEN AND WRITTEN DOWN. Sylvester's lens (.claude/specialists/lenses/specialist-05-15-lens.md), on #1668: the leftovers "are left standing on
+        ALREADY TAKEN AND WRITTEN DOWN. Sylvester's lens (.dkj/dkj-subagents/lenses/specialist-05-15-lens.md), on #1668: the leftovers "are left standing on
         purpose: $PID in the leaf is what makes one attributable to a run that is no longer alive, and a
         person can clear it by hand." It goes further and names the alternative by name -- "the fix that
         would actually reach these is a sweep by name pattern in a shared temp directory, i.e. the same

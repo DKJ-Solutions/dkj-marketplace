@@ -1874,7 +1874,7 @@ function Get-RosterIdTokenPattern {
        IT WAS '(?<![\d-])' UNTIL ISSUE #2130, AND THAT FORM HAD A SILENT BREAK IN IT. Excluding EVERY
        preceding hyphen is a wider rule than the ISO date needs, and the #2128 rename series walks
        straight into the gap: once a lens is 'specialist-01-01-lens.md' the id is preceded by the hyphen
-       of an ordinary WORD, so the token stops matching. In '.claude/specialists/SPECIALISTS.md' the four
+       of an ordinary WORD, so the token stops matching. In '.dkj/dkj-subagents/SPECIALISTS.md' the four
        main-loop personas carry their id ONLY inside that filename -- the subagent rows write bare ids and
        are unaffected -- so Chris, Bianca, Derek and Rendall would quietly stop counting as rostered, in a
        file no '^(\d{2})-(\d{2})-...$' anchor sweep reaches. Splitting the one lookbehind into two keeps
@@ -1921,9 +1921,19 @@ function Get-SeamPaths {
        CLAUDE.md. One source for the literal strings, because the bootstrap WRITES them and the
        teardown MATCHES them -- the pair that must never drift apart.
 
-         .claude/specialists/SPECIALISTS.md   the inclusion: body import, lens import, roster slot
-         .claude/specialists/lenses/          every <group>-<id>-extension.md, flat (ids are unique
+         .dkj/dkj-subagents/SPECIALISTS.md    the inclusion: body import, lens import, roster slot
+         .dkj/dkj-subagents/lenses/           every <group>-<id>-extension.md, flat (ids are unique
                                               family-wide, so no per-plugin subdirectory is needed)
+
+       THE SEAM MOVED OUT OF .claude/ (#4607), from '.claude/specialists/' to '.dkj/dkj-subagents/',
+       following the '.dkj/<plugin>/' rule #3870 adopted. '.claude/' is a Claude Code protected path, so
+       every lens or roster edit there paid a permission prompt no allow rule can pre-approve. The old
+       folder is still RESOLVED: where only '.claude/specialists/' exists, every property below answers
+       for it (Legacy = $true), so an unmigrated consumer keeps working until move-seam moves it. The
+       writers ask the same question on purpose: the bootstrap never relocates a tree the owner has, so
+       an unmoved repo keeps getting its scaffolds where its lenses already are. The Legacy* properties
+       name the old location whichever answer was given, for the readers of a half-moved repo and the
+       teardown, which must recognise both import lines. The one filesystem query here is a Test-Path, which cannot throw.
 
        ImportLine is what goes into CLAUDE.md, forward-slashed: an '@'-import path is not a filesystem
        path, and it must read identically on every platform. Verified against the memory reference:
@@ -1935,16 +1945,49 @@ function Get-SeamPaths {
        into a consumer's scaffold while check-roster-sync READS it back, which is the writer/recogniser
        pair this function exists for. It was a hand-typed literal in the scaffold, and it was typed
        wrong: 'CLAUDE.md', while the bootstrap puts the roster slot in SPECIALISTS.md (inbound #333). #>
-    param([Parameter(Mandatory = $true)][string]$RepoRoot)
-    $dir = Join-Path $RepoRoot '.claude\specialists'
+    param(
+        [Parameter(Mandatory = $true)][string]$RepoRoot
+    )
+    $newRel = '.dkj/dkj-subagents'
+    $oldRel = '.claude/specialists'
+    $newDir = Join-Path $RepoRoot '.dkj\dkj-subagents'
+    $oldDir = Join-Path $RepoRoot '.claude\specialists'
+    $legacy = (-not (Test-Path -LiteralPath $newDir -PathType Container)) -and
+              (Test-Path -LiteralPath $oldDir -PathType Container)
+    $rel = if ($legacy) { $oldRel } else { $newRel }
+    $dir = if ($legacy) { $oldDir } else { $newDir }
     return [pscustomobject]@{
-        Dir          = $dir
-        LensDir      = Join-Path $dir 'lenses'
-        Inclusion    = Join-Path $dir 'SPECIALISTS.md'
-        ImportLine   = '@.claude/specialists/SPECIALISTS.md'
-        RelDir       = '.claude/specialists'
-        RelInclusion = '.claude/specialists/SPECIALISTS.md'
+        Dir                = $dir
+        LensDir            = Join-Path $dir 'lenses'
+        Inclusion          = Join-Path $dir 'SPECIALISTS.md'
+        ImportLine         = "@$rel/SPECIALISTS.md"
+        RelDir             = $rel
+        RelInclusion       = "$rel/SPECIALISTS.md"
+        Legacy             = [bool]$legacy
+        CanonicalDir       = $newDir
+        LegacyDir          = $oldDir
+        LegacyRelDir       = $oldRel
+        LegacyImportLine   = "@$oldRel/SPECIALISTS.md"
+        LegacyRelInclusion = "$oldRel/SPECIALISTS.md"
     }
+}
+
+function Resolve-SeamRosterPath {
+    <# A repo-config's Get-RosterPath, read through the seam move (#4607). A consumer scaffolded before the
+       move carries '.dkj/dkj-subagents/SPECIALISTS.md' in its repo-config; once sync-roster has moved the
+       folder, that literal names a file that no longer exists and the roster check would read nothing.
+       So a value naming EITHER seam inclusion is answered with the one Get-SeamPaths resolves today, and
+       any other value (a repo keeping its roster elsewhere, CLAUDE.md) passes through untouched. #>
+    param(
+        [Parameter(Mandatory = $true)][string]$RepoRoot,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$RosterPath
+    )
+    $seam = Get-SeamPaths -RepoRoot $RepoRoot
+    $norm = ($RosterPath -replace '\\', '/').TrimStart('.', '/')
+    $known = @("$($seam.LegacyRelDir)/SPECIALISTS.md", '.dkj/dkj-subagents/SPECIALISTS.md') |
+        ForEach-Object { $_.TrimStart('.', '/') }
+    if ($known -contains $norm) { return $seam.RelInclusion }
+    return $RosterPath
 }
 
 function Get-OrchestratorNote {
@@ -2054,11 +2097,14 @@ function Test-IsClaudeMdScaffoldProseLine {
 
 function Get-LensDirCandidates {
     <# The ordered directories a repo lens for $PluginName may live in, most canonical first:
-         0. .claude/specialists/lenses/                  -- THE SEAM (#221); where writers write for a
-                                                            FRESH consumer. Plugin-independent on
-                                                            purpose: one directory holds the lenses of
+         0. .dkj/dkj-subagents/lenses/                   -- THE SEAM (#221, moved by #4607); where writers
+                                                            write for a FRESH consumer. Plugin-independent
+                                                            on purpose: one directory holds the lenses of
                                                             every enabled plugin, since <group>-<id> is
-                                                            unique family-wide.
+                                                            unique family-wide. Resolves to the old
+                                                            .claude/specialists/lenses/ in a repo not yet
+                                                            moved (Get-SeamPaths), and that old folder is
+                                                            also read as 0b in a half-moved repo.
          1. .claude/plugins/<Get-LensFamily>/<plugin>/   -- the pre-seam standard; still written for a
                                                             consumer that already has a lens tree there,
                                                             because the bootstrap never relocates a file
@@ -2089,7 +2135,13 @@ function Get-LensDirCandidates {
     )
     $family = Get-LensFamily
     $pluginsRoot = Join-Path $RepoRoot '.claude\plugins'
-    $dirs = @((Get-SeamPaths -RepoRoot $RepoRoot).LensDir)
+    $seam = Get-SeamPaths -RepoRoot $RepoRoot
+    $dirs = @($seam.LensDir)
+    # A half-moved repo (#4607): the new seam exists but lenses still sit in the old one. Read so nothing
+    # goes missing; Get-LensWriteDir may then keep writing there too, which keeps the surface in one place
+    # until the owner merges the two folders (move-seam refuses that state, and the hook names it).
+    $oldLensDir = Join-Path $seam.LegacyDir 'lenses'
+    if ((-not $seam.Legacy) -and (Test-Path -LiteralPath $oldLensDir -PathType Container)) { $dirs += $oldLensDir }
     $dirs += (Join-Path (Join-Path $pluginsRoot $family) $PluginName)
     if (Test-Path -LiteralPath $pluginsRoot -PathType Container) {
         foreach ($fam in (Get-ChildItem -LiteralPath $pluginsRoot -Directory -ErrorAction SilentlyContinue | Sort-Object Name)) {

@@ -56,12 +56,13 @@
     verdict rather than counted as zero -- a smaller, healthier-looking path is the one wrong answer
     this whole lib exists to stop.
 
-    THE BASELINE FILE LIVES IN THE SPECIALISTS SEAM, '.claude/specialists/always-on-baseline.json'
-    (#2186, September 20, 2026). It used to sit in the workflow's own folder beside the changelog and
+    THE BASELINE FILE LIVES IN THE SPECIALISTS SEAM, '.dkj/dkj-subagents/always-on-baseline.json'
+    (#2186, September 20, 2026; the seam was '.claude/specialists/' until #4607, and that path is
+    still read). It used to sit in the workflow's own folder beside the changelog and
     the release history, and it moved because that folder is where PROSE a person writes and reviews
     lives, while this is the one file in it no person may edit -- the gate rewrites it. The seam is
     where the documents it measures already are: three of the four keys in this repo's own baseline
-    name files under '.claude/specialists/'.
+    name files under the seam.
 
     IT IS STILL NOT scripts\repo-config.ps1, and that half of the old reasoning is untouched:
     repo-config is where a PERSON declares what this repo is, and a file the gate rewrites on its own
@@ -101,7 +102,9 @@ $script:AlwaysOnBaselineSchema = 1
 # would have to be split at the point of use. The seam directory is check-report-lib's Get-SeamPaths
 # answer, deliberately copied -- that function's header and the test that pins the two together say
 # why. Forward slashes nowhere: these are filesystem segments, joined with Join-Path.
-$script:AlwaysOnSeamDir = '.claude\specialists'
+$script:AlwaysOnSeamDir = '.dkj\dkj-subagents'
+# The seam's pre-#4607 home, still read so an unmigrated consumer keeps its baseline.
+$script:AlwaysOnLegacySeamDir = '.claude\specialists'
 $script:AlwaysOnBaselineFileName = 'always-on-baseline.json'
 
 function Get-AlwaysOnBudgetDefault {
@@ -170,6 +173,9 @@ function Get-AlwaysOnBaselinePath {
 
     $seamPath = Join-Path $RepoRoot (Join-Path $script:AlwaysOnSeamDir $script:AlwaysOnBaselineFileName)
     if (Test-Path -LiteralPath $seamPath -PathType Leaf) { return $seamPath }
+
+    $oldSeamPath = Join-Path $RepoRoot (Join-Path $script:AlwaysOnLegacySeamDir $script:AlwaysOnBaselineFileName)
+    if (Test-Path -LiteralPath $oldSeamPath -PathType Leaf) { return $oldSeamPath }
 
     $folder = Get-WorkflowFolderName -RepoRoot $RepoRoot
     $legacyPath = Join-Path $RepoRoot (Join-Path $folder $script:AlwaysOnBaselineFileName)

@@ -6,4 +6,4 @@
   (an issue template is ready for each), described
   generically and without repo-specific, personal, or sensitive details from your own repo.
   If you are already working in the source repo itself, you simply follow the normal chain. Repo-specific
-  additions belong in the repo lens (`.claude/specialists/lenses/<group>-<id>-extension.md`, or, if this repo has not migrated to the seam, at its pre-seam `.claude/plugins/<family>/<plugin>/` or `.claude/extensions/` location).
+  additions belong in the repo lens (`.dkj/dkj-subagents/lenses/<group>-<id>-extension.md`, or, if this repo has not migrated to the seam, at its pre-seam `.claude/plugins/<family>/<plugin>/` or `.claude/extensions/` location).

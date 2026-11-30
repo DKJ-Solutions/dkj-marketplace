@@ -248,7 +248,7 @@ function Get-SpecialistsModel {
     <#
         Every specialist under plugins/dkj-subagents/, read on every request: about sixty small files. A
         definition's manual is the plugin's manuals/specialist-<id>-manual.md, its lens this repo's
-        .claude/specialists/lenses/specialist-<id>-lens.md; whether its plugin is enabled here is read from
+        .dkj/dkj-subagents/lenses/specialist-<id>-lens.md; whether its plugin is enabled here is read from
         .claude/settings.json. A file that cannot be read is named in the ReadError, never a blank page.
     #>
     $rows = @(); $errs = @(); $enabled = @{}
@@ -260,7 +260,8 @@ function Get-SpecialistsModel {
         $settings = Get-Content -LiteralPath (Join-Path $root '.claude\settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach ($p in @($settings.enabledPlugins.PSObject.Properties)) { if ($p.Value -eq $true) { $enabled[($p.Name -split '@')[0]] = $true } }
     } catch { $errs += '.claude/settings.json is not readable' }
-    $lensDir = Join-Path $root '.claude\specialists\lenses'
+    $lensDir = Join-Path $root '.dkj\dkj-subagents\lenses'
+    if (-not (Test-Path -LiteralPath $lensDir -PathType Container)) { $lensDir = Join-Path $root '.claude\specialists\lenses' }
     $size = { param($f) if (Test-Path -LiteralPath $f -PathType Leaf) { [int64](Get-Item -LiteralPath $f).Length } else { $null } }
     foreach ($plugin in @(Get-ChildItem -LiteralPath (Join-Path $root 'plugins\dkj-subagents') -Directory -Filter 'dkj-subagents-*' -ErrorAction SilentlyContinue)) {
         foreach ($form in 'subagent', 'persona') {
@@ -275,7 +276,7 @@ function Get-SpecialistsModel {
                         -LensBytes (& $size (Join-Path $lensDir "specialist-$id-lens.md")) `
                         -DefinitionPath "plugins/dkj-subagents/$($plugin.Name)/$($form)s/$($file.Name)" `
                         -ManualPath "plugins/dkj-subagents/$($plugin.Name)/manuals/specialist-$id-manual.md" `
-                        -LensPath ".claude/specialists/lenses/specialist-$id-lens.md"
+                        -LensPath ".dkj/dkj-subagents/lenses/specialist-$id-lens.md"
                 } catch { $errs += "$($plugin.Name)/$($file.Name)" }
             }
         }
