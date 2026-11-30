@@ -39,19 +39,43 @@
 
 ### PLAN
 
+#4625, decided by the owner on November 30, 2026 (option b): requesters stay told for every solved
+task, and the cut's LEFT OUT comment names each audience-N/A entry that notify-live still tells. The
+#943 inverse (an internal test drafted as an item) is already visible as an item the writer strips, so
+it needs no change here.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `cut-release.ps1` (plugin copy and its `scripts/release/` mirror): in the task form, every
+  non-audience entry that is not withheld and not held from the live push has its PR's issues read
+  with the same predicate as the audience entries. Each one carrying a solved, task-linked issue gets a
+  LEFT OUT line `<name> -- audience N/A -- notify-live still tells its task: #n`. No item is added.
+- [x] notify-live's SKILL.md step 4: the wrong "the release notes and the tasks agree on who was told"
+  sentence is replaced by what the cut actually does.
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: source assertions pin the new line, the tier check, and that
+  the block adds no item.
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1` (1100 asserts) and `cut-release-guardrail.tests.ps1` (134)
+  pass on the working copy; `ship-pr` runs the full gate.
+
 ### DEPLOY: fix/4625-note-lists-told-audience-na
 
-**Score:**
+A cut that drafts the audience note in task form now names, in its `LEFT OUT OF THIS SECTION`
+comment, every entry outside the audience tier whose PR carries a solved, task-linked issue:
+`<name> -- audience N/A -- notify-live still tells its task: #n`. Before, notify-live told those
+requesters while the note neither listed them nor said it had left them out. Nobody stops being
+told. notify-live's skill page no longer claims the note and the tasks agree.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+For the owner of a BWJ store: the draft release note now shows which requesters `notify-live` will
+tell about work the note leaves out. Before, you only found out after posting, when the two disagreed.
+
+**Score:** 2
 
 #### Pull Request
 

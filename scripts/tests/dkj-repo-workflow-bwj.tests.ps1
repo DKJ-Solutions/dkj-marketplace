@@ -1304,6 +1304,10 @@ Assert-True (-not (Test-NamedIssueSolved -State 'open' -StateReason $null)) 'an 
 $cutSrc = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\release\cut-release.ps1'))
 Assert-True ($cutSrc.Contains('pull-issue-lib.ps1') -and $cutSrc.Contains('Get-PullIssueCandidates') -and -not $cutSrc.Contains('function Get-PullIssueCandidates')) 'cut-release reads the carried issues through the shared rule, not a copy of it'
 Assert-True ($cutSrc.Contains('no issue it closed or named is linked to a task') -and $cutSrc.Contains('not closed as completed yet')) 'the audience note''s hint tells an open named issue apart from no task at all'
+# #4625: notify-live tells every solved task whatever the tier, the note draws only from the audience tier, so the
+# LEFT OUT comment names each audience-N/A entry notify-live still tells, rather than leaving the gap silent.
+Assert-True ($cutSrc.Contains('$audienceTierEntries -contains $e') -and $cutSrc.Contains('-- audience N/A -- notify-live still tells its task: ')) 'the cut''s LEFT OUT comment names an audience-N/A entry whose solved task notify-live still tells'
+Assert-True (-not $cutSrc.Contains('$taskItems = Format-ReleaseTaskItems -Items @($items') -and $cutSrc.IndexOf('audience N/A') -lt $cutSrc.IndexOf('$taskItems = Format-ReleaseTaskItems')) '...before the items are formatted, and it adds no item: no outward message changes'
 Assert-True (-not ([System.IO.File]::ReadAllText((Join-Path $PluginRoot 'scripts\lib\live-message-rules.ps1'))).Contains('function Get-PullIssueCandidates')) 'live-message-rules dot-sources the rule rather than defining a second copy'
 Assert-Equal 'v2.9.0' (Get-PreviousReleaseTag -Tags @('v2.9.0', 'v2.44.0', 'v2.45.0', 'v1.0.0-rc1') -Version 'v2.44.0') 'the tag below is compared as a version, not lexically'
 Assert-Equal 'v2.44.0' (Get-PreviousReleaseTag -Tags @('v2.9.0', 'v2.44.0', 'v2.45.0') -Version 'v2.45.0') 'the highest tag below wins'
