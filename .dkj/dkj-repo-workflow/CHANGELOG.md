@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**13 / 17 minor entries** <!-- pending-tally -->
+**14 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4664-asana-message-names-assignee · 20261201-115550Z
+
+The Asana comment `asana-closed-message` posts now names the issue's assignees after its header (`— GitHub automation 🤖, for <login>`), mentioning them in Asana where the repo's new optional `Get-AsanaUserMap` maps their GitHub login to an Asana user (#4664). A deliberate amendment of the #2656 header wording; an issue without an assignee keeps the header unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ store's colleagues who read only Asana now see who did the work on a closed, on-hold or reopened ticket instead of every message reading as the token owner's. To get it, re-copy `asana-closed-message.yml` from the template (the session check reports it as differing) and optionally add `Get-AsanaUserMap` to `scripts/repo-config.ps1` for clickable mentions.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-closed-message: name the issue's assignee in the Asana comment
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4668](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4668)
+
+---
 
 ### DEPLOY: docs/4670-store-grouping-subfolders · 20261201-114444Z
 
