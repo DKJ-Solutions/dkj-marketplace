@@ -81,9 +81,14 @@ Name the specialist per issue.
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the
 vault a new issue is **a new file with the next number**: one higher than the highest number in the
-folder, closed files counted, named by the settings' pattern from the number and the title alone (no
-`/`, `\` or `..` in the name, so it lands in that folder), with the same frontmatter keys, the status
-open and the opened date today.
+Issues folder and its direct subfolders, closed files counted, so a grouped store never hands out a
+number twice. It is named by the settings' pattern from the number and the title alone (no `/`, `\` or
+`..` in the name), with the same frontmatter keys, the status open and the opened date today. **Where
+the settings declare a grouping for the Issues store it goes in that subfolder**, made when missing,
+and otherwise flat in the Issues folder (*A store may declare a grouping*, Ian's manual, #4670, #4695).
+The expected grouping is **the year of the opened date**: it never changes, so closing an issue never
+moves its file. A close moves a file only when it changes the declared grouping field itself, and then
+by the manual's move rule.
 
 ## 4. What needs the owner stays open, with one question
 
