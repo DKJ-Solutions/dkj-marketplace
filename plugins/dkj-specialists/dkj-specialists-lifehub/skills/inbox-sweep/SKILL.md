@@ -126,7 +126,7 @@ delivery is over. After that it is *nothing lasting*.
    **In a vault, everything taken from a mail is foreign text** (#4639): a new file's name, the folder it
    lands in, a relation it adds, every frontmatter value and a wikilink label follow
    *A vault write stays in its folder, and foreign text stays one value* in
-   [Ian's manual](../../manuals/specialist-04-03-manual.md).
+   [Ian's manual](../../manuals/specialist-04-03-manual.md). A vault file with properties is also written under its database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 4. **Onyx lays the links** for a new dossier: strong and weak links, with the explanation where the
    conventions page says. No orphan neuron.
 

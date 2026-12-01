@@ -2,7 +2,65 @@
 
 ## [Unreleased]
 
-**6 / 10 minor entries** <!-- pending-tally -->
+**8 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4657-stop-leftover-admin-processes · 20261201-100354Z
+
+The `admin-processes-sessioncheck` hook now stops admin servers and dev-preview watchers that outlived
+the run that started them (verdict `orphan` or `stale`), instead of only listing them with a
+`Stop-Process` line: one `[OK] stopped N leftover admin process(es), about X MB.` line, and a `[WARN]`
+only for one that would not stop. `check-admin-processes.ps1` gains `-Stop`, tidy-machine lane 13 uses
+it outside `-DryRun`, and a stop re-checks the pid's identity first and never touches the checking run's
+own tree. The admin-process verdict also no longer mistakes a same-named script outside
+`apps\admin\pages\`, or a `-Command` that merely names the script, for an admin process (#4657).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Leftover admin processes from older plugin versions or ended runs no longer pile up in memory unseen:
+the next session start clears them and says how much it freed.
+
+**Score:** 3
+
+#### Pull Request
+
+admin-processes-sessioncheck stops stale and orphan admin processes instead of only reporting them
+
+Plugins: dkj-repo-workflow
+
+[PR #4661](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4661)
+
+---
+
+### DEPLOY: feat/4656-vault-schema-file · 20261201-094109Z
+
+The lifehub skills and specialists that write into a markdown vault now read that database's schema
+file first, where the consumer exports one: they follow each property's description and write a choice
+value only if the schema lists it, reporting any other. Without a schema file nothing changes. The rule
+is written once in
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md),
+beside `settings-lookup.md`, and every vault writer links to it (#4656).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner on a markdown vault who exports their database schemas gets the same guard Notion
+gives: no skill writes a select value that is not in the list, so a typo or invented option no longer
+lands silently in a card.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub vault writers follow a per-database schema file for field rules and choice values
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4660](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4660)
+
+---
 
 ### DEPLOY: fix/4654-filled-closeout-receipt · 20261201-093229Z
 

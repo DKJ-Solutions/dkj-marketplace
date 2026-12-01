@@ -86,7 +86,7 @@ Per Google event (or series):
   settings.
 
 **An update in the vault edits frontmatter keys only.** The body of the file, where Notitie may live
-after creation, is never rewritten.
+after creation, is never rewritten. Before a vault file is created or a key changed, read the Agenda's schema file where there is one, as [`vault-schema.md`](vault-schema.md) says (#4656).
 
 **The sync never overwrites** Notitie (after creation), Dossier, Vooraf (dagen) or Wie. The owner or
 another skill fills those in the Agenda, and they do not exist in Google.

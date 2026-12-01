@@ -99,7 +99,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 | 10 | **fixture trees under the scratch root** | attributes -- **never deletes** |
 | 11 | **install records under a plugin name the marketplace has retired** | reports, with the uninstall |
 | 12 | **extracted plugin payload no install record points at** | reports -- **no command, nothing removed** |
-| 13 | **Admin servers and watchers that outlived the run that started them** (#3620) | → `check-admin-processes.ps1`; reports, with a `Stop-Process` line -- **stops nothing** |
+| 13 | **Admin servers and watchers that outlived the run that started them** (#3620) | → `check-admin-processes.ps1 -Stop`; **stops orphan and stale ones** (#4657, these two process kinds only), a survivor gets a `Stop-Process` line; `-DryRun` lists them |
 
 Seven of the thirteen are a call into a script that already exists and already has its own suite. Only six
 carry new logic, and that logic is pure and lives in `tidy-lib.ps1`, which is what lets its suite drive
@@ -301,8 +301,15 @@ a session's Admin runs from the cache. A process whose command line this run can
 context, elevated or sandboxed) is counted and named, never judged.
 
 The same script, `check-admin-processes.ps1`, is what the `admin-processes-sessioncheck` hook runs at every
-session start, so the lane and the session check cannot disagree. It **stops nothing**: a process is not
-a merge proof, so each finding carries its `Stop-Process` line for the reader.
+session start, so the lane and the session check cannot disagree. **It stops the orphan and stale findings**
+(#4657): the owner decided that verdict is proof enough for these two process kinds, Admin servers and
+watchers, and for nothing else (branches, worktrees, stashes and fixtures keep the merge-proof rule). The
+check does it with `check-admin-processes.ps1 -Stop`, as a process tree (`taskkill /T /F`), then verifies
+each pid is gone: one `[OK] stopped N ...` line for those that went, a `[WARN] ... would not stop` line
+with its `Stop-Process` line for each that survived. A `-DryRun` of the lane passes no `-Stop`, so it only
+lists them. Live and unreadable processes are never touched. Without a readable install register nothing
+is called stale, so only orphans are stopped. The fixtures-only parameter `-SurvivingPidsForTest` (with
+`-ProcessTableJson`) names the pids a test treats as surviving; no real process is ever killed there.
 
 ## What it never touches
 
