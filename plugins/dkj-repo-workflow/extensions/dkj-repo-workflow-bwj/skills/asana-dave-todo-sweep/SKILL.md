@@ -29,7 +29,10 @@ real actions, so three things follow:
   through the Asana MCP (`get_project` with `include_sections`) and take its GID from there, never from
   this page.
 - **The owner's cards** are the column's tasks whose assignee is the Asana account of this session
-  (`get_me`). Everyone else's are skipped without being read, at every step.
+  (`get_me`). Everyone else's are skipped without being read, at every step. **Filter after the list,
+  not in it**: `get_tasks` refuses `section` together with `assignee` ("Must specify exactly one of
+  project, tag, section, ..."), so list the section with `opt_fields: name,assignee.name` and keep the
+  owner's GID (measured December 1, 2026).
 - **Top to bottom** is the order `get_tasks` with `section` returns, which is the board's own order.
 
 ## The loop -- one card at a time, in order
