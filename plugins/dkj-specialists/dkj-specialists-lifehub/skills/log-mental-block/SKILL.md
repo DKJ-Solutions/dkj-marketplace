@@ -53,7 +53,7 @@ gedaan, Nameting open. Afloop values include *Rode vlag*, *Halverwege gestopt* a
 exact property names from the database's own schema; in the vault, from the frontmatter keys of the
 existing moment files, and where there are none yet, the columns as named here. **A vault file name
 cannot hold the `:` of the stamp** (Windows refuses it), so the file is named by the settings' pattern
-(`YYYY-MM-DD HHmm.md`, say) with no `/`, `\` or `..`, and the *Moment* key keeps the stamp as written.
+(`YYYY-MM-DD HHmm.md`, say) with no `/`, `\` or `..`, and the *Moment* key keeps the stamp as written. A vault file's values are written under the Momenten database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 
 ## Rules
 

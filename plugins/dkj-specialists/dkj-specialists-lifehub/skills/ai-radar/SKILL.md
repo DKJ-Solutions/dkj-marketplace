@@ -51,7 +51,7 @@ lines and changes nothing else, frontmatter included; a new product page there i
 other product files, with the same frontmatter keys, and its name, folder and values follow
 *A vault write stays in its folder, and foreign text stays one value* in
 [Ian's manual](../../manuals/specialist-04-03-manual.md), because a product name comes from a post
-(#4639). Always **newest first** (Ian's rule, #4379): a new
+(#4639). A new vault product file's keys follow the dossier database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656). Always **newest first** (Ian's rule, #4379): a new
 item goes directly under that marker line, above the older items, and an addition to an existing item
 goes at the top of it, its newest source first.
 
