@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**7 / 11 minor entries** <!-- pending-tally -->
+**8 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4657-stop-leftover-admin-processes · 20261201-100354Z
+
+The `admin-processes-sessioncheck` hook now stops admin servers and dev-preview watchers that outlived
+the run that started them (verdict `orphan` or `stale`), instead of only listing them with a
+`Stop-Process` line: one `[OK] stopped N leftover admin process(es), about X MB.` line, and a `[WARN]`
+only for one that would not stop. `check-admin-processes.ps1` gains `-Stop`, tidy-machine lane 13 uses
+it outside `-DryRun`, and a stop re-checks the pid's identity first and never touches the checking run's
+own tree. The admin-process verdict also no longer mistakes a same-named script outside
+`apps\admin\pages\`, or a `-Command` that merely names the script, for an admin process (#4657).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Leftover admin processes from older plugin versions or ended runs no longer pile up in memory unseen:
+the next session start clears them and says how much it freed.
+
+**Score:** 3
+
+#### Pull Request
+
+admin-processes-sessioncheck stops stale and orphan admin processes instead of only reporting them
+
+Plugins: dkj-repo-workflow
+
+[PR #4661](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4661)
+
+---
 
 ### DEPLOY: feat/4656-vault-schema-file · 20261201-094109Z
 
