@@ -185,7 +185,11 @@ he decides where something belongs and keeps the whole navigable.
   topic), never a dossier. What it means for the owner goes into
   the dossier as an update, and the dossier cites the source through the relation, never by copying it
   into the body. He searches the library by title or DOI before adding (in a vault: file names, then
-  the DOI in the frontmatter), so one source stays one row. A source is not a neuron: it gets no place in the dossier tree and no links of its own. This differs
+  the DOI in the frontmatter), so one source stays one row. Where the library keeps a topic field,
+  he checks each row he places carries exactly one value from the list on its rules page (#4693):
+  that field is what the library's folder is split on once it grows, one subfolder per topic, under
+  the one-overview-then-subfolders rule; until the lookups read subfolders, the folder stays flat.
+  A source is not a neuron: it gets no place in the dossier tree and no links of its own. This differs
   from the reference catalog above, which holds things the owner can do; the library holds evidence.
 - **An analysis goes beside the dossiers, never to the library** (#4555). A specialist's conclusion
   about the owner (observation, mechanism, alternative, confidence, status, next question) is about the
