@@ -14,7 +14,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 
 | parameter | what it is for |
 |---|---|
-| `-Section <code>` | the stage code: `2` for `2. In Progress`, `1C` for `1C. Waiting` (required) |
+| `-Section <code>` | the stage code: `2` for `2. In Progress`, `1C` for `1C. Waiting` |
+| `-SectionName <name>` | the section's exact name, for one without a code: `'On Hold'` (#4682). Exactly one of `-Section` and `-SectionName` is required |
 | `-Issue <n,n>` | issue numbers; the task is the one the issue body links, found the way the CI runners find it |
 | `-TaskGid <gid,gid>` | Asana task GIDs, when there is no issue |
 | `-DryRun` | print what would move and write nothing |

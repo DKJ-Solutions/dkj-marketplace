@@ -54,6 +54,24 @@ function Find-SectionGid {
     return [string]$hits[0].Gid
 }
 
+function Find-SectionGidByName {
+    <#
+        Pure: the GID of the one section whose NAME is -Name, trimmed and compared without regard to case
+        (#4682). For a section with no stage code, like the unnumbered 'On Hold'. Throws on no match
+        (listing the board's sections) and on several. -Sections are objects with Gid and Name.
+    #>
+    param(
+        [AllowEmptyCollection()][object[]]$Sections = @(),
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Name
+    )
+    $want = ([string]$Name).Trim()
+    $hits = @(@($Sections) | Where-Object { ([string]$_.Name).Trim() -ieq $want })
+    $names = (@($Sections) | ForEach-Object { [string]$_.Name }) -join ' | '
+    if ($hits.Count -eq 0) { throw "No section named '$want' on the board. Sections: $names" }
+    if ($hits.Count -gt 1) { throw "Several sections are named '$want': $((@($hits) | ForEach-Object { [string]$_.Name }) -join ' | ')" }
+    return [string]$hits[0].Gid
+}
+
 function Split-ListArgument {
     <# Pure: comma-separated and repeated values flattened to one list of trimmed, non-empty items. #>
     param([AllowEmptyCollection()][string[]]$Values = @())
@@ -115,14 +133,16 @@ function Invoke-AsanaSend {
 function Invoke-AsanaTaskMove {
     <#
         Move each -Target (objects with Label and Gid) into the section of the board -ProjectGid whose
-        code is -Section. Returns one result line per target as text ('[MOVED] ...', '[DRY-RUN] ...',
+        code is -Section, or whose name is -SectionName (#4682; exactly one of the two). Returns one
+        result line per target as text ('[MOVED] ...', '[DRY-RUN] ...',
         '[SKIP] ...', '[FAILED] ...'); throws only for a bad section code, an unreadable board, or a
         missing PAT. A task that is not a member of -ProjectGid is skipped, never added to it (#4282).
         -Get is the read (param Uri, answers the parsed reply) and -Send the write (param Request, answers
         Ok and Status), both injectable. Nothing another person wrote is echoed except the section name.
     #>
     param(
-        [Parameter(Mandatory = $true)][string]$Section,
+        [string]$Section = '',
+        [string]$SectionName = '',
         [Parameter(Mandatory = $true)][AllowEmptyCollection()][object[]]$Target,
         [Parameter(Mandatory = $true)][string]$ProjectGid,
         [string]$Pat = '',
@@ -130,6 +150,8 @@ function Invoke-AsanaTaskMove {
         [scriptblock]$Get = $null,
         [scriptblock]$Send = $null
     )
+    if ($Section -and $SectionName) { throw 'Name the section by -Section (its code) or by -SectionName, not both.' }
+    if (-not $Section -and -not $SectionName) { throw 'Name the section: -Section <code> or -SectionName <name>.' }
     if ($ProjectGid -notmatch '\A[0-9]+\z') { throw "The board's project GID is not numeric: '$ProjectGid'." }
     if (-not $Get -and -not $Pat) { throw 'ASANA_PAT is not set.' }
     if (-not $Get) { $Get = { param($Uri) Invoke-RestMethod -Method GET -Uri $Uri -Headers @{ Authorization = "Bearer $Pat" } } }
@@ -139,7 +161,7 @@ function Invoke-AsanaTaskMove {
         $read = & $Get "$script:AsanaApiBase/projects/$ProjectGid/sections?opt_fields=name"
     } catch { throw 'The sections of the repo board could not be read.' }
     $sections = @(@($read.data) | ForEach-Object { [pscustomobject]@{ Gid = [string]$_.gid; Name = [string]$_.name } })
-    $sectionGid = Find-SectionGid -Sections $sections -Code $Section
+    $sectionGid = if ($SectionName) { Find-SectionGidByName -Sections $sections -Name $SectionName } else { Find-SectionGid -Sections $sections -Code $Section }
     $sectionName = (@($sections | Where-Object { $_.Gid -eq $sectionGid })[0]).Name
 
     $lines = @()
