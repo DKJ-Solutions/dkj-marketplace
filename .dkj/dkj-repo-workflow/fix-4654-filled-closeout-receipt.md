@@ -39,21 +39,48 @@
 
 ### PLAN
 
+Inbound #4654: after `ship-pr`, a session wrote a 12-line close-out and dropped the clearance verdict,
+with the template in front of it. The template's blanks invite composition, while the run already knows
+every fact they ask for. Repair: `ship-pr` hands over the finished receipt line, and the verdict is one
+of two fixed phrases. The issue's optional Stop hook already exists as `closeout-gate` (#2050), so it is
+not rebuilt here.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `closeout-lib.ps1`: `Write-CloseOutReceipt` gains `-Done` (a filled line to copy, under a heading
+  saying it is the whole close-out) and `-HoldReason`; new `Get-CloseOutVerdict` (the two fixed phrases)
+  and `Get-ShipReceiptDone` (PR, outcome, `closes #n` from `-Resolves`).
+- [x] `ship-pr.ps1`: all three endings (merged, `-HandOff` armed, merge queue) pass `-Done`; the queue
+  ending passes a hold reason where nothing folds the entry.
+- [x] Mirrors regenerated with `build-shared-scripts.ps1`.
+- [x] Chris' manual: one paragraph on why the receipt is now filled in.
 
 ### TEST
 
+- [x] `closeout-lib.tests.ps1`: filled receipt keeps three lines, exact copy line, no duplicate citation,
+  hold verdict in both shapes, `Get-ShipReceiptDone` for all three outcomes, every ship-pr ending passes
+  `-Done`. 133 pass, 0 fail locally; the full gate runs in `ship-pr`.
+
 ### DEPLOY: fix/4654-filled-closeout-receipt
 
-**Score:**
+`ship-pr` no longer prints a close-out template with blanks: it prints the finished receipt line, for
+example `Shipped PR #83: merged and folded (closes #81). Session can be cleared.`, under a heading that
+says to reply with that line and at most `Filed #<n>.`. The clearance verdict is one of two fixed
+phrases, `Session can be cleared.` or `Do not clear: <reason>.` (the merge-queue ending says the latter
+where nothing folds the entry). Built in `Write-CloseOutReceipt -Done/-HoldReason` with
+`Get-ShipReceiptDone` and `Get-CloseOutVerdict` in `closeout-lib.ps1` (#4654).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Whoever runs the workflow gets a close-out after every shipped PR that is one line naming the PR, the
+issues it closed and whether the session can be cleared, instead of a summary they have to read to find
+that answer.
+
+**Score:** 3
 
 #### Pull Request
 
-Chain-ending scripts print a filled-in close-out receipt with a fixed clearance verdict
+ship-pr prints a filled-in close-out receipt with a fixed clearance verdict
 
