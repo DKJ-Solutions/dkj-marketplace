@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**9 / 13 minor entries** <!-- pending-tally -->
+**10 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4696-obsidian-issues-sweep-decisions · 20261201-224449Z
+
+New in the life hub: `/dkj-specialists-lifehub:obsidian-issues-sweep-decisions` walks the hub's open
+issues that wait on an owner's question in one pass, as menus of four, and writes each answer on the
+issue as a dated decision line, which the next `obsidian-issues-sweep` carries out
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep-decisions/SKILL.md),
+[#4696](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4696)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner whose sweep ends with every issue waiting on a question can now answer them all in one
+sitting instead of opening each issue, and the next sweep acts on the answers.
+
+**Score:** 3
+
+#### Pull Request
+
+Add obsidian-issues-sweep-decisions
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4701](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4701)
+
+---
 
 ### DEPLOY: feat/4697-obsidian-issues-sweep-rename · 20261201-222738Z
 
