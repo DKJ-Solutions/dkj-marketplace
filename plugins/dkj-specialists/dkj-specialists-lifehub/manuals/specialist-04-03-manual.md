@@ -358,9 +358,12 @@ he decides where something belongs and keeps the whole navigable.
 - **A write into a dossier ends with its word count** (#4371). After the last change to a dossier's
   page body, recount it and update its word-count property in the same step, through the
   [`dossier-wordcount`](../skills/dossier-wordcount/SKILL.md) skill. A page over the owner's split
-  threshold is named in the close-out with a proposed split, never left for later. **A dossier page
-  has a word ceiling** (#4564): the threshold is on the skill's settings page, and the shape a split
-  takes (sections of roughly equal weight, each large one a child dossier) is in that skill's Mode 1.
+  threshold is named in the close-out, never left for later, with either a split along a section that
+  is a topic of its own or one line on why it stays long. **A dossier page has a word threshold**
+  (#4564), and it is **a signal, not a hard limit** (#4700): a coherent piece of advice, a finished or
+  historical dossier or a closed log may stay above it, and a split sized only to the number is never
+  proposed. The threshold is on the skill's settings page, and the shape a split takes (sections of
+  roughly equal weight, each large one a child dossier) is in that skill's Mode 1.
   Notion does not split a page by itself, so the writer keeps the sections splittable from the start.
   A vault file does not split itself either: the same holds, and a child dossier is a new file in the
   folder that the parent links to by wikilink.

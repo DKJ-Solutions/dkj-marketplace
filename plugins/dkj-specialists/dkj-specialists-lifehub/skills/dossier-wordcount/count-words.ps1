@@ -85,6 +85,6 @@ if ($SkipFrontmatter -and $Text) {
 $count = Get-DossierWordCount -Body $Text
 Write-Output $count
 if ($Threshold -gt 0 -and $count -gt $Threshold) {
-    Write-Output "OVER: $count words is above the split threshold of $Threshold -- propose the split into child dossiers."
+    Write-Output "OVER: $count words is above the split threshold of $Threshold -- flag it: propose a split along a section that is its own topic, or say in one line why it stays long."
 }
 exit 0
