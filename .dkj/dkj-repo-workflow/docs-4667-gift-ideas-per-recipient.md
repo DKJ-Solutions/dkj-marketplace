@@ -39,19 +39,30 @@
 
 ### PLAN
 
+#### Scope
+
+Inbound #4667: carry the consumer's gift-ideas filing rule (one subfolder per recipient) in Ian's
+manual. Small-change lane: a five-line manual addition, no guardrail, hook, script, skill or manifest.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `specialist-04-03-manual.md`: a vault sub-rule under "The store is the consumer's choice": a gift idea goes in `<gift database>/<recipient>/<idea>.md`, named as in *for whom*; several recipients -> the first one's folder.
 
 ### TEST
 
+- [x] Manual text only; the gates `ship-pr` runs judge it.
+
 ### DEPLOY: docs/4667-gift-ideas-per-recipient
 
-**Score:**
+Ian's manual now files a gift idea in a subfolder named after its recipient, exactly as the idea's *for whom* property spells it, so a gift database with several recipients stays readable in the file explorer; an idea for several recipients goes in the first one's folder (#4667). Small-change lane.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub keeping gift ideas in a markdown vault gets them filed per recipient by Ian without carrying the rule in its own vault page.
+
+**Score:** 2
 
 #### Pull Request
 
