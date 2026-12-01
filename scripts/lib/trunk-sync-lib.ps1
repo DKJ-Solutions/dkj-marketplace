@@ -179,6 +179,8 @@ function Invoke-TrunkFastForward {
         return $result
     }
 
+    # The commit the trunk stood on before the move, so a caller can ask what the move changed (#4658).
+    $result | Add-Member -NotePropertyName Before -NotePropertyValue (Get-TrunkSyncGitLine -Path $RepoRoot -GitArgs @('rev-parse', 'HEAD'))
     $merge = Invoke-NativeCapture -FilePath 'git' -Arguments (& $git @('merge', '--ff-only', '--quiet', $ref)) -TimeoutSeconds 60
     if (-not (Test-NativeExitMeasured -Capture $merge) -or $merge.ExitCode -ne 0) {
         $why = "$(@($merge.Output) | Where-Object { "$_".Trim() } | Select-Object -First 1)".Trim()
@@ -188,4 +190,68 @@ function Invoke-TrunkFastForward {
     }
     $result.Outcome = 'synced'
     return $result
+}
+
+function Get-ChangedInstructionFile {
+    <#
+    .SYNOPSIS
+        The always-on instruction files a fast-forward changed, repo-relative -- @() where none did (#4658).
+
+    .DESCRIPTION
+        The SessionStart prep hook moves the trunk AFTER the harness has read CLAUDE.md and what it imports,
+        so a move that changes one of them leaves the session on the instructions from before it. Measured
+        in a consumer (#4654): a persona import migrated on origin, the stale copy read, the import dead, the
+        orchestrator absent for the whole session, and nothing said so.
+
+        "Always-on" here is: the root CLAUDE.md, every file it @-imports inside the repo (followed through
+        the imported files too, a few levels deep), and the unscoped .claude/rules/*.md. An import that
+        leaves the repo (~/..., an absolute path) is not this checkout's to judge. The import graph is read
+        from the tree AFTER the move, which is the one the next session will load.
+
+        Paths are asked of git with core.quotePath=true and compared as ASCII; a non-ASCII instruction
+        path is simply not matched, which errs toward silence rather than a false warning.
+    #>
+    param([string]$RepoRoot, [string]$From, [string]$To = 'HEAD')
+
+    if (-not $From) { return @() }
+    $r = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $RepoRoot, '-c', 'core.quotePath=true', 'diff', '--name-only', $From, $To) -DiscardStderr -TimeoutSeconds 15
+    if (-not (Test-NativeExitMeasured -Capture $r) -or $r.ExitCode -ne 0) { return @() }
+    $changed = @(@($r.Output) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+    if ($changed.Count -eq 0) { return @() }
+
+    $always = @{ 'CLAUDE.md' = $true }
+    $queue = New-Object System.Collections.Queue
+    $queue.Enqueue(@('CLAUDE.md', 0))
+    $rootFull = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/')
+    while ($queue.Count -gt 0) {
+        $item = $queue.Dequeue(); $rel = [string]$item[0]; $depth = [int]$item[1]
+        if ($depth -ge 5) { continue }
+        $full = Join-Path $rootFull $rel
+        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
+        $dir = Split-Path -Parent $full
+        foreach ($line in [System.IO.File]::ReadAllLines($full)) {
+            if ($line -notmatch '^\s*@(\S+)\s*$') { continue }
+            $target = $Matches[1]
+            if ($target -match '^(~|/|[A-Za-z]:)') { continue }
+            $abs = [System.IO.Path]::GetFullPath((Join-Path $dir $target))
+            if (-not $abs.StartsWith($rootFull + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+            $relNew = $abs.Substring($rootFull.Length + 1).Replace('\', '/')
+            if (-not $always.ContainsKey($relNew)) { $always[$relNew] = $true; $queue.Enqueue(@($relNew, ($depth + 1))) }
+        }
+    }
+
+    # A rule with a paths: field loads only when a matching file is read, so it is not always-on.
+    $isUnscopedRule = {
+        param([string]$Rel)
+        if ($Rel -notmatch '^\.claude/rules/[^/]+\.md$') { return $false }
+        $full = Join-Path $rootFull $Rel
+        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return $false }
+        $lines = @([System.IO.File]::ReadAllLines($full))
+        if ($lines.Count -eq 0 -or $lines[0].Trim() -ne '---') { return $true }
+        for ($i = 1; $i -lt $lines.Count -and $lines[$i].Trim() -ne '---'; $i++) {
+            if ($lines[$i] -match '^paths\s*:') { return $false }
+        }
+        return $true
+    }
+    return @($changed | Where-Object { $always.ContainsKey($_) -or (& $isUnscopedRule $_) })
 }
