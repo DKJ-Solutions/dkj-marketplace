@@ -1,7 +1,8 @@
 ---
 name: obsidian-issues-sweep-decisions
 description: >-
-  Walk the life hub's open issues that wait on an owner's question, in one pass with the owner: each is put as a menu, the answer is written on the issue, and the next obsidian-issues-sweep carries it out. Use for /obsidian-issues-sweep-decisions or "answer the hub's open questions".
+  Answer the life hub's open owner questions in one pass, as menus; each answer goes on its issue for the next obsidian-issues-sweep.
+disable-model-invocation: true
 ---
 
 # /obsidian-issues-sweep-decisions: the hub's open questions, answered
