@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**8 / 12 minor entries** <!-- pending-tally -->
+**9 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4697-obsidian-issues-sweep-rename · 20261201-222738Z
+
+The life hub's issues sweep is now `/dkj-specialists-lifehub:obsidian-issues-sweep`, named after the
+markdown vault the hub's Issues now live in; the Notion path still works under the new name
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep/SKILL.md),
+[#4697](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4697)). The old command redirects for
+one release, and a settings note still titled `Instellingen notion-issues-sweep` is read for one release
+too.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner types a new command name and renames one settings note
+(`Instellingen notion-issues-sweep` to `Instellingen obsidian-issues-sweep`) before the release after
+this one; until then the old command and the old title both keep working.
+
+**Score:** 3
+
+#### Pull Request
+
+Rename notion-issues-sweep to obsidian-issues-sweep
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4699](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4699)
+
+---
 
 ### DEPLOY: fix/4695-issues-sweep-grouping · 20261201-210836Z
 
