@@ -1147,6 +1147,28 @@ address**: every script that asks which plugins exist reads `marketplace.json` t
 [`plugin-tree-lib.ps1`](../../../scripts/lib/plugin-tree-lib.ps1). The workflow folder `.dkj/dkj-repo-workflow/` was
 `contributing-davekjohn/` until September 5, 2026 (#1437), and `dkj-policy/` at the root until November 7, 2026 (#3870).
 
+### Before a compatibility layer goes: two sources, not one
+
+A rename here keeps the old name working for a while (a legacy prefix, a seam fallback, a stub plugin),
+and a later step removes that layer once "nobody uses the old name any more". **That question has two
+sources, and the register is only one of them.** `consumers/*.json` knows only the consumers somebody
+registered, so an unregistered one reads as migrated: that is how phone-factory broke on v8.1.0 when
+#4618 step 5 removed the `dkj-subagents` fallback on the register's word alone (#4675).
+
+So the removal step also runs, on every machine that works in the consumers:
+
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync/check-retired-installs.ps1 -Prefix <old-prefix>`
+
+It reads this machine's `~/.claude/plugins/installed_plugins.json`, then reads the settings chain of every
+project those records name and of every registered checkout (#4676). `[BLOCKS]` means a project still
+**enables** a retired id, with or without an install record. The layer stays until that repo migrates,
+and the script exits 1. `[STALE]` means the project holds a record that nothing enables; that
+record is harmless to the removal, and `tidy-machine` reports it with its uninstall. `[UNREGISTERED]` means
+a project installs a plugin of this marketplace and no register record resolves to it on this machine.
+Add that record, or add the path as a `localCheckout` candidate, before you trust the register. The
+script reads one machine only, so it complements the register and never replaces it. A missing or
+unreadable administration file is a `[SKIP]`, which does not mean nobody uses the old name.
+
 ### Why `Get-RosterIgnoredIds` is empty
 
 Behind *"Adopting a specialist that arrives with a plugin update is the default and needs no
