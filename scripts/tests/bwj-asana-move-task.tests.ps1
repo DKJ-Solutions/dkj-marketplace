@@ -79,6 +79,14 @@ Assert-Equal '23' (Find-SectionGid -Sections $sections -Code '2b') 'a lower-case
 Assert-Throws { Find-SectionGid -Sections $sections -Code '9' } 'an unknown code throws'
 Assert-Throws { Find-SectionGid -Sections ($sections + [pscustomobject]@{ Gid = '99'; Name = '2. Also' }) -Code '2' } 'an ambiguous code throws'
 Assert-Throws { Find-SectionGid -Sections $sections -Code 'In Progress' } 'a name is not a code'
+
+# by name, for a section with no code (#4682)
+$withHold = $sections + [pscustomobject]@{ Gid = '55'; Name = 'On Hold' }
+Assert-Equal '55' (Find-SectionGidByName -Sections $withHold -Name 'On Hold') "a section is found by its exact name"
+Assert-Equal '55' (Find-SectionGidByName -Sections $withHold -Name '  on hold ') 'trimmed and case-insensitive'
+Assert-Throws { Find-SectionGidByName -Sections $sections -Name 'On Hold' } 'no section of that name throws'
+Assert-Throws { Find-SectionGidByName -Sections ($withHold + [pscustomobject]@{ Gid = '56'; Name = 'ON HOLD' }) -Name 'On Hold' } 'several sections of that name throw'
+Assert-Throws { Find-SectionGidByName -Sections $withHold -Name 'On' } 'a partial name does not match'
 Assert-Equal 3 @(Split-ListArgument @('1,2', ' 3 ')).Count 'comma and array forms mix'
 
 # --- 3. the task of an issue ----------------------------------------------------------------------------
@@ -107,6 +115,21 @@ Assert-Equal 1 $script:sent.Count 'with exactly one write'
 Assert-True ($script:sent[0].Uri -like '*/sections/22/addTask') 'into the section the code resolved to'
 
 $script:sent = @()
+$script:sent = @()
+$baseGet = $get
+$getHold = { param($Uri) if ($Uri -match '/projects/1000000000000001/sections') { return [pscustomobject]@{ data = @([pscustomobject]@{ gid = '22'; name = '2. In Progress' }, [pscustomobject]@{ gid = '55'; name = 'On Hold' }) } }; & $baseGet $Uri }
+$out = @(Invoke-AsanaTaskMove -SectionName 'On Hold' -Target $targets -ProjectGid $proj -Pat 'x' -Get $getHold -Send $send)
+Assert-Equal '[MOVED] #7 (2000000000000002) -> On Hold' $out[0] 'a move by -SectionName reports the section'
+Assert-True ($script:sent.Count -eq 1 -and $script:sent[0].Uri -like '*/sections/55/addTask') 'and writes into the section the name resolved to'
+$script:sent = @()
+$out = @(Invoke-AsanaTaskMove -SectionName 'On Hold' -Target $targets -ProjectGid $proj -Pat 'x' -DryRun -Get $getHold -Send $send)
+Assert-True ($out[0] -like '[[]DRY-RUN]*On Hold') 'a dry run by name writes nothing'
+Assert-Equal 0 $script:sent.Count 'no write on that dry run'
+Assert-Throws { Invoke-AsanaTaskMove -SectionName 'On Hold' -Target $targets -ProjectGid $proj -Pat 'x' -Get $get -Send $send } 'a board without that section throws before any write'
+Assert-Throws { Invoke-AsanaTaskMove -Section '2' -SectionName 'On Hold' -Target $targets -ProjectGid $proj -Pat 'x' -Get $getHold -Send $send } 'both -Section and -SectionName are refused'
+Assert-Throws { Invoke-AsanaTaskMove -Target $targets -ProjectGid $proj -Pat 'x' -Get $getHold -Send $send } 'neither is refused'
+
+$script:sent = @()
 $out = @(Invoke-AsanaTaskMove -Section '2' -Target $targets -ProjectGid $proj -Pat 'x' -DryRun -Get $get -Send $send)
 Assert-True ($out[0] -like '[[]DRY-RUN]*') 'a dry run says what would move'
 Assert-Equal 0 $script:sent.Count 'and writes nothing'
@@ -133,6 +156,10 @@ $ErrorActionPreference = 'Continue'; $run = & powershell -NoProfile -ExecutionPo
 Assert-True (($run | Out-String) -match 'Get-AsanaProjectGid has no answer') 'a repo that does not answer Get-AsanaProjectGid is refused'
 $ErrorActionPreference = 'Continue'; $run = & powershell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath -Section 2 -RootOverride $Fixture 2>&1; $ErrorActionPreference = 'Stop'
 Assert-True (($run | Out-String) -match 'Get-AsanaProjectGid has no answer|Name at least one task') 'and naming no task is refused too'
+$ErrorActionPreference = 'Continue'; $run = & powershell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath -Section 2 -SectionName 'On Hold' -TaskGid 2000000000000002 -RootOverride $Fixture 2>&1; $ErrorActionPreference = 'Stop'
+Assert-True (($run | Out-String) -match 'not both') 'the script refuses -Section and -SectionName together'
+$ErrorActionPreference = 'Continue'; $run = & powershell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath -TaskGid 2000000000000002 -RootOverride $Fixture 2>&1; $ErrorActionPreference = 'Stop'
+Assert-True (($run | Out-String) -match 'Name the section') 'and refuses naming neither'
 
 $bytes = [System.IO.File]::ReadAllBytes($LibPath) + [System.IO.File]::ReadAllBytes($ScriptPath)
 Assert-True (-not ($bytes | Where-Object { $_ -gt 127 })) 'both files are pure ASCII'

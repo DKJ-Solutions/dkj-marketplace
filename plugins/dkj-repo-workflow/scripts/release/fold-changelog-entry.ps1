@@ -1369,7 +1369,7 @@ if ($Commit) {
     $entryPaths = @($folded | ForEach-Object { $_.File })
     $writtenPaths = @($entryPaths) + @($removedPaths | Where-Object { $entryPaths -notcontains $_ })
     # THE WIRE IS HELD TO ASCII AND DECODED HERE (issue #2110, September 18, 2026), the repair
-    # .claude/rules/language-layers.md prescribes for this whole class and the one #2109 applied to
+    # .claude/rules/script-encoding.md prescribes for this whole class and the one #2109 applied to
     # check-plugin-integrity.ps1's tracked-name check. This read is a PATH read, and its answer is then
     # COMPARED -- so a name Windows PowerShell 5.1 decoded with [Console]::OutputEncoding is not a display
     # problem but a wrong answer: a path git does track fails the -contains below, lands in $untracked,

@@ -107,7 +107,7 @@ function ConvertFrom-SyncSummaryNameStatus {
         Rows (Status = first letter, Path = the LAST tab field, i.e. the new name of a rename, OldPath =
         the old name of a rename or copy, '' otherwise) out of 'git diff|show --name-status' lines. Paths
         are decoded with Convert-GitQuotedPath where that is loaded, because the script asks git for
-        ASCII-quoted paths (language-layers.md, the READING rule). OldPath is kept because a renamed
+        ASCII-quoted paths (script-encoding.md, the READING rule). OldPath is kept because a renamed
         section's old name is gone just as a deleted one's is (#4301).
     #>
     param([object[]]$Lines)

@@ -1369,7 +1369,7 @@ function Get-UncheckoutableNameClass {
        gate (check 27), and a private-use character typed literally into a .ps1 is exactly what that
        rule exists for: 5.1 reads a BOM-less script as the system ANSI code page, so the bytes decode
        to something else, nothing errors, and the mis-decoded pattern silently matches nothing. Same
-       repair as the middot in entry-scaffold-lib (.claude/rules/language-layers.md). #>
+       repair as the middot in entry-scaffold-lib (.claude/rules/script-encoding.md). #>
     param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Path)
     if ($Path -match ('[' + [char]0xE000 + '-' + [char]0xF8FF + ']')) { return 'private-use' }
     if ($Path -match '[<>:"|?*]')                                     { return 'windows-reserved' }
