@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 8 minor entries** <!-- pending-tally -->
+**5 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/asana-dave-todo-sweep · 20261201-091016Z
+
+The BWJ extension gains `asana-dave-todo-sweep`. Run in a store checkout, it works the session's own cards in the shared board's `1. Todo` column from top to bottom. For each card it runs `asana-intake`, files the issue through `report-issue`, moves the card to `2. In Progress` and starts the build when the intake says ready. A visible result is still parked for the owner's eye.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The owner no longer retypes the intake, file and move steps for every card: one command walks the whole column.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-dave-todo-sweep: work the owner's Asana Todo column top to bottom
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4655](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4655)
+
+---
 
 ### DEPLOY: feat/4618-drop-legacy-team-family-names · 20261130-221922Z
 
