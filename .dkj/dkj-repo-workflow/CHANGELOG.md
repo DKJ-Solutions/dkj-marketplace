@@ -2,7 +2,27 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**1 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4675-register-phone-factory · 20261201-130832Z
+
+`BWJ-Development/phone-factory` now has a record under [`consumers/`](../../consumers/phone-factory.json). It had been a consumer since #2705 without one, so the consumer checks and the release's "every registered consumer has migrated" test could not see it, which is how the v8.1.0 stub removal broke it (#4675). Whether that removal test should also read the install administration is #4676.
+
+**Score:** 1 -- prevents the next compatibility-layer removal from missing this consumer again.
+
+#### What makes this deploy extra special
+
+The register is workshop administration and travels with no plugin, so no reader of a release meets it.
+
+**Score:** N/A
+
+#### Pull Request
+
+Register phone-factory under consumers/
+
+[PR #4677](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4677)
+
+---
 
 ### DEPLOY: docs/4673-vault-note-readable-links · 20261201-122008Z
 
