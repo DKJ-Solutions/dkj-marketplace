@@ -39,19 +39,42 @@
 
 ### PLAN
 
+#4697: the hub replaced Notion with a markdown vault, so `notion-issues-sweep` names a store it no
+longer mainly uses. Decision recorded on the issue: keep the Notion path under the new name, and accept
+the old settings title for one release. Mechanics follow #4575 (a redirect skill for one release).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `notion-issues-sweep` moved to `obsidian-issues-sweep`: name, description, trigger and title, and
+  step 0 reads `Instellingen obsidian-issues-sweep`, falling back to the old title for one release.
+- [x] A redirect skill under the old name, `disable-model-invocation`, removed in the next release.
+- [x] `settings-lookup.md` lists the new name.
 
 ### TEST
 
+- [x] Prose-only change to skill pages; the integrity gate and the suites run in `ship-pr`.
+
 ### DEPLOY: feat/4697-obsidian-issues-sweep-rename
 
-**Score:**
+The life hub's issues sweep is now `/dkj-specialists-lifehub:obsidian-issues-sweep`, named after the
+markdown vault the hub's Issues now live in; the Notion path still works under the new name
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep/SKILL.md),
+[#4697](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4697)). The old command redirects for
+one release, and a settings note still titled `Instellingen notion-issues-sweep` is read for one release
+too.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner types a new command name and renames one settings note
+(`Instellingen notion-issues-sweep` to `Instellingen obsidian-issues-sweep`) before the release after
+this one; until then the old command and the old title both keep working.
+
+**Score:** 3
 
 #### Pull Request
 
+Rename notion-issues-sweep to obsidian-issues-sweep
+
+Plugins: dkj-specialists-lifehub
