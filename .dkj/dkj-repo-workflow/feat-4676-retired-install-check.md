@@ -46,12 +46,13 @@
 
 ### TEST
 
-- [x] `scripts/tests/check-retired-installs.tests.ps1`: 12 asserts (blocks, stale, unregistered, -Prefix, migration, missing and unparsable administration).
+- [x] `scripts/tests/check-retired-installs.tests.ps1`: 16 asserts (blocks with and without an install record, stale, unregistered once per folder, -Prefix, migration, missing and unparsable administration, an empty manifest).
+- [x] Victor's review: an enable with no install record was never read; now every registered checkout's enables are read too. Two path spellings counted twice; an empty manifest read as clean. All three fixed and tested. Sebastian: no findings.
 - [x] Run on this machine with `-Prefix dkj-subagents-`: 0 blocking, 23 stale records over nine project paths, 1 unregistered (djcylow, filed as #4678).
 
 ### DEPLOY: feat/4676-retired-install-check
 
-A step that removes a compatibility layer now has a second source besides the register. [`check-retired-installs.ps1`](../../scripts/sync/check-retired-installs.ps1) reads this machine's `installed_plugins.json` and each project's settings, then lists three things: a project that still **enables** a plugin id the marketplace no longer declares (`[BLOCKS]`, exit 1), a record that nothing enables (`[STALE]`), and a project with no record under `consumers/` (`[UNREGISTERED]`) (#4676). The removal step is in Sylvester's lens. Measured on one machine, all 23 `dkj-subagents-*` records, across nine project paths, were stale: no project still enabled an old name.
+A step that removes a compatibility layer now has a second source besides the register. [`check-retired-installs.ps1`](../../scripts/sync/check-retired-installs.ps1) reads this machine's `installed_plugins.json` and the settings of every project those records name and every registered checkout. It then lists three things: a project that still **enables** a plugin id the marketplace no longer declares, with or without an install record (`[BLOCKS]`, exit 1), a record that nothing enables (`[STALE]`), and a project with no record under `consumers/` (`[UNREGISTERED]`) (#4676). The removal step is in Sylvester's lens. Measured on one machine, all 23 `dkj-subagents-*` records, across nine project paths, were stale: no project still enabled an old name.
 
 **Score:** 1 -- prevents the next compatibility-layer removal from breaking a consumer the register does not know, as phone-factory broke on v8.1.0.
 

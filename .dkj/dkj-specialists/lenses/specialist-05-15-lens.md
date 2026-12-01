@@ -1159,9 +1159,10 @@ So the removal step also runs, on every machine that works in the consumers:
 
 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync/check-retired-installs.ps1 -Prefix <old-prefix>`
 
-It reads this machine's `~/.claude/plugins/installed_plugins.json` and each listed project's settings
-chain (#4676). `[BLOCKS]` means a project still **enables** a retired id, so the layer stays until that repo
-migrates, and the script exits 1. `[STALE]` means the project holds a record that nothing enables; that
+It reads this machine's `~/.claude/plugins/installed_plugins.json`, then reads the settings chain of every
+project those records name and of every registered checkout (#4676). `[BLOCKS]` means a project still
+**enables** a retired id, with or without an install record. The layer stays until that repo migrates,
+and the script exits 1. `[STALE]` means the project holds a record that nothing enables; that
 record is harmless to the removal, and `tidy-machine` reports it with its uninstall. `[UNREGISTERED]` means
 a project installs a plugin of this marketplace and no register record resolves to it on this machine.
 Add that record, or add the path as a `localCheckout` candidate, before you trust the register. The

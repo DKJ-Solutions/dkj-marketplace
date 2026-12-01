@@ -47,11 +47,15 @@ try {
     $blocked = Join-Path $ws 'hub\blocked'
     $stale   = Join-Path $ws 'hub\stale'
     $unreg   = Join-Path $ws 'hub\unreg'
-    foreach ($d in @($market, $blocked, $stale, $unreg)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+    $norec   = Join-Path $ws 'hub\norec'
+    foreach ($d in @($market, $blocked, $stale, $unreg, $norec)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
 
     Set-Json (Join-Path $market '.claude-plugin\marketplace.json') @{ name = 'mkt'; plugins = @(@{ name = 'new-alpha'; source = './x' }) }
     Set-Json (Join-Path $market 'consumers\blocked.json') @{ repo = 'o/blocked'; localCheckout = '../blocked'; plugins = @() }
     Set-Json (Join-Path $market 'consumers\stale.json')   @{ repo = 'o/stale';   localCheckout = '../stale';   plugins = @() }
+    # Registered, enables a retired id, and holds NO install record for it: the #4675 shape.
+    Set-Json (Join-Path $market 'consumers\norec.json')   @{ repo = 'o/norec';   localCheckout = '../norec';   plugins = @() }
+    Set-Json (Join-Path $norec '.claude\settings.json')   @{ enabledPlugins = @{ 'old-gamma@mkt' = $true } }
 
     Set-Json (Join-Path $blocked '.claude\settings.json') @{ enabledPlugins = @{ 'old-alpha@mkt' = $true; 'new-alpha@mkt' = $true } }
     Set-Json (Join-Path $stale '.claude\settings.json')   @{ enabledPlugins = @{ 'new-alpha@mkt' = $true } }
@@ -63,7 +67,8 @@ try {
         # The record under hub\nope names a checkout that is gone: tidy-machine's orphan lane, never this check's.
         'old-alpha@mkt'         = @((& $rec $blocked), (& $rec $stale), (& $rec (Join-Path $ws 'hub\nope')))
         'old-beta@mkt'          = @((& $rec $stale))
-        'new-alpha@mkt'         = @((& $rec $blocked), (& $rec $stale), (& $rec $unreg))
+        # The unregistered project twice, under two spellings of one folder: one project, one finding.
+        'new-alpha@mkt'         = @((& $rec $blocked), (& $rec $stale), (& $rec $unreg), (& $rec ($unreg.ToUpperInvariant() + '\')))
         'gone-plugin@elsewhere' = @((& $rec $unreg))
     } }
 
@@ -74,24 +79,38 @@ try {
     Assert-True ($r.Out -notmatch '(BLOCKS|STALE)[^\n]*new-alpha') 'a declared plugin is never reported as retired'
     Assert-True ($r.Out -notmatch 'gone-plugin@elsewhere') 'another marketplace''s record is out of scope'
     Assert-True ($r.Out -notmatch 'hub\\nope') 'a record whose checkout is gone is not reported here'
-    Assert-True ($r.Out -match '\[UNREGISTERED\][^\n]*hub\\unreg' -and $r.Out -notmatch '\[UNREGISTERED\][^\n]*hub\\(blocked|stale)') '[UNREGISTERED] only for the project no consumers/ record resolves to'
-    Assert-True ($r.Out -match 'Summary: 1 blocking, 2 stale, 1 unregistered') 'summary counts'
+    Assert-True ($r.Out -match '\[BLOCKS\][^\n]*hub\\norec[^\n]*old-gamma@mkt[^\n]*no install record') '[BLOCKS] for a retired id ENABLED with no install record at all'
+    Assert-True (@([regex]::Matches($r.Out, '\[UNREGISTERED\]')).Count -eq 1 -and $r.Out -match '(?i)\[UNREGISTERED\][^\n]*hub\\unreg') 'two spellings of one folder -- one [UNREGISTERED] line'
+    Assert-True ($r.Out -notmatch '\[UNREGISTERED\][^\n]*hub\\(blocked|stale|norec)') '[UNREGISTERED] never for a registered project'
+    Assert-True ($r.Out -match 'Summary: 2 blocking, 2 stale, 1 unregistered') 'summary counts'
 
     $r = Invoke-Check @('-Prefix', 'old-beta')
-    Assert-True ($r.Code -eq 0 -and $r.Out -notmatch '\[BLOCKS\]' -and $r.Out -match '\[STALE\][^\n]*old-beta@mkt' -and $r.Out -notmatch 'old-alpha@mkt') '-Prefix narrows the retired names to the one layer'
+    Assert-True ($r.Code -eq 0 -and $r.Out -notmatch '\[BLOCKS\]' -and $r.Out -match '\[STALE\][^\n]*old-beta@mkt' -and $r.Out -notmatch 'old-(alpha|gamma)@mkt') '-Prefix narrows the retired names to the one layer'
 
-    # The blocker migrates: nothing blocks any more.
+    # The no-record blocker is still read when the administration is missing.
+    $saved = Get-Content -LiteralPath $adminPath -Raw
+    Remove-Item -LiteralPath $adminPath -Force
+    $r = Invoke-Check
+    Assert-True ($r.Code -eq 1 -and $r.Out -match '\[SKIP\][^\n]*not evidence' -and $r.Out -match '\[BLOCKS\][^\n]*old-gamma@mkt') 'no administration -- [SKIP] for records, enables still read and still block'
+    [System.IO.File]::WriteAllText($adminPath, $saved)
+
+    # Both blockers migrate: nothing blocks any more.
     Set-Json (Join-Path $blocked '.claude\settings.json') @{ enabledPlugins = @{ 'new-alpha@mkt' = $true } }
+    Set-Json (Join-Path $norec '.claude\settings.json')   @{ enabledPlugins = @{ 'new-alpha@mkt' = $true } }
     $r = Invoke-Check
     Assert-True ($r.Code -eq 0 -and $r.Out -match 'Summary: 0 blocking, 3 stale') 'after migration -- exit 0, the record reads stale'
 
     Remove-Item -LiteralPath $adminPath -Force
     $r = Invoke-Check
-    Assert-True ($r.Code -eq 0 -and $r.Out -match '\[SKIP\]' -and $r.Out -match 'not evidence') 'no administration -- advisory [SKIP], exit 0'
+    Assert-True ($r.Code -eq 0 -and $r.Out -match '\[SKIP\]' -and $r.Out -match 'not evidence') 'no administration, nothing enabled -- advisory [SKIP], exit 0'
 
     [System.IO.File]::WriteAllText($adminPath, '{ not json')
     $r = Invoke-Check
     Assert-True ($r.Code -eq 0 -and $r.Out -match '\[SKIP\][^\n]*did not parse') 'unparsable administration -- advisory [SKIP], exit 0'
+
+    Set-Json (Join-Path $market '.claude-plugin\marketplace.json') @{ name = 'mkt'; plugins = @() }
+    $r = Invoke-Check
+    Assert-True ($r.Code -eq 1 -and $r.Out -match '\[ERROR\][^\n]*no plugins') 'a manifest listing no plugins -- [ERROR], exit 1, never a clean machine'
 }
 finally {
     if (Test-Path -LiteralPath $ws) { Remove-Item -LiteralPath $ws -Recurse -Force -ErrorAction SilentlyContinue }
