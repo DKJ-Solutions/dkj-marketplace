@@ -39,19 +39,33 @@
 
 ### PLAN
 
+Issue #4678: on one machine the djcylow-react checkout lives at `../../djcylow` (origin
+`DaveKJohn/djcylow-react`), which the register's single `localCheckout` did not name, so every
+register check about that consumer read nothing there. `localCheckout` takes a list (#1524).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `consumers/djcylow-react.json`: `localCheckout` becomes a list, `../djcylow-react` kept and
+  `../../djcylow` added.
 
 ### TEST
 
+- [x] `scripts/sync/check-consumers.ps1` on this machine now reads the consumer block (plugins
+  enabled, drift-check against `<GitHub>/djcylow`) where it reported `[SKIP]` (checkout not present).
+
 ### DEPLOY: fix/4678-djcylow-local-checkout
 
-**Score:**
+The consumer register now finds the djcylow-react checkout on a machine that clones it as
+`djcylow`, so `check-consumers` and the retired-install check read it there instead of skipping it
+(#4678).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- the register is this repo's own bookkeeping; nothing a user of the plugins takes changes.
+
+**Score:** N/A
 
 #### Pull Request
 

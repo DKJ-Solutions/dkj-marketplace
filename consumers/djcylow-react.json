@@ -1,7 +1,10 @@
 {
   "repo": "DaveKJohn/djcylow-react",
   "visibility": "public",
-  "localCheckout": "../djcylow-react",
+  "localCheckout": [
+    "../djcylow-react",
+    "../../djcylow"
+  ],
   "plugins": [
     {
       "id": "dkj-specialists-alpha@dkj-marketplace",
