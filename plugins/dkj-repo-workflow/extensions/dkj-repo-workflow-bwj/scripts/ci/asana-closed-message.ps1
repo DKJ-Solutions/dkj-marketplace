@@ -169,7 +169,9 @@
     the permission, never as 'none was on the issue'.
 
     THE TASK IT WRITES TO is the one the issue body's marker names, and whoever can edit the body can
-    point that marker at any task the token reaches. That is the retired
+    point that marker at any task the token reaches. In a PUBLIC repo that is anybody, so there the task
+    must sit on the repo's own board or nothing is written (Select-PublicRepoTaskVerdict, #4665: the
+    source repo mirrors its 'bwj' issues and is public). In a private repo it is the retired
     asana-mirror's trust model unchanged, and it is accepted rather than closed here: the write is one
     comment, and checking the task's project against a configured one is a check this workflow
     deliberately does without. The board read for the done section (#3017) is no such check: it reads
@@ -1346,6 +1348,48 @@ function Read-RepoConfigText {
     return [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $configPath).ProviderPath)
 }
 
+function Get-RepoVisibilityApiArgs {
+    <# Pure: the gh arguments that read whether the issue's repo is private (#4665), 'true' or 'false'. #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
+    return @('api', "repos/$($Matches[1])/$($Matches[2])", '--jq', '.private')
+}
+
+function Read-RepoIsPrivate {
+    <# $true or $false from gh, or $null when the read failed or answered anything else. #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+    $run = Invoke-GhCapture -GhArgs (Get-RepoVisibilityApiArgs -IssueRef $IssueRef)
+    if ($run.ExitCode -ne 0) { return $null }
+    switch ((@($run.Out) -join '').Trim().ToLowerInvariant()) { 'true' { return $true } 'false' { return $false } default { return $null } }
+}
+
+function Select-PublicRepoTaskVerdict {
+    <#
+        Pure (#4665): may this run write to the marker's task at all? The trust model above accepts that
+        whoever edits the issue body chooses the task -- in a PRIVATE repo, where that is somebody the repo
+        already trusts. In a PUBLIC repo anybody can open an issue, put a marker in its body and close or
+        reopen it, so every write would go wherever a stranger points it, under the token owner's name. So
+        there, and only there, the task must sit on the repo's own board (Get-AsanaProjectGid). A private
+        repo keeps the old model unchanged, cross-board links included. AN UNKNOWN VISIBILITY IS TREATED AS
+        PUBLIC: the cost is a skipped message on a private repo whose task is on another board, against a
+        stranger's writes on a public one.
+
+        -IsPrivate is $true, $false or $null (unread); -Boards the task's project GIDs, or $null where the
+        task could not be read. Returns @{ Allow; Why }.
+    #>
+    param(
+        [AllowNull()]$IsPrivate,
+        [AllowEmptyString()][string]$HomeProject = '',
+        [AllowNull()][string[]]$Boards
+    )
+    if ($IsPrivate -eq $true) { return @{ Allow = $true; Why = 'the repo is private' } }
+    $repo = if ($null -eq $IsPrivate) { 'the repo''s visibility could not be read, so it is treated as public' } else { 'the repo is public' }
+    if (-not $HomeProject) { return @{ Allow = $false; Why = "$repo and scripts/repo-config.ps1 names no Get-AsanaProjectGid board to hold the task to" } }
+    if ($null -eq $Boards) { return @{ Allow = $false; Why = "$repo and the task's boards could not be read" } }
+    if (@($Boards) -contains $HomeProject) { return @{ Allow = $true; Why = "$repo and the task is on its own board" } }
+    return @{ Allow = $false; Why = "$repo and the task is not on its own board $HomeProject" }
+}
+
 function Invoke-Main {
     if ($IssueRef -notmatch '\A[^\s#/]+/[^\s#/]+#[0-9]+\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
     $decision = Get-ClosedMessageDecision -StateReason $StateReason -IssueBody $IssueBody -Event $Event `
@@ -1355,6 +1399,23 @@ function Invoke-Main {
         return
     }
     if (-not $AsanaPat) { throw 'ASANA_PAT is not set.' }
+
+    # A PUBLIC REPO WRITES ONLY TO ITS OWN BOARD (#4665): see Select-PublicRepoTaskVerdict. The task is read
+    # only where the repo is not known to be private, so a private store pays no extra call.
+    $isPrivate = Read-RepoIsPrivate -IssueRef $IssueRef
+    if ($isPrivate -ne $true) {
+        $homeBoard = Get-RepoProjectGid -ConfigText (Read-RepoConfigText)
+        $boards = $null
+        if ($homeBoard) {
+            $board = Read-AsanaTaskBoard -Gid $decision.Gid -Pat $AsanaPat -HomeProject $homeBoard
+            if ($board.Ok) { $boards = [string[]]@($board.Memberships | ForEach-Object { $_.Project }) }
+        }
+        $gate = Select-PublicRepoTaskVerdict -IsPrivate $isPrivate -HomeProject $homeBoard -Boards $boards
+        if (-not $gate.Allow) {
+            Write-Host "$IssueRef -- nothing was posted to Asana task $($decision.Gid) and the card was NOT moved: $($gate.Why)."
+            return
+        }
+    }
 
     # AN EVENT THE ISSUE HAS ALREADY MOVED PAST POSTS NOTHING, AND MOVES NO CARD (#3995): the run of the
     # later event tells the task the current state. A FAILED READ POSTS AS BEFORE, logged: the event

@@ -28,7 +28,7 @@
 
     AND SINCE #2940 A LINKED ISSUE WITHOUT THE REACH LABEL IS NAMED. guard-asana-mirror refuses a card
     for an issue without it; an issue made from a card was held to nothing, so the label rode on whoever
-    filed it remembering. The name is the project's Get-ReachLabel, read the way the guard reads it.
+    filed it remembering. The name is Get-ProjectMirrorLabel's (#4665), read the way the guard reads it.
 
     WHAT IT PRINTS is fixed text plus issue numbers and the task GID -- never an issue's title or body.
 
@@ -105,7 +105,7 @@ $parts = @(Format-AsanaPickupWarning -Number $number -Verdict $verdict)
 if ($verdict -eq 'linked') {
     # A LINKED ISSUE CARRIES THE REACH LABEL (#2940) -- the card -> issue half of the invariant
     # guard-asana-mirror holds the other way. The labels came with the same read; a JSON null is no answer.
-    $reach = Get-ProjectReachLabel -ProjectDir $projectDir
+    $reach = Get-ProjectMirrorLabel -ProjectDir $projectDir
     if ($reach.ReadFailed) {
         [Console]::Error.WriteLine("asana-link-pickupcheck: scripts\repo-config.ps1 could not be read -- judging against the default reach label '$($reach.Label)'.")
     }

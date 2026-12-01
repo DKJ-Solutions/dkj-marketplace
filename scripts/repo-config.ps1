@@ -1461,9 +1461,18 @@ function Get-TestCommands {
 }
 
 function Get-ResolvesExemptMatchers {
-    <# No matchers: this repo mirrors its issues into no second tracker, so no class of issue must stay
-       open past the merge that resolves it. #>
-    return @()
+    <# Since #4665 this repo mirrors its 'bwj' issues to Asana, so an issue linked to a task is closed by
+       the shipping session after the merge, once the go-live block is on it -- never by `Closes #<n>`.
+       The two matchers are the ones adopt-dkj-repo-workflow-bwj proposes; an issue without a task link
+       matches neither and closes on merge as before. #>
+    return @(
+        @{ Name    = 'an Asana task marker'
+           Pattern = '<!--\s*asana-task:\s*[0-9]+\s*-->'
+           Why     = 'the go-live block goes on while the issue is OPEN -- ship with -NoResolves, and once the PR has landed this session closes it: gh issue close <n> --reason completed.' },
+        @{ Name    = 'an Asana task link'
+           Pattern = 'https://app\.asana\.com/'
+           Why     = 'the same rule: a mirrored ticket is closed by the shipping session after the merge, not by the merge itself.' }
+    )
 }
 
 function Get-BranchClosingSteps {
@@ -1552,3 +1561,44 @@ function Get-GitContentAllowlist {
         @{ Path = 'scripts/maintenance/baselines'; Reason = 'measurement baselines the maintenance scripts compare against' }
     )
 }
+
+# --- The Asana mirror (dkj-repo-workflow-bwj's ticket chapter, #4665) ----------------------------------
+#
+# Only issues concerning BWJ get a card (owner, December 1, 2026): an issue whose subject is a BWJ plugin,
+# today dkj-repo-workflow-bwj. They carry the 'bwj' label, which Get-AsanaMirrorLabel names, so 'minor'
+# stays this repo's release reach label and is not read as "goes on the board". The board is BWJ's
+# workload overview; its sections are numbered 1-4 plus an unnumbered On Hold.
+
+function Get-AsanaWorkspaceGid { '1199613597897177' }
+function Get-AsanaProjectGid   { '1216936502427971' }
+
+function Get-AsanaMirrorLabel { 'bwj' }
+
+function Get-AsanaStageMap {
+    <# The board has no inbox and no test column: a card lands in Todo, and Waiting for review is the
+       column a closed issue's card moves to. #>
+    return @{
+        Requests      = 1   # 1. Todo -- no separate inbox
+        Filed         = 1   # 1. Todo -- where report-issue puts a new card
+        InDevelopment = 2   # 2. In Progress
+        InReview      = 3   # 3. Waiting for review -- closed on GitHub
+        Completed     = 4   # 4. Done
+    }
+}
+
+function Get-AsanaIssueFieldGid { $null }
+function Get-AsanaTypeFieldGid  { '1216777665779935' }
+
+function Get-AsanaTypeOptionMap {
+    <# Everything this repo builds for BWJ is workflow automation, whatever its kind label. #>
+    return @{ bug = 'Automation'; feature = 'Automation'; task = 'Automation' }
+}
+
+function Get-AsanaPrioFieldGid { '1216777665779947' }
+
+function Get-AsanaDefaultAssignee {
+    <# Unassigned: this repo is public, so it names no person's account. #>
+    return $null
+}
+
+function Get-AsanaReviewFollowers { $null }

@@ -73,6 +73,11 @@ he decides where something belongs and keeps the whole navigable.
     explorer, while a Bases table over the folder is unaffected, since `file.inFolder` counts subfolders.
     Moving 77 flat Agenda rows into subfolders under a flat read would make the next unattended sync
     miss every row and create a duplicate of each.
+  - **A gift idea is filed in its recipient's subfolder** (#4667): `<gift database>/<recipient>/<idea>.md`,
+    the folder named exactly as the recipient is spelled in the idea's *for whom* property, and a new
+    recipient simply gets a new folder. Flat, a second recipient turns the folder into a mixed list where
+    nobody can see who an idea is for. The database's view counts subfolders, so its table still shows
+    every idea. An idea for several recipients goes in the first one's folder.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
   already recorded (the repo-specific "consult what is already there first" rule; see the `## Specific

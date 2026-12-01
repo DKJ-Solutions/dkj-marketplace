@@ -25,16 +25,17 @@ them, and this file points there
 - **The home repo of one product** — the Claude Specialists system — and the **single source of truth**
   for every shareable subagent definition. One product, one repository, one marketplace, and lockstep
   versioning *within* it is correct: [Tessa's lens](../../.dkj/dkj-specialists/lenses/specialist-06-16-lens.md#one-product-one-repository).
-- **It consumes itself, with four of the eight plugins enabled** in
+- **It consumes itself, with five of the eight plugins enabled** in
   [`.claude/settings.json`](../settings.json): the core team, the developers team split off it (#4211),
-  `dkj-repo-workflow` and `dkj-repo-workflow-dkj`, the last
+  `dkj-repo-workflow`, `dkj-repo-workflow-dkj`
   for the brand book and its session check (#2976, #3198; Admin's DKJ-Solutions card it also gave
-  ended with #3475). The three add-on teams
-  (Dave, September 30, 2026) and the BWJ extension, then `dkj-policy-bwj` (October 1), are set to `false`. That reverses the
-  September 8 choice to enable every plugin for validation, because none of the four has work here, so
-  an issue here is filed with a plain `gh issue create`. The roster is in
-  [`SPECIALISTS.md`](../../.dkj/dkj-specialists/SPECIALISTS.md); what the old choice cost, and why the four are
-  `false` rather than absent, is in
+  ended with #3475), and `dkj-repo-workflow-bwj` for its ticket chapter alone (#4665, December 1, 2026):
+  **an issue concerning BWJ carries `bwj` and is filed through `report-issue`, which gives it a card on
+  BWJ's Asana board**; every other issue is still filed with a plain `gh issue create`. Its store chapters
+  do not reach this repo, which has no store. The three add-on teams (Dave, September 30, 2026) are set
+  to `false`, because none of them has work here. The roster is in
+  [`SPECIALISTS.md`](../../.dkj/dkj-specialists/SPECIALISTS.md); what the old choice cost, and why those
+  three are `false` rather than absent, is in
   [Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#the-plugins-enabled-here-and-what-that-costs).
 - **A session here runs the installed copy, not this tree** — so a change reaches a session after a
   release, while the CI runners scaffolded into consumers track `main` and reach them at once. **Name

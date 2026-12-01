@@ -1733,6 +1733,17 @@ Assert-Equal '302' (Resolve-ReopenCardWrites -Gid '123' -InDevelopmentCode '2' -
 Assert-Equal '1207000000000001' (Get-RepoProjectGid -ConfigText "function Get-AsanaProjectGid {`n    # 999999999 is the old board`n    '1207000000000001'`n}`nfunction Get-Other { '555555555' }") 'the home board is read from Get-AsanaProjectGid as text, not from a comment or the next function'
 Assert-Equal '' (Get-RepoProjectGid -ConfigText "function Get-AsanaProjectGid { '<the Asana project>' }") 'and is empty where it names no GID'
 Assert-Equal '' (Get-RepoProjectGid -ConfigText '') 'or where there is no seam file'
+
+# A PUBLIC REPO WRITES ONLY TO ITS OWN BOARD (#4665): anybody can put a marker in a public issue's body.
+Assert-True (Select-PublicRepoTaskVerdict -IsPrivate $true -HomeProject '' -Boards $null).Allow 'a private repo keeps the old model: any task the marker names, no board read'
+Assert-True (Select-PublicRepoTaskVerdict -IsPrivate $false -HomeProject '1216936502427971' -Boards @('1216936502427971')).Allow 'a public repo writes to a task on its own board'
+Assert-True (Select-PublicRepoTaskVerdict -IsPrivate $false -HomeProject '1216936502427971' -Boards @('1', '1216936502427971')).Allow 'also when that task is on a second board too'
+Assert-True (-not (Select-PublicRepoTaskVerdict -IsPrivate $false -HomeProject '1216936502427971' -Boards @('1207000000000001')).Allow) 'a public repo writes nothing to a task on another board -- the stranger''s marker'
+Assert-True (-not (Select-PublicRepoTaskVerdict -IsPrivate $false -HomeProject '1216936502427971' -Boards $null).Allow) 'nor where the task could not be read'
+Assert-True (-not (Select-PublicRepoTaskVerdict -IsPrivate $false -HomeProject '' -Boards @('1')).Allow) 'nor where the config names no board to hold it to'
+$unread = Select-PublicRepoTaskVerdict -IsPrivate $null -HomeProject '1216936502427971' -Boards @('1207000000000001')
+Assert-True ((-not $unread.Allow) -and ($unread.Why -match 'treated as public')) 'an unread visibility is treated as public, and says so'
+Assert-Equal 'api|repos/DKJ-Solutions/dkj-marketplace|--jq|.private' ((Get-RepoVisibilityApiArgs -IssueRef 'DKJ-Solutions/dkj-marketplace#4665') -join '|') 'the visibility read is REST on the repo'
 $cmMoveF = Resolve-ReviewMoveSection -Gid '123' -InReviewCode '3' -CompletedCode '4' -Get $cmGetFail
 Assert-True ($cmMoveF.SectionGid -eq '' -and $cmMoveF.Why -eq 'the task could not be read') 'a failed read is a skipped move and never throws'
 $cmMove = New-AsanaMoveRequest -Gid '123' -SectionGid '303'
@@ -1983,6 +1994,8 @@ function gh {
     $a = @($args)
     $script:stGhCalls += ,($a -join ' ')
     $global:LASTEXITCODE = 0
+    # The repo's visibility (#4665): a store is private unless a case says otherwise.
+    if ($a[3] -eq '.private') { if ($null -ne $script:stPrivate) { $script:stPrivate } else { 'true' }; return }
     if ($a[1] -like '*/comments') { $script:stComments; return }
     if ($a[2] -eq 'POST' -and $a[3] -like '*/labels') {
         if ($script:stLabelFail) { Write-Error 'HTTP 403: Resource not accessible by integration'; $global:LASTEXITCODE = 1 }
@@ -2000,7 +2013,7 @@ function Invoke-RestMethod {
     # The two board reads a research close makes for its done section (#3017).
     if ($Method -eq 'GET') {
         $script:stAsanaReads += ,$Uri
-        if ($Uri -like '*/tasks/*') { return @{ data = @{ completed = $script:stTaskCompleted; memberships = @(@{ project = @{ gid = '55' }; section = @{ name = $script:stCardSection } }) } } }
+        if ($Uri -like '*/tasks/*') { return @{ data = @{ completed = $script:stTaskCompleted; memberships = @(@{ project = @{ gid = $(if ($script:stBoardGid) { $script:stBoardGid } else { '55' }) }; section = @{ name = $script:stCardSection } }) } } }
         return @{ data = @(@{ gid = '501'; name = '1. Todo' }, @{ gid = '502'; name = '2. In Progress' }, @{ gid = '503'; name = '3. Waiting for review' }, @{ gid = '504'; name = '4. Done' }) }
     }
     # The card moves (#3248, #3562), kept apart from the message so neither overwrites the other.
@@ -2032,6 +2045,20 @@ function Invoke-StMain {
     return [pscustomobject]@{ Body = $posted; Log = $log; Calls = @($script:stGhCalls); AsanaReads = @($script:stAsanaReads); Moves = @($script:stMoves) }
 }
 $stOld = New-StLine $stBlock $stT1
+
+# A PUBLIC REPO WRITES ONLY TO ITS OWN BOARD (#4665). The stub's task sits on board 55.
+$script:stPrivate = 'false'
+$r = Invoke-StMain -Comments @() -Events @()
+Assert-True (($r.Body -eq '') -and ($r.Log -match 'nothing was posted') -and (($r.Log -replace '\s', '') -match 'namesnoGet-AsanaProjectGid')) 'a public repo whose config names no board posts nothing, and says why'
+[System.IO.File]::WriteAllText($stConfig, "function Get-AsanaProjectGid { '999999' }`nfunction Get-AsanaStageMap {`n    return @{ Completed = '4' }`n}`n")
+$r = Invoke-StMain -Comments @() -Events @()
+Assert-True (($r.Body -eq '') -and (($r.Log -replace '\s', '') -match 'notonitsownboard999999')) 'nor to a task on another board -- the marker a stranger can write'
+[System.IO.File]::WriteAllText($stConfig, "function Get-AsanaProjectGid { '550000' }`nfunction Get-AsanaStageMap {`n    return @{ Completed = '4' }`n}`n")
+$script:stBoardGid = '550000'
+$r = Invoke-StMain -Comments @() -Events @()
+Assert-True ($r.Body -ne '') 'and posts to a task on its own board'
+$script:stPrivate = $null; $script:stBoardGid = $null
+[System.IO.File]::WriteAllText($stConfig, "function Get-AsanaStageMap {`n    return @{ Completed = '4' }`n}`n")
 $stNew = New-StLine $stBlock2 $stT3
 
 $stRun = Invoke-StMain -Comments @($stOld) -Events @()
