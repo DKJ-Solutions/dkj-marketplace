@@ -77,5 +77,3 @@ every specialist that adds a source follows it from the shared block.
 
 A new References row gets exactly one topic value, the future subfolder
 
-Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
-
