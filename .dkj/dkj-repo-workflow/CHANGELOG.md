@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**3 / 6 minor entries** <!-- pending-tally -->
+**4 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4683-task-card-readiness-order · 20261201-143536Z
+
+Ian's manual now carries the rule a consumer hub kept on its own: a task card is ready once its four
+SMART answers and its Deadline are filled, and a board column sorts by earliest deadline first, ready
+before not-ready on an equal deadline, and no deadline last. A not-ready card due within 7 days makes
+gathering its missing answers that card's top priority (#4683).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose hub kept this rule locally can trim it to a reference once they take this
+release; any other hub's sessions now order and chase cards the same way.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a task card's SMART readiness and deadline set its order on the board
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4689](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4689)
+
+---
 
 ### DEPLOY: fix/4681-update-plugins-trunk-behind · 20261201-143050Z
 
