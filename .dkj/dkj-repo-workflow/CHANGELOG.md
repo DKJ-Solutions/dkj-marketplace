@@ -2,7 +2,104 @@
 
 ## [Unreleased]
 
-**2 / 4 minor entries** <!-- pending-tally -->
+**4 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4686-split-language-layers · 20261201-145103Z
+
+The repo's language rule now holds only the language rules (8 KB, down from 17.5 KB); the script
+encoding rules have their own rule, loaded for `.ps1` files, and the CI ruleset's history moved to
+the system administrator's lens (#4686).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- these are this repo's own rules and lens; nothing a plugin user takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+Split language-layers.md: script-encoding rules and ruleset history move out
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #4691](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4691)
+
+---
+
+### DEPLOY: feat/4683-task-card-readiness-order · 20261201-143536Z
+
+Ian's manual now carries the rule a consumer hub kept on its own: a task card is ready once its four
+SMART answers and its Deadline are filled, and a board column sorts by earliest deadline first, ready
+before not-ready on an equal deadline, and no deadline last. A not-ready card due within 7 days makes
+gathering its missing answers that card's top priority (#4683).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose hub kept this rule locally can trim it to a reference once they take this
+release; any other hub's sessions now order and chase cards the same way.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a task card's SMART readiness and deadline set its order on the board
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4689](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4689)
+
+---
+
+### DEPLOY: fix/4681-update-plugins-trunk-behind · 20261201-143050Z
+
+`update-plugins -AllCheckouts` now fast-forwards a checkout's trunk to origin before updating it, so a
+trunk that still enables renamed plugin ids no longer fails with `not found`. A trunk that cannot be
+fast-forwarded is skipped with a line telling you to run `sync-trunk` there first (#4681).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Whoever runs `update-plugins -AllCheckouts` after a release no longer needs a `sync-trunk -AllCheckouts`
+first: one command updates every checkout, including those whose trunk was behind.
+
+**Score:** 3
+
+#### Pull Request
+
+update-plugins -AllCheckouts fast-forwards a trunk behind origin before updating
+
+Plugins: dkj-repo-workflow
+
+[PR #4688](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4688)
+
+---
+
+### DEPLOY: fix/4678-djcylow-local-checkout · 20261201-141757Z
+
+The consumer register now finds the djcylow-react checkout on a machine that clones it as
+`djcylow`, so `check-consumers` and the retired-install check read it there instead of skipping it
+(#4678).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- the register is this repo's own bookkeeping; nothing a user of the plugins takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+consumers/djcylow-react.json: add ../../djcylow as a localCheckout candidate
+
+[PR #4685](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4685)
+
+---
 
 ### DEPLOY: feat/4679-split-asana-dave-sweeps · 20261201-140128Z
 

@@ -226,7 +226,7 @@ try {
         'plugin-lib: removing the script clears the finding'
 
     # --- check 27: the script layer is pure ASCII -----------------------------------------------------
-    # 71-77. The rule is older than the check: .claude/rules/language-layers.md has required a code point
+    # 71-77. The rule is older than the check: .claude/rules/script-encoding.md has required a code point
     #        for any non-ASCII character in a .ps1 since August 19, 2026, after a middot typed literally
     #        into entry-scaffold-lib.ps1 came out of every generated changelog template as two wrong
     #        characters. Windows PowerShell 5.1 reads a BOM-less .ps1 as the system ANSI code page, so the

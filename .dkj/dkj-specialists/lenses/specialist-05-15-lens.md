@@ -55,7 +55,7 @@ infrastructure.
     the elapsed; the pid is paired with the process's start time so a recycled pid cannot resurrect a
     finished run's bar.
   - **The glyphs are ASCII**: a block-character bar would need the console-wide
-    `[Console]::OutputEncoding` that [`language-layers.md`](../../../.claude/rules/language-layers.md) forbids.
+    `[Console]::OutputEncoding` that [`script-encoding.md`](../../../.claude/rules/script-encoding.md#reading-a-native-commands-data-output) forbids.
   - **No bar without counts, and no ETA ever** — a fraction nobody measured is an invention (#1717).
   - **It publishes only at gate depth 1** (`DKJ_TEST_GATE_DEPTH`), so a suite's fixture lint does not
     repaint the test gate's bar.
@@ -1127,6 +1127,37 @@ layer states the current answer once, in `scripts/repo-config.ps1`. Before chang
   ([#1562](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1562)). The one command repairs
   every state, because it writes the whole URL:
   `git remote set-url origin https://github.com/DKJ-Solutions/dkj-marketplace.git`.
+
+### The ruleset enforcing the CI gate, and the snapshots that went stale
+
+Moved here from `.claude/rules/language-layers.md` under
+[#4686](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4686): that rule cites the job id
+`lint-en-tests` as the live name of an external object and keeps only that language point; the history of
+the ruleset that binds the id is administration, and it is recorded here.
+
+The repo ruleset enforcing the CI gate was cited as `main-ci-poort` (verified via the GitHub API rather
+than assumed). Dave has since renamed it to `main-ci-gate` (July 26, 2026); a field-by-field API re-check
+confirmed only the name changed — required check, enforcement, target branch, rules, and bypass actors were
+all unchanged **by that rename**.
+
+**They are no longer all unchanged, and the sentence above is dated on purpose rather than swept.** The
+September 2, 2026 transfer into the `DKJ-Solutions` org left the required check, the enforcement, the
+target and the rules exactly as that re-check found them, and emptied the **bypass actors**; Dave
+refilled the list on September 3, 2026, with a shape the July re-check had not seen — `OrganizationAdmin`
+plus a repository admin role, where it once held repository admin plus the Write role
+([#1244](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1244),
+[#1290](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1290); the mechanics live in this
+lens). And on that same September 3 Dave turned on `strict_required_status_checks_policy` on that rule and
+reverted it about 45 minutes later
+([#1325](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1325)) — a third change to
+that ruleset, distinct from the transfer and the bypass refill, and a same-day round trip rather
+than a standing one — so this section is now one row short of a full field-by-field inventory of
+what the moves touched, even though the setting it would add is back where it started. The language point
+that the rule exists to make is untouched — the job id `lint-en-tests` is still the live name of an external
+object this repo may cite but not unilaterally rename. What the correction adds is the reason a
+field-by-field re-check is worth repeating rather than citing: it is a **snapshot**, and this one went
+stale three times: twice under standing moves — the transfer emptying the list, the refill changing
+its shape — and once transiently, when `strict` went on and back off the same day.
 
 ### How the plugin tree got its current address
 

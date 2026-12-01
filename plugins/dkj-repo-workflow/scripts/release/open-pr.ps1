@@ -2488,7 +2488,7 @@ foreach ($cand in $docCandidates) {
 #
 # --untracked-files=all, because a branch made by hand rather than by new-branch has this document
 # untracked rather than modified, and `git diff` cannot see it. core.quotePath is forced for the habit
-# .claude/rules/language-layers.md states rather than for this call's own sake -- the answer here is
+# .claude/rules/script-encoding.md states rather than for this call's own sake -- the answer here is
 # emptiness and nothing is compared -- so a later reader who starts comparing these paths inherits the
 # safe form instead of the one that decodes with the console code page.
 #

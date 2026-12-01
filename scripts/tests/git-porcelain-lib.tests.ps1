@@ -121,7 +121,7 @@ Assert-Equal 'path with spaces.txt' $e.Path 'quoted path: quotes stripped, inner
 # function stripped the quotes and left '\303\251' standing.
 #
 # The expected value is composed from a code point rather than typed: the script layer is pure ASCII
-# (.claude/rules/language-layers.md), and sync-rules.tests.ps1 composes the same string the same way.
+# (.claude/rules/script-encoding.md), and sync-rules.tests.ps1 composes the same string the same way.
 $accented = 'caf' + [char]0x00E9 + '.txt'
 $e = ConvertFrom-GitPorcelainLine -Line ' M "caf\303\251.txt"'
 Assert-Equal $accented $e.Path 'quoted non-ASCII: the escape decodes back to the real filename'
