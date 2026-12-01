@@ -2,7 +2,27 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**1 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4676-retired-install-check · 20261201-133740Z
+
+A step that removes a compatibility layer now has a second source besides the register. [`check-retired-installs.ps1`](../../scripts/sync/check-retired-installs.ps1) reads this machine's `installed_plugins.json` and the settings of every project those records name and every registered checkout. It then lists three things: a project that still **enables** a plugin id the marketplace no longer declares, with or without an install record (`[BLOCKS]`, exit 1), a record that nothing enables (`[STALE]`), and a project with no record under `consumers/` (`[UNREGISTERED]`) (#4676). The removal step is in Sylvester's lens. Measured on one machine, all 23 `dkj-subagents-*` records, across nine project paths, were stale: no project still enabled an old name.
+
+**Score:** 1 -- prevents the next compatibility-layer removal from breaking a consumer the register does not know, as phone-factory broke on v8.1.0.
+
+#### What makes this deploy extra special
+
+A workshop script in this repo; no plugin ships it, so no reader of a release meets it.
+
+**Score:** N/A
+
+#### Pull Request
+
+Check install records before removing a compatibility layer
+
+[PR #4680](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4680)
+
+---
 
 ### DEPLOY: fix/4675-register-phone-factory · 20261201-130832Z
 
