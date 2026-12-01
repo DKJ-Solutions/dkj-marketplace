@@ -204,6 +204,13 @@
     (Read-AsanaTaskBoard). Nothing else is read from Asana. The repo's own board is the GID its
     Get-AsanaProjectGid names, read as text from scripts/repo-config.ps1 (Get-RepoProjectGid, #4282).
 
+    The comment's first line names the issue's assignees (ISSUE_ASSIGNEES, a JSON array of logins, #4664),
+    because ASANA_PAT is one person's token and Asana credits every comment to them: 'GitHub automation,
+    for <name>'. A login the repo's optional Get-AsanaUserMap maps to an Asana user GID, read as text from
+    scripts/repo-config.ps1 (Get-RepoAsanaUserMap), becomes an @mention; an unmapped one stays its login;
+    no assignee is the header of #2656 unchanged. This amends that wording on purpose. A bot account and
+    a token per person were declined.
+
     The script runs its main flow only when invoked directly; dot-sourcing it loads the pure helpers and
     does nothing else, which is how the suite exercises them.
 
@@ -226,6 +233,11 @@ param(
     # an awaiting-* label makes it the on-hold message (#3494). Empty from a workflow copied before #2902, which
     # leaves a not-planned close silent as it was.
     [string]$IssueLabels = $env:ISSUE_LABELS,
+    # The issue's ASSIGNEE logins as a JSON array (#4664), which the header names so a colleague reads who
+    # did the work: ASANA_PAT is one person's token, so Asana credits every comment to that one person.
+    # The assignees, not the event's sender: claim-issue sets them at pickup, while a 'Closes #n' closes on
+    # behalf of whoever merges. Empty from a workflow copied before #4664, which keeps today's header.
+    [string]$IssueAssignees = $env:ISSUE_ASSIGNEES,
     [string]$AsanaPat = $env:ASANA_PAT,
     # The repo's seam file, read as TEXT for the Completed stage code a research close names its done
     # section by (#3017). Empty means scripts/repo-config.ps1 under the working directory, which on the
@@ -253,8 +265,43 @@ function Get-ClosedMessageHeader {
         posted it, and ASANA_PAT belongs to a person, so without this line a colleague reads the message
         as that person's own words (#2476). The requester's wording, word for word (#2656): an em dash,
         'GitHub automation', and the robot emoji U+1F916, composed from code points.
+
+        WITH ASSIGNEES IT NAMES WHO DID THE WORK (#4664), which DELIBERATELY AMENDS the wording #2656 fixed:
+        ', for <login>, <login>' follows the robot. Plain text carries the GitHub login whether or not the
+        login is mapped, because a mention is markup and this form has none (Get-ClosedMessageHeaderHtml
+        carries it). No assignee is today's header, byte for byte, which is also what the go-live block
+        opens with. -UserMap is unused here and accepted so both forms take the same arguments.
     #>
-    return "$([char]0x2014) GitHub automation $([char]::ConvertFromUtf32(0x1F916))"
+    param(
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
+    $base = "$([char]0x2014) GitHub automation $([char]::ConvertFromUtf32(0x1F916))"
+    $names = @(@($Assignees) | Where-Object { $_ })
+    if ($names.Count -eq 0) { return $base }
+    return "$base, for $($names -join ', ')"
+}
+
+function Get-ClosedMessageHeaderHtml {
+    <#
+        Pure: the header as Asana html_text, already escaped -- the caller must NOT escape it again, or
+        the mention anchor would arrive as text (#4664). A login the user map names becomes Asana's
+        self-closing mention, <a data-asana-gid="<gid>"/>, which Asana renders as that person's name and
+        notifies; an unmapped login stays its own text, escaped. The map only ever changes the text of
+        the comment, never where it is posted: the task is addressed by its GID alone.
+    #>
+    param(
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
+    $names = @(@($Assignees) | Where-Object { $_ })
+    $html = ConvertTo-AsanaXmlText -Text (Get-ClosedMessageHeader)
+    if ($names.Count -eq 0) { return $html }
+    $who = foreach ($n in $names) {
+        $gid = if ($UserMap -and $UserMap.ContainsKey($n)) { [string]$UserMap[$n] } else { '' }
+        if ($gid -match '\A[0-9]+\z') { "<a data-asana-gid=`"$gid`"/>" } else { ConvertTo-AsanaXmlText -Text $n }
+    }
+    return "$html, for $(@($who) -join ', ')"
 }
 
 function Get-ClosedMessageIntroTail {
@@ -352,10 +399,12 @@ function New-ClosedMessage {
         [switch]$Research,
         [switch]$AfterRelease,
         [switch]$Measure,
-        [switch]$AlreadyFixed
+        [switch]$AlreadyFixed,
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
     )
     $second = Get-ClosedMessageSecondLine -Research:$Research -AfterRelease:$AfterRelease -Measure:$Measure -AlreadyFixed:$AlreadyFixed
-    return ((@((Get-ClosedMessageHeader), '', "GitHub issue $IssueRef is now closed$(Get-ClosedMessageIntroTail)") + @($second | Where-Object { $_ })) -join "`n")
+    return ((@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is now closed$(Get-ClosedMessageIntroTail)") + @($second | Where-Object { $_ })) -join "`n")
 }
 
 function ConvertTo-AsanaXmlText {
@@ -476,7 +525,9 @@ function New-ClosedMessageHtml {
         [switch]$AfterRelease,
         [switch]$Measure,
         [switch]$AlreadyFixed,
-        [AllowEmptyString()][string]$DoneSection = ''
+        [AllowEmptyString()][string]$DoneSection = '',
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
     )
 
     $esc      = { param($s) ConvertTo-AsanaXmlText -Text $s }
@@ -488,7 +539,7 @@ function New-ClosedMessageHtml {
     $after    = $AfterRelease -and [bool]$BlockSections -and -not $measure -and -not $fixed
     $pending  = -not $BlockSections
     $second   = if ($pending) { '' } else { Get-ClosedMessageSecondLine -Research:$research -AfterRelease:$after -Measure:$measure -AlreadyFixed:$fixed }
-    $html     = "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "`n$(& $esc $second)" })"
+    $html     = "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "`n$(& $esc $second)" })"
     if ($measure) {
         $html += "`n`n" + (ConvertTo-AsanaStoryHtml -Markdown $BlockSections -Lists) + "`n" + (& $esc (Get-ClosedMessageMeasureAsk -DoneSection $DoneSection))
     } elseif ($fixed) {
@@ -504,8 +555,12 @@ function New-ReopenedMessage {
         Pure: the reopened comment as plain text -- the header, a blank line, and the reopened sentence
         in the requester's fixed form (#2656), brought back by #2854.
     #>
-    param([Parameter(Mandatory = $true)][string]$IssueRef)
-    return (@((Get-ClosedMessageHeader), '', "GitHub issue $IssueRef is reopened: this Asana task is now back in development.") -join "`n")
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
+    return (@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is reopened: this Asana task is now back in development.") -join "`n")
 }
 
 function New-ReopenedMessageHtml {
@@ -514,12 +569,16 @@ function New-ReopenedMessageHtml {
         issue name as a link and only the state word, 'reopened:', in bold (#2909) -- the same form the
         closed line takes.
     #>
-    param([Parameter(Mandatory = $true)][string]$IssueRef)
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $parts = $IssueRef -split '#'
     $url   = "https://github.com/$($parts[0])/issues/$($parts[1])"
-    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>reopened:</strong> this Asana task is now back in development.</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>reopened:</strong> this Asana task is now back in development.</body>"
 }
 
 function New-OnHoldMessage {
@@ -532,8 +591,13 @@ function New-OnHoldMessage {
         -Parked is the close under any other awaiting-* label (#3494): the neutral intro, and no ask
         under it, because no question is waiting on the requester.
     #>
-    param([Parameter(Mandatory = $true)][string]$IssueRef, [switch]$Parked)
-    $lines = @((Get-ClosedMessageHeader), '', "GitHub issue $IssueRef is now closed$(Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked)")
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [switch]$Parked,
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
+    $lines = @((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is now closed$(Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked)")
     if (-not $Parked) { $lines += (Get-OnHoldSecondLine) }
     return ($lines -join "`n")
 }
@@ -553,13 +617,18 @@ function New-OnHoldMessageHtml {
         intro takes (#3069), and the ask under it. No block is read: nothing was built, so there is
         nothing to test. -Parked as New-OnHoldMessage (#3494).
     #>
-    param([Parameter(Mandatory = $true)][string]$IssueRef, [switch]$Parked)
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [switch]$Parked,
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $parts = $IssueRef -split '#'
     $url   = "https://github.com/$($parts[0])/issues/$($parts[1])"
     $ask   = if ($Parked) { '' } else { "`n$(& $esc (Get-OnHoldSecondLine))" }
-    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
 }
 
 function Select-SessionPasteBlockBody {
@@ -1183,6 +1252,29 @@ function Get-RepoProjectGid {
     return ''
 }
 
+function Get-RepoAsanaUserMap {
+    <#
+        Pure: the GitHub login -> Asana user GID map the repo's optional Get-AsanaUserMap names, read from
+        the TEXT of scripts/repo-config.ps1 as Get-RepoProjectGid reads the board, never run (#3017, #4664).
+        Only a quoted login followed by '=' and a numeric GID of six digits or more is read, inside that one
+        function and outside its comments; anything else in it, and everything outside it, is ignored. The
+        map is empty where the file has no such function. Lookups are case-insensitive, as a login is.
+    #>
+    param([AllowEmptyString()][string]$ConfigText = '')
+    $map = @{}
+    $start = [regex]::Match([string]$ConfigText, '(?im)^\s*function\s+Get-AsanaUserMap\b')
+    if (-not $start.Success) { return $map }
+    $body = $ConfigText.Substring($start.Index + $start.Length)
+    $next = [regex]::Match($body, '(?im)^\s*function\s+')
+    if ($next.Success) { $body = $body.Substring(0, $next.Index) }
+    $body = [regex]::Replace($body, '(?s)<#.*?#>', '')
+    $body = [regex]::Replace($body, '(?m)#.*$', '')
+    foreach ($m in [regex]::Matches($body, '(?<![\w.-])[''"]([A-Za-z0-9][A-Za-z0-9-]*)[''"]\s*=\s*[''"]?([0-9]{6,})[''"]?(?![\w.-])')) {
+        $map[$m.Groups[1].Value] = $m.Groups[2].Value
+    }
+    return $map
+}
+
 function Read-AsanaTaskBoard {
     <#
         The task's board as both card writes judge it (#3248, #3562): its memberships (Project,
@@ -1356,6 +1448,12 @@ function Invoke-Main {
     }
     if (-not $AsanaPat) { throw 'ASANA_PAT is not set.' }
 
+    # WHO DID THE WORK (#4664): the issue's assignees, mapped to Asana users where the repo's seam names
+    # them. The list comes from the event payload and only changes the text of the comment, never where
+    # it goes: the task is addressed by its GID alone.
+    $assignees = @(ConvertFrom-IssueLabelList -Text $IssueAssignees)
+    $userMap = if ($assignees.Count -gt 0) { Get-RepoAsanaUserMap -ConfigText (Read-RepoConfigText) } else { @{} }
+
     # AN EVENT THE ISSUE HAS ALREADY MOVED PAST POSTS NOTHING, AND MOVES NO CARD (#3995): the run of the
     # later event tells the task the current state. A FAILED READ POSTS AS BEFORE, logged: the event
     # in hand is then the best knowledge this run has, and a message that never goes out is the costlier
@@ -1369,9 +1467,9 @@ function Invoke-Main {
     }
 
     if ($decision.Kind -eq 'reopened') {
-        $html = New-ReopenedMessageHtml -IssueRef $IssueRef
+        $html = New-ReopenedMessageHtml -IssueRef $IssueRef -Assignees $assignees -UserMap $userMap
     } elseif ($decision.Kind -eq 'on-hold') {
-        $html = New-OnHoldMessageHtml -IssueRef $IssueRef -Parked:([bool]$decision.Parked)
+        $html = New-OnHoldMessageHtml -IssueRef $IssueRef -Parked:([bool]$decision.Parked) -Assignees $assignees -UserMap $userMap
     } else {
         $read = Read-IssueComments -IssueRef $IssueRef
         if (-not $read.Ok) {
@@ -1446,7 +1544,7 @@ function Invoke-Main {
             $done = $resolved.Name
             Write-Host "Done section for the closing ask: $(if ($done) { 'named' } else { 'not named' }) -- $($resolved.Why)."
         }
-        $html = New-ClosedMessageHtml -IssueRef $IssueRef -BlockSections $sections -Research:$research -AfterRelease:$afterRelease -Measure:$measure -AlreadyFixed:$alreadyFixed -DoneSection $done
+        $html = New-ClosedMessageHtml -IssueRef $IssueRef -BlockSections $sections -Research:$research -AfterRelease:$afterRelease -Measure:$measure -AlreadyFixed:$alreadyFixed -DoneSection $done -Assignees $assignees -UserMap $userMap
     }
     $request = New-AsanaCommentRequest -Gid $decision.Gid -Html $html
     $sent = Invoke-AsanaWrite -Request $request -Pat $AsanaPat

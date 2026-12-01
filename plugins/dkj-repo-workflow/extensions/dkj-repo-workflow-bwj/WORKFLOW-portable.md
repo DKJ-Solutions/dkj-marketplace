@@ -411,7 +411,10 @@ is](#2-then-asana----a-translation-not-a-copy), and it names both facts: automat
 by the account holder personally. The comment `report-issue` posts on an Asana-origin ticket is the
 exception: its header is fixed as *"— GitHub automation 🤖"* (#2656). The content
 comes after the header and never before. The second writer is the `asana-closed-message` workflow, whose
-closed message opens with the same header (#2818).
+closed message opens with the same header (#2818), followed where the issue has an assignee by
+*", for <name>"* (#4664, which amends #2656's wording): Asana credits every comment to the one person whose token
+posts it, so the message names who did the work, as an @mention where the seam's optional `Get-AsanaUserMap`
+maps the login.
 
 **Write the line BEFORE you post, because you cannot add it afterwards.** The Asana MCP exposes adding
 a comment but no tool to edit or delete one, although the API itself supports both. So a comment a

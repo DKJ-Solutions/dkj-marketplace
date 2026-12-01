@@ -39,19 +39,34 @@
 
 ### PLAN
 
+#### Scope
+
+#4664: the `asana-closed-message` comment names the issue's assignees in its header, because
+`ASANA_PAT` is one person's token and Asana credits every comment to that person. Assignees, not the
+event's sender (a `Closes #n` closes on behalf of whoever merges). Declined: a bot account, a token per
+person.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1`: `-IssueAssignees` (`ISSUE_ASSIGNEES`, JSON array), `Get-ClosedMessageHeader -Assignees`, new `Get-ClosedMessageHeaderHtml` (mapped login -> `<a data-asana-gid="..."/>` mention, unmapped -> escaped login), new `Get-RepoAsanaUserMap` (reads the optional `Get-AsanaUserMap` seam as text, never runs it); closed, on-hold and reopened messages all carry it. No assignee keeps the #2656 header byte for byte.
+- [x] `templates/asana-closed-message.yml`: passes `ISSUE_ASSIGNEES`. A workflow placed before this passes nothing and keeps today's header.
+- [x] `README.md` documents the `Get-AsanaUserMap` seam beside `Get-AsanaProjectGid`; `WORKFLOW-portable.md` names the suffix.
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: about 21 new asserts (map parsing, header cases, mention in all three HTML messages, no-assignee output unchanged, template env line); 1142 asserts, 0 failed. `template-selfcontained` and `closed-message-sessioncheck` suites green. `Invoke-Main`'s wiring is not exercised by the suite (it never runs the main flow).
+
 ### DEPLOY: feat/4664-asana-message-names-assignee
 
-**Score:**
+The Asana comment `asana-closed-message` posts now names the issue's assignees after its header (`— GitHub automation 🤖, for <login>`), mentioning them in Asana where the repo's new optional `Get-AsanaUserMap` maps their GitHub login to an Asana user (#4664). A deliberate amendment of the #2656 header wording; an issue without an assignee keeps the header unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A BWJ store's colleagues who read only Asana now see who did the work on a closed, on-hold or reopened ticket instead of every message reading as the token owner's. To get it, re-copy `asana-closed-message.yml` from the template (the session check reports it as differing) and optionally add `Get-AsanaUserMap` to `scripts/repo-config.ps1` for clickable mentions.
+
+**Score:** 3
 
 #### Pull Request
 
