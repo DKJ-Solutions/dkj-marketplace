@@ -1536,6 +1536,31 @@ Assert-Equal 'awaiting-info-client' ((ConvertFrom-IssueLabelList -Text '["awaiti
 Assert-Equal 0 @(ConvertFrom-IssueLabelList -Text '').Count 'an empty ISSUE_LABELS -- a workflow copied before #2902 -- is no labels'
 Assert-Equal 0 @(ConvertFrom-IssueLabelList -Text '[]').Count 'and so is an issue without labels'
 Assert-Equal 0 @(ConvertFrom-IssueLabelList -Text 'bug,awaiting-info-client').Count 'and a value that is not JSON is no labels, so the close stays silent'
+
+# WHO DID THE WORK (#4664): the header names the issue's assignees; no assignee is today's header.
+$cmBase = Get-ClosedMessageHeader
+$cmMap = Get-RepoAsanaUserMap -ConfigText "function Get-AsanaUserMap {`n    # 'old-login' = '1200000000000009'`n    return @{`n        'mapped-dev' = '1200000000000001'`n        'bad-gid' = 'abc123'`n        'short' = '12'`n    }`n}`nfunction Get-Other { @{ 'other-login' = '1200000000000002' } }"
+Assert-Equal '1200000000000001' $cmMap['mapped-dev'] 'the user map is read from Get-AsanaUserMap as text'
+Assert-Equal 1 $cmMap.Count 'and only login = digits pairs count: not a comment, a non-digit or short gid, nor the next function'
+Assert-Equal 0 (Get-RepoAsanaUserMap -ConfigText "function Get-Other { @{ 'x' = '1200000000000002' } }").Count 'a seam without the function maps nobody'
+Assert-Equal 0 (Get-RepoAsanaUserMap -ConfigText '').Count 'and neither does a missing seam file'
+Assert-Equal $cmBase (Get-ClosedMessageHeader -Assignees @() -UserMap @{}) 'no assignee is the plain header, byte for byte'
+Assert-Equal $cmBase (Get-ClosedMessageHeaderHtml) 'and so is its html form'
+Assert-Equal "$cmBase, for mapped-dev" (Get-ClosedMessageHeader -Assignees @('mapped-dev') -UserMap $cmMap) 'plain text names the login, mapped or not, with no markup'
+Assert-Equal "$cmBase, for mapped-dev" (Get-ClosedMessageHeaderHtml -Assignees @('mapped-dev') -UserMap @{}) 'an unmapped login is its own text in html'
+Assert-Equal "$cmBase, for <a data-asana-gid=`"1200000000000001`"/>" (Get-ClosedMessageHeaderHtml -Assignees @('mapped-dev') -UserMap $cmMap) 'a mapped login is an Asana mention in html'
+Assert-Equal "$cmBase, for <a data-asana-gid=`"1200000000000001`"/>, other-dev" (Get-ClosedMessageHeaderHtml -Assignees @('mapped-dev', 'other-dev') -UserMap $cmMap) 'several assignees are each named, joined with a comma'
+Assert-Equal "$cmBase, for mapped-dev, other-dev" (Get-ClosedMessageHeader -Assignees @('mapped-dev', 'other-dev') -UserMap $cmMap) 'in plain text too'
+Assert-Equal "$cmBase, for a&lt;b" (Get-ClosedMessageHeaderHtml -Assignees @('a<b') -UserMap @{}) 'an unmapped login is escaped'
+$cmAssigned = New-ClosedMessageHtml -IssueRef 'o/r#7' -Assignees @('mapped-dev') -UserMap $cmMap
+Assert-True ($cmAssigned.StartsWith("<body>$cmBase, for <a data-asana-gid=`"1200000000000001`"/>`n`nGitHub issue ")) 'the closed message carries the mention under the same line'
+Assert-True ((New-OnHoldMessageHtml -IssueRef 'o/r#7' -Assignees @('mapped-dev') -UserMap $cmMap).Contains('data-asana-gid="1200000000000001"/>')) 'the on-hold message too'
+Assert-True ((New-ReopenedMessageHtml -IssueRef 'o/r#7' -Assignees @('mapped-dev') -UserMap $cmMap).Contains('data-asana-gid="1200000000000001"/>')) 'and the reopened message'
+Assert-Equal (New-ClosedMessageHtml -IssueRef 'o/r#7') (New-ClosedMessageHtml -IssueRef 'o/r#7' -Assignees @() -UserMap @{}) 'an issue without an assignee posts the message it always did'
+foreach ($cmPlain in @((New-ClosedMessage -IssueRef 'o/r#7' -Assignees @('mapped-dev') -UserMap $cmMap), (New-OnHoldMessage -IssueRef 'o/r#7' -Assignees @('mapped-dev') -UserMap $cmMap), (New-ReopenedMessage -IssueRef 'o/r#7' -Assignees @('mapped-dev') -UserMap $cmMap))) {
+    Assert-True ($cmPlain.StartsWith("$cmBase, for mapped-dev`n") -and $cmPlain -notmatch 'data-asana-gid') 'a plain-text message names the login and carries no markup'
+}
+Assert-Equal 'mapped-dev|other-dev' ((ConvertFrom-IssueLabelList -Text '["mapped-dev","other-dev"]') -join '|') 'the workflow''s toJSON assignees parse as the label list does'
 $cmHoldHtml = New-OnHoldMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#882'
 $cmHoldXml = New-Object System.Xml.XmlDocument
 $cmHoldXml.PreserveWhitespace = $true
@@ -1880,6 +1905,7 @@ Assert-True ($cmYml -match 'secrets\.ASANA_PAT' -and $cmYml -notmatch 'GH_PROJEC
 Assert-True ($cmYml -match 'issues:\s*write' -and $cmYml -notmatch 'contents:\s*write|pull-requests:') 'and writes on GitHub only to issues -- the result-owed label (#4267)'
 Assert-True ($cmYml -match 'state_reason') 'it hands the close reason to the script, which decides'
 Assert-True ($cmYml -match 'ISSUE_LABELS:\s*\$\{\{\s*toJSON\(github\.event\.issue\.labels\.\*\.name\)\s*\}\}') 'and the labels as JSON, which make a not-planned close the on-hold message (#2902)'
+Assert-True ($cmYml -match 'ISSUE_ASSIGNEES:\s*\$\{\{\s*toJSON\(github\.event\.issue\.assignees\.\*\.login\)\s*\}\}') 'and the assignees, not the event sender, which name who did the work (#4664)'
 Assert-True ($cmYml -match 'persist-credentials:\s*false') 'the checkout leaves no token behind'
 Assert-True ($cmYml -notmatch '-IssueBody') 'and the body reaches the script through the environment, not the command line'
 

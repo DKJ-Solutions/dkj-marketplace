@@ -364,6 +364,14 @@ skill needs to know which workspace and project a mirrored task lands in:
 - `Get-AsanaProjectGid` -- the project a mirrored task is created in, and it has exactly one correct
   value: **the board the team reads**, because a task created anywhere else is on no board a colleague
   looks at.
+- `Get-AsanaUserMap` -- **optional**: a hashtable of GitHub login to Asana user GID,
+  `@{ 'some-login' = '1200000000000001' }`. The `asana-closed-message` workflow posts every comment with one
+  person's token, so Asana credits them all to that person; its header therefore names the issue's
+  assignees (`claim-issue` sets them) as *"-- GitHub automation, for <name>"* (#4664). A login named here
+  becomes an @mention of that Asana user; a login not named stays the plain GitHub login; an issue with no
+  assignee keeps the header unchanged. The workflow reads the function as **text**, never runs it
+  (#3017), and takes only `'login' = 'digits'` pairs inside it. Leave it out and every assignee shows as
+  their login.
 - `Get-AsanaStageMap` -- which numbered section of the board each stage is. **Still read:**
   `report-issue` uses it to find the `Filed` section a new card lands in, and `asana-closed-message`
   reads `Completed`, `InReview` (#3248) and `InDevelopment` (#3562) for its closing ask and its two card
