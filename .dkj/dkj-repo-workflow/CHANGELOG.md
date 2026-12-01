@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**6 / 10 minor entries** <!-- pending-tally -->
+**7 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4656-vault-schema-file · 20261201-094109Z
+
+The lifehub skills and specialists that write into a markdown vault now read that database's schema
+file first, where the consumer exports one: they follow each property's description and write a choice
+value only if the schema lists it, reporting any other. Without a schema file nothing changes. The rule
+is written once in
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md),
+beside `settings-lookup.md`, and every vault writer links to it (#4656).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner on a markdown vault who exports their database schemas gets the same guard Notion
+gives: no skill writes a select value that is not in the list, so a typo or invented option no longer
+lands silently in a card.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub vault writers follow a per-database schema file for field rules and choice values
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4660](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4660)
+
+---
 
 ### DEPLOY: fix/4654-filled-closeout-receipt · 20261201-093229Z
 
