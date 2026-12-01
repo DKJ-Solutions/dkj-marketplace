@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Issue #4681: `update-plugins -AllCheckouts` ran in checkouts whose trunk was behind origin, so their
+settings still enabled renamed plugin ids and the run failed with `not found` under a misleading
+"refresh the clone" hint. Cause verified: `Get-RetiredPolicyExtensionNames` leaves the team plugins
+out on purpose, so the retired-id skip (#3055) does not cover a renamed team plugin.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/task/update-plugins.ps1` (and its byte-identical plugin mirror): in the `-AllCheckouts`
+  loop, after the existing guards, the trunk is fast-forwarded with `Invoke-TrunkFastForward`
+  (`-NoRepoHooks`); a trunk that cannot be fast-forwarded is skipped with a hint naming
+  `sync-trunk`; an unreachable origin only warns; `-DryRun` says what it would move.
+- [x] `scripts/tests/update-plugins.tests.ps1`: scenarios 30-33 (dry run, fast-forward before the
+  child, diverged trunk skipped, unreachable origin warns).
 
 ### TEST
 
+- [x] `update-plugins.tests.ps1`: 189 pass, 0 fail; `check-plugin-integrity.ps1`: 0 errors.
+
 ### DEPLOY: fix/4681-update-plugins-trunk-behind
 
-**Score:**
+`update-plugins -AllCheckouts` now fast-forwards a checkout's trunk to origin before updating it, so a
+trunk that still enables renamed plugin ids no longer fails with `not found`. A trunk that cannot be
+fast-forwarded is skipped with a line telling you to run `sync-trunk` there first (#4681).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+Whoever runs `update-plugins -AllCheckouts` after a release no longer needs a `sync-trunk -AllCheckouts`
+first: one command updates every checkout, including those whose trunk was behind.
+
+**Score:** 3
 
 #### Pull Request
 

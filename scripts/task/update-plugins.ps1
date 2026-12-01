@@ -93,6 +93,12 @@
         committing it would only churn the file. "No meaning" is line endings only (a CRLF file
         rewritten with LF, #3792), or a .json file whose parsed value is unchanged: key order,
         whitespace or a final newline (#3979).
+      * a checkout whose trunk is BEHIND origin is fast-forwarded first (Invoke-TrunkFastForward, with the
+        checkout's own hooks off), because a stale trunk can still enable plugin ids the marketplace has
+        since renamed, and the child would then fail on an id that no longer exists while its hint said
+        to refresh a clone that had just been refreshed (#4681). A trunk that cannot be fast-forwarded
+        (uncommitted tracked change, or diverged) is skipped with a hint naming sync-trunk; an
+        unreachable origin only warns, and the run goes on. -DryRun says what it would fast-forward.
     A record that does not name the root of a git checkout is skipped too, and records whose folder is
     gone are counted into one summary line (tidy-machine owns those records). Each checkout runs this
     same script as a child process, from its own root -- except an unmodified checkout of the source
@@ -143,6 +149,7 @@ if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCo
 . (Join-Path $PSScriptRoot '..\lib\check-report-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\native-capture-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\claude-md-import-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\trunk-sync-lib.ps1')
 
 # --- -AllCheckouts: the sweep, one child run per checkout (see .PARAMETER AllCheckouts) -------------
 
@@ -318,6 +325,21 @@ if ($AllCheckouts) {
         if ($skip) {
             $results.Add([pscustomobject]@{ Path = $p; Outcome = 'skipped'; Detail = $skip; Hint = $hint })
             continue
+        }
+
+        # A STALE TRUNK IS BROUGHT UP TO ORIGIN FIRST (#4681): its settings.json can still enable ids the
+        # marketplace has since renamed, and the child would fail on them. NoRepoHooks, as the sync-trunk
+        # sweep does: this checkout was not opened this time, so its own hooks are not run.
+        $ff = Invoke-TrunkFastForward -RepoRoot $p -Trunk $trunk -NoRepoHooks -DryRun:$DryRun
+        if ($ff.Outcome -eq 'synced') {
+            Write-Host "update-plugins: $p -- trunk fast-forwarded $($ff.Behind) commit(s) to origin before the run (#4681)."
+        } elseif ($ff.Outcome -eq 'would') {
+            Write-Host "update-plugins: $p -- would fast-forward the trunk $($ff.Behind) commit(s) to origin before the run (#4681)."
+        } elseif ($ff.Outcome -eq 'skipped' -and $ff.Behind -gt 0) {
+            $results.Add([pscustomobject]@{ Path = $p; Outcome = 'skipped'; Detail = "its trunk is $($ff.Behind) commit(s) behind origin and cannot be fast-forwarded ($(Format-TrunkSyncSafeText $ff.Detail)) -- updating against a stale settings file would fail on renamed plugins (#4681)"; Hint = "run sync-trunk for it (scripts\task\sync-trunk.ps1 in that checkout), then re-run" })
+            continue
+        } elseif ($ff.Outcome -eq 'failed') {
+            Write-Host "update-plugins: $p -- could not check whether the trunk is behind origin: $(Format-TrunkSyncSafeText $ff.Detail)" -ForegroundColor Yellow
         }
 
         # The source repo refuses every copy but its own (source-repo-guard-lib), so a checkout that

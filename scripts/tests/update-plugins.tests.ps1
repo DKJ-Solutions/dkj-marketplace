@@ -79,6 +79,10 @@
       24 a retired id (#3055) beside a current one      -> named with its successor and skipped, never
                                                              handed to the CLI and never FAILED; with
                                                              only the retired id enabled, exit 0
+      30-33 a trunk behind a real bare origin (#4681)   -> -DryRun announces the fast-forward; the sweep
+                                                             fast-forwards BEFORE the child runs; a
+                                                             diverged trunk is skipped with a sync-trunk
+                                                             hint; an unreachable origin only warns
 
     Dependency-free (no Pester), same style as plugin-versions.tests.ps1. Pure ASCII (repo convention
     for .ps1).
@@ -952,6 +956,74 @@ try {
     Assert-Has   $r "CLAUDE-SHIM-CALLED plugin update $ID1 --scope project" '29: and the checkout was updated'
     Assert-Equal 0 (Get-Porcelain -Dir $ordDir).Count '29: .claude/ reads clean afterwards'
     Assert-Equal $ordBytes ([System.IO.File]::ReadAllText($ordFile)) '29: settings.json holds its committed bytes again'
+
+    # --- 30-33. -AllCheckouts brings a stale trunk up to origin first (#4681) ----------------------
+    #     A real bare 'origin' and a seed clone that pushes to it. A checkout cloned from it falls behind
+    #     when the seed pushes a commit that enables a second plugin id (standing in for a rename): the
+    #     sweep must fast-forward it before the child runs, so the child sees the NEW settings.
+    $gx = @('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false')
+    function Invoke-Git { param([string[]]$GitArgs) Invoke-NativeCapture -FilePath 'git' -Arguments $GitArgs -DiscardStderr | Out-Null }
+    function New-StaleSetup {
+        # Returns @{ Seed; Checkout }: origin one commit ahead of Checkout, which is clean on main.
+        param([string]$Name)
+        $bare = Join-Path $sweep "$Name-origin.git"
+        $seed = Join-Path $sweep "$Name-seed"
+        $co   = Join-Path $sweep "$Name-checkout"
+        Invoke-Git @('init', '-q', '--bare', '-b', 'main', $bare)
+        New-Item -ItemType Directory -Path $seed -Force | Out-Null
+        Invoke-Git @('-C', $seed, 'init', '-q', '-b', 'main')
+        Set-Enabled -RepoDir $seed -Ids @($ID1)
+        Invoke-Git (@('-C', $seed) + $gx + @('add', '-A'))
+        Invoke-Git (@('-C', $seed) + $gx + @('commit', '-q', '-m', 'first'))
+        Invoke-Git @('-C', $seed, 'remote', 'add', 'origin', $bare)
+        Invoke-Git @('-C', $seed, 'push', '-q', 'origin', 'main')
+        Invoke-Git @('clone', '-q', $bare, $co)
+        Set-Enabled -RepoDir $seed -Ids @($ID1, $ID2)
+        Invoke-Git (@('-C', $seed) + $gx + @('commit', '-q', '-am', 'enable the second id'))
+        Invoke-Git @('-C', $seed, 'push', '-q', 'origin', 'main')
+        return @{ Seed = $seed; Checkout = $co }
+    }
+
+    $stale = New-StaleSetup -Name 'stale'
+    $stCo = $stale.Checkout
+    Set-InstallRecords -HomeDir $sweepHome -Records @{ $ID1 = @(@{ scope = 'project'; projectPath = $stCo }); $ID2 = @(@{ scope = 'project'; projectPath = $stCo }) }
+
+    Write-Host "30. -AllCheckouts -DryRun says it would fast-forward a stale trunk, and moves nothing" -ForegroundColor Cyan
+    $headBefore = (Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $stCo, 'rev-parse', 'HEAD') -DiscardStderr).Output | Select-Object -First 1
+    $r = Invoke-UPAll -DryRun
+    Assert-CleanExit -Run $r -Label '30: exit 0'
+    Assert-Has   $r "would fast-forward the trunk 1 commit(s) to origin before the run" '30: the fast-forward is announced'
+    Assert-Equal "$headBefore" "$((Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $stCo, 'rev-parse', 'HEAD') -DiscardStderr).Output | Select-Object -First 1)" '30: and the trunk did not move'
+
+    Write-Host "31. -AllCheckouts fast-forwards a stale trunk BEFORE the child runs, so the child sees the new settings" -ForegroundColor Cyan
+    $r = Invoke-UPAll
+    Assert-CleanExit -Run $r -Label '31: exit 0'
+    Assert-Has   $r "trunk fast-forwarded 1 commit(s) to origin before the run" '31: the fast-forward is said out loud'
+    Assert-Has   $r "CLAUDE-SHIM-CALLED plugin update $ID2 --scope project" '31: the child updated the id only the NEW settings enable'
+    Assert-Before $r 'trunk fast-forwarded' 'CLAUDE-SHIM-CALLED plugin update' '31: the fast-forward came first'
+    Assert-Has   $r '1 checkout(s) run, 0 skipped, 0 failed' '31: the checkout counts as run'
+
+    Write-Host "32. -AllCheckouts skips a trunk that is behind AND diverged, with a hint naming sync-trunk" -ForegroundColor Cyan
+    $div = New-StaleSetup -Name 'diverged'
+    $dvCo = $div.Checkout
+    [System.IO.File]::WriteAllText((Join-Path $dvCo 'local.txt'), 'local work', $Utf8)
+    Invoke-Git (@('-C', $dvCo) + $gx + @('add', 'local.txt'))
+    Invoke-Git (@('-C', $dvCo) + $gx + @('commit', '-q', '-m', 'local commit origin lacks'))
+    Set-InstallRecords -HomeDir $sweepHome -Records @{ $ID1 = @(@{ scope = 'project'; projectPath = $dvCo }); $ID2 = @(@{ scope = 'project'; projectPath = $dvCo }) }
+    $r = Invoke-UPAll
+    Assert-CleanExit -Run $r -Label '32: exit 0 -- a skip is not a failure'
+    Assert-Has   $r "skipped $dvCo -- its trunk is 1 commit(s) behind origin and cannot be fast-forwarded (diverged" '32: skipped, saying it is behind and why it cannot move'
+    Assert-Has   $r 'run sync-trunk for it' '32: the hint names sync-trunk'
+    Assert-Lacks $r 'CLAUDE-SHIM-CALLED' '32: and the child never ran'
+    Assert-Has   $r '0 checkout(s) run, 1 skipped, 0 failed' '32: the summary counts the skip'
+
+    Write-Host "33. -AllCheckouts only warns where origin cannot be reached, and still runs the child" -ForegroundColor Cyan
+    Invoke-Git @('-C', $stCo, 'remote', 'set-url', 'origin', (Join-Path $sweep 'no-such-origin.git'))
+    Set-InstallRecords -HomeDir $sweepHome -Records @{ $ID1 = @(@{ scope = 'project'; projectPath = $stCo }) }
+    $r = Invoke-UPAll
+    Assert-CleanExit -Run $r -Label '33: exit 0'
+    Assert-Has   $r 'could not check whether the trunk is behind origin' '33: the warning is printed'
+    Assert-Has   $r "CLAUDE-SHIM-CALLED plugin update $ID1 --scope project" '33: and the child still ran'
 }
 finally {
     if (Test-Path -LiteralPath $Fixture) { Remove-Item -Recurse -Force -LiteralPath $Fixture -ErrorAction SilentlyContinue }
