@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 10 minor entries** <!-- pending-tally -->
+**7 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4693-references-topic-field · 20261201-170305Z
+
+The shared `knowledge-lookup` block ([`knowledge-lookup.md`](../../plugins/dkj-specialists/specialist-shared/knowledge-lookup.md))
+now says that where a references store keeps a topic field, every new row gets exactly one value from the
+list on the store's rules page, an unknown topic is added there first, and that field is what the folder is
+later split on. Ian's manual ([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md))
+checks the field when he places a source, and keeps the folder flat until the lookups read subfolders.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub that adds a topic field to its references no longer has to state the rule on its own rules page:
+every specialist that adds a source follows it from the shared block.
+
+**Score:** 2
+
+#### Pull Request
+
+A new References row gets exactly one topic value, the future subfolder
+
+Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #4694](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4694)
+
+---
 
 ### DEPLOY: feat/4684-dossier-event-updates · 20261201-155807Z
 
