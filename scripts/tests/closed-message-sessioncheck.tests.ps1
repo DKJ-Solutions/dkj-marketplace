@@ -173,13 +173,13 @@ try {
     $r = Invoke-Hook -Root $seam -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT'
     Assert-True ($r.Text -match 'states no Get-ResolvesExemptMatchers') 'a longer name that merely starts with the seam''s does not'
 
-    $r = Invoke-Hook -Root $noSeam -Slug 'DKJ-Solutions/dkj-marketplace' -Secret 'ASANA_PAT'
+    $r = Invoke-Hook -Root $noSeam -Slug 'someone/else' -Secret 'ASANA_PAT'
     Assert-True ($r.Text.Trim() -eq '') 'and the seam is not asked of a repo that copies no workflow'
 
     $r = Invoke-Hook -Root $none -Slug 'BWJ-Development/smartwatchbanden' -Secret '<unreadable>'
     Assert-True ($r.Text -notmatch 'ASANA_PAT') 'a secret list it could not read is not reported as a missing secret'
 
-    foreach ($slug in @('DKJ-Solutions/dkj-marketplace', 'someone/else')) {
+    foreach ($slug in @('someone/else', 'DKJ-Solutions/dkj-recipes')) {
         # A real list without ASANA_PAT, so silence here can only come from the repo name.
         $r = Invoke-Hook -Root $none -Slug $slug -Secret 'CLAUDE_CODE_OATH_TOKEN'
         Assert-True ($r.Text.Trim() -eq '') "silent outside the repos that copy a workflow: $slug"
@@ -196,6 +196,14 @@ try {
     Remove-Item -LiteralPath (Join-Path $pf '.github\workflows\asana-prio-label.yml')
     $r = Invoke-Hook -Root $pf -Slug 'BWJ-Development/phone-factory' -Secret 'ASANA_PAT'
     Assert-True ($r.Text.Trim() -eq '') 'phone-factory with the closed-message pair and the secret is silent'
+
+    # DKJ-MARKETPLACE (#4665): takes asana-closed-message alone for its 'bwj' issues, as phone-factory does.
+    $r = Invoke-Hook -Root $none -Slug 'DKJ-Solutions/dkj-marketplace' -Secret 'CLAUDE_CODE_OATH_TOKEN'
+    Assert-True ($r.Text -match 'dkj-marketplace has no \.github/workflows/asana-closed-message\.yml, so') 'dkj-marketplace without the closed-message workflow is reported (#4665)'
+    Assert-True ($r.Text -match 'dkj-marketplace has no ASANA_PAT secret') 'and so is its missing secret'
+    Assert-True ($r.Text -notmatch 'asana-prio-label|asana-open-section') 'and neither other pair is asked of it'
+    $r = Invoke-Hook -Root $pf -Slug 'DKJ-Solutions/dkj-marketplace' -Secret 'ASANA_PAT'
+    Assert-True ($r.Text.Trim() -eq '') 'dkj-marketplace with the closed-message pair and the secret is silent'
 
     $r = Invoke-Hook -Root $noSeam -Slug 'BWJ-Development/phone-factory' -Secret 'ASANA_PAT'
     Assert-True ($r.Text -match 'phone-factory states no Get-ResolvesExemptMatchers') 'and a phone-factory config without the seam is reported'
@@ -241,7 +249,7 @@ try {
     $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -Pulls '<unreadable>'
     Assert-True ($r.Text.Trim() -eq '') 'a pull or issue list it could not read reports nothing'
 
-    $r = Invoke-Hook -Root $ok -Slug 'DKJ-Solutions/dkj-marketplace' -Secret 'ASANA_PAT' -Pulls $pulls
+    $r = Invoke-Hook -Root $ok -Slug 'someone/else' -Secret 'ASANA_PAT' -Pulls $pulls
     Assert-True ($r.Text.Trim() -eq '') 'and the finding is not asked of a repo outside the reach'
 
     # A REACH-LABELLED ISSUE WITHOUT A CARD (#4053). The measured case: smartwatchbanden, 34 of 35 reach-labelled
@@ -270,6 +278,15 @@ try {
         @{ number = 8; body = 'y'; labels = @(@{ name = 'tier-1' }, @{ name = 'bug' }) })
     $r = Invoke-Hook -Root $seamed -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -Pulls $p
     Assert-True (($r.Text -match "has 1 open issue\(s\) carrying the reach label 'tier-1'[^\n]*: #8\.") -and ($r.Text -notmatch '#7')) 'the label is the one Get-ReachLabel answers, not the default'
+
+    # GET-ASANAMIRRORLABEL GOES FIRST (#4665): in dkj-marketplace 'minor' is the release tier and 'bwj' earns a card.
+    [System.IO.File]::WriteAllText((Join-Path $seamed 'scripts\repo-config.ps1'),
+        "function Get-ResolvesExemptMatchers { @() }`nfunction Get-AsanaMirrorLabel { 'bwj' }`n")
+    $p = New-PullData -Label 'bwj' -Issues @(
+        @{ number = 4601; body = 'x'; labels = @(@{ name = 'minor' }, @{ name = 'feature' }) },
+        @{ number = 4602; body = 'y'; labels = @(@{ name = 'bwj' }, @{ name = 'feature' }) })
+    $r = Invoke-Hook -Root $seamed -Slug 'DKJ-Solutions/dkj-marketplace' -Secret 'ASANA_PAT' -Pulls $p
+    Assert-True (($r.Text -match "has 1 open issue\(s\) carrying the reach label 'bwj'[^\n]*: #4602\.") -and ($r.Text -notmatch '#4601')) 'the mirror label, where answered, is the one judged, and minor alone earns no card (#4665)'
 
     [System.IO.File]::WriteAllText((Join-Path $seamed 'scripts\repo-config.ps1'),
         "function Get-ResolvesExemptMatchers { @() }`nthrow 'broken config'`n")

@@ -2,7 +2,39 @@
 
 ## [Unreleased]
 
-**10 / 14 minor entries** <!-- pending-tally -->
+**11 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4665-asana-mirror-for-marketplace · 20261201-110325Z
+
+Issues in this repo that concern BWJ now get a card on BWJ's Asana board. They carry the new `bwj`
+label and are filed through `report-issue`, because `dkj-repo-workflow-bwj` is enabled here for its
+ticket chapter alone. A new `Get-AsanaMirrorLabel` seam lets a repo name the label that earns a card
+when that label is not its reach label, so `minor` keeps its release-tier meaning here. Every check
+that asks "should this issue be on the board?" now reads that seam. `asana-closed-message` reports a
+close on the card, and `bwj-label-backstop` adds `bwj` to the issues a pull request closes when that
+pull request changes the BWJ extension, and says on the pull request that the card is still owed. In a
+public repo the closed message now writes only to a task on the repo's own board, because anybody can
+put a task marker in a public issue. The workflow posts once the `ASANA_PAT` secret is set.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store that answers nothing sees no change: unanswered, the seam falls back to the reach label, the way
+it always worked. A repo whose reach label means something else can now mirror a narrower set of issues. A private store
+keeps its cross-board links: the board check applies to a public repo alone.
+
+**Score:** 1
+
+#### Pull Request
+
+Mirror BWJ-relevant marketplace issues to Asana
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4671](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4671)
+
+---
 
 ### DEPLOY: feat/4663-log-store-year-folders · 20261201-103749Z
 

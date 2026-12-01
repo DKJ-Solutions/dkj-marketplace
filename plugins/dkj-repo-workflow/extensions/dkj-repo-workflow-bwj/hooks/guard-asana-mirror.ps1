@@ -23,7 +23,7 @@
     13, 2026): every task report-issue creates carries a score, so its issue gets its prio-N label from
     asana-prio-label the same day. Unset, the seam requires nothing: most boards carry no such field.
 
-    THE REACH LABEL'S NAME is the project's Get-ReachLabel from scripts/repo-config.ps1, defaulting to
+    THE LABEL'S NAME is the project's Get-AsanaMirrorLabel, else its Get-ReachLabel (Get-ProjectMirrorLabel, #4665), defaulting to
     'minor' -- the same read, and the same default, report-issue's own "Before you start" prescribes.
 
     IT FAILS OPEN, and that direction is chosen, not inherited. When gh cannot answer (absent, logged
@@ -101,7 +101,7 @@ if ($prio.ReadFailed) {
 }
 
 # --- The reach label's name: the project's own answer, else the prescribed default -----------------
-$reach = Get-ProjectReachLabel -ProjectDir $projectDir
+$reach = Get-ProjectMirrorLabel -ProjectDir $projectDir
 $reachLabel = $reach.Label
 if ($reach.ReadFailed) {
     [Console]::Error.WriteLine("guard-asana-mirror: scripts\repo-config.ps1 could not be read -- judging against the default reach label '$reachLabel'.")

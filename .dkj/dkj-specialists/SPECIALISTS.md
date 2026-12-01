@@ -63,9 +63,9 @@ checkout's plugins current, in
 
 ### The team: roster & routing
 
-Small and maintenance-focused — **only the core team, the developers team, `dkj-repo-workflow` and `dkj-repo-workflow-dkj` are enabled here**. The three
-add-on teams and `dkj-repo-workflow-bwj` are switched off, because none of them has work here (Dave, September
-30 and October 1, 2026).
+Small and maintenance-focused — **only the core team, the developers team, `dkj-repo-workflow`, `dkj-repo-workflow-dkj` and `dkj-repo-workflow-bwj` are enabled here**,
+the last for its ticket chapter alone: issues concerning BWJ get a card on BWJ's Asana board (#4665). The three
+add-on teams are switched off, because none of them has work here (Dave, September 30, 2026).
 [`.claude/rules/this-repo.md`](../../.claude/rules/this-repo.md) states the fact, and why.
 
 | Specialist | Title | Specialty | Repo lens |
@@ -96,7 +96,7 @@ not say:
 `06-16` Tessa (Technical Writer) · `06-19` Victor (Code Reviewer) · `06-23` Sebastian (Security Engineer) ·
 `06-24` Ravi (Refactoring) · `06-25` Nolan (Performance)
 
-`dkj-repo-workflow` and `dkj-repo-workflow-dkj` are the other enabled plugins and ship **no** agents at all — it carries skills, hooks and
+`dkj-repo-workflow`, `dkj-repo-workflow-dkj` and `dkj-repo-workflow-bwj` are the other enabled plugins and ship **no** agents at all — it carries skills, hooks and
 scripts — so the roster check skips it by design rather than for want of a row.
 For a full description of any specialist, run `claude plugin details <plugin>@dkj-marketplace` or
 read their manual.
