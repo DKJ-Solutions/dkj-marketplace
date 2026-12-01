@@ -19,6 +19,10 @@
 
     What it prints:
       - synced / skipped-while-behind / failed -> one line;
+      - synced, and the move changed an always-on instruction file (the root CLAUDE.md, what it imports
+        inside the repo, an unscoped .claude/rules/*.md) -> a second, [WARN] line naming them and /clear:
+        the harness read those BEFORE this step ran, so the session is on the old text (#4658,
+        Get-ChangedInstructionFile in trunk-sync-lib.ps1);
       - current, off the trunk, no origin, not a checkout -> SILENT: nothing to act on, and a session on
         a branch is the ordinary case;
       - DKJ_TRUNK_AUTOSYNC=0 in the environment -> nothing at all, and no git call.
@@ -54,6 +58,15 @@ try {
     switch ($r.Outcome) {
         'synced' {
             Write-Host "trunk-sync-sessionprep: fast-forwarded '$trunk' by $($r.Behind) commit(s) to origin/$trunk."
+            # THE HARNESS READ THE INSTRUCTIONS BEFORE THIS MOVE (#4658), so a move that changed one leaves
+            # this session on the old text -- and a dead import says nothing at all. Named, and the cure.
+            $before = if ($r.PSObject.Properties['Before']) { [string]$r.Before } else { '' }
+            $stale = @(Get-ChangedInstructionFile -RepoRoot $root -From $before)
+            if ($stale.Count -gt 0) {
+                $names = (@($stale | Select-Object -First 5 | ForEach-Object { Format-TrunkSyncSafeText $_ }) -join ', ')
+                if ($stale.Count -gt 5) { $names += ", and $($stale.Count - 5) more" }
+                Write-Host "trunk-sync-sessionprep: [WARN] the fast-forward changed always-on instructions this session already read ($names) -- run /clear to load the new ones."
+            }
         }
         'failed' {
             Write-Host "trunk-sync-sessionprep: '$trunk' was not synced -- $detail."

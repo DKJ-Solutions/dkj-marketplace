@@ -2,7 +2,64 @@
 
 ## [Unreleased]
 
-**8 / 12 minor entries** <!-- pending-tally -->
+**10 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4663-log-store-year-folders · 20261201-103749Z
+
+On a markdown vault, the lifehub writers now put a log store's rows (the updates store always, and any
+store the consumer's facts name as one) into `<store>/<year>/` folders, and every deduplication or
+"already in the hub?" read covers the store folder plus its year folders. Existing flat rows stay where
+they are. The rule lives once in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md);
+[`inbox-sweep`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/inbox-sweep/SKILL.md) and
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)
+point at it (#4663).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner on a markdown vault sees new Updates land in year folders from the next inbox sweep,
+which keeps the file explorer readable; a Bases table over the folder is unaffected.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub vault writers put a log store's rows in year folders
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4666](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4666)
+
+---
+
+### DEPLOY: feat/4658-warn-stale-instructions-after-sync · 20261201-101619Z
+
+When `trunk-sync-sessionprep` fast-forwards the trunk at session start and the move changed an always-on
+instruction file -- the root `CLAUDE.md`, a file it imports inside the repo, or an unscoped
+`.claude/rules/*.md` -- it now adds a `[WARN]` line naming them and saying `/clear` loads the new text.
+Until now such a session silently ran on the instructions from before the sync, a dead import included
+(`Get-ChangedInstructionFile` in `trunk-sync-lib.ps1`, #4658).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A session that starts on a trunk the sync just moved is told when its rules are out of date, instead of
+quietly working without a persona or rule that the update brought in.
+
+**Score:** 3
+
+#### Pull Request
+
+trunk-sync-sessionprep warns when a fast-forward changed instructions the session already read
+
+Plugins: dkj-repo-workflow
+
+[PR #4662](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4662)
+
+---
 
 ### DEPLOY: feat/4657-stop-leftover-admin-processes · 20261201-100354Z
 
