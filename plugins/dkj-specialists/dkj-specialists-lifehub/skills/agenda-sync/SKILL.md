@@ -59,8 +59,10 @@ an event is found again after it was moved or renamed.
 3. **The Agenda rows:**
    - **Notion: every row in view mode** on the view the settings name (follow `has_more`), **not in SQL
      or rows mode**: those share an hourly quota.
-   - **Vault: read the files in the Agenda folder** and their frontmatter. That read is local, with no
-     quota.
+   - **Vault: read the files in the Agenda folder and its direct subfolders** and their frontmatter (*A
+     store may declare a grouping*, Ian's manual, #4670), so the Google-ID dedup never misses a row by
+     where it sits. That read is local, with no quota. A new row goes in its group's subfolder, where the
+     settings name a grouping.
 
 ## 2. Compare and update
 
