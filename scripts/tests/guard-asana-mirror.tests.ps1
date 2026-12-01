@@ -142,6 +142,9 @@ Assert-Equal 'bwj' (Get-ProjectMirrorLabel -ProjectDir $cfgDir).Label 'answered,
 Assert-Equal 'minor' (Get-ProjectReachLabel -ProjectDir $cfgDir).Label 'and the reach label keeps its own answer'
 Remove-Item -LiteralPath (Join-Path $cfgDir 'scripts\repo-config.ps1')
 Assert-Equal 'minor' (Get-ProjectMirrorLabel -ProjectDir $cfgDir).Label 'with no config at all it is the default reach label'
+Set-Content -LiteralPath (Join-Path $cfgDir 'scripts\repo-config.ps1') -Value "throw 'broken config'" -Encoding ASCII
+$broken = Get-ProjectMirrorLabel -ProjectDir $cfgDir
+Assert-True (($broken.Label -eq 'minor') -and $broken.ReadFailed) 'a config that throws reads as the default with ReadFailed set, so every caller warns (Victor''s review, #4665)'
 Set-Content -LiteralPath (Join-Path $cfgDir 'scripts\repo-config.ps1') -Value "function Get-AsanaPrioFieldGid { '1216777665779947' }`nfunction Get-ReachLabel { 'tier-1' }" -Encoding ASCII
 
 # --- 2. The hook, on the paths that make no network call --------------------------------------------
