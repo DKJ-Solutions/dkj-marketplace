@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**10 / 14 minor entries** <!-- pending-tally -->
+**11 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4700-wordcount-threshold-signal · 20261201-232417Z
+
+`dossier-wordcount` now treats a dossier's split threshold as a signal, not a hard limit: a page over it
+is flagged with either a split along a section that is a topic of its own or one line on why it stays
+long, and a split sized only to get under the number is never proposed
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/dossier-wordcount/SKILL.md),
+[#4700](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4700)). Ian's manual says the same.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner no longer gets split proposals for long dossiers that are fine as they are (a coherent
+piece of advice, a finished dossier, a closed log); a hub that carried this rule on its own rules page
+can drop it once this release lands.
+
+**Score:** 3
+
+#### Pull Request
+
+dossier-wordcount: the split threshold is a signal, not a hard limit
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4703](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4703)
+
+---
 
 ### DEPLOY: feat/4696-obsidian-issues-sweep-decisions · 20261201-224449Z
 
