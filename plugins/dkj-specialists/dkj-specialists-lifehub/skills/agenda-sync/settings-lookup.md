@@ -29,6 +29,14 @@ the setting (a skill's list is the contract, not this page). A value the frontma
 comfortably (a list of words, a block of conventions) goes in the body under a heading of the same name.
 A setting a skill marks optional stays optional: a missing key is the same as a missing row.
 
+## A store's grouping
+
+A settings file that names a store's folder may also name **its grouping** (#4670): a select field (the
+subfolder is its value), a date field (the subfolder is its year), or a derived field. With none named
+the store is flat, except a log store, which groups by year. **Every read of a store is recursive, one
+level deep**: the folder plus its direct subfolders. The rule, the writes and the folder-name limits are
+*A store may declare a grouping* in Ian's manual.
+
 ## Boundaries
 
 - **The vault lives outside git.** It is the owner's own content (a synced folder, not a checkout), so
