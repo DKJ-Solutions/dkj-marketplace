@@ -76,5 +76,3 @@ this one; until then the old command and the old title both keep working.
 #### Pull Request
 
 Rename notion-issues-sweep to obsidian-issues-sweep
-
-Plugins: dkj-specialists-lifehub
