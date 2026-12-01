@@ -160,6 +160,41 @@ Assert-True ($skippedBody -match 'PR body')            '...and sends it to the P
 Assert-True (((Get-ReceiptLines @{ Bypass = '   ' }) -join "`n") -notmatch 'skipped') 'whitespace is not a bypass'
 
 Write-Host ''
+Write-Host 'The filled receipt -- a line to copy, with a fixed verdict (#4654)' -ForegroundColor Cyan
+
+# A TEMPLATE STILL INVITED COMPOSITION: the measured session had it in front of it, wrote twelve lines and
+# dropped the clearance. With -Done the run hands over the finished line, and the verdict is one of two
+# fixed phrases the owner can scan for.
+$filled = Get-ReceiptLines @{ Cite = 'PR #83'; Done = 'Shipped PR #83: merged and folded (closes #81)' }
+$filledSaid = @($filled | Where-Object { $_.Trim() -ne '' })
+Assert-Equal 3 $filledSaid.Count 'the filled receipt keeps the same three-line ceiling'
+$filledLine = @($filled | Where-Object { $_ -match 'Shipped PR #83' })
+Assert-Equal 1 $filledLine.Count 'exactly one line to copy'
+Assert-Equal '  Shipped PR #83: merged and folded (closes #81). Session can be cleared.' $filledLine[0] '...ending in the fixed clearance phrase, with no duplicate citation'
+Assert-True (($filled -join "`n") -notmatch '<what happened>') '...and no blank left to fill'
+Assert-True (($filled -join "`n") -match 'whole close-out') 'the heading says the line IS the close-out'
+
+$cited = (Get-ReceiptLines @{ Cite = 'the branch document'; Done = 'Parked fix/x' }) -join "`n"
+Assert-True ($cited -match [regex]::Escape('Parked fix/x. See the branch document. Session can be cleared.')) 'a citation the Done line lacks is appended'
+
+$held = (Get-ReceiptLines @{ Cite = 'PR #9'; Done = 'Shipped PR #9: handed to the merge queue'; HoldReason = 'fold the entry by hand.' }) -join "`n"
+Assert-True ($held -match [regex]::Escape('Do not clear: fold the entry by hand.')) 'a hold reason replaces the verdict with the other fixed phrase'
+Assert-True ($held -notmatch 'Session can be cleared') '...and the clearance is never printed beside it'
+
+$templHeld = (Get-ReceiptLines @{ Cite = 'PR #9'; HoldReason = 'CI still running' }) -join "`n"
+Assert-True ($templHeld -match [regex]::Escape('[Filed #<n>.] Do not clear: CI still running.')) 'the template carries the hold verdict too'
+
+Assert-Equal 'Session can be cleared.' (Get-CloseOutVerdict) 'no reason: the clearance phrase'
+Assert-Equal 'Do not clear: x.' (Get-CloseOutVerdict -HoldReason ' x. ') 'a reason is trimmed and gets exactly one full stop'
+
+Assert-Equal 'Shipped PR #83: merged and folded (closes #81)' (Get-ShipReceiptDone -Pr 83 -Outcome merged -Resolves '81') 'merged, one issue'
+Assert-Equal 'Shipped PR #5: armed; merge-on-green merges and folds it (closes #331, #332)' (Get-ShipReceiptDone -Pr 5 -Outcome armed -Resolves '#331, 332') 'armed, two issues in either spelling'
+Assert-Equal 'Shipped PR #5: handed to the merge queue' (Get-ShipReceiptDone -Pr 5 -Outcome queued) 'queued, -NoResolves: no closes clause'
+
+$shipTextFilled = Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\release\ship-pr.ps1') -Raw
+Assert-Equal 3 ([regex]::Matches($shipTextFilled, '-Done \(Get-ShipReceiptDone')).Count 'every ship-pr ending hands over a filled receipt'
+
+Write-Host ''
 Write-Host 'Get-GateBypassNote -- one copy of the phrase, three call sites' -ForegroundColor Cyan
 
 Assert-Equal ''                       (Get-GateBypassNote)                                     'nothing skipped: the empty string, so the clause stays silent'

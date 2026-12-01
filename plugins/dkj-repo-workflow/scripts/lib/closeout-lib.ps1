@@ -227,6 +227,20 @@ function Write-CloseOutReceipt {
         cannot, which is exactly the kind of thing a mechanism should be carrying rather than prose.
         Build it with Get-GateBypassNote rather than by hand.
 
+    .PARAMETER Done
+        WHAT HAPPENED, ALREADY WRITTEN (inbound #4654, December 1, 2026). With it, the receipt is no
+        longer a template to fill but a line to COPY: '<Done>. <verdict>', under a heading that says to
+        reply with that line and at most a 'Filed #<n>.' clause. The measured failure was a session that
+        had the template in front of it and still wrote twelve lines and dropped the clearance verdict:
+        a blank invites composition, and the run already knows every fact the blank asked for (the PR,
+        the issues it closes, whether anything still runs). Build it with Get-ShipReceiptDone where the
+        caller is ship-pr. Without it, the template below prints exactly as before.
+
+    .PARAMETER HoldReason
+        Why the session may NOT be cleared. Empty -- the default -- prints the fixed phrase 'Session can
+        be cleared.'; anything else prints 'Do not clear: <reason>.' instead. A fixed pair of phrases is
+        the point (#4654): the owner scans for the verdict, so it is never paraphrased and never absent.
+
     .PARAMETER Quiet
         Print nothing. For one call a caller wants silenced; a whole nested chain is covered by
         Push-CloseOutSuppression instead.
@@ -235,6 +249,8 @@ function Write-CloseOutReceipt {
     param(
         [string]$Cite = '',
         [string]$Bypass = '',
+        [string]$Done = '',
+        [string]$HoldReason = '',
         [switch]$Quiet
     )
 
@@ -249,10 +265,21 @@ function Write-CloseOutReceipt {
     # parts arrive as blanks to complete and this one arrives already answered, because the run knows
     # it and the session would otherwise compose a sentence about it.
     $where = if ([string]::IsNullOrWhiteSpace($Cite)) { '<where to read it>' } else { $Cite.Trim() }
+    $verdict = Get-CloseOutVerdict -HoldReason $HoldReason
 
     Write-Host ""
-    Write-Host "Close-out: a receipt, not a report. Fill this in -- two or three lines, no more:" -ForegroundColor DarkGray
-    Write-Host "  <what happened> -- see $where. [Filed #<n>.] Session can be cleared." -ForegroundColor DarkGray
+    if (-not [string]::IsNullOrWhiteSpace($Done)) {
+        # THE FILLED RECEIPT (#4654): a line to copy, not a shape to compose. The citation joins it only
+        # where the caller gave one AND the Done line does not already carry it, so 'Shipped PR #83' is
+        # not followed by 'See PR #83.'
+        $doneText = $Done.Trim().TrimEnd('.')
+        $seeText  = if ([string]::IsNullOrWhiteSpace($Cite) -or $doneText.Contains($where)) { '' } else { " See $where." }
+        Write-Host "Close-out: reply with this line as your whole close-out -- add at most 'Filed #<n>.', nothing else:" -ForegroundColor DarkGray
+        Write-Host "  $doneText.$seeText $verdict" -ForegroundColor White
+    } else {
+        Write-Host "Close-out: a receipt, not a report. Fill this in -- two or three lines, no more:" -ForegroundColor DarkGray
+        Write-Host "  <what happened> -- see $where. [Filed #<n>.] $verdict" -ForegroundColor DarkGray
+    }
     Write-Host "  What does not fit is rehoused, not cut: the branch document, the PR body, or an issue the receipt cites by number." -ForegroundColor DarkGray
 
     # ONLY WHERE THERE IS SOMETHING TO SAY. A run that skipped nothing prints nothing here, so the
@@ -277,6 +304,56 @@ function Write-CloseOutReceipt {
     if ($script:CloseOutGateLoaded) {
         try { $null = Write-CloseOutMarker } catch { }
     }
+}
+
+function Get-CloseOutVerdict {
+    <#
+    .SYNOPSIS
+        The clearance verdict as one of exactly two fixed phrases (#4654).
+
+    .DESCRIPTION
+        'Session can be cleared.' when HoldReason is empty, 'Do not clear: <reason>.' otherwise. Two
+        fixed phrases rather than a sentence, so the owner can scan a close-out for the verdict and a
+        session has nothing to paraphrase.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([string]$HoldReason = '')
+    if ([string]::IsNullOrWhiteSpace($HoldReason)) { return 'Session can be cleared.' }
+    return "Do not clear: $($HoldReason.Trim().TrimEnd('.'))."
+}
+
+function Get-ShipReceiptDone {
+    <#
+    .SYNOPSIS
+        ship-pr's 'what happened', written from facts the run holds -- the -Done of its receipt (#4654).
+
+    .PARAMETER Pr
+        The pull request number.
+
+    .PARAMETER Outcome
+        'merged' (merged and folded by this run), 'armed' (handed off to merge-on-green) or 'queued'
+        (handed to the merge queue).
+
+    .PARAMETER Resolves
+        ship-pr's own -Resolves string ('331,332', '#331 #332'); empty for a -NoResolves ship. Rendered as
+        '(closes #331, #332)', so the receipt names the issues without the session looking them up.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][int]$Pr,
+        [Parameter(Mandatory)][ValidateSet('merged', 'armed', 'queued')][string]$Outcome,
+        [string]$Resolves = ''
+    )
+    $how = switch ($Outcome) {
+        'merged' { 'merged and folded' }
+        'armed'  { 'armed; merge-on-green merges and folds it' }
+        'queued' { 'handed to the merge queue' }
+    }
+    $issues = @([regex]::Matches($Resolves, '\d+') | ForEach-Object { "#$($_.Value)" })
+    $closes = if ($issues.Count -gt 0) { " (closes $($issues -join ', '))" } else { '' }
+    return "Shipped PR #${Pr}: $how$closes"
 }
 
 function Get-GateBypassNote {

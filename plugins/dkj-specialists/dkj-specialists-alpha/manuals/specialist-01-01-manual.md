@@ -180,6 +180,13 @@ it â€” `<what happened> -- see PR #683. [Filed #<n>.] Session can be cleared.` â
 already answered, because the run knows that and the session does not. Whether blanks also read better
 mid-dump is plausible and unmeasured, and is not the reason.
 
+**And where the run knows every slot, nothing is left to fill** ([#4654](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4654)).
+A session with that template in front of it still wrote twelve lines and dropped the clearance verdict:
+a blank invites composition. So `ship-pr` now hands over the finished line, which is the PR, the issues it
+closes and the verdict, under a heading that says the line *is* the close-out, with at most `Filed #<n>.`
+added. The verdict is one of two fixed phrases, `Session can be cleared.` or `Do not clear: <reason>.`,
+so the owner can scan for it. The other chain enders keep the template until they know their slots too.
+
 **This is still not a fifth sharpening of the persona**, and it must not become one: nothing was added
 to the always-on passage. What changed is the delivery of a shape whose three parts are unchanged.
 
