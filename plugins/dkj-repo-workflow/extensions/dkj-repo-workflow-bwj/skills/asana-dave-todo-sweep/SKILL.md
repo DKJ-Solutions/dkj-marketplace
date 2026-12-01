@@ -28,15 +28,20 @@ real actions, so three things follow:
 - **The column** is the section whose name starts with `1.` (`1. Todo`). Read the project's sections
   through the Asana MCP (`get_project` with `include_sections`) and take its GID from there, never from
   this page.
-- **The owner's cards** are the column's tasks whose assignee is the Asana account of this session
-  (`get_me`). Everyone else's are skipped without being read, at every step. **Filter after the list,
-  not in it**: `get_tasks` refuses `section` together with `assignee` ("Must specify exactly one of
-  project, tag, section, ..."), so list the section with `opt_fields: name,assignee.gid,custom_fields.name,custom_fields.number_value` and keep the
-  owner's GID (measured December 1, 2026).
+- **The owner's cards** are the column's tasks whose assignee is the **Asana** account the Asana MCP
+  answers for (`get_me`). That is the account that counts, even where the Claude session's own e-mail or
+  the git identity names somebody else (measured December 1, 2026). Everyone else's are skipped without
+  being read, at every step. **Filter after the list, not in it**: `get_tasks` refuses `section`
+  together with `assignee` ("Must specify exactly one of project, tag, section, ..."). So list the
+  section with `opt_fields: name,assignee.gid` only, keep the owner's GID, and only then read each kept
+  card once with `get_task` (its notes, comments and custom fields). That one read serves the sort, step 1
+  and step 2. Asking the list for custom fields dumps every CRO field of every card in the column into
+  context.
 - **Top to bottom** is the board as the owner sees it: **sorted by `Prio-Score`, highest first**, cards
   without a score last, ties in the order `get_tasks` returns. That order alone is the manual one,
   where a new card lands at the bottom: a test card scored 5 came back last of ~85 (measured December
-  1, 2026). So ask for `custom_fields.name,custom_fields.number_value` and sort yourself.
+  1, 2026). So sort the kept cards yourself, on the `Prio-Score` that each card's `get_task` read
+  returns.
 
 ## The loop -- one card at a time, in order
 
@@ -45,11 +50,15 @@ real actions, so three things follow:
 `git status` must be clean and HEAD on the trunk. Then list the column, keep the owner's cards, and print
 the list with their GIDs. That list is the plan for the turn.
 
+**One card only**: where the request names a card (a GID or a task URL), skip the listing. Read that card,
+check that it sits in `1.` and is the owner's, and run steps 1 to 5 on it alone.
+
 ### 1. Is it this repo's?
 
-Read the card's name, `Type` and `Domein` field (where the card has one). A card for the other store (`SWB` is
-`smartwatchbanden`, `WH` or `XoXo` is `xoxowildhearts`) is **left in Todo** and named in the
-close-out with the store it belongs to. Under doubt, read the card in full at step 2 before deciding.
+The card's **name** is the main signal: `SWB` is `smartwatchbanden`, `WH` or `XoXo` is
+`xoxowildhearts`. Only CRO-test cards carry a `Domein` field, so read it where it exists and never wait
+for it. A card for the other store is **left in Todo** and named in the close-out with the store it
+belongs to. Under doubt, read the card in full at step 2 before deciding.
 
 ### 2. The intake
 
@@ -62,7 +71,15 @@ outcome:
 - **No repo change, and the problem still stands** (an act outside the code, a decision, an Asana-only
   chore): no issue, but the card is picked up all the same, so it goes to `2. In Progress` through step 4
   with `-TaskGid <gid> -Section 2`. Name who has to act. Then the next card.
+- **A decision comes first** (the card's premise does not hold, or it is not ready and has no issue
+  yet): no issue, since there is nothing verified to build. The card is picked up, so it goes to
+  `2. In Progress` through step 4 with `-TaskGid <gid> -Section 2`, and the question goes in the chat.
+  Then the next card.
 - **Issue needed:** go on to step 3.
+
+**Where the requester is the owner** (the card's `Aangevraagd door`, or the owner wrote it), a question
+is not a draft for somebody else: it is a question to the owner. Collect it, ask it in the close-out, and
+do not stop the loop for it.
 
 ### 3. File it -- the known route
 
@@ -84,6 +101,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 ```
 
 A card with no issue is moved by its GID instead: `-TaskGid <gid>`, with `-Section 2` or `-Section 3`.
+Add `-DryRun` first where you are unsure which section the code picks: it prints the move and writes
+nothing.
 
 Without `ASANA_PAT` in the environment, make the same move through the Asana MCP: `update_tasks` with
 `add_projects: [{project_id: <board>, section_id: <the target section>}]`; on a card already on that
@@ -97,9 +116,12 @@ issue), say so in the close-out rather than forcing the move.
   [`start-task`](../start-task/SKILL.md) (it refuses without the Shopify CLI or off the trunk), and build it
   through the repo's ordinary chain. **A visible result is parked for the owner's eye**: push the
   preview, hand it over the way [`PREVIEW-portable.md`](../../PREVIEW-portable.md) prescribes, set
-  `awaiting-review-dev`, open no pull request. Work the gates prove ships through `ship-pr`.
+  `awaiting-review-dev`, open no pull request. Work the gates prove ships through `ship-pr.ps1 -Resolves
+  <n>`. That is the `dkj-repo-workflow:ship-pr` skill, which is missing from a session's skill list only
+  because a person types it; its page names the script.
 - **Not ready:** park the issue as `awaiting-decision-client` with what is missing. The question to the
-  requester is drafted **in the chat**, never posted. The card stays in `2. In Progress`: it is picked
+  requester is drafted **in the chat**, never posted (asked directly where the requester is the owner, as
+  in step 2). The card stays in `2. In Progress`: it is picked
   up, and the issue says what it waits on.
 
 Then back to the trunk, and the next card from the list, in the same turn.
@@ -108,9 +130,9 @@ Then back to the trunk, and the next card from the list, in the same turn.
 
 One line per card, in board order: the card's name, the outcome (issue `#<n>` built / parked for review
 / waiting on the requester; already resolved, moved to `3.`; no repo change, moved to `2.` with who acts;
-other store), and for a visible park the
+a decision first, moved to `2.`; other store), and for a visible park the
 preview URL as a markdown link on a line of its own. Under it, every drafted question or closing comment
-for the owner to send.
+for the owner to send, and then the questions to the owner, one at a time.
 
 ## What it never does
 
