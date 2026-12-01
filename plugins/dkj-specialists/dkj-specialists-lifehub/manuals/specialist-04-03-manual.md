@@ -263,6 +263,16 @@ he decides where something belongs and keeps the whole navigable.
   the original's deadline one year on: the owner set that occurrence by ticking the yearly box.) Where none does, the field stays
   empty: a derived deadline puts a card in the overdue column the owner never set, and a generic answer
   ("Yes.") reads as filled while it says nothing. A later step that wants them filled asks the owner.
+- **A task card is ready once all five SMART answers are filled, and its deadline outweighs that in the
+  order** (#4683). The rule above says who fills the fields; this says what the filled state means. The
+  four answers are S (what exactly), M (when is it done), A (does the owner want it, and is it theirs)
+  and R (is it feasible), and T is the Deadline. A card with all five filled is **ready**, any other is
+  **not ready**; a hub with a formula property marks that state itself. Whoever orders the cards in a
+  board column (a view's sort, a list in a report) sorts them **earliest deadline first**, on an equal
+  deadline a ready card before a not-ready one, and cards without a deadline last. **A not-ready card
+  whose deadline is within 7 days, or already past**, makes gathering its missing answers that card's
+  top priority: the step asks the owner or reads the source for them, and never fills them in itself.
+  Which property names hold the answers, and the owner's own priority scale, stay in the hub's settings.
 - **A task card's short text property holds one line** (#4497). Whoever writes a card (Ian,
   `inbox-sweep`, `inbox-sync`, `agenda`) puts in that property only what the owner has to do, or the single fact
   needed to do it (a code, a place). The facts, the source lines and their URLs go in the card's page
