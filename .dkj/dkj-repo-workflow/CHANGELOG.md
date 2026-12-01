@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**2 / 5 minor entries** <!-- pending-tally -->
+**3 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4681-update-plugins-trunk-behind · 20261201-143050Z
+
+`update-plugins -AllCheckouts` now fast-forwards a checkout's trunk to origin before updating it, so a
+trunk that still enables renamed plugin ids no longer fails with `not found`. A trunk that cannot be
+fast-forwarded is skipped with a line telling you to run `sync-trunk` there first (#4681).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Whoever runs `update-plugins -AllCheckouts` after a release no longer needs a `sync-trunk -AllCheckouts`
+first: one command updates every checkout, including those whose trunk was behind.
+
+**Score:** 3
+
+#### Pull Request
+
+update-plugins -AllCheckouts fast-forwards a trunk behind origin before updating
+
+Plugins: dkj-repo-workflow
+
+[PR #4688](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4688)
+
+---
 
 ### DEPLOY: fix/4678-djcylow-local-checkout · 20261201-141757Z
 
