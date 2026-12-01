@@ -227,8 +227,38 @@ $out = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -ConsumerP
 Assert-Equal 0 $LASTEXITCODE 'the hook exits 0'
 Assert-True ($out -match "fast-forwarded 'main' by 2 commit") 'the hook reports the fast-forward'
 Assert-Equal $f.OriginHead (Get-Head $f.Session) 'and the trunk moved'
+Assert-True ($out -notmatch 'always-on instructions') 'a move that touched no instruction file says nothing about them (#4658)'
 $out = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -ConsumerPathOverride $f.Session 2>&1) -join "`n").Trim()
 Assert-Equal '' $out 'a current trunk is silent'
+
+# #4658: the harness read the instructions BEFORE this move. A move that changes an always-on file --
+# CLAUDE.md, a file it imports (through another import too), an unscoped rule -- is named; a scoped rule
+# or an import that leaves the repo is not.
+$f = New-Fixture 'hook-instr' -Pushed 0
+New-Item -ItemType Directory -Path (Join-Path $f.Seed '.claude\rules') -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $f.Seed 'docs') -Force | Out-Null
+Add-Commit $f.Seed 'CLAUDE.md' "# x`n`n@docs/seam.md`n@~/.claude/elsewhere.md`n"
+Add-Commit $f.Seed 'docs/seam.md' "@lens.md`n"
+Add-Commit $f.Seed 'docs/lens.md' 'v1'
+Add-Commit $f.Seed '.claude/rules/scoped.md' "---`npaths: ['src/**']`n---`nv1"
+Add-Commit $f.Seed '.claude/rules/facts.md' 'v1'
+Invoke-Git $f.Seed @('push', '--quiet', 'origin', 'main') | Out-Null
+& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -ConsumerPathOverride $f.Session *> $null
+Add-Commit $f.Seed '.claude/rules/scoped.md' "---`npaths: ['src/**']`n---`nv2"
+Add-Commit $f.Seed 'other.md' 'v2'
+Invoke-Git $f.Seed @('push', '--quiet', 'origin', 'main') | Out-Null
+$out = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -ConsumerPathOverride $f.Session 2>&1) -join "`n")
+Assert-True ($out -match 'fast-forwarded') 'the instruction fixture syncs'
+Assert-True ($out -notmatch 'always-on instructions') 'a scoped rule and an ordinary file are not always-on'
+Add-Commit $f.Seed 'docs/lens.md' 'v2'
+Add-Commit $f.Seed '.claude/rules/facts.md' 'v2'
+Invoke-Git $f.Seed @('push', '--quiet', 'origin', 'main') | Out-Null
+$out = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -ConsumerPathOverride $f.Session 2>&1) -join "`n")
+Assert-True ($out -match '\[WARN\] the fast-forward changed always-on instructions') 'a changed import and an unscoped rule are named'
+Assert-True ($out -match 'docs/lens\.md') '...the import reached through another import'
+Assert-True ($out -match '\.claude/rules/facts\.md') '...and the unscoped rule'
+Assert-True ($out -match 'run /clear') '...with the cure'
+Assert-Equal 0 @(Get-ChangedInstructionFile -RepoRoot $f.Session -From '').Count 'no before-commit: nothing claimed'
 
 $f = New-Fixture 'hook-branch'
 Invoke-Git $f.Session @('checkout', '--quiet', '-b', 'feat/z') | Out-Null

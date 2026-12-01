@@ -39,21 +39,43 @@
 
 ### PLAN
 
+#4658 (found while picking up #4654): `trunk-sync-sessionprep` fast-forwards the trunk after the harness
+has already read `CLAUDE.md` and its imports, so a move that changes one leaves the session on the old
+text -- in the measured consumer a dead persona import, and the orchestrator absent all session. Repair:
+after a fast-forward, name the always-on files it changed and say `/clear` loads them.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `trunk-sync-lib.ps1`: `Invoke-TrunkFastForward` records `Before` (HEAD before the move);
+  new `Get-ChangedInstructionFile` diffs `Before..HEAD` against the root `CLAUDE.md`, the files it
+  `@`-imports inside the repo (followed through imports, five levels), and unscoped `.claude/rules/*.md`
+  (a rule with `paths:` is not always-on). Mirror regenerated.
+- [x] `trunk-sync-sessionprep.ps1`: after `synced`, one `[WARN]` line naming up to five changed files
+  and `/clear`.
 
 ### TEST
 
+- [x] `trunk-sync.tests.ps1`: 61 pass. New cases: an ordinary move says nothing; a scoped rule and an
+  ordinary file say nothing; a nested import and an unscoped rule are named with the cure; no
+  before-commit claims nothing. The full gate runs in `ship-pr`.
+
 ### DEPLOY: feat/4658-warn-stale-instructions-after-sync
 
-**Score:**
+When `trunk-sync-sessionprep` fast-forwards the trunk at session start and the move changed an always-on
+instruction file -- the root `CLAUDE.md`, a file it imports inside the repo, or an unscoped
+`.claude/rules/*.md` -- it now adds a `[WARN]` line naming them and saying `/clear` loads the new text.
+Until now such a session silently ran on the instructions from before the sync, a dead import included
+(`Get-ChangedInstructionFile` in `trunk-sync-lib.ps1`, #4658).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A session that starts on a trunk the sync just moved is told when its rules are out of date, instead of
+quietly working without a persona or rule that the update brought in.
+
+**Score:** 3
 
 #### Pull Request
 
 trunk-sync-sessionprep warns when a fast-forward changed instructions the session already read
-
