@@ -475,7 +475,7 @@ function Test-SharedScriptPathAtRevision {
     if ($LASTEXITCODE -eq 0) { return [pscustomobject]@{ Exists = $true; MovedTo = @() } }
 
     # Paths in this charset are ASCII ([\w./-]), so core.quotePath has nothing to quote and the decode
-    # question language-layers.md records does not arise.
+    # question script-encoding.md records does not arise.
     $leaf = Split-Path -Leaf $Path
     $movedTo = @(
         & git -C $SourceRoot ls-tree -r --name-only $Revision 2>$null |

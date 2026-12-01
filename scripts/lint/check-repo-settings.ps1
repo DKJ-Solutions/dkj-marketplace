@@ -188,7 +188,7 @@ if (Test-Path -LiteralPath $checkLib -PathType Leaf) { . $checkLib }
 #     the point. -Utf8 is: Windows PowerShell 5.1 decodes a native child's stdout with the CONSOLE
 #     code page, so the same `gh api` returns different strings on cp65001 and cp850, and this output
 #     is PARSED. The hand-rolled read had no answer to that at all, which is inbound #821's class
-#     (.claude/rules/language-layers.md states the rule) arriving in a brand-new script.
+#     (.claude/rules/script-encoding.md states the rule) arriving in a brand-new script.
 #
 #   pr-issues-lib       -> Get-RequiredCheckContexts, which already answers 'ruleset.required_checks'
 #     off this exact payload and is what ship-pr reads, so this check cannot disagree with the gate it

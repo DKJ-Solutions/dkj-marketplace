@@ -209,7 +209,7 @@ function Get-ScannableFiles {
     <# Every tracked text file, via git so that ignored files and .git/ are excluded for free.
 
        THE WIRE IS HELD TO ASCII AND DECODED HERE (issue #2110, September 18, 2026), the repair
-       .claude/rules/language-layers.md prescribes for this class. This read was a bare native call --
+       .claude/rules/script-encoding.md prescribes for this class. This read was a bare native call --
        `@(git ls-files 2>$null)` -- so Windows PowerShell 5.1 decoded the bytes with
        [Console]::OutputEncoding, whatever code page the run happened to inherit. A mis-decoded name keeps
        its `.md` tail, so it passes the extension filter below, and then cannot be OPENED: the file drops

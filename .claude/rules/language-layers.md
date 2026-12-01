@@ -15,7 +15,9 @@ paths:
 
 The norm itself lives in [`this-repo.md`](this-repo.md#language) because it governs every turn. **This
 file is the per-layer detail**, path-scoped so it loads when you actually touch one of those layers
-rather than in every session.
+rather than in every session. The encoding rules for scripts (emitting and reading non-ASCII) are not
+language rules and live in [`script-encoding.md`](script-encoding.md), scoped to `**/*.ps1`
+([#4686](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4686)).
 
 Two consequences of that scoping, both deliberate:
 
@@ -57,89 +59,9 @@ discovery — as an earlier pass did for `.github/workflows/ci.yml` — not a qu
   line were translated on July 22, 2026 — Dave's decision). The archived changelog notes
   (`.dkj/dkj-repo-workflow/releases/changelog/*.md`) stay in their original language, so older ones
   remain Dutch.
-- **The script layer is ASCII, and a character the script must EMIT is written as a code point.** Measured
-  August 19, 2026, on the branch that gave the changelog entry's heading a middle dot: typed literally into
-  `scripts/lib/entry-scaffold-lib.ps1`, that one character came out of every generated template as `Â·`.
-  Windows PowerShell 5.1 reads a `.ps1` with no BOM as the **system ANSI code page**, so the two UTF-8 bytes
-  of U+00B7 are decoded as two CP1252 characters — and nothing errors, because a mis-decoded string is still
-  a string. The repair is `[char]0x00B7`, not a BOM: the two shared libs are held byte-identical to their
-  plugin mirrors, so an encoding change would have to land in both, and the escape keeps the file free of the
-  question entirely. **The mojibake gate does not cover this** — `Get-MojibakePaths` walks `*.md`, so the
-  damage is only caught one layer downstream, in the generated document, after it has been copied into
-  somebody's entry.
-  **Since August 23, 2026 the rule has its own gate**: check 27 (`[script-ascii]`) in
-  [`check-plugin-integrity.ps1`](../../scripts/lint/check-plugin-integrity.ps1) holds every `.ps1` in the
-  tree to it, upstream of the generated document, and names the code point and the `[char]0x..` form in the
-  finding. A BOM is deliberately **not** a finding there: on a `.ps1` a BOM is the fix rather than the
-  defect, and check 26 owns the documents where one breaks something.
-  The two non-ASCII spots this section used to name as deliberately unrepaired — the en/em dashes inside the
-  regexes in `scripts/lib/pr-issues-lib.ps1` — were repaired in the same movement, because a gate born
-  needing an exemption list is the shape this repo has scar tissue from. That is **not** the no-pre-emptive-fixes rule
-  being overruled: it says a risk that has not bitten is written down rather than built against, and this
-  one had bitten, in the middot above. What it forbade was sweeping those two lines along with an
-  *unrelated* change, and the change that enforces the rule they break is the related one. The class is
-  closed at both ends: the dash class is now composed from `[char]` code points, and
-  [`pr-issues.tests.ps1`](../../scripts/tests/pr-issues.tests.ps1) exercises both dashes, which nothing had
-  done — until then only the ASCII hyphen was asserted, so a composition producing the wrong two characters
-  would have passed every existing assert.
-  **The gate holds the source to ASCII; it cannot vouch for the composition.** A repair tool that mangles
-  an escape can still hand back pure ASCII, so check 27 passes the wrong answer along with the right one.
-  Measured August 23, 2026: a GNU `sed` substitution meant to write those same two dash escapes hit `sed`'s
-  own `\u` ("uppercase the next character") reading of the replacement and wrote the literal `[-20132014,]`
-  instead — ASCII, and wrong. The mechanism is in
-  [the system-administration manual's trap section](../../plugins/dkj-specialists/dkj-specialists-developers/manuals/specialist-05-15-manual.md#fourteen-powershell-traps-that-produce-well-formed-wrong-output);
-  the consequence here is the same as above — compose the escape with
-  `'-' + [char]0x2013 + [char]0x2014` rather than a non-PowerShell substitution, and where such a tool must
-  write one anyway, read the written line back by code point before trusting it.
-  **The model's own `Edit`/`Write` is such a tool too** (October 1, 2026,
-  [#2671](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2671)): a typed `\u003c` reached disk
-  as a decoded `<`, still ASCII, so write it as `('\' + 'u003c')` and read the line back.
-- **And the mirror-image rule for READING: a native command's output that is DATA is not decoded with the
-  console code page.** Measured August 21, 2026 (inbound
-  [#821](https://github.com/DaveKJohn/claude-code-specialists/issues/821)). The bullet above is about a
-  character a script must *emit*; this one is about a byte a script must *understand*. Windows PowerShell
-  5.1 decodes a native child's stdout with `[Console]::OutputEncoding`, i.e. with whatever console code
-  page the run inherited — cp850 here, cp1252 elsewhere, cp65001 in a UTF-8 terminal. For a progress line
-  that is a display problem. For a **path**, an id, or anything the script then compares, it is a wrong
-  **answer**: `sync-main.ps1` asked git for paths with `core.quotePath=false` (raw UTF-8 bytes on the
-  wire), so a theme file with an accent in its name decoded to two wrong characters, matched nothing on the
-  other side, and reached the exact "foreign, taken, trunk overwritten" failure that flag had been added to
-  prevent. The repair is to **hold the wire to ASCII and decode it yourself** — `core.quotePath=true` plus
-  `Convert-GitQuotedPath` — because every candidate code page agrees below 0x80. Forcing the flag rather
-  than relying on git's default is part of it: a repo may set `core.quotepath` in its own config.
-  **That repair does NOT reach every git path read, and assuming it did is what made this class look
-  empty when it was not** (#2115, September 18, 2026). `core.quotePath` governs the path *output of the
-  porcelain that consults it*, and **`rev-parse` is not such a porcelain**. Measured in a repo at
-  `…/café-repo`, both calls under the forced flag: `ls-files` returns `"café.md"` ASCII-quoted, and
-  `rev-parse --show-toplevel` returns the raw UTF-8 bytes. So the *repo-root* read — which is the first
-  statement of most scripts here — was never repairable this way, and a sweep written as *"neither forces
-  `core.quotePath=true` nor passes `-Utf8`"* silently exonerated about twenty call sites: #2110's sweep
-  concluded *"every other reader is already correct"* while they were all reading it. **The repair for
-  this half is to change the QUESTION, not the decode**: ask
-  `git rev-parse --is-inside-work-tree --show-cdup` and join the `../` run onto a base PowerShell already
-  holds. `--show-cdup` names no file at all, so there is nothing in it for a code page to corrupt, and it
-  needs no lib — which matters, because a script resolving its root has not loaded one yet. The second
-  flag is not optional: `--show-cdup` alone exits 0 inside `.git`, where `--show-toplevel` exits 128, so
-  a straight swap resolves the `.git` directory as the root. It is one definition, in
-  [`scripts/lib/repo-root-lib.ps1`](../../scripts/lib/repo-root-lib.ps1), and a repo-wide guard in
-  `shared-scripts.tests.ps1` refuses a new executable `--show-toplevel` anywhere in the tree.
-  **The general lesson is about the sweep rather than the flag:** a predicate that names a repair assumes
-  the repair applies, so it reads as *"these sites are fine"* where it means *"these sites do not use a
-  mechanism that could not have helped them"*. Check that the prescription reaches the call before
-  counting a call site as clean.
-  **Two things to know before touching this class again.** Never repair it by setting
-  `[Console]::OutputEncoding`: that setter is `SetConsoleOutputCP`, console-**wide**, and the test gate
-  runs every suite on one shared console — which is precisely how this bug stayed invisible, a sibling
-  suite holding UTF-8 turning the failing assert green under the gate while it was red on its own. And a
-  suite that is green under the gate and red standalone is reporting a **real** defect until proven
-  otherwise; the gate is the run with the shared state in it.
-  **The converse is a different rule, and it is the commoner event**: a suite **red under the gate
-  and green standalone** is evidence about the *run* before it is evidence about the tree, and the
-  response is to re-run it alone. Stated here only so this paragraph is not read as the whole rule —
-  it is argued, with its measurements, in `Invoke-TestSuiteGate`'s docstring in
-  [`scripts/lib/native-capture-lib.ps1`](../../scripts/lib/native-capture-lib.ps1) (#1033, plus
-  #1723 on telling a crash from a verdict). #2068 was filed on the one-directional reading of this
-  page.
+- **Script encoding is a separate rule, not a language one.** That a `.ps1` is ASCII (a character it must
+  emit is written as a code point) and that a native command's data output is never decoded with the
+  console code page are in [`script-encoding.md`](script-encoding.md).
 - **Technical identifiers/flags** keep their original form — the scaffold marker `VUL-IN` (used across
   the plugin's scaffold scripts, e.g. `bootstrap.ps1`, `new-branch.ps1`) is one example; Dave's
   explicit decision. The job id **`lint-en-tests`** in [`ci.yml`](../../.github/workflows/ci.yml) is a
@@ -174,28 +96,6 @@ closed:** a name that looks non-English is not automatically translation debt. C
 the live name of an *external* object — one this repo does not define and cannot rename unilaterally
 from a documentation pass. If it is, the doc may cite that name as-is (citing reality is not a language
 violation), and the fix runs in one direction only: the object gets renamed first, by whoever owns that
-object's security binding, and the doc follows — never the reverse. This section once cited the repo
-ruleset enforcing the CI gate under that reasoning, as `main-ci-poort` (verified via the GitHub API
-rather than assumed). Dave has since renamed it to `main-ci-gate` (July 26, 2026); a field-by-field API
-re-check confirmed only the name changed — required check, enforcement, target branch, rules, and bypass
-actors were all unchanged **by that rename**.
-
-**They are no longer all unchanged, and the sentence above is dated on purpose rather than swept.** The
-September 2, 2026 transfer into the `DKJ-Solutions` org left the required check, the enforcement, the
-target and the rules exactly as that re-check found them, and emptied the **bypass actors**; Dave
-refilled the list on September 3, 2026, with a shape the July re-check had not seen — `OrganizationAdmin`
-plus a repository admin role, where it once held repository admin plus the Write role
-([#1244](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1244),
-[#1290](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1290); the mechanics live in
-[the system-administration lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md)). And on that same
-September 3 Dave turned on `strict_required_status_checks_policy` on that rule and reverted it about
-45 minutes later
-([#1325](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1325)) — a third change to
-that ruleset, distinct from the transfer and the bypass refill, and a same-day round trip rather
-than a standing one — so this paragraph is now one row short of a full field-by-field inventory of
-what the moves touched, even though the setting it would add is back where it started. The language point this
-paragraph exists to make is untouched — the job id `lint-en-tests` is still the live name of an external
-object this repo may cite but not unilaterally rename. What the correction adds is the reason a
-field-by-field re-check is worth repeating rather than citing: it is a **snapshot**, and this one went
-stale three times: twice under standing moves — the transfer emptying the list, the refill changing
-its shape — and once transiently, when `strict` went on and back off the same day.
+object's security binding, and the doc follows — never the reverse. The job id `lint-en-tests` is still
+such a name, cited as-is; the history of the ruleset that binds it is in
+[Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#the-ruleset-enforcing-the-ci-gate-and-the-snapshots-that-went-stale).

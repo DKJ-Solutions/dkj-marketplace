@@ -1921,7 +1921,7 @@ function Invoke-NativeCapture {
         SetConsoleOutputCP: console-WIDE, not per-process. The test gate runs every suite with
         -NoNewWindow on one shared console, and a sibling holding UTF-8 is exactly how inbound #821
         stayed invisible -- an assert green under the gate and red on its own.
-        .claude/rules/language-layers.md states the prohibition outright. Redirecting to a file and
+        .claude/rules/script-encoding.md states the prohibition outright. Redirecting to a file and
         reading it with an explicit UTF-8 decode touches no shared state and is provably immune:
         measured identical on cp65001, cp850 and cp437.
 
@@ -2681,7 +2681,7 @@ function Get-GitFileTextAtRef {
         5.1 decodes a native child with [Console]::OutputEncoding -- so on cp850 an em dash in the document
         arrives as three characters, and the DEPLOY lock then compares that against a PR body read with an
         explicit UTF-8 decode. See Invoke-NativeCapture's docstring for the measurement, and
-        .claude/rules/language-layers.md for the rule.
+        .claude/rules/script-encoding.md for the rule.
 
         DECISION TWO: -DiscardStderr, so git's own 'fatal: path ... does not exist' line can never arrive
         INSIDE the returned document. A missing path is signalled by $null, which is what the exit code

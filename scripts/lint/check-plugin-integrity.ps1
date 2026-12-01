@@ -191,7 +191,7 @@
          frontmatter": this repo deliberately tolerates a skill page without a 'name:' line, so demanding
          the block would be this gate inventing a policy the repo declined.
      27. the script layer is pure ASCII -- every .ps1 check 5 parses, held to the rule
-         .claude/rules/language-layers.md has stated since August 19, 2026 and nothing enforced. Windows
+         .claude/rules/script-encoding.md has stated since August 19, 2026 and nothing enforced. Windows
          PowerShell 5.1 reads a BOM-less .ps1 as the system ANSI code page, so a literal non-ASCII
          character decodes as two CP1252 characters, silently, and reaches whatever the script EMITS --
          measured on a middot in entry-scaffold-lib.ps1 that came out wrong in every generated changelog
@@ -3722,7 +3722,7 @@ Write-Coverage -Category 'frontmatter-bom' -Checked $bomChecked `
     -Note "the first three bytes of every frontmatter-bearing shipped document (agent defs, manuals, personas, and the skill pages a plugin REGISTERS), held against a UTF-8 byte-order mark. Read as bytes because ReadAllText strips a BOM before any other check here can see it -- which is how adopt-config/SKILL.md shipped one in 4.1.0 and silently failed to register (#581). The subject is the BOM and not the presence of frontmatter: this repo deliberately tolerates a skill page without a 'name:' line. Measured at introduction: 69 documents across all four sets, 0 findings once that one BOM was stripped, 0 exemptions"
 
 # --- 27. the script layer is pure ASCII ------------------------------------------------------------------
-# THE RULE ALREADY EXISTED AND NOTHING ENFORCED IT. .claude/rules/language-layers.md has said "the script
+# THE RULE ALREADY EXISTED AND NOTHING ENFORCED IT. .claude/rules/script-encoding.md has said "the script
 # layer is ASCII, and a character the script must EMIT is written as a code point" since August 19, 2026,
 # and every .ps1 in this tree closes its own docstring with "Pure ASCII (repo convention for .ps1)". A
 # convention held up by whoever remembers it is the shape this repo keeps paying for; this is the check.
@@ -3770,14 +3770,14 @@ foreach ($sf in $asciiScripts) {
         "$(if ($total -gt 1) { ", $total in the file" }). Windows PowerShell 5.1 reads a BOM-less .ps1 as the" +
         " system ANSI code page, so this character decodes as two CP1252 characters -- silently, because a" +
         " mis-decoded string is still a string. Write it as a code point instead ([char]$cp), which is what" +
-        " .claude/rules/language-layers.md requires of the script layer. Do NOT add a BOM: the shared libs" +
+        " .claude/rules/script-encoding.md requires of the script layer. Do NOT add a BOM: the shared libs" +
         " are held byte-identical to their plugin mirrors, so the encoding would have to change in both.")
 }
 Write-Coverage -Category 'script-ascii' -Checked $asciiScripts.Count `
     -Note $(if ($asciiScripts.Count -eq 0) {
         'no .ps1 found under scripts/ or in any plugin -- a literal non-ASCII character anywhere in the script layer could not have been seen'
     } else {
-        "every .ps1 check 5 parses, held to the ASCII rule .claude/rules/language-layers.md states for the script layer. A literal non-ASCII character in a BOM-less .ps1 is decoded by Windows PowerShell 5.1 as two CP1252 characters, silently, and reaches whatever the script EMITS -- measured on a middot in entry-scaffold-lib.ps1 that came out wrong in every generated changelog template (August 19, 2026). A BOM is deliberately not a finding: on a .ps1 it is the fix, not the defect, and check 26 owns the files where one breaks something. Born green: 2 findings at introduction across all 158 tracked .ps1 files, both repaired rather than exempted, 0 exemptions"
+        "every .ps1 check 5 parses, held to the ASCII rule .claude/rules/script-encoding.md states for the script layer. A literal non-ASCII character in a BOM-less .ps1 is decoded by Windows PowerShell 5.1 as two CP1252 characters, silently, and reaches whatever the script EMITS -- measured on a middot in entry-scaffold-lib.ps1 that came out wrong in every generated changelog template (August 19, 2026). A BOM is deliberately not a finding: on a .ps1 it is the fix, not the defect, and check 26 owns the files where one breaks something. Born green: 2 findings at introduction across all 158 tracked .ps1 files, both repaired rather than exempted, 0 exemptions"
     })
 
 # --- 28. every '@'-import target resolves -----------------------------------------------------------------
@@ -3817,7 +3817,7 @@ Write-Coverage -Category 'script-ascii' -Checked $asciiScripts.Count `
 # WHAT IS DELIBERATELY NOT BUILT, because it has not bitten. The mirror image of the prose rule: a
 # wrapped paragraph beginning '@' at column 0 INSIDE an always-on document would be read by Claude Code
 # as an import, and the document after it lost. No instance exists -- the only prose line in the tree
-# sits in an archived release note nothing loads -- and .claude/rules/language-layers.md's standing rule
+# sits in an archived release note nothing loads -- and .claude/rules/script-encoding.md's standing rule
 # is that a risk which has not bitten is written down rather than built against. This comment is that
 # writing-down.
 #
@@ -5846,7 +5846,7 @@ if (Test-Path -LiteralPath (Join-Path $RepoRoot '.git')) {
         # `checked 761 -- 0 finding(s)` and CI, on a console whose code page differs, failed the SAME
         # commit with the finding. That inverts the guard -- it went blind on the developer machine
         # where such a name is created and spoke only after the push, with the object in the remote's
-        # store forever. `.claude/rules/language-layers.md` states the class and prescribes the repair:
+        # store forever. `.claude/rules/script-encoding.md` states the class and prescribes the repair:
         # `core.quotePath=true` plus Convert-GitQuotedPath, because every candidate code page agrees
         # below 0x80. The flag is FORCED rather than left to git's default, since a repo may set
         # core.quotepath in its own config and put the answer back at the mercy of the decoder.
@@ -5887,7 +5887,7 @@ if (Test-Path -LiteralPath (Join-Path $RepoRoot '.git')) {
                 Add-Error ("[tracked-name] '{0}' is tracked under a name containing {1}. A Windows checkout cannot write it, so `git clone` fails there -- and it is almost certainly a scratch artefact that a `git add -A` swept up rather than anything the tree wants. Remove it with `git rm`, and write scratch output to the scratchpad directory instead of to a path built by hand." -f (Format-SafePathToken -Value $tp -MaxLength 200), $tpClass)
             }
             Write-Coverage -Category 'tracked-name' -Checked $tpPaths.Count `
-                -Note "tracked path(s) held to being a name a Windows checkout can write -- $tpFindings finding(s) across three classes: a Unicode PRIVATE USE character (U+E000-U+F8FF), one of Windows' reserved characters, and a control character. THE FIRST IS THE ONE THAT BIT (September 14, 2026): a tool wrote to an absolute path, Windows substituted U+F03A for the drive colon, the path collapsed into ONE 53 KB filename in the repo root, and a 'git add -A' put it on main -- green through the lint gate, the test gate and CI, because nothing here had an opinion about what a path is CALLED. Not a .gitignore job: a pattern has to predict the mangled spelling, and not predicting it is the whole shape of the failure. THE SUBJECT IS WHAT GIT TRACKS rather than what is on disk -- an untracked scratch file is what a scratchpad is for, and a working-tree check would fire on every run made mid-task and be trained away. Born green: 717 paths, 0 findings, 0 exemptions. AND IT WAS BLIND ON HALF THE MACHINES IT RAN ON UNTIL #2109 (September 18, 2026): the read was 'ls-files -z', decoded by Windows PowerShell 5.1 with [Console]::OutputEncoding, so on cp850 that same U+F03A came back as three characters in no class at all -- the local gate said 'checked 761 -- 0 finding(s)' and CI failed the identical commit. A guard that only speaks after the push is inverted, because the push is where the damage becomes permanent. The wire is now held to ASCII ('core.quotePath=true') and decoded here (Convert-GitQuotedPath), the repair .claude/rules/language-layers.md prescribes for this whole class. WHAT IT DOES NOT REACH: history. A name already committed stays in every clone's object store, so this stops the next one and repairs no past one"
+                -Note "tracked path(s) held to being a name a Windows checkout can write -- $tpFindings finding(s) across three classes: a Unicode PRIVATE USE character (U+E000-U+F8FF), one of Windows' reserved characters, and a control character. THE FIRST IS THE ONE THAT BIT (September 14, 2026): a tool wrote to an absolute path, Windows substituted U+F03A for the drive colon, the path collapsed into ONE 53 KB filename in the repo root, and a 'git add -A' put it on main -- green through the lint gate, the test gate and CI, because nothing here had an opinion about what a path is CALLED. Not a .gitignore job: a pattern has to predict the mangled spelling, and not predicting it is the whole shape of the failure. THE SUBJECT IS WHAT GIT TRACKS rather than what is on disk -- an untracked scratch file is what a scratchpad is for, and a working-tree check would fire on every run made mid-task and be trained away. Born green: 717 paths, 0 findings, 0 exemptions. AND IT WAS BLIND ON HALF THE MACHINES IT RAN ON UNTIL #2109 (September 18, 2026): the read was 'ls-files -z', decoded by Windows PowerShell 5.1 with [Console]::OutputEncoding, so on cp850 that same U+F03A came back as three characters in no class at all -- the local gate said 'checked 761 -- 0 finding(s)' and CI failed the identical commit. A guard that only speaks after the push is inverted, because the push is where the damage becomes permanent. The wire is now held to ASCII ('core.quotePath=true') and decoded here (Convert-GitQuotedPath), the repair .claude/rules/script-encoding.md prescribes for this whole class. WHAT IT DOES NOT REACH: history. A name already committed stays in every clone's object store, so this stops the next one and repairs no past one"
         }
     } catch {
         # Same posture as the nested-worktree probe above: a git that will not answer is not a finding

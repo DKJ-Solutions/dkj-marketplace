@@ -402,7 +402,7 @@ try {
     # AND THE DETERMINISTIC HALF, which no console can change: the bytes are decoded here, by .NET,
     # against an explicit code page. Never by setting [Console]::OutputEncoding -- that setter is
     # console-WIDE and the gate runs every suite on one shared console, which is how inbound #821 stayed
-    # invisible (.claude/rules/language-layers.md states the prohibition outright).
+    # invisible (.claude/rules/script-encoding.md states the prohibition outright).
     . (Join-Path $RepoRoot 'scripts\lib\git-porcelain-lib.ps1')
     $ncName = 'docs/caf' + [char]0x00E9 + '-note.md'
     $ncSeen = [System.Text.Encoding]::GetEncoding(850).GetString([System.Text.Encoding]::UTF8.GetBytes($ncName))

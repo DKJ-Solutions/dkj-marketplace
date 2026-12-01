@@ -414,7 +414,7 @@ function Get-GateTreeMovedNote {
 
         BOTH VERDICTS ARE WORTH LESS, IN OPPOSITE DIRECTIONS:
           - A RED is not trustworthy, and that is the expensive half. A false red reads as a real
-            defect -- this repo's own language-layers rule tells a session in so many words that a
+            defect -- this repo's own script-encoding rule tells a session in so many words that a
             suite which is red under the gate is reporting a REAL defect until proven otherwise -- so
             whoever meets one has a documented reason to go hunting for a bug that is not there.
           - A GREEN is not evidence. The pass is real for whatever mixture of trees the run saw, and

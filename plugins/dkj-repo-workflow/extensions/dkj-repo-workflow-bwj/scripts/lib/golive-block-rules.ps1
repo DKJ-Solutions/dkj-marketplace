@@ -273,7 +273,7 @@ function Get-GoLiveBlockText {
         ones are its translation, for a task written in English.
 
         Non-ASCII characters are composed from code points, because this file is read by Windows
-        PowerShell 5.1 as the system ANSI code page (language-layers.md).
+        PowerShell 5.1 as the system ANSI code page (script-encoding.md).
     #>
     param([ValidateSet('nl', 'en')][string]$Language = 'nl')
 
