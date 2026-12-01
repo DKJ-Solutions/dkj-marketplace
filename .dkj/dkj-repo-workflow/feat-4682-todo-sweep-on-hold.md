@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Issue #4682 (inbound): a Todo card whose intake says "a decision comes first" belongs in the
+board's `On Hold` section, not in `2. In Progress`, because nobody works on it. `On Hold` has no
+stage code, so the move script needs a route by name.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-section-lib.ps1`: `Find-SectionGidByName` (exact, trimmed, case-insensitive; throws on
+  none and several); `Invoke-AsanaTaskMove` takes `-Section` or `-SectionName`, exactly one.
+  `Find-SectionGid` unchanged.
+- [x] `move-asana-task.ps1` and its skill page: the `-SectionName` route, with an `On Hold` example.
+- [x] `asana-dave-todo-sweep`: "a decision comes first" moves to `On Hold` (fallback `-Section 2`
+  where the board has none, named in the close-out); step 4, the close-out and "What it never
+  does" name `On Hold` as the third target.
+- [x] `bwj-asana-move-task.tests.ps1`: 12 asserts for the name route.
 
 ### TEST
 
+- [x] `bwj-asana-move-task.tests.ps1`: 51 pass, 0 fail; `dkj-repo-workflow-bwj.tests.ps1`: all
+  asserts pass.
+
 ### DEPLOY: feat/4682-todo-sweep-on-hold
 
-**Score:**
+`asana-dave-todo-sweep` now moves a card whose intake says "a decision comes first" to the board's
+`On Hold` section instead of `2. In Progress`, and `move-asana-task` can reach a section without a
+stage code by name: `-SectionName 'On Hold'` (#4682).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+Whoever sweeps their Asana Todo column no longer has to move decision-first cards out of
+`2. In Progress` by hand: they land in `On Hold`, where they wait for the answer.
+
+**Score:** 3
 
 #### Pull Request
 
