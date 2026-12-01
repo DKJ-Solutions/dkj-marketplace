@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Name every admin server and dev-preview-watch process on this machine that has outlived the run that
-    started it, with its memory and the line that stops it (#3620). Reports; stops nothing.
+    started it, with its memory and the line that stops it (#3620). Reports; with -Stop it stops them too (#4657).
 
 .DESCRIPTION
     MEASURED OCTOBER 28, 2026 (#3620): a ship-pr killed for low memory mid-gate left 26 admin servers and
@@ -16,8 +16,18 @@
     ITS TWO CALLERS are admin-processes-sessioncheck.ps1, so a session is told at start, and tidy-machine's
     lane 13, which lists the same thing on demand.
 
-    IT STOPS NOTHING. A process is not a merge proof, and tidy-machine's authority split (Dave, September
-    10, 2026) lets it act on those alone. The Stop-Process line it prints is the reader's.
+    WITHOUT -Stop IT STOPS NOTHING, and prints the Stop-Process line for the reader. WITH -Stop (#4657) it
+    stops every orphan and stale finding, as a process TREE (taskkill /T /F), then checks each pid is gone.
+    The owner decided on #4657 that an orphan or stale verdict is proof enough for THESE TWO PROCESS KINDS
+    ONLY (admin servers and dev-preview watchers): measured on a consumer, three leftover processes (about
+    200 MB) piled up unseen because nobody ran the printed lines. A process is still not a merge proof, so
+    tidy-machine's authority split (Dave, September 10, 2026) still governs everything else it touches
+    (branches, worktrees, stashes, fixtures). Live and unreadable processes are never touched. Where the
+    install register could not be read nothing is called stale, so only orphans are stopped then.
+
+    With -Stop the output is one `[OK] stopped N leftover admin process(es), about X MB.` line for those
+    that went, and a `[WARN] pid ... would not stop: <reason>` line with its Stop-Process line for each
+    that survived.
 
     A process whose command line this run cannot read -- another security context, elevated or sandboxed
     -- is counted and said, never judged: "not ours" would be a guess.
@@ -33,11 +43,21 @@
 .PARAMETER ProcessTableJson
     (Fixtures) a JSON file holding the process table to judge instead of this machine's: an array of
     { ProcessId, ParentProcessId, Name, CommandLine, Ticks, WorkingSetMB }.
+
+.PARAMETER Stop
+    Stop each orphan and stale finding as a process tree and verify it went (#4657). Without it the check
+    only reports. Never touches live or unreadable processes.
+
+.PARAMETER SurvivingPidsForTest
+    (Fixtures) with -ProcessTableJson -Stop, no real process is ever killed: every finding counts as
+    stopped unless its pid is listed here, in which case it counts as having survived.
 #>
 [CmdletBinding()]
 param(
     [string]$UserHomeOverride = '',
-    [string]$ProcessTableJson = ''
+    [string]$ProcessTableJson = '',
+    [switch]$Stop,
+    [int[]]$SurvivingPidsForTest = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -114,12 +134,91 @@ foreach ($r in $shells) {
     switch ($v.Class) {
         'unreadable' { $unreadable++; $unreadableMB += [double]$r.WorkingSetMB }
         'live'       { $live++ }
-        { $_ -in 'orphan', 'stale' } { $findings += [pscustomobject]@{ Pid = [int]$r.ProcessId; MB = [double]$r.WorkingSetMB; Verdict = $v } }
+        { $_ -in 'orphan', 'stale' } { $findings += [pscustomobject]@{ Pid = [int]$r.ProcessId; Ticks = [long]$r.Ticks; MB = [double]$r.WorkingSetMB; Verdict = $v } }
+    }
+}
+
+function Stop-AdminProcess([int]$ProcessId, [long]$Ticks) {
+    # Returns '' when the pid is gone, otherwise the reason it is not. taskkill /T walks the tree (the
+    # cmd.exe a server runs under, anything it spawned), which Stop-Process cannot; it writes to stderr,
+    # so its call is bracketed with EAP=Continue, as Stop-NativeProcessTree does. Not dot-sourced from
+    # native-capture-lib: that function is internal to a lib this mirrored check does not carry.
+    #
+    # THE PID IS RE-READ BEFORE THE KILL. Windows reuses pids, and the verdict was formed on a snapshot:
+    # a process that ended since then may have handed its pid to an unrelated one, and taskkill /T would
+    # take that one's whole tree. So the pid must still carry the creation time the snapshot judged; if it
+    # has gone, or now names a different process, the judged one has already ended and nothing is touched.
+    try {
+        $now = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $ProcessId" -Property ProcessId, CreationDate -ErrorAction Stop
+    } catch {
+        return (Format-SafeProseToken -Value ('its identity could not be re-read before the stop: ' + [string]$_.Exception.Message))
+    }
+    if (-not $now) { return '' }
+    if ($Ticks -le 0 -or -not $now.CreationDate) { return 'its creation time is unreadable, so its identity cannot be confirmed -- not stopped' }
+    if ($now.CreationDate.ToFileTimeUtc() -ne $Ticks) { return '' }
+    $reason = ''
+    $prevEap = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $tk = @(& taskkill.exe '/PID' "$ProcessId" '/T' '/F' 2>&1 | ForEach-Object { [string]$_ })
+        $reason = (($tk | Where-Object { $_.Trim() } | Select-Object -First 1) -as [string])
+    } catch {
+        $reason = [string]$_.Exception.Message
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+    # ONE WAIT BUDGET FOR THE WHOLE RUN, not two seconds per pid: the session hook runs this inside a
+    # dispatcher whose timeout covers every session check, and #3620 measured 26 leftovers at once.
+    while ($true) {
+        if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) { return '' }
+        if ($script:StopWaitLeftMs -le 0) { break }
+        Start-Sleep -Milliseconds 200
+        $script:StopWaitLeftMs -= 200
+    }
+    if (-not $reason) { $reason = 'still running after taskkill /T /F' }
+    return (Format-SafeProseToken -Value $reason)
+}
+
+$survivors = @()
+$stoppedCount = 0; $stoppedMB = 0
+$script:StopWaitLeftMs = 4000
+# taskkill /T takes the whole tree below a pid, so a finding that is an ANCESTOR of this run would take
+# this run (and the session above it) with it. Read from the same snapshot; bounded against a cycle.
+$ownAncestors = @()
+$walk = [int]$PID
+for ($hop = 0; $hop -lt 64 -and $table.ContainsKey($walk); $hop++) {
+    $walk = [int]$table[$walk].ParentId
+    if ($walk -le 0 -or $ownAncestors -contains $walk) { break }
+    $ownAncestors += $walk
+}
+if ($Stop -and $findings.Count -gt 0) {
+    foreach ($f in $findings) {
+        if ($ProcessTableJson) {
+            # FIXTURE MODE: never touch a real process; the test says which pids survive.
+            $why = $(if ($SurvivingPidsForTest -contains $f.Pid) { 'listed as surviving (fixture)' } else { '' })
+        } elseif ($f.Pid -eq $PID) {
+            $why = 'this is the checking process itself'
+        } elseif ($ownAncestors -contains $f.Pid) {
+            $why = 'it is an ancestor of the checking process, so its tree holds this run'
+        } else {
+            $why = Stop-AdminProcess -ProcessId $f.Pid -Ticks $f.Ticks
+        }
+        if ($why) { $survivors += [pscustomobject]@{ Finding = $f; Reason = $why } }
+        else { $stoppedCount++; $stoppedMB += $f.MB }
     }
 }
 
 if ($findings.Count -eq 0) {
     Write-Host "[OK] no admin process has outlived the run that started it ($live running as they should)."
+} elseif ($Stop) {
+    if ($stoppedCount -gt 0) {
+        Write-Host "[OK] stopped $stoppedCount leftover admin process(es), about $([int]$stoppedMB) MB."
+    }
+    foreach ($s in @($survivors | Sort-Object -Property { $_.Finding.MB } -Descending)) {
+        $f = $s.Finding
+        Write-Host ("  [WARN] pid {0}, {1} MB -- {2} from {3} would not stop: {4}" -f $f.Pid, [int]$f.MB, $f.Verdict.Kind, $f.Verdict.Where, $s.Reason)
+        Write-Host ("         Stop-Process -Id {0} -Force" -f $f.Pid)
+    }
 } else {
     $total = ($findings | Measure-Object -Property MB -Sum).Sum
     Write-Host "[WARN] $($findings.Count) admin process(es) outlived the run that started them, holding about $([int]$total) MB:"
