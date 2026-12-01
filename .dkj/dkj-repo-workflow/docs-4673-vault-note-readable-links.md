@@ -44,7 +44,7 @@ which buries the note's name in percent-encoding. Verified on pickup: no file in
 `dkj-specialists-lifehub` says how to name a vault note in a reply, and five report steps said only
 "in the vault, the file's name". One canonical rule in Ian's manual (where the vault rules already
 live and every vault skill already points), a pointer in Onyx's manual, and a one-clause pointer in
-each vault-mode skill's report step rather than nine copies of the rule.
+each vault-mode skill's report step rather than ten copies of the rule.
 
 ### CREATE
 

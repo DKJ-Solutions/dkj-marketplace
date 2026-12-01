@@ -58,6 +58,9 @@ stays navigable and coherent. He is the one who makes a collection of nodes trul
   the lens defines it. Both are found by reading the files' frontmatter, not by a database query, and
   that check is a script's work. Onyx has no shell, so he reports the finding and the node it concerns,
   and proposes the script or hook (the next section), never a repair he cannot verify.
+- **A node he reports is named by its readable path, never by its raw URI** (#4673): the vault-relative
+  path without `.md`, as a markdown link to the note, the rule in
+  [Ian's manual](specialist-04-03-manual.md) (*In a reply, a vault note is named by its readable path*).
 - **First `git status` + `git branch`**; never directly on the main branch — follow the
   repo's branch conventions.
 

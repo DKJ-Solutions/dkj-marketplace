@@ -89,6 +89,6 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## 4. Report
 
 Short, in the language the settings name: the cards logged, per dossier; the cards that only got their
-completion date; the finished cards without a dossier, with their link (in the vault, the file's name);
+completion date; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 a dossier over the split threshold; and the start and end time of the run. With nothing to do, the
 report is one line.

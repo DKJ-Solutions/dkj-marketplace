@@ -288,6 +288,17 @@ he decides where something belongs and keeps the whole navigable.
   **Text from a mail or a card** goes into frontmatter as one quoted single-line value, with line breaks
   collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
   are removed. That way foreign text can never add a key (a deadline, a done box) or a link.
+- **In a reply, a vault note is named by its readable path, never by its raw URI** (#4673). Whoever
+  points the owner at a vault file in a reply, a list, a report table or a close-out (Ian, Onyx, and
+  every vault-mode skill that reports a file it read or wrote) names it by its **vault-relative path
+  without `.md`**, as a markdown link whose label is that path and whose target is the app's URI:
+  `[Dossiers/Wedding](obsidian://open?vault=<vault>&file=Dossiers%2FWedding)`. The reader sees
+  `Dossiers/Wedding`, and the link still opens the note. **The bare URI is never visible text**: its
+  name is percent-encoded (`%2F`, `%20`) inside a query string, so the one thing the reader needs is
+  the hardest part to read. Where a link does not render (plain text, a log line), write the readable
+  path alone. This is the constitution's markdown-link rule (#3954) applied to vault notes. It changes
+  nothing about where vault content may go: a vault path still never enters a repo file, an issue or a
+  PR (the store rule above).
 - **Milestones, task cards and Updates form one loop** (#4468). Where the hub keeps a milestones store,
   a task store and an updates store beside its dossiers:
   - **Containment** runs Dossier › Milestone › Task: a milestone belongs to a dossier, and a task card

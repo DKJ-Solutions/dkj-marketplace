@@ -111,7 +111,7 @@ The original stays as it is: [`tasks-to-dossier`](../tasks-to-dossier/SKILL.md) 
 ## 4. Report
 
 **Cards that turned Verlopen come first**, one line each with the title, the deadline and the link (in
-the vault, the file's name), so the first lines of the run's summary carry them wherever it lands. Then,
+the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673), so the first lines of the run's summary carry them wherever it lands. Then,
 short: how many cards moved and to which phase, the yearly copies created with their new deadline, and
 the start and end time of the run. With nothing to do, the report is one line. Write it in the language
 the settings name.

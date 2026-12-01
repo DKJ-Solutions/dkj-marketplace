@@ -102,4 +102,4 @@ A safety net for edits made by hand in Notion or in the vault, which no writer c
    owner.
 
 **Report** in the language the settings name: how many dossiers were counted, how many changed, and every
-page over the threshold with its count.
+page over the threshold with its count. A vault file named in the report is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673).

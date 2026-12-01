@@ -165,7 +165,7 @@ owner answers when it suits them; the next sweep picks it up.
 
 Short, in this shape, in the language the settings name:
 
-- a table with per thread: subject, specialist, the link, or in the vault the file's name (or `-`), and `archived`,
+- a table with per thread: subject, specialist, the link (or `-`), or in the vault its readable path, never the raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673), and `archived`,
   `stays: <reason>` or `waits on a decision: <the question>`;
 - one line with the count per specialist, the number of threads that stayed, and the run time of the
   whole sweep (start and end time).

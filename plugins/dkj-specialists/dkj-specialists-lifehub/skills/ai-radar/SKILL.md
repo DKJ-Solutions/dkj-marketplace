@@ -104,4 +104,4 @@ hand it the items still awaiting a verdict, and record the finding and advice it
 - **The vault lives outside git**: nothing from the dossier is copied into a repo file, a GitHub issue
   or a pull request.
 - **The summary is short:** per source how many new items and how many additions, and the new items'
-  names. A source that could not be read is named.
+  names. A source that could not be read is named. A vault file named in the report is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673).

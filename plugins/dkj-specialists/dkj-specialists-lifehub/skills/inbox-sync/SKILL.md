@@ -101,5 +101,5 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
 ## 4. Report
 
 Short, in the language the settings name: per new card its title, its deadline (or none), its dossier
-(or none) and its link (in the vault, the file's name); the number of threads that already had a card;
+(or none) and its link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673); the number of threads that already had a card;
 and the start and end time of the run. With nothing new, the report is one line.
