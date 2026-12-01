@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**5 / 9 minor entries** <!-- pending-tally -->
+**6 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4684-dossier-event-updates · 20261201-155807Z
+
+Ian's manual ([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md))
+now states the general dossier rule rather than only its task-card case: every event becomes a dated
+Update with its original date, the summary is refreshed in the same step, "last updated" derives from the
+newest Update, lasting facts stay in the body, "waiting on something" means waiting on someone else, and a
+dossier page shows the past year of Updates.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub user no longer has to keep this rule in the hub's own rules folder: every writer of Updates,
+`inbox-sweep` included, follows it from the shared manual, and the local copy can shrink to a reference.
+
+**Score:** 3
+
+#### Pull Request
+
+Every dossier event becomes a dated Update; summary and last-updated follow
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4690](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4690)
+
+---
 
 ### DEPLOY: feat/4682-todo-sweep-on-hold · 20261201-152115Z
 
