@@ -50,10 +50,12 @@ close-out with the store it belongs to. Under doubt, read the card in full at st
 Run [`asana-intake`](../asana-intake/SKILL.md) on the card, all five steps. It ends in exactly one
 outcome:
 
-- **Already resolved:** no issue and no move. The draft closing comment goes in the chat, for the
-  owner to post.
-- **No repo change** (an act outside the code, a decision, an Asana-only chore): no issue and no move.
-  Name who has to act.
+- **Already resolved:** no issue. The card goes **straight to `3.`** (`3. Waiting for review`) through
+  step 4 with `-TaskGid <gid> -Section 3`, and the draft closing comment goes in the chat, for the owner
+  to post. Then the next card.
+- **No repo change, and the problem still stands** (an act outside the code, a decision, an Asana-only
+  chore): no issue, but the card is picked up all the same, so it goes to `2. In Progress` through step 4
+  with `-TaskGid <gid> -Section 2`. Name who has to act. Then the next card.
 - **Issue needed:** go on to step 3.
 
 ### 3. File it -- the known route
@@ -64,17 +66,21 @@ That path also moves the card to the section the stage map calls `Filed` (or ski
 card is not on this board); step 4 then moves it on.
 Where the intake found an open issue that already links this card, take that one and file nothing.
 
-### 4. Card to `2. In Progress`
+### 4. Move the card
 
-The moment the card is picked up (it has its issue), **read its assignee once more**: a card reassigned
+Every move in this loop goes through this step: to `2. In Progress` the moment the card is picked up
+(it has its issue, or step 2 found work outside the repo), to `3.` when step 2 found it already
+resolved. Before the move, **read its assignee once more**: a card reassigned
 since step 0 is no longer the owner's, and is left where it is. Then move it:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/move-asana-task.ps1" -Section 2 -Issue <n>
 ```
 
+A card with no issue is moved by its GID instead: `-TaskGid <gid>`, with `-Section 2` or `-Section 3`.
+
 Without `ASANA_PAT` in the environment, make the same move through the Asana MCP: `update_tasks` with
-`add_projects: [{project_id: <board>, section_id: <the "2." section>}]`. Read the card back and say which
+`add_projects: [{project_id: <board>, section_id: <the target section>}]`. Read the card back and say which
 section it is in. Where the script prints `[SKIP]` (not on this board, or no single Asana link on the
 issue), say so in the close-out rather than forcing the move.
 
@@ -94,7 +100,8 @@ Then back to the trunk, and the next card from the list, in the same turn.
 ## The close-out, once, after the last card
 
 One line per card, in board order: the card's name, the outcome (issue `#<n>` built / parked for review
-/ waiting on the requester, already resolved, no repo change, other store), and for a visible park the
+/ waiting on the requester; already resolved, moved to `3.`; no repo change, moved to `2.` with who acts;
+other store), and for a visible park the
 preview URL as a markdown link on a line of its own. Under it, every drafted question or closing comment
 for the owner to send.
 
@@ -105,7 +112,8 @@ for the owner to send.
   session's.
 - **Create a second Asana task** for a card that already exists.
 - **Push to the live theme, or open a PR on work that has to be judged by eye.**
-- **Move a card it did not pick up**: a resolved, no-change or other-store card stays where it was.
+- **Move a card to any section but `2.` or `3.`**, or move an other-store card at all: that one stays in
+  `1. Todo`.
 
 ## Important
 
