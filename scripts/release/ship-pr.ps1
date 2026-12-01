@@ -2482,7 +2482,9 @@ if ($HandOff -and $clearance.Clearable) {
     }
     Write-Host "ship-pr: -HandOff -- PR #$pr is armed; merge-on-green merges it and fold-on-merge folds it once the required check is green. Not waiting here." -ForegroundColor Green
     if (Test-FunctionDefined 'Write-CloseOutReceipt') {
-        Write-CloseOutReceipt -Cite "PR #$pr (armed, merges via merge-on-green)" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests)
+        # FILLED IN, not a template (#4654): the run knows the PR, the issues and the clearance.
+        Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests) `
+            -Done (Get-ShipReceiptDone -Pr $pr -Outcome armed -Resolves $Resolves)
     }
     exit 0
 }
@@ -4125,8 +4127,12 @@ PR that is already queued is a no-op gh reports on its own terms.
     # THE RECEIPT SHAPE IS THE LAST THING ON SCREEN (issue #1884), on this ending as much as on the
     # merged one below: a queue ship closes out too, and its receipt is the harder of the two to keep
     # short, because the run has just printed a page about what the queue will do next.
+    # The verdict follows the fold line above (#4654): where nothing folds the entry, the session still
+    # owes that fold, so it is told not to clear rather than handed the fixed 'can be cleared'.
+    $queueHold = if ($ciFold.Recovered) { '' } else { "fold the entry by hand once PR #$pr lands (the command is above)" }
     if (Test-FunctionDefined 'Write-CloseOutReceipt') {
-        Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests)
+        Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests) `
+            -Done (Get-ShipReceiptDone -Pr $pr -Outcome queued -Resolves $Resolves) -HoldReason $queueHold
     }
     exit 0
 }
@@ -5001,5 +5007,6 @@ if (-not $watchNarrowed) {
 # block above is conditional, so anything placed inside it would be absent from exactly the quiet,
 # everything-green ship that is most likely to be closed out from memory.
 if (Test-FunctionDefined 'Write-CloseOutReceipt') {
-    Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests)
+    Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests) `
+        -Done (Get-ShipReceiptDone -Pr $pr -Outcome merged -Resolves $Resolves)
 }

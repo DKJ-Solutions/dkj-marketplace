@@ -34,7 +34,8 @@ A setting a skill marks optional stays optional: a missing key is the same as a 
 - **The vault lives outside git.** It is the owner's own content (a synced folder, not a checkout), so
   nothing from it is copied into a repo, an issue or a pull request.
 - **This page is about reading settings only.** What a skill *writes* (rows, pages, cards,
-  files) is each skill's own step, and that step says which store it writes to; this page deliberately
+  files) is each skill's own step, and that step says which store it writes to (the rule for a vault
+  write's properties is [`vault-schema.md`](vault-schema.md), #4656); this page deliberately
   keeps no per-skill list of them, because every branch that moved a skill had to edit the same line
   (#4595). So a skill whose write still goes to Notion keeps the Notion connector in its stop line, for
   the write, and not for the settings.

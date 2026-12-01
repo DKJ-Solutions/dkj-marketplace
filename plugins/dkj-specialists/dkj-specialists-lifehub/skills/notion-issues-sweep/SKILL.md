@@ -76,7 +76,7 @@ Name the specialist per issue.
    *duplicate*), the closed date (today), and **one closing line** at the bottom of its body saying what
    was changed, or for *not planned* and *duplicate*, why (and which issue it duplicates). In Notion
    these are the row's properties and page body; **in the vault it is one edit of the file**: the three
-   frontmatter keys, and the line appended below the body.
+   frontmatter keys, and the line appended below the body. A vault write, this edit or a new issue file, is made under the Issues database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the

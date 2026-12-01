@@ -65,7 +65,7 @@ and take the phase that count belongs to:
 **Only ever forward.** Write the new phase only when it is **nearer** than the card's current one. A card
 the owner pulled forward by hand (a deadline next month, but placed in Vandaag) stays where they put it.
 A card with no phase yet gets the one from the table. In a vault the write changes the phase key in the
-frontmatter and nothing else in the file.
+frontmatter and nothing else in the file. A vault write, this key or a copied card, follows the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 
 **A card without a deadline is left alone**: its phase is the owner's. **This skill never fills in,
 moves or derives the deadline of an existing card** ([Ian's manual](../../manuals/specialist-04-03-manual.md),

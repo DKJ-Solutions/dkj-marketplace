@@ -2,7 +2,65 @@
 
 ## [Unreleased]
 
-**5 / 9 minor entries** <!-- pending-tally -->
+**7 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4656-vault-schema-file · 20261201-094109Z
+
+The lifehub skills and specialists that write into a markdown vault now read that database's schema
+file first, where the consumer exports one: they follow each property's description and write a choice
+value only if the schema lists it, reporting any other. Without a schema file nothing changes. The rule
+is written once in
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md),
+beside `settings-lookup.md`, and every vault writer links to it (#4656).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner on a markdown vault who exports their database schemas gets the same guard Notion
+gives: no skill writes a select value that is not in the list, so a typo or invented option no longer
+lands silently in a card.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub vault writers follow a per-database schema file for field rules and choice values
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4660](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4660)
+
+---
+
+### DEPLOY: fix/4654-filled-closeout-receipt · 20261201-093229Z
+
+`ship-pr` no longer prints a close-out template with blanks: it prints the finished receipt line, for
+example `Shipped PR #83: merged and folded (closes #81). Session can be cleared.`, under a heading that
+says to reply with that line and at most `Filed #<n>.`. The clearance verdict is one of two fixed
+phrases, `Session can be cleared.` or `Do not clear: <reason>.` (the merge-queue ending says the latter
+where nothing folds the entry). Built in `Write-CloseOutReceipt -Done/-HoldReason` with
+`Get-ShipReceiptDone` and `Get-CloseOutVerdict` in `closeout-lib.ps1` (#4654).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Whoever runs the workflow gets a close-out after every shipped PR that is one line naming the PR, the
+issues it closed and whether the session can be cleared, instead of a summary they have to read to find
+that answer.
+
+**Score:** 3
+
+#### Pull Request
+
+ship-pr prints a filled-in close-out receipt with a fixed clearance verdict
+
+Plugins: dkj-repo-workflow, dkj-specialists-alpha
+
+[PR #4659](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4659)
+
+---
 
 ### DEPLOY: feat/asana-dave-todo-sweep · 20261201-091016Z
 

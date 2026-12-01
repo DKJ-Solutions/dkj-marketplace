@@ -84,7 +84,7 @@ back at once, without asking first:
   folder, named by the settings' pattern under that same rule. Its keys are the
   frontmatter keys of the existing card files, never assumed (an empty folder: no card, said in one
   line), and the link key the settings name holds
-  the Agenda file as a wikilink with its path (`[[folder/Name|Name]]`). **Agenda and Tasks on different
+  the Agenda file as a wikilink with its path (`[[folder/Name|Name]]`). **A vault file, Agenda row or Tasks card, is written under that database's schema file** where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656). **Agenda and Tasks on different
   stores** (one in Notion, one in the vault): create no card, and say so in one line, because neither
   store can link to the other.
   **Check for a duplicate first, so a second run does not create the card again.** In Notion the Agenda
