@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**8 / 12 minor entries** <!-- pending-tally -->
+**9 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4658-warn-stale-instructions-after-sync · 20261201-101619Z
+
+When `trunk-sync-sessionprep` fast-forwards the trunk at session start and the move changed an always-on
+instruction file -- the root `CLAUDE.md`, a file it imports inside the repo, or an unscoped
+`.claude/rules/*.md` -- it now adds a `[WARN]` line naming them and saying `/clear` loads the new text.
+Until now such a session silently ran on the instructions from before the sync, a dead import included
+(`Get-ChangedInstructionFile` in `trunk-sync-lib.ps1`, #4658).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A session that starts on a trunk the sync just moved is told when its rules are out of date, instead of
+quietly working without a persona or rule that the update brought in.
+
+**Score:** 3
+
+#### Pull Request
+
+trunk-sync-sessionprep warns when a fast-forward changed instructions the session already read
+
+Plugins: dkj-repo-workflow
+
+[PR #4662](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4662)
+
+---
 
 ### DEPLOY: feat/4657-stop-leftover-admin-processes · 20261201-100354Z
 
