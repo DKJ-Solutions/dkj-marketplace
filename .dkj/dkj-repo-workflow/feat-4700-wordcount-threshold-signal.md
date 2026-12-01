@@ -41,17 +41,31 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `dossier-wordcount` SKILL.md: the intro calls the threshold a signal, not a hard limit; Mode 1 step 3 asks per page over it for either a split along a section that is its own topic or one line on why it stays long, never a split sized to the number.
+- [x] Ian's manual (04-03): the word-ceiling rule mirrors the same wording.
+- [x] `count-words.ps1`: the `OVER:` line no longer tells the writer to propose a split (ASCII only; the suite asserts only its `OVER` prefix).
 
 ### TEST
 
+- [x] Read back against the issue's three proposal bullets; `ship-pr` runs the gates and the `dossier-wordcount` suite.
+
 ### DEPLOY: feat/4700-wordcount-threshold-signal
 
-**Score:**
+`dossier-wordcount` now treats a dossier's split threshold as a signal, not a hard limit: a page over it
+is flagged with either a split along a section that is a topic of its own or one line on why it stays
+long, and a split sized only to get under the number is never proposed
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/dossier-wordcount/SKILL.md),
+[#4700](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4700)). Ian's manual says the same.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner no longer gets split proposals for long dossiers that are fine as they are (a coherent
+piece of advice, a finished dossier, a closed log); a hub that carried this rule on its own rules page
+can drop it once this release lands.
+
+**Score:** 3
 
 #### Pull Request
 

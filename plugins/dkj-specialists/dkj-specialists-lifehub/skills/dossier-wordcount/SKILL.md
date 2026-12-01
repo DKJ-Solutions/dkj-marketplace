@@ -7,7 +7,9 @@ description: >-
 # /dossier-wordcount: the word count follows the page
 
 **Ian (04-03, Information Architect) owns this skill.** A dossier's word count tells the owner which
-page nears the limit and must be split into child dossiers. A count nobody updates is enforced against a
+page has grown past the threshold and is worth a look. **The threshold is a signal, not a hard limit**
+(#4700): a dossier may stay above it when there is a good reason, and a split sized only to get under the
+number is not wanted. A count nobody updates is enforced against a
 stale number, which is worse than no number at all: measured in a consumer, a dossier grew from about 110
 to about 1,430 words in one session while its property still read 110 (#4371). Notion cannot compute it
 either, because a formula property cannot read the page body. So **the writer recounts**, in the same
@@ -73,10 +75,17 @@ The closing step of **every** write into a dossier's page body, by Ian or by a s
 2. Set the property the settings name to that count, in the same pass: with `notion-update-page` in
    Notion, or in the vault as one edit of that frontmatter key (added when the file has none). Only that
    property is touched; the body and every other key stay byte for byte.
-3. **Over the threshold:** say so in the close-out, one line per page: its title, the count, the
-   threshold, and a proposed split (which sections become which child dossiers). Propose it; do not
-   leave it for later, and do not split without the owner, because which child dossiers to make is a
-   judgement about content.
+3. **Over the threshold:** flag it in the close-out, one line per page: its title, the count, the
+   threshold, and **one** of two things (#4700):
+   - **a proposed split**, along a section that is a topic of its own (which sections become which
+     child dossiers); or
+   - **one line on why it stays long**: one coherent piece of advice that loses meaning when cut, a
+     finished or historical dossier, or a closed log (one month of collected items, say).
+
+   Never propose a split sized only to get under the number: measured in a consumer, four splits of
+   dossiers between about 1,600 and 2,700 words were each cut to the threshold rather than along a
+   topic, and the owner declined all four. Do not leave the flag for later, and do not split without the
+   owner, because which child dossiers to make is a judgement about content.
 
    **The shape of a split** (#4564). A long dossier is written in `## ` sections of roughly equal
    weight, so it can be split along them. At the split, each large section becomes a child dossier:
