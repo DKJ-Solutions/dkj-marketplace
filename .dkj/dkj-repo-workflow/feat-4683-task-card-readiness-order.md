@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Inbound #4683: a consumer hub kept a readiness-and-order rule for task cards that no lifehub manual
+carried. Its home is Ian's manual beside #4399; `task-phases` moves phases but orders no cards, so it
+needs no change. Small-change lane: one manual bullet, no script, skill or guardrail.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet after #4399 -- SMART readiness, deadline-first ordering per column,
+  and the 7-day rule for a not-ready card.
 
 ### TEST
 
+- [x] Read back against #4683: all four points of its What are carried; its out-of-scope (property
+  names, the owner's priority scale) is left to the hub's settings.
+
 ### DEPLOY: feat/4683-task-card-readiness-order
 
-**Score:**
+Ian's manual now carries the rule a consumer hub kept on its own: a task card is ready once its four
+SMART answers and its Deadline are filled, and a board column sorts by earliest deadline first, ready
+before not-ready on an equal deadline, and no deadline last. A not-ready card due within 7 days makes
+gathering its missing answers that card's top priority (#4683).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub user whose hub kept this rule locally can trim it to a reference once they take this
+release; any other hub's sessions now order and chase cards the same way.
+
+**Score:** 2
 
 #### Pull Request
 
