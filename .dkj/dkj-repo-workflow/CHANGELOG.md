@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**4 / 7 minor entries** <!-- pending-tally -->
+**4 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4686-split-language-layers · 20261201-145103Z
+
+The repo's language rule now holds only the language rules (8 KB, down from 17.5 KB); the script
+encoding rules have their own rule, loaded for `.ps1` files, and the CI ruleset's history moved to
+the system administrator's lens (#4686).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- these are this repo's own rules and lens; nothing a plugin user takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+Split language-layers.md: script-encoding rules and ruleset history move out
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #4691](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4691)
+
+---
 
 ### DEPLOY: feat/4683-task-card-readiness-order · 20261201-143536Z
 
