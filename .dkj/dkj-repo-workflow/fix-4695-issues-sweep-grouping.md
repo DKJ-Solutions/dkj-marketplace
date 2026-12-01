@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Inbound #4695: `notion-issues-sweep` was the one vault writer that did not apply a declared grouping
+(#4670). Verified on `main`: step 3 wrote a new issue flat and counted the next number in "the folder"
+only.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Step 3 of `notion-issues-sweep`: a new issue goes in the declared grouping subfolder (year of the
+  opened date expected), the next number counts the direct subfolders, and a close moves a file only
+  when it changes the grouping field itself.
 
 ### TEST
 
+- [x] Prose-only change to one skill page; the integrity gate and the suites run in `ship-pr`.
+
 ### DEPLOY: fix/4695-issues-sweep-grouping
 
-**Score:**
+`notion-issues-sweep` now files a new vault issue into the Issues store's declared grouping subfolder
+(the year of the opened date is the expected one), the way every other vault writer already did since
+#4670. The next issue number counts the files in the subfolders too, so a grouped store never hands
+out a number twice, and closing an issue does not move its file ([#4695](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4695)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner whose Issues store is grouped no longer gets new issues flat beside the `.base`, nor a
+duplicate issue number.
+
+**Score:** 3
 
 #### Pull Request
 
