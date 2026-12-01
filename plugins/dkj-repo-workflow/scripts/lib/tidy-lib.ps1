@@ -876,7 +876,13 @@ function Get-AdminProcessVerdict {
     }
     # ANCHORED TO THE INVOCATION'S SHAPE -- the interpreter, its own -Switch [value] options, then -File and
     # the script -- so a -Command that merely MENTIONS the script is not taken for one running it.
-    $shape = '^\s*"?[^"]*?\b(?:powershell|pwsh)(?:\.exe)?"?(?:\s+-(?!File\b)[A-Za-z]+(?:\s+[A-Za-z0-9]+)?)*\s+-File\s+"?(?<script>[^"]*?\\(?<kind>serve-general-pages|dev-preview-watch)\.ps1)(?:"|\s|$)'
+    #
+    # AND SINCE #4657, WHEN THE VERDICT CAN END IN A STOP, TWO MORE CONDITIONS. A -Command or
+    # -EncodedCommand (or a usual short form) in the option run means PowerShell runs THAT, and the -File
+    # after it is only text -- measured: 'powershell -Command foo -File X:\...\serve-general-pages.ps1'
+    # read as an orphan server. And the script must sit in apps\admin\pages\, where the workflow keeps
+    # both, so an unrelated project's script that merely shares the file name is not taken for ours.
+    $shape = '^\s*"?[^"]*?\b(?:powershell|pwsh)(?:\.exe)?"?(?:\s+-(?!(?:File|Command|c|EncodedCommand|ec|e|enc)\b)[A-Za-z]+(?:\s+[A-Za-z0-9]+)?)*\s+-File\s+"?(?<script>[^"]*?\\apps\\admin\\pages\\(?<kind>serve-general-pages|dev-preview-watch)\.ps1)(?:"|\s|$)'
     if ($CommandLine -notmatch $shape) {
         return [pscustomobject]@{ Class = 'not-admin'; Kind = ''; Where = ''; Reason = ''; Target = 0 }
     }

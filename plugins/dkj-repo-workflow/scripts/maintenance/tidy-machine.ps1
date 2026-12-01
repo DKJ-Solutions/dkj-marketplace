@@ -1030,8 +1030,10 @@ if ($runMachine) {
 # LANE 13 -- admin servers and watchers that outlived the run that started them (#3620).
 #
 # DELEGATED, like lanes 6 and 7: check-admin-processes.ps1 is also what the session check runs, so the two
-# cannot disagree. It REPORTS and hands over a Stop-Process line; a process is not a merge proof, so this
-# run stops none.
+# cannot disagree. Since #4657 it STOPS the orphan and stale findings (the owner decided that verdict is
+# proof enough for these two process kinds only; branches, worktrees, stashes and fixtures keep the merge-
+# proof rule). A -DryRun only lists them, with their Stop-Process line. Survivors are the [WARN] lines
+# counted below.
 # ===================================================================================================
 
 if ($runMachine) {
@@ -1041,6 +1043,7 @@ if ($runMachine) {
         $adminArgs = @{}
         if ($UserHomeOverride) { $adminArgs['UserHomeOverride'] = $UserHomeOverride }
         if ($ProcessTableJson) { $adminArgs['ProcessTableJson'] = $ProcessTableJson }
+        if (-not $DryRun) { $adminArgs['Stop'] = $true }
         $adminOut = @(& $adminCheck @adminArgs 6>&1)
         foreach ($line in $adminOut) { Write-Item ([string]$line).TrimEnd() 'Yellow' }
         $reportedTotal += @($adminOut | Where-Object { ([string]$_) -match '^\s+\[WARN\] pid ' }).Count

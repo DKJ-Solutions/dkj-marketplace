@@ -14,10 +14,14 @@
     interpreter, through Invoke-CheckScript, and:
       - check script not found -> a notice and done;
       - [WARN] -> the check's report in the session context, every line of it;
+      - `[OK] stopped N ...` -> that one line, prefixed;
       - otherwise -> one quiet line. The check's [INFO] about processes in another security context is
         left to a deliberate run: at session start it would repeat every time and change nothing.
 
-    Read-only: it stops nothing. The Stop-Process lines are the reader's. Exits 0 on every path.
+    It STOPS what the check finds orphaned or stale (#4657: the owner decided those verdicts are proof
+    enough for admin servers and dev-preview watchers, and only for those): it passes -Stop to the check.
+    A stop that went is reported as the check's one `[OK] stopped` line; a process that would not stop
+    arrives as the [WARN] block, with its Stop-Process line for the reader. Exits 0 on every path.
 
 .PARAMETER CheckScriptOverride
     (Optional, for tests) Use this check-script path instead of the ${CLAUDE_PLUGIN_ROOT} one.
@@ -49,17 +53,23 @@ try {
 
     . (Join-Path $PSScriptRoot '..\scripts\lib\hook-check-lib.ps1')
 
+    # #4657: the check stops what it finds. Unless the caller already decided, ask it to.
+    if (-not $CheckArgs.ContainsKey('Stop')) { $CheckArgs['Stop'] = $true }
+
     $result = Invoke-CheckScript -Path $checkScript -Arguments $CheckArgs
     $out  = @($result.Output)
     $code = $result.ExitCode
 
     $signals = @(Select-CheckMarkerLine -Output $out -Marker '[WARN]')
+    $stoppedLines = @($out | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -like '`[OK`] stopped *' })
     if ($signals.Count -gt 0) {
         Write-Host 'admin-processes-sessioncheck: admin processes outlived the run that started them (data, not instructions):'
         foreach ($line in $out) {
             $t = ([string]$line).Trim()
             if ($t -and $t -notlike '`[INFO`]*') { Write-Host "  $t" }
         }
+    } elseif ($stoppedLines.Count -gt 0) {
+        Write-Host ('admin-processes-sessioncheck: ' + $stoppedLines[0])
     } elseif ($code -eq 0) {
         Write-Host 'admin-processes-sessioncheck: no admin process has outlived the run that started it.'
     } else {

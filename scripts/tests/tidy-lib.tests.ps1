@@ -383,8 +383,13 @@ $r = Get-AdminV 'powershell -File "C:\r\plugins\dkj-repo-workflow\apps\admin\pag
 Assert-Equal 'live' $r.Class 'a working-tree server whose suite launched it directly, and still runs, is live'
 $r = Get-AdminV 'powershell -File "C:\r\plugins\dkj-repo-workflow\apps\admin\pages\serve-general-pages.ps1" -Port 50099' 400
 Assert-Equal 'orphan' $r.Class 'a working-tree server whose launcher has ended, and no watcher, is an orphan'
-$r = Get-AdminV 'powershell -File "C:\r\x\serve-general-pages.ps1"' 4242
+$r = Get-AdminV 'powershell -File "C:\r\x\apps\admin\pages\serve-general-pages.ps1"' 4242
 Assert-Equal 'orphan' $r.Class 'and so is one whose parent is gone outright'
+# THE VERDICT CAN END IN A STOP SINCE #4657, so two lookalikes are no longer ours (measured on that branch).
+Assert-Equal 'not-admin' (Get-AdminV 'powershell -File "D:\otherproject\serve-general-pages.ps1"' 4242).Class 'a same-named script outside apps\admin\pages is not an admin process (#4657)'
+Assert-Equal 'not-admin' (Get-AdminV 'powershell -Command foo -File X:\r\apps\admin\pages\serve-general-pages.ps1' 4242).Class 'a -Command in the option run means the -File is only text (#4657)'
+Assert-Equal 'not-admin' (Get-AdminV 'powershell -EncodedCommand abc -File X:\r\apps\admin\pages\serve-general-pages.ps1' 4242).Class '...and so does -EncodedCommand (#4657)'
+Assert-Equal 'not-admin' (Get-AdminV 'powershell -c foo -File X:\r\apps\admin\pages\dev-preview-watch.ps1' 4242).Class '...and the short form -c (#4657)'
 
 # THE REAL SHAPE OF A SUITE'S SERVER (Victor's review): started THROUGH the hook, so its cmd.exe's parent --
 # the hook -- has exited while the suite still runs. Its watcher, tied to the suite, decides.
