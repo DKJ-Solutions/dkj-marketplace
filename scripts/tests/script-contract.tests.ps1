@@ -718,9 +718,11 @@ function Get-RosterIgnoredIds { return @() }
 
     # --- 7b''. A seam that APPLIES ONLY WHERE ANOTHER FUNCTION IS DEFINED (#4623). Get-AsanaDefaultAssignee is
     #     asked only in a store whose lib defines Get-AsanaWorkspaceGid (the BWJ adopt places it).
-    $r = Invoke-Ps @('-ConsumerPathOverride', (New-FixtureConsumer), '-SkipReachability')
+    # This repo answers both seams itself since #4665, so the fixture starts from its config without them.
+    $noAsana = Remove-PsFunction -Content (Remove-PsFunction -Content $script:RealRepoConfig -FunctionName 'Get-AsanaWorkspaceGid') -FunctionName 'Get-AsanaDefaultAssignee'
+    $r = Invoke-Ps @('-ConsumerPathOverride', (New-FixtureConsumer -RepoConfigContentOverride $noAsana), '-SkipReachability')
     Assert-NotMatch 'Get-AsanaDefaultAssignee' $r.Out 'applies-when: without Get-AsanaWorkspaceGid the assignee seam prints no line at all'
-    $asana = $script:RealRepoConfig + "`nfunction Get-AsanaWorkspaceGid { return 'x' }`n"
+    $asana = $noAsana + "`nfunction Get-AsanaWorkspaceGid { return 'x' }`n"
     $c = New-FixtureConsumer -RepoConfigContentOverride $asana
     $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-SkipReachability')
     Assert-Equal 0 $r.Code 'applies-when: an unanswered assignee breaks nothing'

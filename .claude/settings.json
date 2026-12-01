@@ -81,7 +81,7 @@
     "dkj-repo-workflow@dkj-marketplace": true,
     "dkj-specialists-alpha@dkj-marketplace": true,
     "dkj-specialists-developers@dkj-marketplace": true,
-    "dkj-repo-workflow-bwj@dkj-marketplace": false,
+    "dkj-repo-workflow-bwj@dkj-marketplace": true,
     "dkj-repo-workflow-dkj@dkj-marketplace": true,
     "dkj-specialists-ecomm@dkj-marketplace": false,
     "dkj-specialists-lifehub@dkj-marketplace": false,

@@ -45,6 +45,12 @@ rather than by this page**: the reach-label gate in step 2 below. The full rule 
   the name -- and reading it is not optional politeness: `gh issue create` **fails outright** on a
   label the repo does not have, atomically, so you get no issue at all rather than one without a label
   ([#1841](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1841)).
+- Read **`Get-AsanaMirrorLabel`** from the same file -- the label that admits an issue to the board,
+  where it is not the reach label ([#4665](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4665)).
+  Optional: unanswered, it IS the reach label, which is every store. `dkj-marketplace` answers `bwj`,
+  because there `minor` is the release tier and only issues concerning BWJ get a card. **Wherever this
+  page says "the reach label" as the label that earns a card -- step 1's label, its `## Why` section, and
+  step 2's gate -- read this seam's answer**; the hooks judge against it too.
 - **Probe the BOARD, not the tool list.** Read the project `Get-AsanaProjectGid` names -- the same
   read step 2 makes for the section and the select-field options, only made earlier, so it costs no
   extra round trip and its answer carries forward. **Availability and authorization come apart:** a

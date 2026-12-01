@@ -39,21 +39,51 @@
 
 ### PLAN
 
+#### Decisions
+
+- Owner, December 1, 2026 (#4665 thread): board `1216936502427971`; only issues concerning BWJ get a card,
+  admitted by a `bwj` label with a backstop on the BWJ extension's path; only the Asana half reaches here.
+- Owner, this session: the Asana half arrives by enabling `dkj-repo-workflow-bwj` (its store chapters are
+  self-scoped and do not reach a repo with no store), with a new seam `Get-AsanaMirrorLabel` so `minor` keeps
+  its release-tier meaning here.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-ProjectMirrorLabel` in `asana-mirror-gate.ps1`: `Get-AsanaMirrorLabel`, else the reach label
+- [x] guard-asana-mirror, guard-reach-reason, asana-link-pickupcheck and closed-message-sessioncheck judge it
+- [x] closed-message-sessioncheck checks `dkj-marketplace` as it checks phone-factory (closed-message alone)
+- [x] report-issue and adopt-dkj-repo-workflow-bwj name the seam; adopt names this repo's one workflow
+- [x] `scripts/repo-config.ps1`: workspace, board, stage map, Type and Prio-Score fields, `bwj`, resolves matchers
+- [x] `.github/workflows/asana-closed-message.yml` from its template, pinned to v8.0.0
+- [x] `.github/workflows/bwj-label-backstop.yml`: a PR changing the BWJ extension labels the issues it closes
+- [x] Enable `dkj-repo-workflow-bwj`: settings, root `CLAUDE.md` import, consumer record
+- [x] Facts and lenses: `this-repo.md`, `SPECIALISTS.md`, Sylvester's lens
+- [x] `bwj` label created on the repo
 
 ### TEST
 
+- [x] closed-message-sessioncheck, guard-asana-mirror, guard-reach-reason, asana-link-pickupcheck suites green
+- [x] script-contract (fixture no longer inherits this repo's Asana answers) and config-blueprint (regenerated) green
+
 ### DEPLOY: feat/4665-asana-mirror-for-marketplace
 
-**Score:**
+Issues in this repo that concern BWJ now get a card on BWJ's Asana board. They carry the new `bwj`
+label and are filed through `report-issue`, because `dkj-repo-workflow-bwj` is enabled here for its
+ticket chapter alone. A new `Get-AsanaMirrorLabel` seam lets a repo name the label that earns a card
+when that label is not its reach label, so `minor` keeps its release-tier meaning here. Every check
+that asks "should this issue be on the board?" now reads that seam. `asana-closed-message` reports a
+close on the card, and `bwj-label-backstop` adds `bwj` to the issues a pull request closes when that
+pull request changes the BWJ extension. The workflow posts once the `ASANA_PAT` secret is set.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A store that answers nothing sees no change: unanswered, the seam falls back to the reach label, the way
+it always worked. A repo whose reach label means something else can now mirror a narrower set of issues.
+
+**Score:** 1
 
 #### Pull Request
 
 Mirror BWJ-relevant marketplace issues to Asana
-

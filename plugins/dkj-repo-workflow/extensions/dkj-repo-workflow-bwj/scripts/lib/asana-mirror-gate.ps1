@@ -106,6 +106,25 @@ function Get-ProjectReachLabel {
     return @{ Label = $label; ReadFailed = $seam.ReadFailed }
 }
 
+function Get-ProjectMirrorLabel {
+    <#
+        The label that admits an issue to the Asana board, for the project at -ProjectDir: its
+        scripts\repo-config.ps1's Get-AsanaMirrorLabel, else the reach label (Get-ProjectReachLabel).
+        Returns @{ Label; ReadFailed }, the shape Get-ProjectReachLabel returns.
+
+        WHY A SEAM OF ITS OWN (#4665). In a store the reach label IS the mirror label, so a store answers
+        nothing here and nothing changes. In dkj-marketplace the reach label ('minor') is the release tier
+        axis, and only work that concerns BWJ gets a card, so there the board's admission label is 'bwj'.
+        Every judge of "does this issue belong on the board" reads this function, never the reach label
+        directly: guard-asana-mirror, asana-link-pickupcheck, guard-reach-reason and the session check.
+    #>
+    param([Parameter(Mandatory = $true)][string]$ProjectDir)
+    $seam = Read-ProjectConfigSeam -ProjectDir $ProjectDir -Name 'Get-AsanaMirrorLabel'
+    if ($seam.Value) { return @{ Label = $seam.Value; ReadFailed = $seam.ReadFailed } }
+    $reach = Get-ProjectReachLabel -ProjectDir $ProjectDir
+    return @{ Label = $reach.Label; ReadFailed = ($seam.ReadFailed -or $reach.ReadFailed) }
+}
+
 function Get-ProjectAsanaPrioFieldGid {
     <#
         The GID of the board's Prio-Score custom field for the project at -ProjectDir: its

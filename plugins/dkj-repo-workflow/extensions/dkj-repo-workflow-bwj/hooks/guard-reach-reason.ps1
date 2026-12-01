@@ -16,7 +16,7 @@
     edit, the issue's current body, read through gh. A create with no body at all is refused, since it
     carries no reason either.
 
-    THE REACH LABEL'S NAME is the project's Get-ReachLabel (Get-ProjectReachLabel, the definition the
+    THE LABEL'S NAME is the project's mirror label (Get-ProjectMirrorLabel, #4665: Get-AsanaMirrorLabel, else Get-ReachLabel; the definition the
     other two reach-label hooks use), defaulting to 'minor'.
 
     IT FAILS OPEN, with a warning, the direction guard-asana-mirror chose for the same reason (#2482):
@@ -66,7 +66,7 @@ $command = ''
 try { $command = [string](($jsonText | ConvertFrom-Json).tool_input.command) } catch { exit 0 }
 
 $projectDir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
-$reach = Get-ProjectReachLabel -ProjectDir $projectDir
+$reach = Get-ProjectMirrorLabel -ProjectDir $projectDir
 $label = $reach.Label
 if ($reach.ReadFailed) {
     [Console]::Error.WriteLine("guard-reach-reason: scripts\repo-config.ps1 could not be read -- judging against the default reach label '$label'.")
