@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**7 / 11 minor entries** <!-- pending-tally -->
+**8 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4695-issues-sweep-grouping · 20261201-210836Z
+
+`notion-issues-sweep` now files a new vault issue into the Issues store's declared grouping subfolder
+(the year of the opened date is the expected one), the way every other vault writer already did since
+#4670. The next issue number counts the files in the subfolders too, so a grouped store never hands
+out a number twice, and closing an issue does not move its file ([#4695](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4695)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner whose Issues store is grouped no longer gets new issues flat beside the `.base`, nor a
+duplicate issue number.
+
+**Score:** 3
+
+#### Pull Request
+
+notion-issues-sweep writes a new issue into the declared grouping
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4698](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4698)
+
+---
 
 ### DEPLOY: feat/4693-references-topic-field · 20261201-170305Z
 
