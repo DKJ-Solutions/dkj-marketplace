@@ -104,6 +104,7 @@ questions. The owner answers when it suits them, and the next sweep picks it up.
 
 Short, in this shape, in the language the settings name:
 
+- a vault file named anywhere in it is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 - a table with per issue: its number, title, specialist, and `closed: <reason>` or
   `open: <the question>`;
 - one line with the count closed, the count still open, and the run time of the whole sweep (start and

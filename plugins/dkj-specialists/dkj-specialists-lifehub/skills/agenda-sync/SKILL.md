@@ -147,7 +147,5 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 
 **New signals come first**, before the counts, so the first lines of the run's summary carry them
 wherever it lands (a push notification, the scheduled task's output). Give one line per pair: both titles
-with their dates (and times, if they have them), the question, and both row links (in the vault, the
-file's name). Then, keep it short: how many rows were new, updated, pushed to Google and marked Vervallen, with their names, and
-the start and end time of the run. A row marked Vervallen carries its link (or file
-name), so the owner can delete it. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
+with their dates (and times, if they have them), the question, and both row links (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673). Then, keep it short: how many rows were new, updated, pushed to Google and marked Vervallen, with their names, and
+the start and end time of the run. A row marked Vervallen carries its link (in the vault, its readable path), so the owner can delete it. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.

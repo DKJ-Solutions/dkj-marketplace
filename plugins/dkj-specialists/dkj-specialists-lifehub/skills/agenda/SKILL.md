@@ -100,3 +100,5 @@ A yearly row from step 1 whose `Datum` has passed gets its year raised by one un
 future again (`notion-update-page` on that row; in the vault, the file's Datum key), day and month
 untouched. Do this after the walk-through,
 and name the rows you moved in one line.
+
+A vault file named in the report is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673).

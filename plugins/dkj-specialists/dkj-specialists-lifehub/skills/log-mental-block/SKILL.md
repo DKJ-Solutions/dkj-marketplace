@@ -142,7 +142,7 @@ If the owner stops halfway, record what exists, with Afloop *Halverwege gestopt*
 comment. That too is a measurement.
 
 **The vault lives outside git**: nothing from a moment or the journal is copied into a repo file, a GitHub
-issue or a pull request.
+issue or a pull request. A moment or dossier named in a reply is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673).
 
 ## The follow-up (separate)
 
