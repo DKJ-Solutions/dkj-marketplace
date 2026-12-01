@@ -76,7 +76,7 @@
          2026 with the GitHub close button: the requester asked a day later what went wrong.
          build-golive-block -ByHand -Post takes the label off once the message is on the task. One gh
          read beside finding 5's three; a repo without the label answers an empty list.
-    Anywhere else it is silent: dkj-marketplace runs the ticket chapter without either workflow.
+    In dkj-marketplace (#4665) it checks what phone-factory gets: asana-closed-message alone. Anywhere else it is silent.
 
     IT READS THE TREE AFTER THE TRUNK SYNC, NOT BESIDE IT (inbound #4041, November 13, 2026). This hook is
     its own SessionStart entry, so the harness runs it beside dkj-repo-workflow's sessioncheck-dispatch.ps1, whose
@@ -97,7 +97,7 @@
     Read-only: it reads up to three workflows, their templates, three retired script paths, scripts/repo-config.ps1 as TEXT for finding 4, the
     origin URL and (through gh) two secret NAME lists, two pull-request lists and the open issues. The one
     exception to reading the config as text is finding 6's reach label, read through asana-mirror-gate's
-    Get-ProjectReachLabel -- the definition guard-asana-mirror and asana-link-pickupcheck already run on
+    Get-ProjectMirrorLabel (Get-AsanaMirrorLabel, else Get-ReachLabel, #4665) -- the definition guard-asana-mirror and asana-link-pickupcheck already run on
     the same file -- so the three hooks cannot read two names for one label.
     It prints an issue's and a PR's NUMBER, never a title or a body.
 
@@ -148,7 +148,8 @@ param(
 Set-StrictMode -Version Latest
 
 $StoreRepos = @('smartwatchbanden', 'xoxowildhearts')
-$ClosedMessageRepos = $StoreRepos + @('phone-factory')
+# dkj-marketplace takes asana-closed-message alone since #4665 (owner, December 1, 2026): its 'bwj' issues get a card.
+$ClosedMessageRepos = $StoreRepos + @('phone-factory', 'dkj-marketplace')
 # asana-open-section (#4056) was asked for in smartwatchbanden alone; xoxowildhearts did not decide it.
 $OpenSectionRepos = @('smartwatchbanden')
 $Unreadable = '<unreadable>'
@@ -465,7 +466,7 @@ try {
         # FINDING 6 (#4053): the label -> card direction. A config that cannot be read leaves it out, since
         # the label's name is then unknown and a default would blame issues under the wrong name.
         . (Join-Path $PSScriptRoot '..\scripts\lib\asana-mirror-gate.ps1')
-        $reach = Get-ProjectReachLabel -ProjectDir $root
+        $reach = Get-ProjectMirrorLabel -ProjectDir $root
         if (-not $reach.ReadFailed) {
             $bare = @(Get-ReachWithoutCardFindings -Issues $pullData.issues -ReachLabel $reach.Label)
             if ($bare.Count -gt 0) {

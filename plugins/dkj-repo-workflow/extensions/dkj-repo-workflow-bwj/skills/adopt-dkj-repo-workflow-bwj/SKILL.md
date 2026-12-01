@@ -131,8 +131,8 @@ whose owner decided to adopt that workflow on October 26, 2026
 ([BWJ-Development/phone-factory#15](https://github.com/BWJ-Development/phone-factory/issues/15),
 [#3518](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3518)); `asana-prio-label` was not
 decided there. **The two `asana-open-section` files in `smartwatchbanden` alone**, where it was asked for
-(#4056); `xoxowildhearts` has not decided it. The source repo adopts this plugin for ticket handling alone, and neither workflow was
-asked for there. Wherever a workflow is placed, the plugin's `closed-message-sessioncheck` hook reports at
+(#4056); `xoxowildhearts` has not decided it. The source repo adopts this plugin for ticket handling alone, and takes `asana-closed-message`
+alone, for its `bwj` issues (#4665). Wherever a workflow is placed, the plugin's `closed-message-sessioncheck` hook reports at
 every session start when it is missing or differs from the template (its `ref:` pin aside), when a
 copied `.github/scripts/asana-*.ps1` is still there (#4351), and when
 `ASANA_PAT` (step 3) is absent ([#2871](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2871)),
@@ -256,6 +256,11 @@ function Get-AsanaReviewFollowers { $null }
 # default, so a store whose label is already called that never writes this function at all. Answer it
 # where yours is not: 'tier-1' in a store that has not renamed its label.
 function Get-ReachLabel { 'tier-1' }
+
+# The label that admits an issue to the board, where that is NOT the reach label (#4665). Optional:
+# unanswered, the reach label admits it, which is right in every store. dkj-marketplace answers 'bwj',
+# because its reach label is the release tier and only issues concerning BWJ get a card there.
+# function Get-AsanaMirrorLabel { 'bwj' }
 
 # WHICH ISSUES A MERGE MUST NOT CLOSE -- read by dkj-repo-workflow's resolves gate (inbound #2120). An issue
 # with a mirrored Asana task is closed by the SHIPPING SESSION once the PR has landed and the go-live

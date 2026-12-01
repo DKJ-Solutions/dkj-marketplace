@@ -1016,7 +1016,8 @@ Moved here from `.claude/rules/this-repo.md` under
 [#2448](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2448); the rule keeps the one-line
 fact of which plugins are enabled, and this is the harness consequence behind it.
 
-**Three of the seven are enabled: the core team, `dkj-repo-workflow` and `dkj-repo-workflow-dkj`.** `dkj-repo-workflow-dkj` came
+**Five of the eight are enabled: the core team, the developers team, `dkj-repo-workflow`, `dkj-repo-workflow-dkj` and
+`dkj-repo-workflow-bwj`.** `dkj-repo-workflow-dkj` came
 in on October 13, 2026 (Maikel, [#2976](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2976))
 for its dev-preview hook, which is `dkj-repo-workflow`'s since
 [#3198](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3198); it stays for the brand book,
@@ -1026,9 +1027,14 @@ and its session check (Admin's DKJ-Solutions card it also gave ended with
 plugin's Admin beside it, as in every other repo ([#3245](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3245);
 this repo opted out with `OwnHub` until [#3540](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3540)).
 The root `CLAUDE.md` imports
-the extension, as the constitution requires of an installed one. The three add-on teams are `false` since
-September 30, 2026, and the BWJ extension (then `dkj-policy-bwj`) since October 1 (both Dave); from
-September 8 all six had been on, for validation. Before changing this, know:
+the extension, as the constitution requires of an installed one. **`dkj-repo-workflow-bwj` is back on since
+December 1, 2026, for its ticket chapter alone** ([#4665](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4665)):
+an issue concerning BWJ carries `bwj` (`Get-AsanaMirrorLabel`) and gets a card on BWJ's Asana board,
+`asana-closed-message` reports its close there, and `bwj-label-backstop` adds the label to the issues a
+pull request closes when it changes that extension. Its store chapters do not reach a repo with no store.
+The root `CLAUDE.md` imports it too. It had been `false` since October 1 (then `dkj-policy-bwj`). The three
+add-on teams are `false` since September 30, 2026 (Dave); from September 8 all six had been on, for
+validation. Before changing this, know:
 
 - **`false`, not absent, and that is load-bearing**: the harness and every check read the settings chain
   user file → `.claude/settings.json` → `settings.local.json`, the last layer naming a plugin wins
@@ -1056,14 +1062,14 @@ September 8 all six had been on, for validation. Before changing this, know:
   self-manifest case fails on a registered plugin that is not enabled), the add-on teams' 11 empty lenses
   and roster rows (else an `[ORPHANS]` line at every session start), and the root `CLAUDE.md`'s import of
   the BWJ extension.
-- **Only the core team, `dkj-repo-workflow` and `dkj-repo-workflow-dkj` describe this repo**; the add-on teams have no
-  work here (not a webshop, a Shopify store or a personal-life repo). `dkj-repo-workflow-bwj`'s ticket-handling
-  chapter admits this repo as a permitted target (Dave, September 14, 2026; per-chapter reach closed
-  [#1982](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1982)), and that stays in the plugin
-  source, but this repo does not use it: an issue here is filed with a plain `gh issue create`, carrying
-  `prio-N` and, where it applies, `minor` ([Chris's lens](specialist-01-01-lens.md)).
-  `adopt-dkj-repo-workflow-bwj` was never run here. To use the chapter again, set the plugin to `true`, restore
-  the import and the consumer block, and run `adopt-dkj-repo-workflow-bwj`.
+- **The add-on teams do not describe this repo**: they have no work here (not a webshop, a Shopify store or
+  a personal-life repo). `dkj-repo-workflow-bwj`'s ticket-handling chapter admits this repo as a permitted
+  target (Dave, September 14, 2026; per-chapter reach closed
+  [#1982](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1982)), and since #4665 it uses it for
+  the issues that concern BWJ alone: those carry `bwj` and go through `report-issue`; every other issue is
+  filed with a plain `gh issue create`, carrying `prio-N` and, where it applies, `minor`
+  ([Chris's lens](specialist-01-01-lens.md)). `minor` keeps its release-tier meaning here, because
+  `Get-AsanaMirrorLabel` answers `bwj` and every mirror judge reads that seam before the reach label.
 - **What is given up is the early warning.** The add-on teams were on so that a broken agent def,
   manifest, frontmatter or hook surfaced at this repo's own session start; it cost every session ~2.9k
   tokens for three teams with no work here. A broken add-on plugin now surfaces in a consumer that runs
