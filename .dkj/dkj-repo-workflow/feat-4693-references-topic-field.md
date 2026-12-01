@@ -39,19 +39,43 @@
 
 ### PLAN
 
+Inbound #4693: a consumer's references store gained one topic select. Carry the rule in the shared
+`knowledge-lookup` block (every specialist that adds rows) and in Ian's placing rule, generically, so
+the consumer's rules page can shrink to a reference.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `specialist-shared/knowledge-lookup.md`: where the store keeps a topic field, each new row gets
+  exactly one value from its rules page; an unknown topic is added there first; the field is the future
+  folder split.
+- [x] Ian's manual (`specialist-04-03-manual.md`): he checks that field when placing, and the folder
+  stays flat until the lookups read subfolders.
+- [x] `build-agent-defs.ps1` regenerated the eight agent defs carrying the block.
 
 ### TEST
 
+- [x] The gates run through `open-pr` / `ship-pr`.
+
 ### DEPLOY: feat/4693-references-topic-field
 
-**Score:**
+The shared `knowledge-lookup` block ([`knowledge-lookup.md`](../../plugins/dkj-specialists/specialist-shared/knowledge-lookup.md))
+now says that where a references store keeps a topic field, every new row gets exactly one value from the
+list on the store's rules page, an unknown topic is added there first, and that field is what the folder is
+later split on. Ian's manual ([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md))
+checks the field when he places a source, and keeps the folder flat until the lookups read subfolders.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub that adds a topic field to its references no longer has to state the rule on its own rules page:
+every specialist that adds a source follows it from the shared block.
+
+**Score:** 2
 
 #### Pull Request
+
+A new References row gets exactly one topic value, the future subfolder
+
+Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
 
