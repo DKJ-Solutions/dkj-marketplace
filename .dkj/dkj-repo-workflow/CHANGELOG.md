@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**11 / 15 minor entries** <!-- pending-tally -->
+**12 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4667-gift-ideas-per-recipient · 20261201-111429Z
+
+Ian's manual now files a gift idea in a subfolder named after its recipient, exactly as the idea's *for whom* property spells it, so a gift database with several recipients stays readable in the file explorer; an idea for several recipients goes in the first one's folder (#4667). Small-change lane.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A life hub keeping gift ideas in a markdown vault gets them filed per recipient by Ian without carrying the rule in its own vault page.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian files gift ideas in one subfolder per recipient
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4669](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4669)
+
+---
 
 ### DEPLOY: feat/4665-asana-mirror-for-marketplace · 20261201-110325Z
 
