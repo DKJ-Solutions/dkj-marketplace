@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Inbound #4684: only the task-card half of the dossier-Update rule reached Ian's manual (#4468). Verified
+on pickup: the manual carries the card case, "never gated on a task" and the contact fields, but not the
+original-date rule, the summary refresh for every event, the derived last-updated, lasting facts in the
+body, the waiting-status meaning or the past-year view. Doc chain, small: Tessa writes, no script touched.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet beside the #4468 loop that states the general rule, with the card case
+  named as one instance of it.
 
 ### TEST
 
+- [x] Re-read against the issue's six points: each one is in the bullet, and no store or property name
+  or owner example is (the issue's out-of-scope).
+
 ### DEPLOY: feat/4684-dossier-event-updates
 
-**Score:**
+Ian's manual ([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md))
+now states the general dossier rule rather than only its task-card case: every event becomes a dated
+Update with its original date, the summary is refreshed in the same step, "last updated" derives from the
+newest Update, lasting facts stay in the body, "waiting on something" means waiting on someone else, and a
+dossier page shows the past year of Updates.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub user no longer has to keep this rule in the hub's own rules folder: every writer of Updates,
+`inbox-sweep` included, follows it from the shared manual, and the local copy can shrink to a reference.
+
+**Score:** 3
 
 #### Pull Request
 

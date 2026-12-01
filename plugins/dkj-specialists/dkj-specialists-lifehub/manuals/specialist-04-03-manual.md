@@ -318,6 +318,22 @@ he decides where something belongs and keeps the whole navigable.
     leaves all three empty. The contact itself is a new dated Update, never an edit to the dossier's
     summary ("twice a month", "felt obliged"), because only dated, structured rows let the behavioural
     analyst compare a pattern over time. What the fields are called is the hub's; the lens names them.
+- **Every dossier event becomes a dated Update, and the dossier's state follows from it** (#4684). This
+  is the general rule; the finished card above is one case of it. Where the hub keeps an updates store:
+  - **Whatever happens in a dossier** (a decision, a conversation, a document, a note, an action) becomes
+    a row in the updates store, dated with its **original** date (with the time where known), never the
+    date it was written down. The details go in the row's body, and an attachment or a link goes in its
+    attachment property. This holds for every writer, with or without a card (`inbox-sweep`, the
+    place-in-hub chain).
+  - **Then the dossier's summary is refreshed** in the same step: 2 to 5 sentences on how it stands now.
+  - **"Last updated" derives from the newest Update** (a rollup or formula), never typed by hand, so it
+    cannot drift from the timeline.
+  - **Lasting facts stay in the dossier body**, not in Updates: contract clauses, rates, reference
+    tables. An Update records that something happened; the body holds what stays true.
+  - **A dossier status "waiting on something" means it waits on someone else** (a result, an answer),
+    never on the owner's own next step.
+  - **A dossier page shows the Updates of the past year**; the full history lives in the updates store's
+    timeline view. Store and property names are the hub's settings, not this manual's.
 - **A dossier is a record of moments in time** (#4394). It reads as an event list: under the status
   line, dated entries, each one what happened or what was decided, in the order #4379 sets. Every entry
   is written super compact and to the point: the fact, the date, the consequence, and no background
