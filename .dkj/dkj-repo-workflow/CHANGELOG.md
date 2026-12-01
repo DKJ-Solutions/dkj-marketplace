@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**4 / 8 minor entries** <!-- pending-tally -->
+**5 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4682-todo-sweep-on-hold · 20261201-152115Z
+
+`asana-dave-todo-sweep` now moves a card whose intake says "a decision comes first" to the board's
+`On Hold` section instead of `2. In Progress`, and `move-asana-task` can reach a section without a
+stage code by name: `-SectionName 'On Hold'` (#4682).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Whoever sweeps their Asana Todo column no longer has to move decision-first cards out of
+`2. In Progress` by hand: they land in `On Hold`, where they wait for the answer.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-dave-todo-sweep moves 'a decision comes first' cards to On Hold
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4692](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4692)
+
+---
 
 ### DEPLOY: docs/4686-split-language-layers · 20261201-145103Z
 
