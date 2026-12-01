@@ -55,7 +55,7 @@ ticked:
   property: in a vault that is a value written once, not a clock, so it stays frozen at whatever it held
   when the card moved there.
 
-Only the completion date is written. A completion date that is already filled is never changed.
+Only the completion date is written. A completion date that is already filled is never changed. In a vault the card's keys are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 
 ## 3. Log the card in its dossier
 
