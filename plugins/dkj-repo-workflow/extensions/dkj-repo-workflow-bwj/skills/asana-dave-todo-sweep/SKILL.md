@@ -31,9 +31,12 @@ real actions, so three things follow:
 - **The owner's cards** are the column's tasks whose assignee is the Asana account of this session
   (`get_me`). Everyone else's are skipped without being read, at every step. **Filter after the list,
   not in it**: `get_tasks` refuses `section` together with `assignee` ("Must specify exactly one of
-  project, tag, section, ..."), so list the section with `opt_fields: name,assignee.name` and keep the
+  project, tag, section, ..."), so list the section with `opt_fields: name,assignee.gid,custom_fields.name,custom_fields.number_value` and keep the
   owner's GID (measured December 1, 2026).
-- **Top to bottom** is the order `get_tasks` with `section` returns, which is the board's own order.
+- **Top to bottom** is the board as the owner sees it: **sorted by `Prio-Score`, highest first**, cards
+  without a score last, ties in the order `get_tasks` returns. That order alone is the manual one,
+  where a new card lands at the bottom: a test card scored 5 came back last of ~85 (measured December
+  1, 2026). So ask for `custom_fields.name,custom_fields.number_value` and sort yourself.
 
 ## The loop -- one card at a time, in order
 
@@ -83,7 +86,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 A card with no issue is moved by its GID instead: `-TaskGid <gid>`, with `-Section 2` or `-Section 3`.
 
 Without `ASANA_PAT` in the environment, make the same move through the Asana MCP: `update_tasks` with
-`add_projects: [{project_id: <board>, section_id: <the target section>}]`. Read the card back and say which
+`add_projects: [{project_id: <board>, section_id: <the target section>}]`; on a card already on that
+board this moves it rather than adding a second membership (measured December 1, 2026). Read the card back and say which
 section it is in. Where the script prints `[SKIP]` (not on this board, or no single Asana link on the
 issue), say so in the close-out rather than forcing the move.
 
