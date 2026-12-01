@@ -79,7 +79,7 @@ Write-Host '== check-retired-installs: who on this machine still uses a name the
 # --- What the marketplace declares today -----------------------------------------------------------------
 $manifestPath = Join-Path $root '.claude-plugin\marketplace.json'
 try { $market = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json }
-catch { Write-Host "[ERROR] could not read $manifestPath -- $($_.Exception.Message)" -ForegroundColor Red; exit 1 }
+catch { Write-Host "[ERROR] could not read $manifestPath -- $(Format-SafeProseToken -Value $_.Exception.Message)" -ForegroundColor Red; exit 1 }
 $marketName = [string]$market.name
 $live = @(@($market.plugins) | ForEach-Object { [string]$_.name } | Where-Object { $_ })
 # An empty list would make every name "unknown" to Get-RetiredNameInstallRecords, so a broken manifest
@@ -100,7 +100,7 @@ $ours = @()
 if ($admin.Exists -and $admin.Readable) {
     $ours = @($admin.AllRecords | Where-Object { $_.Id -and $_.ProjectPath -and ([string]$_.Id).EndsWith($suffix, [StringComparison]::Ordinal) })
 } else {
-    $why = if (-not $admin.Exists) { 'does not exist' } else { "did not parse ($($admin.Error))" }
+    $why = if (-not $admin.Exists) { 'does not exist' } else { "did not parse ($(Format-SafeProseToken -Value $admin.Error))" }
     Write-Host "[SKIP] install administration '$($admin.Path)' $why -- no install record read, which is not evidence that nobody uses a retired name. The registered projects' enables are still read." -ForegroundColor Yellow
 }
 

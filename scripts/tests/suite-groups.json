@@ -231,6 +231,7 @@
                        "suites":  [
                                       "check-admin-processes.tests.ps1",
                                       "check-consumer-siblings.tests.ps1",
+                                      "check-retired-installs.tests.ps1",
                                       "closeout-measure.tests.ps1",
                                       "consumers.tests.ps1",
                                       "dossier-wordcount.tests.ps1",
