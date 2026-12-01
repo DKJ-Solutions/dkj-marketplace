@@ -39,21 +39,36 @@
 
 ### PLAN
 
+Inbound #4673: a session points the owner at a vault note with the raw `obsidian://open?...` URI,
+which buries the note's name in percent-encoding. Verified on pickup: no file in
+`dkj-specialists-lifehub` says how to name a vault note in a reply, and five report steps said only
+"in the vault, the file's name". One canonical rule in Ian's manual (where the vault rules already
+live and every vault skill already points), a pointer in Onyx's manual, and a one-clause pointer in
+each vault-mode skill's report step rather than nine copies of the rule.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: *In a reply, a vault note is named by its readable path, never by its raw URI*
+- [x] Onyx's manual: pointer to that rule for a node he reports
+- [x] Report steps of `agenda-sync`, `agenda`, `ai-radar`, `dossier-wordcount`, `inbox-sweep`, `inbox-sync`, `log-mental-block`, `notion-issues-sweep`, `task-phases`, `tasks-to-dossier` point at it
 
 ### TEST
 
+- [x] Copy edit (Edith) on the diff
+- [x] Lint and test gates via `open-pr`
+
 ### DEPLOY: docs/4673-vault-note-readable-links
 
-**Score:**
+Ian's manual now says how a vault note is named in a reply: by its vault-relative path without `.md`, as a markdown link whose label is that path and whose target is the app's URI, never the bare `obsidian://` URI with its percent-encoded name (#4673). Onyx's manual and the report step of every vault-mode skill (`agenda-sync`, `agenda`, `ai-radar`, `dossier-wordcount`, `inbox-sweep`, `inbox-sync`, `log-mental-block`, `notion-issues-sweep`, `task-phases`, `tasks-to-dossier`) point at that one rule.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner of a life hub on a markdown vault reads `Dossiers/Wedding` in a report instead of `obsidian://open?vault=...&file=Dossiers%2FWedding`, and the link still opens the note; the local bridge in their own lens can go.
+
+**Score:** 2
 
 #### Pull Request
 
 Name a vault note by its readable path in a reply
-
