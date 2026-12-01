@@ -41,17 +41,27 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/sync/check-retired-installs.ps1`: reads `installed_plugins.json` (Get-InstallRecord), decides "retired" with tidy-machine's Get-RetiredNameInstallRecords, reads each project's enables, and lists the projects the register cannot resolve.
+- [x] The removal step named in Sylvester's lens, beside the renames it guards.
 
 ### TEST
 
+- [x] `scripts/tests/check-retired-installs.tests.ps1`: 12 asserts (blocks, stale, unregistered, -Prefix, migration, missing and unparsable administration).
+- [x] Run on this machine with `-Prefix dkj-subagents-`: 0 blocking, 23 stale records over nine project paths, 1 unregistered (djcylow, filed as #4678).
+
 ### DEPLOY: feat/4676-retired-install-check
 
-**Score:**
+A step that removes a compatibility layer now has a second source besides the register. [`check-retired-installs.ps1`](../../scripts/sync/check-retired-installs.ps1) reads this machine's `installed_plugins.json` and each project's settings, then lists three things: a project that still **enables** a plugin id the marketplace no longer declares (`[BLOCKS]`, exit 1), a record that nothing enables (`[STALE]`), and a project with no record under `consumers/` (`[UNREGISTERED]`) (#4676). The removal step is in Sylvester's lens. Measured on one machine, all 23 `dkj-subagents-*` records, across nine project paths, were stale: no project still enabled an old name.
+
+**Score:** 1 -- prevents the next compatibility-layer removal from breaking a consumer the register does not know, as phone-factory broke on v8.1.0.
 
 #### What makes this deploy extra special
 
-**Score:**
+A workshop script in this repo; no plugin ships it, so no reader of a release meets it.
+
+**Score:** N/A
 
 #### Pull Request
+
+Check install records before removing a compatibility layer
 
