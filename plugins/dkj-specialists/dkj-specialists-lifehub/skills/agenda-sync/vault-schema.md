@@ -23,8 +23,8 @@ writer never depends on the header words: only on **the first column being the v
 
 ## What a writer does with it
 
-Before it writes a file with properties into a database's folder (a log store's year folder included,
-as Ian's manual says, #4663), the writer reads that database's
+Before it writes a file with properties into a database's folder (a grouping subfolder included,
+as Ian's manual says, #4663, #4670), the writer reads that database's
 schema file, if there is one, and:
 
 - **follows each property's description** as the rule for that field;

@@ -48,16 +48,31 @@ he decides where something belongs and keeps the whole navigable.
     instruction to Ian. **Before he writes a file with properties he reads that database's schema file**
     where the consumer has one, as
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) says (#4656).
-  - **A log store is written into year folders** (#4663). A store that only ever grows is a log store:
-    the updates store always, and any other store the consumer's facts name as one. A new row goes in
-    `<store folder>/<year>/`, the four-digit year taken from the row's own date, and the year folder is
-    made when it is missing. **Every read of a log store is recursive, one level deep**: the files
-    directly in the store folder plus those in its `<4-digit year>/` folders, so a deduplication or an
-    "is it already in the hub?" check never misses a row by where it sits. Rows already directly in the
-    folder stay valid and are not moved by a writer. A wikilink to such a row carries the year folder
-    in its path. Stores that are browsed rather than logged (dossiers, the library, tasks) stay flat.
+  - **A store may declare a grouping, and every read of a store is recursive, one level deep** (#4670,
+    generalising #4663). **The grouping** is named per store in the consumer's settings, as one of: a
+    select field of the row (the subfolder is its value), the year of a date field (`<year>`), or a
+    derived field the consumer computes (for example a dossier's root area, the top of its parent chain,
+    which a stored select cannot give when it is filled on few rows). No grouping named means the store
+    is flat. **A log store (#4663), one that only ever grows, defaults to the year of the row's own
+    date**: the updates store always, unless the settings say otherwise, and any other store the
+    consumer's facts name as one. A date-year grouping fits a row whose date rolls forward (a yearly
+    agenda item) badly, since the row would move every year; a stable field is the better choice, and
+    that choice is the consumer's.
+    **The read**: the files directly in the store folder plus those in its direct subfolders, for every
+    store and not only log stores, so a deduplication or an "is it already in the hub?" check never
+    misses a row by where it sits.
+    **The write**: a new row goes in `<store folder>/<group>/`, and the folder is made when it is
+    missing. When a writer changes the grouping field of an existing row (or, for a derived grouping, a
+    dossier's parent) it moves the file, a dossier's subtree with it, and updates every wikilink that
+    carries the old path. Rows already elsewhere in the store stay valid and are not swept by a writer.
+    A wikilink to a grouped row carries the subfolder in its path.
+    **The folder name** is built under the same rule as a file name (the bullet *A vault write
+    stays in its folder* below), because the value may derive from foreign text. A value that fails it is not
+    used as a folder: the row goes nowhere new and is reported.
     Measured in a consumer vault: close to 400 Updates directly in one folder buried Obsidian's file
     explorer, while a Bases table over the folder is unaffected, since `file.inFolder` counts subfolders.
+    Moving 77 flat Agenda rows into subfolders under a flat read would make the next unattended sync
+    miss every row and create a duplicate of each.
   - **A gift idea is filed in its recipient's subfolder** (#4667): `<gift database>/<recipient>/<idea>.md`,
     the folder named exactly as the recipient is spelled in the idea's *for whom* property, and a new
     recipient simply gets a new folder. Flat, a second recipient turns the folder into a mixed list where
@@ -75,7 +90,7 @@ he decides where something belongs and keeps the whole navigable.
      where the new input points.
   2. **Query the updates store by relation** (the target dossier and its children), not by title, and
      scan the titles and dates it returns. In a vault that is the files whose frontmatter wikilinks
-     point at those dossiers, read across the updates folder and its year folders (#4663).
+     point at those dossiers, read across the updates folder and its subfolders (#4670).
   3. **Only then write**: add to or correct the entry that is already there, or write a new one in the
      deepest dossier it belongs to.
 
@@ -265,10 +280,11 @@ he decides where something belongs and keeps the whole navigable.
   `task-phases`, `tasks-to-dossier`, `agenda-sync`, `agenda`, `inbox-sweep`, `ai-radar`, #4639) holds
   three lines. **The file name** is built from letters, digits, spaces, `-` and `_` only, at most
   80 characters, with no leading dot. A new file whose name already exists is not written; the report
-  names it. **The target** is a file directly inside the folder the settings name for that database
-  (Tasks, Dossiers, the Agenda, a dossier's product pages), or, for a log store, directly inside one of
-  its `<4-digit year>/` folders (#4663). A relation that resolves anywhere else is
-  skipped and reported, never followed.
+  names it. **A subfolder name** from a grouping (*A store may declare a grouping*, #4670) is built
+  under that same rule, so it holds no `..` and no path separator. **The target** is a file directly
+  inside the folder the settings name for that database (Tasks, Dossiers, the Agenda, a dossier's
+  product pages) or directly inside one of its direct subfolders (#4663, #4670), one level and never
+  deeper. A relation that resolves anywhere else is skipped and reported, never followed.
   **Text from a mail or a card** goes into frontmatter as one quoted single-line value, with line breaks
   collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
   are removed. That way foreign text can never add a key (a deadline, a done box) or a link.

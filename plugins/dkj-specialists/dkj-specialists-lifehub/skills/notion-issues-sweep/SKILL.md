@@ -40,7 +40,7 @@ is not there): **stop and say so in one line.** Never guess a database or a fold
 - **Notion: in view mode**, through the view the settings name, **not in SQL or rows mode**: those share
   an hourly workspace quota. Measured in the first sweep (November 29, 2026): the quota ran out after a
   single SQL query.
-- **Vault: read the files in the Issues folder** whose status property holds the open value. That read
+- **Vault: read the files in the Issues folder and its direct subfolders** (#4670) whose status property holds the open value. That read
   is local, with no quota. Measured: about 10 to 20 ms, and roughly a third of the tokens of the Notion
   view mode. A Bases file with an *Open* view, where the vault has one, shows the same set to the owner;
   the sweep reads the frontmatter itself.

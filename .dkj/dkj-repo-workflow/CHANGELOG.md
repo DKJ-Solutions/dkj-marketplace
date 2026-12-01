@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**12 / 16 minor entries** <!-- pending-tally -->
+**13 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4670-store-grouping-subfolders · 20261201-114444Z
+
+Ian's manual now lets a life hub's settings name a grouping per store (a select field, the year of a date field, or a derived field such as a dossier's root area), with log stores grouping by year as before (#4663). Every vault writer (`agenda-sync`, `agenda`, `inbox-sweep`, `inbox-sync`, `tasks-to-dossier`, `task-phases`, `notion-issues-sweep`, `ai-radar`, `dossier-wordcount`) reads a store recursively one level deep, so a dedup no longer misses a row moved into a subfolder, and the folder confinement (#4638) admits a direct subfolder whose name passes the file-name rule (#4670).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub on a markdown vault can move its Agenda, Tasks and Dossiers rows into subfolders without the next unattended sync missing them and writing duplicates; before, a flat read made that move unsafe.
+
+**Score:** 3
+
+#### Pull Request
+
+Vault writers read every store recursively and write into a consumer-declared grouping subfolder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4672](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4672)
+
+---
 
 ### DEPLOY: docs/4667-gift-ideas-per-recipient · 20261201-111429Z
 
