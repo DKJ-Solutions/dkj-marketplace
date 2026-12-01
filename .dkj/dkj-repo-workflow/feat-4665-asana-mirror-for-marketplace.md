@@ -59,10 +59,13 @@
 - [x] Enable `dkj-repo-workflow-bwj`: settings, root `CLAUDE.md` import, consumer record
 - [x] Facts and lenses: `this-repo.md`, `SPECIALISTS.md`, Sylvester's lens
 - [x] `bwj` label created on the repo
+- [x] Sebastian's review: in a public repo `asana-closed-message.ps1` writes only to a task on `Get-AsanaProjectGid`'s board (a stranger can write the marker); this repo's workflow is pinned to that commit until the next release
+- [x] Victor's review: the backstop labels this repo's issues only and comments on the PR what is owed; a throwing config is tested
 
 ### TEST
 
 - [x] closed-message-sessioncheck, guard-asana-mirror, guard-reach-reason, asana-link-pickupcheck suites green
+- [x] dkj-repo-workflow-bwj: the public-repo verdict and three end-to-end runs (no board, another board, own board)
 - [x] script-contract (fixture no longer inherits this repo's Asana answers) and config-blueprint (regenerated) green
 
 ### DEPLOY: feat/4665-asana-mirror-for-marketplace
@@ -73,14 +76,17 @@ ticket chapter alone. A new `Get-AsanaMirrorLabel` seam lets a repo name the lab
 when that label is not its reach label, so `minor` keeps its release-tier meaning here. Every check
 that asks "should this issue be on the board?" now reads that seam. `asana-closed-message` reports a
 close on the card, and `bwj-label-backstop` adds `bwj` to the issues a pull request closes when that
-pull request changes the BWJ extension. The workflow posts once the `ASANA_PAT` secret is set.
+pull request changes the BWJ extension, and says on the pull request that the card is still owed. In a
+public repo the closed message now writes only to a task on the repo's own board, because anybody can
+put a task marker in a public issue. The workflow posts once the `ASANA_PAT` secret is set.
 
 **Score:** 3
 
 #### What makes this deploy extra special
 
 A store that answers nothing sees no change: unanswered, the seam falls back to the reach label, the way
-it always worked. A repo whose reach label means something else can now mirror a narrower set of issues.
+it always worked. A repo whose reach label means something else can now mirror a narrower set of issues. A private store
+keeps its cross-board links: the board check applies to a public repo alone.
 
 **Score:** 1
 

@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DKJ-Solutions/dkj-marketplace
-          ref: e256c7d6d1eedcc6e5f1a79d2774786246b1d460 # v8.0.0
+          ref: c9fa02217376ae20c6333f46fdbde1681b4ddad6 # #4665 public-repo guard, ahead of v8.0.0; move to the next release
           path: .workflow-scripts
           sparse-checkout: |
             plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/ci
