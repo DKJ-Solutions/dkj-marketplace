@@ -39,19 +39,45 @@
 
 ### PLAN
 
+Inbound #4663: on a markdown vault, a store that only ever grows (Updates) is written into
+`<store>/<year>/`, and every read of it is recursive one level deep. One rule in Ian's manual, the
+writers and readers pointing at it. Docs only; no script reads a vault.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new vault rule *A log store is written into year folders*; the consulting walk's
+      updates query reads the year folders; *A vault write stays in its folder* allows a log store's
+      year folder as a target.
+- [x] `inbox-sweep`: the search step reads a log store's year folders; a new Update goes in its year
+      folder.
+- [x] `vault-schema.md`: a log store's year folder counts as the database's folder.
+- [~] `settings-lookup.md`: unchanged -- it locates settings files and names no store folder, so the
+      issue's "if a store's folder is named there" does not apply.
 
 ### TEST
 
+- [x] Grep: no mirrored copy of the changed manual passages elsewhere in the tree.
+- [x] The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4663-log-store-year-folders
 
-**Score:**
+On a markdown vault, the lifehub writers now put a log store's rows (the updates store always, and any
+store the consumer's facts name as one) into `<store>/<year>/` folders, and every deduplication or
+"already in the hub?" read covers the store folder plus its year folders. Existing flat rows stay where
+they are. The rule lives once in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md);
+[`inbox-sweep`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/inbox-sweep/SKILL.md) and
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)
+point at it (#4663).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner on a markdown vault sees new Updates land in year folders from the next inbox sweep,
+which keeps the file explorer readable; a Bases table over the folder is unaffected.
+
+**Score:** 3
 
 #### Pull Request
 
