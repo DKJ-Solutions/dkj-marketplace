@@ -96,8 +96,9 @@ card is not on this board); step 4 then moves it on.
 Where the intake found an open issue that already links this card, take that one and file nothing.
 
 **The intake's readiness verdict goes on the issue in the same create**, because it is what the build
-sweep reads: **not ready** files it parked with `awaiting-decision-client` and names what is missing in
-the body. **Ready** files it with no `awaiting-*` label. Where the question is for the owner (step 2),
+sweep reads. A card reaches this step only when the intake verified something to build, so *not ready*
+here means the issue stands and an answer from the requester is still pending: it files the issue parked
+with `awaiting-decision-client` and names what is missing in the body. **Ready** files it with no `awaiting-*` label. Where the question is for the owner (step 2),
 park it with `awaiting-decision-dev` instead. The question to the requester is drafted **in the chat**,
 never posted.
 

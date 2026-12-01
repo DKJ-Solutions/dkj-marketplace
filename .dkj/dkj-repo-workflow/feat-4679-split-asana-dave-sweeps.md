@@ -50,6 +50,8 @@ Split `asana-dave-todo-sweep` in two at the owner's request (December 1, 2026, #
 ### TEST
 
 - [x] `check-plugin-integrity.ps1`: both descriptions at or under 250 characters
+- [x] Sebastian's security review, adopted: the build sweep builds only an issue the session account filed (ready is otherwise editable by anyone with write access), matches the marker exactly, takes no scope from others' comments, and counts every theme-file change as visible
+- [x] Edith's copy edit, adopted: "not ready" in the Todo sweep's step 3 defined, no card "moved" by the build sweep, a note on the issue is not a message to the requester
 
 ### DEPLOY: feat/4679-split-asana-dave-sweeps
 
