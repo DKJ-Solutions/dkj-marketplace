@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**2 / 4 minor entries** <!-- pending-tally -->
+**2 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4678-djcylow-local-checkout · 20261201-141757Z
+
+The consumer register now finds the djcylow-react checkout on a machine that clones it as
+`djcylow`, so `check-consumers` and the retired-install check read it there instead of skipping it
+(#4678).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- the register is this repo's own bookkeeping; nothing a user of the plugins takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+consumers/djcylow-react.json: add ../../djcylow as a localCheckout candidate
+
+[PR #4685](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4685)
+
+---
 
 ### DEPLOY: feat/4679-split-asana-dave-sweeps · 20261201-140128Z
 
