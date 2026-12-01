@@ -1,0 +1,24 @@
+{
+  "repo": "BWJ-Development/phone-factory",
+  "visibility": "private",
+  "localCheckout": "../../bwj-development/phone-factory",
+  "plugins": [
+    {
+      "id": "dkj-specialists-alpha@dkj-marketplace",
+      "extensions": [
+        "01-01", "02-09", "03-02", "03-07", "04-11", "04-12", "04-13", "04-18",
+        "05-05", "05-06", "05-15", "06-16", "06-17", "06-19", "06-23", "06-24",
+        "06-25", "06-29", "06-30"
+      ]
+    },
+    {
+      "id": "dkj-repo-workflow@dkj-marketplace",
+      "extensions": []
+    },
+    {
+      "id": "dkj-repo-workflow-bwj@dkj-marketplace",
+      "extensions": []
+    }
+  ],
+  "notes": "REGISTERED 2026-12-01 (#4675), after the consumer had been running unregistered since at least 2026-10-02, when #2705 admitted it to the BWJ extension for ticket handling. Being absent from this register cost it the v8.1.0 migration: #4618 step 5 removed the dkj-subagents-* stubs once no REGISTERED consumer carried the old names, while phone-factory still enabled dkj-subagents-alpha on its trunk and kept its seam at .claude/specialists/, so update-plugins -AllCheckouts failed there with 'Plugin \"dkj-subagents-alpha\" not found' and the repo loaded no specialists until it was migrated by hand in BWJ-Development/phone-factory#32. Measured through the GitHub API against its main (5624f67): .claude/settings.json enables dkj-specialists-alpha@, dkj-repo-workflow@ and dkj-repo-workflow-bwj@ and no retired id, the seam is .dkj/dkj-specialists/, and .dkj/dkj-specialists/lenses/ holds the 19 lenses listed above. NO siblingGroup on purpose: bwj-store names the two stores that are meant to run the same floor, and phone-factory's admission was for the ticket chapter only, so putting it in that group is an intent nobody has stated. localCheckout is the one layout measured holding this checkout, a plain string until a second machine is measured placing it elsewhere. Then confirmed by check-consumers.ps1 against the local checkout the same day: every plugin enabled, all 19 registered extensions present, every machine record on v8.1.0, and one [INFO] standing in the consumer -- its asana-closed-message.yml pins this repo's scripts at v7.3.0, which its own session check reports there."
+}

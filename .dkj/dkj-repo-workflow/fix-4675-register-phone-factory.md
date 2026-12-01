@@ -43,17 +43,25 @@ An unregistered consumer is invisible to the removal check and consumer-sessionc
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Measured phone-factory against its main (5624f67) through the GitHub API: three plugins enabled, no retired id, 19 lenses under `.dkj/dkj-specialists/lenses/`.
+- [x] Added `consumers/phone-factory.json` with that inventory and the one checkout layout measured on this machine; no `siblingGroup`, because its admission was for the ticket chapter only.
+- [x] Filed the class half of the issue (the removal check reading only the register) as #4676.
 
 ### TEST
 
+- [x] `check-consumers.ps1` reports the new block clean: every plugin enabled, all 19 registered extensions present, every machine record on v8.1.0.
+
 ### DEPLOY: fix/4675-register-phone-factory
 
-**Score:**
+`BWJ-Development/phone-factory` now has a record under [`consumers/`](../../consumers/phone-factory.json). It had been a consumer since #2705 without one, so the consumer checks and the release's "every registered consumer has migrated" test could not see it, which is how the v8.1.0 stub removal broke it (#4675). Whether that removal test should also read the install administration is #4676.
+
+**Score:** 1 -- prevents the next compatibility-layer removal from missing this consumer again.
 
 #### What makes this deploy extra special
 
-**Score:**
+The register is workshop administration and travels with no plugin, so no reader of a release meets it.
+
+**Score:** N/A
 
 #### Pull Request
 
