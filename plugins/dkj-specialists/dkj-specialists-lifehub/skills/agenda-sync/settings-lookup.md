@@ -1,7 +1,7 @@
 # Where a lifehub skill finds its settings
 
 **One mechanism for every lifehub skill** (`agenda`, `agenda-sync`, `ai-radar`, `dossier-wordcount`,
-`inbox-sweep`, `inbox-sync`, `log-mental-block`, `notion-issues-sweep`, `task-phases`,
+`inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `task-phases`,
 `tasks-to-dossier`), written once here (#4582). Each skill's step 0
 links to this page and then lists only what its own settings name. Everything personal lives in the
 owner's private settings, never in this public plugin: the plugin names no path and carries no value.
