@@ -2,7 +2,102 @@
 
 ## [Unreleased]
 
-**1 / 3 minor entries** <!-- pending-tally -->
+**4 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4683-task-card-readiness-order · 20261201-143536Z
+
+Ian's manual now carries the rule a consumer hub kept on its own: a task card is ready once its four
+SMART answers and its Deadline are filled, and a board column sorts by earliest deadline first, ready
+before not-ready on an equal deadline, and no deadline last. A not-ready card due within 7 days makes
+gathering its missing answers that card's top priority (#4683).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose hub kept this rule locally can trim it to a reference once they take this
+release; any other hub's sessions now order and chase cards the same way.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a task card's SMART readiness and deadline set its order on the board
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4689](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4689)
+
+---
+
+### DEPLOY: fix/4681-update-plugins-trunk-behind · 20261201-143050Z
+
+`update-plugins -AllCheckouts` now fast-forwards a checkout's trunk to origin before updating it, so a
+trunk that still enables renamed plugin ids no longer fails with `not found`. A trunk that cannot be
+fast-forwarded is skipped with a line telling you to run `sync-trunk` there first (#4681).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Whoever runs `update-plugins -AllCheckouts` after a release no longer needs a `sync-trunk -AllCheckouts`
+first: one command updates every checkout, including those whose trunk was behind.
+
+**Score:** 3
+
+#### Pull Request
+
+update-plugins -AllCheckouts fast-forwards a trunk behind origin before updating
+
+Plugins: dkj-repo-workflow
+
+[PR #4688](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4688)
+
+---
+
+### DEPLOY: fix/4678-djcylow-local-checkout · 20261201-141757Z
+
+The consumer register now finds the djcylow-react checkout on a machine that clones it as
+`djcylow`, so `check-consumers` and the retired-install check read it there instead of skipping it
+(#4678).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- the register is this repo's own bookkeeping; nothing a user of the plugins takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+consumers/djcylow-react.json: add ../../djcylow as a localCheckout candidate
+
+[PR #4685](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4685)
+
+---
+
+### DEPLOY: feat/4679-split-asana-dave-sweeps · 20261201-140128Z
+
+`asana-dave-todo-sweep` no longer builds: it triages the owner's `1. Todo` cards (intake, issue, card to `2. In Progress`) and parks an issue that is not ready at filing. The build moves to a new skill, `asana-dave-inprogress-sweep`, which takes the owner's cards in `2. In Progress` whose issue in the store repo is open, unparked and not held by somebody else, and builds them top to bottom: claimed, branched, then shipped or parked for the owner's eye.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Triage and build are two commands now, so a pass over the whole Todo column is no longer held up by the build of its first ready card.
+
+**Score:** 2
+
+#### Pull Request
+
+Split the Asana sweeps: Todo triages, In Progress builds
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4687](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4687)
+
+---
 
 ### DEPLOY: feat/4676-retired-install-check · 20261201-133740Z
 
