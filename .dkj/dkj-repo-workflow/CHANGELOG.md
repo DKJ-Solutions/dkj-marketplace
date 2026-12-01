@@ -2,7 +2,51 @@
 
 ## [Unreleased]
 
-**1 / 3 minor entries** <!-- pending-tally -->
+**2 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4678-djcylow-local-checkout · 20261201-141757Z
+
+The consumer register now finds the djcylow-react checkout on a machine that clones it as
+`djcylow`, so `check-consumers` and the retired-install check read it there instead of skipping it
+(#4678).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- the register is this repo's own bookkeeping; nothing a user of the plugins takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+consumers/djcylow-react.json: add ../../djcylow as a localCheckout candidate
+
+[PR #4685](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4685)
+
+---
+
+### DEPLOY: feat/4679-split-asana-dave-sweeps · 20261201-140128Z
+
+`asana-dave-todo-sweep` no longer builds: it triages the owner's `1. Todo` cards (intake, issue, card to `2. In Progress`) and parks an issue that is not ready at filing. The build moves to a new skill, `asana-dave-inprogress-sweep`, which takes the owner's cards in `2. In Progress` whose issue in the store repo is open, unparked and not held by somebody else, and builds them top to bottom: claimed, branched, then shipped or parked for the owner's eye.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Triage and build are two commands now, so a pass over the whole Todo column is no longer held up by the build of its first ready card.
+
+**Score:** 2
+
+#### Pull Request
+
+Split the Asana sweeps: Todo triages, In Progress builds
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4687](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4687)
+
+---
 
 ### DEPLOY: feat/4676-retired-install-check · 20261201-133740Z
 
