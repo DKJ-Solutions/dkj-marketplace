@@ -27,7 +27,7 @@
 
     PATHS: `git ls-files --eol` C-quotes a path carrying a byte above 0x7F. The call forces
     `-c core.quotePath=true` (the wire stays ASCII whatever the console code page) and the function
-    decodes with Convert-GitQuotedPath from git-porcelain-lib.ps1, as the language-layers rule prescribes.
+    decodes with Convert-GitQuotedPath from git-porcelain-lib.ps1, as the script-encoding rule prescribes.
     The decoder is loaded guarded: a payload whose mirror predates that lib reports the quoted form
     instead of failing.
 

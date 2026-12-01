@@ -648,7 +648,7 @@ function Get-SyncConflictHintLine {
         The reading half of those pure functions: the trunk's current text, every revision the path has
         held (the same '--full-history -m' walk Test-LiveContentIsOurs reads, capped at -MaxRevisions), and
         live's bytes as UTF-8. Every git read goes through Invoke-NativeCapture -Utf8, because these are
-        DATA rather than progress (.claude/rules/language-layers.md). A hint that cannot be computed says
+        DATA rather than progress (.claude/rules/script-encoding.md). A hint that cannot be computed says
         so; it never fails the run, because the refusal it annotates is the run's real answer.
     #>
     param(

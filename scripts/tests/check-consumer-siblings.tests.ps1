@@ -25,7 +25,7 @@
     newline are used because they are the two properties Format-SafePathToken's docstring names as
     load-bearing (a bracket a hook could count as a marker, a newline that could forge a line) AND
     because both are plain ASCII -- unlike a bidi override or a zero-width run, neither can be mangled
-    by the console's own code page on the way through a child-process capture (see the language-layers.md note on
+    by the console's own code page on the way through a child-process capture (see the script-encoding.md note on
     native-command output decoding), so a false pass here cannot be an artefact of the terminal rather
     than of the guard.
 

@@ -159,7 +159,7 @@ function Get-Seam {
 function Invoke-Git {
     <# git with core.quotePath forced on, so a path above 0x7F crosses the pipe as ASCII and is decoded
        here (Convert-GitQuotedPath) rather than by the console code page -- the class
-       .claude/rules/language-layers.md measured in sync-main. #>
+       .claude/rules/script-encoding.md measured in sync-main. #>
     param([Parameter(Mandatory = $true)][string[]]$Arguments)
     $a = @('-C', $repoRoot, '-c', 'core.quotePath=true') + $Arguments
     return Invoke-Native -Compact { & git @a }

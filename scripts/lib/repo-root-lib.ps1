@@ -9,7 +9,7 @@
         . (Join-Path $PSScriptRoot 'repo-root-lib.ps1')
 
     ONE DEFINITION FOR "WHERE IS THE REPO ROOT", and the reason it exists is that the repair
-    .claude/rules/language-layers.md prescribes for this class does not reach it.
+    .claude/rules/script-encoding.md prescribes for this class does not reach it.
 
     THE MEASUREMENT (September 18, 2026). That rule says to hold a git path read to ASCII on the wire
     and decode it yourself -- `core.quotePath=true` plus Convert-GitQuotedPath -- because every

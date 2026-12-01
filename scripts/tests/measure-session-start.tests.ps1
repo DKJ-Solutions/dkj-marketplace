@@ -559,7 +559,7 @@ try {
     $xr4Text = (@($xr4.Output) -join "`n")
     Assert-True ($xr4Text -match "\[ERROR\] no history extracted: the previous page is the history of 'dkj-claude-plugins', not of 'demo-repo'") 'THE #2736 CASE: another repo''s page yields no history, and the line names both repos'
     # The middle dot is matched as any one character: a child's Write-Host goes through the console code
-    # page, which decodes it differently per machine (language-layers.md). The lib test pins the code point.
+    # page, which decodes it differently per machine (script-encoding.md). The lib test pins the code point.
     Assert-True ($xr4Text -notmatch 'publish to') 'and no longer sends the reader to publish anywhere (#3772)'
     Assert-True (-not (Test-Path -LiteralPath $otherOut)) 'and writes nothing'
     Assert-Equal 0 $xr4.ExitCode 'and exits 0'

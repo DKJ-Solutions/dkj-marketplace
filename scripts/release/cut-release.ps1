@@ -1793,7 +1793,7 @@ if ($liveRecord) {
         $paths = $null
         if ($sha) {
             # core.quotePath=true holds the wire to ASCII and Convert-GitQuotedPath decodes it -- the repair
-            # .claude/rules/language-layers.md prescribes, and a theme is where an accented path turns up.
+            # .claude/rules/script-encoding.md prescribes, and a theme is where an accented path turns up.
             $diffCap = Invoke-NativeCapture -FilePath 'git' -Arguments @('-c', 'core.quotePath=true', 'diff', '--no-renames', '--name-only', "$sha^1", $sha)
             if ($diffCap.ExitCode -eq 0) {
                 $paths = @(($diffCap.Output | Out-String) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object { Convert-GitQuotedPath -Path $_ })

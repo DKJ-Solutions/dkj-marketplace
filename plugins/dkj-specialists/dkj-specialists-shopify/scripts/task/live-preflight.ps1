@@ -347,7 +347,7 @@ function Invoke-Git {
         Local queries are fast; the fetch in step 1 is the one that can reach a network.
 
         '-c core.quotePath=true' ON EVERY CALL, and it is not tidiness -- it is the repair
-        .claude/rules/language-layers.md prescribes for this whole class, and a theme is exactly where
+        .claude/rules/script-encoding.md prescribes for this whole class, and a theme is exactly where
         the class bites. Windows PowerShell 5.1 decodes a native child's stdout with the console code
         page, so a path like 'sections/cafe.liquid' with an accent comes back as different characters on
         cp850 and cp1252. Forced quoting holds the wire to ASCII, where every candidate code page

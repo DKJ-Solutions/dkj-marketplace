@@ -910,7 +910,7 @@ try {
     # by .NET, against an explicit code page, so nothing about the machine running the suite can change
     # the answer. Never by setting [Console]::OutputEncoding -- that setter is console-WIDE and the test
     # gate runs every suite on one shared console, which is exactly how inbound #821 stayed invisible
-    # (.claude/rules/language-layers.md states the prohibition outright).
+    # (.claude/rules/script-encoding.md states the prohibition outright).
     $u    = [System.Text.Encoding]::UTF8.GetBytes('C' + [char]0xF03A + 'Usersx.txt')
     $cp   = [System.Text.Encoding]::GetEncoding(850)
     $seen = $cp.GetString($u)

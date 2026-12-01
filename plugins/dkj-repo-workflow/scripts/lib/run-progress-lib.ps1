@@ -44,7 +44,7 @@
     ASCII GLYPHS, AND THE REASON IS THIS REPO'S OWN PROHIBITION. A bar of U+2588 blocks would be
     nicer to look at and it would have to survive Windows PowerShell 5.1's stdout encoder, which uses
     the console code page -- and the one repair for that, [Console]::OutputEncoding, is SetConsoleOutputCP,
-    console-WIDE, which .claude/rules/language-layers.md forbids outright and which the test gate's
+    console-WIDE, which .claude/rules/script-encoding.md forbids outright and which the test gate's
     shared console is the standing reason for. The alternative, writing raw UTF-8 bytes to the standard
     output stream, works and adds a second output path to a script that runs every couple of seconds
     forever. '#' and '-' cost nothing in meaning and cannot arrive as mojibake in the one line that is
