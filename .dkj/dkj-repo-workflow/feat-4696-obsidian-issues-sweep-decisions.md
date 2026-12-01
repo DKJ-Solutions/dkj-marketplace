@@ -39,19 +39,42 @@
 
 ### PLAN
 
+#4696: `obsidian-issues-sweep` leaves an issue open with one owner's question when the repair needs the
+owner (step 4), and nothing walks those questions. Measured in a consumer: 12 of 12 open hub issues
+waited on one. A sibling skill, modelled on `github-issues-sweep-decisions`, puts them to the owner as
+menus and records each answer on the issue; the next sweep carries it out. Name per #4697.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] New skill `obsidian-issues-sweep-decisions` (lifehub): reads the sweep's settings, lists the open
+  questions without a decision line, asks four per menu with *Not now* and *Drop it*, records a dated
+  decision line below each question, closes only on *Drop it*.
+- [x] `obsidian-issues-sweep`: an optional question marker in its settings, and step 4 reads a decision
+  line below the question as the owner's answer.
+- [x] `settings-lookup.md` names the new skill and whose settings it reads.
 
 ### TEST
 
+- [x] Prose-only skill change; copy edit and security review on the diff, the integrity gate and the
+  suites run in `ship-pr`.
+
 ### DEPLOY: feat/4696-obsidian-issues-sweep-decisions
 
-**Score:**
+New in the life hub: `/dkj-specialists-lifehub:obsidian-issues-sweep-decisions` walks the hub's open
+issues that wait on an owner's question in one pass, as menus of four, and writes each answer on the
+issue as a dated decision line, which the next `obsidian-issues-sweep` carries out
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep-decisions/SKILL.md),
+[#4696](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4696)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner whose sweep ends with every issue waiting on a question can now answer them all in one
+sitting instead of opening each issue, and the next sweep acts on the answers.
+
+**Score:** 3
 
 #### Pull Request
 
+Add obsidian-issues-sweep-decisions
