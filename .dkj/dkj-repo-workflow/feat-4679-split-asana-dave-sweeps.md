@@ -39,19 +39,31 @@
 
 ### PLAN
 
+Split `asana-dave-todo-sweep` in two at the owner's request (December 1, 2026, #4679): the Todo sweep triages and moves cards only, and a new `asana-dave-inprogress-sweep` builds the owner's `2. In Progress` cards whose issue is ready.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-dave-todo-sweep/SKILL.md`: step 5 (the build) removed; the intake's readiness verdict now goes on the issue as a parking label at filing, which is what the build sweep reads
+- [x] `asana-dave-inprogress-sweep/SKILL.md`, a procedure with no script of its own: the ready cards in `2.`, found through the issue's Asana link, built through `claim-issue`, `start-task` and `ship-pr` or parked for review
+- [x] the extension README's skills table: the Todo row rewritten, the new row added
 
 ### TEST
 
+- [x] `check-plugin-integrity.ps1`: both descriptions at or under 250 characters
+
 ### DEPLOY: feat/4679-split-asana-dave-sweeps
 
-**Score:**
+`asana-dave-todo-sweep` no longer builds: it triages the owner's `1. Todo` cards (intake, issue, card to `2. In Progress`) and parks an issue that is not ready at filing. The build moves to a new skill, `asana-dave-inprogress-sweep`, which takes the owner's cards in `2. In Progress` whose issue in the store repo is open, unparked and not held by somebody else, and builds them top to bottom: claimed, branched, then shipped or parked for the owner's eye.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+Triage and build are two commands now, so a pass over the whole Todo column is no longer held up by the build of its first ready card.
+
+**Score:** 2
 
 #### Pull Request
+
+Split the Asana sweeps: Todo triages, In Progress builds
 
