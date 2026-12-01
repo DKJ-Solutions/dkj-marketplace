@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**9 / 13 minor entries** <!-- pending-tally -->
+**10 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4663-log-store-year-folders · 20261201-103749Z
+
+On a markdown vault, the lifehub writers now put a log store's rows (the updates store always, and any
+store the consumer's facts name as one) into `<store>/<year>/` folders, and every deduplication or
+"already in the hub?" read covers the store folder plus its year folders. Existing flat rows stay where
+they are. The rule lives once in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md);
+[`inbox-sweep`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/inbox-sweep/SKILL.md) and
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)
+point at it (#4663).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner on a markdown vault sees new Updates land in year folders from the next inbox sweep,
+which keeps the file explorer readable; a Bases table over the folder is unaffected.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub vault writers put a log store's rows in year folders
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4666](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4666)
+
+---
 
 ### DEPLOY: feat/4658-warn-stale-instructions-after-sync · 20261201-101619Z
 
