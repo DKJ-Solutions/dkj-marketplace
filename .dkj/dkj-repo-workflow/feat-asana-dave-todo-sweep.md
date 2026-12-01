@@ -39,19 +39,26 @@
 
 ### PLAN
 
+A new skill in the BWJ extension: a sweep over the owner's own cards in the board's `1. Todo` column, built from the existing `asana-intake`, `report-issue`, `move-asana-task` and `start-task` (the owner's request, December 1, 2026).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/asana-dave-todo-sweep/SKILL.md`, a procedure with no script of its own
+- [x] its row in the extension README's skills table
 
 ### TEST
 
 ### DEPLOY: feat/asana-dave-todo-sweep
 
-**Score:**
+The BWJ extension gains `asana-dave-todo-sweep`. Run in a store checkout, it works the session's own cards in the shared board's `1. Todo` column from top to bottom. For each card it runs `asana-intake`, files the issue through `report-issue`, moves the card to `2. In Progress` and starts the build when the intake says ready. A visible result is still parked for the owner's eye.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner no longer retypes the intake, file and move steps for every card: one command walks the whole column.
+
+**Score:** 3
 
 #### Pull Request
 
