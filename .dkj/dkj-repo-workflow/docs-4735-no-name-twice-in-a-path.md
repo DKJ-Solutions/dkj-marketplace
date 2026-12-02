@@ -41,19 +41,34 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new rule beside #4380 -- no whole folder or file name repeats higher in its own
+  path, for anything a specialist creates, renames or moves and any folder a skill creates, with the
+  folder-note exception and the issue's measurement.
 
 ### TEST
 
+- [x] The rule is stated once: no subagent def, skill or README mirrors the #4380 rule, so nothing else
+  needed the same line (grep). The gates run in ship-pr.
+
 ### DEPLOY: docs/4735-no-name-twice-in-a-path
 
-**Score:**
+Ian's manual now holds every path in a life hub to the #4380 rule, not only dossier names: no folder or
+file repeats a whole name already higher in its own path, a folder note (`Body/Body.md`) excepted
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4735).
+
+**Score:** 1 -- it prevents a layout like `Dossiers/_rules/Dossiers.md`, which a consumer vault built
+once per database before the owner spotted it in the file explorer.
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub user whose specialists create folders or files gets paths without a repeated name; nothing
+changes in an existing vault.
+
+**Score:** 1
 
 #### Pull Request
 
 Ian: no path in the hub holds the same name twice
+
+Plugins: dkj-specialists-lifehub
 
