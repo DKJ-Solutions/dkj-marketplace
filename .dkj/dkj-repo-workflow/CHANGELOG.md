@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4708-rename-roster-dkj-specialists-md · 20261202-090139Z
+
+The roster inclusion in this repo is now `.dkj/dkj-specialists/dkj-specialists.md`; every shared reader, the bootstrap and the teardown name it after the family, and tests pin both the new name and the fallback to the old one.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The specialist roster a consumer carries is renamed from `.dkj/dkj-specialists/SPECIALISTS.md` to `dkj-specialists.md`, in line with the lower-case files beside it. Nothing breaks on update: the old name keeps loading, and `roster-sessioncheck` prints a `[RENAME]` line with the one command that renames the file, its `CLAUDE.md` import line, the repo-config path and the links to it together (`sync-roster/rename-roster.ps1 -Apply`, on a branch). A fresh `specialists-init` writes the new name.
+
+**Score:** 3
+
+#### Pull Request
+
+Rename the consumer roster SPECIALISTS.md to dkj-specialists.md
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #4711](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4711)
+
+---
 
 ### DEPLOY: feat/claude-code-automation-header · 20261202-082221Z
 
