@@ -243,6 +243,11 @@ Why each rule reads this way is in
 [the teams README](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/README.md#why-the-filing-rules-read-the-way-they-do).
 <!-- END shared:findings-become-issues -->
 
+**In a life hub whose settings name an Issues store, a finding about the hub itself is filed there**,
+from the main thread too, and cited by its number like a GitHub one (#4723); a finding about the repo,
+a script or a skill keeps the repo tracker. The rule in full is the lifehub team's `hub-issues-tracker`
+block (#4566).
+
 ## The person's working profile — how, never what
 
 **Where the requester's working profile is loaded** (their own `~/.claude/CLAUDE.md`, or a chat's personal preferences), it

@@ -2,7 +2,85 @@
 
 ## [Unreleased]
 
-**9 / 11 minor entries** <!-- pending-tally -->
+**12 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4728-asana-assignee-me · 20261202-160711Z
+
+`Get-AsanaDefaultAssignee` may now be answered with `'me'` (#4728): `report-issue` passes it unchanged,
+and the Asana API assigns the created card to whoever's session files it. That is how a public repo
+assigns the filer without naming an account; this repo now answers it that way.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ store owner whose repo must not name a person's account can answer the assignee seam with `'me'`,
+so a card `report-issue` creates lands in the filer's *My Tasks* instead of unassigned on the board.
+
+**Score:** 2
+
+#### Pull Request
+
+Answer the Asana assignee seam with 'me' so bwj cards land on the filer
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4730](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4730)
+
+---
+
+### DEPLOY: feat/4724-routines-file-hub-issues · 20261202-155335Z
+
+The unattended lifehub routines (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`,
+`ai-radar`) now file a finding about the hub in the hub's Issues store instead of leaving it in a report
+nobody reads, and a run that cannot do its work at all files that too, deduplicated on an open issue for
+the same cause. The rule is written once, in the new `hub-findings.md` beside `settings-lookup.md`, and
+each routine's report names the issues it filed or updated.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner whose routines run on a schedule now sees a broken or silently stopped routine in the
+Issues view, where `obsidian-issues-sweep` picks it up, instead of finding out only when the data has
+drifted.
+
+**Score:** 3
+
+#### Pull Request
+
+Unattended lifehub routines file hub findings as hub issues
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4727](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4727)
+
+---
+
+### DEPLOY: feat/4723-orchestrator-hub-issues · 20261202-153845Z
+
+The orchestrator persona now carries the life hub filing rule (#4723): in a hub whose settings name an
+Issues store, a finding about the hub goes there, from the main thread too, and is cited by its number.
+Until now only the six lifehub subagent definitions carried it.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub owner whose session works in the main thread now gets hub findings filed in the hub's
+Issues store rather than left in a reply or sent to the repo tracker.
+
+**Score:** 2
+
+#### Pull Request
+
+The orchestrator carries the hub-issues filing rule
+
+Plugins: dkj-specialists-alpha
+
+[PR #4725](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4725)
+
+---
 
 ### DEPLOY: feat/4719-notebook-accept-trail · 20261202-151720Z
 

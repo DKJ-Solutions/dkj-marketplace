@@ -137,9 +137,12 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 - **Never delete anything**, in Google Calendar, in Notion or in the vault. A vanished event gets
   Vervallen.
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store
-  (the Notion Agenda database or the vault folder, never outside it), and to Google only for a row that
+  (the Notion Agenda database or the vault folder, never outside it, and the hub's Issues store for a
+  finding), and to Google only for a row that
   exists in the Agenda alone. The vault lives outside git: nothing from it is copied into a repo file, a
   GitHub issue or a pull request.
+- **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
+  too**: [`hub-findings.md`](hub-findings.md) (#4724).
 - **Check Google before creating anything there**, birthdays from contacts included.
 - **Never resolve a signal yourself**: no moving, renaming or marking Vervallen because of step 4.
 
@@ -148,4 +151,4 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 **New signals come first**, before the counts, so the first lines of the run's summary carry them
 wherever it lands (a push notification, the scheduled task's output). Give one line per pair: both titles
 with their dates (and times, if they have them), the question, and both row links (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673). Then, keep it short: how many rows were new, updated, pushed to Google and marked Vervallen, with their names, and
-the start and end time of the run. A row marked Vervallen carries its link (in the vault, its readable path), so the owner can delete it. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
+the start and end time of the run. A row marked Vervallen carries its link (in the vault, its readable path), so the owner can delete it. The report also names every issue the run filed or updated, by number. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
