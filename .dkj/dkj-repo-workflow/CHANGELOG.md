@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4712-persona-lens-path · 20261202-102655Z
+
+The teams README's "Persona templates" paragraph named the persona lens by its retired spelling
+`<group>-<id>-extension.md`; it now names `specialist-<group>-<id>-lens.md`, matching the consumers
+README and every lens in the tree
+([#4712](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4712)).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A wording fix in a README a subscriber rarely reads; nothing they run changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+Teams README names the persona lens by its current spelling
+
+[PR #4715](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4715)
+
+---
 
 ### DEPLOY: feat/4709-retire-vault-lens · 20261202-101332Z
 
