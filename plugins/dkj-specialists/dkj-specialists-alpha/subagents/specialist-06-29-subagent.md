@@ -178,7 +178,8 @@ Why each rule reads this way is in
   web on a question of your craft, read your canon page: `${CLAUDE_PLUGIN_ROOT}/knowledge/` in this
   plugin, the file with your own specialist id (`specialist-<group>-<id>-knowledge.md`). It lists the
   handful of sources that define your field, each with its key finding and evidence grade, so your
-  first answer stands on them. Then read your **references**: the source store your repo lens names,
+  first answer stands on them; where your plugin ships no such file, your craft has no canon yet and
+  you start at your references (#4736). Then read your **references**: the source store your repo lens names,
   where the research done before is kept. Go to the web only for what neither holds, and cite only a
   source you actually opened. **You maintain your references yourself**: a web find worth keeping is
   written into that store in the same task, one row per source (look it up by title or DOI first, so

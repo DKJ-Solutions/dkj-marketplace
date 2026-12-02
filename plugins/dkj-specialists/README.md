@@ -98,7 +98,8 @@ the page a reader consults precisely because they assume the two halves match.
 - **`knowledge/specialist-<group>-<id>-knowledge.md`** — optional: the canon of a specialist's craft,
   the handful of sources that define the field, each with a one-line key finding and a grade (#4516).
   Read on demand at the start of a task in that craft, never always-on, through the `knowledge-lookup`
-  shared block, which only the specialists with such a page carry. The lookup order is the canon, then
+  shared block, which the specialists with such a page carry, together with the ones that work in a life
+  hub's references without one yet (#4736): they start at their references. The lookup order is the canon, then
   the specialist's references, then the web. A specialist never edits its own canon: a source
   worth adding arrives through the inbound route, like any other change to the shared core. It does
   maintain its references itself; see
@@ -573,7 +574,9 @@ first. The lens and the references both extend the portable specialist, each fro
 page: the research done last week is not done again. Only where they fall short does it search the
 web, and a find worth keeping goes straight back into its references, so they grow with the work
 instead of through a separate curation step. The rule is the `knowledge-lookup` shared block, which
-every specialist with a canon page carries.
+every specialist with a canon page carries, and so do the life-hub workers without one (#4736): Ian,
+Onyx, Astrid, Paula and Auden, whose references in a hub are linked to them but who had no instruction to
+read them.
 
 **Why not in git, beside the lens.** Research is data, not something that changes what an app does,
 and a row added per finding would pay the whole branch + PR cycle each time; that toll is what would
@@ -622,7 +625,7 @@ listing is always the up-to-date enumeration: `inbound-behaviour`, `laziness-aut
 `changelog-entry-boundary`, `design-owner-boundary`,
 `storefront-preview-boundary`, `artifact-publishing-boundary`, `findings-become-issues`,
 `guard-exercised`, `working-copy-boundary`, `deliverable-self-check` (the five producing specialists
-only, #4417), `knowledge-lookup` (the specialists with a canon page, #4516), and `hub-issues-tracker` (the life hub team, whose hub keeps its own Issues database, #4566) — twenty. Nothing checks that count against the
+only, #4417), `knowledge-lookup` (the specialists with a canon page, #4516, and the life-hub workers without one, #4736), and `hub-issues-tracker` (the life hub team, whose hub keeps its own Issues database, #4566) — twenty. Nothing checks that count against the
 directory, which is how this sentence came to name twelve of them and later fourteen. The directory is the
 authority and this list is a convenience. This way changing a shared boundary
 costs one edit + one build, not a
