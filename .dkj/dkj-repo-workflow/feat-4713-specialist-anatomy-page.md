@@ -57,7 +57,7 @@ this repo; the product page is only its rendering, so the two cannot drift.
 
 - [x] `dev-pages.tests.ps1`: the group page links it, the page renders the file under its trail with no lead, the path resolver both ways, a missing note is a warning naming `LIFEHUB_VAULT` and no path (842 passed)
 - [x] looked at in the browser on the restarted product server: no console error; the brand book's fit alarm still reports the page taller than one screen, which a wiki page of this length is
-- [ ] the local gate through `open-pr`
+- [x] the local gate through `open-pr`
 
 ### DEPLOY: feat/4713-specialist-anatomy-page
 
