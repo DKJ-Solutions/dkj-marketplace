@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1` and `golive-block-rules.ps1`: 'is now closed' becomes 'is closed' in every closed line, and the reopen sentence runs on in the intro's own line
+- [x] The documented examples in `WORKFLOW-portable.md` and the `golive-block` skill follow
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1` and `guard-stale-paste-block.tests.ps1` green, with one new assert pinning the exact sentence
+
 ### DEPLOY: fix/closed-line-wording
 
-**Score:**
+The closed comment the automation posts on an Asana task read *GitHub issue owner/repo#n is now closed: this Asana task is now in review.*, with the reopen sentence on a line of its own: two "now"s in one sentence, and a line break in the middle of one thought. It now reads *GitHub issue owner/repo#n is closed: this Asana task is now in review. It can be reopened anytime when something is still not working as expected.*, on one line. Every closed line (cancelled, on hold, pending, research, measurement) says *is closed*; only the reopen sentence moves up, because the other forms' second lines introduce the sections under them. Nothing reads the old wording back: the block parser still drops a closed line by its *GitHub issue* opening, so blocks already posted keep folding.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A colleague reading the Asana task sees the cleaner sentence, but nothing they do changes.
+
+**Score:** N/A
 
 #### Pull Request
 

@@ -295,7 +295,7 @@ function Get-GoLiveBlockText {
     # below.', a lead that did not say nothing changed, so a research form used for a change that went
     # live read as plausible (smartwatchbanden#395). The same words the closed message composes
     # (Get-ClosedMessageIntroTail, Get-ClosedMessageSecondLine).
-    $closed         = 'GitHub issue [{0}]({1}) is now **closed**: this Asana task is now in review.'
+    $closed         = 'GitHub issue [{0}]({1}) is **closed**: this Asana task is now in review.'
     $closedLive     = 'It can be reopened anytime when something is still not working as expected.'
     $closedResearch = 'Nothing has changed. Read the outcome below.'
     # THE MEASUREMENT FORM'S LINE (#3179): the store DID change, only the effect is a number nobody sees, so
@@ -620,6 +620,8 @@ function Format-GoLiveClosedLine {
     $intro = $t.Closed -f $IssueRef, $url
     if ($AfterRelease -and -not ($Measure -or $AlreadyFixed -or $Research)) { return $intro }
     $second = if ($Measure) { $t.ClosedMeasure } elseif ($AlreadyFixed) { $t.ClosedAlreadyFixed } elseif ($Research) { $t.ClosedResearch } else { $t.ClosedLive }
+    # The reopen sentence runs on in the intro's own line; the other forms keep a line of their own.
+    if ($second -eq $t.ClosedLive) { return ($intro + ' ' + $second) }
     return ($intro + "`n" + $second)
 }
 
