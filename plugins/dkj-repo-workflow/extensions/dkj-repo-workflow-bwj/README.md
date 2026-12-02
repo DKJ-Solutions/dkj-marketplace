@@ -368,7 +368,7 @@ skill needs to know which workspace and project a mirrored task lands in:
 - `Get-AsanaUserMap` -- **optional**: a hashtable of GitHub login to Asana user GID,
   `@{ 'some-login' = '1200000000000001' }`. The `asana-closed-message` workflow posts every comment with one
   person's token, so Asana credits them all to that person; its header therefore names the issue's
-  assignees (`claim-issue` sets them) as *"-- GitHub automation, for <name>"* (#4664). A login named here
+  assignees (`claim-issue` sets them) as *"-- Claude Code automation, for <name>"* (#4664). A login named here
   becomes an @mention of that Asana user; a login not named stays the plain GitHub login; an issue with no
   assignee keeps the header unchanged. The workflow reads the function as **text**, never runs it
   (#3017), and takes only `'login' = 'digits'` pairs inside it. Leave it out and every assignee shows as

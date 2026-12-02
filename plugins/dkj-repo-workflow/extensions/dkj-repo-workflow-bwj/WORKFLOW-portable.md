@@ -329,7 +329,7 @@ link is prepended as the first line of its description, as `Tracked on GitHub: <
 colleague's own text left untouched below it. And one comment goes on the task, in exactly this form:
 
 ```text
-— GitHub automation 🤖
+— Claude Code automation 🤖
 
 GitHub issue <owner>/<repo>#<n> is created: this Asana task is now in progress.
 ```
@@ -409,7 +409,9 @@ text to say otherwise.
 A session writes the line in the colleague's language, [as everything addressed to them
 is](#2-then-asana----a-translation-not-a-copy), and it names both facts: automated, and not written
 by the account holder personally. The comment `report-issue` posts on an Asana-origin ticket is the
-exception: its header is fixed as *"— GitHub automation 🤖"* (#2656). The content
+exception: its header is fixed as *"— Claude Code automation 🤖"* (#2656; it read *GitHub
+automation* until December 2, 2026, renamed by the owner because Claude Code sessions write these
+comments). The content
 comes after the header and never before. The second writer is the `asana-closed-message` workflow, whose
 closed message opens with the same header (#2818), followed where the issue has an assignee by
 *", for <name>"* (#4664, which amends #2656's wording): Asana credits every comment to the one person whose token
@@ -749,7 +751,7 @@ between the rules has a fixed **shape** too, and it is written in the **colleagu
 The closed message carries the block below into the Asana task when this issue closes as completed -- no paste needed:
 
 ---
-— GitHub automation 🤖
+— Claude Code automation 🤖
 
 GitHub issue [<owner>/<repo>#<n>](<issue url>) is now **closed**: this Asana task is now in review.
 It can be reopened anytime when something is still not working as expected.
@@ -860,7 +862,7 @@ September 18, 2026), carried here on inbound #2352 once the consumer page holdin
 the block's position and the issue.
 
 1. **The first line says where the message comes from.** The block opens with the automation's header
-   -- *"— GitHub automation 🤖"* -- and its closed line names the issue as a link, so a reader knows
+   -- *"— Claude Code automation 🤖"* -- and its closed line names the issue as a link, so a reader knows
    from line one that there is an issue behind it, rather than finding out at the foot after reading
    it as hand-written.
 2. **The requester judges the result themselves, and their answer closes the TASK.** Not the gates, not
