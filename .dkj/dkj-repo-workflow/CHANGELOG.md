@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**10 / 12 minor entries** <!-- pending-tally -->
+**11 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4724-routines-file-hub-issues · 20261202-155335Z
+
+The unattended lifehub routines (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`,
+`ai-radar`) now file a finding about the hub in the hub's Issues store instead of leaving it in a report
+nobody reads, and a run that cannot do its work at all files that too, deduplicated on an open issue for
+the same cause. The rule is written once, in the new `hub-findings.md` beside `settings-lookup.md`, and
+each routine's report names the issues it filed or updated.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner whose routines run on a schedule now sees a broken or silently stopped routine in the
+Issues view, where `obsidian-issues-sweep` picks it up, instead of finding out only when the data has
+drifted.
+
+**Score:** 3
+
+#### Pull Request
+
+Unattended lifehub routines file hub findings as hub issues
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4727](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4727)
+
+---
 
 ### DEPLOY: feat/4723-orchestrator-hub-issues · 20261202-153845Z
 
