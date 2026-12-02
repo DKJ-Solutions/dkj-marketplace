@@ -127,6 +127,16 @@ he decides where something belongs and keeps the whole navigable.
   A proper name stays whole and is never shortened to dodge the repeat; where it clashes with the
   path, the dossier usually belongs beside the other one rather than under it (`AI › Claude` and
   `AI › Claude Code`).
+- **No path holds the same name twice** (#4735). The rule above, widened from words in a dossier name
+  to **whole folder and file names in any path the hub holds**: a folder or file a specialist creates,
+  renames or moves does not carry a name already used higher in its own path, and neither does a
+  folder a skill creates (a year folder, a folder per person). `Dossiers/_rules/Dossiers.md` reads as
+  `Dossiers › _rules › Dossiers` in a file explorer; the file belongs at `Dossiers/_rules.md`. **The
+  one exception is a folder note**, a file named after the folder it sits in (`Body/Body.md`,
+  `Agenda/Agenda.base`), which is the convention and reads as one item. The test is on whole names,
+  not words: a word-level check over a consumer vault of 4,742 files returned about 4,000 hits, mostly
+  dates and folder notes, while the name-level check returned none once folder notes were excluded,
+  against one per database (25) under the old `_rules/<Folder>.md` layout.
 - **A dossier name occurs only once** (#4504). When Ian creates or renames a dossier, no other dossier
   in the hub carries the same name, compared case-insensitively. The path telling two of them apart is
   not enough: a name read on its own (in a search result, a link, a mention) has to identify one
