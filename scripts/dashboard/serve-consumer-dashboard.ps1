@@ -569,6 +569,13 @@ try {
                 }
                 continue
             }
+            if ($path -cmatch '^/plugins/dkj-specialists/anatomy/?\z') {
+                # The wiki page on what one specialist is built from (#4713); no team is named 'anatomy', so it
+                # cannot shadow one.
+                $html = Format-SpecialistAnatomyPageHtml -Path (Get-SpecialistAnatomyNotePath -VaultEnv $env:LIFEHUB_VAULT -UserHome $HOME)
+                Send-LoopbackResponse $stream 200 'OK' 'text/html; charset=utf-8' ($utf8.GetBytes($html)) -Method $method
+                continue
+            }
             $mpAt = Resolve-MarketplaceAddress -Path $path
             if ($mpAt) {
                 # Every plugin this marketplace ships, the specialist teams' page, or one plugin's own page (the

@@ -896,6 +896,22 @@ Assert-True (-not (Format-MarketplacePluginsPageHtml -Plugins @($tmEcomm) -Group
 Assert-True ($tg.Contains('menu-item__label"><h3>dkj-specialists-alpha</h3><span class="menu-item__sub">core team &middot; v5.34.0 &middot; enabled here &middot; 2 specialists &middot; full read ~' + (Format-DevNumber ([Math]::Round(($sa.TotalBytes + $pa.TotalBytes) / 3.12))) + '</span>') -and $tg.Contains('off here &middot; 1 specialist &middot;')) 'a team''s card counts its specialists and sums their full read (the owner, October 28, 2026)'
 Assert-True ((Format-MarketplacePluginsPageHtml -Plugins $market -Group 'dkj-specialists').Contains('enabled here</span>')) 'and with no specialists read it says only what the team is'
 Assert-True ($null -eq (Format-MarketplacePluginsPageHtml -Plugins @($plOn) -Group 'dkj-specialists') -and $null -eq (Format-MarketplacePluginsPageHtml -Plugins $market -Group 'other')) 'no teams, or a group that is not the teams'', is $null'
+Assert-True ($tg.Contains('href="/plugins/dkj-specialists/anatomy"') -and $tg.IndexOf('id="anatomy"') -lt $atA) 'the group page links the anatomy wiki page above the teams (#4713)'
+
+Write-Host '-- the anatomy wiki page, /plugins/dkj-specialists/anatomy (#4713)' -ForegroundColor Cyan
+$anRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('anatomy-' + [guid]::NewGuid().ToString('N'))
+$anNote = Get-SpecialistAnatomyNotePath -VaultEnv $anRoot -UserHome 'C:\nobody'
+Assert-Equal (Join-Path $anRoot 'dave\Dossiers\Specialist-anatomie.md') $anNote 'LIFEHUB_VAULT names the vault when it is set'
+Assert-Equal 'C:\nobody\Documents\Obsidian\dkj-solutions\dkj-lifehub\dave\Dossiers\Specialist-anatomie.md' (Get-SpecialistAnatomyNotePath -VaultEnv '  ' -UserHome 'C:\nobody') 'else the Obsidian vault under Documents, as the lifehub''s own vault scripts find it'
+New-Item -ItemType Directory -Force -Path (Split-Path $anNote) | Out-Null
+$anText = "---`nStatus: `"Lopend`"`n---`n`n# Specialist-anatomie`n`n> **Status:** lopend.`n`n## Elk bestand`n`n| Bestand | Wat |`n|---|---|`n| **Subagent** | kort |`n`n## Verschillen`n`n1. een`n"
+[System.IO.File]::WriteAllText($anNote, $anText, (New-Object System.Text.UTF8Encoding($false)))
+$anPage = Format-SpecialistAnatomyPageHtml -Path $anNote
+Remove-Item -LiteralPath $anRoot -Recurse -Force
+Assert-True ($anPage.Contains('<h1>Specialist-anatomie</h1>') -and $anPage.Contains('<a href="/plugins/dkj-specialists">dkj-specialists</a>') -and $anPage.Contains('id="an-md"') -and $anPage -notmatch 'class="lead"') 'it renders the vault note under the Plugins > dkj-specialists trail, with no lead'
+Assert-True ($anPage.Contains('card an-card grid__full"><h2>Elk bestand</h2>') -and $anPage.Contains('<h2>Verschillen</h2>') -and $anPage -notmatch 'Status:') 'each section is a card, the first across the row, and the frontmatter and status quote stay off the page'
+$anGone = Format-SpecialistAnatomyPageHtml -Path (Join-Path ([System.IO.Path]::GetTempPath()) ('no-anatomy-' + [guid]::NewGuid().ToString('N') + '.md'))
+Assert-True ($anGone.Contains('msg--warn') -and $anGone.Contains('could not be read')) 'a missing file is a warning on the page, never a throw'
 
 Write-Host '-- a plugin''s own page, /plugins/<name> or /plugins/dkj-specialists/<team> (the owner, October 27, 2026)' -ForegroundColor Cyan
 $one = Format-MarketplacePluginsPageHtml -Plugins $market -Plugin 'dkj-repo-workflow'
