@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4735-no-name-twice-in-a-path · 20261202-215129Z
+
+Ian's manual now holds every path in a life hub to the #4380 rule, not only dossier names: no folder or
+file repeats a whole name already higher in its own path, a folder note (`Body/Body.md`) excepted
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4735).
+
+**Score:** 1 -- it prevents a layout like `Dossiers/_rules/Dossiers.md`, which a consumer vault built
+once per database before the owner spotted it in the file explorer.
+
+#### What makes this deploy extra special
+
+A lifehub user whose specialists create folders or files gets paths without a repeated name; nothing
+changes in an existing vault.
+
+**Score:** 1
+
+#### Pull Request
+
+Ian: no path in the hub holds the same name twice
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4737](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4737)
+
+---
 
 ### DEPLOY: feat/4733-settings-file-under-skill-name · 20261202-195225Z
 
