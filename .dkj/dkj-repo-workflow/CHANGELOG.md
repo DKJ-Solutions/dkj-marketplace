@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4705-vault-only-settings · 20261202-081133Z
+
+A lifehub consumer can now declare **`settings source: vault only`** in its own facts, and its skills then
+read their settings from the vault alone: a missing `Instellingen <skill>.md` stops the skill with one
+line instead of falling back to a stale Notion page
+([settings-lookup.md](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/settings-lookup.md),
+[#4705](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4705)). Without that fact the Notion
+fallback stands.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo that moved off Notion can no longer run a skill on archived settings by accident.
+
+**Score:** 2
+
+#### Pull Request
+
+A consumer can declare its vault the only settings source
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4706](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4706)
+
+---
 
 ### DEPLOY: feat/4702-vault-lens · 20261202-074815Z
 
