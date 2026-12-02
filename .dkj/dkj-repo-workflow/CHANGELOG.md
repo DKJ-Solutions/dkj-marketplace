@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**12 / 14 minor entries** <!-- pending-tally -->
+**13 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4726-reach-card-recently-closed · 20261202-164200Z
+
+`closed-message-sessioncheck` now also reports a mirror-labelled issue with no Asana card when it was
+closed in the last 14 days, on a line of its own. Until now finding 6 read open issues only, so an issue
+filed and closed inside one session never had its missing card reported at any session start.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a BWJ store repo, an issue that slipped past `report-issue` and was closed the same day now shows up
+at the next session start, so the colleague who follows the label can still get a card.
+
+**Score:** 2
+
+#### Pull Request
+
+closed-message-sessioncheck reports a missing Asana card on recently closed mirror-labelled issues too
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4729](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4729)
+
+---
 
 ### DEPLOY: feat/4728-asana-assignee-me · 20261202-160711Z
 
