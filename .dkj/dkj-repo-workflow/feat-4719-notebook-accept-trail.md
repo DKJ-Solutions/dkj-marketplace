@@ -47,25 +47,30 @@ acceptance the owner did not make is seen at the next session start.
 
 ### CREATE
 
-- [x] `plugins/dkj-repo-workflow/hooks/notebook-sessioncheck.ps1`: list every `accept: notebook` commit
-      among the last 200 commits of `origin/<trunk>` (date, author, subject, short hash; at most 6, the rest
-      counted), in every state the check reports, author and subject stripped as foreign text.
-- [x] The window is a commit count, not `--since`: a `--since` walk stopped at a backdated tip commit and
-      hid the real acceptance below it (measured by the new test), and a backdated acceptance would have
-      hidden itself.
+- [x] `plugins/dkj-repo-workflow/hooks/notebook-sessioncheck.ps1`: list every commit among the last 200 of
+      `origin/<trunk>` that changed `notebooks-accepted.json` (date, self-declared author, subject, short
+      hash; at most 6, the rest counted), on every output path including the unreadable-file warning and
+      the trap, author and subject stripped as foreign text; a repo with no trunk ref gets a one-line WARN.
+- [x] By path, not by `--grep` on `accept:` (security review: a commit under any other subject changing the
+      file is an acceptance too). A commit-count window, not `--since`: a `--since` walk stopped at a
+      backdated tip and hid the acceptance below it (measured by the new test); and `-n` with a path counts
+      matching commits, so the window is cut at the 200th trunk commit (code review).
 - [x] `CONTRIBUTING-portable.md` (the notebook section) and the `accept-notebook` skill name the control.
 
 ### TEST
 
-- [x] `scripts/tests/accept-notebook.tests.ps1`: no trail without acceptances; the acceptance is listed with
-      its author while everything is in force; a backdated acceptance at the tip is listed and does not hide
-      the one below it. 47/47 locally.
+- [x] `scripts/tests/accept-notebook.tests.ps1`: no trail without acceptances; the acceptance listed with its
+      author while everything is in force; a backdated change to the accepted file under another subject is
+      listed and hides nothing; an `accept:` commit that changes nothing is not listed; a damaged accepted
+      file still lists the commit that damaged it. 49/49 locally.
+- [x] Code review (Victor) and security review (Sebastian) on the first commit; their findings are fixed in
+      the second.
 
 ### DEPLOY: feat/4719-notebook-accept-trail
 
 `accept-notebook -Apply` is the owner's act only in prose, so the `notebook-sessioncheck` session check
-now lists every recent notebook acceptance (`accept:` commits among the last 200 on the trunk) with its
-date and author. An acceptance nobody meant to make is visible at the next session start, ready to revert
+now lists every recent notebook acceptance (each commit among the last 200 on the trunk that changed the
+accepted file, whatever its subject) with its date and author. An acceptance nobody meant to make is visible at the next session start, ready to revert
 (#4719).
 
 **Score:** 2

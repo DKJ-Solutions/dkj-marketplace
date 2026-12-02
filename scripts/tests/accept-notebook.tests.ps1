@@ -124,18 +124,34 @@ try {
     Assert-True ((Invoke-Quiet @('-C', $f.A, 'status', '--porcelain')) -eq '') 'the copies are ignored: the checkout stays clean'
     $r = Invoke-Hook $f.A
     Assert-True ($r.Out -match '1 specialist notebook\(s\), every one accepted and in force') 'the check reads it as in force'
-    Assert-True ($r.Out -match '\[ACCEPTED\] \d{4}-\d{2}-\d{2} by t: accept: notebook 04-12' -and $r.Out -match 'each must be one the owner made') 'the check lists the acceptance with its author, even when all is in force (#4719)'
+    Assert-True ($r.Out -match '\[ACCEPTED\] \d{4}-\d{2}-\d{2} by t: accept: notebook 04-12' -and $r.Out -match 'self-declared') 'the check lists the acceptance with its author, even when all is in force (#4719)'
 
-    # a backdated acceptance at the tip neither hides itself nor the one below it (#4719: a --since walk did)
+    # a backdated change to the accepted file under another subject is listed, and hides neither itself nor
+    # the acceptance below it (#4719: a --since walk hid both, a --grep on the subject missed the first)
     $oldDir = Join-Path $f.A '..\old-accept'
     Invoke-Quiet @('clone', '--quiet', $f.Origin, $oldDir) | Out-Null
+    $accFile = Join-Path $oldDir '.dkj\dkj-specialists\notebooks-accepted.json'
+    [System.IO.File]::AppendAllText($accFile, "`n")
     $env:GIT_COMMITTER_DATE = '2000-01-01T00:00:00Z'; $env:GIT_AUTHOR_DATE = '2000-01-01T00:00:00Z'
-    Invoke-Quiet @('-C', $oldDir, '-c', 'user.name=old', '-c', 'user.email=o@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'accept: notebook 99-99') | Out-Null
+    Invoke-Quiet @('-C', $oldDir, '-c', 'user.name=old', '-c', 'user.email=o@example.invalid', 'commit', '--quiet', '-am', 'fix: typo') | Out-Null
     Remove-Item Env:GIT_COMMITTER_DATE, Env:GIT_AUTHOR_DATE
+    Invoke-Quiet @('-C', $oldDir, '-c', 'user.name=old', '-c', 'user.email=o@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'accept: notebook 99-99 (touches nothing)') | Out-Null
     Invoke-Quiet @('-C', $oldDir, 'push', '--quiet', 'origin', 'main') | Out-Null
     Invoke-Quiet @('-C', $f.A, 'fetch', '--quiet', 'origin') | Out-Null
     $r = Invoke-Hook $f.A
-    Assert-True ($r.Out -match '2000-01-01 by old: accept: notebook 99-99' -and $r.Out -match 'by t: accept: notebook 04-12') 'a backdated acceptance is listed, and does not hide the one below it'
+    Assert-True ($r.Out -match '2000-01-01 by old: fix: typo' -and $r.Out -match 'by t: accept: notebook 04-12') 'a backdated change to the accepted file under another subject is listed, and does not hide the one below it'
+    Assert-True ($r.Out -notmatch '99-99') 'a commit that only says accept: but changes nothing is not listed'
+
+    # a damaged accepted file -- the tampering case -- still shows the commit that damaged it (#4719 review)
+    [System.IO.File]::WriteAllText($accFile, "not json`n")
+    Invoke-Quiet @('-C', $oldDir, '-c', 'user.name=old', '-c', 'user.email=o@example.invalid', 'commit', '--quiet', '-am', 'docs: tidy') | Out-Null
+    Invoke-Quiet @('-C', $oldDir, 'push', '--quiet', 'origin', 'main') | Out-Null
+    Invoke-Quiet @('-C', $f.A, 'fetch', '--quiet', 'origin') | Out-Null
+    $r = Invoke-Hook $f.A
+    Assert-True ($r.Code -eq 0 -and $r.Out -match 'cannot be read' -and $r.Out -match '\[ACCEPTED\] \S+ by old: docs: tidy') 'a damaged accepted file still lists the commit that damaged it'
+    Invoke-Quiet @('-C', $oldDir, '-c', 'user.name=old', '-c', 'user.email=o@example.invalid', 'revert', '--quiet', '--no-edit', 'HEAD') | Out-Null
+    Invoke-Quiet @('-C', $oldDir, 'push', '--quiet', 'origin', 'main') | Out-Null
+    Invoke-Quiet @('-C', $f.A, 'fetch', '--quiet', 'origin') | Out-Null
 
     Write-Host '-- group 4: a second machine, an edit, a refusal, a withdrawal' -ForegroundColor Cyan
     Invoke-Quiet @('-C', $f.B, 'fetch', '--quiet', 'origin') | Out-Null

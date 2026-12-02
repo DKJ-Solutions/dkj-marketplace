@@ -10,7 +10,7 @@
     nobody accepts never reaches a specialist, so a stray line an import skill writes into the vault
     becomes a line the owner reads here, not an instruction a subagent follows.
 
-    It also lists every acceptance commit among the last 200 commits of origin's trunk with its author and
+    It also lists every commit among the last 200 of origin's trunk that changed the accepted file, with its author and
     date (#4719): -Apply is the owner's act only in prose, so this is the detective control that shows an
     acceptance the owner did not make at the next session start. The author is git's self-declared one,
     so the control is that EVERY acceptance shows, not that its name proves who ran it.
@@ -35,10 +35,11 @@ param([string]$RepoRootOverride = '')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $name = 'notebook-sessioncheck'
+$trail = @()   # the acceptance trail (#4719); the trap prints it too, so a later failure never hides it
 
 trap {
     $reason = ((((([string]$_.Exception.Message) -replace '\s+', ' ') -replace '\p{C}', '') -replace '\[', '(') -replace '\]', ')').Trim()
-    Write-Output "${name}: skipped -- $reason"
+    Write-Output ((@("${name}: skipped -- $reason") + @($trail)) -join [Environment]::NewLine)
     exit 0
 }
 
@@ -79,32 +80,40 @@ if (Get-GitOut @('rev-parse', '--verify', '--quiet', $trunk)) {
     $source = 'the working tree'
     $text = if (Test-Path -LiteralPath $file -PathType Leaf) { [System.IO.File]::ReadAllText($file) } else { '' }
 }
-$acc = ConvertFrom-AcceptedJson -Text $text
-if (-not $acc.Ok) { Write-Output "${name}: [WARN] $rel on $source cannot be read ($(ConvertTo-NotebookSafeLine $acc.Problem)), so no notebook change can be judged -- repair it through a branch + PR."; exit 0 }
-
 # THE DETECTIVE CONTROL (#4719). Nothing technical stops a session from running accept-notebook -Apply, so
-# every acceptance commit among the last $trailCommits commits of origin's trunk is listed with its author
-# and date, whatever state the notebooks are in: an acceptance the owner did not make is seen at the next
-# session start, and its commit is the one to revert. Author names are foreign text, so they are stripped.
-# The window is a commit count, NOT --since: git stops a --since walk at the first commit with an old
-# date, so one backdated commit at the tip hid every acceptance below it (measured on #4719's branch),
-# and a backdated acceptance would have hidden itself.
+# every commit among the last $trailCommits commits of origin's trunk that changed the accepted file is
+# listed with its author and date, whatever state the notebooks are in: an acceptance the owner did not
+# make is seen at the next session start, and its commit is the one to revert. Author names and subjects
+# are foreign text, so they are stripped, and the author is git's self-declared one.
+# - BY PATH, NOT BY WORDING: a commit that changes the accepted file under any other subject is an
+#   acceptance too, and a --grep on 'accept:' would have missed it (#4719 security review).
+# - A COMMIT COUNT, NOT --since: git stops a --since walk at the first commit with an old date, so one
+#   backdated commit at the tip hid every acceptance below it (measured on #4719's branch). And -n with a
+#   path or --grep counts the MATCHING commits, so the window is cut at the 200th trunk commit instead.
+#   It is computed BEFORE the accepted file is parsed, so a damaged file -- the tampering case -- still
+#   shows the commits that touched it (#4719 review).
 $trailCommits = 200
-$trail = @()
-if ($source -ne 'the working tree') {
-    $log = Get-GitOut @('log', $trunk, '-n', "$trailCommits", '--date=short', '--grep=^accept: notebook', '--format=%h%x09%ad%x09%an%x09%s')
+if ($source -eq 'the working tree') {
+    $trail = @("  [WARN] no $trunk ref here, so the acceptance trail cannot be read (#4719).")
+} else {
+    $floor = "$(Get-GitOut @('log', '--skip', "$($trailCommits - 1)", '-n', '1', '--format=%H', $trunk))".Trim()
+    $range = if ($floor) { "$floor..$trunk" } else { $trunk }
+    $log = Get-GitOut @('log', $range, '--date=short', '--format=%h%x1f%ad%x1f%an%x1f%s', '--', $rel)
     $commits = @("$log" -split "`n" | Where-Object { $_.Trim() })
     foreach ($c in @($commits | Select-Object -First 6)) {
-        $p = $c -split "`t", 4
+        $p = $c -split [string][char]0x1f, 4
         if ($p.Count -lt 4) { continue }
         $trail += "  [ACCEPTED] $($p[1]) by $(ConvertTo-NotebookSafeLine $p[2] 60): $(ConvertTo-NotebookSafeLine $p[3] 120) ($($p[0]))"
     }
     if ($commits.Count -gt 6) { $trail += "  ... and $($commits.Count - 6) more." }
     if ($trail.Count) {
-        $trail = @("  acceptances among the last $trailCommits commits on $trunk -- each must be one the owner made; revert any other through a branch + PR, then accept-notebook.ps1 -Sync:") + $trail
+        $trail = @("  acceptances among the last $trailCommits commits on $trunk (the author is self-declared, so check each is one the owner made; revert any other through a branch + PR, then accept-notebook.ps1 -Sync):") + $trail
     }
 }
 function Write-Report([string[]]$Lines) { Write-Output ((@($Lines) + @($trail)) -join [Environment]::NewLine) }
+
+$acc = ConvertFrom-AcceptedJson -Text $text
+if (-not $acc.Ok) { Write-Report @("${name}: [WARN] $rel on $source cannot be read ($(ConvertTo-NotebookSafeLine $acc.Problem)), so no notebook change can be judged -- repair it through a branch + PR."); exit 0 }
 
 $copyDir = Join-Path $root (Get-NotebookCopyRel)
 $found = Get-NotebookCopies -Dir $copyDir

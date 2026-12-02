@@ -1348,8 +1348,9 @@ push. The copies are written only once origin holds the commit. A revert of that
 `-Sync` takes the notebook back out of force. **Accepting is the owner's act**: a session runs `-Apply`
 only on the owner's word for that acceptance, never on its own judgement that the change looks fine.
 Nothing technical enforces that, so the check is detective (#4719): `notebook-sessioncheck` lists every
-`accept:` commit among the last 200 commits of `origin/<trunk>` with its date and author, at every session
-start, so an acceptance the owner did not make is seen and reverted.
+commit among the last 200 of `origin/<trunk>` that changed the accepted file, whatever its subject, with
+its date and self-declared author, at every session start, so an acceptance the owner did not make is seen
+and reverted.
 
 **The folder is the repo's choice** (`Get-SpecialistNotebookDir` in `scripts/repo-config.ps1`, an
 absolute path in which environment variables are expanded). No answer means no notebooks. The folder
