@@ -58,12 +58,14 @@ function New-Store {
 
 function New-PullData {
     <# Finding 5's three gh reads as a fixture file (#3945). Empty by default, so no case calls gh. #>
-    param([string]$Label, $Merged = @(), $Open = @(), $Issues = @(), $Owed = $null)
+    param([string]$Label, $Merged = @(), $Open = @(), $Issues = @(), $Owed = $null, $Recent = $null)
     New-Item -ItemType Directory -Force -Path $Fixture | Out-Null
     $path = Join-Path $Fixture "pulls-$Label.json"
     $data = @{ merged = @($Merged); open = @($Open); issues = @($Issues) }
     # 'owed' only where a case passes it, so the fixtures written before #4267 stay covered too.
     if ($null -ne $Owed) { $data.owed = @($Owed) }
+    # Likewise 'recent' (#4726): recently closed issues, read by finding 6 beside the open ones.
+    if ($null -ne $Recent) { $data.recent = @($Recent) }
     $json = ConvertTo-Json -Depth 5 -InputObject $data
     [System.IO.File]::WriteAllText($path, $json)
     return $path
@@ -268,6 +270,20 @@ try {
     Assert-True ($cardLine -notmatch '#1224|#1300|#1301|#1302') 'an issue with a card, without the label, naming several tasks, or read without labels is left out'
     Assert-True ($r.Text -notmatch 'Belgium|Klarna') 'and no issue body is printed'
     Assert-True ($r.Code -eq 0) 'the finding still exits 0'
+
+    # A RECENTLY CLOSED REACH-LABELLED ISSUE WITHOUT A CARD (#4726): filed and closed inside one session, so no
+    # session start ever saw it open. #4679 was the measured case.
+    $p = New-PullData -Label 'recent' -Recent @(
+        @{ number = 4679; body = 'Filed and closed in one session.'; labels = @(@{ name = 'minor' }, @{ name = 'bug' }) },
+        @{ number = 4680; body = $linked; labels = @(@{ name = 'minor' }, @{ name = 'bug' }) },
+        @{ number = 4681; body = "Has a card.`n<!-- asana-task: 123 -->"; labels = @(@{ name = 'minor' }) },
+        @{ number = 4682; body = 'Developer-only.'; labels = @(@{ name = 'bug' }) })
+    $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -Pulls $p
+    Assert-True ($r.Text -match "\[ERROR\] dkj-repo-workflow-bwj: BWJ-Development/smartwatchbanden has 1 issue\(s\) closed in the last 14 days that carried the reach label 'minor' with no Asana task linked: #4679\.") 'a recently closed reach-labelled issue with no card is reported on its own line (#4726)'
+    Assert-True ($r.Text -notmatch 'open issue\(s\) carrying the reach label') 'and the open-issue line stays absent when no open issue qualifies'
+    $closedLine = @($r.Text -split "`n" | Where-Object { $_ -match 'closed in the last 14 days' }) -join "`n"
+    Assert-True ($closedLine -notmatch '#4680|#4681|#4682') 'a recently closed issue with a card (either marker form) or without the label is left out'
+    Assert-True ($r.Code -eq 0) 'and the closed-issue finding exits 0'
 
     $seamed = New-Store -Label 'seamed' -Copy
     New-Item -ItemType Directory -Force -Path (Join-Path $seamed 'scripts') | Out-Null
