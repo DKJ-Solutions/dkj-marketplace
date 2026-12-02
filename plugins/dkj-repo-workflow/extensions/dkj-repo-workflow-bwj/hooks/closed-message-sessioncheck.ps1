@@ -52,7 +52,9 @@
          since November 1 had no card, and the colleagues the label marks them for never saw them.
          build-backlog-page already lists these, but only when somebody runs it. An issue whose body
          names an Asana task in any form Resolve-AsanaTaskRef reads (one task or several) has a card and
-         is left out. Read from finding 5's open-issue list, so it costs no gh call of its own.
+         is left out. Read from finding 5's open-issue list, so it costs no gh call of its own. It also
+         reads the issues closed in the last 14 days (one more gh read, #4726) and reports those on a
+         second line: an issue filed and closed inside one session is never open at a session start.
          Beside it (#4230), the same issues are held to the OTHER half of the label's contract: a body
          with no 'Why <reach label>' section, as reach-reason-rules.ps1's Test-ReachReasonSection judges
          it. guard-reach-reason (#4057) refuses such a call at creation, but it fails open by design (a
@@ -153,6 +155,8 @@ $ClosedMessageRepos = $StoreRepos + @('phone-factory', 'dkj-marketplace')
 # asana-open-section (#4056) was asked for in smartwatchbanden alone; xoxowildhearts did not decide it.
 $OpenSectionRepos = @('smartwatchbanden')
 $Unreadable = '<unreadable>'
+# Finding 6 also reads issues closed within this many days (#4726).
+$RecentClosedDays = 14
 
 function Get-OriginSlug {
     param([string]$Root)
@@ -218,16 +222,19 @@ function Wait-TrunkSyncPrep {
 
 function Get-PullData {
     <#
-        Findings 5-8's four reads as @{ merged; open; issues; owed }, or $null when any of them fails. An
-        override file without 'owed' (written before #4267) reads as no owed issues.
+        Findings 5-8's five reads as @{ merged; open; issues; owed; recent }, or $null when any of them
+        fails. An override file without 'owed' (written before #4267) reads as no owed issues, and one
+        without 'recent' (#4726) as no recently closed issues.
     #>
     param([string]$Slug, [string]$Override)
     if ($Override) {
         if ($Override -eq $Unreadable) { return $null }
         $fixture = [System.IO.File]::ReadAllText($Override) | ConvertFrom-Json
         if (-not ($fixture.PSObject.Properties.Name -contains 'owed')) { $fixture | Add-Member -NotePropertyName owed -NotePropertyValue @() }
+        if (-not ($fixture.PSObject.Properties.Name -contains 'recent')) { $fixture | Add-Member -NotePropertyName recent -NotePropertyValue @() }
         return $fixture
     }
+    $since = (Get-Date).ToUniversalTime().AddDays(-$RecentClosedDays).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { return $null }
     $reads = [ordered]@{
         merged = @('pr', 'list', '--repo', $Slug, '--state', 'merged', '--limit', '30', '--json', 'number,headRefName,body,mergedAt')
@@ -235,6 +242,9 @@ function Get-PullData {
         issues = @('issue', 'list', '--repo', $Slug, '--state', 'open', '--limit', '300', '--json', 'number,body,labels')
         # Finding 8 (#4267). A label the repo does not have yet answers an empty list with exit 0.
         owed   = @('issue', 'list', '--repo', $Slug, '--state', 'closed', '--label', 'result-owed', '--limit', '50', '--json', 'number')
+        # Finding 6 over recently closed issues (#4726): one filed and closed inside a session is never seen open.
+        # The range form, not 'closed:>=': a '>' is a redirection to cmd.exe wherever gh is a .cmd shim.
+        recent = @('issue', 'list', '--repo', $Slug, '--state', 'closed', '--search', "closed:$since..*", '--limit', '100', '--json', 'number,body,labels')
     }
     $data = @{}
     foreach ($k in $reads.Keys) {
@@ -316,8 +326,9 @@ function Get-KindLabelFindings {
 
 function Get-ReachWithoutCardFindings {
     <#
-        Pure (#4053): the numbers of the open issues that carry -ReachLabel and name no Asana task at all,
-        ascending. An issue read without a labels field carries no label, so it is never a finding.
+        Pure (#4053): the numbers of the issues it is handed (open, or recently closed, #4726) that carry
+        -ReachLabel and name no Asana task at all, ascending. An issue read without a labels field carries
+        no label, so it is never a finding.
     #>
     param($Issues, [string]$ReachLabel)
     $found = @()
@@ -474,6 +485,13 @@ try {
                     "'$($reach.Label)' with no Asana task linked: $(Format-IssueNumbers $bare). The label means a colleague " +
                     "follows the issue on the board, and none of these has a card there. Run the 'report-issue' skill's " +
                     "steps 2-3 for each, or take the label off where it was wrong.")
+            }
+            $bareClosed = @(Get-ReachWithoutCardFindings -Issues $pullData.recent -ReachLabel $reach.Label)
+            if ($bareClosed.Count -gt 0) {
+                Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug has $($bareClosed.Count) issue(s) closed in the last $RecentClosedDays days " +
+                    "that carried the reach label '$($reach.Label)' with no Asana task linked: $(Format-IssueNumbers $bareClosed). " +
+                    "Closed before any session start saw them open (#4726), so the colleague who follows the label never got " +
+                    "a card. Run the 'report-issue' skill's steps 2-3 for each, or take the label off where it was wrong.")
             }
 
             # FINDING 6b (#4230): the label -> reason direction, after the fact. guard-reach-reason (#4057)

@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Verified on pickup: finding 6's only read is `issue list --state open` in `Get-PullData`, so an issue
+filed and closed inside one session (#4679) never reaches a session start while open. The open line stays
+as it is; recently closed issues get a line of their own. Finding 6b stays open-only.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `closed-message-sessioncheck.ps1`: a fifth read, `recent` (closed in the last `$RecentClosedDays`
+  = 14 days), and a second finding-6 line over it; a fixture without `recent` reads as empty
+- [x] The search uses the range form `closed:<date>..*`, not `closed:>=<date>`: the suite's `gh.cmd`
+  stand-in measured cmd.exe reading the `>` as a redirection and writing a file named after the date
+  into the checkout, which any `.cmd` gh shim would do too
+- [x] `README.md` of `dkj-repo-workflow-bwj`: finding 6 names recently closed issues
 
 ### TEST
 
+- [x] `closed-message-sessioncheck.tests.ps1`: a recently closed labelled issue without a card is
+  reported on its own line; one with a card (either marker form) or without the label is not; 96 passed,
+  and no file leaks into the checkout
+- [x] The full gate runs in `ship-pr`
+
 ### DEPLOY: fix/4726-reach-card-recently-closed
 
-**Score:**
+`closed-message-sessioncheck` now also reports a mirror-labelled issue with no Asana card when it was
+closed in the last 14 days, on a line of its own. Until now finding 6 read open issues only, so an issue
+filed and closed inside one session never had its missing card reported at any session start.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a BWJ store repo, an issue that slipped past `report-issue` and was closed the same day now shows up
+at the next session start, so the colleague who follows the label can still get a card.
+
+**Score:** 2
 
 #### Pull Request
 
