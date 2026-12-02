@@ -1526,7 +1526,7 @@ function Get-SpecialistFileShapes {
        Stem is the tail after the id, WITHOUT the leading hyphen and WITHOUT the extension; Prefix is
        everything before the id. A name is therefore '<Prefix><g>-<id>-<Stem>.md' and nothing else -- the
        one composition rule, so a caller never concatenates a filename itself. #>
-    param([Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind)
+    param([Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind)
     # Plain hashtables in, pscustomobjects out: the table is data this function owns, and handing a
     # caller the hashtable would let one mutate the shape every other caller reads in the same session.
     $table = @{
@@ -1538,6 +1538,12 @@ function Get-SpecialistFileShapes {
                       AlsoRead = @(@{ Prefix = ''; Stem = 'agent' }) }
         Lens     = @{ Current = @{ Prefix = 'specialist-'; Stem = 'lens' }
                       AlsoRead = @() }   # '<g>-<id>-extension.md' retired, #2292
+        # The vault lens (#4702): what is unique to a specialist in a SECOND place its repo works in, an
+        # Obsidian vault, beside the repo lens and in the same directory. OPTIONAL -- never required for
+        # any specialist, so no reader that asks "has this id a lens?" may count it, and the Lens kind's
+        # filter ('*-lens.md') matching it is undone in Get-SpecialistFiles below.
+        VaultLens = @{ Current = @{ Prefix = 'specialist-'; Stem = 'vault-lens' }
+                       AlsoRead = @() }
     }
     $entry = $table[$Kind]
     $current = [pscustomobject]@{ Prefix = [string]$entry.Current.Prefix; Stem = [string]$entry.Current.Stem }
@@ -1559,7 +1565,7 @@ function Get-SpecialistFileName {
        through this rather than composing '<id>-extension.md' inline, which is what makes a rename step a
        change to the table above instead of a sweep. #>
     param(
-        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind,
+        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind,
         [Parameter(Mandatory = $true)][string]$Id
     )
     $s = (Get-SpecialistFileShapes -Kind $Kind).Current
@@ -1571,7 +1577,7 @@ function Get-SpecialistFileNameCandidates {
        ONE specialist's file walks. The mirror of Get-SpecialistFileName: that one answers "where do I
        put it", this one "where could it already be". #>
     param(
-        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind,
+        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind,
         [Parameter(Mandatory = $true)][string]$Id
     )
     return @((Get-SpecialistFileShapes -Kind $Kind).All | ForEach-Object { "$($_.Prefix)$Id-$($_.Stem).md" })
@@ -1590,7 +1596,7 @@ function Get-SpecialistFileFilters {
        '*-agent.md' does not match 'specialist-02-09-subagent.md' -- the character before 'agent.md'
        there is 'b', not the hyphen the pattern requires. Get-SpecialistFiles de-duplicates by full path
        anyway, so a caller is safe either way; this note is for whoever adds the next stem. #>
-    param([Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind)
+    param([Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind)
     return @((Get-SpecialistFileShapes -Kind $Kind).All |
         ForEach-Object { "*-$($_.Stem).md" } |
         Select-Object -Unique)
@@ -1609,7 +1615,7 @@ function Get-SpecialistFiles {
        re-sort, and two of them do. #>
     param(
         [Parameter(Mandatory = $true)][AllowEmptyCollection()][AllowNull()][string[]]$Path,
-        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind,
+        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind,
         [switch]$Recurse
     )
     $seen = @{}
@@ -1620,6 +1626,10 @@ function Get-SpecialistFiles {
         foreach ($filter in (Get-SpecialistFileFilters -Kind $Kind)) {
             foreach ($f in @(Get-ChildItem -LiteralPath $dir -Filter $filter -File -Recurse:$Recurse -ErrorAction SilentlyContinue)) {
                 if ($seen.ContainsKey($f.FullName)) { continue }
+                # '*-lens.md' also matches 'specialist-<g>-<id>-vault-lens.md' (#4702). A vault lens is
+                # optional and never the repo lens, so it is not a Lens -- and only that one kind is
+                # carved out: every other kind keeps returning a misnamed file, which the lint reports.
+                if ($Kind -eq 'Lens' -and (Get-SpecialistFileId -Kind VaultLens -Name $f.Name)) { continue }
                 $seen[$f.FullName] = $true
                 $out += $f
             }
@@ -1638,7 +1648,7 @@ function Get-SpecialistFileNamePattern {
        composition gives '(\d{2})-(\d{2})' twice and $Matches[1] then means different things depending on
        which spelling was on disk. #>
     param(
-        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind,
+        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind,
         [string]$Id = ''
     )
     $body = if ($Id) { [regex]::Escape($Id) } else { '(?<g>\d{2})-(?<i>\d{2})' }
@@ -1653,7 +1663,7 @@ function Get-SpecialistFileId {
        follows neither. Takes a bare name, a base name or a full path -- every call site had one of the
        three and converting at the boundary is cheaper than three near-identical helpers. #>
     param(
-        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind,
+        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind,
         [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Name
     )
     if (-not $Name) { return '' }
@@ -1672,7 +1682,7 @@ function Get-SpecialistFileRefPattern {
        earns its place -- without the directory the bare name matches inside the longer path too, and a
        check meant to prove a link exists would pass on a mention of the file in passing. #>
     param(
-        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens')][string]$Kind,
+        [Parameter(Mandatory = $true)][ValidateSet('Manual', 'Persona', 'Subagent', 'Lens', 'VaultLens')][string]$Kind,
         [Parameter(Mandatory = $true)][string]$Id,
         [string]$Dir = ''
     )
