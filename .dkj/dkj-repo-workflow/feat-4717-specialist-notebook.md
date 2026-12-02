@@ -69,13 +69,32 @@ the notebook acceptance commit, touching the accepted-hash file alone.
 
 ### TEST
 
+- [x] `scripts/tests/accept-notebook.tests.ps1`, 45 asserts: the content rules, the states and copy actions,
+  and a real bare origin with two clones (two machines): accept, push, copy, sync, edit, refusal, withdrawal,
+  a planted copy, no seam. Green.
+- [x] Code review (Victor), security review (Sebastian), copy edit (Edith), all applied: withdrawal only with
+  `-Id` and folder problems block `-Apply` (a half-synced vault must not read as a removal), a lone CR splits
+  lines, copies written atomically and never through a link, a reparse-point copy reads as not accepted,
+  refused text is not echoed into the session, ASCII-only ids, and every portable "three exceptions" reworded.
+  The one open question, a technical owner gate on `-Apply`, is #4719.
+
 ### DEPLOY: feat/4717-specialist-notebook
 
-**Score:**
+A specialist can now be tuned from a **notebook** in the repo's vault, without a branch + PR per
+adjustment. A repo names the folder with `Get-SpecialistNotebookDir`; the owner edits
+`<group>-<id>[-<name>].md` there; the `notebook-sessioncheck` shows every change line by line before it
+counts; and the new `accept-notebook` skill accepts it, as the constitution's **fourth bounded trunk
+exception**: one commit touching `.dkj/dkj-specialists/notebooks-accepted.json` alone. A specialist reads
+only the accepted copy, as preferences that never loosen a rule: every subagent def says so.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+For a repo that keeps a vault, the prompt-result-adjust loop on one specialist's behaviour no longer pays
+a branch, CI and a merge per step. A repo without one sees no change: no seam means no notebooks.
+
+**Score:** 3
 
 #### Pull Request
 

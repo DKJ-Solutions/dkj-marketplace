@@ -1549,6 +1549,11 @@ function Get-HouseStyleAllowlist {
     )
 }
 
+# THE SPECIALIST NOTEBOOK FOLDER (#4717): none. This repo keeps no vault, so no specialist reads a notebook here
+# and the fourth trunk exception (the notebook acceptance commit) never fires. A consumer with a vault returns
+# the folder's absolute path, e.g. '%OneDrive%\Vault\claude\rules\specialists'.
+function Get-SpecialistNotebookDir { '' }
+
 function Get-GitContentAllowlist {
     <# What git-content-sessioncheck may leave alone here, each with its reason. In this repo the Markdown
        and JSON ARE the product: the plugins ship as their manuals, personas, skills and manifests, so a

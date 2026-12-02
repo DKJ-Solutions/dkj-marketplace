@@ -2,7 +2,7 @@
 #
 # WHAT IT CATCHES. A ruleset and a repo's merge switches are GitHub-side state, so nothing in this tree
 # changes when they change -- no commit, no gate, no session. The docs record them anyway, because they
-# are load-bearing for the three direct-on-`main` exceptions, for the fold, and for ship-pr's staleness
+# are load-bearing for the direct-on-`main` exceptions, for the fold, and for ship-pr's staleness
 # guard, so a record and the live state can disagree indefinitely with nothing saying so. Three drifts
 # in eight days is what turned that into a build: the transfer emptying `bypass_actors` (#1244, folds
 # dead for a day), `merge_queue` added and removed with no trace (#1499, #1720), and `allow_auto_merge`

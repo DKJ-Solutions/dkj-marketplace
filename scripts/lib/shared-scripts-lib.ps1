@@ -1225,6 +1225,25 @@ function Get-SharedScriptPairs {
             # over the network rather than a timeable unit of work.
         },
         @{
+            # THE SPECIALIST NOTEBOOK (issue #4717): accept a vault notebook so a specialist reads it, as
+            # the constitution's fourth bounded trunk exception. -Apply is the owner's act and pushes.
+            Name   = 'accept-notebook'
+            Source = 'scripts\task\accept-notebook.ps1'
+            Plugin = 'dkj-repo-workflow'
+            Skill  = 'accept-notebook'
+            # A fixture root, so the suite can point the run at a scratch repo. A consumer never types it.
+            SkillParamsExempt = @('RootOverride')
+            # NO MeasureArgs: every run fetches origin, and -Apply pushes.
+        },
+        @{
+            # The notebook's three layers, its content rules and its states (#4717). Dot-sourced by
+            # accept-notebook.ps1 and by the SessionStart hook notebook-sessioncheck.ps1.
+            Name    = 'notebook-lib'
+            Source  = 'scripts\lib\notebook-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
             # THE OPEN-ISSUES NUDGE (issue #4338): how many open issues THIS gh account opened in the repo,
             # and how to sweep only those (claim-issue -Candidates -Author @me, #4337). Sessions file
             # findings as issues and close out with a one-line receipt a person who does not know the

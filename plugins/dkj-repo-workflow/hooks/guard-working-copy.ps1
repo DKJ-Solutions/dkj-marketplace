@@ -13,7 +13,8 @@
     still fails OPEN when PowerShell cannot start, as it always did there.
 
     THE THIRD RULE (#4286). The constitution says never directly on the trunk, via branch + PR, except
-    three bounded commits (the fold, the release and the release-notes commit). Nothing enforced it.
+    bounded commits (the fold, the release and the release-notes commit, and the notebook acceptance that
+    accept-notebook.ps1 writes with git plumbing, #4717). Nothing enforced it.
     Get-TrunkCommitViolation, in the same lib and asked at the same place for every thread, refuses
     (exit 2) a `git commit` run while the repo it targets has HEAD on its trunk, unless the commit's
     subject starts with fold:, release:, release-prep: or release-notes: -- the subjects those commits

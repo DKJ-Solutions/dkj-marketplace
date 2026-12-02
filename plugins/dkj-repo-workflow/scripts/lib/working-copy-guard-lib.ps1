@@ -13,7 +13,9 @@
     constitution's force-push and hard-reset rule for every thread, built on the same pieces (#3901), and
     Get-TrunkCommitViolation, the constitution's "never directly on the trunk" for every thread (#4286): a
     `git commit` while the targeted repo's HEAD is on its trunk is refused unless its subject starts with
-    fold:, release:, release-prep: or release-notes:, the subjects of the three bounded trunk exceptions.
+    fold:, release:, release-prep: or release-notes:, the subjects of the three bounded trunk exceptions a
+    commit is typed for. The fourth, the notebook acceptance (#4717), is never typed: accept-notebook.ps1 builds
+    it with git plumbing on origin's tip, so it is deliberately not on this list.
     It fails open on every doubt (not a repo, detached HEAD, trunk unknown). It dot-sources
     command-guard-lib.ps1 from its own directory for the false-positive machinery.
 
@@ -548,12 +550,14 @@ function Get-SafetyRuleViolation {
 # THE TRUNK-COMMIT RULE (#4286): the constitution's "never directly on the trunk", as a refusal.
 # ---------------------------------------------------------------------------------------------------
 
-# The subjects the three bounded trunk exceptions write: the fold commit ('fold:'), the release commit
+# The subjects the three typed bounded trunk exceptions write: the fold commit ('fold:'), the release commit
 # ('release:'), the major's two preparation commits ('release-prep:') and the release-notes commit, which
 # older releases wrote as 'release-notes:' and newer ones as a 'release: vX.Y.Z release notes' subject
 # (so it is covered by 'release:'). Measured from this repo's first-parent history when the rule was written:
 # every direct trunk commit uses exactly these; 'park:' commits happen on branches only, and a merge commit
-# comes from GitHub. Case-sensitive on purpose, like the other flag comparisons in this file.
+# comes from GitHub. Case-sensitive on purpose, like the other flag comparisons in this file. The fourth exception,
+# 'accept:' (#4717), is left OFF on purpose: accept-notebook.ps1 writes it with commit-tree and never types a
+# commit, so listing it would only let a hand-typed 'accept:' commit with any content through.
 $script:TrunkCommitSubjectPattern = '^(?:fold|release|release-prep|release-notes):'
 
 function Get-GuardGitLine {
@@ -701,7 +705,7 @@ function Get-TrunkCommitViolation {
     .SYNOPSIS
         The constitution's "never directly on the trunk": a `git commit` run while the repo it targets has
         its HEAD on the trunk is refused unless its subject starts with fold:, release:, release-prep: or
-        release-notes: -- the three bounded exceptions, which are recognised by subject because nothing
+        release-notes: -- the three bounded exceptions a commit is typed for, which are recognised by subject because nothing
         else about a commit says which kind it is. Returns $null, or @{ Sub; Reason; Segment }.
 
     .DESCRIPTION

@@ -390,6 +390,17 @@
                     },
                     {
                         "lib":  "scripts\\repo-config.ps1",
+                        "function":  "Get-SpecialistNotebookDir",
+                        "adopt":  "decide",
+                        "adoptWhy":  "answering it puts text from outside git in front of the specialists (#4717): a vault folder the owner edits without a PR, accepted through a commit that lands straight on the trunk. That is a repo\u0027s own choice to make, and only a repo that keeps a vault has one to make, so adopt-config never places it",
+                        "optional":  true,
+                        "default":  "no notebooks at all: accept-notebook has nothing to accept and the session check prints one line. An empty answer is off too",
+                        "returns":  "the ABSOLUTE path of the folder in the vault that holds the notebooks, one per specialist, named \u0027\u003cgroup\u003e-\u003cid\u003e[-\u003cname\u003e].md\u0027. Environment variables are expanded (%OneDrive%\\Vault\\claude\\rules\\specialists), because a vault sits at a different place on every machine; one this machine does not set is refused. No skill and no scheduled task may write to that folder, and it is outside every import target",
+                        "declared":  true,
+                        "text":  "# THE SPECIALIST NOTEBOOK FOLDER (#4717): none. This repo keeps no vault, so no specialist reads a notebook here\n# and the fourth trunk exception (the notebook acceptance commit) never fires. A consumer with a vault returns\n# the folder\u0027s absolute path, e.g. \u0027%OneDrive%\\Vault\\claude\\rules\\specialists\u0027.\nfunction Get-SpecialistNotebookDir { \u0027\u0027 }"
+                    },
+                    {
+                        "lib":  "scripts\\repo-config.ps1",
                         "function":  "Get-TriageLabels",
                         "adopt":  "copy",
                         "adoptWhy":  "the same reasoning as Get-ReachLabel above, one axis over: \u0027prio-1\u0027 through \u0027prio-4\u0027 are four rungs of urgency that mean the same thing in every repo running this workflow, so adopting them asserts nothing about the consuming repo -- unlike Get-BranchInfo, whose three prefixes ARE a fact about THIS repo (a release lands directly on its trunk here) and would impose that fact on a consumer if copied. Refusing to share the four rungs would leave every consumer reinventing four names and four colours on their own, which is the \u0027prose in one family\u0027s page\u0027 #1895 was filed about",
