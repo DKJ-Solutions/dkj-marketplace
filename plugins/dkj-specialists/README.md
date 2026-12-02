@@ -445,7 +445,17 @@ A specialist handbook splits into a **portable** part (repo-neutral, identical i
 craft, the hard rules, the tone) and a **repo lens** (the `## Specific to this repo` part: which
 content/context of that repo the specialist serves). The portable part lives in
 `plugins/<plugin>/manuals/specialist-<group>-<id>-manual.md` in this marketplace; the consuming repo keeps only
-the lens in `.dkj/dkj-specialists/lenses/<group>-<id>-extension.md`. The agent def points to both.
+the lens in `.dkj/dkj-specialists/lenses/specialist-<group>-<id>-lens.md`. The agent def points to both.
+
+**A lens is per place, not only per repo** (#4702). Where a repo's specialists also work in a second
+place, an Obsidian vault, a specialist can carry a **vault lens** beside its repo lens:
+`.dkj/dkj-specialists/lenses/specialist-<group>-<id>-vault-lens.md`, in git, written by the technical
+writer through a branch + PR, like the repo lens. It holds what is unique to that specialist *in the
+vault*: its structure, the Obsidian features the craft uses, documentation links, tips. **It is read
+only in a turn that works in the vault**, so it costs nothing in a turn that does not, and it is
+**optional**: the roster check never requires one, never counts one as the repo lens, and `sync-roster`
+never scaffolds one. A vault lens whose specialist is gone is reported as an orphan, like any lens file.
+It is a lens and not a second concept: same purpose and shape, only the place differs.
 
 **All four teams have now been migrated** — every handbook lives here in the `manuals/` folder of
 its plugin, and every consuming repo keeps only its repo lens in `.dkj/dkj-specialists/lenses/`:
@@ -560,6 +570,7 @@ first. The lens and the references both extend the portable specialist, each fro
 | | Extends the specialist by | Lives in | Maintained by |
 |---|---|---|---|
 | **Repo lens** | the preferences of one repo: what it serves there, its agreements | `.dkj/dkj-specialists/lenses/` in the consuming repo, in git | the technical writer, through a branch + PR |
+| **Vault lens** (optional) | the same, for a second place the repo works in: an Obsidian vault | beside the repo lens, as `specialist-<group>-<id>-vault-lens.md`, in git | the technical writer, through a branch + PR |
 | **References** | research: the sources it opened before, each with its key finding and grade | the source store the repo lens names (in a life hub, its Notion source library) | **the specialist itself**, in the same task |
 | **Canon** (`knowledge/`) | the handful of sources that define the craft | this plugin, public | nobody locally: the inbound route and a release |
 

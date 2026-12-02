@@ -43,17 +43,31 @@ Optional specialist-<id>-vault-lens.md: roster check, sync-roster, shared block,
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-report-lib.ps1` (and its three byte-identical mirrors): a `VaultLens` kind in `Get-SpecialistFileShapes` (`specialist-<g>-<id>-vault-lens.md`), and `Get-SpecialistFiles -Kind Lens` no longer returns a vault lens its `*-lens.md` filter matches.
+- [x] `check-roster-sync.ps1` (and its mirror): a vault lens is a known kind in `Get-UnknownLensNameById`, so never a `[LENS-NAMING]` trace standing in for a missing repo lens; `Get-LensIds -Kind VaultLens` feeds the orphan scan, so one whose specialist is gone is reported as `orphan '<id>' (vault lens)`. `sync-roster` acts only on this check's findings, so it leaves vault lenses alone with no change of its own.
+- [x] `specialist-shared/lens-optional.md`: a second bullet -- a vault lens is optional and read only in a turn that works in the vault; agent defs rebuilt with `build-agent-defs.ps1`.
+- [x] `plugins/dkj-specialists/README.md`: the vault lens under "The manual: portable craft + repo lens" and a row in the lens/references table; the stale `<group>-<id>-extension.md` lens path there corrected to `specialist-<group>-<id>-lens.md`.
 
 ### TEST
 
+- [x] `roster-sync.tests.ps1` case 4b: optional (in sync with and without one), never the repo lens, never a `[LENS-NAMING]` trace, an unbacked one is an orphan. 433 pass; with the guard removed the two vault asserts and the mirror assert fail.
+
 ### DEPLOY: feat/4702-vault-lens
 
-**Score:**
+A specialist can now carry a **vault lens** beside its repo lens, for a second place its repo works in
+such as an Obsidian vault: `.dkj/dkj-specialists/lenses/specialist-<group>-<id>-vault-lens.md`, read only
+in a turn that works in the vault ([README](../../plugins/dkj-specialists/README.md#the-manual-portable-craft--repo-lens),
+[#4702](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4702)). It is optional: the roster check
+never requires one and never takes it for the repo lens, and an orphaned one is reported like any lens file.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo whose specialists also work in a vault gets a place for that vault's knowledge per specialist,
+without a new concept and without any cost in a turn outside the vault.
+
+**Score:** 2
 
 #### Pull Request
 
