@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/closed-line-wording · 20261202-144800Z
+
+The closed comment the automation posts on an Asana task read *GitHub issue owner/repo#n is now closed: this Asana task is now in review.*, with the reopen sentence on a line of its own: two "now"s in one sentence, and a line break in the middle of one thought. It now reads *GitHub issue owner/repo#n is closed: this Asana task is now in review. It can be reopened anytime when something is still not working as expected.*, on one line. Every closed line (cancelled, on hold, pending, research, measurement) says *is closed*; only the reopen sentence moves up, because the other forms' second lines introduce the sections under them. Nothing reads the old wording back: the block parser still drops a closed line by its *GitHub issue* opening, so blocks already posted keep folding.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A colleague reading the Asana task sees the cleaner sentence, but nothing they do changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+The Asana closed line says 'is closed' and keeps the reopen sentence on the same line
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4721](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4721)
+
+---
 
 ### DEPLOY: feat/4717-specialist-notebook · 20261202-122453Z
 
