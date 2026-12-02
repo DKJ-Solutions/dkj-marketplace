@@ -41,19 +41,38 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The `knowledge-lookup` block in the subagent defs of Ian (04-03), Onyx (04-04), Astrid (02-10),
+  Paula (02-09) and Auden (06-30), built by `build-agent-defs.ps1`. The whole block, write half
+  included: its own "hand the row back" branch already covers Astrid and Paula, who have no Write.
+- [x] The block's canon step reads as conditional: none of the five has a canon page, so a specialist
+  whose plugin ships no `knowledge/` file starts at its references instead of looking for one.
+- [x] README: the block's circle now names the life-hub workers without a canon page, in its three
+  places.
+- [~] measure-references: nothing to change -- it counts the References line per agent type from the
+  transcripts, whoever carries the block, so the five are counted once they report it (#4550).
 
 ### TEST
 
+- [x] The build reports every def in sync after the change; the gates run in ship-pr.
+
 ### DEPLOY: feat/4736-knowledge-lookup-for-five
 
-**Score:**
+Ian, Onyx, Astrid, Paula and Auden now carry the `knowledge-lookup` block, so in a life hub they read
+the references linked to them before going to the web, and end with the `References:` line
+measure-references counts
+([`knowledge-lookup.md`](../../plugins/dkj-specialists/specialist-shared/knowledge-lookup.md), #4736).
+A specialist without a canon page starts at its references.
+
+**Score:** 3 -- a life-hub user who linked references to these five sees them used the first time one
+of them works on a question those references answer.
 
 #### What makes this deploy extra special
 
-**Score:**
+Rows a life-hub owner links to these specialists (the Obsidian help pages, for one) now reach their work
+instead of sitting unread.
+
+**Score:** 2
 
 #### Pull Request
 
 knowledge-lookup for Ian, Onyx, Astrid, Paula and Auden
-
