@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/claude-code-automation-header · 20261202-082221Z
+
+The header these scripts and skill pages hand to Asana changed in the source; tests and docs follow it.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Every Asana comment the BWJ automations post (the closed, on-hold and reopened messages, the go-live block, `report-issue`'s created comment) now opens with *"— Claude Code automation 🤖"* instead of *"— GitHub automation 🤖"*, so colleagues read who actually writes them. Comments already posted keep the old header.
+
+**Score:** 2
+
+#### Pull Request
+
+Asana comments sign as Claude Code automation instead of GitHub automation
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4707](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4707)
+
+---
 
 ### DEPLOY: feat/4705-vault-only-settings · 20261202-081133Z
 
