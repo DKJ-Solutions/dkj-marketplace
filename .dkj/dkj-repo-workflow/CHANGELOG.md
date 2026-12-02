@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4713-specialist-anatomy-page · 20261202-104512Z
+
+The product site has a wiki page, `/plugins/dkj-specialists/anatomy`, that sets the five files of one specialist side by side: what each is, who reads it, when, where it lives and who changes it, the three differences readers mix up most, and why the knowledge pages exist. Its one source is a note in the owner's lifehub vault (`LIFEHUB_VAULT`, else the Obsidian vault under Documents), read on every request, so no copy lives in this tree to drift from it; without the vault the page says so.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: the product site is this repo's own development server, not something a consumer runs.
+
+**Score:** 1
+
+#### Pull Request
+
+Info page mapping subagent def, manual, persona, knowledge and lens
+
+
+Closes #4713
+
+[PR #4718](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4718)
+
+---
 
 ### DEPLOY: docs/4712-persona-lens-path · 20261202-102655Z
 
