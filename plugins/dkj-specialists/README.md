@@ -555,10 +555,11 @@ deliberately have **no** agent def; their portable source lives in
 `dkj-specialists-developers/personas/` (Derek, Rendall) as a **self-contained template** (portable body
 + a repo-lens placeholder). The consumer loads the **portable body straight from the plugin install**
 via an `@` import in its `CLAUDE.md` (the orchestrator always, the other personas on demand). The
-local extension `.dkj/dkj-specialists/lenses/<group>-<id>-extension.md` is
-therefore **lens-only**: only the repo-specific `## Specific to this repo` part, no copy of the body. The
+local lens `.dkj/dkj-specialists/lenses/specialist-<group>-<id>-lens.md` is
+therefore **lens-only**: only the repo-specific `## Specific to this repo` part, no copy of the body
+(the older spelling `<group>-<id>-extension.md` is retired, and no reader resolves it, #4712). The
 drift lint (see the [consumers README](../../consumers/README.md#maintenance-drift-lint)) recognizes
-such a lens-only extension and reports it as `LENS-ONLY`. The lint's agent-def↔manual coupling
+such a lens-only lens and reports it as `LENS-ONLY`. The lint's agent-def↔manual coupling
 deliberately leaves personas alone (they have no agent def).
 
 ### References — the specialist's own research

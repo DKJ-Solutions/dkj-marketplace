@@ -41,13 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The teams README's "Persona templates" paragraph names the persona lens
+  `specialist-<group>-<id>-lens.md` instead of the retired `<group>-<id>-extension.md`, and says the old
+  spelling is retired.
 
 ### TEST
 
+- [x] Small-change lane (#4553): one README paragraph, no guardrail, script, skill or manifest. Verified
+  that `check-consumer-drift.ps1` still prints `LENS-ONLY` for a lens-only persona lens, so that sentence
+  stays.
+
 ### DEPLOY: docs/4712-persona-lens-path
 
-**Score:**
+The teams README's "Persona templates" paragraph named the persona lens by its retired spelling
+`<group>-<id>-extension.md`; it now names `specialist-<group>-<id>-lens.md`, matching the consumers
+README and every lens in the tree
+([#4712](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4712)).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
