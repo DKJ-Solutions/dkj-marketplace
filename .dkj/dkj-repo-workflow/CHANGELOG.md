@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**11 / 13 minor entries** <!-- pending-tally -->
+**12 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4728-asana-assignee-me · 20261202-160711Z
+
+`Get-AsanaDefaultAssignee` may now be answered with `'me'` (#4728): `report-issue` passes it unchanged,
+and the Asana API assigns the created card to whoever's session files it. That is how a public repo
+assigns the filer without naming an account; this repo now answers it that way.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ store owner whose repo must not name a person's account can answer the assignee seam with `'me'`,
+so a card `report-issue` creates lands in the filer's *My Tasks* instead of unassigned on the board.
+
+**Score:** 2
+
+#### Pull Request
+
+Answer the Asana assignee seam with 'me' so bwj cards land on the filer
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4730](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4730)
+
+---
 
 ### DEPLOY: feat/4724-routines-file-hub-issues · 20261202-155335Z
 
