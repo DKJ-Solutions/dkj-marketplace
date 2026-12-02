@@ -70,5 +70,3 @@ changes in an existing vault.
 
 Ian: no path in the hub holds the same name twice
 
-Plugins: dkj-specialists-lifehub
-
