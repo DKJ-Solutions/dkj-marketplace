@@ -39,19 +39,37 @@
 
 ### PLAN
 
+#4728: this repo answered `Get-AsanaDefaultAssignee` with `$null`, so every `bwj` card `report-issue`
+created landed on nobody (#4623's failure; the card for #4679 had to be assigned by hand). The Asana
+API takes `me` as the authenticated account, so answering `'me'` assigns the filer without naming an
+account in this public repo. Checked first: `report-issue` step 2 passes the value as `assignee`, and
+`guard-asana-mirror` / `asana-mirror-gate.ps1` do not read the assignee at all, so `'me'` goes through
+unchanged.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/repo-config.ps1`: `Get-AsanaDefaultAssignee` returns `'me'`.
+- [x] `report-issue` SKILL.md and the bwj README name `'me'` as a valid answer beside a user GID.
 
 ### TEST
 
+- [x] Gates via ship-pr (plugin integrity, script contract, the suites).
+
 ### DEPLOY: feat/4728-asana-assignee-me
 
-**Score:**
+`Get-AsanaDefaultAssignee` may now be answered with `'me'` (#4728): `report-issue` passes it unchanged,
+and the Asana API assigns the created card to whoever's session files it. That is how a public repo
+assigns the filer without naming an account; this repo now answers it that way.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A BWJ store owner whose repo must not name a person's account can answer the assignee seam with `'me'`,
+so a card `report-issue` creates lands in the filer's *My Tasks* instead of unassigned on the board.
+
+**Score:** 2
 
 #### Pull Request
 
+Answer the Asana assignee seam with 'me' so bwj cards land on the filer

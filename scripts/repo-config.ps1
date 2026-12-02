@@ -1602,8 +1602,9 @@ function Get-AsanaTypeOptionMap {
 function Get-AsanaPrioFieldGid { '1216777665779947' }
 
 function Get-AsanaDefaultAssignee {
-    <# Unassigned: this repo is public, so it names no person's account. #>
-    return $null
+    <# 'me': the card lands on whoever's session files it. This repo is public, so it names no person's
+       account; the Asana API resolves 'me' to the authenticated user (#4728). #>
+    return 'me'
 }
 
 function Get-AsanaReviewFollowers { $null }
