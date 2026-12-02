@@ -21,7 +21,7 @@
     to that page, and a cut leaves this document at its intro.
 
     A release deliberately does NOT run via a branch + PR. Like the fold commit, the release
-    commit is an allowed direct-on-main action (the second of three exceptions to "everything via
+    commit is an allowed direct-on-main action (one of the bounded exceptions to "everything via
     branch + PR" -- see the safety rules). The script therefore runs on main itself and is started
     ONLY at Dave's explicit request.
 

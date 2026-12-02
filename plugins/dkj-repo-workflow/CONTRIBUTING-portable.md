@@ -1316,6 +1316,45 @@ document is generated at all are yours too (`Get-ReleaseNotesGrouping`, `Get-Rel
 
 ---
 
+## Specialist notebooks — the fourth trunk exception
+
+[`skills/accept-notebook/SKILL.md`](skills/accept-notebook/SKILL.md) · `accept-notebook.ps1`
+
+A specialist's rule that is still being iterated costs a branch, CI and a merge per adjustment when it
+lives in the repo lens. A **notebook** takes that loop out of git (#4717): one file per specialist in a
+folder of the repo's vault, edited by the owner, and read by that specialist as **preferences, never as
+authority**. Once a rule settles, the technical writer moves it into the repo lens through a branch + PR
+and removes it from the notebook. A notebook holds short preferences only: at most 2,048 bytes, no links,
+no code blocks, and no line asking for a push, a delete, a publish, a credential or a network call, or
+for a rule to be set aside.
+
+A vault file a subagent reads is an instruction outside git, so a notebook only counts through three layers:
+
+| Layer | Where | Who writes it |
+|---|---|---|
+| The live notebook | `<folder>/<group>-<id>[-<name>].md`, in the folder `Get-SpecialistNotebookDir` names | the owner, in the vault |
+| The accepted hash | `.dkj/dkj-specialists/notebooks-accepted.json`, in git | `accept-notebook -Apply`, as the fourth trunk exception |
+| The accepted copy | `.dkj/dkj-specialists/notebooks/<group>-<id>.md`, a folder that ignores itself | `accept-notebook`, only with bytes whose hash git holds |
+
+**A specialist reads the copy and nothing else.** The session check `notebook-sessioncheck` shows every
+notebook whose live text differs from what was accepted, line by line, before it counts. A change nobody
+accepts never reaches a specialist, so a stray line an import skill writes into the vault becomes a line
+the owner reads, not an instruction a subagent follows.
+
+**The bound.** The acceptance commit touches `.dkj/dkj-specialists/notebooks-accepted.json` and nothing
+else. `accept-notebook.ps1` builds it with git plumbing on `origin/<trunk>`'s tip and pushes it without
+force, so the checkout, its branch and its index are never touched, and a trunk that moved refuses the
+push. The copies are written only once origin holds the commit. A revert of that commit followed by
+`-Sync` takes the notebook back out of force. **Accepting is the owner's act**: a session runs `-Apply`
+only on the owner's word for that acceptance, never on its own judgement that the change looks fine.
+
+**The folder is the repo's choice** (`Get-SpecialistNotebookDir` in `scripts/repo-config.ps1`, an
+absolute path in which environment variables are expanded). No answer means no notebooks. The folder
+must be one that no skill and no scheduled task writes to, and outside every import target: it is what
+keeps an imported mail or web text from ever reaching acceptance unseen.
+
+---
+
 ## The two contributing layers, and which one wins
 
 A repo running this workflow always carries a **floor**, and may still carry a second, narrower layer

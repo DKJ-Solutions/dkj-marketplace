@@ -510,7 +510,7 @@ they all get the same version number (**lockstep, repo-wide**). `cut-release.ps1
 the full notes here in
 `changelog/`, and a reference to them in the repo's own `CHANGELOG.md`. A release is cut **only on the
 owner's explicit request** and deliberately does **not** go through a branch + PR: like the fold commit, the
-release commit is a permitted direct-on-`main` action (the second of three exceptions to "everything via branch + PR"
+release commit is a permitted direct-on-`main` action (one of the bounded exceptions to "everything via branch + PR"
 — see [the contribution cycle](CONTRIBUTING-portable.md#releases--a-different-cycle)).
 
 In one motion, on a clean `main`:

@@ -85,11 +85,14 @@ The reasoning: substantive approval is given in the conversation *before* the wo
 the merge button afterwards. A merge button that stops every PR is a rubber stamp, so it is a
 checkpoint only where it genuinely buys something (Dave, July 27, 2026).
 
-**Three bounded exceptions land directly on the trunk.** Read end to end they are one procedure: the
-**fold commit** after a merge, the **release commit**, and the **release-notes commit**, the last two
-only on explicit request. Each is bounded to the paths it names, and the bounds and how each runs are on
-[`CONTRIBUTING-portable.md`](CONTRIBUTING-portable.md). An exception is only safe while it stays the
-size it was granted at.
+**Four bounded exceptions land directly on the trunk.** Three of them, read end to end, are one
+procedure: the **fold commit** after a merge, the **release commit**, and the **release-notes commit**,
+the last two only on explicit request. The fourth is the **notebook acceptance commit** (Dave, #4717):
+it records which version of a specialist's notebook in the vault is accepted, touches that record alone,
+and runs only on the owner's word for that acceptance, so a specialist can be tuned without the PR cycle
+while every change to what it reads still leaves a commit. Each is bounded to the paths it names, and the
+bounds and how each runs are on [`CONTRIBUTING-portable.md`](CONTRIBUTING-portable.md). An exception is
+only safe while it stays the size it was granted at.
 
 ---
 

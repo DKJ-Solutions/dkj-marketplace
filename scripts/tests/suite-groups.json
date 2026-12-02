@@ -15,6 +15,7 @@
                        "title":  "Starting and parking a branch",
                        "guards":  "claim-issue, new-branch, worktree-lane and the parking that keeps a branch on origin until it has a PR",
                        "suites":  [
+                                      "accept-notebook.tests.ps1",
                                       "branch-document-path.tests.ps1",
                                       "changelog-mode.tests.ps1",
                                       "branch-info.tests.ps1",

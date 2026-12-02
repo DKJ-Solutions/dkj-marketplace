@@ -5,7 +5,7 @@
 .DESCRIPTION
     THE HOLE THIS CLOSES. A ruleset and a repo's merge switches are GITHUB-SIDE state. Nothing in this
     tree changes when they change: no commit records it, no gate read one, and no session was told.
-    The docs record them regardless, because they are load-bearing -- for the three direct-on-`main`
+    The docs record them regardless, because they are load-bearing -- for the direct-on-`main`
     exceptions, for the fold, and for ship-pr's staleness guard -- so the record and the live state
     could disagree indefinitely with nothing saying so. Sylvester's own lens says as much in prose
     ("nothing in this tree changes when it changes"), and prose is not a detector.
