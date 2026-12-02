@@ -309,7 +309,7 @@ function Get-ClosedMessageHeaderHtml {
 
 function Get-ClosedMessageIntroTail {
     <#
-        Pure: what follows 'is now closed' in the closed line, its own punctuation first. THE INTRO
+        Pure: what follows 'is closed' in the closed line, its own punctuation first. THE INTRO
         FOLLOWS WHERE THE TASK GOES (#3069, Maikel, October 16, 2026): a close as completed sends the
         task on to review, whichever form it carries, so every completed close opens with the same
         line; a close as not planned cancels it (-Cancelled), and can never say 'in review'. Fixed and
@@ -407,7 +407,12 @@ function New-ClosedMessage {
         [AllowNull()][hashtable]$UserMap = @{}
     )
     $second = Get-ClosedMessageSecondLine -Research:$Research -AfterRelease:$AfterRelease -Measure:$Measure -AlreadyFixed:$AlreadyFixed
-    return ((@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is now closed$(Get-ClosedMessageIntroTail)") + @($second | Where-Object { $_ })) -join "`n")
+    # THE REOPEN SENTENCE RUNS ON IN THE INTRO'S OWN LINE; every other second line keeps a line of its own.
+    $intro = "GitHub issue $IssueRef is closed$(Get-ClosedMessageIntroTail)"
+    $lines = @((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '')
+    if ($second -and $second -eq (Get-ClosedMessageSecondLine)) { $lines += "$intro $second" }
+    else { $lines += $intro; if ($second) { $lines += $second } }
+    return ($lines -join "`n")
 }
 
 function ConvertTo-AsanaXmlText {
@@ -542,7 +547,7 @@ function New-ClosedMessageHtml {
     $after    = $AfterRelease -and [bool]$BlockSections -and -not $measure -and -not $fixed
     $pending  = -not $BlockSections
     $second   = if ($pending) { '' } else { Get-ClosedMessageSecondLine -Research:$research -AfterRelease:$after -Measure:$measure -AlreadyFixed:$fixed }
-    $html     = "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "`n$(& $esc $second)" })"
+    $html     = "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "$(if ($second -eq (Get-ClosedMessageSecondLine)) { ' ' } else { "`n" })$(& $esc $second)" })"
     if ($measure) {
         $html += "`n`n" + (ConvertTo-AsanaStoryHtml -Markdown $BlockSections -Lists) + "`n" + (& $esc (Get-ClosedMessageMeasureAsk -DoneSection $DoneSection))
     } elseif ($fixed) {
@@ -600,7 +605,7 @@ function New-OnHoldMessage {
         [AllowEmptyCollection()][string[]]$Assignees = @(),
         [AllowNull()][hashtable]$UserMap = @{}
     )
-    $lines = @((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is now closed$(Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked)")
+    $lines = @((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is closed$(Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked)")
     if (-not $Parked) { $lines += (Get-OnHoldSecondLine) }
     return ($lines -join "`n")
 }
@@ -631,7 +636,7 @@ function New-OnHoldMessageHtml {
     $parts = $IssueRef -split '#'
     $url   = "https://github.com/$($parts[0])/issues/$($parts[1])"
     $ask   = if ($Parked) { '' } else { "`n$(& $esc (Get-OnHoldSecondLine))" }
-    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
 }
 
 function Select-SessionPasteBlockBody {

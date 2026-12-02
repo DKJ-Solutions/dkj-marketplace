@@ -486,7 +486,7 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   closed line, and the go-live block's sections under it. **The closed line opens with where the task
   goes** (Maikel, October 16, 2026,
   [#3069](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3069)): every completed close sends
-  it on to review, so every one opens with *"GitHub issue <owner>/<repo>#<n> is now **closed**: this
+  it on to review, so every one opens with *"GitHub issue <owner>/<repo>#<n> is **closed**: this
   Asana task is now in review."*, and only the line under it differs -- the invitation to reopen for a
   visible change that is live, no line at all where the block names a planned release day rather than
   `-LiveSince` (its `WHEN IT GOES LIVE` and its ask already say when, and that a *no* reopens it,
@@ -605,7 +605,7 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   says *"in review"*: development is stuck, so the task goes back rather than on. It reads no go-live
   block, because nothing was built, and it moves no card.
 - **Closing as not planned with any other `awaiting-*` label kept on** (`awaiting-action-external`,
-  `awaiting-review-client`, `awaiting-decision-client` and the rest of the family) posts the same header with a neutral intro, *"GitHub issue <owner>/<repo>#<n> is now **closed**: this Asana task is on hold,
+  `awaiting-review-client`, `awaiting-decision-client` and the rest of the family) posts the same header with a neutral intro, *"GitHub issue <owner>/<repo>#<n> is **closed**: this Asana task is on hold,
   and will be reopened when the work can pick up again."*, and no ask under it
   ([#3494](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3494)). Every one of those labels
   means parked, not rejected, and *"not enough information"* would be false there. With
@@ -753,8 +753,7 @@ The closed message carries the block below into the Asana task when this issue c
 ---
 — Claude Code automation 🤖
 
-GitHub issue [<owner>/<repo>#<n>](<issue url>) is now **closed**: this Asana task is now in review.
-It can be reopened anytime when something is still not working as expected.
+GitHub issue [<owner>/<repo>#<n>](<issue url>) is **closed**: this Asana task is now in review. It can be reopened anytime when something is still not working as expected.
 
 TE BEKIJKEN OP
 
