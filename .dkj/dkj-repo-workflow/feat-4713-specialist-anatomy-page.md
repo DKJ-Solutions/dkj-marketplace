@@ -43,21 +43,25 @@
 (subagent def, manual, persona, knowledge, lens). A visible result, so the branch parks for the owner's look
 and does not merge on its own.
 
+**One source** (the owner, December 2, 2026): the text lives in the owner's lifehub vault, never as a copy in
+this repo; the product page is only its rendering, so the two cannot drift.
+
 ### CREATE
 
-- [x] `plugins/dkj-specialists/ANATOMY.md`: the wiki text, one `##` per section; the teams README names it
-- [x] `Format-SpecialistAnatomyPageHtml` in `scripts/lib/dev-pages-lib.ps1`: each section a card in a `.grid-3`, the table across the row and stacking on a narrow card, drawn by the house markdown renderer
+- [x] the wiki text is the vault note `dave/Dossiers/Specialist-anatomie.md` (Dutch, as the vault is), under its parent dossier; a first `plugins/dkj-specialists/ANATOMY.md` copy was removed again for the one-source rule, and the teams README names the page
+- [x] `Get-SpecialistAnatomyNotePath`: `LIFEHUB_VAULT`, else the Obsidian vault under Documents, the lifehub repo's own convention; no path stored in this public repo
+- [x] `Format-SpecialistAnatomyPageHtml` in `scripts/lib/dev-pages-lib.ps1`: frontmatter and status quote dropped, each section a card in a `.grid-3`, the table across the row and stacking on a narrow card, drawn by the house markdown renderer
 - [x] the route `/plugins/dkj-specialists/anatomy` in `serve-consumer-dashboard.ps1`, and a link card above the teams on the group page
 
 ### TEST
 
-- [x] `dev-pages.tests.ps1`: the group page links it, the page renders the file under its trail with no lead, a missing file is a warning (839 passed)
+- [x] `dev-pages.tests.ps1`: the group page links it, the page renders the file under its trail with no lead, the path resolver both ways, a missing note is a warning naming `LIFEHUB_VAULT` and no path (842 passed)
 - [x] looked at in the browser on the restarted product server: no console error; the brand book's fit alarm still reports the page taller than one screen, which a wiki page of this length is
 - [ ] the local gate through `open-pr`
 
 ### DEPLOY: feat/4713-specialist-anatomy-page
 
-The product site has a wiki page, `/plugins/dkj-specialists/anatomy`, that sets the five files of one specialist side by side: what each is, who reads it, when, where it lives and who changes it, the three differences readers mix up most, and why the knowledge pages exist. Its text is `plugins/dkj-specialists/ANATOMY.md`, read on every request.
+The product site has a wiki page, `/plugins/dkj-specialists/anatomy`, that sets the five files of one specialist side by side: what each is, who reads it, when, where it lives and who changes it, the three differences readers mix up most, and why the knowledge pages exist. Its one source is a note in the owner's lifehub vault (`LIFEHUB_VAULT`, else the Obsidian vault under Documents), read on every request, so no copy lives in this tree to drift from it; without the vault the page says so.
 
 **Score:** 2
 

@@ -440,8 +440,9 @@ lens), the **agent def** (the executable abbreviation), and — for the main-loo
 a **persona template**.
 
 The five kinds of file side by side (subagent def, manual, persona, knowledge, lens), with who reads
-each and when, are on one wiki page: [`ANATOMY.md`](ANATOMY.md), which the product site renders at
-`/plugins/dkj-specialists/anatomy` (#4713). Where it and this section disagree, this section wins.
+each and when, are summed up on one wiki page that this repo's product site renders at
+`/plugins/dkj-specialists/anatomy` (#4713). Its text is a note in the owner's own vault, the one source,
+so no copy of it lives in this tree. Where it and this section disagree, this section wins.
 
 ### The manual: portable craft + repo lens
 

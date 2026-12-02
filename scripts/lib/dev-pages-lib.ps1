@@ -472,20 +472,36 @@ function Get-SpecialistsFooter {
     return 'The specialists are read from this checkout''s <code>plugins/dkj-specialists/</code> and <code>.dkj/dkj-specialists/lenses/</code> on every request. Bytes are measured (hover a cell); tokens are an estimate at ' + $factor + ' characters per token, the factor in <code>scripts/lib/measure-context-lib.ps1</code>.'
 }
 
+function Get-SpecialistAnatomyNotePath {
+    <#
+        Pure: where the anatomy wiki note lives (#4713). The lifehub vault is found the way the lifehub repo's own
+        vault scripts find it (scripts/vault/lib.mjs there): LIFEHUB_VAULT when it is set, else the Obsidian vault
+        under the user's Documents folder. The note is dave/Dossiers/Specialist-anatomie.md in it. No path is stored
+        in this public repo beyond that folder convention; -VaultEnv and -UserHome are passed in, so a test reads
+        neither the real environment nor the real home.
+    #>
+    param([AllowEmptyString()][string]$VaultEnv = '', [Parameter(Mandatory = $true)][string]$UserHome)
+    $vault = if ($VaultEnv -and $VaultEnv.Trim()) { $VaultEnv.Trim() } else { Join-Path $UserHome 'Documents\Obsidian\dkj-solutions\dkj-lifehub' }
+    return Join-Path $vault 'dave\Dossiers\Specialist-anatomie.md'
+}
+
 function Format-SpecialistAnatomyPageHtml {
     <#
-        The wiki page on what one specialist is built from (#4713): plugins/dkj-specialists/ANATOMY.md, read on every
-        request, at /plugins/dkj-specialists/anatomy under the Plugins and dkj-specialists crumbs. The file's '# '
-        title and its opening quote go (ConvertTo-AdminLensBody, Split-AdminLensIntro), and each '## ' section becomes
-        a card of its own in a .grid-3, the first one across the whole row: the brand book's density rule (blocks side
-        by side, one screen at the full width, no lead). Each card's markdown is drawn by the house's one renderer in the
-        browser, its raw text kept in a <noscript>, and a rendered table stacks on a narrow card (.table-wrap--stack,
-        #4129). -Path is the file; a file that cannot be read is a warning on the page, never a 500.
+        The wiki page on what one specialist is built from (#4713), at /plugins/dkj-specialists/anatomy under the
+        Plugins and dkj-specialists crumbs. ONE SOURCE (the owner, December 2, 2026): the text is a note in the owner's
+        Obsidian vault, never a copy in this repo, and this page is only its rendering, so the two cannot drift. -Path is
+        that note (Get-SpecialistAnatomyNotePath), read on every request. Its frontmatter, its '# ' title and its opening
+        status quote go (ConvertTo-AdminLensBody, Split-AdminLensIntro), and each '## ' section becomes a card of its
+        own in a .grid-3, the first one across the whole row: the brand book's density rule (blocks side by side, one
+        screen at the full width, no lead). Each card's markdown is drawn by the house's one renderer in the browser,
+        its raw text kept in a <noscript>, and a rendered table stacks on a narrow card (.table-wrap--stack, #4129). A
+        note that cannot be read (no vault on this machine) is a warning on the page naming LIFEHUB_VAULT, never a 500,
+        and the warning names no path, so no home folder reaches the page.
     #>
     param([Parameter(Mandatory = $true)][string]$Path)
     $e = { param($v) ConvertTo-GeneralPageText $v }
     $crumbs = @(@{ Label = 'Plugins'; Href = '/plugins' }, @{ Label = 'dkj-specialists'; Href = '/plugins/dkj-specialists' })
-    $foot = 'Read from this checkout''s <code>plugins/dkj-specialists/ANATOMY.md</code> on every request, so it is the tree, not the installed release.'
+    $foot = 'Read on every request from the note <code>dave/Dossiers/Specialist-anatomie.md</code> in the lifehub vault, the one source: change the text there, never here.'
     $style = '.an-card > * + *, .an-body > * + * { margin-top: var(--spacing-3); }' + "`n" +
         '.an-body li + li { margin-top: var(--spacing-1); }' + "`n" +
         '.an-body pre { overflow-x: auto; }' + "`n" +
@@ -495,8 +511,8 @@ function Format-SpecialistAnatomyPageHtml {
         $text = [System.IO.File]::ReadAllText($Path, $utf8) -replace "`r`n", "`n"
         $renderer = [System.IO.File]::ReadAllText($script:MarkdownRendererPath, $utf8)
     } catch {
-        $warn = '<p class="msg--warn" role="alert">ANATOMY.md could not be read: ' + (& $e $_.Exception.Message) + '</p>'
-        return Format-DevPageHtml -Title 'Specialist anatomy' -Lead '' -Body $warn -FooterNote $foot -ParentCrumbs $crumbs
+        $warn = '<p class="msg--warn" role="alert">The vault note could not be read on this machine. Set LIFEHUB_VAULT to the lifehub vault''s folder, or keep it at Documents\Obsidian\dkj-solutions\dkj-lifehub.</p>'
+        return Format-DevPageHtml -Title 'Specialist-anatomie' -Lead '' -Body $warn -FooterNote $foot -ParentCrumbs $crumbs
     }
     $parts = Split-AdminLensIntro -Text (ConvertTo-AdminLensBody -Text $text)
     # One section per '## ' heading, outside code fences, its heading kept apart from its body.
@@ -521,7 +537,7 @@ function Format-SpecialistAnatomyPageHtml {
         [void]$body.AppendLine('<section class="card an-card' + $full + '"><h2>' + (& $e $s.Title) + '</h2><div class="an-body" id="an-' + $i +
             '"><noscript><pre tabindex="0"><code>' + (& $e $md) + '</code></pre></noscript></div></section>')
     }
-    if (-not $sections.Count) { [void]$body.AppendLine('<section class="card grid__full"><p class="note">ANATOMY.md holds no section.</p></section>') }
+    if (-not $sections.Count) { [void]$body.AppendLine('<section class="card grid__full"><p class="note">The vault note holds no section.</p></section>') }
     [void]$body.AppendLine('</div>')
     $json = (ConvertTo-Json -InputObject ([ordered]@{ sections = @($mds) }) -Compress -Depth 3) -replace '<', ('\' + 'u003c')
     [void]$body.AppendLine('<script type="application/json" id="an-md">' + $json + '</script>')
@@ -531,7 +547,7 @@ function Format-SpecialistAnatomyPageHtml {
         "    el.innerHTML = renderMd(md);`n" +
         "    [].forEach.call(el.querySelectorAll('.table-wrap'), function (w) { w.classList.add('table-wrap--stack'); });`n" +
         "  });`n})();`n</script>")
-    return Format-DevPageHtml -Title 'Specialist anatomy' -Lead '' -Style $style -Body $body.ToString() -FooterNote $foot -ParentCrumbs $crumbs
+    return Format-DevPageHtml -Title 'Specialist-anatomie' -Lead '' -Style $style -Body $body.ToString() -FooterNote $foot -ParentCrumbs $crumbs
 }
 
 function Resolve-SpecialistsRedirect {
@@ -1193,7 +1209,7 @@ function Format-MarketplacePluginsPageHtml {
         if (-not $teams.Count) { return $null }
         # The wiki page on what one specialist is built from (#4713), above the teams it describes.
         [void]$body.AppendLine('<div class="grid-3" id="about"><div class="grid__head"><h2>About</h2></div>')
-        [void]$body.AppendLine((Format-AdminCardLinkHtml -Href ('/plugins/' + $teamGroup + '/anatomy') -Label 'Specialist anatomy' `
+        [void]$body.AppendLine((Format-AdminCardLinkHtml -Href ('/plugins/' + $teamGroup + '/anatomy') -Label 'Specialist-anatomie' `
             -Sub 'Subagent def, manual, persona, knowledge and lens: what each is, who reads it, and when' -Heading 3 -Id 'anatomy'))
         [void]$body.AppendLine('</div>')
         $core = @('dkj-specialists-alpha', 'dkj-specialists-developers')
