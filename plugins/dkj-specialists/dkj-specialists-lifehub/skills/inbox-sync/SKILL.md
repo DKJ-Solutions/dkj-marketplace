@@ -94,12 +94,16 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
   that runs this skill is granted only the Gmail tools that read (`search_threads`, `get_thread`), so a
   mail that talks the run into a write is stopped by the harness and not only by this page. The source
   line carries the thread's `viewUrl`, never a link from inside the mail.
-- **Never delete or change an existing card.** The only writes are new cards and their line on a dossier.
+- **Never delete or change an existing card.** The only writes are new cards and their line on a dossier,
+  and a finding filed in the hub's Issues store.
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
+- **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
+  too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 
 ## 4. Report
 
 Short, in the language the settings name: per new card its title, its deadline (or none), its dossier
 (or none) and its link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673); the number of threads that already had a card;
+every issue the run filed or updated, by number;
 and the start and end time of the run. With nothing new, the report is one line.

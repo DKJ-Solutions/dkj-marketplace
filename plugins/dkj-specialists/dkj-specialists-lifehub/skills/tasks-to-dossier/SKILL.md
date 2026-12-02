@@ -82,13 +82,16 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## Hard limits for an unattended run
 
 - **Never delete anything**, and never change a card's title, deadline, done box or body, or any line
-  already in a dossier. The only card writes are the completion date and the processed box.
+  already in a dossier. The only card writes are the completion date and the processed box, and a finding
+  filed in the hub's Issues store.
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
+- **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
+  too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 
 ## 4. Report
 
 Short, in the language the settings name: the cards logged, per dossier; the cards that only got their
 completion date; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
-a dossier over the split threshold; and the start and end time of the run. With nothing to do, the
+a dossier over the split threshold; every issue the run filed or updated, by number; and the start and end time of the run. With nothing to do, the
 report is one line.
