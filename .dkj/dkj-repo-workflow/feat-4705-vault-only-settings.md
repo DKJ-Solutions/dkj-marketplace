@@ -43,17 +43,28 @@ settings-lookup.md step 2 (the Notion fallback) is skipped where the consumer's 
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `settings-lookup.md`: step 2 (the Notion fallback) is skipped where the consumer's facts declare `settings source: vault only`; step 3's stop line names the missing vault file there. The skills' step-0 lines link the page and need no change (as the issue says).
 
 ### TEST
 
+- [x] Doc-only change to one skill page; no script reads it. The gates run at open-pr.
+
 ### DEPLOY: feat/4705-vault-only-settings
 
-**Score:**
+A lifehub consumer can now declare **`settings source: vault only`** in its own facts, and its skills then
+read their settings from the vault alone: a missing `Instellingen <skill>.md` stops the skill with one
+line instead of falling back to a stale Notion page
+([settings-lookup.md](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/settings-lookup.md),
+[#4705](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4705)). Without that fact the Notion
+fallback stands.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo that moved off Notion can no longer run a skill on archived settings by accident.
+
+**Score:** 2
 
 #### Pull Request
 
