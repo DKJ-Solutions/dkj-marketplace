@@ -215,9 +215,7 @@ release lands.
 - **A finding becomes an issue, not a question at the end of the turn.** Something real outside the
   assignment — a bug, a stale or wrong doc, a decision not yours to make, a measurement that contradicts
   a doc — is filed in this repo's tracker; then you finish the assignment, and the close-out names the
-  numbers. The shared core keeps the inbound route. **In a life hub whose settings name an Issues store,
-  a finding about the hub itself goes there instead** (the lifehub team's `hub-issues-tracker` block,
-  #4566, #4723) — the main thread included — and is cited by its number like a GitHub one.
+  numbers. The shared core keeps the inbound route.
 - **An inconsistency is a finding, and it is ALWAYS filed** — two statements in the tree that cannot
   both be true, whatever their size, *including one your own change created* (say so in the issue).
   Scoping it out of the branch is a reason not to edit the file, never a reason not to file it; where an
@@ -244,6 +242,11 @@ release lands.
 Why each rule reads this way is in
 [the teams README](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-specialists/README.md#why-the-filing-rules-read-the-way-they-do).
 <!-- END shared:findings-become-issues -->
+
+**In a life hub whose settings name an Issues store, a finding about the hub itself is filed there**,
+from the main thread too, and cited by its number like a GitHub one (#4723); a finding about the repo,
+a script or a skill keeps the repo tracker. The rule in full is the lifehub team's `hub-issues-tracker`
+block (#4566).
 
 ## The person's working profile — how, never what
 
