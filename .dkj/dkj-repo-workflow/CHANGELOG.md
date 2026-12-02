@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**5 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4739-agenda-sync-date-and-time · 20261202-221722Z
+
+In a markdown vault, `agenda-sync` now writes **Datum** as a plain date and a timed event's start time in
+its own property (`Tijd` by default, `"HH:MM"` in the settings' time zone), so the Agenda no longer mixes
+datetimes into a property other databases hold as dates, and a view sorts and filters it correctly again.
+The Notion path is unchanged unless the settings name a time property there
+(#4739).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub user with a vault Agenda sees timed events keep a plain date after the next sync, with the
+start time beside it, so a `.base` view over Datum sorts and filters as it did before the datetimes
+arrived. A settings file that names its own time property or time zone is honoured; one that names
+neither gets `Tijd`.
+
+**Score:** 3
+
+#### Pull Request
+
+agenda-sync writes Datum as a date and the start time in its own property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4741](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4741)
+
+---
 
 ### DEPLOY: feat/4736-knowledge-lookup-for-five · 20261202-215926Z
 
