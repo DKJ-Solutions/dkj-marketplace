@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4709-retire-vault-lens · 20261202-101332Z
+
+The vault lens (`specialist-<id>-vault-lens.md`), added in #4702, is retired before it reached a release: the README section, the line every subagent def carried and the roster check's optional lens kind are gone. Rules for working in a vault belong in that vault's own house rules, which every writer there reads.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: the vault lens never shipped in a release, so no consumer loses anything on update.
+
+**Score:** 1
+
+#### Pull Request
+
+Retire the vault lens shape
+
+Closes #4709
+
+Plugins: dkj-repo-workflow, dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-ecomm, dkj-specialists-lifehub, dkj-specialists-shopify
+
+[PR #4716](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4716)
+
+---
 
 ### DEPLOY: fix/4710-reviews-readiness-check · 20261202-095859Z
 
