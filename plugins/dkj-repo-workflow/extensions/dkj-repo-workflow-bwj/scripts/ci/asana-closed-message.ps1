@@ -207,7 +207,7 @@
     Get-AsanaProjectGid names, read as text from scripts/repo-config.ps1 (Get-RepoProjectGid, #4282).
 
     The comment's first line names the issue's assignees (ISSUE_ASSIGNEES, a JSON array of logins, #4664),
-    because ASANA_PAT is one person's token and Asana credits every comment to them: 'GitHub automation,
+    because ASANA_PAT is one person's token and Asana credits every comment to them: 'Claude Code automation,
     for <name>'. A login the repo's optional Get-AsanaUserMap maps to an Asana user GID, read as text from
     scripts/repo-config.ps1 (Get-RepoAsanaUserMap), becomes an @mention; an unmapped one stays its login;
     no assignee is the header of #2656 unchanged. This amends that wording on purpose. A bot account and
@@ -266,7 +266,8 @@ function Get-ClosedMessageHeader {
         Pure: the first line of the comment. Asana shows a comment as written by the account whose token
         posted it, and ASANA_PAT belongs to a person, so without this line a colleague reads the message
         as that person's own words (#2476). The requester's wording, word for word (#2656): an em dash,
-        'GitHub automation', and the robot emoji U+1F916, composed from code points.
+        'Claude Code automation' (it read 'GitHub automation' until December 2, 2026, renamed by the
+        owner), and the robot emoji U+1F916, composed from code points.
 
         WITH ASSIGNEES IT NAMES WHO DID THE WORK (#4664), which DELIBERATELY AMENDS the wording #2656 fixed:
         ', for <login>, <login>' follows the robot. Plain text carries the GitHub login whether or not the
@@ -278,7 +279,7 @@ function Get-ClosedMessageHeader {
         [AllowEmptyCollection()][string[]]$Assignees = @(),
         [AllowNull()][hashtable]$UserMap = @{}
     )
-    $base = "$([char]0x2014) GitHub automation $([char]::ConvertFromUtf32(0x1F916))"
+    $base = "$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
     $names = @(@($Assignees) | Where-Object { $_ })
     if ($names.Count -eq 0) { return $base }
     return "$base, for $($names -join ', ')"

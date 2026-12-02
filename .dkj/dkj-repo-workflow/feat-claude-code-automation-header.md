@@ -39,21 +39,32 @@
 
 ### PLAN
 
+The owner asked to rename the fixed header every BWJ Asana comment opens with, from
+*"— GitHub automation 🤖"* to *"— Claude Code automation 🤖"*. Release history keeps the old wording,
+because it records what each version did.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1` (`Get-ClosedMessageHeader`) and `golive-block-rules.ps1` build the new header
+- [x] `report-issue` and `golive-block` skill pages, `WORKFLOW-portable.md` and the README name the new header, with the rename's provenance where #2656 fixed the wording
+- [x] The bwj suite's header asserts follow
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1` green
+
 ### DEPLOY: feat/claude-code-automation-header
 
-**Score:**
+The header these scripts and skill pages hand to Asana changed in the source; tests and docs follow it.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Every Asana comment the BWJ automations post (the closed, on-hold and reopened messages, the go-live block, `report-issue`'s created comment) now opens with *"— Claude Code automation 🤖"* instead of *"— GitHub automation 🤖"*, so colleagues read who actually writes them. Comments already posted keep the old header.
+
+**Score:** 2
 
 #### Pull Request
 
 Asana comments sign as Claude Code automation instead of GitHub automation
-

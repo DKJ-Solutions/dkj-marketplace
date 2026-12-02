@@ -284,7 +284,7 @@ function Get-GoLiveBlockText {
     # automation's own two lines, fixed and English on every board like its created and reopened forms
     # (#2656), and the same two lines the asana-closed-message workflow opens its comment with (#2818).
     # {0} is 'owner/repo#<n>', {1} the issue URL.
-    $header = "$dash GitHub automation $([char]::ConvertFromUtf32(0x1F916))"
+    $header = "$dash Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
     # THE CLOSED LINE IS AN INTRO AND THE LINE UNDER IT (#3069, Maikel, October 16, 2026). A close as
     # completed sends the task on to review whatever the block holds, so the intro is one line for every
     # form, and only the line under it differs: the reopen invitation for a result already visible, NO

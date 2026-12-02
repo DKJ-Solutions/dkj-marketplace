@@ -253,7 +253,7 @@ Assert-True ($libSrc -notmatch "completed\s*=\s*\`$(true|false)") 'the lib never
 Assert-True ($libSrc -notmatch "(?m)^\s*[^#]*-Method\s+(PUT|POST|DELETE)") 'the lib issues no write at all -- Get-AsanaTaskState only reads'
 
 # the GitHub-side marker and lead sentence of the paste-ready go-live block
-$hdr = "$([char]0x2014) GitHub automation $([char]::ConvertFromUtf32(0x1F916))"
+$hdr = "$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
 $pasteMarker = Get-AsanaPasteBlockMarker
 $pasteLead   = Get-AsanaPasteBlockLead
 Assert-True ($pasteMarker -match '^<!--.*-->$')  'the paste-block marker is an HTML comment, so it renders as nothing'
@@ -1349,7 +1349,7 @@ $nlDash = [string][char]0x2014
 function New-NlBlockComment {
     param([string[]]$Kinds = @(), [string]$CreatedAt = '2026-10-10T10:00:00Z', [string]$Heading = 'WAT WE VAN JE VRAGEN')
     $kindLines = @($Kinds | ForEach-Object { "<!-- asana-paste-block-kind: $_ -->" })
-    $body = (@('<!-- asana-paste-block -->') + $kindLines + @('', 'framing', '', '---', "$nlDash GitHub automation", '',
+    $body = (@('<!-- asana-paste-block -->') + $kindLines + @('', 'framing', '', '---', "$nlDash Claude Code automation", '',
         'GitHub issue [o/r#5](https://github.com/o/r/issues/5) is now **closed**: this Asana task is now in review.', '',
         $Heading, 'Klopt het: laat het weten.', '---')) -join "`n"
     return [pscustomobject]@{ Body = $body; CreatedAt = $CreatedAt }
@@ -1609,7 +1609,7 @@ Assert-True ($cmReopen.StartsWith("<body>$(Get-ClosedMessageHeader)")) 'under th
 # WHAT IT POSTS: the header, the closed line, and the block's sections under it.
 $cmSections = Select-SessionPasteBlockSections -Bodies @('first', $goLiveBlock)
 Assert-True ($cmSections.StartsWith('TE BEKIJKEN OP')) 'the carried sections start at the first heading -- the header and closed line are the message''s own'
-Assert-True ($cmSections -notmatch 'GitHub automation|is now \*\*closed') 'so neither arrives twice'
+Assert-True ($cmSections -notmatch 'Claude Code automation|is now \*\*closed') 'so neither arrives twice'
 Assert-Equal '' (Select-SessionPasteBlockSections -Bodies @('first', 'no block here')) 'an issue with no block carries no sections'
 $cmQuestion = "Wat we van je vragen: 1. Een tijdstip.`n`n$cmLibMarker"
 Assert-Equal $cmSections (Select-SessionPasteBlockSections -Bodies @($goLiveBlock, $cmQuestion)) 'an awaiting-info-client question carries the marker but no rules, so the block before it is still the one carried'

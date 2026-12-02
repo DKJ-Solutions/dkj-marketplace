@@ -440,13 +440,13 @@ On an open issue:
    URL filled in:
 
    ```text
-   — GitHub automation 🤖
+   — Claude Code automation 🤖
 
    GitHub issue <owner>/<repo>#<n> is created: this Asana task is now in progress.
    ```
 
    Post it as `html_text`, with the issue name as the link and **created:** in bold:
-   `<body>— GitHub automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task is now in progress.</body>`.
+   `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task is now in progress.</body>`.
    *In progress*, not *in development* (#3006): the same form goes on a `research` ticket, where
    nothing is being developed.
 

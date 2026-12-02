@@ -54,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
    should change and reopens the issue, and the release happens either way
    ([#2352](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2352)). The five rules behind it
    are in `WORKFLOW-portable.md`, under *What the block asks of the requester*.
-6. **The shape and the language** -- the block as it was written for Asana: its header (*— GitHub automation 🤖*)
+6. **The shape and the language** -- the block as it was written for Asana: its header (*— Claude Code automation 🤖*)
    and the closed line: the intro every completed close shares
    (`GitHub issue [<owner>/<repo>#<n>](<issue url>) is now **closed**: this Asana task is now in review.`),
    then *"It can be reopened anytime when something is still not working as expected."* -- or, without
