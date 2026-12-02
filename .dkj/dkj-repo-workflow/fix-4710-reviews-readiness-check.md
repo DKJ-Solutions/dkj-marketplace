@@ -39,19 +39,42 @@
 
 ### PLAN
 
+#4710's option 2, the one the issue says would have saved the measured pass on its own: the reviews pass
+checks a branch before it records the approval. No new machinery: `check-branch-entry.ps1` already asks
+the entry the questions `open-pr`'s entry gate asks, and it is read-only. Option 1 (a refusal in
+`claim-issue -Park`) would not catch a label set by hand, which is exactly the measured case.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `github-issues-sweep-reviews` step 2 now checks the branch out, runs `check-branch-entry.ps1`, and
+  reads the step list. An unfinished branch is held out before step 3 writes anything: one comment naming
+  what is unfinished, the label off, so the sweep picks the issue up as `free`. Step 4 no longer checks
+  out the branch a second time, and the close-out names the new hold-out reason. No step is renumbered,
+  because `github-issues-sweep` cites this skill's step 4.
 
 ### TEST
 
+- [x] Prose only, on a `disable-model-invocation` skill page; `ship-pr`'s gates cover the links and the
+  shape. Confirmed `plugins/dkj-repo-workflow/scripts/lint/check-branch-entry.ps1` exists at the path the
+  page names, and that the scaffold placeholder it quotes is the one `new-branch` writes.
+
 ### DEPLOY: fix/4710-reviews-readiness-check
 
-**Score:**
+`github-issues-sweep-reviews` step 2 runs `check-branch-entry.ps1` and reads the step list on each
+branch before step 3 records the approval
+([#4710](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4710)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+`/github-issues-sweep-reviews` no longer approves a branch that cannot ship. Where an issue carries
+`awaiting-review-dev` but its branch still has open steps or an unwritten changelog entry (a label set
+by hand, for instance), the pass holds it out before recording any approval. It names what is
+unfinished, takes the label off, and the next `github-issues-sweep` picks the issue up and finishes it.
+Before, the owner's run recorded the approval anyway and then hit a refused ship.
+
+**Score:** 2
 
 #### Pull Request
 
