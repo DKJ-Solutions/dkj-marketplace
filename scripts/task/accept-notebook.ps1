@@ -61,6 +61,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+$guardLib = Join-Path $PSScriptRoot '..\lib\source-repo-guard-lib.ps1'
+if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCopy -ScriptPath $PSCommandPath }
+
 . (Join-Path $PSScriptRoot '..\lib\check-report-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\native-capture-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\notebook-lib.ps1')
@@ -234,7 +237,7 @@ try {
     if ($commit -notmatch '^[0-9a-f]{40,64}$') { throw "git commit-tree did not answer with a commit: $commit" }
 } catch {
     $env:GIT_INDEX_FILE = $savedIndex
-    Write-Host "Refused: $($_.Exception.Message) Nothing was pushed, and nothing is in force." -ForegroundColor Red
+    Write-Host "Refused: $(Format-SafeProseToken -Value $_.Exception.Message) Nothing was pushed, and nothing is in force." -ForegroundColor Red
     Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
     exit 1
 } finally {
