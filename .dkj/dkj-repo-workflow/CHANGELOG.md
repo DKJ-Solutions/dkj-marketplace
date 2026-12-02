@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4736-knowledge-lookup-for-five · 20261202-215926Z
+
+Ian, Onyx, Astrid, Paula and Auden now carry the `knowledge-lookup` block, so in a life hub they read
+the references linked to them before going to the web, and end with the `References:` line
+measure-references counts
+([`knowledge-lookup.md`](../../plugins/dkj-specialists/specialist-shared/knowledge-lookup.md), #4736).
+A specialist without a canon page starts at its references.
+
+**Score:** 3 -- a life-hub user who linked references to these five sees them used the first time one
+of them works on a question those references answer.
+
+#### What makes this deploy extra special
+
+Rows a life-hub owner links to these specialists (the Obsidian help pages, for one) now reach their work
+instead of sitting unread.
+
+**Score:** 2
+
+#### Pull Request
+
+knowledge-lookup for Ian, Onyx, Astrid, Paula and Auden
+
+Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #4738](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4738)
+
+---
 
 ### DEPLOY: docs/4735-no-name-twice-in-a-path · 20261202-215129Z
 
