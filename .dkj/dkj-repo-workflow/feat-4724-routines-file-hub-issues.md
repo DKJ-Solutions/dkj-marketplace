@@ -39,19 +39,42 @@
 
 ### PLAN
 
+Verified on pickup: `grep -il issues skills/*/SKILL.md` in `dkj-specialists-lifehub` matches only the
+issues-sweep skills; the #4566 rule lives in the subagents' shared block, which an unattended routine
+(a skill run in the main loop) never loads. One shared page beside `settings-lookup.md` and
+`vault-schema.md`, linked from each routine, rather than five copies.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/agenda-sync/hub-findings.md`: the filing rule for unattended runs, the "cannot run at all"
+  case deduplicated on an open issue, and pointers to `obsidian-issues-sweep` and `vault-schema.md` for
+  the mechanics
+- [x] `agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`, `ai-radar`: the hard limits allow
+  the Issues-store write and link the page; the report names every issue filed or updated
 
 ### TEST
 
+- [x] Diff read: every routine links the page with the right relative path, and no write limit
+  loosens beyond the Issues store (still no git, no delete)
+- [x] The gates run in `ship-pr`
+
 ### DEPLOY: feat/4724-routines-file-hub-issues
 
-**Score:**
+The unattended lifehub routines (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`,
+`ai-radar`) now file a finding about the hub in the hub's Issues store instead of leaving it in a report
+nobody reads, and a run that cannot do its work at all files that too, deduplicated on an open issue for
+the same cause. The rule is written once, in the new `hub-findings.md` beside `settings-lookup.md`, and
+each routine's report names the issues it filed or updated.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose routines run on a schedule now sees a broken or silently stopped routine in the
+Issues view, where `obsidian-issues-sweep` picks it up, instead of finding out only when the data has
+drifted.
+
+**Score:** 3
 
 #### Pull Request
 

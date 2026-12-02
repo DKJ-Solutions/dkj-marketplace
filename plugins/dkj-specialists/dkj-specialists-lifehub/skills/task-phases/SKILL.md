@@ -102,16 +102,19 @@ The original stays as it is: [`tasks-to-dossier`](../tasks-to-dossier/SKILL.md) 
 ## Hard limits for an unattended run
 
 - **Never delete anything**, and never change a card's title, deadline, done box or body. The only writes
-  are a phase, a yearly copy and that copy's line on its dossier.
+  are a phase, a yearly copy and that copy's line on its dossier, and a finding filed in the hub's Issues
+  store.
 - **Never move a card backwards** along the timeline.
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store (the
   Notion data source, or the vault's Tasks folder and the dossier files a copy links to). The vault lives
   outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
+- **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
+  too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 
 ## 4. Report
 
 **Cards that turned Verlopen come first**, one line each with the title, the deadline and the link (in
 the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673), so the first lines of the run's summary carry them wherever it lands. Then,
 short: how many cards moved and to which phase, the yearly copies created with their new deadline, and
-the start and end time of the run. With nothing to do, the report is one line. Write it in the language
-the settings name.
+every issue the run filed or updated, by number, and the start and end time of the run. With nothing to
+do, the report is one line. Write it in the language the settings name.
