@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Inbound #4723: the hub-issues filing rule reached the six lifehub subagent defs only, so a main-thread
+session (Chris acting as a lifehub specialist, or a developer specialist in the main loop) had no rule
+sending a hub finding to the hub's Issues store. The generator writes shared blocks into agent defs and
+personas only, not manuals, so the one place every main-thread route reads is the orchestrator persona,
+which is always loaded. One clause on its existing filing rule, not a copy of the whole block: the
+persona loads in every consumer, lifehub or not.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Orchestrator persona: the filing rule names the hub's Issues store as the tracker for a hub
+      finding, pointing at the `hub-issues-tracker` block for the detail.
 
 ### TEST
 
+- [x] Gates via ship-pr (plugin integrity, the persona checks, the suites).
+
 ### DEPLOY: feat/4723-orchestrator-hub-issues
 
-**Score:**
+The orchestrator persona now carries the life hub filing rule (#4723): in a hub whose settings name an
+Issues store, a finding about the hub goes there, from the main thread too, and is cited by its number.
+Until now only the six lifehub subagent definitions carried it.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub owner whose session works in the main thread now gets hub findings filed in the hub's
+Issues store rather than left in a reply or sent to the repo tracker.
+
+**Score:** 2
 
 #### Pull Request
 
