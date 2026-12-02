@@ -75,7 +75,7 @@ could not clear it. Where the thread names no such place, nothing was built that
 is a defect in whatever parked it: hold the issue out, say so in the close-out, and leave the label on. A branch whose pull request is already open still ships the same way, because `ship-pr` picks up
 the existing PR.
 
-### 2. Verify that the claim is this machine's
+### 2. Verify that the claim is this machine's, and that the branch can ship
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/claim-issue.ps1" <n> -Tag -Verify
@@ -96,8 +96,35 @@ label the claim refuses as `not parked`, and the branch preconditions (exactly o
 hold as before. A refusal holds the issue out. When the work was a co-owner's, the approval comment in
 step 3 says so: *"Approved (<owner>, <date>) ... Shipping <branch>, built by <co-owner>."*
 
-In the source repo, run its own copies of these scripts (`scripts/task/...`, `scripts/release/...`)
-rather than `${CLAUDE_PLUGIN_ROOT}`, for the reason [`ship-pr`](../ship-pr/SKILL.md) gives.
+In the source repo, run its own copies of these scripts (`scripts/task/...`, `scripts/lint/...`,
+`scripts/release/...`) rather than `${CLAUDE_PLUGIN_ROOT}`, for the reason [`ship-pr`](../ship-pr/SKILL.md) gives.
+
+**Then check that the branch is finished apart from the look, before anything is written on the issue**
+([#4710](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4710)):
+
+```powershell
+git checkout <branch>
+git pull --ff-only
+powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/lint/check-branch-entry.ps1" -Branch <branch>
+```
+
+It is read-only and asks the entry the same questions `open-pr`'s entry gate asks, so exit 1 is a ship
+that would be refused. Then read the step list of the branch document (`.dkj/dkj-repo-workflow/<branch>.md`,
+or wherever this repo's workflow folder puts it). The only step that may still be open is the one that
+waits on the owner's look, which step 4 resolves. Any other `- [ ]`, or a step that still carries the
+scaffold's text (`TODO: the first step of this branch`), is a step `open-pr`'s step gate refuses.
+
+**Either finding holds the issue out, and nothing is approved.** So does a `git pull --ff-only` that
+fails. `awaiting-review-dev` means only the owner's look is missing, and here something else is missing
+too. So post one comment naming what is unfinished, with no approval in it, and take the label off. That
+is unlike the other hold-outs on this page, which leave the label on: like a refused ship in step 4, the
+issue is now work rather than a look, so the next `github-issues-sweep` picks it up as `free` and
+finishes it there. Leave the branch on `origin`, run `git checkout main`, and go on to the next issue.
+
+Measured December 2, 2026: a pass over four issues whose label had been set by hand,
+each on a branch with the scaffold's first step and an empty DEPLOY entry, recorded four approvals,
+then saw four ships refused by the entry gate and sent all four back to the sweep. Run before step 3,
+this check would have cost no approval comment and no ship attempt.
 
 ### 3. Record the approval, then take the label off
 
@@ -113,9 +140,9 @@ look"*, because what was seen goes on the issue (#2977).
 
 ### 4. Ship it
 
+The branch is already checked out from step 2.
+
 ```powershell
-git checkout <branch>
-git pull --ff-only
 # resolve the plan's owner-look step (below), commit it, then:
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/release/ship-pr.ps1" -Resolves <n> -OwnerLook "approved by <owner> on <date> through github-issues-sweep-reviews: <comment URL>"
 ```
@@ -172,7 +199,8 @@ Then the next issue from step 0's list, in the same turn, until the list is empt
 In the ordinary receipt shape: the PR number of each issue shipped (with a clause where the issue was
 closed by hand after a `-NoResolves` ship), the number of each one closed without a ship because its
 result lives outside the repo, and the number of each one held out
-with a clause for why (no branch, two branches, a claim that would not move, a refused ship).
+with a clause for why (no branch, two branches, a claim that would not move, a branch unfinished apart
+from the look, a refused ship).
 
 ## What it never does
 

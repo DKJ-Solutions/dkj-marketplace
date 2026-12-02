@@ -58,9 +58,6 @@
         stating the count. That roll-up is non-counting (like [OK]) and exists so the orphan trail is
         not silent at session start: the hook suppresses [INFO] but does surface [ORPHANS], so the
         finding reaches a session without turning a legitimate transition red (inbound #204).
-      - a VAULT LENS ('specialist-<g>-<id>-vault-lens.md', beside the repo lens, #4702) is OPTIONAL: its
-        absence is never a finding, it never counts as the repo lens, and it is never a [LENS-NAMING]
-        trace. One whose id backs no agent/persona is an orphan like any lens file.
       - lens on a NON-CANONICAL family segment -> [INFO] (issue #179): a pre-fix bootstrap derived the
                                                  family from the install path and so wrote the lenses
                                                  under the marketplace name. The lens works and counts
@@ -384,9 +381,7 @@ function Get-UnknownLensNameById {
                     if (Get-SpecialistFileId -Kind Lens -Name $f.Name) { continue }
                     # Guard (a).
                     $otherKind = $false
-                    # A vault lens (#4702) is a known kind too: optional, so never a trace of an unknown
-                    # lens generation standing in for a missing repo lens.
-                    foreach ($k in @('Manual', 'Persona', 'Subagent', 'VaultLens')) {
+                    foreach ($k in @('Manual', 'Persona', 'Subagent')) {
                         if (Get-SpecialistFileId -Kind $k -Name $f.Name) { $otherKind = $true; break }
                     }
                     if ($otherKind) { continue }
@@ -489,11 +484,9 @@ function Get-ScaffoldHeaderName {
 }
 
 # All lens ids present in the consumer (every candidate dir for each enabled plugin + the legacy path),
-# mapped to a display path -- used to surface lens files that back no agent (orphans). -Kind VaultLens
-# reads the optional vault lenses instead (#4702): one is never required, but one whose specialist is gone
-# is left behind exactly as a repo lens is.
+# mapped to a display path -- used to surface lens files that back no agent (orphans).
 function Get-LensIds {
-    param([string]$RepoRoot, [string[]]$PluginNames, [ValidateSet('Lens', 'VaultLens')][string]$Kind = 'Lens')
+    param([string]$RepoRoot, [string[]]$PluginNames)
     $dirs = @()
     foreach ($pn in $PluginNames) { $dirs += @(Get-LensDirCandidates -RepoRoot $RepoRoot -PluginName $pn) }
     # -Unique: the legacy .claude/extensions dir is a candidate for every plugin, so with two enabled
@@ -501,8 +494,8 @@ function Get-LensIds {
     $dirs = @($dirs | Sort-Object -Unique)
     $result = @{}
     foreach ($d in $dirs) {
-        foreach ($f in (Get-SpecialistFiles -Path $d -Kind $Kind)) {
-            $id = Get-SpecialistFileId -Kind $Kind -Name $f.Name
+        foreach ($f in (Get-SpecialistFiles -Path $d -Kind Lens)) {
+            $id = Get-SpecialistFileId -Kind Lens -Name $f.Name
             if (-not $id) { continue }
             if (-not $result.ContainsKey($id)) { $result[$id] = $f.FullName }
         }
@@ -1287,16 +1280,14 @@ foreach ($plugId in ($enabledIds | Sort-Object -Unique)) {
 if ($pluginNames.Count -gt 0) {
     Write-Host "`n-- orphans" -ForegroundColor Cyan
     $lensIds = Get-LensIds -RepoRoot $repoRoot -PluginNames ($pluginNames | Sort-Object -Unique)
-    $vaultLensIds = Get-LensIds -RepoRoot $repoRoot -PluginNames ($pluginNames | Sort-Object -Unique) -Kind VaultLens
     $rosterTokenIds = @([regex]::Matches($rosterText, (Get-RosterIdTokenPattern)) |
         ForEach-Object { $_.Value } | Sort-Object -Unique)
 
     $orphanCount = 0
-    foreach ($id in (@($lensIds.Keys) + @($vaultLensIds.Keys) + $rosterTokenIds | Sort-Object -Unique)) {
+    foreach ($id in (@($lensIds.Keys) + $rosterTokenIds | Sort-Object -Unique)) {
         if ($allBackingIds.ContainsKey($id)) { continue }
         $where = @()
         if ($lensIds.ContainsKey($id)) { $where += 'lens' }
-        if ($vaultLensIds.ContainsKey($id)) { $where += 'vault lens' }
         if ($rosterTokenIds -contains $id) { $where += 'roster' }
         Write-Info "orphan '$id' ($($where -join ' + ')) -- no matching agent/persona in any enabled plugin."
         $orphanCount++

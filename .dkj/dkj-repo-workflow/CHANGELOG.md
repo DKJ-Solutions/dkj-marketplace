@@ -2,7 +2,59 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4709-retire-vault-lens · 20261202-101332Z
+
+The vault lens (`specialist-<id>-vault-lens.md`), added in #4702, is retired before it reached a release: the README section, the line every subagent def carried and the roster check's optional lens kind are gone. Rules for working in a vault belong in that vault's own house rules, which every writer there reads.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: the vault lens never shipped in a release, so no consumer loses anything on update.
+
+**Score:** 1
+
+#### Pull Request
+
+Retire the vault lens shape
+
+Closes #4709
+
+Plugins: dkj-repo-workflow, dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-ecomm, dkj-specialists-lifehub, dkj-specialists-shopify
+
+[PR #4716](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4716)
+
+---
+
+### DEPLOY: fix/4710-reviews-readiness-check · 20261202-095859Z
+
+`github-issues-sweep-reviews` step 2 runs `check-branch-entry.ps1` and reads the step list on each
+branch before step 3 records the approval
+([#4710](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4710)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+`/github-issues-sweep-reviews` no longer approves a branch that cannot ship. Where an issue carries
+`awaiting-review-dev` but its branch still has open steps or an unwritten changelog entry (a label set
+by hand, for instance), the pass holds it out before recording any approval. It names what is
+unfinished, takes the label off, and the next `github-issues-sweep` picks the issue up and finishes it.
+Before, the owner's run recorded the approval anyway and then hit a refused ship.
+
+**Score:** 2
+
+#### Pull Request
+
+github-issues-sweep-reviews checks a branch is shippable before it records the approval
+
+Plugins: dkj-repo-workflow
+
+[PR #4714](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4714)
+
+---
 
 ### DEPLOY: feat/4708-rename-roster-dkj-specialists-md · 20261202-090139Z
 

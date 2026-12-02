@@ -223,8 +223,6 @@ function New-FixtureConsumer {
         # one it has not been taught yet. That is exactly the state a consumer is in between a rename in
         # the source and their own plugin update, which is what [LENS-NAMING] exists for.
         [string[]]$UnknownNamingLensIds = @(),
-        # Optional VAULT lenses in the seam, 'specialist-<id>-vault-lens.md' beside the repo lens (#4702).
-        [string[]]$VaultLensIds = @(),
         [string[]]$LegacyLensIds = @(),
         [string[]]$OffPathLensIds = @(),
         [string]$OffPathFamily = 'dkj-claude-plugins',
@@ -301,13 +299,6 @@ function New-FixtureConsumer {
         New-Item -ItemType Directory -Path $udir -Force | Out-Null
         foreach ($id in $UnknownNamingLensIds) {
             [System.IO.File]::WriteAllText((Join-Path $udir "specialist-$id.md"), 'a real, filled-in lens')
-        }
-    }
-    if ($VaultLensIds.Count -gt 0) {
-        $vdir = Join-Path $root '.dkj\dkj-specialists\lenses'
-        New-Item -ItemType Directory -Path $vdir -Force | Out-Null
-        foreach ($id in $VaultLensIds) {
-            [System.IO.File]::WriteAllText((Join-Path $vdir "specialist-$id-vault-lens.md"), 'a filled-in vault lens')
         }
     }
     if ($LegacyLensIds.Count -gt 0) {
@@ -467,28 +458,6 @@ try {
     # Non-counting, like [OK]: the roll-up is context and must not inflate the info tally (which the
     # '1 info signal' assertion above would catch as '2' if it did) or change the exit code.
     Assert-NotMatch '2 info signal' $r.Out 'orphan: the [ORPHANS] roll-up is non-counting'
-
-    # --- 4b. The vault lens is OPTIONAL (#4702) ----------------------------------------------------
-    #     A specialist with a repo lens and a vault lens beside it is in sync; one with a repo lens and
-    #     no vault lens is in sync too -- the vault lens is never required.
-    $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16', '06-17') }
-    $c = New-FixtureConsumer -RosterIds @('06-16', '06-17') -SeamLensIds @('06-16', '06-17') -VaultLensIds @('06-16')
-    $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-CacheRootOverride', $cache)
-    Assert-Equal 0 $r.Code 'vault lens: optional, exit-code 0 with and without one'
-    Assert-NotMatch '\[ERROR\]' $r.Out 'vault lens: no errors'
-    Assert-NotMatch "orphan '" $r.Out 'vault lens: a backed vault lens is no orphan'
-    #     A vault lens never stands in for the repo lens: without the repo lens the specialist still
-    #     errors as lens-less, and the vault lens is not held as a [LENS-NAMING] trace.
-    $c = New-FixtureConsumer -RosterIds @('06-16') -SeamLensIds @('06-17') -VaultLensIds @('06-16')
-    $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16', '06-17') }
-    $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-CacheRootOverride', $cache)
-    Assert-Match "\[ERROR\].*'06-16'.*no repo-lens" $r.Out 'vault lens: does not count as the repo lens'
-    Assert-NotMatch '\[LENS-NAMING\]' $r.Out 'vault lens: never a lens-naming trace'
-    #     A vault lens whose specialist is gone is an orphan, like any lens file.
-    $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16') }
-    $c = New-FixtureConsumer -RosterIds @('06-16') -SeamLensIds @('06-16') -VaultLensIds @('09-99')
-    $r = Invoke-Ps @('-ConsumerPathOverride', $c, '-CacheRootOverride', $cache)
-    Assert-Match "\[INFO\].*orphan '09-99' \(vault lens\)" $r.Out 'vault lens: an unbacked one is an orphan'
 
     # --- 5. Plugin not enabled -> handled, exit 0 ------------------------------------------------
     $cache = New-FixtureCache -VersionAgents @{ '1.11.0' = @('06-16') }
