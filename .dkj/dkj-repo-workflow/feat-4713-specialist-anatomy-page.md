@@ -39,21 +39,37 @@
 
 ### PLAN
 
+#4713: a wiki-style page on the product site that maps the five files one specialist is built from
+(subagent def, manual, persona, knowledge, lens). A visible result, so the branch parks for the owner's look
+and does not merge on its own.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `plugins/dkj-specialists/ANATOMY.md`: the wiki text, one `##` per section; the teams README names it
+- [x] `Format-SpecialistAnatomyPageHtml` in `scripts/lib/dev-pages-lib.ps1`: each section a card in a `.grid-3`, the table across the row and stacking on a narrow card, drawn by the house markdown renderer
+- [x] the route `/plugins/dkj-specialists/anatomy` in `serve-consumer-dashboard.ps1`, and a link card above the teams on the group page
 
 ### TEST
 
+- [x] `dev-pages.tests.ps1`: the group page links it, the page renders the file under its trail with no lead, a missing file is a warning (839 passed)
+- [x] looked at in the browser on the restarted product server: no console error; the brand book's fit alarm still reports the page taller than one screen, which a wiki page of this length is
+- [ ] the local gate through `open-pr`
+
 ### DEPLOY: feat/4713-specialist-anatomy-page
 
-**Score:**
+The product site has a wiki page, `/plugins/dkj-specialists/anatomy`, that sets the five files of one specialist side by side: what each is, who reads it, when, where it lives and who changes it, the three differences readers mix up most, and why the knowledge pages exist. Its text is `plugins/dkj-specialists/ANATOMY.md`, read on every request.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: the product site is this repo's own development server, not something a consumer runs.
+
+**Score:** 1
 
 #### Pull Request
 
 Info page mapping subagent def, manual, persona, knowledge and lens
 
+
+Closes #4713

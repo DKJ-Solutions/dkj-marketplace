@@ -439,6 +439,10 @@ by what's portable versus repo-specific: the **manual** (the portable playbook, 
 lens), the **agent def** (the executable abbreviation), and — for the main-loop specialists only —
 a **persona template**.
 
+The five kinds of file side by side (subagent def, manual, persona, knowledge, lens), with who reads
+each and when, are on one wiki page: [`ANATOMY.md`](ANATOMY.md), which the product site renders at
+`/plugins/dkj-specialists/anatomy` (#4713). Where it and this section disagree, this section wins.
+
 ### The manual: portable craft + repo lens
 
 A specialist handbook splits into a **portable** part (repo-neutral, identical in every repo: the

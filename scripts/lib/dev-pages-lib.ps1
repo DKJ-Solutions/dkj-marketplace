@@ -472,6 +472,68 @@ function Get-SpecialistsFooter {
     return 'The specialists are read from this checkout''s <code>plugins/dkj-specialists/</code> and <code>.dkj/dkj-specialists/lenses/</code> on every request. Bytes are measured (hover a cell); tokens are an estimate at ' + $factor + ' characters per token, the factor in <code>scripts/lib/measure-context-lib.ps1</code>.'
 }
 
+function Format-SpecialistAnatomyPageHtml {
+    <#
+        The wiki page on what one specialist is built from (#4713): plugins/dkj-specialists/ANATOMY.md, read on every
+        request, at /plugins/dkj-specialists/anatomy under the Plugins and dkj-specialists crumbs. The file's '# '
+        title and its opening quote go (ConvertTo-AdminLensBody, Split-AdminLensIntro), and each '## ' section becomes
+        a card of its own in a .grid-3, the first one across the whole row: the brand book's density rule (blocks side
+        by side, one screen at the full width, no lead). Each card's markdown is drawn by the house's one renderer in the
+        browser, its raw text kept in a <noscript>, and a rendered table stacks on a narrow card (.table-wrap--stack,
+        #4129). -Path is the file; a file that cannot be read is a warning on the page, never a 500.
+    #>
+    param([Parameter(Mandatory = $true)][string]$Path)
+    $e = { param($v) ConvertTo-GeneralPageText $v }
+    $crumbs = @(@{ Label = 'Plugins'; Href = '/plugins' }, @{ Label = 'dkj-specialists'; Href = '/plugins/dkj-specialists' })
+    $foot = 'Read from this checkout''s <code>plugins/dkj-specialists/ANATOMY.md</code> on every request, so it is the tree, not the installed release.'
+    $style = '.an-card > * + *, .an-body > * + * { margin-top: var(--spacing-3); }' + "`n" +
+        '.an-body li + li { margin-top: var(--spacing-1); }' + "`n" +
+        '.an-body pre { overflow-x: auto; }' + "`n" +
+        '.an-body .table td, .an-body .table th { white-space: normal; vertical-align: top; }'
+    try {
+        $utf8 = New-Object System.Text.UTF8Encoding($false)
+        $text = [System.IO.File]::ReadAllText($Path, $utf8) -replace "`r`n", "`n"
+        $renderer = [System.IO.File]::ReadAllText($script:MarkdownRendererPath, $utf8)
+    } catch {
+        $warn = '<p class="msg--warn" role="alert">ANATOMY.md could not be read: ' + (& $e $_.Exception.Message) + '</p>'
+        return Format-DevPageHtml -Title 'Specialist anatomy' -Lead '' -Body $warn -FooterNote $foot -ParentCrumbs $crumbs
+    }
+    $parts = Split-AdminLensIntro -Text (ConvertTo-AdminLensBody -Text $text)
+    # One section per '## ' heading, outside code fences, its heading kept apart from its body.
+    $sections = New-Object System.Collections.Generic.List[object]
+    $fence = $false
+    foreach ($line in ([string]$parts.Body -split "`n")) {
+        if ($line -cmatch '^```') { $fence = -not $fence }
+        if (-not $fence -and $line -cmatch '^## (.+)$') {
+            $sections.Add(@{ Title = $Matches[1].Trim(); Lines = (New-Object System.Collections.Generic.List[string]) })
+            continue
+        }
+        if ($sections.Count) { $sections[$sections.Count - 1].Lines.Add($line) }
+    }
+    $body = New-Object System.Text.StringBuilder
+    [void]$body.AppendLine('<div class="grid-3" id="anatomy">')
+    $mds = @()
+    for ($i = 0; $i -lt $sections.Count; $i++) {
+        $s = $sections[$i]
+        $md = ($s.Lines -join "`n").Trim()
+        $mds += $md
+        $full = if ($i -eq 0) { ' grid__full' } else { '' }
+        [void]$body.AppendLine('<section class="card an-card' + $full + '"><h2>' + (& $e $s.Title) + '</h2><div class="an-body" id="an-' + $i +
+            '"><noscript><pre tabindex="0"><code>' + (& $e $md) + '</code></pre></noscript></div></section>')
+    }
+    if (-not $sections.Count) { [void]$body.AppendLine('<section class="card grid__full"><p class="note">ANATOMY.md holds no section.</p></section>') }
+    [void]$body.AppendLine('</div>')
+    $json = (ConvertTo-Json -InputObject ([ordered]@{ sections = @($mds) }) -Compress -Depth 3) -replace '<', ('\' + 'u003c')
+    [void]$body.AppendLine('<script type="application/json" id="an-md">' + $json + '</script>')
+    [void]$body.AppendLine("<script>`n(function () {`n  'use strict';`n" + $renderer.TrimEnd() + "`n" +
+        "  JSON.parse(document.getElementById('an-md').textContent).sections.forEach(function (md, i) {`n" +
+        "    var el = document.getElementById('an-' + i);`n" +
+        "    el.innerHTML = renderMd(md);`n" +
+        "    [].forEach.call(el.querySelectorAll('.table-wrap'), function (w) { w.classList.add('table-wrap--stack'); });`n" +
+        "  });`n})();`n</script>")
+    return Format-DevPageHtml -Title 'Specialist anatomy' -Lead '' -Style $style -Body $body.ToString() -FooterNote $foot -ParentCrumbs $crumbs
+}
+
 function Resolve-SpecialistsRedirect {
     <#
         Where an old Specialists address now lives (the owner, October 28, 2026): /specialists is the teams' page,
@@ -1129,6 +1191,11 @@ function Format-MarketplacePluginsPageHtml {
         # h3 cards in the marketplace's order (Maikel, October 30, 2026). The base is the core team plus the
         # developers team split off it (#4211), because every repo enables the two together.
         if (-not $teams.Count) { return $null }
+        # The wiki page on what one specialist is built from (#4713), above the teams it describes.
+        [void]$body.AppendLine('<div class="grid-3" id="about"><div class="grid__head"><h2>About</h2></div>')
+        [void]$body.AppendLine((Format-AdminCardLinkHtml -Href ('/plugins/' + $teamGroup + '/anatomy') -Label 'Specialist anatomy' `
+            -Sub 'Subagent def, manual, persona, knowledge and lens: what each is, who reads it, and when' -Heading 3 -Id 'anatomy'))
+        [void]$body.AppendLine('</div>')
         $core = @('dkj-specialists-alpha', 'dkj-specialists-developers')
         foreach ($sec in @(@{ Id = 'alpha'; Title = 'Alpha'; Teams = @($teams | Where-Object { $core -ccontains $_.Name }) },
                 @{ Id = 'extensions'; Title = 'Extensions'; Teams = @($teams | Where-Object { $core -cnotcontains $_.Name }) })) {
