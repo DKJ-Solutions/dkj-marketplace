@@ -72,6 +72,3 @@ The specialist roster a consumer carries is renamed from `.dkj/dkj-specialists/S
 
 Rename the consumer roster SPECIALISTS.md to dkj-specialists.md
 
-Plugins: dkj-specialists-developers, dkj-repo-workflow
-
-Closes #4708
