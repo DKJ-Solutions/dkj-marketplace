@@ -515,12 +515,13 @@ function Format-SpecialistAnatomyPageHtml {
         return Format-DevPageHtml -Title 'Specialist-anatomie' -Lead '' -Body $warn -FooterNote $foot -ParentCrumbs $crumbs
     }
     $parts = Split-AdminLensIntro -Text (ConvertTo-AdminLensBody -Text $text)
-    # One section per '## ' heading, outside code fences, its heading kept apart from its body.
+    # One section per '## ' heading, outside code fences (the tree's one fence tracker, fence-lib, #2536), its
+    # heading kept apart from its body.
     $sections = New-Object System.Collections.Generic.List[object]
-    $fence = $false
+    $fence = ''
     foreach ($line in ([string]$parts.Body -split "`n")) {
-        if ($line -cmatch '^```') { $fence = -not $fence }
-        if (-not $fence -and $line -cmatch '^## (.+)$') {
+        $was = Resolve-FenceState -Line $line -Fence $fence; $fence = Get-NextFenceState -Line $line -Fence $fence -AnyIndent
+        if (-not ($was -or $fence) -and $line -cmatch '^## (.+)$') {
             $sections.Add(@{ Title = $Matches[1].Trim(); Lines = (New-Object System.Collections.Generic.List[string]) })
             continue
         }
