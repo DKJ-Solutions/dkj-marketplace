@@ -33,7 +33,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 **It puts text in front of a specialist, so a session runs it only on the owner's word for that
 acceptance.** Show the read-only run first and let the owner judge the lines. A notebook change a
 session finds convincing is still not accepted until the owner says so. A line the run refuses is
-rewritten in the vault by the owner, never softened by the session to get it through.
+rewritten in the vault by the owner, never softened by the session to get it through. **Every acceptance
+shows up again at the next session start**: the session check lists each recent `accept:` commit with its
+author (#4719), so one the owner did not make is seen and reverted.
 
 ## What the notebook may hold
 

@@ -39,21 +39,45 @@
 
 ### PLAN
 
+#### The decision
+
+#4719, decided by the owner on December 2, 2026 (option 3): no technical gate on `accept-notebook -Apply`,
+but a detective control. The session check lists the recent acceptance commits with their author, so an
+acceptance the owner did not make is seen at the next session start.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `plugins/dkj-repo-workflow/hooks/notebook-sessioncheck.ps1`: list every `accept: notebook` commit
+      among the last 200 commits of `origin/<trunk>` (date, author, subject, short hash; at most 6, the rest
+      counted), in every state the check reports, author and subject stripped as foreign text.
+- [x] The window is a commit count, not `--since`: a `--since` walk stopped at a backdated tip commit and
+      hid the real acceptance below it (measured by the new test), and a backdated acceptance would have
+      hidden itself.
+- [x] `CONTRIBUTING-portable.md` (the notebook section) and the `accept-notebook` skill name the control.
 
 ### TEST
 
+- [x] `scripts/tests/accept-notebook.tests.ps1`: no trail without acceptances; the acceptance is listed with
+      its author while everything is in force; a backdated acceptance at the tip is listed and does not hide
+      the one below it. 47/47 locally.
+
 ### DEPLOY: feat/4719-notebook-accept-trail
 
-**Score:**
+`accept-notebook -Apply` is the owner's act only in prose, so the `notebook-sessioncheck` session check
+now lists every recent notebook acceptance (`accept:` commits among the last 200 on the trunk) with its
+date and author. An acceptance nobody meant to make is visible at the next session start, ready to revert
+(#4719).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a repo that keeps specialist notebooks, every session start now shows who accepted which notebook
+recently. It prevents a failure that has not happened yet: an acceptance a session made without the
+owner's word staying unseen.
+
+**Score:** 1
 
 #### Pull Request
 
 notebook-sessioncheck lists recent notebook acceptances with their author
-

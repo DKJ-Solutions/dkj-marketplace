@@ -101,7 +101,7 @@ try {
     $f = New-Fixture
     $env:NOTEBOOK_TEST_VAULT = $f.Vault
     $r = Invoke-Hook $f.A
-    Assert-True ($r.Code -eq 0 -and $r.Out -match '0 specialist notebook') 'an empty folder: one quiet line'
+    Assert-True ($r.Code -eq 0 -and $r.Out -match '0 specialist notebook' -and $r.Out -cnotmatch '\[ACCEPTED\]') 'an empty folder: one quiet line, and no acceptance trail'
 
     [System.IO.File]::WriteAllText((Join-Path $f.Vault '04-12-gwen.md'), "Prefer muted accents.`n")
     $r = Invoke-Hook $f.A
@@ -124,6 +124,18 @@ try {
     Assert-True ((Invoke-Quiet @('-C', $f.A, 'status', '--porcelain')) -eq '') 'the copies are ignored: the checkout stays clean'
     $r = Invoke-Hook $f.A
     Assert-True ($r.Out -match '1 specialist notebook\(s\), every one accepted and in force') 'the check reads it as in force'
+    Assert-True ($r.Out -match '\[ACCEPTED\] \d{4}-\d{2}-\d{2} by t: accept: notebook 04-12' -and $r.Out -match 'each must be one the owner made') 'the check lists the acceptance with its author, even when all is in force (#4719)'
+
+    # a backdated acceptance at the tip neither hides itself nor the one below it (#4719: a --since walk did)
+    $oldDir = Join-Path $f.A '..\old-accept'
+    Invoke-Quiet @('clone', '--quiet', $f.Origin, $oldDir) | Out-Null
+    $env:GIT_COMMITTER_DATE = '2000-01-01T00:00:00Z'; $env:GIT_AUTHOR_DATE = '2000-01-01T00:00:00Z'
+    Invoke-Quiet @('-C', $oldDir, '-c', 'user.name=old', '-c', 'user.email=o@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'accept: notebook 99-99') | Out-Null
+    Remove-Item Env:GIT_COMMITTER_DATE, Env:GIT_AUTHOR_DATE
+    Invoke-Quiet @('-C', $oldDir, 'push', '--quiet', 'origin', 'main') | Out-Null
+    Invoke-Quiet @('-C', $f.A, 'fetch', '--quiet', 'origin') | Out-Null
+    $r = Invoke-Hook $f.A
+    Assert-True ($r.Out -match '2000-01-01 by old: accept: notebook 99-99' -and $r.Out -match 'by t: accept: notebook 04-12') 'a backdated acceptance is listed, and does not hide the one below it'
 
     Write-Host '-- group 4: a second machine, an edit, a refusal, a withdrawal' -ForegroundColor Cyan
     Invoke-Quiet @('-C', $f.B, 'fetch', '--quiet', 'origin') | Out-Null

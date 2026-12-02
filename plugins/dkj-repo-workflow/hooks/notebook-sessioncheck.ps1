@@ -10,6 +10,11 @@
     nobody accepts never reaches a specialist, so a stray line an import skill writes into the vault
     becomes a line the owner reads here, not an instruction a subagent follows.
 
+    It also lists every acceptance commit among the last 200 commits of origin's trunk with its author and
+    date (#4719): -Apply is the owner's act only in prose, so this is the detective control that shows an
+    acceptance the owner did not make at the next session start. The author is git's self-declared one,
+    so the control is that EVERY acceptance shows, not that its name proves who ran it.
+
     READ-ONLY. It never fetches (the trunk-sync prep step already did), never writes a copy and never
     commits: accepting is the owner's act, and -Sync is one command the report names.
 
@@ -77,13 +82,37 @@ if (Get-GitOut @('rev-parse', '--verify', '--quiet', $trunk)) {
 $acc = ConvertFrom-AcceptedJson -Text $text
 if (-not $acc.Ok) { Write-Output "${name}: [WARN] $rel on $source cannot be read ($(ConvertTo-NotebookSafeLine $acc.Problem)), so no notebook change can be judged -- repair it through a branch + PR."; exit 0 }
 
+# THE DETECTIVE CONTROL (#4719). Nothing technical stops a session from running accept-notebook -Apply, so
+# every acceptance commit among the last $trailCommits commits of origin's trunk is listed with its author
+# and date, whatever state the notebooks are in: an acceptance the owner did not make is seen at the next
+# session start, and its commit is the one to revert. Author names are foreign text, so they are stripped.
+# The window is a commit count, NOT --since: git stops a --since walk at the first commit with an old
+# date, so one backdated commit at the tip hid every acceptance below it (measured on #4719's branch),
+# and a backdated acceptance would have hidden itself.
+$trailCommits = 200
+$trail = @()
+if ($source -ne 'the working tree') {
+    $log = Get-GitOut @('log', $trunk, '-n', "$trailCommits", '--date=short', '--grep=^accept: notebook', '--format=%h%x09%ad%x09%an%x09%s')
+    $commits = @("$log" -split "`n" | Where-Object { $_.Trim() })
+    foreach ($c in @($commits | Select-Object -First 6)) {
+        $p = $c -split "`t", 4
+        if ($p.Count -lt 4) { continue }
+        $trail += "  [ACCEPTED] $($p[1]) by $(ConvertTo-NotebookSafeLine $p[2] 60): $(ConvertTo-NotebookSafeLine $p[3] 120) ($($p[0]))"
+    }
+    if ($commits.Count -gt 6) { $trail += "  ... and $($commits.Count - 6) more." }
+    if ($trail.Count) {
+        $trail = @("  acceptances among the last $trailCommits commits on $trunk -- each must be one the owner made; revert any other through a branch + PR, then accept-notebook.ps1 -Sync:") + $trail
+    }
+}
+function Write-Report([string[]]$Lines) { Write-Output ((@($Lines) + @($trail)) -join [Environment]::NewLine) }
+
 $copyDir = Join-Path $root (Get-NotebookCopyRel)
 $found = Get-NotebookCopies -Dir $copyDir
 $copies = @{}; $copyText = @{}
 foreach ($k in $found.Keys) { $copies[$k] = $found[$k].Hash; $copyText[$k] = [System.Text.Encoding]::UTF8.GetString($found[$k].Bytes) }
 
 if (-not (Test-Path -LiteralPath $seam.Dir -PathType Container)) {
-    Write-Output "${name}: [WARN] the notebook folder is not on this machine (is the vault synced here?) -- $($copies.Count) accepted copy/copies stay in force as they are."
+    Write-Report @("${name}: [WARN] the notebook folder is not on this machine (is the vault synced here?) -- $($copies.Count) accepted copy/copies stay in force as they are.")
     exit 0
 }
 
@@ -98,7 +127,7 @@ foreach ($f in $found.Files) {
 $rows = @(Get-NotebookStates -Live $live -Accepted $acc.Map -Copies $copies)
 $open = @($rows | Where-Object { $_.State -ne 'in-force' })
 if (-not $open.Count -and -not $found.Problems.Count) {
-    Write-Output "${name}: $($rows.Count) specialist notebook(s), every one accepted and in force."
+    Write-Report @("${name}: $($rows.Count) specialist notebook(s), every one accepted and in force.")
     exit 0
 }
 
@@ -131,5 +160,5 @@ foreach ($r in @($open | Select-Object -First 6)) {
 if ($open.Count -gt 6) { $lines += "  ... and $($open.Count - 6) more." }
 if ($needApply) { $lines += '  To accept, on the owner''s word: the accept-notebook skill (accept-notebook.ps1 shows the change, -Apply accepts it).' }
 if ($needSync)  { $lines += '  To bring the copies in line with what was accepted: accept-notebook.ps1 -Sync (commits nothing).' }
-Write-Output ($lines -join [Environment]::NewLine)
+Write-Report $lines
 exit 0
