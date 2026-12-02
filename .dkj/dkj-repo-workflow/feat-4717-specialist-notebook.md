@@ -39,9 +39,33 @@
 
 ### PLAN
 
+#### The decision
+
+The issue's third condition keeps the accepted hash in git, and every git write goes through a branch + PR
+or one of the constitution's bounded trunk exceptions, so as filed, accepting a notebook would cost the PR
+cycle the notebook exists to avoid. The owner chose a **fourth bounded trunk exception** (December 2, 2026):
+the notebook acceptance commit, touching the accepted-hash file alone.
+
+#### The shape
+
+- **Three layers**: the live notebook in the vault folder `Get-SpecialistNotebookDir` names; the accepted
+  hashes in `.dkj/dkj-specialists/notebooks-accepted.json` (git); the accepted copy in
+  `.dkj/dkj-specialists/notebooks/<group>-<id>.md`, a self-ignoring folder, the only file a specialist reads.
+- **The folder is named in `scripts/repo-config.ps1`** (a `decide` seam, so the consumer chooses it); a
+  subagent learns of its notebook from the shared `lens-optional` block every agent def carries.
+- **Migration**: a settled rule moves into the repo lens through the technical writer's branch + PR, and the
+  owner removes it from the notebook and accepts the removal.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lib/notebook-lib.ps1`: the seam read, the file discovery, the content rules, hashes, states.
+- [x] `scripts/task/accept-notebook.ps1`: read-only by default, `-Apply` commits with git plumbing on
+  `origin/<trunk>` and pushes without force, `-Sync` refreshes the copies. Mirrored and registered.
+- [x] `plugins/dkj-repo-workflow/hooks/notebook-sessioncheck.ps1`: read-only, shows every change before it counts.
+- [x] The `accept-notebook` skill, the `Get-SpecialistNotebookDir` contract entry, this repo's answer (none).
+- [x] The `lens-optional` shared block, regenerated into all 30 subagent defs.
+- [x] The constitution's four exceptions, the contributing section, this repo's facts, the guard lib's note
+  on why `accept:` stays off the typed-commit list.
 
 ### TEST
 
