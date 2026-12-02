@@ -39,21 +39,33 @@
 
 ### PLAN
 
+#4709: retire the vault lens shape that #4702 added a day earlier (owner's decision, December 2, 2026). No vault
+lens exists in any checkout: the one consumer that wrote four removed them the next day and blocks new ones with a
+test, because their content was general Obsidian knowledge or rules for every writer in the vault.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] revert of #4702's commit (4b9e05a8a), without its folded branch document: the README paragraph, the vault-lens line in the `lens-optional` shared block and so in every subagent def, the optional `VaultLens` kind in `check-report-lib` (three mirrors) and `check-roster-sync` (two), and its tests
 
 ### TEST
 
+- [x] `roster-sync.tests.ps1` 427 pass, `check-report-lib.tests.ps1` 430 pass; `check-plugin-integrity` and `check-roster-sync` 0 errors
+- [ ] the local gate through `open-pr`
+
 ### DEPLOY: feat/4709-retire-vault-lens
 
-**Score:**
+The vault lens (`specialist-<id>-vault-lens.md`), added in #4702, is retired before it reached a release: the README section, the line every subagent def carried and the roster check's optional lens kind are gone. Rules for working in a vault belong in that vault's own house rules, which every writer there reads.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: the vault lens never shipped in a release, so no consumer loses anything on update.
+
+**Score:** 1
 
 #### Pull Request
 
 Retire the vault lens shape
 
+Closes #4709
