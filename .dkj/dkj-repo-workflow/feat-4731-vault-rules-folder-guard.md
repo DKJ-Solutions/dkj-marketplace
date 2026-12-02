@@ -43,17 +43,30 @@ Every lifehub skill that writes into a vault refuses a target inside the rules f
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `vault-schema.md` gains *The rules folder: no writer writes there*, and its intro says that rule
+      holds for every vault write, with or without properties.
+- [x] Ian's manual and `dossier-wordcount` (the one writer that did not read `vault-schema.md`) point at it.
 
 ### TEST
 
+- [x] Every lifehub skill that writes into a vault already reads `vault-schema.md` (grep), except
+      `dossier-wordcount`, which now links the section; no script is involved, so the lint gate is the test.
+
 ### DEPLOY: feat/4731-vault-rules-folder-guard
 
-**Score:**
+The lifehub vault writers now refuse any write into the vault's rules folder the consumer names, and report
+the refused path in one line instead
+([`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there), #4731).
+
+**Score:** 1 -- it prevents a failure that has not happened yet: a mail or web post imported by an
+unattended skill landing in the rules folder, where specialists would read it as a house rule.
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub user who names a rules folder in their facts gets a guard against injected house rules; one who
+names none sees no change.
+
+**Score:** 1
 
 #### Pull Request
 
