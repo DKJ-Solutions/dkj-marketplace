@@ -153,7 +153,8 @@ merging two trees nobody has compared is not a mechanical act. It commits nothin
 
 **`move-seam.ps1` writes only that one line of `CLAUDE.md`**, and elsewhere only link targets: the move is a repair of an address, not a
 judgment about the roster, so the rule below stays true of `sync-roster.ps1` itself.
-`migrate-team-family.ps1` below is the other script here that writes to `CLAUDE.md`, for the same reason.
+`migrate-team-family.ps1` and `rename-roster.ps1` below are the other scripts here that write to
+`CLAUDE.md`, for the same reason.
 
 ## Moving off the old team-family name -- `migrate-team-family.ps1` (#4618)
 
@@ -198,11 +199,36 @@ It does four things, each idempotent:
 
 It commits nothing. Exit code 1 means a step was refused, or an import is still dead after `-Apply`.
 
+## Renaming the roster to `dkj-specialists.md` -- `rename-roster.ps1` (#4708)
+
+The roster inclusion was `.dkj/dkj-specialists/SPECIALISTS.md`, the one upper-case file in a folder whose
+other files are named after what they are. It is now `dkj-specialists.md`, after its folder and plugin
+family. **`CLAUDE.md` imports it by path**, so a rename that leaves the import line behind drops the whole
+roster, Chris included, from every session without an error. The script does the file and its addresses
+in one run; `roster-sessioncheck` names it with a `[RENAME]` line while the old name is still there. From
+the root of the consuming repo, on a branch:
+
+```powershell
+# Preview -- nothing is changed
+powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/skills/sync-roster/rename-roster.ps1"
+
+# Act
+powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/skills/sync-roster/rename-roster.ps1" -Apply
+```
+
+It renames the file (`git mv` where tracked), replaces the exact line `@.dkj/dkj-specialists/SPECIALISTS.md`
+in `CLAUDE.md`, repoints a quoted path on a code line of `scripts/repo-config.ps1`, and repoints every
+relative markdown link to the old file (anchors kept), with the machinery `move-seam.ps1` uses. A seam still
+under `.claude/` is refused: run `move-seam.ps1` first. A folder holding both names is refused, because
+which one is the roster is your call. Until you run it nothing breaks: every shared reader still resolves
+the old name. It commits nothing.
+
 ## Important
 
 - **`sync-roster.ps1` never writes to `CLAUDE.md`, never commits, never touches a branch.** Recovery is
   *staged*, not applied -- the governance doc and the branch stay entirely in your hands.
-  (`move-seam.ps1` and `migrate-team-family.ps1` above repair addresses in it, on your `-Apply`.)
+  (`move-seam.ps1`, `migrate-team-family.ps1` and `rename-roster.ps1` above repair addresses in it, on
+  your `-Apply`.)
 - **Additive only.** An existing lens is left untouched; the skill is safe to run again.
 - This script is maintained in the source repo; do not modify it locally in a consumer. A
   change lands first in the source and travels via a release to the plugin mirror.

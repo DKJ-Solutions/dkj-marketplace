@@ -210,7 +210,7 @@ function Get-CiTestCheckName {
 # so check-roster-sync must read the inclusion instead. Getting this wrong is silent in the worst way --
 # the check would find zero specialists in a file that legitimately has none, and report the whole roster
 # as missing.
-$script:RosterPath = '.dkj/dkj-specialists/SPECIALISTS.md'
+$script:RosterPath = '.dkj/dkj-specialists/dkj-specialists.md'
 
 function Get-RosterPath {
     <# Repo-root-relative path to the file that holds the roster (specialists table/list). #>

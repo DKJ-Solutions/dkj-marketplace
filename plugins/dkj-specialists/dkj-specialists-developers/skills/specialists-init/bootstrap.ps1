@@ -196,7 +196,7 @@ $lensLib = Join-Path $PSScriptRoot '../../scripts/lib/check-report-lib.ps1'
 if (Test-Path -LiteralPath $lensLib -PathType Leaf) { . $lensLib }
 
 # NEVER THROUGH A SYMLINK OR JUNCTION (issues #2533, #2540). Every file this run creates -- the lenses, the
-# script scaffolds, SPECIALISTS.md, CLAUDE.md -- is checked first: Test-Path follows a reparse point, so a
+# script scaffolds, the roster inclusion, CLAUDE.md -- is checked first: Test-Path follows a reparse point, so a
 # dangling symlink reads as "absent" and the write creates its target, and a junctioned .claude/ or scripts/
 # takes the file outside the repo. Loaded guarded from this plugin's own mirror, like check-report-lib above:
 # an older payload without it keeps its previous behaviour.
@@ -284,7 +284,7 @@ $padRel = ".claude/plugins/$family"
 $padDirRoot = Join-Path $ConsumerRoot (".claude/plugins/$family")
 
 # THE SEAM (issue #221). A FRESH consumer gets one directory and one line: lenses flat in
-# .dkj/dkj-specialists/lenses/, everything specialist-shaped behind .dkj/dkj-specialists/SPECIALISTS.md,
+# .dkj/dkj-specialists/lenses/, everything specialist-shaped behind .dkj/dkj-specialists/dkj-specialists.md,
 # and a single '@'-import in CLAUDE.md -- so an uninstall is "remove one directory and one line" instead
 # of hand-cutting a roster woven through six sections.
 #
@@ -414,7 +414,7 @@ $personaFiles | Sort-Object Name | ForEach-Object {
         $loadNote = if ($script:seamMode) {
             # Named through the resolved seam, not a literal (#4645): a literal went stale in six consumers
             # when the seam moved (#4618).
-            $seamInclusion = if ($script:seam) { $script:seam.RelInclusion } else { '.dkj/dkj-specialists/SPECIALISTS.md' }
+            $seamInclusion = if ($script:seam) { $script:seam.RelInclusion } else { '.dkj/dkj-specialists/dkj-specialists.md' }
             "Chris loads his body automatically -- ``CLAUDE.md`` imports ``$seamInclusion``, which imports this lens and the body; other personas are read on-demand from this path."
         } else {
             'Chris loads his body automatically via the `@` import at the bottom of `CLAUDE.md`; other personas are read on-demand from this path.'
@@ -651,13 +651,13 @@ foreach ($pluginName in ($pluginNames | Sort-Object -Unique)) {
         # header. The name lives in exactly one place, the agent-def's `name:` frontmatter.
         $slug = "$group-$id"
         # The TITLE deliberately carries no (VUL-IN) -- the same rule, and for the same reason, as the
-        # SPECIALISTS.md scaffold further down: only the SLOT heading may carry the marker, because
+        # roster-inclusion scaffold further down: only the SLOT heading may carry the marker, because
         # filling the lens replaces that heading and nothing ever touches the title. Test-LooksGenerated
         # keys on '(VUL-IN)' at ANY heading level, so a marked title survives a filled-in lens and makes
         # the teardown read authored repo knowledge as a disposable scaffold. Inbound #451 measured that
         # in a consumer with 24 lenses: three filled specialist lenses holding 153 lines between them all
         # printed [remove], and -Apply would have taken them. Until then this template did exactly what
-        # the comment on the SPECIALISTS.md branch already forbade, for every lens instead of one file.
+        # the comment on the inclusion branch already forbade, for every lens instead of one file.
         $template = @"
 ---
 id: $id
@@ -917,7 +917,7 @@ function Get-DerivedRepoName([string]$Root) {
 # The fallback matters for the one path where the lib is absent: without it the consumer would receive a
 # literal '__SEAM_ROSTER_PATH__' as its roster path, which is worse than the bug being fixed. It repeats the
 # literal knowingly, and the test asserts the two agree.
-$seamRosterRel = if ($seam) { $seam.RelInclusion } else { '.dkj/dkj-specialists/SPECIALISTS.md' }
+$seamRosterRel = if ($seam) { $seam.RelInclusion } else { '.dkj/dkj-specialists/dkj-specialists.md' }
 $repoConfigRosterPart = $repoConfigRosterPart.Replace('__SEAM_ROSTER_PATH__', $seamRosterRel)
 
 # Did this repo choose the workflow plugin? Read from the SAME enabled-plugin answer the lens loop uses
@@ -1023,11 +1023,11 @@ foreach ($s in $scriptScaffolds) {
 }
 
 # --- 2. The import(s) at the bottom of CLAUDE.md ---------------------------------------------------
-# Pre-seam: two lines (plugin body + repo lens). Seam mode: ONE line pointing at SPECIALISTS.md, which
+# Pre-seam: two lines (plugin body + repo lens). Seam mode: ONE line pointing at dkj-specialists.md, which
 # carries those two imports itself. Verified before this was designed: "Imported files can recursively
 # import other files, with a maximum depth of four hops" -- the seam spends two (CLAUDE.md ->
-# SPECIALISTS.md -> body/lens), and a relative import resolves against the file that CONTAINS it, which
-# is why SPECIALISTS.md can say '@lenses/...'.
+# dkj-specialists.md -> body/lens), and a relative import resolves against the file that CONTAINS it, which
+# is why dkj-specialists.md can say '@lenses/...'.
 # THE BODY IMPORT IS RESOLVED FROM DISK, NOT COMPOSED (#2130). An import that names a file which is not
 # there is not a dead link -- Claude Code drops the line silently and the session loses the WHOLE
 # document, which is the orchestrator in this case. The lib's Current spelling and the personas this
@@ -1061,17 +1061,17 @@ $claudeMd = Join-Path $ConsumerRoot 'CLAUDE.md'
 # Get-OrchestratorNote in check-report-lib.ps1, and both removers use Test-IsOrchestratorNoteLine from
 # that same source: a literal mirrored by hand in two scripts is what caused this.
 $importNote = (Get-OrchestratorNote).Head
-# Inside SPECIALISTS.md the same sentence needs no "from ..." tail: the reader is already in the file.
+# Inside dkj-specialists.md the same sentence needs no "from ..." tail: the reader is already in the file.
 $importNoteSeam = $importNote + ' from `lenses/`.'
 
 if ($seamMode) {
     # The inclusion itself. Never overwritten -- once the owner has put their roster in here it is
     # authored content, exactly like a filled-in lens.
     New-DirectoryInside $seam.Dir
-    if (Test-WriteRefused -Path $seam.Inclusion -Label "$($seam.RelDir)/SPECIALISTS.md") {
+    if (Test-WriteRefused -Path $seam.Inclusion -Label "$($seam.RelInclusion)") {
         # Nothing to add: the [refused] line above names it, and the CLAUDE.md import below still points at it.
     } elseif (Test-Path -LiteralPath $seam.Inclusion -PathType Leaf) {
-        Write-Host "  [keep]   $($seam.RelDir)/SPECIALISTS.md already exists -- not overwritten." -ForegroundColor DarkGray
+        Write-Host "  [keep]   $($seam.RelInclusion) already exists -- not overwritten." -ForegroundColor DarkGray
     } else {
         # The TITLE deliberately carries no (VUL-IN): only the roster slot does. Filling in the roster
         # therefore removes the marker, and the teardown -- which keys on an unfilled slot HEADING --
@@ -1098,7 +1098,7 @@ $bodyImport
      replace it once you have written your roster. -->
 "@
         [System.IO.File]::WriteAllText($seam.Inclusion, ($inclusion.TrimEnd() + "`n"), $Utf8NoBom)
-        Write-Host "  [create] $($seam.RelDir)/SPECIALISTS.md -- the single inclusion (roster slot: VUL-IN)." -ForegroundColor Green
+        Write-Host "  [create] $($seam.RelInclusion) -- the single inclusion (roster slot: VUL-IN)." -ForegroundColor Green
     }
     $guardImport = $seam.ImportLine
     $importBody = $seam.ImportLine
@@ -1667,7 +1667,7 @@ Write-Host "     lens scaffolded before this fix, remove it from the '... repo l
 Write-Host "     well -- specialists-teardown keys on that marker at any heading level, so one left on" -ForegroundColor Gray
 Write-Host "     the title makes it list your written lens as removable." -ForegroundColor Gray
 if ($seamMode) {
-    Write-Host "  1b. Put this repo's roster, routing table and chains in $($seam.RelDir)/SPECIALISTS.md (the '## The roster (VUL-IN)' slot) -- NOT in CLAUDE.md, which keeps exactly one import line." -ForegroundColor Gray
+    Write-Host "  1b. Put this repo's roster, routing table and chains in $($seam.RelInclusion) (the '## The roster (VUL-IN)' slot) -- NOT in CLAUDE.md, which keeps exactly one import line." -ForegroundColor Gray
 }
 if (-not $hasWorkflowPack) {
     # The honest step for a repo that did not take the pack: it has its own way of working, and nothing

@@ -361,7 +361,7 @@ evidence, strongest pair first. It is computed over the `ONLY-IN` set alone, whi
 property rather than a shortcut: a path present in every member cannot be aliased, so the files whose
 content has to be read are exactly the ones already reported.
 
-**What is deliberately not compared.** The specialist lenses, `SPECIALISTS.md`, `scripts/repo-config.ps1`,
+**What is deliberately not compared.** The specialist lenses, `dkj-specialists.md`, `scripts/repo-config.ps1`,
 `.claude/memory/` and the GitHub boilerplate are repo-specific **by design** — for each of them
 *agreement* would be the defect, not divergence. On the BWJ pair those exclusions remove 27 of the 48
 shared paths, so the report is 21 actionable findings rather than 48 with the real ones buried. The test

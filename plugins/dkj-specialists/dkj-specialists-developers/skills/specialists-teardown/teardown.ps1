@@ -102,11 +102,15 @@ $seam = if (Get-Command Get-SeamPaths -ErrorAction SilentlyContinue) {
     if ((-not (Test-Path -LiteralPath (Join-Path $root ($seamRel -replace '/', '\')) -PathType Container)) -and
         (Test-Path -LiteralPath (Join-Path $root '.claude\specialists') -PathType Container)) { $seamRel = '.claude/specialists' }
     $seamDir = Join-Path $root ($seamRel -replace '/', '\')
+    # The inclusion was renamed in #4708; a repo not yet renamed still has the old name.
+    $inclName = 'dkj-specialists.md'
+    if ((-not (Test-Path -LiteralPath (Join-Path $seamDir $inclName) -PathType Leaf)) -and
+        (Test-Path -LiteralPath (Join-Path $seamDir 'SPECIALISTS.md') -PathType Leaf)) { $inclName = 'SPECIALISTS.md' }
     [pscustomobject]@{
         Dir              = $seamDir
         LensDir          = (Join-Path $seamDir 'lenses')
-        Inclusion        = (Join-Path $seamDir 'SPECIALISTS.md')
-        ImportLine       = "@$seamRel/SPECIALISTS.md"
+        Inclusion        = (Join-Path $seamDir $inclName)
+        ImportLine       = "@$seamRel/$inclName"
         RelDir           = $seamRel
         LegacyImportLine = '@.claude/specialists/SPECIALISTS.md'
     }
@@ -136,8 +140,8 @@ $isSpecialistImport = {
     param($line)
     if ($line.Trim() -eq $seam.ImportLine) { return $true }   # the seam: one line, knowably ours
     if ($line.Trim() -eq $seam.LegacyImportLine) { return $true }   # its pre-#4607 spelling (#4607)
-    if ($line.Trim() -eq '@.dkj/dkj-specialists/SPECIALISTS.md') { return $true }   # and its new one, whichever resolved
-    if ($line.Trim() -eq '@.dkj/dkj-specialists/SPECIALISTS.md') { return $true }   # and the family's new name (#4618)
+    if ($line.Trim() -eq '@.dkj/dkj-specialists/SPECIALISTS.md') { return $true }   # and the family's folder (#4618), old file name
+    if ($line.Trim() -eq '@.dkj/dkj-specialists/dkj-specialists.md') { return $true }   # and the renamed inclusion (#4708)
     ($line -match '^\s*@') -and ($line -match '(-persona\.md|-extension\.md)\s*$')
 }
 $isOurClaudeMdLine = {
@@ -283,7 +287,7 @@ foreach ($dir in $lensDirs) {
 }
 
 # --- 1b. The seam's inclusion file -----------------------------------------------------------------
-# SPECIALISTS.md is classified exactly like a lens, and for the same reason: an unfilled slot heading
+# The roster inclusion is classified exactly like a lens, and for the same reason: an unfilled slot heading
 # means the bootstrap wrote it and nobody touched it; a filled-in roster is the owner's work.
 #
 # THE ONE ORPHAN, AND WHY IT IS AN IMPROVEMENT. When it IS authored it is kept while the import line
@@ -305,7 +309,7 @@ if (Test-Path -LiteralPath $seam.Inclusion -PathType Leaf) {
 }
 
 # Prune the lens trees and the seam directory only when genuinely empty -- an authored lens or a kept
-# SPECIALISTS.md must not lose its directory out from under it.
+# the inclusion must not lose its directory out from under it.
 #
 # REPORTED AND TALLIED IN BOTH MODES (inbound #275). This whole block used to sit inside `if ($Apply)`,
 # so the directories it cleans up were counted on the apply run and never mentioned in the preview: the

@@ -28,7 +28,7 @@
     expected to print that distinction. A number that looks authoritative and is not is the failure this
     repo has the most scar tissue from.
 
-    THE LOAD PATH IS RESOLVED, NOT ASSUMED. `.dkj/dkj-specialists/SPECIALISTS.md` imports the
+    THE LOAD PATH IS RESOLVED, NOT ASSUMED. `.dkj/dkj-specialists/dkj-specialists.md` imports the
     orchestrator's persona from the MARKETPLACE CLONE, not from `plugins/` in the tree. Those two files
     differ by however many merges have landed since the last `claude plugin marketplace update`, and the
     difference is not error to smooth away: it is queued always-on cost that arrives at the next plugin
@@ -68,7 +68,7 @@
 # reached it first (#2534), so its callers here and the libs that dot-source this one keep the name.
 . (Join-Path $PSScriptRoot 'fence-lib.ps1')
 
-# The documented ceiling on '@'-import nesting. The seam spends two hops (CLAUDE.md -> SPECIALISTS.md
+# The documented ceiling on '@'-import nesting. The seam spends two hops (CLAUDE.md -> dkj-specialists.md
 # -> body/lens), so a lens may still import something of its own and stay inside it.
 $script:MeasureContextMaxHops = 4
 
@@ -171,8 +171,8 @@ function Resolve-ImportPath {
           rooted        -> taken as given;
           anything else -> relative to the DIRECTORY OF THE IMPORTING FILE, not to the repo root.
 
-        The last rule is why `@.dkj/dkj-specialists/SPECIALISTS.md` in a root CLAUDE.md and
-        `@lenses/specialist-01-01-lens.md` in `.dkj/dkj-specialists/SPECIALISTS.md` both resolve correctly under
+        The last rule is why `@.dkj/dkj-specialists/dkj-specialists.md` in a root CLAUDE.md and
+        `@lenses/specialist-01-01-lens.md` in `.dkj/dkj-specialists/dkj-specialists.md` both resolve correctly under
         ONE rule: CLAUDE.md's own directory IS the repo root, so the root-relative reading is a special
         case of the file-relative one rather than a second rule. Reading the second line as root-relative
         would silently resolve to a path that does not exist, and a missing import is reported as absent

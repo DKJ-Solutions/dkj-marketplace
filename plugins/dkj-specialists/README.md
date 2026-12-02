@@ -414,7 +414,7 @@ were declined and the reasoning is recorded here, because it is the kind of prop
   absolute URL. Moving that page into a plugin of its own would break every same-directory link in the
   workflow's pages plus the skills and hooks that resolve through that variable.
 - **A plugin rename is not a `claude plugin update`.** It is uninstall, install under the new id, and a
-  `settings.json` edit — in every consumer, by hand, plus each consumer's own `SPECIALISTS.md`, whose
+  `settings.json` edit — in every consumer, by hand, plus each consumer's own roster (`dkj-specialists.md`), whose
   `@`-import carries the full marketplace path. Three prior rename rounds are recorded in `consumers/`,
   and each left `check-consumers.ps1` unable to resolve the retired id, skipping that plugin's whole
   drift check until somebody edited the register.
@@ -422,7 +422,7 @@ were declined and the reasoning is recorded here, because it is the kind of prop
 **The fourth — the team side to `dkj-specialists-*` — survived on the merits and paid that cost the same
 day, under [#1698](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1698).** Every
 consumer running `dkj-team-alpha` or one of its siblings owes exactly the migration the reasoning above
-warned of: uninstall, install under the new id, the `settings.json` edit, plus its own `SPECIALISTS.md`
+warned of: uninstall, install under the new id, the `settings.json` edit, plus its own roster (`dkj-specialists.md`)
 `@`-import and its `consumers/` register entry. That walkthrough lived in a root `INSTALL.md`, retired
 on September 24, 2026; the release notes of that version carry it.
 

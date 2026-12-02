@@ -120,7 +120,7 @@ authored.
   ends and your own prose begins. The only line it touches there is the **single** seam `@`-import, which is
   knowably bootstrap-written and cannot be anything else -- the same property that let
   `check-roster-sync` stop counting them as roster rows. (The other two imports -- the persona body and the
-  lens -- live inside `.dkj/dkj-specialists/SPECIALISTS.md`, which this script removes whole, so they need no
+  lens -- live inside `.dkj/dkj-specialists/dkj-specialists.md`, which this script removes whole, so they need no
   line-level handling. This page and the skill description said "the two `@`-imports in `CLAUDE.md`" until
   August 1, 2026: a description left behind on the pre-seam layout, where both did sit in `CLAUDE.md`. It set
   a false expectation for the very step the `[create]` -> `[remove]` table rests on, inbound
@@ -414,7 +414,7 @@ line reads as "still working" when all it means is "still there".
 
 **On a seam consumer this leftover shrinks to one named file.** Where the specialist surface sits behind
 `.dkj/dkj-specialists/` (issue #221), a teardown removes that whole directory and the single import line.
-If `SPECIALISTS.md` still carries its `## The roster (VUL-IN)` slot it goes with the rest; if the owner
+If `dkj-specialists.md` still carries its `## The roster (VUL-IN)` slot it goes with the rest; if the owner
 filled the roster in, it is kept, the import is still removed -- that line is what made the content
 *live* -- and the report says outright that nothing loads it any more. So the orphan is not gone, but it
 is **one file with a name, holding the roster in one piece**, instead of 43 lines scattered through six

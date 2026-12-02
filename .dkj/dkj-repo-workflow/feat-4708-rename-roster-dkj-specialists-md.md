@@ -39,19 +39,39 @@
 
 ### PLAN
 
+#4708: rename the consumer roster `.dkj/dkj-specialists/SPECIALISTS.md` to `dkj-specialists.md`. CLAUDE.md
+imports it by path, so the rename and the import move in one change, and the old name keeps resolving
+until a consumer migrates.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-SeamPaths` names the inclusion after the family (`dkj-specialists.md`), and still resolves `SPECIALISTS.md` where it is the only one (the pre-#4607 `.claude/specialists/` always keeps the old name); `Resolve-SeamRosterPath` reads both names
+- [x] bootstrap, teardown and `migrate-team-family.ps1` follow the resolved name; teardown recognises both import lines
+- [x] new `sync-roster/rename-roster.ps1`: renames the file, the CLAUDE.md import line, the repo-config path and every relative link, in one dry-run-by-default run
+- [x] `roster-sessioncheck` prints a `[RENAME]` line naming that command while the old name is the only one
+- [x] this repo migrated with the script itself; docs, lenses, script contract, config blueprint and the baseline/snapshot JSON follow
 
 ### TEST
 
+- [x] new `rename-roster.tests.ps1` (34 asserts, the hook line included); `check-report-lib`, `bootstrap-drift`, `teardown`, `config-blueprint` updated and green
+- [x] the local gate through `open-pr`
+
 ### DEPLOY: feat/4708-rename-roster-dkj-specialists-md
 
-**Score:**
+The roster inclusion in this repo is now `.dkj/dkj-specialists/dkj-specialists.md`; every shared reader, the bootstrap and the teardown name it after the family, and tests pin both the new name and the fallback to the old one.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The specialist roster a consumer carries is renamed from `.dkj/dkj-specialists/SPECIALISTS.md` to `dkj-specialists.md`, in line with the lower-case files beside it. Nothing breaks on update: the old name keeps loading, and `roster-sessioncheck` prints a `[RENAME]` line with the one command that renames the file, its `CLAUDE.md` import line, the repo-config path and the links to it together (`sync-roster/rename-roster.ps1 -Apply`, on a branch). A fresh `specialists-init` writes the new name.
+
+**Score:** 3
 
 #### Pull Request
 
+Rename the consumer roster SPECIALISTS.md to dkj-specialists.md
+
+Plugins: dkj-specialists-developers, dkj-repo-workflow
+
+Closes #4708
