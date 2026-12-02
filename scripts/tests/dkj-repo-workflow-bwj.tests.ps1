@@ -433,7 +433,7 @@ $glTextNl = Get-GoLiveBlockText -Language nl
 Assert-True ($goLivePasted.TrimStart().StartsWith(($glTextNl.Header -f '500'))) 'the block opens with the header line'
 Assert-True ($goLivePasted.TrimStart().StartsWith($hdr)) 'the block opens with the automation''s own header (#2700)'
 $glPastedLines = @($goLivePasted.Trim() -split "`n")
-Assert-Equal 'GitHub issue [BWJ-Development/smartwatchbanden#500](https://github.com/BWJ-Development/smartwatchbanden/issues/500) is now **closed**: this Asana task is now in review.' `
+Assert-Equal 'GitHub issue [BWJ-Development/smartwatchbanden#500](https://github.com/BWJ-Development/smartwatchbanden/issues/500) is **closed**: this Asana task is now in review.' `
     $glPastedLines[2] 'then the intro, the issue name a link and the verb bold -- the requester''s form (#3069)'
 Assert-Equal '' $glPastedLines[3] 'and directly under it nothing: a planned release day''s sections say when and that a no reopens it, so no line repeats them (#3328)'
 Assert-True ($goLivePasted -notmatch 'becomes visible|reopened anytime') 'and neither half of the old after-release line is anywhere in the block (#3328)'
@@ -544,7 +544,7 @@ Assert-True ($glLiveEn.Contains("`nLIVE SINCE`n") -and $glLiveEn -notmatch 'WHEN
 Assert-True ((Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#190' -GoLiveDate 'Monday 12 October 2026' -Language en).Contains("`nWHEN IT GOES LIVE`n")) 'while an English planned block keeps WHEN IT GOES LIVE'
 $glLiveRel = Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#190' -GoLiveDate 'maandag 12 oktober 2026' -Live -ReleaseMarker (Get-AsanaReleaseBlockMarker)
 Assert-True (-not $glLiveRel.Contains((Get-AsanaReleaseBlockMarker))) 'a -Live block never carries the after-release marker, even when one is handed in (#3069)'
-Assert-True ($glLiveRel.Contains("is now **closed**: this Asana task is now in review.`nIt can be reopened anytime when something is still not working as expected.`n") -and $glLiveRel -notmatch 'becomes visible') 'and its closed line is the intro with the plain reopen line'
+Assert-True ($glLiveRel.Contains("is **closed**: this Asana task is now in review. It can be reopened anytime when something is still not working as expected.`n") -and $glLiveRel -notmatch 'becomes visible') 'and its closed line is the intro with the plain reopen line'
 
 # NO STOREFRONT RESULT (#3236): smartwatchbanden#945 and #244 changed the deploy route, nothing a customer
 # sees, and with no form for it a PR and a release URL reached the requester as 'the result'.
@@ -609,7 +609,7 @@ Assert-Equal 'Niets mis.' @((ConvertFrom-GoLiveProse -Text "[found]`nNiets mis."
 $rbBlock = Format-GoLiveResearchBlock -Marker (Get-AsanaPasteBlockMarker) -ResearchMarker (Get-AsanaResearchBlockMarker) `
     -IssueRef 'BWJ-Development/smartwatchbanden#943' -Outcome @("Een.`n- punt", "Twee`nregels.")
 Assert-True ($rbBlock.StartsWith("$(Get-AsanaPasteBlockMarker)`n$(Get-AsanaResearchBlockMarker)`n")) 'the research block carries both markers, outside the rules'
-Assert-True ($rbBlock.Contains("GitHub issue [BWJ-Development/smartwatchbanden#943](https://github.com/BWJ-Development/smartwatchbanden/issues/943) is now **closed**: this Asana task is now in review.`nNothing has changed. Read the outcome below.`n`nOUTCOME")) 'its closed line is the shared intro with ''Nothing has changed'' under it, only the state word bold (#3017, #3069)'
+Assert-True ($rbBlock.Contains("GitHub issue [BWJ-Development/smartwatchbanden#943](https://github.com/BWJ-Development/smartwatchbanden/issues/943) is **closed**: this Asana task is now in review.`nNothing has changed. Read the outcome below.`n`nOUTCOME")) 'its closed line is the shared intro with ''Nothing has changed'' under it, only the state word bold (#3017, #3069)'
 Assert-True ($rbBlock -notmatch 'ready for review') 'and nothing of #3017''s lead'
 Assert-True ($rbBlock.Contains("`nOUTCOME`n- Een.`n- punt`n- Twee regels.`n`n---")) 'the outcome sits under OUTCOME as one list: a paragraph per bullet, a hand-made list keeping its items, a blank line before the closing rule'
 Assert-True ($rbBlock -notmatch 'WANNEER HET LIVE KOMT|WAT WE VAN JE VRAGEN|TE BEKIJKEN OP|reopened anytime|research purposes|GEVONDEN') 'and nothing that goes live, nothing to look at, no reopen invitation, nothing of the #3004 wording'
@@ -628,7 +628,7 @@ Assert-Equal 'LCP onder 2,5 s.' @($mpProse.Targets)[0] 'and [targets] its target
 $mbBlock = Format-GoLiveMeasureBlock -Marker (Get-AsanaPasteBlockMarker) -MeasureMarker (Get-AsanaMeasureBlockMarker) `
     -IssueRef 'BWJ-Development/smartwatchbanden#919' -Measure $mpProse.Measure -Targets $mpProse.Targets -Baseline $mpProse.Baseline -When $mpProse.MeasureWhen
 Assert-True ($mbBlock.StartsWith("$(Get-AsanaPasteBlockMarker)`n$(Get-AsanaMeasureBlockMarker)`n")) 'the measurement block carries both markers, outside the rules'
-Assert-True ($mbBlock.Contains("is now **closed**: this Asana task is now in review.`nNothing changes visibly on the storefront. You can take a new measurement yourself, as described below.`n`nZO MEET JE HET`n`nPageSpeed Insights, mobiel.`n- https://x.nl/`n`nDOELEN`n`nLCP onder 2,5 s.`n`nLAATSTE METING`n`n3,1 s op 13 oktober.`n`nWANNEER JE MEET`n`nNa 28 dagen.`n`n---")) 'the shared intro, the measurement line under it, then the four sections in order, a blank line before the closing rule'
+Assert-True ($mbBlock.Contains("is **closed**: this Asana task is now in review.`nNothing changes visibly on the storefront. You can take a new measurement yourself, as described below.`n`nZO MEET JE HET`n`nPageSpeed Insights, mobiel.`n- https://x.nl/`n`nDOELEN`n`nLCP onder 2,5 s.`n`nLAATSTE METING`n`n3,1 s op 13 oktober.`n`nWANNEER JE MEET`n`nNa 28 dagen.`n`n---")) 'the shared intro, the measurement line under it, then the four sections in order, a blank line before the closing rule'
 Assert-True ($mbBlock -notmatch 'Nothing has changed|reopened anytime|WANNEER HET LIVE KOMT|TE BEKIJKEN OP') 'and nothing of the research or the result form'
 $mbMin = Format-GoLiveMeasureBlock -Marker 'm' -MeasureMarker 'k' -IssueRef 'o/r#1' -Measure @('a') -Targets @('b') -Language en
 Assert-True ($mbMin.Contains("`nHOW TO MEASURE`n`na`n`nTARGETS`n`nb`n`n---") -and $mbMin -notmatch 'LAST MEASUREMENT|WHEN TO MEASURE') 'English headings, and an optional section with nothing to say is not written'
@@ -645,7 +645,7 @@ $afBlock = Format-GoLiveAlreadyFixedBlock -Marker (Get-AsanaPasteBlockMarker) -A
     -IssueRef 'BWJ-Development/smartwatchbanden#1006' -FixedOn 'woensdag 15 juli 2026' -FixedIn 'v2.11.1' `
     -ResultLink 'https://x.nl/collections/a' -Fixed $afProse.Fixed -WhereToLook $afProse.WhereToLook
 Assert-True ($afBlock.StartsWith("$(Get-AsanaPasteBlockMarker)`n$(Get-AsanaAlreadyFixedBlockMarker)`n")) 'the already-fixed block carries both markers, outside the rules'
-Assert-True ($afBlock.Contains("is now **closed**: this Asana task is now in review.`nNothing was changed for this ticket: it was already fixed by an earlier release. Check below that it holds for you.`n`nWANNEER HET IS OPGELOST`n`nHet is opgelost met de release van woensdag 15 juli 2026, als versie v2.11.1.`n`nProductkaarten tonen weer een afbeelding.`n`nTE BEKIJKEN OP`n`nKijk hier of het bij jou ook klopt: https://x.nl/collections/a`n`nOpen een collectiepagina.`n`n---")) 'the shared intro, the already-fixed line, then when it was fixed FIRST and where to look, a blank line before the closing rule'
+Assert-True ($afBlock.Contains("is **closed**: this Asana task is now in review.`nNothing was changed for this ticket: it was already fixed by an earlier release. Check below that it holds for you.`n`nWANNEER HET IS OPGELOST`n`nHet is opgelost met de release van woensdag 15 juli 2026, als versie v2.11.1.`n`nProductkaarten tonen weer een afbeelding.`n`nTE BEKIJKEN OP`n`nKijk hier of het bij jou ook klopt: https://x.nl/collections/a`n`nOpen een collectiepagina.`n`n---")) 'the shared intro, the already-fixed line, then when it was fixed FIRST and where to look, a blank line before the closing rule'
 Assert-True ($afBlock -notmatch 'WAT ER NU ANDERS IS|WANNEER HET LIVE KOMT|resultaat is hier|Nothing has changed|reopened anytime|WAT WE VAN JE VRAGEN') 'and nothing that presents the earlier fix as this round''s work'
 Assert-True (Test-AsanaPasteBlockBody -Body $afBlock) 'it is a block the closed message carries'
 $afMin = Format-GoLiveAlreadyFixedBlock -Marker 'm' -AlreadyFixedMarker 'k' -IssueRef 'o/r#1' -FixedOn 'Wednesday 15 July 2026' -FixedIn '2.11.1' -Language en
@@ -1350,7 +1350,7 @@ function New-NlBlockComment {
     param([string[]]$Kinds = @(), [string]$CreatedAt = '2026-10-10T10:00:00Z', [string]$Heading = 'WAT WE VAN JE VRAGEN')
     $kindLines = @($Kinds | ForEach-Object { "<!-- asana-paste-block-kind: $_ -->" })
     $body = (@('<!-- asana-paste-block -->') + $kindLines + @('', 'framing', '', '---', "$nlDash Claude Code automation", '',
-        'GitHub issue [o/r#5](https://github.com/o/r/issues/5) is now **closed**: this Asana task is now in review.', '',
+        'GitHub issue [o/r#5](https://github.com/o/r/issues/5) is **closed**: this Asana task is now in review.', '',
         $Heading, 'Klopt het: laat het weten.', '---')) -join "`n"
     return [pscustomobject]@{ Body = $body; CreatedAt = $CreatedAt }
 }
@@ -1566,7 +1566,7 @@ $cmHoldXml = New-Object System.Xml.XmlDocument
 $cmHoldXml.PreserveWhitespace = $true
 $cmHoldXml.LoadXml($cmHoldHtml)
 Assert-True ($cmHoldXml.DocumentElement.InnerText -ceq (New-OnHoldMessage -IssueRef 'BWJ-Development/smartwatchbanden#882')) 'the on-hold message is well-formed XML and reads as the plain on-hold message'
-Assert-True ($cmHoldHtml.Contains("<a href=`"https://github.com/BWJ-Development/smartwatchbanden/issues/882`">BWJ-Development/smartwatchbanden#882</a> is now <strong>closed</strong>: this Asana task has been cancelled, because there is not enough information to start development.`nOnce the questions above are answered, the issue will be reopened and the work picks up again.</body>")) 'the cancelled intro, then the requester''s fixed ask (#2909, #3069): the issue as a link, only the state word in bold'
+Assert-True ($cmHoldHtml.Contains("<a href=`"https://github.com/BWJ-Development/smartwatchbanden/issues/882`">BWJ-Development/smartwatchbanden#882</a> is <strong>closed</strong>: this Asana task has been cancelled, because there is not enough information to start development.`nOnce the questions above are answered, the issue will be reopened and the work picks up again.</body>")) 'the cancelled intro, then the requester''s fixed ask (#2909, #3069): the issue as a link, only the state word in bold'
 Assert-True ($cmHoldHtml.StartsWith("<body>$(Get-ClosedMessageHeader)")) 'under the same header as the closed message'
 Assert-True ($cmHoldHtml -notmatch 'in review|reopened anytime') 'and never ''in review'' or the reopen line, which a waiting requester reads as finished (#3069)'
 Assert-True (-not $cmHold.Parked) 'awaiting-info-client is the info form, not the parked one'
@@ -1586,7 +1586,7 @@ $cmParkedXml = New-Object System.Xml.XmlDocument
 $cmParkedXml.PreserveWhitespace = $true
 $cmParkedXml.LoadXml($cmParkedHtml)
 Assert-True ($cmParkedXml.DocumentElement.InnerText -ceq (New-OnHoldMessage -IssueRef 'BWJ-Development/smartwatchbanden#813' -Parked)) 'the parked message is well-formed XML and reads as its plain form'
-Assert-True ($cmParkedHtml.EndsWith('is now <strong>closed</strong>: this Asana task is on hold, and will be reopened when the work can pick up again.</body>')) 'the neutral intro, and nothing under it'
+Assert-True ($cmParkedHtml.EndsWith('is <strong>closed</strong>: this Asana task is on hold, and will be reopened when the work can pick up again.</body>')) 'the neutral intro, and nothing under it'
 Assert-True ($cmParkedHtml -notmatch 'not enough information|questions above') 'never the info reason or the info ask, which would be false here (#3494)'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[3]).Post) 'several different tasks is ambiguous and posts nothing'
 Assert-True ((Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[3]).Why -match 'refusing to guess') 'and says so'
@@ -1616,13 +1616,13 @@ Assert-Equal $cmSections (Select-SessionPasteBlockSections -Bodies @($goLiveBloc
 $cmHtml = New-ClosedMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#500' -BlockSections $cmSections
 $cmXml  = [xml]$cmHtml
 Assert-True ($cmXml.body.InnerText.StartsWith((New-ClosedMessage -IssueRef 'BWJ-Development/smartwatchbanden#500'))) 'the message is well-formed XML and opens with the plain closed message'
-Assert-True ($cmHtml.Contains('<a href="https://github.com/BWJ-Development/smartwatchbanden/issues/500">BWJ-Development/smartwatchbanden#500</a> is now <strong>closed</strong>')) 'the issue name is a link and closed is bold -- the requester''s form'
+Assert-True ($cmHtml.Contains('<a href="https://github.com/BWJ-Development/smartwatchbanden/issues/500">BWJ-Development/smartwatchbanden#500</a> is <strong>closed</strong>')) 'the issue name is a link and closed is bold -- the requester''s form'
 Assert-True ($cmHtml.Contains('<strong>TE BEKIJKEN OP</strong>')) 'the headings arrive bold'
 Assert-True ($cmHtml.Contains("`n`n<strong>WAT ER NU ANDERS IS</strong>`n`n")) 'and the line breaks arrive as written'
 Assert-Equal '<a href="https://x.invalid/?a=1&amp;b=2">t</a> en <strong>vet</strong> &amp; meer' (ConvertTo-AsanaStoryHtml -Markdown '[t](https://x.invalid/?a=1&b=2) en **vet** & meer') 'Markdown links and bold convert, and everything else is escaped'
 $cmBare = New-ClosedMessageHtml -IssueRef 'o/r#1'
 Assert-True ($cmBare -cnotmatch '<strong>[A-Z ]+</strong>') 'with no block no section goes out'
-Assert-True ($cmBare.EndsWith("is now <strong>closed</strong>: the result message for this round follows.</body>")) 'and never the closed line alone: it says the result message follows (#3004), in the closed line itself (#4267)'
+Assert-True ($cmBare.EndsWith("is <strong>closed</strong>: the result message for this round follows.</body>")) 'and never the closed line alone: it says the result message follows (#3004), in the closed line itself (#4267)'
 Assert-True ($cmBare -notmatch 'in review|reopened anytime') 'and it claims no review the card is not moved into, and invites no reopen of a result nobody has seen (#4267)'
 [void][xml]$cmBare
 
@@ -1633,7 +1633,7 @@ $cmResXml = New-Object System.Xml.XmlDocument
 $cmResXml.PreserveWhitespace = $true
 $cmResXml.LoadXml($cmRes)
 Assert-True ($cmResXml.DocumentElement.InnerText.StartsWith((New-ClosedMessage -IssueRef 'BWJ-Development/smartwatchbanden#943' -Research))) 'the research message is well-formed XML and opens with the plain research closed message'
-Assert-True ($cmRes.EndsWith("</a> is now <strong>closed</strong>: this Asana task is now in review.`nNothing has changed. Read the outcome below.`n`n<strong>OUTCOME</strong>`n<ul><li>Een.</li><li>punt</li><li>Twee regels.</li></ul>`nIs anything still unclear? Leave a comment on this task. No more questions? Mark the task as complete.</body>")) 'in Maikel''s general form (#3017): only the state word bold, OUTCOME, the bullets as one list, and the closing ask -- naming no section where none was found'
+Assert-True ($cmRes.EndsWith("</a> is <strong>closed</strong>: this Asana task is now in review.`nNothing has changed. Read the outcome below.`n`n<strong>OUTCOME</strong>`n<ul><li>Een.</li><li>punt</li><li>Twee regels.</li></ul>`nIs anything still unclear? Leave a comment on this task. No more questions? Mark the task as complete.</body>")) 'in Maikel''s general form (#3017): only the state word bold, OUTCOME, the bullets as one list, and the closing ask -- naming no section where none was found'
 Assert-True ($cmRes -notmatch 'reopened anytime|follows|research purposes|ready for review|becomes visible') 'with no reopen invitation, no pending sentence, nothing of the #3004 or #3017 wording'
 $cmResDone = New-ClosedMessageHtml -IssueRef 'o/r#1' -BlockSections $cmResSections -Research -DoneSection '4. Done & dusted'
 Assert-True ($cmResDone.EndsWith("No more questions? Move the task to '4. Done &amp; dusted' and mark it as complete.</body>")) 'a found done section is named in the ask, escaped like any text'
@@ -1646,7 +1646,7 @@ $cmMeaSections = Get-PasteBlockSections -Body $mbBlock
 Assert-True ($cmMeaSections.StartsWith('ZO MEET JE HET')) 'the measurement line is the message''s own, so it is dropped with the intro'
 $cmMea = New-ClosedMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#919' -BlockSections $cmMeaSections -Measure -DoneSection '4. Done'
 [void][xml]$cmMea
-Assert-True ($cmMea.Contains("is now <strong>closed</strong>: this Asana task is now in review.`nNothing changes visibly on the storefront. You can take a new measurement yourself, as described below.`n`n<strong>ZO MEET JE HET</strong>")) 'the measurement message opens with the shared intro and the measurement line'
+Assert-True ($cmMea.Contains("is <strong>closed</strong>: this Asana task is now in review.`nNothing changes visibly on the storefront. You can take a new measurement yourself, as described below.`n`n<strong>ZO MEET JE HET</strong>")) 'the measurement message opens with the shared intro and the measurement line'
 Assert-True ($cmMea.Contains('<ul><li><a href="https://x.nl/">https://x.nl/</a></li></ul>')) 'a hand-made list in a section becomes a list'
 Assert-True ($cmMea.EndsWith("`nIs the target met? Move the task to '4. Done' and mark it as complete. Not met? Leave a comment with your measurement, and it becomes a new finding.</body>")) 'and it closes with the measurement ask, naming the done section'
 Assert-True ($cmMea -notmatch 'Nothing has changed|reopened anytime|still unclear') 'with nothing of the research or the result form'
@@ -1658,7 +1658,7 @@ Assert-Equal "with the session's measurement block" (Get-ClosedMessageBlockPhras
 # THE ALREADY-FIXED FORM (#3242): its sections under the already-fixed line, and its own ask.
 $cmAf = New-ClosedMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#1006' -BlockSections (Get-PasteBlockSections -Body $afBlock) -AlreadyFixed -DoneSection '4. Done'
 [void][xml]$cmAf
-Assert-True ($cmAf.Contains("is now <strong>closed</strong>: this Asana task is now in review.`nNothing was changed for this ticket: it was already fixed by an earlier release. Check below that it holds for you.`n`n<strong>WANNEER HET IS OPGELOST</strong>")) 'the already-fixed message opens with the shared intro and the already-fixed line'
+Assert-True ($cmAf.Contains("is <strong>closed</strong>: this Asana task is now in review.`nNothing was changed for this ticket: it was already fixed by an earlier release. Check below that it holds for you.`n`n<strong>WANNEER HET IS OPGELOST</strong>")) 'the already-fixed message opens with the shared intro and the already-fixed line'
 Assert-True ($cmAf.EndsWith("`nDoes it hold for you? Move the task to '4. Done' and mark it as complete. Still not right? Leave a comment on this task with what you see, and it is picked up again.</body>")) 'and it closes with the already-fixed ask, naming the done section'
 Assert-True ($cmAf -notmatch 'Nothing has changed|reopened anytime|still unclear|becomes visible') 'with nothing of the research or the result form'
 Assert-Equal 'Does it hold for you? Mark the task as complete. Still not right? Leave a comment on this task with what you see, and it is picked up again.' (Get-ClosedMessageAlreadyFixedAsk) 'without a done section the ask names none'
@@ -1673,11 +1673,12 @@ Assert-Equal '' (Get-ClosedMessageSecondLine -AfterRelease) 'and the message''s 
 # ONE INTRO, AND THE LINE UNDER IT TELLS THE FORMS APART (#3069).
 $cmRel = New-ClosedMessageHtml -IssueRef 'o/r#1' -BlockSections 'TE BEKIJKEN OP' -AfterRelease
 [void][xml]$cmRel
-Assert-True ($cmRel.Contains("is now <strong>closed</strong>: this Asana task is now in review.`n`n<strong>TE BEKIJKEN OP</strong>")) 'a result visible only after the release has the intro alone above its sections, and stays the same message (#3328)'
+Assert-True ($cmRel.Contains("is <strong>closed</strong>: this Asana task is now in review.`n`n<strong>TE BEKIJKEN OP</strong>")) 'a result visible only after the release has the intro alone above its sections, and stays the same message (#3328)'
 Assert-True ((New-ClosedMessageHtml -IssueRef 'o/r#1' -AfterRelease) -notmatch 'becomes visible') 'without a block -AfterRelease says nothing about a release it cannot see'
 Assert-True ((New-ClosedMessageHtml -IssueRef 'o/r#1' -BlockSections 'OUTCOME' -Research -AfterRelease) -match 'Nothing has changed' -and (New-ClosedMessageHtml -IssueRef 'o/r#1' -BlockSections 'OUTCOME' -Research -AfterRelease) -notmatch 'becomes visible') 'research wins over -AfterRelease: a research block has no release'
-Assert-True ((New-ClosedMessage -IssueRef 'o/r#1' -AfterRelease).EndsWith("is now closed: this Asana task is now in review.")) 'the plain message ends on the intro too, with no empty line after it (#3328)'
-$cmIntro = 'GitHub issue o/r#1 is now **closed**: this Asana task is now in review.'
+Assert-True ((New-ClosedMessage -IssueRef 'o/r#1' -AfterRelease).EndsWith("is closed: this Asana task is now in review.")) 'the plain message ends on the intro too, with no empty line after it (#3328)'
+Assert-True ((New-ClosedMessage -IssueRef 'o/r#1').EndsWith("`nGitHub issue o/r#1 is closed: this Asana task is now in review. It can be reopened anytime when something is still not working as expected.")) 'a visible result: ''is closed'', and the reopen sentence runs on in the intro''s own line'
+$cmIntro = 'GitHub issue o/r#1 is **closed**: this Asana task is now in review.'
 Assert-Equal 'TE BEKIJKEN OP' (Get-PasteBlockSections -Body "m`n---`n$hdr`n`n$cmIntro`nIt can be reopened anytime.`n`nTE BEKIJKEN OP`n---") 'the closed line''s second line is the message''s own, so it is dropped with the intro'
 Assert-Equal 'TE BEKIJKEN OP' (Get-PasteBlockSections -Body "m`n---`n$hdr`n`nGitHub issue o/r#1 is now **closed**. It can be reopened anytime.`n`nTE BEKIJKEN OP`n---") 'a block written before #3069, its closed line one line, is read as before'
 Assert-Equal "TE BEKIJKEN OP`nx" (Get-PasteBlockSections -Body "m`n---`n$hdr`n`n$cmIntro`nTE BEKIJKEN OP`nx`n---") 'a heading directly under the closed line is a section, never dropped'
@@ -2003,7 +2004,7 @@ Assert-True (-not (Test-SupersededEvent -Event 'reopened' -State 'open') -and -n
 Assert-True (-not (Test-SupersededEvent -Event 'reopened' -State '') -and -not (Test-SupersededEvent -Event 'closed' -State '')) 'and an unknown state supersedes nothing, so a failed read posts as before'
 $stPending = New-ClosedMessageHtml -IssueRef 'o/r#7'
 [void][xml]$stPending
-Assert-True ($stPending.Contains("is now <strong>closed</strong>: the result message for this round follows.</body>")) 'the pending close is the closed line alone, saying the result message follows (#4267)'
+Assert-True ($stPending.Contains("is <strong>closed</strong>: the result message for this round follows.</body>")) 'the pending close is the closed line alone, saying the result message follows (#4267)'
 Assert-True ((New-ClosedMessageHtml -IssueRef 'o/r#7' -BlockSections 'TE BEKIJKEN OP').Contains('this Asana task is now in review.')) 'and a close with a block keeps the review intro'
 Assert-Equal $cmLibOwed (Get-ResultOwedLabel) 'the template''s owed label is the lib''s, so the session check reads the label the workflow writes (#4267)'
 Assert-Equal 'api|-X|POST|repos/o/r/issues/7/labels|-f|labels[]=result-owed' ((Get-AddLabelApiArgs -IssueRef 'o/r#7' -Label 'result-owed') -join '|') 'the label is added through REST, one label (#4267)'
@@ -2093,7 +2094,7 @@ Assert-True (-not @($stRun.Calls | Where-Object { $_ -like '*/labels*' }).Count)
 Assert-True (-not $stRun.Body.Contains('follows')) 'with no pending sentence'
 $stRun = Invoke-StMain -Comments @($stOld) -Events @($stT2)
 Assert-True (-not $stRun.Body.Contains('round-1') -and -not $stRun.Body.Contains('TE BEKIJKEN OP')) 'reopened after the block: the stale block is NOT carried (#2968)'
-Assert-True ($stRun.Body.Contains('is now <strong>closed</strong>: the result message for this round follows.')) 'the closed line goes out, saying this round''s result follows (#4267)'
+Assert-True ($stRun.Body.Contains('is <strong>closed</strong>: the result message for this round follows.')) 'the closed line goes out, saying this round''s result follows (#4267)'
 Assert-True ($stRun.Log -match 'predates its last reopen') 'and the log says why'
 $stRun = Invoke-StMain -Comments @($stOld, $stNew) -Events @($stT1, $stT2)
 Assert-True ($stRun.Body.Contains('round-2') -and -not $stRun.Body.Contains('round-1') -and -not $stRun.Body.Contains('follows')) 'a block posted after the last reopen is carried: round 2''s, and not round 1''s'
@@ -2117,7 +2118,7 @@ Assert-True ($stRun.Body -notmatch 'reopened anytime|follows') 'without the reop
 Assert-True ($stRun.Log -match "with the session's research block") 'and the log says it was one'
 $stRun = Invoke-StMain -Comments @($stOld) -Events @()
 Assert-Equal 0 $stRun.AsanaReads.Count 'a result close makes no board read'
-Assert-True ($stRun.Body.Contains("this Asana task is now in review.`nIt can be reopened anytime") -and $stRun.Body -notmatch 'becomes visible') 'a block without the after-release marker keeps the plain reopen line (#3069)'
+Assert-True ($stRun.Body.Contains("this Asana task is now in review. It can be reopened anytime") -and $stRun.Body -notmatch 'becomes visible') 'a block without the after-release marker keeps the plain reopen line (#3069)'
 $stRel = New-StLine ($stBlock.Replace("$cmLibMarker`n", "$cmLibMarker`n$(Get-AsanaReleaseBlockMarker)`n")) $stT1
 $stRun = Invoke-StMain -Comments @($stRel) -Events @()
 Assert-True ($stRun.Body.Contains("this Asana task is now in review.`n`n") -and $stRun.Body -notmatch 'becomes visible|reopened anytime' -and $stRun.Body.Contains('round-1')) 'a block carrying the after-release marker has the intro alone above its sections (#3069, #3328)'

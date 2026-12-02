@@ -56,8 +56,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
    are in `WORKFLOW-portable.md`, under *What the block asks of the requester*.
 6. **The shape and the language** -- the block as it was written for Asana: its header (*— Claude Code automation 🤖*)
    and the closed line: the intro every completed close shares
-   (`GitHub issue [<owner>/<repo>#<n>](<issue url>) is now **closed**: this Asana task is now in review.`),
-   then *"It can be reopened anytime when something is still not working as expected."* -- or, without
+   (`GitHub issue [<owner>/<repo>#<n>](<issue url>) is **closed**: this Asana task is now in review.`),
+   then on the same line *"It can be reopened anytime when something is still not working as expected."* -- or, without
    `-LiveSince`, the intro alone, because `WHEN IT GOES LIVE` and the ask's *"reopened for a new round"*
    already say both halves of what used to stand there
    ([#3328](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3328)), with
@@ -237,7 +237,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
   substitute: not every requester can open the GitHub repo. **It names the new information and why it
   is valuable to us**, not what was done or where to look (#3069).
 - **The shape is general, so it fits every ticket** (#3017, Maikel: *"as general as possible"*). Between
-  the rules: the header, the intro -- *"GitHub issue owner/repo#n is now **closed**: this Asana task is
+  the rules: the header, the intro -- *"GitHub issue owner/repo#n is **closed**: this Asana task is
   now in review."*, the issue name linked -- with *"Nothing has changed. Read the outcome below."* under
   it (#3069, replacing #3017's *"the Asana task is ready for review"*), then the heading
   *OUTCOME* and the outcome as bullets. Each paragraph is one bullet, and a list you write keeps its
