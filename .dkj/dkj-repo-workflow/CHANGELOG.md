@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**8 / 10 minor entries** <!-- pending-tally -->
+**9 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4719-notebook-accept-trail · 20261202-151720Z
+
+`accept-notebook -Apply` is the owner's act only in prose, so the `notebook-sessioncheck` session check
+now lists every recent notebook acceptance (each commit among the last 200 on the trunk that changed the
+accepted file, whatever its subject) with its date and author. An acceptance nobody meant to make is visible at the next session start, ready to revert
+(#4719).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a repo that keeps specialist notebooks, every session start now shows who accepted which notebook
+recently. It prevents a failure that has not happened yet: an acceptance a session made without the
+owner's word staying unseen.
+
+**Score:** 1
+
+#### Pull Request
+
+notebook-sessioncheck lists recent notebook acceptances with their author
+
+Plugins: dkj-repo-workflow
+
+[PR #4722](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4722)
+
+---
 
 ### DEPLOY: fix/closed-line-wording · 20261202-144800Z
 
