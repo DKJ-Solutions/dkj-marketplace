@@ -74,7 +74,8 @@ The closing step of **every** write into a dossier's page body, by Ian or by a s
 1. Fetch the page again after the last write (in the vault: read the file again), and count it (step 1).
 2. Set the property the settings name to that count, in the same pass: with `notion-update-page` in
    Notion, or in the vault as one edit of that frontmatter key (added when the file has none). Only that
-   property is touched; the body and every other key stay byte for byte.
+   property is touched; the body and every other key stay byte for byte. A vault file inside the
+   vault's rules folder is never written ([`vault-schema.md`](../agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there), #4731).
 3. **Over the threshold:** flag it in the close-out, one line per page: its title, the count, the
    threshold, and **one** of two things (#4700):
    - **a proposed split**, along a section that is a topic of its own (which sections become which
