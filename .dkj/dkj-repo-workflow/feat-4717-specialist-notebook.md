@@ -98,3 +98,6 @@ a branch, CI and a merge per step. A repo without one sees no change: no seam me
 
 #### Pull Request
 
+A per-specialist notebook in the vault, accepted as a fourth trunk exception
+
+Closes #4717
