@@ -62,7 +62,9 @@ README and every lens in the tree
 
 #### What makes this deploy extra special
 
-**Score:**
+A wording fix in a README a subscriber rarely reads; nothing they run changes.
+
+**Score:** N/A
 
 #### Pull Request
 
