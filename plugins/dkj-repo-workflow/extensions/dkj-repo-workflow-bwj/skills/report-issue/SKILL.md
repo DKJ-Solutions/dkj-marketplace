@@ -33,7 +33,8 @@ rather than by this page**: the reach-label gate in step 2 below. The full rule 
 - Read `Get-AsanaPrioFieldGid` from the same file -- the GID of the board's `Prio-Score` number field
   (#4054). Optional, `$null` by default, and then step 2 sets no score.
 - Read `Get-AsanaDefaultAssignee` from the same file too -- the user GID a task this procedure
-  creates is assigned to. Optional, `$null` by default, and then step 2 assigns nobody.
+  creates is assigned to, or `'me'` for whoever's session files it (#4728). Optional, `$null` by
+  default, and then step 2 assigns nobody.
 - Read `Get-AsanaReviewFollowers` from the same file too -- a hashtable keyed `seo`, `ux`, `cro`, each
   value one user GID or an array of them (#4442). Optional, `$null` by default, and then step 1 judges
   no area and step 2 adds no followers.
@@ -334,8 +335,9 @@ the first proposal, not the last word: the team changes it in Asana, and the lab
 **A ticket that came from Asana keeps the score it has**; where it has none, set it on that task with the
 same table, in the writes below. Where the seam is `$null` -- the default -- skip it silently.
 
-**Where `Get-AsanaDefaultAssignee` returns a user GID, pass it as `assignee` on the same `create task`
-call.** An unassigned card reaches nobody's *My Tasks*, so it waits on the board until somebody
+**Where `Get-AsanaDefaultAssignee` returns a user GID or `'me'`, pass it unchanged as `assignee` on the
+same `create task` call.** The Asana API resolves `me` to the authenticated account, which is how a public
+repo assigns the filer without naming anybody (#4728). An unassigned card reaches nobody's *My Tasks*, so it waits on the board until somebody
 happens to look there. Measured in `smartwatchbanden`, October 7, 2026
 ([#2877](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2877)): a task created without an
 assignee had to be assigned by hand afterwards, and the owner asked for every new task to arrive on
