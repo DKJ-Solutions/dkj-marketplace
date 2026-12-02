@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4717-specialist-notebook · 20261202-122453Z
+
+A specialist can now be tuned from a **notebook** in the repo's vault, without a branch + PR per
+adjustment. A repo names the folder with `Get-SpecialistNotebookDir`; the owner edits
+`<group>-<id>[-<name>].md` there; the `notebook-sessioncheck` shows every change line by line before it
+counts; and the new `accept-notebook` skill accepts it, as the constitution's **fourth bounded trunk
+exception**: one commit touching `.dkj/dkj-specialists/notebooks-accepted.json` alone. A specialist reads
+only the accepted copy, as preferences that never loosen a rule: every subagent def says so.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+For a repo that keeps a vault, the prompt-result-adjust loop on one specialist's behaviour no longer pays
+a branch, CI and a merge per step. A repo without one sees no change: no seam means no notebooks.
+
+**Score:** 3
+
+#### Pull Request
+
+A per-specialist notebook in the vault, accepted as a fourth trunk exception
+
+Closes #4717
+
+Plugins: dkj-repo-workflow, dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-ecomm, dkj-specialists-lifehub, dkj-specialists-shopify
+
+[PR #4720](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4720)
+
+---
 
 ### DEPLOY: feat/4713-specialist-anatomy-page · 20261202-104512Z
 
