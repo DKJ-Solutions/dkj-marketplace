@@ -41,17 +41,31 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `settings-lookup.md` step 1: look for `<skill>.md` first, then `Instellingen <skill>.md`; the stop line under `vault only` names both
+- [x] Where both names exist, the report says the old one was not read (Sebastian)
+- [x] `obsidian-issues-sweep` step 0: its one-release fallback to the old skill name uses the same two file names (Edith)
 
 ### TEST
 
+- [x] Edith and Sebastian on the diff
+- [x] Test gate via open-pr
+
 ### DEPLOY: feat/4733-settings-file-under-skill-name
 
-**Score:**
+A lifehub skill now finds its settings file in the vault under the skill's own name, `<skill>.md`, before
+the old `Instellingen <skill>.md` (#4733). The rule lives once, in
+[`settings-lookup.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/settings-lookup.md),
+so every lifehub skill takes it at once. The Notion fallback and its title are unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A consumer can rename its settings pages to the skill's own name, for example `agenda-sync.md`, once it
+has taken this version. That fits a page that also carries a scheduled run's state and log. The old names
+keep working, so nothing has to be renamed on the day of the update.
+
+**Score:** 2
 
 #### Pull Request
 

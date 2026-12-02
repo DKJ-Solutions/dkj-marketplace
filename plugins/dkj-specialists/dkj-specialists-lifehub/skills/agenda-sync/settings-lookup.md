@@ -9,11 +9,23 @@ owner's private settings, never in this public plugin: the plugin names no path 
 
 ## Order: the vault first, Notion second (unless the vault is the only source)
 
-1. **The vault.** The owner's markdown vault (for example Obsidian) holds one file per skill, named
-   **`Instellingen <skill>.md`** (for example `Instellingen inbox-sweep.md`), in a **settings folder the
-   consuming repo names in its own facts** (an unscoped rule such as `.claude/rules/<name>.md`, or the
-   repo's own lens). Where the consumer names no vault, or no file of that name is in the folder, the
-   vault has no answer.
+1. **The vault.** The owner's markdown vault (for example Obsidian) holds one file per skill, in a
+   **settings folder the consuming repo names in its own facts** (an unscoped rule such as
+   `.claude/rules/<name>.md`, or the repo's own lens). Look for it under two names, in this order, and
+   read the first that exists (#4733):
+   1. **`<skill>.md`**, the skill's own name (for example `inbox-sweep.md`);
+   2. **`Instellingen <skill>.md`** (for example `Instellingen inbox-sweep.md`), the name every consumer
+      used until then.
+
+   The skill's own name comes first because the file is often more than settings: a consumer may keep a
+   scheduled run's state and log on the same page, and then its subject is the skill. The old name stays
+   readable, so a consumer renames its files when it chooses and nothing breaks before that. **Where both
+   names exist, the skill reads `<skill>.md` and says once, in one line of its report, that
+   `Instellingen <skill>.md` is also there and was not read**: a note that only shares the skill's name
+   would otherwise replace the settings without a sign. Where the
+   consumer names no vault, or neither name is in the folder, the vault has no answer. **Step 0 of each
+   skill says "Instellingen \<skill\>" for the settings; that names the settings, not a required file
+   name.**
 2. **Notion, as the fallback.** Search Notion for the page titled **`Instellingen <skill>`** (the same
    title, in the same words) and read it. **Skip this step where the consumer's facts declare
    `settings source: vault only`** (#4705): there Notion is an archive, so a page found there is a stale
@@ -21,7 +33,7 @@ owner's private settings, never in this public plugin: the plugin names no path 
    old values instead of stopping. Without that fact the fallback stands.
 3. **Neither found, or no connector for the source that does exist: stop and say so in one line.** Never
    guess a database, a page or a value. Under `settings source: vault only` the line names the vault
-   file that was missing, and no Notion search is made first.
+   file that was missing (both names it looked for), and no Notion search is made first.
 
 The first source that has the file or page is the only one read: the two are never merged, so a value
 cannot come from one place and its exception from another.

@@ -24,9 +24,9 @@ properties as YAML frontmatter). The settings say which. The procedure itself is
 Everything personal lives in the owner's private settings, never in this public plugin, and **no database
 or page ID, and no path, is written here**. Find **Instellingen obsidian-issues-sweep** as
 [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the vault first, then Notion) and read it
-before anything else. **For one release, where no source has that title, the old title
-Instellingen notion-issues-sweep is read instead**, and the report says once that the settings should be
-renamed (#4697). It names:
+before anything else. **For one release, where no source has those settings, the old name is read
+instead**: `notion-issues-sweep` in place of `obsidian-issues-sweep`, under the same two vault file names
+and the Notion title, and the report says once that the settings should be renamed (#4697). It names:
 
 - **where the Issues live**: the Notion **Issues** database and the **view** that shows its open rows,
   *or* the vault **folder** that holds one file per issue, and the file-name pattern
