@@ -63,7 +63,7 @@ drifted from its source in `specialist-shared/`.
 **A UNIVERSAL BLOCK'S COST IS NOT UNIFORM, AND THAT IS THE FACT THE TIER MODEL ABOVE DOES NOT CARRY**
 ([#1705](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1705), September 9, 2026).
 Of `findings-become-issues`'s 30 carriers, exactly **one** sits on the always-on path: Chris's persona
-body, which `CLAUDE.md` imports through `SPECIALISTS.md` on every turn. The other 29 are paid per
+body, which `CLAUDE.md` imports through `dkj-specialists.md` on every turn. The other 29 are paid per
 invocation — the agent defs carry these blocks in the **body**, not in the frontmatter `description`
 that Claude Code loads for every enabled plugin. So a bullet appended to a universal block is paid
 **once per session in every consuming repo**, plus once per invocation twenty-nine times over, and the

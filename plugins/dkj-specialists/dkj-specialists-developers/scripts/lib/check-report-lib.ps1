@@ -1884,7 +1884,7 @@ function Get-RosterIdTokenPattern {
        IT WAS '(?<![\d-])' UNTIL ISSUE #2130, AND THAT FORM HAD A SILENT BREAK IN IT. Excluding EVERY
        preceding hyphen is a wider rule than the ISO date needs, and the #2128 rename series walks
        straight into the gap: once a lens is 'specialist-01-01-lens.md' the id is preceded by the hyphen
-       of an ordinary WORD, so the token stops matching. In '.dkj/dkj-specialists/SPECIALISTS.md' the four
+       of an ordinary WORD, so the token stops matching. In '.dkj/dkj-specialists/dkj-specialists.md' the four
        main-loop personas carry their id ONLY inside that filename -- the subagent rows write bare ids and
        are unaffected -- so Chris, Bianca, Derek and Rendall would quietly stop counting as rostered, in a
        file no '^(\d{2})-(\d{2})-...$' anchor sweep reaches. Splitting the one lookbehind into two keeps
@@ -1972,7 +1972,7 @@ function Get-SeamPaths {
        CLAUDE.md. One source for the literal strings, because the bootstrap WRITES them and the
        teardown MATCHES them -- the pair that must never drift apart.
 
-         .dkj/dkj-specialists/SPECIALISTS.md    the inclusion: body import, lens import, roster slot
+         .dkj/dkj-specialists/dkj-specialists.md    the inclusion: body import, lens import, roster slot
          .dkj/dkj-specialists/lenses/           every <group>-<id>-extension.md, flat (ids are unique
                                               family-wide, so no per-plugin subdirectory is needed)
 
@@ -1988,14 +1988,14 @@ function Get-SeamPaths {
 
        ImportLine is what goes into CLAUDE.md, forward-slashed: an '@'-import path is not a filesystem
        path, and it must read identically on every platform. Verified against the memory reference:
-       imports nest to a maximum of four hops, and the seam spends two (CLAUDE.md -> SPECIALISTS.md ->
+       imports nest to a maximum of four hops, and the seam spends two (CLAUDE.md -> dkj-specialists.md ->
        body/lens), so a lens may still import something of its own.
 
        RelInclusion is the same file as Inclusion, repo-root-relative and forward-slashed -- the form a
        repo-config's Get-RosterPath takes. It lives here because the bootstrap has to WRITE that value
        into a consumer's scaffold while check-roster-sync READS it back, which is the writer/recogniser
        pair this function exists for. It was a hand-typed literal in the scaffold, and it was typed
-       wrong: 'CLAUDE.md', while the bootstrap puts the roster slot in SPECIALISTS.md (inbound #333).
+       wrong: 'CLAUDE.md', while the bootstrap puts the roster slot in the inclusion (inbound #333).
 
        THE .dkj/ FOLDER IS NAMED AFTER THE TEAM FAMILY (#4618). The family renamed 'dkj-subagents' ->
        'dkj-specialists', and the seam folder moved with it. Each name Get-TeamFamilyNames accepts is
@@ -2018,25 +2018,40 @@ function Get-SeamPaths {
               (Test-Path -LiteralPath $oldDir -PathType Container)
     $rel = if ($legacy) { $oldRel } else { $newRel }
     $dir = if ($legacy) { $oldDir } else { $newDir }
+    # THE INCLUSION IS NAMED AFTER THE FAMILY (#4708): 'dkj-specialists.md', where it was 'SPECIALISTS.md'.
+    # The old name is still RESOLVED where it is the only one in the folder, exactly as the old folder is
+    # above, so an unmigrated consumer keeps loading its roster until rename-roster renames it. A fresh
+    # folder gets the new name; the pre-#4607 '.claude/specialists/' only ever held the old one.
+    $newName = "$($family.Current).md"
+    $oldName = 'SPECIALISTS.md'
+    # PowerShell's -and and -or share one precedence, so the parentheses are load-bearing.
+    $nameLegacy = [bool]$legacy -or
+                  ((-not (Test-Path -LiteralPath (Join-Path $dir $newName) -PathType Leaf)) -and
+                   (Test-Path -LiteralPath (Join-Path $dir $oldName) -PathType Leaf))
+    $name = if ($nameLegacy) { $oldName } else { $newName }
     return [pscustomobject]@{
-        Dir                = $dir
-        LensDir            = Join-Path $dir 'lenses'
-        Inclusion          = Join-Path $dir 'SPECIALISTS.md'
-        ImportLine         = "@$rel/SPECIALISTS.md"
-        RelDir             = $rel
-        RelInclusion       = "$rel/SPECIALISTS.md"
-        Legacy             = [bool]$legacy
-        CanonicalDir       = $newDir
-        LegacyDir          = $oldDir
-        LegacyRelDir       = $oldRel
-        LegacyImportLine   = "@$oldRel/SPECIALISTS.md"
-        LegacyRelInclusion = "$oldRel/SPECIALISTS.md"
+        Dir                 = $dir
+        LensDir             = Join-Path $dir 'lenses'
+        Inclusion           = Join-Path $dir $name
+        InclusionName       = $name
+        ImportLine          = "@$rel/$name"
+        RelDir              = $rel
+        RelInclusion        = "$rel/$name"
+        Legacy              = [bool]$legacy
+        LegacyName          = [bool]$nameLegacy
+        CanonicalName       = $newName
+        LegacyInclusionName = $oldName
+        CanonicalDir        = $newDir
+        LegacyDir           = $oldDir
+        LegacyRelDir        = $oldRel
+        LegacyImportLine    = "@$oldRel/$oldName"
+        LegacyRelInclusion  = "$oldRel/$oldName"
     }
 }
 
 function Resolve-SeamRosterPath {
     <# A repo-config's Get-RosterPath, read through the seam move (#4607). A consumer scaffolded before the
-       move carries '.dkj/dkj-specialists/SPECIALISTS.md' in its repo-config; once sync-roster has moved the
+       move carries '.claude/specialists/SPECIALISTS.md' in its repo-config; once sync-roster has moved the
        folder, that literal names a file that no longer exists and the roster check would read nothing.
        So a value naming EITHER seam inclusion is answered with the one Get-SeamPaths resolves today, and
        any other value (a repo keeping its roster elsewhere, CLAUDE.md) passes through untouched. #>
@@ -2047,8 +2062,9 @@ function Resolve-SeamRosterPath {
     $seam = Get-SeamPaths -RepoRoot $RepoRoot
     $norm = ($RosterPath -replace '\\', '/').TrimStart('.', '/')
     # Every .dkj/ name Get-TeamFamilyNames accepts (#4618; the new name only since step 5).
-    $known = @("$($seam.LegacyRelDir)/SPECIALISTS.md") +
-             @((Get-TeamFamilyNames).Accepted | ForEach-Object { ".dkj/$_/SPECIALISTS.md" }) |
+    # Both inclusion names in each folder (#4708): a repo-config written before the rename names the old one.
+    $known = @("$($seam.LegacyRelDir)/$($seam.LegacyInclusionName)") +
+             @((Get-TeamFamilyNames).Accepted | ForEach-Object { ".dkj/$_/$($seam.LegacyInclusionName)"; ".dkj/$_/$_.md" }) |
         ForEach-Object { $_.TrimStart('.', '/') }
     if ($known -contains $norm) { return $seam.RelInclusion }
     return $RosterPath

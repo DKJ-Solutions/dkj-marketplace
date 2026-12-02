@@ -6,7 +6,7 @@
     "note":  "LF bytes of the always-on document path. Written by the always-on budget gate -- see always-on-budget-lib.ps1. Do not hand-edit this to make room: the gate lowers it on its own and raises it only behind -Raise, with a reason.",
     "documents":  {
                       ".claude/rules/this-repo.md":  7338,
-                      ".dkj/dkj-specialists/SPECIALISTS.md":  8514,
+                      ".dkj/dkj-specialists/dkj-specialists.md":  8514,
                       "~/.claude/plugins/marketplaces/dkj-marketplace/plugins/dkj-specialists/dkj-specialists-alpha/personas/specialist-01-01-persona.md":  16213,
                       "CLAUDE.md":  103,
                       "lenses/specialist-01-01-lens.md":  13959,

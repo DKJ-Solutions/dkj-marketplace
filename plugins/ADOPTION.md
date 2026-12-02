@@ -311,7 +311,7 @@ three parts, run in this order:
 - In `.claude/settings.json`, rename the `extraKnownMarketplaces` key `dkj-claude-plugins` to
   `dkj-marketplace` and set its `source.repo` to `DKJ-Solutions/dkj-marketplace`. Rewrite every
   `enabledPlugins` key from `<plugin>@dkj-claude-plugins` to `<plugin>@dkj-marketplace`.
-- Rewrite every absolute `@`-import, in `CLAUDE.md` and `.dkj/dkj-specialists/SPECIALISTS.md`, from
+- Rewrite every absolute `@`-import, in `CLAUDE.md` and `.dkj/dkj-specialists/dkj-specialists.md`, from
   `~/.claude/plugins/marketplaces/dkj-claude-plugins/` to `~/.claude/plugins/marketplaces/dkj-marketplace/`.
 - In every CI runner under `.github/workflows/`, change the `repository: DKJ-Solutions/dkj-claude-plugins`
   line to `DKJ-Solutions/dkj-marketplace`. The old slug keeps working through the redirect, but only until
@@ -349,7 +349,7 @@ for part 1.
    and end in `payload present`. Also check that every absolute import resolves:
 
    ```powershell
-   Get-Content CLAUDE.md, .dkj/dkj-specialists/SPECIALISTS.md -ErrorAction SilentlyContinue |
+   Get-Content CLAUDE.md, .dkj/dkj-specialists/dkj-specialists.md -ErrorAction SilentlyContinue |
      Select-String '^@(~/\S+)' | ForEach-Object {
        $p = $_.Matches[0].Groups[1].Value -replace '^~', $HOME
        "$(if (Test-Path -LiteralPath $p) { 'ok     ' } else { 'MISSING' }) $p" }
@@ -970,23 +970,23 @@ The shape above, made concrete. **One file, one line** — a fresh consumer's wh
 <consumer>/
 ├── CLAUDE.md                          # ONE specialists line, nothing else
 └── .dkj/dkj-specialists/
-    ├── SPECIALISTS.md                 # the inclusion: body import, lens import, roster slot
+    ├── dkj-specialists.md             # the inclusion: body import, lens import, roster slot
     └── lenses/
         ├── specialist-01-01-lens.md
         ├── specialist-05-05-lens.md
         └── <group>-<id>-extension.md  # one per specialist, flat: ids are unique family-wide
 ```
 
-`CLAUDE.md` carries `@.dkj/dkj-specialists/SPECIALISTS.md` and nothing more. Everything that used to be
+`CLAUDE.md` carries `@.dkj/dkj-specialists/dkj-specialists.md` and nothing more. Everything that used to be
 woven through it — the two imports, the roster table, the routing, the chains — lives behind that line.
 
 **Four verified facts this rests on, each of which would have sunk it:**
 
 1. **Nested imports work.** *"Imported files can recursively import other files, with a maximum depth
-   of four hops."* The seam spends two: `CLAUDE.md` → `SPECIALISTS.md` → body/lens. A lens may still
+   of four hops."* The seam spends two: `CLAUDE.md` → `dkj-specialists.md` → body/lens. A lens may still
    import something of its own without hitting the ceiling.
 2. **A path in backticks is not an import.** *"Import parsing skips Markdown code spans and fenced code
-   blocks."* So documentation may name `` `@.dkj/dkj-specialists/SPECIALISTS.md` `` freely, and only the
+   blocks."* So documentation may name `` `@.dkj/dkj-specialists/dkj-specialists.md` `` freely, and only the
    bare line loads.
 3. **The roster survives compaction.** *"Project-root CLAUDE.md survives compaction: after `/compact`,
    Claude re-reads it from disk and re-injects it."* An import is part of that file's expansion, so the
@@ -997,11 +997,11 @@ woven through it — the two imports, the roster table, the routing, the chains 
 
 **What it changes about a teardown.** Today an authored lens survives while the import that loaded it is
 removed, leaving an orphan — and the roster is 43 lines scattered across 6 sections that no script can
-safely cut. After the seam there is exactly **one** orphan with a name: `SPECIALISTS.md`, holding the
+safely cut. After the seam there is exactly **one** orphan with a name: `dkj-specialists.md`, holding the
 roster the owner wrote, reported as *"no longer loaded by anything — move what you still want into
 `CLAUDE.md`, or delete it."* An unbounded hand-editing job becomes one file and one decision.
 
-The import line is still removed even when `SPECIALISTS.md` is authored, and that is deliberate: it is
+The import line is still removed even when `dkj-specialists.md` is authored, and that is deliberate: it is
 the line that makes the content *live*, which is exactly what the requirement bites on.
 
 **Existing consumers are not moved.** The bootstrap stays strictly additive — it never relocates a file
@@ -1026,7 +1026,7 @@ cost you the tree**:
    that would have captured it has nothing to capture. An ignore rule written against a path is a bet
    that the path will not move; this is the moment that bet is called in.
 1. `git mv .claude/plugins/<family>/<plugin>/*-extension.md .dkj/dkj-specialists/lenses/`
-2. Create `.dkj/dkj-specialists/SPECIALISTS.md` and move the roster, routing table and chains into it.
+2. Create `.dkj/dkj-specialists/dkj-specialists.md` and move the roster, routing table and chains into it.
 3. Replace the two `@`-imports in `CLAUDE.md` with the single seam line.
 4. Run the roster check and the lint gate, then restart the session.
 

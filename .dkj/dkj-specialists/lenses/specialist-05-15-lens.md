@@ -613,7 +613,7 @@ changing it, know:
   [the register's page](../../../consumers/README.md#the-manifest-format); case 4 of
   [`sibling-divergence.tests.ps1`](../../../scripts/tests/sibling-divergence.tests.ps1) holds it, and it
   is the assert a later "just group by plugin set" change would delete first.
-- **The exclusions are the difference between a report and a wall.** Lenses, `SPECIALISTS.md`, the seam,
+- **The exclusions are the difference between a report and a wall.** Lenses, `dkj-specialists.md`, the seam,
   `.claude/memory/` and the GitHub boilerplate are repo-specific **by design**. **The test suites are
   deliberately kept in**: excluding them is the plausible next move, and they are also mechanism.
 - **One read route per group, always.** A blob sha (the `gh` route) and a content hash (the disk route)
@@ -897,7 +897,7 @@ days as hooks were added; each plugin's own `hooks/hooks.json` is the one place 
 This procedure was `dkj-policy/README.md`'s until #2179 retired that page and the `CONTRIBUTING.md`
 beside it ([why, and where the rest of it went](specialist-06-16-lens.md#the-two-pages-the-workflow-folder-used-to-carry-and-why-they-are-gone)).
 It landed in the specialists handbook (`.dkj/dkj-specialists/README.md`), and moved here when that page
-was folded into [`SPECIALISTS.md`](../SPECIALISTS.md): it is a procedure about the harness this repo
+was folded into [`dkj-specialists.md`](../dkj-specialists.md): it is a procedure about the harness this repo
 **consumes itself**, which is Sylvester's field.
 
 
@@ -1203,7 +1203,7 @@ unreadable administration file is a `[SKIP]`, which does not mean nobody uses th
 ### Why `Get-RosterIgnoredIds` is empty
 
 Behind *"Adopting a specialist that arrives with a plugin update is the default and needs no
-approval"* in [`SPECIALISTS.md`](../SPECIALISTS.md#the-team-roster--routing).
+approval"* in [`dkj-specialists.md`](../dkj-specialists.md#the-team-roster--routing).
 
 `Get-RosterIgnoredIds` is **empty**, and it is reserved for a deliberate, self-authored exception. It once
 held the specialists who rarely have work here, but it turned out never to have been a decision: it was

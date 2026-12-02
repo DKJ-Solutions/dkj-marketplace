@@ -25,7 +25,7 @@ the craft is the same, only the bill differs.
 ### What Nolan measures here
 
 - **The deliberate loading strategy** described in
-  [`CLAUDE.md`](../SPECIALISTS.md#the-claude-specialists--who-does-what): only Chris's operating
+  [`CLAUDE.md`](../dkj-specialists.md#the-claude-specialists--who-does-what): only Chris's operating
   manual loads automatically (via the `@` import at the bottom of `CLAUDE.md`, because he is
   involved in every assignment); every other specialist's portable playbook + repo lens is read
   **on demand**, at the moment Chris assigns work to them — "deliberate, to save context/tokens".
@@ -220,7 +220,7 @@ Re-measured on `73579e8`, with the seam document that did not exist then:
 | `CLAUDE.md` | 24,388 chars | **73,298** | 277 → **875 lines** |
 | Chris's repo lens (`specialist-01-01-lens.md`) | 12,274 | 19,405 | |
 | Chris's portable body (`personas/01-01-persona.md`) | 6,628 | 11,075 | |
-| `.dkj/dkj-specialists/SPECIALISTS.md` (the seam) | *did not exist* | 7,982 | a fourth document on the path |
+| `.dkj/dkj-specialists/dkj-specialists.md` (the seam) | *did not exist* | 7,982 | a fourth document on the path |
 | **total** | **43,290 · ~11,700 tokens** | **111,760 · ~30,205 tokens** | **+158%** |
 
 > **Same caveat, and here it matters more: the token figures use 3.70 chars/token and are ~19% low**, and
@@ -276,7 +276,7 @@ earlier tables, which is the second half of the under-count):
 | `CLAUDE.md` | 73,298 | ~23,500 | 3.12 |
 | Chris's repo lens (`specialist-01-01-lens.md`) | 21,462 | ~6,900 | 3.12 |
 | Chris's portable body (`01-01-persona.md`) | 11,051 | ~3,500 | 3.12 |
-| `.dkj/dkj-specialists/SPECIALISTS.md` (the seam) | 7,982 | ~2,600 | 3.12 |
+| `.dkj/dkj-specialists/dkj-specialists.md` (the seam) | 7,982 | ~2,600 | 3.12 |
 | **documents** | **113,793** | **~36,500** | |
 | `dkj-specialists-alpha` listing | — | 3,009 | **API-measured** |
 | `dkj-repo-workflow` listing | — | 2,317 | **API-measured** |
@@ -286,7 +286,7 @@ earlier tables, which is the second half of the under-count):
 ~3,505 baseline for `dkj-specialists-alpha`, despite the same 15 agents — so the growth is entirely in the
 documents.
 
-**THE PERSONA MEASURED IS THE MARKETPLACE COPY, AND THAT IS NOT A DETAIL.** `SPECIALISTS.md` imports
+**THE PERSONA MEASURED IS THE MARKETPLACE COPY, AND THAT IS NOT A DETAIL.** `dkj-specialists.md` imports
 Chris's body from `~/.claude/plugins/marketplaces/…`, not from `plugins/dkj-specialists/…` in the tree. On the day
 of this measurement that clone sat ten commits behind `main` and the two files differed by **1,243 B**:
 12,294 B in the repo, **11,051 B actually loaded**. The table above reports what the session loads. The

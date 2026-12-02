@@ -459,7 +459,7 @@ The script performs only **safe, additive** actions — it never overwrites exis
 
 **Where the lenses land — the seam (issue #221).** A **fresh** consumer gets one directory and one
 line: lenses flat in `.dkj/dkj-specialists/lenses/`, everything else behind
-`.dkj/dkj-specialists/SPECIALISTS.md`, and a single `@`-import in `CLAUDE.md`. A consumer that
+`.dkj/dkj-specialists/dkj-specialists.md`, and a single `@`-import in `CLAUDE.md`. A consumer that
 **already has a lens tree** on the pre-seam plugin path (`.claude/plugins/<family>/<plugin>/`) keeps
 writing there — this script never relocates a file the repo owner owns, and splitting the surface
 across both paths would be worse than either. Migrating is your act, **five** steps — numbered 0 to 4 —
@@ -493,7 +493,7 @@ and `git status` silent.
    differs per repo). Without these two files, the shared workflow skills `open-pr`/`fold` break on
    a clean consumer over a missing file.
 4. **The import(s)** — ensures `CLAUDE.md` carries the orchestrator at the bottom. In the seam that is
-   **one** line, `` `@.dkj/dkj-specialists/SPECIALISTS.md` ``, and that file carries the body import, the
+   **one** line, `` `@.dkj/dkj-specialists/dkj-specialists.md` ``, and that file carries the body import, the
    lens import and this repo's roster slot; on the pre-seam path it stays the two imports it always was
    (portable body + repo lens). Creates a minimal `CLAUDE.md` scaffold if it is missing.
 5. **Settings proposal — two files, and only one of them is meant to be pasted.** It writes

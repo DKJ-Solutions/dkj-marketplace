@@ -33,8 +33,8 @@ $Fixture    = Join-Path ([System.IO.Path]::GetTempPath()) "specialists-init-test
 # segment, because <group>-<id> is unique family-wide.
 $Pp         = '.dkj\dkj-specialists\lenses'
 $Seam       = '.dkj\dkj-specialists'
-$SeamInclusion = '.dkj\dkj-specialists\SPECIALISTS.md'
-$SeamImport = '@.dkj/dkj-specialists/SPECIALISTS.md'
+$SeamInclusion = '.dkj\dkj-specialists\dkj-specialists.md'
+$SeamImport = '@.dkj/dkj-specialists/dkj-specialists.md'
 # The pre-seam plugin path (family = claude-specialists). Still READ by every reader, and still WRITTEN
 # for a consumer that already has a lens tree there -- the bootstrap never relocates one.
 $PpLegacy   = '.claude\plugins\claude-specialists\dkj-specialists-alpha'
@@ -124,7 +124,7 @@ try {
     Assert-True ($mdText -match [regex]::Escape($SeamImport)) 'CLAUDE.md carries the single seam import'
     Assert-Equal 1 (@([System.IO.File]::ReadAllLines($claudeMd) | Where-Object { $_ -match '^\s*@' }).Count) 'CLAUDE.md carries exactly ONE import line'
     $inclusion = Join-Path $Fixture $SeamInclusion
-    Assert-True (Test-Path -LiteralPath $inclusion) 'the seam inclusion SPECIALISTS.md is placed'
+    Assert-True (Test-Path -LiteralPath $inclusion) 'the seam inclusion dkj-specialists.md is placed'
     $inclText = [System.IO.File]::ReadAllText($inclusion, [System.Text.Encoding]::UTF8)
     Assert-True ($inclText -match '(?m)^@[^\r\n]*personas/specialist-01-01-persona\.md') 'SPECIALISTS.md carries the body @-import (from the plugin install)'
     # Relative, because "relative paths resolve relative to the file containing the import".
@@ -234,7 +234,7 @@ try {
     # '.dkj/dkj-specialists/' would name a file that does not exist.
     Write-Host "bootstrap.ps1 -- Chris's lens load note names the resolved seam (#4645)" -ForegroundColor Cyan
     $chrisLens = [System.IO.File]::ReadAllText((Join-Path $Fixture "$Pp\specialist-01-01-lens.md"), [System.Text.Encoding]::UTF8)
-    Assert-True ($chrisLens -match [regex]::Escape('imports `.dkj/dkj-specialists/SPECIALISTS.md`, which imports this lens')) 'load note: a fresh consumer names .dkj/dkj-specialists/SPECIALISTS.md'
+    Assert-True ($chrisLens -match [regex]::Escape('imports `.dkj/dkj-specialists/dkj-specialists.md`, which imports this lens')) 'load note: a fresh consumer names .dkj/dkj-specialists/dkj-specialists.md'
     $fRoot = "$Fixture-pre-seam"
     New-Item -ItemType Directory -Path (Join-Path $fRoot '.claude\specialists') -Force | Out-Null
     try {
@@ -272,7 +272,7 @@ try {
         Assert-Equal 0 @(Get-ChildItem -LiteralPath $jOutScripts -Recurse -Force).Count 'junction: nothing was written through the scripts/ junction'
         Assert-True ($rj.Out -match '\[refused\] lens-only [^\r\n]*specialist-01-01-lens\.md') 'junction: a persona lens is reported refused'
         Assert-True ($rj.Out -match '\[refused\] lens scaffold ') 'junction: a subagent lens scaffold is reported refused'
-        Assert-True ($rj.Out -match '\[refused\] \.dkj/dkj-specialists/SPECIALISTS\.md') 'junction: SPECIALISTS.md is reported refused'
+        Assert-True ($rj.Out -match '\[refused\] \.dkj/dkj-specialists/dkj-specialists\.md') 'junction: the inclusion is reported refused'
         Assert-True ($rj.Out -match '\[refused\] script scaffold scripts/repo-config\.ps1') 'junction: the repo-config scaffold is reported refused'
         Assert-True ($rj.Out -match 'file\(s\) refused') 'junction: the summary counts the refusals'
         Assert-True (Test-Path -LiteralPath (Join-Path $jRoot 'CLAUDE.md') -PathType Leaf) 'junction: CLAUDE.md, outside both junctions, is still created'
@@ -744,12 +744,12 @@ try {
     # --- 1c3. Get-RosterPath must POINT AT THE SEAM, not merely exist (inbound #333) -----------------
     #     Present-and-wrong was the actual defect, and it was invisible to the assertion above. The
     #     scaffold said 'CLAUDE.md' -- where the roster lived before the seam existed -- while this same
-    #     bootstrap writes the roster slot into .dkj/dkj-specialists/SPECIALISTS.md and its own next-steps
+    #     bootstrap writes the roster slot into .dkj/dkj-specialists/dkj-specialists.md and its own next-steps
     #     block says the roster does NOT go in CLAUDE.md. So on a freshly bootstrapped consumer the check
     #     read a file containing only the @-import, found no roster rows, and reported every specialist as
     #     missing -- naming the wrong file as the place to fix it. Measured on a virgin profile: nineteen
     #     [ERROR] lines on the documented happy path.
-    Assert-True ($rcText -match [regex]::Escape("'.dkj/dkj-specialists/SPECIALISTS.md'")) 'roster path: the scaffold points at the seam inclusion'
+    Assert-True ($rcText -match [regex]::Escape("'.dkj/dkj-specialists/dkj-specialists.md'")) 'roster path: the scaffold points at the seam inclusion'
     Assert-True (-not ($rcText -match "RosterPath = 'CLAUDE\.md'")) 'roster path: and NOT at CLAUDE.md, which the bootstrap itself rules out'
     # The placeholder must be gone: a consumer receiving the literal token would be worse off than with the
     # wrong-but-real path this replaced.

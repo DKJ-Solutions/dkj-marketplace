@@ -378,6 +378,20 @@ try {
         # teardown removes only the new one, so the owner merges them by hand (move-seam refuses this state).
         Write-Host "  [MOVE] both .claude/specialists/ and .dkj/dkj-specialists/ exist -- merge the old folder into the new one by hand, then remove it (#4607)."
     }
+
+    # THE ROSTER RENAME (#4708). Same shape as the move above: the old name keeps loading (Get-SeamPaths
+    # falls back to it), so this is one line naming the command, never a verdict on the roster.
+    $seamNew = Join-Path $seamRoot '.dkj\dkj-specialists'
+    if (Test-Path -LiteralPath $seamNew -PathType Container) {
+        $seamNames = @(Get-ChildItem -LiteralPath $seamNew -File -Force | ForEach-Object { $_.Name })
+        if (($seamNames -ccontains 'SPECIALISTS.md') -and -not ($seamNames -ccontains 'dkj-specialists.md')) {
+            Write-Host '  [RENAME] the roster is still .dkj/dkj-specialists/SPECIALISTS.md; rename it to dkj-specialists.md (file, CLAUDE.md import and links in one change) on a branch with:'
+            $renameScript = if ($env:CLAUDE_PLUGIN_ROOT) { Join-Path $env:CLAUDE_PLUGIN_ROOT 'skills\sync-roster\rename-roster.ps1' } else { 'skills/sync-roster/rename-roster.ps1' }
+            # Stripped inline like the move line above (#2271, #309).
+            $renameScript = (($renameScript -replace '\s+', ' ') -replace '\p{C}', '') -replace '"', ''
+            Write-Host "         powershell -NoProfile -ExecutionPolicy Bypass -File `"$renameScript`" -Apply   (#4708)"
+        }
+    }
 } catch {
     # THE STRIP IS INLINED HERE, DELIBERATELY, AND IS NOT A CALL TO Format-SafeProseToken (#2271).
     # This is the hook's last-resort catch, and hook-check-lib.ps1 is dot-sourced INSIDE the try above

@@ -310,7 +310,8 @@ function Get-Imports {
 $importFiles = @()
 $claudeMd = Join-Path $repoRoot 'CLAUDE.md'
 if (Test-Path -LiteralPath $claudeMd -PathType Leaf) { $importFiles += [pscustomobject]@{ Path = $claudeMd; Base = $repoRoot } }
-$rosterNow = if ($seamAbs) { Join-Path $seamAbs 'SPECIALISTS.md' } else { $null }
+# The roster's name before #4708 (SPECIALISTS.md) or after it, whichever the seam holds.
+$rosterNow = if ($seamAbs) { @('SPECIALISTS.md', "$NewName.md") | ForEach-Object { Join-Path $seamAbs $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1 } else { $null }
 if ($rosterNow -and (Test-Path -LiteralPath $rosterNow -PathType Leaf)) {
     $rosterBase = if (-not $Apply -and $seamAbs -eq $oldSeamAbs) { $newSeamAbs } else { $seamAbs }
     $importFiles += [pscustomobject]@{ Path = $rosterNow; Base = $rosterBase; Actual = $seamAbs }

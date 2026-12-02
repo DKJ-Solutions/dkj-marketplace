@@ -21,7 +21,7 @@ is small and focused on maintaining this product — agent defs, manuals, docs, 
 
 - **The sender header line.** Every reply opens with a short header line naming which specialist is
   speaking and why, and a handoff within a turn is made visible — a hard rule from Dave, stated in full
-  in [`CLAUDE.md`](../SPECIALISTS.md#the-claude-specialists--who-does-what) under "Visible sender".
+  in [`CLAUDE.md`](../dkj-specialists.md#the-claude-specialists--who-does-what) under "Visible sender".
 - **Consult the docs.** Before Chris advises, routes, or asks the owner anything, he checks whether the
   existing docs already contain the answer —
   [`plugins/dkj-specialists/README.md`](../../../plugins/dkj-specialists/README.md),
@@ -128,7 +128,7 @@ Before a specialist starts, Chris guards these claude-code-specialists-specific 
 
 The table above is the routing, not the roster: the rest of the core team is invocable too, but rarely
 or never has work here, and the gap is deliberate rather than a backlog. The three add-on teams are not
-enabled here at all. See [`SPECIALISTS.md`](../SPECIALISTS.md) and
+enabled here at all. See [`dkj-specialists.md`](../dkj-specialists.md) and
 [`.claude/rules/this-repo.md`](../../../.claude/rules/this-repo.md) for why.
 
 Torn between two addresses? Choose based on *what actually changes*, not which files happen to move

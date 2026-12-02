@@ -19,7 +19,7 @@ the governance of the entire specialists system live here.
   protocol, and the working method.
 - **`plugins/ADOPTION.md`** + **`plugins/dkj-specialists/README.md`** (which absorbed the root `README.md` retired on September 24, 2026): how the marketplace and
   the plugins work; how a specialist is structured *here* is [below](#how-a-specialist-is-structured-here).
-- **`.dkj/dkj-specialists/SPECIALISTS.md`** — the seam's inclusion file: the roster, the routing, and
+- **`.dkj/dkj-specialists/dkj-specialists.md`** — the seam's inclusion file: the roster, the routing, and
   the two `@`-imports `CLAUDE.md` reaches them through.
 - **The manuals in the plugins** (`<plugin>/manuals/specialist-<group>-<id>-manual.md`) and the **repo lenses**
   in `.dkj/dkj-specialists/lenses/`: creating, updating, restructuring.
@@ -480,7 +480,7 @@ their-path-my-noun.
 
 **And what was deliberately left**, so nobody reopens it as an oversight: the `## Shared agent-def
 blocks` heading in `README.md`. It carries five inbound anchors, one of them in
-[`SPECIALISTS.md`](../SPECIALISTS.md) — which is on the always-on path, where the budget check already
+[`dkj-specialists.md`](../dkj-specialists.md) — which is on the always-on path, where the budget check already
 reports this repo **9,380 B over** its 100,000 B ceiling. Renaming a heading to repair a noun is how a
 bounded repair becomes the sweep it was chosen instead of.
 
@@ -536,8 +536,8 @@ This section records only how that plays out **concretely in this repo**.
 
 #### The seam, and the two kinds of lens
 
-`CLAUDE.md` carries one line, `@.dkj/dkj-specialists/SPECIALISTS.md`, and everything specialist-shaped
-hangs off it: `SPECIALISTS.md` and `lenses/`. A teardown is "one directory and one line". **That buys
+`CLAUDE.md` carries one line, `@.dkj/dkj-specialists/dkj-specialists.md`, and everything specialist-shaped
+hangs off it: `dkj-specialists.md` and `lenses/`. A teardown is "one directory and one line". **That buys
 nothing in tokens** — an imported file loads at launch just like inline text — so it must not be sold
 that way.
 

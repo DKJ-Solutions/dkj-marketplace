@@ -82,7 +82,7 @@ function Get-SiblingExcludedPathPattern {
 
         Each one is here because agreement would be the defect, not because divergence is tolerable:
 
-          - the specialist lenses and SPECIALISTS.md: a lens states what this repo differs on. Two
+          - the specialist lenses and dkj-specialists.md: a lens states what this repo differs on. Two
             consumers' lenses being identical would mean one of them is describing the other's repo.
           - scripts/repo-config.ps1: the seam. Its whole purpose is to hold the answers that differ
             per repo -- the store's theme ids, its board gid, its domains. It is the mechanism that

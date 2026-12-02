@@ -34,7 +34,7 @@ them, and this file points there
   BWJ's Asana board**; every other issue is still filed with a plain `gh issue create`. Its store chapters
   do not reach this repo, which has no store. The three add-on teams (Dave, September 30, 2026) are set
   to `false`, because none of them has work here. The roster is in
-  [`SPECIALISTS.md`](../../.dkj/dkj-specialists/SPECIALISTS.md); what the old choice cost, and why those
+  [`dkj-specialists.md`](../../.dkj/dkj-specialists/dkj-specialists.md); what the old choice cost, and why those
   three are `false` rather than absent, is in
   [Sylvester's lens](../../.dkj/dkj-specialists/lenses/specialist-05-15-lens.md#the-plugins-enabled-here-and-what-that-costs).
 - **A session here runs the installed copy, not this tree** — so a change reaches a session after a

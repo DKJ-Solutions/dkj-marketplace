@@ -51,8 +51,8 @@ try {
     $seam = Get-SeamPaths -RepoRoot $Fixture
     Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists') $seam.Dir 'seam dir is .dkj\dkj-specialists'
     Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists\lenses') $seam.LensDir 'lenses live in the seam dir'
-    Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists\SPECIALISTS.md') $seam.Inclusion 'the inclusion is SPECIALISTS.md'
-    Assert-Equal '@.dkj/dkj-specialists/SPECIALISTS.md' $seam.ImportLine 'the import line is exactly the seam line'
+    Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists\dkj-specialists.md') $seam.Inclusion 'the inclusion is dkj-specialists.md (#4708)'
+    Assert-Equal '@.dkj/dkj-specialists/dkj-specialists.md' $seam.ImportLine 'the import line is exactly the seam line'
     # An '@'-import path is not a filesystem path: it must read identically on every platform, so a
     # backslash must never leak into it from Join-Path.
     Assert-True (-not ($seam.ImportLine -match '\\')) 'the import line is forward-slashed, never backslashed'
@@ -78,8 +78,8 @@ try {
     Assert-True ((-not $bs.Legacy) -and $bs.Dir -eq (Join-Path $old '.dkj\dkj-specialists')) 'both folders exist: the new one wins'
     $bc = @(Get-LensDirCandidates -RepoRoot $old -PluginName 'dkj-specialists-alpha')
     Assert-True ($bc[0] -eq $bs.LensDir -and $bc[1] -eq (Join-Path $old '.claude\specialists\lenses')) 'both folders exist: the old lens dir is still read, right after the new one'
-    Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: a stale repo-config value is answered with the moved inclusion'
-    Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude\specialists\SPECIALISTS.md') 'roster path: either separator'
+    Assert-Equal '.dkj/dkj-specialists/dkj-specialists.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: a stale repo-config value is answered with the moved inclusion'
+    Assert-Equal '.dkj/dkj-specialists/dkj-specialists.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath '.claude\specialists\SPECIALISTS.md') 'roster path: either separator'
     Assert-Equal 'CLAUDE.md' (Resolve-SeamRosterPath -RepoRoot $old -RosterPath 'CLAUDE.md') 'roster path: any other value passes through'
 
     # --- 1c. The team family answers for the new name only (#4618 step 5) ----------------------------
@@ -105,13 +105,31 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $ren '.dkj\dkj-specialists\lenses') -Force | Out-Null
     $rs = Get-SeamPaths -RepoRoot $ren
     Assert-Equal (Join-Path $ren '.dkj\dkj-specialists') $rs.Dir 'only the renamed folder exists: it is the seam'
-    Assert-Equal '@.dkj/dkj-specialists/SPECIALISTS.md' $rs.ImportLine 'only the renamed folder exists: the import line names it'
+    Assert-Equal '@.dkj/dkj-specialists/dkj-specialists.md' $rs.ImportLine 'only the renamed folder exists: the import line names it'
     Assert-True (-not $rs.Legacy) 'the renamed folder is not the pre-#4607 legacy'
-    Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $ren -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: and so does the pre-#4607 value'
+    Assert-Equal '.dkj/dkj-specialists/dkj-specialists.md' (Resolve-SeamRosterPath -RepoRoot $ren -RosterPath '.claude/specialists/SPECIALISTS.md') 'roster path: and so does the pre-#4607 value'
     $retiredFam = Join-Path $Fixture 'seam-retired-family'
     New-Item -ItemType Directory -Path (Join-Path $retiredFam '.dkj\dkj-subagents') -Force | Out-Null
     Assert-Equal (Join-Path $retiredFam '.dkj\dkj-specialists') (Get-SeamPaths -RepoRoot $retiredFam).Dir 'step 5: a .dkj/dkj-subagents folder is no longer the seam'
     Assert-Equal (Join-Path $Fixture '.dkj\dkj-specialists') (Get-SeamPaths -RepoRoot $Fixture).CanonicalDir 'a fresh repo is still scaffolded under the Current name'
+
+    Write-Host "Get-SeamPaths -- the roster inclusion's old name is still resolved (#4708)" -ForegroundColor Cyan
+    $nm = Join-Path $Fixture 'seam-old-name'
+    New-Item -ItemType Directory -Path (Join-Path $nm '.dkj\dkj-specialists') -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $nm '.dkj\dkj-specialists\SPECIALISTS.md'), '# roster')
+    $ns = Get-SeamPaths -RepoRoot $nm
+    Assert-Equal '@.dkj/dkj-specialists/SPECIALISTS.md' $ns.ImportLine 'only the old name exists: the import line keeps it'
+    Assert-True ($ns.LegacyName -and $ns.InclusionName -eq 'SPECIALISTS.md') 'only the old name exists: LegacyName is set'
+    Assert-Equal '.dkj/dkj-specialists/SPECIALISTS.md' (Resolve-SeamRosterPath -RepoRoot $nm -RosterPath '.dkj/dkj-specialists/dkj-specialists.md') 'roster path: a new-name value is answered with the file that exists'
+    [System.IO.File]::WriteAllText((Join-Path $nm '.dkj\dkj-specialists\dkj-specialists.md'), '# roster')
+    $ns = Get-SeamPaths -RepoRoot $nm
+    Assert-Equal '@.dkj/dkj-specialists/dkj-specialists.md' $ns.ImportLine 'both names exist: the new one wins'
+    Assert-Equal '.dkj/dkj-specialists/dkj-specialists.md' (Resolve-SeamRosterPath -RepoRoot $nm -RosterPath '.dkj/dkj-specialists/SPECIALISTS.md') 'roster path: a pre-#4708 repo-config value is answered with the renamed file'
+    Assert-Equal 'dkj-specialists.md' $ns.CanonicalName 'CanonicalName is the family name'
+    $lg = Join-Path $Fixture 'seam-legacy-name'
+    New-Item -ItemType Directory -Path (Join-Path $lg '.claude\specialists') -Force | Out-Null
+    $ls = Get-SeamPaths -RepoRoot $lg
+    Assert-Equal 'SPECIALISTS.md' $ls.InclusionName 'the pre-#4607 folder always keeps the old name'
 
     # --- 2. Get-LensDirCandidates: the seam is the most canonical, legacy still follows -------------
     Write-Host "Get-LensDirCandidates -- order and back-compat" -ForegroundColor Cyan

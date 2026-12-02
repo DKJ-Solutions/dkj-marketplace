@@ -565,7 +565,7 @@ function Get-LintScript { return `$script:LintScript }
     Write-Host "the seam -- an untouched consumer tears down to nothing" -ForegroundColor Cyan
     New-BootstrappedConsumer | Out-Null
     $seamDir = Join-Path $Fixture '.dkj\dkj-specialists'
-    Assert-True (Test-Path -LiteralPath (Join-Path $seamDir 'SPECIALISTS.md')) 'seam: the bootstrap placed the inclusion'
+    Assert-True (Test-Path -LiteralPath (Join-Path $seamDir 'dkj-specialists.md')) 'seam: the bootstrap placed the inclusion'
     Assert-Equal 1 (Get-ImportCount) 'seam: CLAUDE.md carries exactly one import'
     $r = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture, '-Apply')
     Assert-Equal 0 $r.Code 'seam: exit-code 0'
@@ -579,9 +579,9 @@ function Get-LintScript { return `$script:LintScript }
     #     honest half: the import is still removed, so the file survives as an orphan -- but ONE named
     #     orphan holding the roster in one piece, instead of 43 lines scattered through CLAUDE.md. That
     #     trade is the seam's actual payoff, so the report has to say it out loud.
-    Write-Host "the seam -- an authored SPECIALISTS.md is kept and reported" -ForegroundColor Cyan
+    Write-Host "the seam -- an authored dkj-specialists.md is kept and reported" -ForegroundColor Cyan
     New-BootstrappedConsumer | Out-Null
-    $inclusion = Join-Path $Fixture '.dkj\dkj-specialists\SPECIALISTS.md'
+    $inclusion = Join-Path $Fixture '.dkj\dkj-specialists\dkj-specialists.md'
     # A roster somebody wrote: the VUL-IN slot heading is gone, which is exactly the signal.
     [System.IO.File]::WriteAllText($inclusion, "# The Claude Specialists`n`n## Our roster`n`n| signal | specialist |`n|---|---|`n| branches | Derek |`n")
     $r = Invoke-Script -Path $Teardown -ScriptArgs @('-ConsumerRoot', $Fixture, '-Apply')

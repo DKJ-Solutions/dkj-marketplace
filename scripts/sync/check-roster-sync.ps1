@@ -22,7 +22,7 @@
           from <plugin-dir>/personas/<g>-<id>-persona.md (inbound #204 -- see the persona note below).
       (b) The consumer's roster. Its path comes from Get-RosterPath in scripts/repo-config.ps1
           (repo-root-relative; the bootstrap scaffolds it to the seam inclusion
-          .dkj/dkj-specialists/SPECIALISTS.md, which is where specialists-init writes the roster slot --
+          .dkj/dkj-specialists/dkj-specialists.md, which is where specialists-init writes the roster slot --
           it used to scaffold 'CLAUDE.md' and that made this check read a file holding only the
           @-import, inbound #333). 'CLAUDE.md' remains the fallback when repo-config is absent
           entirely. "Present in the roster" is decided by scanning the

@@ -3809,7 +3809,7 @@ Write-Coverage -Category 'script-ascii' -Checked $asciiScripts.Count `
 #     That is a discriminator rather than an exemption list, deliberately: a check born needing one is
 #     the shape this repo has scar tissue from (see check 27).
 #
-# AN IMPORT OUTSIDE THE REPO IS COUNTED, NOT REFUSED. SPECIALISTS.md imports the orchestrator's persona
+# AN IMPORT OUTSIDE THE REPO IS COUNTED, NOT REFUSED. dkj-specialists.md imports the orchestrator's persona
 # from the plugin MARKETPLACE CLONE under '~/', which legitimately does not exist on a machine without
 # that plugin installed. CI is such a machine, so erroring there would fail every PR for a correct file.
 # The coverage line names how many were seen instead.
@@ -5071,7 +5071,7 @@ Write-Coverage -Category 'check-list' -Checked $clChecked `
 # keep the subagents/ name and list the files, over renaming back to agents/ and dropping the key -- so this
 # repo now carries a hand-maintained list of 26 paths across four manifests, which is the shape this file
 # exists to refuse. A specialist added tomorrow without touching its manifest would silently not ship, and
-# nothing else in the tree looks: the roster check counts SPECIALISTS.md rows against the defs on disk and
+# nothing else in the tree looks: the roster check counts dkj-specialists.md rows against the defs on disk and
 # reads a manifest never. So completeness is held here, in the same check as the shape:
 #
 #   the shape        -- an element that is not an existing .md file inside the plugin root. The installer
