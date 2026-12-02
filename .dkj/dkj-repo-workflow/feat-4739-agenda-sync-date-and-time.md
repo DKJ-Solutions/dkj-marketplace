@@ -39,19 +39,41 @@
 
 ### PLAN
 
+Inbound #4739: in a vault, `agenda-sync` wrote a timed event's Datum as a UTC datetime, which mixes types
+in a property the vault shares with plain-date databases. The consuming hub decided Datum stays a date
+and the start time goes into its own property. The only place that rule lives is `agenda-sync/SKILL.md`
+line 81 (grep on `is_datetime`, `datetime` and `Tijd` across the lifehub plugin found no other).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync/SKILL.md`: step 0 names the time zone and the time property (default `Tijd`); the
+  columns list Tijd; step 2's Datum rule splits vault (date + `"HH:MM"` local time, key dropped for an
+  all-day event) from Notion (unchanged, unless the settings name a time property there); the update row
+  compares Datum and Tijd in that form so a run never flips a row back to a datetime.
 
 ### TEST
 
+- [x] A skill page has no test suite; the change is prose read by the model. `ship-pr`'s gate checks the
+  plugin's integrity and the doc links.
+
 ### DEPLOY: feat/4739-agenda-sync-date-and-time
 
-**Score:**
+In a markdown vault, `agenda-sync` now writes **Datum** as a plain date and a timed event's start time in
+its own property (`Tijd` by default, `"HH:MM"` in the settings' time zone), so the Agenda no longer mixes
+datetimes into a property other databases hold as dates, and a view sorts and filters it correctly again.
+The Notion path is unchanged unless the settings name a time property there
+(#4739).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub user with a vault Agenda sees timed events keep a plain date after the next sync, with the
+start time beside it, so a `.base` view over Datum sorts and filters as it did before the datetimes
+arrived. A settings file that names its own time property or time zone is honoured; one that names
+neither gets `Tijd`.
+
+**Score:** 3
 
 #### Pull Request
 

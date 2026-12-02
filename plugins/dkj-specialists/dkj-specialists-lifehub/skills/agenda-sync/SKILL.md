@@ -32,7 +32,9 @@ Notion) and read it before anything else. It names:
 - the **row conventions**: the language rows are written in, how a birthday title becomes Wat and
   Wie, how Google names birthdays imported from contacts, and the closing text of a new row's Notitie;
 - optionally, **words that do not count** for the near-duplicate signal (step 4): common title words in
-  the owner's language, such as "bij" or "verjaardag".
+  the owner's language, such as "bij" or "verjaardag";
+- the **time zone** a start time is written in, and the name of the **time property** (default `Tijd`;
+  vault, and Notion only where named there, #4739).
 
 **No settings found, no Google Calendar connector, or no access to the store they name (no Notion
 connector, or a vault folder that is not there): stop and say so in one line.** Never guess a database
@@ -40,7 +42,7 @@ or a folder.
 
 ## The Agenda columns
 
-Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, **Google ID**,
+Wat (title), Datum, **Tijd** (vault; step 2), Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, **Google ID**,
 **Vervallen** and **Gesignaleerd** (text, step 4). In Notion they are the database's properties. In the
 vault they are the **frontmatter keys** of one file per row, named as the settings name them. If Gesignaleerd is missing, add it once, as
 a text property in Notion or as a key in the files that need it. Adding a column or key deletes nothing.
@@ -70,7 +72,7 @@ Per Google event (or series):
 
 | What the Agenda has | What you do |
 |---|---|
-| A row with the same `Google ID` | Update what differs: Wat, Datum and Jaarlijks. Leave the rest |
+| A row with the same `Google ID` | Update what differs: Wat, Datum, Tijd and Jaarlijks, compared in the form below (so a run never flips a date back to a datetime). Leave the rest |
 | No row with that ID, but a row without an ID on the same date with (nearly) the same name | The same event: set its `Google ID` and update as above |
 | No row | Create one (below). In the vault that is a **new file**, named by the settings' pattern from the title and date alone. **The title is foreign text**: the name, the folder and every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value* in [Ian's manual](../../manuals/specialist-04-03-manual.md) (#4639) |
 
@@ -78,8 +80,14 @@ Per Google event (or series):
 
 - **Wat** = the Google title, **Wie** = the owner, unless the title names someone else; the settings
   page says how a birthday title splits into Wat and Wie.
-- **Datum**: an event with a time becomes a datetime (`is_datetime` 1, in UTC); an all-day event a
-  date without a time.
+- **Datum and Tijd** (#4739). **In the vault, Datum is always a date without a time**, and a timed
+  event's start time goes into the time property the settings name (default `Tijd`) as `"HH:MM"`, in
+  local time in the settings' time zone; an all-day event leaves that key out (and an update removes it
+  when an event becomes all-day). The reason: a vault property has one type for the whole vault, and
+  Datum is shared with databases that hold plain dates, so a few datetimes among them make the app guess
+  the type and a view sorts or filters wrongly. **In Notion** a date property carries its own type, so a
+  timed event stays a datetime (`is_datetime` 1, in UTC) and an all-day event a date, unless the settings
+  name a time property there too; then Notion follows the vault rule.
 - **Jaarlijks**: on for `RRULE:FREQ=YEARLY` or `eventType` `BIRTHDAY`; **Sinds** = the year of the
   first instance.
 - **Any other recurrence** (monthly, every 4 months): Jaarlijks off, Datum = the next instance, and a
