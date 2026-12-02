@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**9 / 11 minor entries** <!-- pending-tally -->
+**10 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4723-orchestrator-hub-issues · 20261202-153845Z
+
+The orchestrator persona now carries the life hub filing rule (#4723): in a hub whose settings name an
+Issues store, a finding about the hub goes there, from the main thread too, and is cited by its number.
+Until now only the six lifehub subagent definitions carried it.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub owner whose session works in the main thread now gets hub findings filed in the hub's
+Issues store rather than left in a reply or sent to the repo tracker.
+
+**Score:** 2
+
+#### Pull Request
+
+The orchestrator carries the hub-issues filing rule
+
+Plugins: dkj-specialists-alpha
+
+[PR #4725](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4725)
+
+---
 
 ### DEPLOY: feat/4719-notebook-accept-trail · 20261202-151720Z
 
