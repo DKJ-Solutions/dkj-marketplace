@@ -50,7 +50,7 @@ test, because their content was general Obsidian knowledge or rules for every wr
 ### TEST
 
 - [x] `roster-sync.tests.ps1` 427 pass, `check-report-lib.tests.ps1` 430 pass; `check-plugin-integrity` and `check-roster-sync` 0 errors
-- [ ] the local gate through `open-pr`
+- [x] the local gate through `open-pr`
 
 ### DEPLOY: feat/4709-retire-vault-lens
 
