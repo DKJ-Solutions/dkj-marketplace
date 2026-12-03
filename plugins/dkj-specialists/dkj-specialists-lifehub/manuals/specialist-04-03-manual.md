@@ -113,6 +113,18 @@ he decides where something belongs and keeps the whole navigable.
     area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
     flagged folders above 300, a threshold chosen for logbooks read through a table rather than browsed.
     That consumer uses 30, about one screen.
+  - **A dossier tree takes one layer of folders: a branch folder, flat inside** (#4813). This is how a
+    dossier area follows its rank (the parent property) on disk. A dossier directly under its area's
+    root dossier that has child dossiers of its own gets **one branch folder** named after it, and its
+    whole branch sits **flat** in that folder, however deep the parent chain goes; the branch dossier is
+    the folder note of its folder. A branch without child dossiers stays directly in the area folder. A
+    subpage sits in a folder named after its dossier, beside that dossier. **Never the whole tree as
+    folders**: then every change of parent becomes a move, and paths grow deep. So a move is owed only
+    when a dossier's parent puts it in another branch, or a branch gains its first child or loses its
+    last, and it runs through [`vault-move`](../skills/vault-move/SKILL.md). A finished dossier follows
+    the archive rule below instead. Measured in a consumer vault: a flat area folder hid the rank in the
+    file explorer; with one layer, 7 areas took 13 branch folders and 130 dossiers moved, after which
+    each area folder held only its root dossier.
   - **A finished dossier moves to its area's archive folder, and stays inside its area** (#4802). This is
     where *guarding the archive* lands in a vault whose dossiers are grouped per life area. A dossier whose
     status takes one of the hub's **finished** values goes to `<area>/<archive folder>/`, one archive
@@ -510,8 +522,9 @@ he decides where something belongs and keeps the whole navigable.
   proposed. The threshold is on the skill's settings page, and the shape a split takes (sections of
   roughly equal weight, each large one a child dossier) is in that skill's Mode 1.
   Notion does not split a page by itself, so the writer keeps the sections splittable from the start.
-  A vault file does not split itself either: the same holds, and a child dossier is a new file in the
-  folder that the parent links to by wikilink.
+  A vault file does not split itself either: the same holds, and a child dossier is a new file, in
+  the folder *A dossier tree takes one layer of folders* puts it in, that the parent links to by
+  wikilink. A split that gives a branch its first child moves the branch into its branch folder (#4813).
 - **No em dash in a dossier body** (#4564). Whoever writes into a dossier (Ian, or a skill that places
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
