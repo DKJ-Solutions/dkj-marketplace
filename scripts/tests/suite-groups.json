@@ -229,7 +229,7 @@
                    {
                        "key":  "tools",
                        "title":  "Machine upkeep and measuring",
-                       "guards":  "the tools a session runs on request: tidy-machine, prune-merged, the plugin updates, the scheduled-task placement, the consumer and sibling checks, the measure skills, and the life hub's dossier word counter",
+                       "guards":  "the tools a session runs on request: tidy-machine, prune-merged, the plugin updates, the scheduled-task placement, the consumer and sibling checks, the measure skills, and the life hub's dossier word counter and vault link check",
                        "suites":  [
                                       "check-admin-processes.tests.ps1",
                                       "check-consumer-siblings.tests.ps1",
@@ -251,7 +251,8 @@
                                        "measure-references.tests.ps1",
                                       "sibling-divergence.tests.ps1",
                                       "tidy-lib.tests.ps1",
-                                      "update-plugins.tests.ps1"
+                                      "update-plugins.tests.ps1",
+                                      "vault-check.tests.ps1"
                                   ],
                        "tips":  [
                                     "Most of these run only when somebody asks for them, so a regression here goes unnoticed in daily work until the suite catches it."

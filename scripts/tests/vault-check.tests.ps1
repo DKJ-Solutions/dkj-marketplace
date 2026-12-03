@@ -1,0 +1,110 @@
+<#
+.SYNOPSIS
+    Tests for the lifehub vault-check script (#4773).
+
+.DESCRIPTION
+    A dead link is a wikilink whose target file does not exist; an orphan is a node with no live strong
+    link, in or out. The script reads and never writes. Temp vault per case; dependency-free (no
+    Pester), exit 1 on any failure.
+#>
+$ErrorActionPreference = 'Stop'
+
+$RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
+$Checker  = Join-Path $RepoRoot 'plugins\dkj-specialists\dkj-specialists-lifehub\skills\vault-check\check-links.ps1'
+
+$script:pass = 0
+$script:fail = 0
+function Assert-Equal {
+    param($Expected, $Actual, [string]$Label)
+    if ("$Expected" -eq "$Actual") { $script:pass++; Write-Host "  [PASS] $Label" -ForegroundColor Green }
+    else { $script:fail++; Write-Host "  [FAIL] $Label`n         expected: '$Expected'`n         got:      '$Actual'" -ForegroundColor Red }
+}
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+function New-Vault {
+    $v = Join-Path ([System.IO.Path]::GetTempPath()) "vault-check-$PID-$([guid]::NewGuid().ToString('n'))"
+    New-Item -ItemType Directory -Path $v -Force | Out-Null
+    return $v
+}
+function Write-Note {
+    param($Vault, $Rel, $Text)
+    $p = Join-Path $Vault ($Rel -replace '/', '\')
+    New-Item -ItemType Directory -Path (Split-Path -Parent $p) -Force | Out-Null
+    [System.IO.File]::WriteAllText($p, $Text, $utf8)
+}
+function Invoke-Checker {
+    param([string[]]$CheckerArgs)
+    $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Checker @CheckerArgs 2>&1)
+    return [pscustomobject]@{ Code = $LASTEXITCODE; Lines = @($out | ForEach-Object { "$_" }) }
+}
+function Get-Found {
+    param($Result, [string]$Kind)
+    return (@($Result.Lines | Where-Object { $_.StartsWith("${Kind}: ") }) -join ' | ')
+}
+function Get-Snapshot {
+    param($Vault)
+    return (@(Get-ChildItem -LiteralPath $Vault -Recurse -File -Force | Sort-Object FullName | ForEach-Object {
+                "$($_.FullName)=$([System.IO.File]::ReadAllText($_.FullName))" }) -join "`n")
+}
+
+Write-Host "== vault-check ==" -ForegroundColor Cyan
+$made = @()
+try {
+    # A small brain: A and B strongly linked both ways, C only via a weak link, D linked INTO by A.
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Brein/Dossiers/A.md' "---`r`nSterke links:`r`n  - `"[[Brein/Dossiers/B|B]]`"`r`n  - `"[[Brein/Dossiers/D]]`"`r`nZwakke links: [`"[[Brein/Dossiers/C]]`", `"[[Brein/Dossiers/Gone]]`"]`r`n---`r`n# A`r`nbody [[Nowhere]]`r`n"
+    Write-Note $v 'Brein/Dossiers/B.md' "---`nSterke links: `"[[Brein/Dossiers/A|A]]`"`ntitle: B`n---`n# B`n"
+    Write-Note $v 'Brein/Dossiers/C.md' "---`nSterke links: `"[[Brein/Dossiers/Missing#Heading|M]]`"`nZwakke links: `"[[A]]`"`n---`n"
+    Write-Note $v 'Brein/Dossiers/D.md' "# D, no frontmatter`n"
+    Write-Note $v 'Brein/Dossiers/E.md' "---`nSterke links: `"[[Brein/Dossiers/E]]`"`n---`n"
+    Write-Note $v 'Brein/Dossiers/_rules.md' "# schema`n"
+    Write-Note $v 'Agenda/2026-12-03.md' "# day`n"
+    Write-Note $v '.obsidian/x.md' "---`nSterke links: `"[[Ghost]]`"`n---`n"
+    $before = Get-Snapshot $v
+
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Brein/Dossiers')
+    Assert-Equal 0 $r.Code 'a read with findings exits 0'
+    Assert-Equal 'dead: Brein/Dossiers/A -> [[Brein/Dossiers/Gone]] (Zwakke links) | dead: Brein/Dossiers/C -> [[Brein/Dossiers/Missing]] (Sterke links)' (Get-Found $r 'dead') 'dead links in both properties, inline and list forms, heading stripped; body and dot-folder ignored'
+    Assert-Equal 'orphan: Brein/Dossiers/C | orphan: Brein/Dossiers/E' (Get-Found $r 'orphan') 'orphans: a weak-only node, a dead strong link and a self-link do not count; an in-link does; _rules.md and non-node folders are not nodes'
+    Assert-Equal 'summary: 2 dead link(s), 2 orphan(s)' (@($r.Lines)[-1]) 'summary line'
+    Assert-Equal $before (Get-Snapshot $v) 'nothing in the vault is changed'
+
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Brein/Dossiers', '-AllLinks')
+    Assert-Equal $true ((Get-Found $r 'dead') -like '*Brein/Dossiers/A -> `[`[Nowhere`]`] (body)*') '-AllLinks also reports a dead body link'
+
+    $r = Invoke-Checker @('-VaultRoot', $v)
+    Assert-Equal $true ((Get-Found $r 'orphan') -like '*orphan: Agenda/2026-12-03*') 'without -NodeFolder every note is a node'
+    Assert-Equal $false ((Get-Found $r 'orphan') -like '*_rules*') 'a _rules.md is never a node'
+
+    # Resolution the way the vault resolves: bare name, path suffix, .md suffix, case, attachments.
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Brein/X/Deep.md' "---`nSterke links: [`"[[Y]]`", `"[[x/deep]]`", `"[[Brein/Y.md]]`", `"[[img.png]]`"]`n---`n"
+    Write-Note $v 'Brein/Y.md' "# Y`n"
+    Write-Note $v 'Files/img.png' 'png'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Brein')
+    Assert-Equal '' (Get-Found $r 'dead') 'bare name, path suffix, explicit .md, any case and an attachment all resolve'
+    Assert-Equal '' (Get-Found $r 'orphan') 'Y is reached by a strong link from Deep'
+
+    # Refusals
+    $r = Invoke-Checker @('-VaultRoot', 'relative\path')
+    Assert-Equal 1 $r.Code 'a relative vault root is refused'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Nope')
+    Assert-Equal 1 $r.Code 'a node folder missing from the vault is refused'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', '../outside')
+    Assert-Equal 1 $r.Code 'a node folder leaving the vault is refused'
+
+    # Custom property names, and a comma list of node folders
+    $v = New-Vault; $made += $v
+    Write-Note $v 'N1/P.md' "---`nStrong: `"[[N2/Q]]`"`n---`n"
+    Write-Note $v 'N2/Q.md' "# Q`n"
+    Write-Note $v 'N2/R.md' "# R`n"
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'N1,N2', '-StrongProperty', 'Strong')
+    Assert-Equal 'orphan: N2/R' (Get-Found $r 'orphan') '-StrongProperty and a comma list of node folders'
+}
+finally {
+    foreach ($m in $made) { if (Test-Path -LiteralPath $m) { Remove-Item -LiteralPath $m -Recurse -Force } }
+}
+
+Write-Host ''
+Write-Host "vault-check: $script:pass passed, $script:fail failed"
+if ($script:fail -gt 0) { exit 1 }
+exit 0

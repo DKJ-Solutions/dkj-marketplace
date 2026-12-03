@@ -1,7 +1,7 @@
 ---
 name: dossier-wordcount
 description: >-
-  Keep a dossier's word-count property (Notion or markdown vault) in step with its body and flag ones past the split threshold. Use after writing into a dossier, or for "which dossiers are getting too long?".
+  Sync a dossier's word count with its body and flag ones past the split threshold. Use after writing a dossier, or "which dossiers are too long?".
 ---
 
 # /dossier-wordcount: the word count follows the page

@@ -1,7 +1,7 @@
 ---
 name: task-phases
 description: >-
-  Move a life hub's task cards (Notion or markdown vault) forward along the Fase timeline by their deadline, mark overdue ones, and copy a finished yearly card to next year; runs unattended too. Use for /task-phases or "update my task board".
+  Move a life hub's task cards along the Fase timeline by deadline, mark overdue ones, roll yearly cards over. Use for /task-phases or "update my task board".
 ---
 
 # /task-phases: task cards along the Fase timeline

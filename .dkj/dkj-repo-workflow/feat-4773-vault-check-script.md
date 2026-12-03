@@ -39,19 +39,44 @@
 
 ### PLAN
 
+#### Issue
+
+[#4773](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4773): Onyx (04-04) has no shell, so on a
+vault store the orphan and dead-link check never ran. Split off #4763, whose PR #4772 ships `vault-move`.
+Built as its own skill, `vault-check`, so this branch does not run through #4772 landing first.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/vault-check/check-links.ps1`: read-only; dead wikilinks in the two frontmatter link
+      properties (`-AllLinks` adds the body), orphans over `-NodeFolder` (no live strong link in or out)
+- [x] `skills/vault-check/SKILL.md`, Onyx's manual and subagent: the check is named as owed, the main
+      thread runs it
+- [x] Skill-description budget: `task-phases` and `dossier-wordcount` shortened so this skill and
+      `vault-move` both fit; the budget itself filed as #4774
 
 ### TEST
 
+- [x] `scripts/tests/vault-check.tests.ps1` (14 asserts, green), registered in `suite-groups.json`
+- [x] `check-plugin-integrity.ps1`: 0 errors (skill descriptions 9,854 of 10,000)
+
 ### DEPLOY: feat/4773-vault-check-script
 
-**Score:**
+A lifehub vault gets its orphan and dead-link check: the new `vault-check` skill reads the vault's
+frontmatter and lists every wikilink whose target file does not exist and every node with no live
+strong link, writing nothing. Onyx names the check as owed in his deliverable and the main thread runs
+it, since he has no shell.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner on a markdown vault now learns which notes hang loose in the brain and which links point
+nowhere, a check that until now silently never ran there.
+
+**Score:** 3
 
 #### Pull Request
 
+A lifehub vault-check script lists dead wikilinks and orphan nodes
+
+Plugins: dkj-specialists-lifehub
