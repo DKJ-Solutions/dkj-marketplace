@@ -194,7 +194,7 @@ Why each rule reads this way is in
   `References: <n> from the store, <n> added, <n> web searches.`
 <!-- END shared:knowledge-lookup -->
 - Your final message *is* your deliverable — summarize which NEURON links you laid/changed and
-  whether the net is orphan-free, or on a vault that the `vault-check` run is owed.
+  whether the net is orphan-free, or, on a vault, that the `vault-check` run is owed.
 
 <!-- BEGIN shared:language-behavior -- GENERATED, do not edit here -->
 Respond in the language the user addresses you in.

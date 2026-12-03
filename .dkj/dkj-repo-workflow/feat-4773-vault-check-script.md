@@ -51,12 +51,15 @@ Built as its own skill, `vault-check`, so this branch does not run through #4772
       properties (`-AllLinks` adds the body), orphans over `-NodeFolder` (no live strong link in or out)
 - [x] `skills/vault-check/SKILL.md`, Onyx's manual and subagent: the check is named as owed, the main
       thread runs it
+- [x] Review (Victor, Edith, Sebastian): a suffix index where the shortest path wins, memoised lookups,
+      pruned dot-folders and reparse points, the escaped pipe, a body scan outside frontmatter and code,
+      control characters replaced in the output; text fixes on the skill page and subagent
 - [x] Skill-description budget: `task-phases` and `dossier-wordcount` shortened so this skill and
       `vault-move` both fit; the budget itself filed as #4774
 
 ### TEST
 
-- [x] `scripts/tests/vault-check.tests.ps1` (14 asserts, green), registered in `suite-groups.json`
+- [x] `scripts/tests/vault-check.tests.ps1` (16 asserts, green), registered in `suite-groups.json`
 - [x] `check-plugin-integrity.ps1`: 0 errors (skill descriptions 9,854 of 10,000)
 
 ### DEPLOY: feat/4773-vault-check-script

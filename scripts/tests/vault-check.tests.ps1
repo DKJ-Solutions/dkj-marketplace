@@ -84,6 +84,16 @@ try {
     Assert-Equal '' (Get-Found $r 'dead') 'bare name, path suffix, explicit .md, any case and an attachment all resolve'
     Assert-Equal '' (Get-Found $r 'orphan') 'Y is reached by a strong link from Deep'
 
+    # An ambiguous bare name goes to the shortest path; the escaped pipe; the body scan skips the
+    # frontmatter and fenced code; a control character in vault text never reaches the output.
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Foo.md' "# root Foo`n"
+    Write-Note $v 'Deep/Er/Foo.md' "# deep Foo`n"
+    Write-Note $v 'Hub.md' "---`nSterke links: `"[[Foo]]`"`nZwakke links: `"[[Hub\|H]]`"`nother: `"[[NotBody]]`"`n---`n``````n[[InCode]]`n```````n| [[Gone$([char]0x1B)x\|g]] |`n"
+    $r = Invoke-Checker @('-VaultRoot', $v, '-AllLinks')
+    Assert-Equal 'orphan: Deep/Er/Foo' (Get-Found $r 'orphan') 'an ambiguous bare name resolves to the shortest path, deterministically'
+    Assert-Equal 'dead: Hub -> [[Gone?x]] (body)' (Get-Found $r 'dead') 'escaped pipe resolves; frontmatter and code fences are not body; control character replaced'
+
     # Refusals
     $r = Invoke-Checker @('-VaultRoot', 'relative\path')
     Assert-Equal 1 $r.Code 'a relative vault root is refused'
