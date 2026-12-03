@@ -50,7 +50,9 @@ small-change lane: a manual is shared core, so Edith and Sebastian review.
 
 ### TEST
 
-- [ ] Edith (copy edit) and Sebastian (security) on the diff
+- [x] Edith (copy edit) and Sebastian (security) on the diff: Obsidian wording and the one-name
+      test named consistently; an alias from a source is foreign text under #4638, and an alias
+      match is reported to the owner rather than merged
 - [ ] the lint and test gates through open-pr
 
 ### DEPLOY: docs/4745-dossier-aliases
