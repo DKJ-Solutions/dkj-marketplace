@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**8 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4797-lifehub-placement-block · 20261203-145934Z
+
+The rule that a life-hub worker never lands anything in the brain itself, opens no PRs and delivers a complete final message for Ian to place was copied near-verbatim into four life-hub agent defs. It now has one source, `lifehub-placement-boundary`, filled into those four defs only; each role's own tail (the PR hand-off, the references store) stays a local bullet. This prevents the four copies from drifting apart.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Promote the life-hub placement boundary to a shared block
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4798](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4798)
+
+---
 
 ### DEPLOY: feat/4792-measure-prs · 20261203-145045Z
 
