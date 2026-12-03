@@ -3488,7 +3488,7 @@ certificate anyway.
             # the discount and the lap below exactly as they were. Reads git and gh only, so -TrustedRoot is safe.
             if ($staleVerdict.Stale -and $batchReads -lt 2) {
                 $batchReads++
-                $batchCert = Get-ShipBatchCertificate -Pr "$pr" -RequiredNames $staleCheckNames -WaitSeconds 1800 -PollEverySeconds $PollSeconds
+                $batchCert = Get-ShipBatchCertificate -Pr "$pr" -RequiredNames $staleCheckNames -WaitSeconds 900 -PollEverySeconds $PollSeconds
                 if ($batchCert.State -eq 'green' -and $batchCert.Waited) {
                     Write-Host "  stale-CI check: the batch went green -- reading the trunk again before trusting it (issue #4789)." -ForegroundColor DarkGray
                     continue

@@ -310,9 +310,10 @@ jobs:
     # detector rather than a budget, in the sense ci.yml's banner gives it -- the alternative is
     # GitHub's six-hour default.
     #
-    # 75 SINCE #4789: step 3b may first wait up to 30 minutes for a batch's CI run (Get-ShipBatchCertificate)
-    # and, if that batch goes red, still take its laps. 30 + two laps + the ship fits inside 75.
-    timeout-minutes: 75
+    # 60 SINCE #4789: step 3b may first wait up to 15 minutes for a batch's CI run (Get-ShipBatchCertificate,
+    # about two CI runs at the measured median) and, if that batch goes red, still take its laps. 60 is the
+    # band's ceiling (workflow-timeouts.tests.ps1); a job cut off there leaves the PR armed for the next sweep.
+    timeout-minutes: 60
     steps:
       # TWO SEPARATE CHECKOUTS -- TWO SEPARATE .git DIRECTORIES -- NOT ONE CHECKOUT SWITCHED IN PLACE
       # (issue #2437, closing #2338's exposure). Until this branch, this job checked 'main' out ONCE with
