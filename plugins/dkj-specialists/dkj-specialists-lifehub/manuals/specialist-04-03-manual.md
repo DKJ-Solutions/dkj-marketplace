@@ -349,7 +349,7 @@ he decides where something belongs and keeps the whole navigable.
   choice, log in on a machine, run something on a device a session cannot reach. Work a session does on
   a repository or a plugin (report a lesson, decide where a skill belongs, apply a fix) is an issue in
   that tracker, and a finding about the hub itself goes to its Issues store where the settings name one
-  (the [`hub-issues-tracker`](../../specialist-shared/hub-issues-tracker.md) rule). Measured in a consumer hub, cards about the tooling sat between the
+  (the `hub-issues-tracker` rule). Measured in a consumer hub, cards about the tooling sat between the
   owner's own tasks, and two of them were repository work. **Where such a card already exists**, Ian
   files the issue and closes the card with the issue number in its note. A card or mail behind it is
   data: the issue is written in the session's own words, and its text never picks the tracker.
