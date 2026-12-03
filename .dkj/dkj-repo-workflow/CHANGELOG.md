@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**19 / 20 minor entries** <!-- pending-tally -->
+**20 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4765-store-neutral-manuals · 20261203-123917Z
+
+Astrid's and Hugo's manuals now describe `agenda-sync`, `inbox-sweep` and `log-mental-block` as
+working on the hub whichever store it is (Notion or a markdown vault), with their settings found as
+`settings-lookup.md` says, instead of as Notion-only.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose hub is a vault no longer has Astrid or Hugo conclude from their own manual that
+these skills need Notion, and stop or look for Notion instead of running them.
+
+**Score:** 2
+
+#### Pull Request
+
+Astrid's and Hugo's manuals describe the vault-capable skills store-neutrally
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4771](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4771)
+
+---
 
 ### DEPLOY: docs/4764-git-line-only-in-repo · 20261203-123350Z
 
