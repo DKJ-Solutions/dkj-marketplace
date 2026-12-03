@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**10 / 12 minor entries** <!-- pending-tally -->
+**11 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4802-dossier-archive-folder · 20261203-154950Z
+
+Ian's manual now says where a finished dossier goes in a vault grouped per life area: into
+`<area>/<archive folder>/` inside its own area, through `vault-move` with every link rewritten, and
+back out when its status turns active again. The archive folder ends the grouping and never counts as
+full. Folder name and finished values come from the hub's own settings; none named means the rule is
+off ([#4802](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4802)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner whose area folders fill up with closed dossiers gets them moved out of sight once
+their hub names an archive folder; nothing changes for a hub that names none.
+
+**Score:** 3
+
+#### Pull Request
+
+A finished dossier moves to an archive folder inside its life area
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4806](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4806)
+
+---
 
 ### DEPLOY: fix/4790-refresh-suite-durations · 20261203-154019Z
 

@@ -102,6 +102,20 @@ he decides where something belongs and keeps the whole navigable.
     area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
     flagged folders above 300, a threshold chosen for logbooks read through a table rather than browsed.
     That consumer uses 30, about one screen.
+  - **A finished dossier moves to its area's archive folder, and stays inside its area** (#4802). This is
+    where *guarding the archive* lands in a vault whose dossiers are grouped per life area. A dossier whose
+    status takes one of the hub's **finished** values goes to `<area>/<archive folder>/`, one archive
+    folder per area, whichever finished value it took. **The archive folder's name and the finished
+    status values are read from the hub's own settings or conventions**, never named here; no archive
+    folder named means this rule is off. Staying inside the area keeps a derived area field (the root of
+    the parent chain) true, and takes the dossier out of sight in the explorer. The move runs through
+    [`vault-move`](../skills/vault-move/SKILL.md) like any other grouping move: the dossier's subpages go
+    with it, and every wikilink to the dossier and to its subpages is rewritten in the same move, since a
+    move on disk updates no link. **A dossier whose status goes back to an active value moves back out**
+    to where its grouping puts it. **The archive folder ends the grouping**, like a year folder: it never
+    counts as full under the threshold above, and it is not split further by branch. Measured in a
+    consumer hub: finished dossiers sat between the live ones in their area folder, and moving them took
+    49 dossiers and rewrote 488 links in 216 files, with no new dead link.
   - **A person has one place in the hub: their person dossier** (#4755). Another store names a person
     with a **relation** (a link to that dossier), never with a folder or a page named after them. What
     belongs to one person and stays stable (their gift occasions, what works for them, their wish list)
