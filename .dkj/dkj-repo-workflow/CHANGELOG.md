@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4791-handoff-skips-settle-window · 20261203-151621Z
+
+A pull request shipped with `ship-pr -HandOff` now carries a second label, `merge-on-green-handoff`, and
+the merge-on-green sweep merges it as soon as its required checks are green, instead of waiting out the
+10-minute settle window first. That window exists to avoid racing a live `ship-pr`, and a hand-off has none
+(#4791 measured 12.9-14.8 min from green to merge on every swept PR). Every other refusal still holds, and a
+live `ship-pr` that arms the PR again lifts the label, so the window comes back when a session is watching.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer who runs an issue sweep sees each handed-off pull request land about ten minutes sooner.
+
+**Score:** 2
+
+#### Pull Request
+
+A handed-off PR skips the merge-on-green settle window
+
+Plugins: dkj-repo-workflow
+
+[PR #4795](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4795)
+
+---
 
 ### DEPLOY: feat/4797-lifehub-placement-block · 20261203-145934Z
 
