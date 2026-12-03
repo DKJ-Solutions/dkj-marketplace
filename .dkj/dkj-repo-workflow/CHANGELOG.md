@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**14 / 17 minor entries** <!-- pending-tally -->
+**14 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4809-inbox-sweep-decision-label · 20261203-164622Z
+
+The lifehub `inbox-sweep` skill named the GitHub decision label by its retired name, `awaiting-decision`, as the model for the Gmail decision label. It now names `awaiting-decision-dev`, which matches `obsidian-issues-sweep`. A hub that already has a Gmail label keeps it, because the name is read from the hub's settings. This prevents a new hub from creating its Gmail decision label under the retired name.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+inbox-sweep names the GitHub decision label by its retired name awaiting-decision
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4811](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4811)
+
+---
 
 ### DEPLOY: fix/4800-merge-match-head · 20261203-164132Z
 
