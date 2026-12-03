@@ -39,19 +39,42 @@
 
 ### PLAN
 
+Issue #4758: the `agenda` skill connects the Agenda to a gift-ideas store. Before a gift occasion it
+proposes thinking of an idea when none is in favourite or bought; after a passed occasion it asks per
+bought idea whether it was given, and only on the owner's word sets given and the date. Every store,
+key and status name comes from the owner's settings. The idea is linked by its person relation (the
+direction #4755 takes), or by an occasion relation where the store has one.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda` step 0: the optional gift settings (store, person relation, status values, given-on key,
+      occasion relation, extra gift occasions); without a store both gift steps are skipped
+- [x] `agenda` step 2: a gift occasion inside the lead time reads its linked ideas, and with none in
+      favourite or bought proposes thinking of one, optionally with Iris
+- [x] `agenda` new step 4: after a passed occasion, ask per bought idea whether it was given; set given
+      and the date only on yes. The yearly move is now step 5, and step 1's pointer follows
+- [~] A step in `tasks-to-dossier` instead: dropped, the issue allows either skill and `agenda` already
+      walks the dates and moves passed yearly ones on
 
 ### TEST
 
+- [x] Diff read end to end: no outside reference to the agenda skill's step numbers (searched), step
+      1's pointer moved to step 5. The gates run in ship-pr.
+
 ### DEPLOY: feat/4758-agenda-gift-ideas
 
-**Score:**
+Astrid's `agenda` skill now connects the Agenda to a lifehub's gift-ideas store, where the settings name
+one: before a birthday or another gift occasion it proposes thinking of an idea when none is chosen or
+bought yet, and after the date it asks for each bought idea whether it was given, setting *given* and
+the date only on the owner's yes.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner's gift history fills itself as the birthdays pass, instead of staying empty.
+
+**Score:** 3
 
 #### Pull Request
 
