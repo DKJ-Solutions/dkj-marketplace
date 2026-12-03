@@ -1,4 +1,4 @@
-## fix/4791-handoff-skips-settle-window
+﻿## fix/4791-handoff-skips-settle-window
 
 > **How this file is read.** A step is `- [ ]` until it is resolved -- `- [x]` done, or
 > `- [~]` dropped with the reason, which exists so nobody ticks a box for work they did not do.
@@ -51,23 +51,31 @@ arms the PR again lifts the label, so the window returns whenever a session is w
 
 ### CREATE
 
-- [ ] `merge-on-green-lib.ps1`: `Get-MergeOnGreenHandOffLabel`; `Test-MergeOnGreenRequiredChecksSettled -HandedOff`; the PR and stranded verdicts pass it
-- [ ] `ship-pr.ps1`: `Set-ShipMergeOnGreenHandOff`; the hand-off exit sets the label; arming lifts it
-- [ ] `ship-pr` skill page: the `-HandOff` row names the label
-- [ ] Mirrors regenerated (`build-shared-scripts.ps1`)
+- [x] `merge-on-green-lib.ps1`: `Get-MergeOnGreenHandOffLabel`; `Test-MergeOnGreenRequiredChecksSettled -HandedOff`; the PR and stranded verdicts pass it
+- [x] `ship-pr.ps1`: `Set-ShipMergeOnGreenHandOff`; the hand-off exit sets the label; arming lifts it, blind too where the payload could not be read (review)
+- [x] `ship-pr` skill page: the `-HandOff` row names the label
+- [x] Mirrors regenerated (`build-shared-scripts.ps1`)
 
 ### TEST
 
-- [ ] `merge-on-green-lib.tests.ps1`: the hand-off section (window 0, still fail-closed, exact-case label, arm label still required, ship-pr source shape)
-- [ ] The full gate, through `ship-pr`
+- [x] `merge-on-green-lib.tests.ps1`: the hand-off section (window 0, still fail-closed, exact-case label, arm label still required, ship-pr source shape, lift before write): 435 pass, 0 fail
+- [~] The full gate: not a step run here; `ship-pr` runs it at the ship and records the result in the PR
 
 ### DEPLOY: fix/4791-handoff-skips-settle-window
 
-**Score:**
+A pull request shipped with `ship-pr -HandOff` now carries a second label, `merge-on-green-handoff`, and
+the merge-on-green sweep merges it as soon as its required checks are green, instead of waiting out the
+10-minute settle window first. That window exists to avoid racing a live `ship-pr`, and a hand-off has none
+(#4791 measured 12.9-14.8 min from green to merge on every swept PR). Every other refusal still holds, and a
+live `ship-pr` that arms the PR again lifts the label, so the window comes back when a session is watching.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A maintainer who runs an issue sweep sees each handed-off pull request land about ten minutes sooner.
+
+**Score:** 2
 
 #### Pull Request
 
