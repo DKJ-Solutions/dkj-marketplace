@@ -2,7 +2,57 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**7 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4782-update-name-starts-with-date · 20261203-143720Z
+
+In a vault, an Update's file name now begins with the date from its own date property
+(`YYYY-MM-DD <what happened>`): Ian's manual states it for every writer of the updates store, with an
+old name renamed through `vault-move` so its links follow, and `inbox-sweep` names a new Update that way.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's updates folder sorts by date in the file explorer, with no stray names at the end.
+
+**Score:** 2
+
+#### Pull Request
+
+An Update's file name begins with its date: YYYY-MM-DD what happened
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4788](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4788)
+
+---
+
+### DEPLOY: docs/4780-task-card-is-owners-work · 20261203-142118Z
+
+Ian's manual, `inbox-sync` and `inbox-sweep` now hold that a task card is work the owner does
+personally (a choice, a login, something on a device a session cannot reach), and that work on a
+repository or plugin is an issue in its tracker instead; an existing card of that kind is closed with
+the issue number in its note.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's task list no longer fills with cards about the tooling between their own tasks: that
+work goes to the tracker where a session can pick it up.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a task card is the owner's own work; repo or plugin work is an issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4787](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4787)
+
+---
 
 ### DEPLOY: feat/4781-someday-round · 20261203-140517Z
 
