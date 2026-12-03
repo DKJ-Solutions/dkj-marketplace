@@ -2749,6 +2749,25 @@ $mixedCreated = Get-CertifyingRunCreatedAt -CreatedAtValues @('not a date', '202
 Assert-Equal ([datetime]::Parse('2026-09-02T10:00:00Z').ToUniversalTime().Ticks) $mixedCreated.Ticks 'an unparseable value beside a real one -> the real one wins'
 
 
+# --- Get-CertifiedHeadSha: the one head the certifying run(s) tested (issue #4800) -------------------
+# ship-pr step 4 passes this as --match-head-commit, so a value that is not one full SHA must come back ''
+# (no pin) rather than reach gh as an argument.
+Write-Host ""
+Write-Host "Get-CertifiedHeadSha -- the one head the certifying run(s) tested (issue #4800)" -ForegroundColor Cyan
+
+$headA = 'd5f26630e9e6fbb24990bd0afc33dccc6e569e67'
+$headB = '78add5656aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+Assert-Equal $headA (Get-CertifiedHeadSha -HeadShas @($headA)) 'one run -> its head'
+Assert-Equal $headA (Get-CertifiedHeadSha -HeadShas @($headA, " $($headA.ToUpperInvariant()) ")) 'two runs on one head (case and whitespace aside) -> that head'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @($headA, $headB)) 'runs on different heads -> no single head, no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @()) 'no values -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha) 'no argument -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @('null')) 'a jq null -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @($headA, 'null')) 'a jq null beside a real head -> no pin, not a guess'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @('d5f26630')) 'a short SHA -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @("$headA --admin")) 'anything beyond a bare SHA -> no pin'
+
+
 # --- Get-StaleCertificateVerdict: has 'main' moved since the certifying run? (issue #1292) ----------
 # PURE: the caller does the git reading (fetch + first-parent log since the certifying timestamp) and
 # hands the resulting SHA list here. This is the whole decision table, without a live remote.

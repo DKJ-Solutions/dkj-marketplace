@@ -39,21 +39,27 @@
 
 ### PLAN
 
-Step 4 passes --match-head-commit with the head the certifying run tested, so a push after step 3b makes GitHub refuse the merge instead of merging an uncertified head.
+- [x] Verify #4800 against the tree: the step-4 `gh pr merge` call names no head, and a `pull_request` run's `head_sha` is the PR head (run 47128988283: equal to PR #4796's `headRefOid`). #4789's batch certificate is not on `main`, so the pin is to the certifying run's head.
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Step 3b reads `head_sha` beside `created_at` from each certifying run; `Get-CertifiedHeadSha` (pr-issues-lib, both copies) reduces them to one full SHA or nothing; step 4 adds `--match-head-commit` with it and names the pin in a refused merge.
 
 ### TEST
 
+- [x] `pr-issues.tests.ps1` green (1234 asserts), with nine new asserts for `Get-CertifiedHeadSha`.
+
 ### DEPLOY: fix/4800-merge-match-head
 
-**Score:**
+`ship-pr` now pins its merge to the head the certifying CI run tested (`gh pr merge --match-head-commit`). A push to the branch after step 3b's staleness reading makes GitHub refuse the merge instead of merging a head that reading never covered; the refusal says so, and a re-run certifies the new head. Where step 3b read no run (`-SkipStaleCheck`, no required check) the merge stays unpinned, as before, and the run says so. This prevents a failure that has not happened yet: an uncertified head merged in the seconds, or the forward lap, between the certificate and the merge.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 

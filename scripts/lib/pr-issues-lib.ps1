@@ -2323,6 +2323,28 @@ function Get-CertifyingRunCreatedAt {
     return (@($timestamps | Sort-Object)[0])
 }
 
+function Get-CertifiedHeadSha {
+    <#
+    .SYNOPSIS
+        The one head commit the certifying run(s) tested, read from each run's head_sha -- '' unless every
+        value is a full 40-hex SHA and they all agree.
+
+    .DESCRIPTION
+        Issue #4800. ship-pr step 4 pins its merge to this with --match-head-commit, so a push between
+        step 3b's reading and the merge makes GitHub refuse instead of merging a head nothing certified.
+        Runs that disagree name no single head, so nothing is pinned (step 3b's own gates still apply);
+        an unreadable or malformed value is never passed to gh as a pin.
+    #>
+    param([AllowEmptyCollection()][string[]]$HeadShas = @())
+
+    $shas = @($HeadShas | ForEach-Object { "$_".Trim().ToLowerInvariant() } | Where-Object { $_ })
+    if ($shas.Count -eq 0) { return '' }
+    if (@($shas | Where-Object { $_ -notmatch '^[0-9a-f]{40}$' }).Count -gt 0) { return '' }
+    $distinct = @($shas | Sort-Object -Unique)
+    if ($distinct.Count -ne 1) { return '' }
+    return $distinct[0]
+}
+
 function Test-IsFoldOnlyCommit {
     <#
     .SYNOPSIS
