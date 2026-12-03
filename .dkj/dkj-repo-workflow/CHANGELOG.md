@@ -2,7 +2,241 @@
 
 ## [Unreleased]
 
-**12 / 12 minor entries** <!-- pending-tally -->
+**20 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4765-store-neutral-manuals · 20261203-123917Z
+
+Astrid's and Hugo's manuals now describe `agenda-sync`, `inbox-sweep` and `log-mental-block` as
+working on the hub whichever store it is (Notion or a markdown vault), with their settings found as
+`settings-lookup.md` says, instead of as Notion-only.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose hub is a vault no longer has Astrid or Hugo conclude from their own manual that
+these skills need Notion, and stop or look for Notion instead of running them.
+
+**Score:** 2
+
+#### Pull Request
+
+Astrid's and Hugo's manuals describe the vault-capable skills store-neutrally
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4771](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4771)
+
+---
+
+### DEPLOY: docs/4764-git-line-only-in-repo · 20261203-123350Z
+
+Ian and Onyx no longer carry a `git status` + `git branch` step they cannot run: the branch rule now
+applies only where the brain lives in the repo, the main thread runs the check before deploying them, and
+a vault or Notion store has no branch
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md),
+[`specialist-04-04-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-04-manual.md), #4764).
+
+**Score:** 1 -- it prevents Ian or Onyx stalling on a git step their tools refuse, or looking for a
+branch on a store outside the repo.
+
+#### What makes this deploy extra special
+
+A lifehub user whose hub lives in a vault or Notion no longer sees Ian or Onyx ask about a branch.
+
+**Score:** 1
+
+#### Pull Request
+
+Ian and Onyx: the branch check applies only where the brain lives in the repo
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4770](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4770)
+
+---
+
+### DEPLOY: fix/4762-references-hand-back-on-vault · 20261203-121812Z
+
+A specialist told to keep its references itself (the shared `knowledge-lookup` block, and Rutger's
+own pages) now hands a row back to whoever places its material when it cannot **write** to the store,
+and the text says plainly that a markdown vault is such a store for a specialist without `Write` or
+`Edit`. Before, *cannot reach* read as satisfied by being able to read the vault.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose References store is a vault gets new reference rows from Fiona, Hugo and Rutger
+handed to Ian to place, as the playbook now says, without a repo lens having to override the shared
+instruction.
+
+**Score:** 2
+
+#### Pull Request
+
+A specialist without a file tool hands its reference rows back on a vault store
+
+Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #4769](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4769)
+
+---
+
+### DEPLOY: feat/4759-issues-sweep-waits-on · 20261203-121404Z
+
+`obsidian-issues-sweep` honours a dependency between hub issues: where the settings name a waits-on
+property, an issue linking another that is still open is skipped and reported as waiting, so a sweep on a
+second machine no longer works it first
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep/SKILL.md), #4759).
+
+**Score:** 2 -- an ordering between two issues was expressible only by holding one back by hand.
+
+#### What makes this deploy extra special
+
+A lifehub user can mark a hub issue as waiting on another by naming a waits-on property in the sweep's
+settings; without it nothing changes.
+
+**Score:** 2
+
+#### Pull Request
+
+obsidian-issues-sweep honours a waits-on property between issues
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4768](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4768)
+
+---
+
+### DEPLOY: feat/4758-agenda-gift-ideas · 20261203-115737Z
+
+Astrid's `agenda` skill now connects the Agenda to a lifehub's gift-ideas store, where the settings name
+one: before a birthday or another gift occasion it proposes thinking of an idea when none is chosen or
+bought yet, and after the date it asks for each bought idea whether it was given, setting *given* and
+the date only on the owner's yes.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner's gift history fills itself as the birthdays pass, instead of staying empty.
+
+**Score:** 3
+
+#### Pull Request
+
+The agenda skill asks for a gift idea before a birthday, and marks a gift as given after it
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4767](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4767)
+
+---
+
+### DEPLOY: docs/4774-shorten-skill-descriptions · 20261203-114926Z
+
+Eleven of the longest model-invocable skill descriptions are shortened to about 150 characters each, so
+check 48's sum drops from ~9,910 to ~9,120 of its 10,000 ceiling and the next new skill fits without
+trimming somebody else's (#4774).
+
+**Score:** 2 -- it frees about 790 characters of the listing budget, which was full enough that every new
+skill had to shorten another one in its own branch.
+
+#### What makes this deploy extra special
+
+N/A -- each skill still triggers on the same phrases; only its one-line listing text is shorter.
+
+**Score:** N/A
+
+#### Pull Request
+
+Shorten the longest model-invocable skill descriptions to free the listing budget
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #4776](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4776)
+
+---
+
+### DEPLOY: docs/4757-name-stands-alone · 20261203-114749Z
+
+Ian's manual now has the rule that a dossier name says on its own what it is about, read with no path
+beside it: a generic word such as *Considerations* or *Products* gets its subject folded in
+(AI › AI-products). *No word twice in a dossier's path* (#4380) makes that its one exception, and
+the two-word limit counts a closed compound as one word.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose dossiers are found through search, the quick switcher, links and the graph view
+gets names Ian creates that are readable there, instead of a row of identical *Setup* and *Sources*
+entries that only make sense inside their folder.
+
+**Score:** 2
+
+#### Pull Request
+
+A dossier name says on its own what it is about
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4766](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4766)
+
+---
+
+### DEPLOY: docs/4755-one-place-per-person · 20261203-113104Z
+
+Ian's manual now gives a person one place in a life hub, their person dossier: another store names them
+with a relation, stable per-person facts (gift occasions, wish list) are a section of that dossier rather
+than a `Gifts <person>` child, and the gift-ideas store is grouped by year of its added date instead of
+per recipient
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4755).
+
+**Score:** 2 -- it replaces the per-recipient folders of #4667 and the gifts child dossier of #4504,
+which made one person exist three times in a consumer hub.
+
+#### What makes this deploy extra special
+
+A lifehub user's gift ideas are filed by year and linked to the person's dossier; an existing vault
+keeps its per-person folders until the owner moves them.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a person has one place in the hub, their person dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4761](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4761)
+
+---
+
+### DEPLOY: feat/4756-empty-dossier-layer · 20261203-111457Z
+
+Ian (lifehub) now treats an intermediate dossier layer with no text of its own and fewer than two
+dossiers under it as one that does not exist: its children move up to the layer above, and the empty
+layer is archived rather than deleted. A root of the tree is exempt.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's dossier tree stops growing paths of empty layers that only hold one child.
+
+**Score:** 2
+
+#### Pull Request
+
+A dossier layer with no own text and fewer than two children does not exist
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4760](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4760)
+
+---
 
 ### DEPLOY: feat/4753-nested-store-grouping · 20261203-104052Z
 
