@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**18 / 19 minor entries** <!-- pending-tally -->
+**19 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4764-git-line-only-in-repo · 20261203-123350Z
+
+Ian and Onyx no longer carry a `git status` + `git branch` step they cannot run: the branch rule now
+applies only where the brain lives in the repo, the main thread runs the check before deploying them, and
+a vault or Notion store has no branch
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md),
+[`specialist-04-04-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-04-manual.md), #4764).
+
+**Score:** 1 -- it prevents Ian or Onyx stalling on a git step their tools refuse, or looking for a
+branch on a store outside the repo.
+
+#### What makes this deploy extra special
+
+A lifehub user whose hub lives in a vault or Notion no longer sees Ian or Onyx ask about a branch.
+
+**Score:** 1
+
+#### Pull Request
+
+Ian and Onyx: the branch check applies only where the brain lives in the repo
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4770](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4770)
+
+---
 
 ### DEPLOY: fix/4762-references-hand-back-on-vault · 20261203-121812Z
 
