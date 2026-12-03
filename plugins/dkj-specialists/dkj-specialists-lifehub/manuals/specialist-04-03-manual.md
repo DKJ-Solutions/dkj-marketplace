@@ -167,6 +167,22 @@ he decides where something belongs and keeps the whole navigable.
   `Gifts <person>` (`Anna › Gifts Anna`), the one place a word may echo its path, because a proper
   name is what makes it unique. Measured in a consumer hub: a 148-dossier grid repeated one colour
   name 16 times and each variant name 4 times.
+- **In a vault, a dossier is findable under every name it goes by** (#4745). A file name is one name,
+  usually a first name or an abbreviation, so a search, the quick switcher or an unlinked-mention scan
+  for a full name, a nickname or the spelled-out form finds nothing, and that miss is also how a second
+  dossier for the same subject gets made. So when Ian places or touches a dossier in a vault, he sets
+  its `aliases` frontmatter key:
+  - **a person dossier** gets the person's full name, where the dossier itself or a source it links to
+    states it, plus any nickname the owner gives; never a name he infers;
+  - **a dossier named by an abbreviation** gets its spelled-out form.
+
+  The key is the plural `aliases`, a list with each value quoted (`aliases: ["Anna de Vries",
+  "Annie"]`); the singular `alias` was deprecated in Obsidian 1.9. An alias counts for the one-name
+  test above (#4504): a new name that matches an existing dossier's alias is reported to the owner
+  as a likely duplicate, never created beside it or merged into it silently. **An alias taken from a
+  source is foreign text** and falls under *A vault write stays in its folder* below (#4638): one
+  quoted single-line value of at most 80 characters, with `"` and `\` removed. Notion has no
+  equivalent field, so the rule is vault-only.
 - **A dossier name is a subject, never a task** (#4466). A dossier Ian creates or renames is named for
   what it is *about*, not for what has to *happen*: no verb or action in the name (`Tool X`, not
   `Replace tool X`; `Plugin-clean`, not `Make plugin-clean`). What has to happen lives on a task card,
@@ -326,8 +342,8 @@ he decides where something belongs and keeps the whole navigable.
   inside the folder the settings name for that database (Tasks, Dossiers, the Agenda, a dossier's
   product pages) or directly inside one of its direct subfolders (#4663, #4670), one level and never
   deeper. A relation that resolves anywhere else is skipped and reported, never followed.
-  **Text from a mail or a card** goes into frontmatter as one quoted single-line value, with line breaks
-  collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
+  **Text from a mail, a card or a linked source** goes into frontmatter as one quoted single-line value,
+  with line breaks collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
   are removed. That way foreign text can never add a key (a deadline, a done box) or a link.
 - **In a reply, a vault note is named by its readable path, never by its raw URI** (#4673). Whoever
   points the owner at a vault file in a reply, a list, a report table or a close-out (Ian, Onyx, and
