@@ -1,7 +1,7 @@
 ---
 name: notify-live
 description: >-
-  Tell the Asana tasks of the issues a store release carried that their work is now live. Use right after a release has gone live and been cut, or with -Issue -LiveSince right after an urgent push outside the release.
+  Tell a store release's Asana tasks their work is live. Use right after a release went live and was cut, or after an urgent push outside one.
 ---
 
 # notify-live -- the message after the release

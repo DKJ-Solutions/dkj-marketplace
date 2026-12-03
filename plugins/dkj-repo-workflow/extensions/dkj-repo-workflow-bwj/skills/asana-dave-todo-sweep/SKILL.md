@@ -1,7 +1,7 @@
 ---
 name: asana-dave-todo-sweep
 description: >-
-  Triage the session account's own cards in the board's "1. Todo" column, top to bottom, one at a time: intake, issue, card to "2. In Progress". Builds nothing; asana-dave-inprogress-sweep does. Use for "sweep my Asana todo" or "triage my Asana tasks".
+  Triage the session account's own "1. Todo" Asana cards one at a time into issues; builds nothing. Use for "sweep my Asana todo" or "triage my Asana tasks".
 ---
 
 # asana-dave-todo-sweep -- the owner's Todo column, triaged one card at a time

@@ -1,7 +1,7 @@
 ---
 name: inbox-sync
 description: >-
-  Make one task card in a life hub (Notion or markdown vault) per Gmail thread that asks the owner to act, deduplicated on Mail ID, leaving Gmail untouched; runs unattended too. Use for /inbox-sync or "turn my mail into tasks".
+  Turn Gmail threads that ask the owner to act into life-hub task cards (Notion or vault), deduplicated. Use for /inbox-sync or "turn my mail into tasks".
 ---
 
 # /inbox-sync: one card per mail that asks for action

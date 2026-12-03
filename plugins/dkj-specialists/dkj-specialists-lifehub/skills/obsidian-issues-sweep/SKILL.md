@@ -1,7 +1,7 @@
 ---
 name: obsidian-issues-sweep
 description: >-
-  Work off the life hub's open issues (markdown vault or Notion database) like an issues sweep: verify, fix, close each with a reason. Use for /obsidian-issues-sweep, "sweep the hub issues" or "work off the vault issues".
+  Work off the life hub's open issues (vault or Notion): verify, fix, close each with a reason. Use for /obsidian-issues-sweep or "sweep the hub issues".
 ---
 
 # /obsidian-issues-sweep: the hub's Issues, worked off
