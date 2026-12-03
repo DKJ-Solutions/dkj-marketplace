@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Inbound #4803: a store may choose its grouping per row by the row's state. Doc-only: Ian's manual
+defines the grouping table, and the three task skills read, write and move under it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual, *A store may declare a grouping*: the conditional grouping (grouping table, first
+  match wins, a default), the read reaching every folder the table can select, and a move when a write
+  changes which condition a row matches.
+- [x] `tasks-to-dossier`: step 0 names the grouping, a new step 3.4 moves a processed card through
+  `vault-move` after the log line and the tick, and the hard limits and the report admit the move.
+- [x] `task-phases` and `inbox-sync`: a copied or new card lands in the folder its state selects.
 
 ### TEST
 
+- [x] Read the diff against the issue's three asks; dropped a recovery clause in step 3.4 that step 1
+  never fetches for. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4803-conditional-store-grouping
 
-**Score:**
+A life-hub store can now pick its folder per card by the card's state, through a grouping table in the
+hub's settings: a condition (a checkbox set, a select value) mapped to a grouping, first match wins,
+with a default for the rest. `tasks-to-dossier` moves a card into its new folder the moment it logs it,
+through `vault-move`, so a processed task can go to a year folder while open ones stay grouped by area.
+`task-phases` and `inbox-sync` write new and copied cards under the same table.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner whose done tasks pile up between the open ones can have them filed away per year
+automatically, without the open cards moving every day.
+
+**Score:** 3
 
 #### Pull Request
 

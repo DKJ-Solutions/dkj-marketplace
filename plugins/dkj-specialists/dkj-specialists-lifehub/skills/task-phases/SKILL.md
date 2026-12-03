@@ -88,7 +88,9 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    deadline is the original's deadline one year on, day and month unchanged (29 February becomes
    28 February). Its phase comes from the table in step 2. The page body of the original is not copied:
    its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern
-   from the title and the new date, and it lands directly in the Tasks folder or is not written (*A vault
+   from the title and the new date, and it lands directly in the Tasks folder, or in the folder the store's grouping selects for the copy's own
+   (reset) state where the settings declare a grouping table (*A store may declare a grouping*, Ian's manual,
+   #4803), or is not written (*A vault
    write stays in its folder*, Ian's manual: the allowed characters, an existing name, the escaping).
 3. **In a vault, list the copy on its dossier as well.** A vault relation is one-way, so a copy with a
    Dossier is also added to the task list on that dossier file (the key the settings name), or the
