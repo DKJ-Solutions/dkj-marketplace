@@ -60,7 +60,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 function Write-PickVerdict {
-    param([bool]$Picked, [string]$Reason, [string]$Pr = '', [string]$Branch = '', [string]$Sha = '')
+    param([bool]$Picked, [string]$Reason, [string]$Pr = '', [string]$Branch = '', [string]$Sha = '', [string]$Batch = '')
 
     $value = if ($Picked) { 'true' } else { 'false' }
     Write-Host "merge-on-green: picked=$value -- $Reason"
@@ -71,6 +71,9 @@ function Write-PickVerdict {
         # The head commit the verdict was formed on (#2338): the runner refuses to run anything from a
         # checkout that is not this commit, so a push after the pick cannot bring new code with it.
         Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "sha=$Sha"
+        # EVERY ELIGIBLE PULL REQUEST, lowest number first, for the batch lap (#4789): 'number:sha,...', and
+        # empty below two. The picked one is always the first member, so the batch's order is the ship order.
+        Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "batch=$Batch"
     }
 }
 
@@ -99,6 +102,7 @@ Set-Location $RepoRoot
 # request, and this is the file that strips the format characters git itself accepts.
 . (Join-Path $PSScriptRoot '..\lib\ref-print-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\merge-on-green-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\merge-batch-lib.ps1')
 $configPath = Join-Path $RepoRoot 'scripts\repo-config.ps1'
 if (Test-Path -LiteralPath $configPath) { . $configPath }
 
@@ -257,5 +261,7 @@ if ($pick.Branch -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._/-]*$') {
     exit 0
 }
 
-Write-PickVerdict -Picked $true -Reason "PR #$($pick.Number) on '$($pick.Branch)' is owed a merge -- handing it to ship-pr" -Pr $pick.Number -Branch $pick.Branch -Sha $pick.Sha
+$batch = ConvertTo-MergeBatchCandidateText -Verdicts $verdicts
+if ($batch) { Write-Host "merge-on-green: $(@($batch -split ',').Count) pull requests are eligible at once -- the batch lap may certify them in one CI run (#4789)" }
+Write-PickVerdict -Picked $true -Reason "PR #$($pick.Number) on '$($pick.Branch)' is owed a merge -- handing it to ship-pr" -Pr $pick.Number -Branch $pick.Branch -Sha $pick.Sha -Batch $batch
 exit 0

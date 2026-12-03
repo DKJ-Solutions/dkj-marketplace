@@ -44,10 +44,16 @@ permissions:
 # turned on and reverted the same day, because GitHub performs NO server-side base-sync of a PR branch
 # outside a queue. A queue tests each entry against the PROJECTED merge (trunk tip + the entries ahead
 # of it), so staleness is gone by construction rather than blocked harder.
+#
+# AND A PUSH TO merge-batch/** RUNS IT TOO -- issue #4789, the batch lap. The merge-on-green sweep pushes
+# every armed PR that went green together onto 'main' as one such branch, and this run certifies them all
+# at once; ship-pr's step 3b and the merge-commit certificate below read its `lint-en-tests` off the batch
+# tip. It is the queue's projected merge, built without the queue (merge-batch-lib.ps1). Its subject is
+# 'batch: #N', so neither the fold skip nor the merge-commit skip matches it: the suites run in full.
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'merge-batch/**']
   merge_group:
 
 # TWO GROUPING RULES IN ONE KEY: a PR is keyed on its REF, everything else on its own COMMIT.
@@ -512,7 +518,7 @@ jobs:
           git config user.email "ci@users.noreply.github.com"
           $suites = @('unfolded-entry-gate', 'fold-changelog', 'verify-pushed-merges', 'repo-settings-gate',
                       'merge-on-green-lib', 'ship-pr-trusted-root', 'verify-resolved-issues', 'native-capture',
-                      'adopt-ci-floor', 'branch-entry-gate', 'always-on-budget')
+                      'adopt-ci-floor', 'branch-entry-gate', 'always-on-budget', 'merge-batch-lib')
           $failed = @()
           foreach ($s in $suites) {
             Write-Host "=== $s"

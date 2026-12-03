@@ -627,7 +627,7 @@ $shipJob = $shipJobMatch.Value
 $checkoutCount = @([regex]::Matches($shipJob, 'uses:\s*actions/checkout@')).Count
 Assert-True ($checkoutCount -eq 2) "exactly two actions/checkout steps in the ship job ($checkoutCount found)"
 $fileCheckoutCount = @([regex]::Matches($flowRaw, 'uses:\s*actions/checkout@')).Count
-Assert-True ($fileCheckoutCount -eq 4) "four actions/checkout steps in the file: pick, merged-result, and the ship job's two ($fileCheckoutCount found)"
+Assert-True ($fileCheckoutCount -eq 6) "six actions/checkout steps in the file: pick, merged-result, the batch job's two (#4789) and the ship job's two ($fileCheckoutCount found)"
 Assert-True ($flowRaw -match "path:\s*trusted-main") 'the trunk is checked out into its own directory'
 Assert-True ($flowRaw -match "path:\s*pr-branch") 'the PR head is checked out into a SEPARATE directory'
 # NEITHER TREE PERSISTS A CREDENTIAL TO DISK -- both checkouts opt out, so a git config on either tree
@@ -726,12 +726,26 @@ Assert-True ($mrJob -match '-File scripts/lint/check-always-on-budget\.ps1') 'an
 Assert-True ($mrJob -notmatch '\|\s*Out-File' -and $mrJob -match 'UTF8Encoding \$false') 'its outputs are written without a BOM'
 Assert-True ($mrJob -match 'verdict=\$Verdict' -and $mrJob -match 'head=\$env:PICKED_SHA' -and $mrJob -match 'main=\$main') 'it hands over the verdict and the SHA pair it was reached on'
 
-Assert-True ($shipJob -match '(?m)^    needs: \[pick, merged-result\]\s*$') 'the ship job waits for both'
+Assert-True ($shipJob -match '(?m)^    needs: \[pick, merged-result, batch\]\s*$') 'the ship job waits for all three'
 Assert-True ($shipJob -match '(?m)^    if: \$\{\{ !cancelled\(\) && needs\.pick\.result == ''success'' && needs\.pick\.outputs\.picked == ''true'' \}\}\s*$') `
     'and is not held by a failed or skipped merged-result job -- no verdict is a lap, not a stalled merge'
 foreach ($k in @('verdict', 'head', 'main')) {
     Assert-True ($shipStep -match ("DKJ_MERGED_RESULT_$($k.ToUpper()):\s*\`$\{\{\s*needs\.merged-result\.outputs\.$k\s*\}\}")) "the Ship it step hands ship-pr the merged-result $k through env:"
 }
+
+Write-Host ''
+Write-Host 'The batch job: builds from the trusted tree, pushes with an ephemeral PAT, never ships (issue #4789)' -ForegroundColor Cyan
+
+$batchJobMatch = [regex]::Match($flowRaw, '(?ms)^  batch:\s*\n.*?(?=^  [A-Za-z][\w-]*:\s*$|\z)')
+Assert-True $batchJobMatch.Success 'the batch job is found as its own block'
+$batchJob = $batchJobMatch.Value
+Assert-True ($batchJob -match '(?m)^    needs: pick\s*$') 'it runs after the pick'
+Assert-True ($batchJob -match 'trusted-main/scripts/ci/build-merge-batch\.ps1') 'it runs the builder out of the trusted trunk'
+Assert-True ($batchJob -notmatch 'ship-pr\.ps1') 'and never ships anything itself'
+Assert-True ($batchJob -match 'BATCH_CANDIDATES:\s*\$\{\{\s*needs\.pick\.outputs\.batch\s*\}\}' -and $batchJob -notmatch '(?m)^\s+run:.*\$\{\{') 'the candidate list reaches the shell through env:, never through ${{ }} in run:'
+Assert-True ($batchJob -match 'GIT_CONFIG_VALUE_0' -and $batchJob -match "PUSH_TOKEN = ''") 'the push credential is environment-only, and the raw token is cleared before the builder runs'
+Assert-True ($shipJob -match 'batched:\s*\$\{\{\s*steps\.ship\.outputs\.batched\s*\}\}') 'the ship job exposes a batched merge'
+Assert-True ($flowRaw -match 'Get-MergeBatchWakeVerdict') 'and a batched merge wakes the next sweep through its own verdict'
 
 Write-Host ''
 Write-Host 'Git actually honours the extracted triplet -- local-only, no network (Tycho #18, item 1)' -ForegroundColor Cyan

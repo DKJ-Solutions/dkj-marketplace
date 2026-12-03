@@ -57,8 +57,39 @@ Set-Location $RepoRoot
 . (Join-Path $PSScriptRoot '..\lib\seam-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\entry-scaffold-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\ci-merge-skip-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\merge-on-green-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\merge-batch-lib.ps1')
 $configPath = Join-Path $RepoRoot 'scripts\repo-config.ps1'
 if (Test-Path -LiteralPath $configPath) { . $configPath }
+
+function Get-BatchSuiteSkip {
+    <#
+    .SYNOPSIS
+        Issue #4789's second way to the skip: THIS merge commit's tree is a merge-batch/* tip's tree, apart
+        from the changelog and branch documents, and that tip's '$checkName' is green. Returns the reason
+        string when it holds, '' otherwise.
+
+    .DESCRIPTION
+        A batch member's own certificate is stale by construction -- the earlier members landed after it --
+        so the PR-based test above refuses every batched merge. What the batch run tested is a TREE, and
+        the merge of the last member reproduces it exactly, folds aside; so the question asked here is the
+        direct one, whose tree is this, rather than one about timestamps. A member before the last differs
+        from the tip by the members still to come and is not skipped, which is right: that tree was never
+        run as such. Fails closed: any read that does not succeed leaves the suites running.
+    #>
+    try {
+        $seams = Get-MergeBatchFoldSeams -RepoRoot $RepoRoot
+        if ($null -eq $seams) { return '' }
+        foreach ($tip in @(Get-MergeBatchTips -Remote 'origin')) {
+            $fetch = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('fetch', '--quiet', '--no-tags', 'origin', $tip.Ref)
+            if ($fetch.ExitCode -ne 0) { continue }
+            if (-not (Test-MergeBatchTreesFoldEqual -Left 'HEAD^{tree}' -Right "$($tip.Sha)^{tree}" -Seams $seams)) { continue }
+            if ((Get-MergeBatchCheckStateFor -Repo $repo -Sha $tip.Sha -RequiredNames @($checkName)) -ne 'green') { continue }
+            return "this tree is batch $($tip.Sha.Substring(0, 8))'s tree apart from the changelog and branch documents, and '$checkName' is green there (#4789)"
+        }
+    } catch { }
+    return ''
+}
 
 # ONLY A 'merge: ' PUSH TO main IS IN SCOPE. A PR run, a merge_group entry, a 'fold:' push, or an
 # ordinary push whose subject this repo never writes all leave the suites step's own `if:`
@@ -179,5 +210,9 @@ if ($newMainCommits.Count -gt 0) {
 
 $staleVerdict = Get-StaleCertificateVerdict -NewMainCommits $newMainCommits -ExemptCommits $foldExemptCommits
 $verdict = Get-MergeCommitSuiteSkipVerdict -RequiredCheckOutcome $outcome -CertifyingRunFound $certifyingRunFound -StaleVerdict $staleVerdict
+if (-not $verdict.Skip -and $staleVerdict.Stale) {
+    $batchSkip = Get-BatchSuiteSkip
+    if ($batchSkip) { Write-MergeSkipVerdict -Skip $true -Reason $batchSkip; exit 0 }
+}
 Write-MergeSkipVerdict -Skip $verdict.Skip -Reason $verdict.Reason
 exit 0
