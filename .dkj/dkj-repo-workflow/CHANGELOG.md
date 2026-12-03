@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**7 / 7 minor entries** <!-- pending-tally -->
+**8 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4745-dossier-aliases · 20261203-005626Z
+
+Ian's manual now has him set `aliases` on a vault dossier: a person dossier gets the person's full
+name where the dossier or a linked source states it plus any nickname the owner gives, and a dossier
+named by an abbreviation gets its spelled-out form; an alias also counts for the one-name test
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4745).
+
+**Score:** 1 -- it prevents a duplicate dossier made under a second name, which a consumer vault
+risked because no dossier carried an alias and the quick switcher found a person by first name only.
+
+#### What makes this deploy extra special
+
+A lifehub user on a markdown vault finds a person dossier by full name or nickname once Ian has placed
+or touched it; a Notion hub is unchanged.
+
+**Score:** 1
+
+#### Pull Request
+
+Ian: a vault dossier carries aliases for its other names
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4748](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4748)
+
+---
 
 ### DEPLOY: feat/4742-ian-split-full-folder · 20261203-004511Z
 
