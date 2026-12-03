@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**15 / 16 minor entries** <!-- pending-tally -->
+**16 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4758-agenda-gift-ideas · 20261203-115737Z
+
+Astrid's `agenda` skill now connects the Agenda to a lifehub's gift-ideas store, where the settings name
+one: before a birthday or another gift occasion it proposes thinking of an idea when none is chosen or
+bought yet, and after the date it asks for each bought idea whether it was given, setting *given* and
+the date only on the owner's yes.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner's gift history fills itself as the birthdays pass, instead of staying empty.
+
+**Score:** 3
+
+#### Pull Request
+
+The agenda skill asks for a gift idea before a birthday, and marks a gift as given after it
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4767](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4767)
+
+---
 
 ### DEPLOY: docs/4774-shorten-skill-descriptions · 20261203-114926Z
 
