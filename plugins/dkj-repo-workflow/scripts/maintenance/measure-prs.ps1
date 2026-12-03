@@ -53,6 +53,7 @@ $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..\lib\native-capture-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\repo-root-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\command-probe-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\measure-prs-lib.ps1')
 
 if (-not $RepoRoot) {
@@ -74,8 +75,8 @@ $trunk = 'main'
 $configPath = Join-Path $RepoRoot 'scripts\repo-config.ps1'
 if (Test-Path -LiteralPath $configPath -PathType Leaf) {
     try { . $configPath } catch { Write-Verbose "repo-config.ps1 did not load: $($_.Exception.Message)" }
-    if (-not $Repo -and (Get-Command Get-RepoName -ErrorAction SilentlyContinue)) { try { $Repo = Get-RepoName } catch { $Repo = '' } }
-    if (Get-Command Get-TrunkBranchName -ErrorAction SilentlyContinue) { try { $t = Get-TrunkBranchName; if ($t) { $trunk = $t } } catch { Write-Verbose 'Get-TrunkBranchName did not answer; using main.' } }
+    if (-not $Repo -and (Test-FunctionDefined 'Get-RepoName')) { try { $Repo = Get-RepoName } catch { $Repo = '' } }
+    if (Test-FunctionDefined 'Get-TrunkBranchName') { try { $t = Get-TrunkBranchName; if ($t) { $trunk = $t } } catch { Write-Verbose 'Get-TrunkBranchName did not answer; using main.' } }
 }
 
 # A PR title is free text anybody can write on a public tracker, so control characters (a terminal escape
