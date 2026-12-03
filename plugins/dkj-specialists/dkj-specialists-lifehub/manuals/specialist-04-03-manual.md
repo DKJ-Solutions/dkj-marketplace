@@ -76,6 +76,20 @@ he decides where something belongs and keeps the whole navigable.
     explorer, while a Bases table over the folder is unaffected, since `file.inFolder` counts subfolders.
     Moving 77 flat Agenda rows into subfolders under a flat read would make the next unattended sync
     miss every row and create a duplicate of each.
+  - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
+    threshold is the owner's preference, not a constant: it is a number of notes directly in one
+    folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it
+    without a code change. No threshold named means this rule is off. Above it, Ian splits the folder
+    into subfolders along a field that never changes (a branch of the hierarchy, a select field, or
+    the year), the same way *A store may declare a grouping* above does it, and names that grouping in
+    the settings so every later write follows it. **A year folder ends a grouping and never counts as
+    full.** **A split never puts a row past what a read reaches**: a store's read goes one level deep,
+    so a store folder is split once, and a group subfolder that grows past the threshold is reported to
+    the owner rather than split again. A dossier tree is walked, not read one level deep, so a dossier
+    area splits along its own hierarchy. Measured in a consumer vault: 60 notes directly in one dossier
+    area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
+    flagged folders above 300, a threshold chosen for logbooks read through a table rather than browsed.
+    That consumer uses 30, about one screen.
   - **A gift idea is filed in its recipient's subfolder** (#4667): `<gift database>/<recipient>/<idea>.md`,
     the folder named exactly as the recipient is spelled in the idea's *for whom* property, and a new
     recipient simply gets a new folder. Flat, a second recipient turns the folder into a mixed list where

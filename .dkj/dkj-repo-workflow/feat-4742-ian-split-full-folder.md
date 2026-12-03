@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Issue #4742 (feature-inbound): Ian's manual says when a browsed folder is too full, at a threshold the
+hub declares, and how he splits it along a stable field.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): a new hard rule beside *A store may declare a
+  grouping* -- the threshold lives in the consumer's settings (none named = off), the split follows the
+  grouping rule and is recorded in the settings, a year folder never counts as full, and a split never
+  puts a row past the one-level read (a full group subfolder is reported, a dossier area splits along
+  its own hierarchy).
 
 ### TEST
 
+- [x] Manual text only; the lint and test gates run in `ship-pr` and CI.
+
 ### DEPLOY: feat/4742-ian-split-full-folder
 
-**Score:**
+Ian now keeps a folder a person browses within one screen: above a threshold the hub's settings name, he
+splits it into subfolders along a field that never changes, as the grouping rule already describes, and
+records that grouping. A year folder never counts as full, and a split never puts a row past the
+one-level read, so a full group subfolder is reported instead of split again
+([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4742).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner who names a threshold (about 30 notes is one screen in Obsidian's file explorer) gets
+folders that fit one screen instead of a dossier area that scrolls for two; an owner who names none sees
+no change.
+
+**Score:** 2
 
 #### Pull Request
 
