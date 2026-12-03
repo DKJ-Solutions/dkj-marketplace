@@ -46,7 +46,7 @@ small-change lane: a manual is shared core, so Edith and Sebastian review.
 ### CREATE
 
 - [x] Ian's manual: the aliases rule for a person dossier and an abbreviated dossier, and an alias
-      counting for the "a dossier name occurs only once" test
+      counting for the one-name test (#4504)
 
 ### TEST
 
