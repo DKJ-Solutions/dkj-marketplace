@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**7 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4782-update-name-starts-with-date · 20261203-143720Z
+
+In a vault, an Update's file name now begins with the date from its own date property
+(`YYYY-MM-DD <what happened>`): Ian's manual states it for every writer of the updates store, with an
+old name renamed through `vault-move` so its links follow, and `inbox-sweep` names a new Update that way.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's updates folder sorts by date in the file explorer, with no stray names at the end.
+
+**Score:** 2
+
+#### Pull Request
+
+An Update's file name begins with its date: YYYY-MM-DD what happened
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4788](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4788)
+
+---
 
 ### DEPLOY: docs/4780-task-card-is-owners-work · 20261203-142118Z
 
