@@ -52,7 +52,7 @@ he decides where something belongs and keeps the whole navigable.
     in the vault's rules folder** the consumer names, whatever the file: the same page's
     [rules-folder section](../skills/agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there)
     says what is refused and the one line he reports instead (#4731).
-  - **A store may declare a grouping, and every read of a store is recursive, one level deep** (#4670,
+  - **A store may declare a grouping, and every read of a store is recursive, as deep as its grouping goes** (#4670,
     generalising #4663). **The grouping** is named per store in the consumer's settings, as one of: a
     select field of the row (the subfolder is its value), the year of a date field (`<year>`), or a
     derived field the consumer computes (for example a dossier's root area, the top of its parent chain,
@@ -62,15 +62,22 @@ he decides where something belongs and keeps the whole navigable.
     consumer's facts name as one. A date-year grouping fits a row whose date rolls forward (a yearly
     agenda item) badly, since the row would move every year; a stable field is the better choice, and
     that choice is the consumer's.
-    **The read**: the files directly in the store folder plus those in its direct subfolders, for every
-    store and not only log stores, so a deduplication or an "is it already in the hub?" check never
-    misses a row by where it sits.
-    **The write**: a new row goes in `<store folder>/<group>/`, and the folder is made when it is
-    missing. When a writer changes the grouping field of an existing row (or, for a derived grouping, a
-    dossier's parent) it moves the file, a dossier's subtree with it, and updates every wikilink that
+    **A nested grouping** (#4753) is declared in the same settings: a first grouping and, per value of
+    it, an optional second one, either a date field by year (`<year>`) or a date field by month with a
+    declared folder-name pattern (for example `MM <month name>`). A store that only grows is grouped from
+    its first row, and a folder that outgrows one screen is split one level further this way instead of
+    left flat. Whether to nest, and by which field, is the consumer's choice.
+    **The read**: as deep as the store's grouping goes, for every store and not only log stores: the
+    files directly in the store folder plus those in its subfolders, one level deep, or two for a store
+    whose settings declare a nested grouping. A store without one is read exactly as before. So a
+    deduplication or an "is it already in the hub?" check never misses a row by where it sits.
+    **The write**: a new row goes in `<store folder>/<group>/`, or `<store folder>/<group>/<subgroup>/`
+    under a nested grouping, and the folder is made when it is missing. When a writer changes the grouping
+    field of an existing row (or, for a derived grouping, a dossier's parent), or the date a second level
+    is built from, it moves the file, a dossier's subtree with it, and updates every wikilink that
     carries the old path. Rows already elsewhere in the store stay valid and are not swept by a writer.
     A wikilink to a grouped row carries the subfolder in its path.
-    **The folder name** is built under the same rule as a file name (the bullet *A vault write
+    **The folder name**, a month folder included, is built under the same rule as a file name (the bullet *A vault write
     stays in its folder* below), because the value may derive from foreign text. A value that fails it is not
     used as a folder: the row goes nowhere new and is reported.
     Measured in a consumer vault: close to 400 Updates directly in one folder buried Obsidian's file
@@ -84,8 +91,10 @@ he decides where something belongs and keeps the whole navigable.
     into subfolders along a field that never changes (a branch of the hierarchy, a select field, or
     the year), the same way *A store may declare a grouping* above does it, and names that grouping in
     the settings so every later write follows it. **A year folder ends a grouping and never counts as
-    full.** **A split never puts a row past what a read reaches**: a store's read goes one level deep,
-    so a store folder is split once, and a group subfolder that grows past the threshold is reported to
+    full, and neither does a month folder.** **A split never puts a row past what a read reaches**: a
+    store's read goes one level deep, so a store folder is split once. A group subfolder that grows past
+    the threshold is split once more only by declaring a nested grouping for it in the settings, which
+    makes the read go two levels deep (#4753); a second-level subfolder past the threshold is reported to
     the owner rather than split again. A dossier tree is walked, not read one level deep, so a dossier
     area splits along its own hierarchy. Measured in a consumer vault: 60 notes directly in one dossier
     area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
@@ -205,6 +214,15 @@ he decides where something belongs and keeps the whole navigable.
   tools group and a page of account pictures). A catch-all sibling (`Ecosystem`, `Other`, `Misc`)
   signals a group that sorts on two axes at once, such as by vendor *and* by everything else. Pick one
   axis and re-sort the rest onto it.
+- **A layer earns its place, or it does not exist** (#4756). An intermediate dossier stays only if it
+  holds **its own text** or **at least two dossiers** under it. A layer with neither (a word of text and
+  one child, or none at all) only makes the path longer: measured in a consumer hub, two such layers
+  stacked a path four levels deep above two dossiers with content, and a cleanup that removed one left
+  the one below it. So when Ian places, moves or tidies, he checks the layer the change touches and the
+  layers above it: an empty layer's children move up to hang directly under its parent, and the empty
+  layer is **archived, not deleted**, so the step can be undone. The intermediate layer the previous
+  rule allows (one that names a kind) is held to the same test. **A root of the tree is exempt**: by the
+  hub's rules it has no text of its own, and it holds its place by being the root.
 - **A reference catalog holds what recurs, never a dated one-off** (#4503). Where the hub keeps a
   catalog database beside its dossiers (a list of things to do, places or events the owner can pick
   from, which is not about the owner the way a dossier is), and builds it as a tree like the dossiers,
@@ -348,7 +366,7 @@ he decides where something belongs and keeps the whole navigable.
   under that same rule, so it holds no `..` and no path separator. **The target** is a file directly
   inside the folder the settings name for that database (Tasks, Dossiers, the Agenda, a dossier's
   product pages) or directly inside one of its direct subfolders (#4663, #4670), one level and never
-  deeper. A relation that resolves anywhere else is skipped and reported, never followed.
+  deeper, except two levels where the settings declare a nested grouping for that store (#4753). A relation that resolves anywhere else is skipped and reported, never followed.
   **Text from a mail, a card or a linked source** goes into frontmatter as one quoted single-line value,
   with line breaks collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
   are removed. That way foreign text can never add a key (a deadline, a done box) or a link.
