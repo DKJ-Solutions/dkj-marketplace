@@ -374,7 +374,7 @@ he decides where something belongs and keeps the whole navigable.
   not list is invisible to every formula or view the dossier builds from that list, such as its next task.
 - **A vault write stays in its folder, and foreign text stays one value** (#4638). A title can come from
   a mail, a calendar event or a web post, so whoever writes a vault file from one (`inbox-sync`,
-  `task-phases`, `tasks-to-dossier`, `agenda-sync`, `agenda`, `inbox-sweep`, `ai-radar`, #4639) holds
+  `task-phases`, `tasks-to-dossier`, `agenda-sync`, `agenda`, `inbox-sweep`, `ai-radar`, #4639; `someday-round`, #4781) holds
   three lines. **The file name** is built from letters, digits, spaces, `-` and `_` only, at most
   80 characters, with no leading dot. A new file whose name already exists is not written; the report
   names it. **A subfolder name** from a grouping (*A store may declare a grouping*, #4670) is built
