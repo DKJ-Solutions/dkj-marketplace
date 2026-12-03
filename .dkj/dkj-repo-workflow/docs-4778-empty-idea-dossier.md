@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Issue #4778 (inbound): a consumer hub carried skeleton child dossiers with one word of text and
+status *Idea*, and the owner ruled that a dossier exists only once something is in it. Verified: Ian's
+manual carries #4756 (an empty intermediate layer does not exist) and nothing at leaf level. The ask's
+optional half, a validator check, is not taken here: the vault check script of #4773 is in flight on
+its own branch and is the place for it. Small-change lane: one manual, one rule.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new rule beside #4756 -- no dossier without content, an existing empty *Idea*
+  dossier becomes a line in its parent's text and is archived, not deleted; a person dossier (#4779)
+  and a dossier embedding a table or view are not empty
 
 ### TEST
 
+- [x] The rule sits directly under #4756's and points back at it; the manual's lint runs in ship-pr's
+  gate
+
 ### DEPLOY: docs/4778-empty-idea-dossier
 
-**Score:**
+Ian's manual now holds that a dossier exists only once something is in it: an idea for a topic is a
+line in its parent's text or a task card, and an existing empty *Idea* dossier (no children, next to no
+text) has its name moved to its parent's text and is archived, not deleted. A person dossier and a
+dossier embedding a table or view are not empty.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner no longer finds Ian creating skeleton dossiers ahead of time, which look like topics in
+the file explorer while holding nothing, and Ian tidies the ones already there.
+
+**Score:** 2
 
 #### Pull Request
 
