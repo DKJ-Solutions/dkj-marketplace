@@ -88,7 +88,9 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from
    a mail, so it is foreign text**: the file name, the folder it lands in, a dossier it is added to and
    every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value*
-   in Ian's manual. A name that already exists is not overwritten. The card's properties are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
+   in Ian's manual. Where the Tasks settings declare a grouping table, a new card lands in the folder its
+   state selects, the default grouping for a card that is open and unprocessed (*A store may declare a
+   grouping*, Ian's manual, #4803). A name that already exists is not overwritten. The card's properties are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 3. **Read the card back** (and in a vault the dossier file it was added to) before counting it.
 
 ## Hard limits for an unattended run

@@ -67,14 +67,25 @@ he decides where something belongs and keeps the whole navigable.
     declared folder-name pattern (for example `MM <month name>`). A store that only grows is grouped from
     its first row, and a folder that outgrows one screen is split one level further this way instead of
     left flat. Whether to nest, and by which field, is the consumer's choice.
+    **A conditional grouping** (#4803) is declared in the same settings as a **grouping table**: an
+    ordered list of rows, each a **condition on the row** (a checkbox set, a select field holding a given
+    value) mapped to a grouping, plus a **default** grouping for a row that matches none, the way
+    `agenda-sync` maps a recurrence value to a subfolder. **The first matching condition wins**, top to
+    bottom, so the order is the owner's; a row that matches none takes the default, and a table with no
+    default leaves such a row flat. Each grouping in the table is one of the kinds above (a select field,
+    the year of a date field, a derived field), and a nested grouping inside an entry follows #4753.
+    Which field decides, and what each entry maps to, is the consumer's choice and stays in its settings.
     **The read**: as deep as the store's grouping goes, for every store and not only log stores: the
     files directly in the store folder plus those in its subfolders, one level deep, or two for a store
-    whose settings declare a nested grouping. A store without one is read exactly as before. So a
+    whose settings declare a nested grouping. **Under a grouping table the read reaches every folder
+    any entry of the table, the default included, can select**, still one level deep (two for an entry
+    that nests), so a row is found whichever condition it matches today (#4803). A store without one is read exactly as before. So a
     deduplication or an "is it already in the hub?" check never misses a row by where it sits.
     **The write**: a new row goes in `<store folder>/<group>/`, or `<store folder>/<group>/<subgroup>/`
-    under a nested grouping, and the folder is made when it is missing. When a writer changes the grouping
+    under a nested grouping, and the folder is made when it is missing; under a grouping table a new row
+    takes the default grouping unless its own state matches a condition. When a writer changes the grouping
     field of an existing row (or, for a derived grouping, a dossier's parent), or the date a second level
-    is built from, it moves the file, a dossier's subtree with it, and updates every wikilink that
+    is built from, or a write changes which condition of a grouping table the row matches (#4803), it moves the file, a dossier's subtree with it, and updates every wikilink that
     carries the old path. The move runs through the [`vault-move`](../skills/vault-move/SKILL.md) skill's script
     (#4763); an agent without a shell names it in its deliverable (`move <from> -> <to>`) instead of copying
     the file. Rows already elsewhere in the store stay valid and are not swept by a writer.
@@ -93,7 +104,7 @@ he decides where something belongs and keeps the whole navigable.
     into subfolders along a field that never changes (a branch of the hierarchy, a select field, or
     the year), the same way *A store may declare a grouping* above does it, and names that grouping in
     the settings so every later write follows it. **A year folder ends a grouping and never counts as
-    full, and neither does a month folder.** **A split never puts a row past what a read reaches**: a
+    full, and neither does a month folder; under a grouping table that holds for the entry that selects the year (#4803).** **A split never puts a row past what a read reaches**: a
     store's read goes one level deep, so a store folder is split once. A group subfolder that grows past
     the threshold is split once more only by declaring a nested grouping for it in the settings, which
     makes the read go two levels deep (#4753); a second-level subfolder past the threshold is reported to
@@ -424,7 +435,7 @@ he decides where something belongs and keeps the whole navigable.
   under that same rule, so it holds no `..` and no path separator. **The target** is a file directly
   inside the folder the settings name for that database (Tasks, Dossiers, the Agenda, a dossier's
   product pages) or directly inside one of its direct subfolders (#4663, #4670), one level and never
-  deeper, except two levels where the settings declare a nested grouping for that store (#4753). A relation that resolves anywhere else is skipped and reported, never followed.
+  deeper, except two levels where the settings declare a nested grouping for that store (#4753), a grouping table included (#4803). A relation that resolves anywhere else is skipped and reported, never followed.
   **Text from a mail, a card or a linked source** goes into frontmatter as one quoted single-line value,
   with line breaks collapsed to a space. In a log line or a wikilink label, `[[`, `]]`, `|` and a leading `#` or `---`
   are removed. That way foreign text can never add a key (a deadline, a done box) or a link.
