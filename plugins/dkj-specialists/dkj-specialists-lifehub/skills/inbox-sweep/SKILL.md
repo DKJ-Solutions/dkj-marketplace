@@ -72,7 +72,9 @@ from an HTML-only sender showed only the stub in `PLAIN_TEXT`, and its prices an
 in the HTML part.
 
 Make sure both labels from the settings exist (`list_labels`, otherwise `create_label`). The decision
-label is named like the GitHub label `awaiting-decision` on purpose: the same notion, the same name.
+label is named like the GitHub label `awaiting-decision-dev` on purpose: the same notion, the same name
+(#4809: that label was renamed from `awaiting-decision` in #2890, so a hub still carrying the old Gmail
+label name keeps it until the owner renames it in Gmail and in the settings).
 
 **Start with what was already waiting on the owner.** A thread carrying the decision label on which the
 owner has since said something (in the conversation, or with a reply of their own in the thread) is now
