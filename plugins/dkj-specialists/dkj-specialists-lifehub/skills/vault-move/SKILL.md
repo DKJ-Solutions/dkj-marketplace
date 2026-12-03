@@ -23,7 +23,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
 
 **What it does.** Creates the destination's parent folder, moves the file or the subtree, then rewrites
 every `[[old/path]]` in every `.md` file under the vault (the moved subtree included): the alias,
-heading, `.md` and embed (`![[...]]`) forms too, matched case-insensitively with the rest of the link
+heading, `.md`, table-cell (`[[old/path\|alias]]`) and embed (`![[...]]`) forms too, and every HTML internal link (`data-href`, and `href` with its URL encoding kept as written), matched case-insensitively with the rest of the link
 kept as written. A bare-name link `[[Name]]` is left alone, the vault resolves it by name. A rewritten
 file is saved as UTF-8 without a BOM with its line endings kept; a file with no matching link is not
 touched. Dot-folders (`.obsidian`) are not scanned. It prints each moved item, each rewritten file with
