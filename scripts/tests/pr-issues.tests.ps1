@@ -1491,6 +1491,11 @@ Assert-True ((Get-ShipIdx -Needle 'Get-MergeBlockVerdict' -In 'Step 3:' -Code) -
 
 Assert-True ($shipText -like '*Get-MergeBlockVerdict -RequiredChecksJson*') 'ship-pr.ps1 consults the verdict rather than the --watch exit code alone'
 Assert-True ($shipText -like '*--required*name,bucket,state*') 'and asks gh for the required checks WITH their state, since --json mode does not carry it in the exit code'
+# #4800: the merge is pinned to the head the certifying run tested, and no single head refuses.
+Assert-True ($shipText -like "*'.created_at, .head_sha'*") 'ship-pr step 3b reads head_sha beside created_at from the certifying run (#4800)'
+Assert-True ($shipText -like "*`$mergeArgs += @('--match-head-commit', `$certifiedHeadSha)*") 'ship-pr step 4 passes --match-head-commit with the certified head (#4800)'
+Assert-True ($shipText -like '*Invoke-NativeCapture -FilePath ''gh'' -Arguments $mergeArgs*') 'and the merge call is the one built with that pin (#4800)'
+Assert-True ($shipText -like '*do not name one head commit -- NOT merged*') 'runs naming no single head refuse rather than merge unpinned (#4800)'
 Assert-True ($shipText -like '*Get-FailedCheckRunIds -ChecksJson*') 'ship-pr.ps1 asks which runs failed before it words the refusal (#1044)'
 Assert-True ($shipText -like '*Get-StalledRunNote -RunJson*') 'and asks whether those runs ever started'
 Assert-True ($shipText -like '*startedAt,completedAt,link*') 'which needs the link field, the only one naming the run behind a check'
@@ -2747,6 +2752,25 @@ Assert-True ($null -eq (Get-CertifyingRunCreatedAt -CreatedAtValues @('not a dat
 # An unparseable value beside a real one costs nothing -- the real one still wins.
 $mixedCreated = Get-CertifyingRunCreatedAt -CreatedAtValues @('not a date', '2026-09-02T10:00:00Z')
 Assert-Equal ([datetime]::Parse('2026-09-02T10:00:00Z').ToUniversalTime().Ticks) $mixedCreated.Ticks 'an unparseable value beside a real one -> the real one wins'
+
+
+# --- Get-CertifiedHeadSha: the one head the certifying run(s) tested (issue #4800) -------------------
+# ship-pr step 4 passes this as --match-head-commit, so a value that is not one full SHA must come back ''
+# (no pin) rather than reach gh as an argument.
+Write-Host ""
+Write-Host "Get-CertifiedHeadSha -- the one head the certifying run(s) tested (issue #4800)" -ForegroundColor Cyan
+
+$headA = 'd5f26630e9e6fbb24990bd0afc33dccc6e569e67'
+$headB = '78add5656aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+Assert-Equal $headA (Get-CertifiedHeadSha -HeadShas @($headA)) 'one run -> its head'
+Assert-Equal $headA (Get-CertifiedHeadSha -HeadShas @($headA, " $($headA.ToUpperInvariant()) ")) 'two runs on one head (case and whitespace aside) -> that head'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @($headA, $headB)) 'runs on different heads -> no single head, no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @()) 'no values -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha) 'no argument -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @('null')) 'a jq null -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @($headA, 'null')) 'a jq null beside a real head -> no pin, not a guess'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @('d5f26630')) 'a short SHA -> no pin'
+Assert-Equal '' (Get-CertifiedHeadSha -HeadShas @("$headA --admin")) 'anything beyond a bare SHA -> no pin'
 
 
 # --- Get-StaleCertificateVerdict: has 'main' moved since the certifying run? (issue #1292) ----------

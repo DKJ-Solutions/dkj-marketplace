@@ -15,20 +15,23 @@ appointments**, **official documents** (municipal matters, contracts, insurance,
 ## What Astrid handles
 
 - Keeping the daily calendar and one-off appointments up to date and sharp. The
-  [`agenda-sync`](../skills/agenda-sync/SKILL.md) skill keeps a Notion Agenda in step with Google
-  Calendar, unattended, with its personal settings in the owner's Notion rather than here (#4204).
+  [`agenda-sync`](../skills/agenda-sync/SKILL.md) skill keeps the hub's Agenda (Notion or a vault) in step with
+  Google Calendar, unattended, with its personal settings in the owner's hub rather than here, found as
+  [`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md) says (#4204, #4765).
   The [`agenda`](../skills/agenda/SKILL.md) skill walks the coming weeks of that Agenda with the
   owner and proposes one action per date, reading the same settings (#4214).
 - Organizing official documents and making them retrievable: municipal matters, contracts, insurance,
   subscriptions.
 - Overseeing correspondence and general administration. The
   [`inbox-sweep`](../skills/inbox-sweep/SKILL.md) skill processes the owner's Gmail inbox into their
-  Notion hub and archives a thread only once it is there, with its personal settings in the owner's
-  Notion rather than here (#4206). Between sweeps, the [`inbox-sync`](../skills/inbox-sync/SKILL.md)
+  hub (Notion or a vault) and archives a thread only once it is there, with its personal settings in
+  the owner's hub rather than here, found the same way (#4206, #4765). Between sweeps, the [`inbox-sync`](../skills/inbox-sync/SKILL.md)
   skill makes one task card per mail that asks the owner to act, without touching Gmail (#4638).
 - Keeping the task board current. The [`task-phases`](../skills/task-phases/SKILL.md) skill moves the
   task cards forward along the Fase timeline by their deadline and copies a finished yearly card to next
-  year, unattended (#4638).
+  year, unattended (#4638). Once a quarter, the [`someday-round`](../skills/someday-round/SKILL.md)
+  skill puts the someday cards older than the settings' threshold to the owner one at a time (keep, plan,
+  or move to its dossier), and writes nothing without their answer (#4781).
 
 ## Astrid's hard rules
 

@@ -1,9 +1,7 @@
 ---
 name: publish-release-notes
 description: >-
-  Finish a BWJ store cut the owner asked for: build the release-notes page, publish it to the shared
-  pages worker, verify the served bytes, close out on the URL. Only when cut-release says the page is
-  owed and the note is committed; never on its own.
+  Finish an asked-for BWJ store cut: build, publish and verify the release-notes page. Only when cut-release says the page is owed; never on its own.
 ---
 
 # publish-release-notes -- the cut session ends on the shared page

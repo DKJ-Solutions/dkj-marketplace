@@ -1,7 +1,7 @@
 ---
 name: asana-dave-inprogress-sweep
 description: >-
-  Build the session account's own cards in "2. In Progress" whose GitHub issue is ready, top to bottom, one at a time: claim, branch, build, ship or park for review. Use for "sweep my Asana in progress" or "build my ready Asana tasks".
+  Build the session account's ready "2. In Progress" Asana cards one at a time. Use for "sweep my Asana in progress" or "build my ready Asana tasks".
 ---
 
 # asana-dave-inprogress-sweep -- the owner's ready cards, built one at a time

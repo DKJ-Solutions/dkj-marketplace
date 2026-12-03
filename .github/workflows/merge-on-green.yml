@@ -104,6 +104,7 @@ jobs:
       pr: ${{ steps.pick.outputs.pr }}
       branch: ${{ steps.pick.outputs.branch }}
       sha: ${{ steps.pick.outputs.sha }}
+      batch: ${{ steps.pick.outputs.batch }}
     steps:
       # The trunk, read-only, for the picker script; the ship job below checks it out again for itself.
       - name: Checkout the trusted trunk for the picker
@@ -218,10 +219,68 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Out-Verdict 'fail' 'check-always-on-budget did not pass on the merged result' }
           Out-Verdict 'pass' 'both cross-file checks passed on the merged result'
 
+  # THE BATCH LAP (issue #4789). When two or more armed pull requests are eligible at once, every merge
+  # outruns the others' certificates, and each then paid a forward lap of a full CI cycle -- ten PRs that
+  # went green together on December 3, 2026 merged over two and a half hours. This job merges them all onto
+  # 'main' as one merge-batch/<run> branch and pushes it, so ci.yml (push: merge-batch/**) certifies them in
+  # one run. ship-pr's step 3b then accepts that run for each member whose merge produces the batch's prefix
+  # tree, and waits for it while it is still running; merge-batch-lib.ps1's header says what that proves.
+  # A red batch certifies nothing, and every member laps as before.
+  #
+  # IT BUILDS AND PUSHES, AND DOES NOT WAIT: the picked pull request may be fresh and merge at once, and a
+  # stale one waits inside ship-pr, where the wait is already bounded and reported.
+  #
+  # ITS OWN JOB, FOR THE RUNNER BOUNDARY #4440 DREW: it merges PR heads (as data -- merge-tree and commit-tree,\n  # no working tree) and holds the PAT for the push, so it shares no disk with the ship. Its scripts come from\n  # 'trusted-main'. The PAT is the push credential because a push made with the job token starts no CI run, and\n  # the CI run is the whole point; the builder lays it on for the push alone (Invoke-PushWithToken).
+  batch:
+    needs: pick
+    if: ${{ needs.pick.outputs.picked == 'true' && needs.pick.outputs.batch != '' }}
+    runs-on: ubuntu-latest
+    # 15 MINUTES: a full clone, one fetch per member and a chain of merges -- a wedge detector.
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - name: Checkout the trusted trunk for the builder
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted-main
+          persist-credentials: false
+
+      # FULL HISTORY: the batch is built on the trunk tip and merged with heads cut from older trunks.
+      - name: Checkout the trunk to build the batch on
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: batch-tree
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Make `powershell` resolve to pwsh
+        shell: bash
+        run: sudo ln -sf "$(command -v pwsh)" /usr/local/bin/powershell
+
+      # THE CANDIDATE LIST ARRIVES THROUGH env:, never through ${{ }} inside run:, and the builder refuses it
+      # whole unless it is exactly 'number:sha,...' (ConvertFrom-MergeBatchCandidateText).
+      - name: Build and push the batch
+        shell: pwsh
+        working-directory: batch-tree
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          # Read once by the builder, removed from its environment, and laid on for the push alone.
+          BATCH_PUSH_TOKEN: ${{ secrets.FOLD_PUSH_TOKEN }}
+          BATCH_CANDIDATES: ${{ needs.pick.outputs.batch }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File ../trusted-main/scripts/ci/build-merge-batch.ps1
+          exit $LASTEXITCODE
+
   merge-on-green:
-    # AFTER BOTH, AND NOT HELD BY THE SECOND: a merged-result job that failed, timed out or was never
-    # needed hands over no 'pass', and ship-pr then takes the forward lap exactly as before #4440.
-    needs: [pick, merged-result]
+    # AFTER ALL THREE, AND NOT HELD BY THE LAST TWO: a merged-result job that failed, timed out or was never
+    # needed hands over no 'pass', and ship-pr then takes the forward lap exactly as before #4440; a batch job
+    # that built nothing leaves no batch, and ship-pr ships exactly as before #4789.
+    needs: [pick, merged-result, batch]
     if: ${{ !cancelled() && needs.pick.result == 'success' && needs.pick.outputs.picked == 'true' }}
     # LINUX, UNDER PWSH 7 (issue #2616), the last runner to follow fold-on-merge, verify-resolved and
     # repo-settings (#2488). It was held back because it drives ship-pr's whole merge path, and a
@@ -235,6 +294,9 @@ jobs:
     # outputs whatever its conclusion.
     outputs:
       held: ${{ steps.ship.outputs.held }}
+      # batched IS ship-pr's OWN LINE (#4789): a batch certificate carried this merge, so the next member is
+      # certified too and the redispatch job wakes the next sweep at once.
+      batched: ${{ steps.ship.outputs.batched }}
       redispatch: ${{ steps.plan.outputs.redispatch }}
       next: ${{ steps.plan.outputs.next }}
       delay: ${{ steps.plan.outputs.delay }}
@@ -247,7 +309,11 @@ jobs:
     # measurement). Two laps plus the ship itself fits inside 45 with room; the cap is still a wedge
     # detector rather than a budget, in the sense ci.yml's banner gives it -- the alternative is
     # GitHub's six-hour default.
-    timeout-minutes: 45
+    #
+    # 60 SINCE #4789: step 3b may first wait up to 15 minutes for a batch's CI run (Get-ShipBatchCertificate,
+    # about two CI runs at the measured median) and, if that batch goes red, still take its laps. 60 is the
+    # band's ceiling (workflow-timeouts.tests.ps1); a job cut off there leaves the PR armed for the next sweep.
+    timeout-minutes: 60
     steps:
       # TWO SEPARATE CHECKOUTS -- TWO SEPARATE .git DIRECTORIES -- NOT ONE CHECKOUT SWITCHED IN PLACE
       # (issue #2437, closing #2338's exposure). Until this branch, this job checked 'main' out ONCE with
@@ -500,16 +566,26 @@ jobs:
       # checkout of its own. It holds no token and runs no gh. The retry counter arrives through env:,
       # never through ${{ }} inside run:, because a dispatch input can be typed by hand, and the verdict
       # refuses anything that is not a small whole number.
-      - name: Held merge -- plan the next sweep
+      #
+      # AND SINCE #4789 AFTER A BATCH-CERTIFIED MERGE TOO, with no wait and the counter left at 0
+      # (Get-MergeBatchWakeVerdict): the next batch member is certified already, so waiting for the fold
+      # push's CI run to wake the next sweep would only add minutes per member.
+      - name: Held or batched merge -- plan the next sweep
         id: plan
-        if: ${{ always() && steps.ship.outputs.held == 'true' }}
+        if: ${{ always() && (steps.ship.outputs.held == 'true' || (steps.ship.outputs.batched == 'true' && steps.ship.outputs.exit == '0')) }}
         shell: pwsh
         working-directory: trusted-main
         env:
           SWEEP_RETRY: ${{ inputs.retry }}
+          SHIP_HELD: ${{ steps.ship.outputs.held }}
         run: |
           . ./scripts/lib/merge-on-green-lib.ps1
-          $v = Get-MergeOnGreenRedispatchVerdict -Retry $env:SWEEP_RETRY -WorkflowRef $env:GITHUB_WORKFLOW_REF
+          . ./scripts/lib/merge-batch-lib.ps1
+          if ($env:SHIP_HELD -eq 'true') {
+            $v = Get-MergeOnGreenRedispatchVerdict -Retry $env:SWEEP_RETRY -WorkflowRef $env:GITHUB_WORKFLOW_REF
+          } else {
+            $v = Get-MergeBatchWakeVerdict -WorkflowRef $env:GITHUB_WORKFLOW_REF
+          }
           $lines = @(
             "redispatch=$($v.Redispatch.ToString().ToLowerInvariant())",
             "next=$($v.Next)", "delay=$($v.DelaySeconds)",
@@ -534,9 +610,12 @@ jobs:
   #
   # NO CHECKOUT AND NO SCRIPT FROM ANY TREE: everything it acts on is the plan step's output, computed in
   # the trusted trunk, and it reaches the shell through env:.
+  #
+  # A BATCHED MERGE (#4789) WAKES IT TOO, at once -- see the plan step. That wake is bounded by the batch:
+  # each one follows a merge a batch certificate carried, and a batch has at most eight members.
   redispatch:
     needs: merge-on-green
-    if: ${{ always() && needs.merge-on-green.outputs.held == 'true' }}
+    if: ${{ always() && (needs.merge-on-green.outputs.held == 'true' || needs.merge-on-green.outputs.redispatch == 'true') }}
     runs-on: ubuntu-latest
     # The longest wait is 15 minutes; the cap is a wedge detector above it.
     timeout-minutes: 20

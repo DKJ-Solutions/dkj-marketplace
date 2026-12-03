@@ -1,0 +1,266 @@
+<#
+.SYNOPSIS
+    Tests for scripts/lib/merge-batch-lib.ps1 and scripts/ci/build-merge-batch.ps1 -- issue #4789's batch
+    lap: one CI run certifying several armed pull requests, and the test that decides which merges it covers.
+
+.DESCRIPTION
+    TWO HALVES. The pure functions are asserted on hand-built input. The certificate itself is asserted
+    against REAL git, in a throwaway bare origin and clone, because what it rests on -- `git merge-tree
+    --write-tree` against a batch commit's tree -- is git's behaviour, not this file's, and a stand-in would
+    test nothing. Three shapes the issue names are covered there: a green batch whose members land in order,
+    a red batch (the check state), and a member that leaves the batch mid-run. No network and no gh: the
+    builder is run with -NoPush against the local origin.
+
+    Dependency-free (no Pester), same style as the rest of the suite. Pure ASCII.
+#>
+$ErrorActionPreference = 'Stop'
+
+$RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
+$script:pass = 0
+$script:fail = 0
+
+function Assert-Equal {
+    param($Expected, $Actual, [string]$Label)
+    if ("$Expected" -eq "$Actual") { $script:pass++; Write-Host "  [PASS] $Label" -ForegroundColor Green }
+    else { $script:fail++; Write-Host "  [FAIL] $Label`n         expected: '$Expected'`n         got:      '$Actual'" -ForegroundColor Red }
+}
+function Assert-True {
+    param([bool]$Condition, [string]$Label)
+    if ($Condition) { $script:pass++; Write-Host "  [PASS] $Label" -ForegroundColor Green }
+    else { $script:fail++; Write-Host "  [FAIL] $Label" -ForegroundColor Red }
+}
+
+. (Join-Path $RepoRoot 'scripts\lib\native-capture-lib.ps1')
+. (Join-Path $RepoRoot 'scripts\lib\seam-lib.ps1')
+. (Join-Path $RepoRoot 'scripts\lib\entry-scaffold-lib.ps1')
+. (Join-Path $RepoRoot 'scripts\lib\merge-on-green-lib.ps1')
+. (Join-Path $RepoRoot 'scripts\lib\merge-batch-lib.ps1')
+
+$sha = { param([char]$c) ([string]$c) * 40 }
+
+Write-Host 'The candidate list the picker hands over' -ForegroundColor Cyan
+$v = @(
+    [pscustomobject]@{ Number = '12'; Branch = 'feat/12-b'; Sha = (& $sha 'b'); Eligible = $true; Files = @([pscustomobject]@{ path = 'scripts/b.ps1' }) },
+    [pscustomobject]@{ Number = '9'; Branch = 'fix/9-a'; Sha = (& $sha 'a'); Eligible = $true; Files = @([pscustomobject]@{ path = 'a.md' }) },
+    [pscustomobject]@{ Number = '15'; Branch = 'feat/15-c'; Sha = (& $sha 'c'); Eligible = $false },
+    [pscustomobject]@{ Number = '20'; Branch = '-evil'; Sha = (& $sha 'd'); Eligible = $true; Files = @() }
+)
+$text = ConvertTo-MergeBatchCandidateText -Verdicts $v
+Assert-Equal "9:$(& $sha 'a'),12:$(& $sha 'b')" $text 'eligible only, lowest number first, a non-plain branch left out'
+Assert-Equal '' (ConvertTo-MergeBatchCandidateText -Verdicts @($v[0])) 'one eligible pull request is no batch'
+$wf = @($v[0], $v[1], [pscustomobject]@{ Number = '30'; Branch = 'fix/30-ci'; Sha = (& $sha 'c'); Eligible = $true; Files = @([pscustomobject]@{ path = '.github/workflows/ci.yml' }) })
+Assert-Equal "9:$(& $sha 'a'),12:$(& $sha 'b')" (ConvertTo-MergeBatchCandidateText -Verdicts $wf) 'a pull request changing .github/ stays out of the batch -- it would decide what certifies it'
+Assert-Equal '' (ConvertTo-MergeBatchCandidateText -Verdicts @([pscustomobject]@{ Number = '1'; Branch = 'a/b'; Sha = (& $sha 'a'); Eligible = $true }, [pscustomobject]@{ Number = '2'; Branch = 'a/c'; Sha = (& $sha 'b'); Eligible = $true })) 'a record whose file list was not read counts as touching it'
+$back = @(ConvertFrom-MergeBatchCandidateText -Text $text)
+Assert-Equal '9,12' (($back | ForEach-Object { $_.Number }) -join ',') 'and it reads back in the same order'
+Assert-Equal 0 @(ConvertFrom-MergeBatchCandidateText -Text "9:$(& $sha 'a'),12:abc").Count 'a malformed pair refuses the whole list'
+Assert-Equal 0 @(ConvertFrom-MergeBatchCandidateText -Text "9:$(& $sha 'a')`n12:$(& $sha 'b')").Count 'so does a newline, which would add an output key'
+Assert-Equal 0 @(ConvertFrom-MergeBatchCandidateText -Text "9:$(& $sha 'a'),9:$(& $sha 'b')").Count 'and a number listed twice'
+$many = @(1..12 | ForEach-Object { [pscustomobject]@{ Number = "$_"; Branch = "feat/$_-x"; Sha = (& $sha 'e'); Eligible = $true; Files = @('x.md') } })
+Assert-Equal (Get-MergeBatchMaxMembers) @((ConvertTo-MergeBatchCandidateText -Verdicts $many) -split ',').Count 'the list is capped at the batch bound'
+
+Write-Host ''
+Write-Host 'The chain walk' -ForegroundColor Cyan
+$lines = @(
+    "$(& $sha '3') $(& $sha '2') $(& $sha 'b')`tbatch: #12",
+    "$(& $sha '2') $(& $sha '1') $(& $sha 'a')`tbatch: #9",
+    "$(& $sha '1') $(& $sha '0') $(& $sha 'f')`tmerge: feat/x (#7)"
+)
+$chain = @(ConvertFrom-MergeBatchChainLines -Lines $lines)
+Assert-Equal 2 $chain.Count 'the walk stops at the first commit that is not a batch commit'
+Assert-Equal "$(& $sha 'a')|$(& $sha 'b')" (($chain | ForEach-Object { $_.Head }) -join '|') 'and returns the members in batch order'
+Assert-Equal '9' $chain[0].Pr 'reading the number off the subject'
+Assert-Equal 0 @(ConvertFrom-MergeBatchChainLines -Lines @("$(& $sha '3') $(& $sha '2')`tbatch: #1")).Count 'a one-parent commit is no member'
+
+Write-Host ''
+Write-Host 'Which tree differences a fold explains' -ForegroundColor Cyan
+$seamArgs = @{ ChangelogPath = '.dkj/dkj-repo-workflow/CHANGELOG.md'; EntryDirectory = '.dkj/dkj-repo-workflow'; ReservedNames = @('README.md', 'CONTRIBUTING.md', 'CHANGELOG.md') }
+Assert-True (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @() @seamArgs) 'identical trees pass'
+Assert-True (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("M`t.dkj/dkj-repo-workflow/CHANGELOG.md", "D`t.dkj/dkj-repo-workflow/feat-1-x.md", "A`t.dkj/dkj-repo-workflow/feat-2-y.md") @seamArgs) 'the changelog and branch documents, either direction, pass'
+Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("M`tscripts/a.ps1") @seamArgs)) 'any other path fails'
+Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("M`t.dkj/dkj-repo-workflow/README.md") @seamArgs)) 'a reserved page of the folder fails'
+Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("A`t.dkj/dkj-repo-workflow/sub/x.md") @seamArgs)) 'a nested path fails'
+Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("T`t.dkj/dkj-repo-workflow/feat-1-x.md") @seamArgs)) 'a type change (a document turned symlink) fails'
+Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("R100`t.dkj/dkj-repo-workflow/a.md`tscripts/b.ps1") @seamArgs)) 'a rename line fails'
+Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @() -ChangelogPath '' -EntryDirectory 'x')) 'a missing seam fails'
+
+Write-Host ''
+Write-Host 'The batch CI state: green, red, pending' -ForegroundColor Cyan
+function New-RunsJson { param([object[]]$Runs) (@{ total_count = $Runs.Count; check_runs = $Runs } | ConvertTo-Json -Depth 5) }
+$gha = @{ slug = 'github-actions' }
+$ok = New-RunsJson @(@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'success'; app = $gha })
+Assert-Equal 'green' (Get-MergeBatchCheckState -CheckRunsJson $ok -RequiredNames @('lint-en-tests')) 'a completed success is green'
+$red = New-RunsJson @(@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'failure'; app = $gha })
+Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $red -RequiredNames @('lint-en-tests')) 'a failure is red -- the fallback to the lap'
+$rerun = New-RunsJson @(@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'failure'; app = $gha }, @{ id = 2; name = 'lint-en-tests'; status = 'completed'; conclusion = 'success'; app = $gha })
+Assert-Equal 'green' (Get-MergeBatchCheckState -CheckRunsJson $rerun -RequiredNames @('lint-en-tests')) 'the newest run decides, so a green re-run counts'
+$running = New-RunsJson @(@{ id = 3; name = 'lint-en-tests'; status = 'in_progress'; conclusion = $null; app = $gha })
+Assert-Equal 'pending' (Get-MergeBatchCheckState -CheckRunsJson $running -RequiredNames @('lint-en-tests')) 'a running check is pending'
+Assert-Equal 'absent' (Get-MergeBatchCheckState -CheckRunsJson (New-RunsJson @()) -RequiredNames @('lint-en-tests')) 'a check not yet registered is absent -- pending only while the tip is young'
+$foreign = New-RunsJson @(@{ id = 9; name = 'lint-en-tests'; status = 'completed'; conclusion = 'success'; app = @{ slug = 'someone-else' } })
+Assert-Equal 'absent' (Get-MergeBatchCheckState -CheckRunsJson $foreign -RequiredNames @('lint-en-tests')) 'a success posted by another app is not the CI run'
+$noApp = New-RunsJson @(@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'failure'; app = $gha }, @{ id = 5; name = 'lint-en-tests'; status = 'completed'; conclusion = 'success'; app = $null })
+Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $noApp -RequiredNames @('lint-en-tests')) 'a newer success naming no app does not outrank the CI run''s failure'
+Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson 'not json' -RequiredNames @('lint-en-tests')) 'unreadable JSON is red'
+Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $ok -RequiredNames @()) 'no required name is red'
+
+Write-Host ''
+Write-Host 'Waking the next sweep after a batched merge' -ForegroundColor Cyan
+$w = Get-MergeBatchWakeVerdict -WorkflowRef 'DKJ-Solutions/dkj-marketplace/.github/workflows/merge-on-green.yml@refs/heads/main'
+Assert-True ($w.Redispatch -and $w.DelaySeconds -eq 0 -and $w.Next -eq 0) 'at once, with the retry counter left at 0'
+Assert-Equal 'merge-on-green.yml' $w.Workflow 'the workflow file is read off GITHUB_WORKFLOW_REF'
+Assert-True (-not (Get-MergeBatchWakeVerdict -WorkflowRef 'bogus').Redispatch) 'and a ref outside the shape wakes nothing'
+
+Write-Host ''
+Write-Host 'The certificate against real git (merge-tree --write-tree)' -ForegroundColor Cyan
+
+$gitOk = $false
+try { $mtProbe = & git merge-tree -h 2>&1 | Out-String; $gitOk = ($mtProbe -match 'write-tree') } catch { $gitOk = $false }
+if (-not $gitOk) {
+    Write-Host '  [SKIP] this git has no merge-tree --write-tree (needs 2.38) -- the certificate then never holds, which is the lap' -ForegroundColor Yellow
+} else {
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("merge-batch-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    $origin = Join-Path $tmp 'origin.git'
+    $work = Join-Path $tmp 'work'
+    $priorDir = Get-Location
+    $priorProject = $env:CLAUDE_PROJECT_DIR
+    try {
+        New-Item -ItemType Directory -Force $tmp | Out-Null
+        function G { $a = @($args); $ErrorActionPreference = 'Continue'; $o = & git -C $work -c core.autocrlf=false @a 2>&1; if ($LASTEXITCODE -ne 0) { throw "git $($a -join ' ') failed: $o" }; return $o }
+        $ErrorActionPreference = 'Continue'
+        & git init --quiet --bare $origin 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'git init --bare failed' }
+        & git init --quiet -b main $work 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+        G config user.name t | Out-Null; G config user.email t@example.invalid | Out-Null; G config commit.gpgsign false | Out-Null
+        G remote add origin $origin | Out-Null
+        $doc = Join-Path $work '.dkj\dkj-repo-workflow'
+        New-Item -ItemType Directory -Force $doc | Out-Null
+        Set-Content -LiteralPath (Join-Path $doc 'CHANGELOG.md') -Value "# Changelog`n" -Encoding ascii
+        Set-Content -LiteralPath (Join-Path $work 'a.txt') -Value "one`ntwo`nthree" -Encoding ascii
+        G add -A | Out-Null; G commit --quiet -m base | Out-Null; G push --quiet origin main | Out-Null
+        $baseSha = "$(G rev-parse HEAD)".Trim()
+
+        $mkBranch = {
+            param($name, $file, $content)
+            G checkout --quiet -b $name main | Out-Null
+            Set-Content -LiteralPath (Join-Path $work $file) -Value $content -Encoding ascii
+            Set-Content -LiteralPath (Join-Path $doc "$($name -replace '/', '-').md") -Value "# $name" -Encoding ascii
+            G add -A | Out-Null; G commit --quiet -m $name | Out-Null
+            "$(G rev-parse HEAD)".Trim()
+        }
+        $h1 = & $mkBranch 'feat/1-one' 'f1.txt' 'one'
+        $h2 = & $mkBranch 'feat/2-two' 'f2.txt' 'two'
+        $h3 = & $mkBranch 'feat/3-three' 'a.txt' "ONE`ntwo`nthree"
+        G push --quiet origin "$($h1):refs/pull/1/head" "$($h2):refs/pull/2/head" "$($h3):refs/pull/3/head" | Out-Null
+
+        # THE BUILDER, -NoPush, as the batch job runs it: from the trusted tree, against this checkout.
+        G checkout --quiet main | Out-Null
+        $env:CLAUDE_PROJECT_DIR = $work
+        Set-Location $work
+        $builder = Join-Path $RepoRoot 'scripts\ci\build-merge-batch.ps1'
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $builder -Candidates "1:$h1,2:$h2" -RunId 't1' -NoPush 2>&1 | Out-String
+        Assert-True ($out -match 'merge-batch: built -- #1, #2') "the builder chains both members onto the trunk ($(($out -split "`n" | Where-Object { $_ -match 'merge-batch:' }) -join ' '))"
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $builder -Candidates "1:$h1,2:$(& $sha '9')" -RunId 't2' -NoPush 2>&1 | Out-String
+        Assert-True ($out -match 'merge-batch: none') 'a member whose head moved since the pick is left out, and one member is no batch'
+
+        # The batch the builder would push, built here the same way so the test can push it locally.
+        G checkout --quiet --detach main | Out-Null
+        G merge --quiet --no-ff --no-edit -m 'batch: #1' $h1 | Out-Null
+        G merge --quiet --no-ff --no-edit -m 'batch: #2' $h2 | Out-Null
+        $tipSha = "$(G rev-parse HEAD)".Trim()
+        G push --quiet origin "HEAD:refs/heads/merge-batch/t1" | Out-Null
+        G checkout --quiet main | Out-Null
+        G fetch --quiet origin | Out-Null
+
+        $tips = @(Get-MergeBatchTips -Remote 'origin')
+        Assert-Equal 1 $tips.Count 'the batch branch is listed off the remote'
+        Assert-Equal $tipSha $tips[0].Sha 'at its tip'
+
+        $c1 = Get-MergeBatchCover -HeadSha $h1 -MainRef 'origin/main' -RepoRoot $work
+        Assert-True ($c1.Covered -and $c1.Position -eq 1 -and $c1.Size -eq 2) "member 1 is covered on the untouched trunk ($($c1.Reason))"
+        $c2 = Get-MergeBatchCover -HeadSha $h2 -MainRef 'origin/main' -RepoRoot $work
+        Assert-True (-not $c2.Covered) 'member 2 is NOT covered before member 1 has landed -- that tree was never the batch prefix'
+        $c3 = Get-MergeBatchCover -HeadSha $h3 -MainRef 'origin/main' -RepoRoot $work
+        Assert-True (-not $c3.Covered) 'a pull request outside the batch is not covered'
+
+        # Member 1 lands, then its fold: the changelog written, its branch document removed.
+        G merge --quiet --no-ff --no-edit -m 'merge: feat/1-one (#1)' $h1 | Out-Null
+        Add-Content -LiteralPath (Join-Path $doc 'CHANGELOG.md') -Value '- one' -Encoding ascii
+        G rm --quiet '.dkj/dkj-repo-workflow/feat-1-one.md' | Out-Null
+        G add -A | Out-Null; G commit --quiet -m 'fold: feat/1-one changelog (#1)' | Out-Null
+        G push --quiet origin main | Out-Null
+        G fetch --quiet origin | Out-Null
+        $c2 = Get-MergeBatchCover -HeadSha $h2 -MainRef 'origin/main' -RepoRoot $work
+        Assert-True ($c2.Covered -and $c2.Position -eq 2) "after member 1 and its fold, member 2 is covered -- the green batch's members land in order ($($c2.Reason))"
+
+        # The merge-commit certificate's question (#2303): is this tree the batch tip's tree, folds aside?
+        $seams = Get-MergeBatchFoldSeams -RepoRoot $work
+        Assert-True (-not (Test-MergeBatchTreesFoldEqual -Left 'HEAD^{tree}' -Right "$tipSha^{tree}" -Seams $seams)) 'after member 1 alone the trunk is not the tested tree, so its suites still run'
+        G merge --quiet --no-ff --no-edit -m 'merge: feat/2-two (#2)' $h2 | Out-Null
+        Assert-True (Test-MergeBatchTreesFoldEqual -Left 'HEAD^{tree}' -Right "$tipSha^{tree}" -Seams $seams) 'after the last member it is, folds aside, so its suites may be skipped'
+        G reset --quiet --hard origin/main | Out-Null
+
+        # A MEMBER LEAVES THE BATCH MID-RUN: pushed again, its new head is in no batch.
+        G checkout --quiet feat/2-two | Out-Null
+        Set-Content -LiteralPath (Join-Path $work 'f2.txt') -Value 'two, again' -Encoding ascii
+        G add -A | Out-Null; G commit --quiet -m 'more' | Out-Null
+        $h2b = "$(G rev-parse HEAD)".Trim()
+        G checkout --quiet main | Out-Null
+        Assert-True (-not (Get-MergeBatchCover -HeadSha $h2b -MainRef 'origin/main' -RepoRoot $work).Covered) 'a member pushed again is no longer covered -- it laps'
+
+        # A NON-MEMBER COMMIT LANDS between the members: the prefix no longer matches.
+        Set-Content -LiteralPath (Join-Path $work 'x.txt') -Value 'x' -Encoding ascii
+        G add -A | Out-Null; G commit --quiet -m 'unrelated' | Out-Null
+        G push --quiet origin main | Out-Null
+        G fetch --quiet origin | Out-Null
+        $c2 = Get-MergeBatchCover -HeadSha $h2 -MainRef 'origin/main' -RepoRoot $work
+        Assert-True (-not $c2.Covered) 'a non-member commit on the trunk voids the batch for the members after it'
+        Assert-True ($c2.Reason -match 'prefix') 'and says why'
+
+        # A CHAIN COMMIT CARRYING MORE THAN ITS MERGE certifies nothing for its member.
+        G checkout --quiet --detach $baseSha | Out-Null
+        G merge --quiet --no-ff --no-commit $h1 2>&1 | Out-Null
+        Set-Content -LiteralPath (Join-Path $work 'extra.txt') -Value 'smuggled' -Encoding ascii
+        G add -A | Out-Null; G commit --quiet -m 'batch: #1' | Out-Null
+        G push --quiet origin "HEAD:refs/heads/merge-batch/evil" | Out-Null
+        G checkout --quiet main | Out-Null
+        G reset --quiet --hard $baseSha | Out-Null
+        G push --quiet --force origin main | Out-Null
+        G fetch --quiet origin | Out-Null
+        $evilOnly = @(Get-MergeBatchTips -Remote 'origin' | Where-Object { $_.Ref -like '*evil' })
+        $ce = Get-MergeBatchCover -HeadSha $h1 -MainRef 'origin/main' -RepoRoot $work -Tips $evilOnly
+        Assert-True (-not $ce.Covered) 'a batch commit with content beyond its merge does not cover its member'
+    } catch {
+        $script:fail++
+        Write-Host "  [FAIL] the git scenario threw: $_" -ForegroundColor Red
+    } finally {
+        Set-Location $priorDir
+        $env:CLAUDE_PROJECT_DIR = $priorProject
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Write-Host ''
+Write-Host 'The wiring: picker, ship-pr, merge-commit certificate, CI trigger' -ForegroundColor Cyan
+$ship = Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\release\ship-pr.ps1') -Raw
+Assert-True ($ship -match "lib\\merge-batch-lib\.ps1") 'ship-pr loads the batch lib'
+$batchAt = $ship.IndexOf('Get-ShipBatchCertificate -Pr')
+$docsAt = $ship.IndexOf('$docsElig = Get-DisjointDocsVerdict')
+$lapAt = $ship.IndexOf('$lap = Get-ForwardLapDecision -LapsUsed $forwardLapsUsed -MaxLaps $MaxForwardLaps -Situation $forwardSituation')
+Assert-True ($batchAt -gt 0 -and $batchAt -lt $docsAt -and $docsAt -lt $lapAt) 'step 3b reads the batch certificate before the docs discount and the lap'
+Assert-True ($ship -match 'batched=true') 'and an unattended run reports a batched merge to the runner'
+$pick = Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\ci\pick-merge-on-green.ps1') -Raw
+Assert-True ($pick -match 'ConvertTo-MergeBatchCandidateText' -and $pick -match '"batch=\$Batch"') 'the picker hands the eligible list on as batch='
+$skip = Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\ci\get-merge-suite-skip.ps1') -Raw
+Assert-True ($skip -match 'Get-BatchSuiteSkip' -and $skip -match 'Test-MergeBatchTreesFoldEqual') 'the merge-commit certificate accepts a batch tip whose tree this is'
+$ci = Get-Content -LiteralPath (Join-Path $RepoRoot '.github\workflows\ci.yml') -Raw
+Assert-True ($ci -match "(?m)^\s+branches: \[main, 'merge-batch/\*\*'\]") 'ci.yml runs on a push to merge-batch/**'
+Assert-True ($ci -match "'merge-batch-lib'") 'and this suite runs on the Linux runner-path leg, where the sweep runs'
+$lib = Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\lib\merge-batch-lib.ps1') -Raw
+Assert-True (-not ($lib -cmatch '[^\x00-\x7F]')) 'merge-batch-lib.ps1 is pure ASCII'
+
+Write-Host ''
+Write-Host "merge-batch-lib: $script:pass passed, $script:fail failed" -ForegroundColor $(if ($script:fail -eq 0) { 'Green' } else { 'Red' })
+if ($script:fail -gt 0) { exit 1 }
+exit 0

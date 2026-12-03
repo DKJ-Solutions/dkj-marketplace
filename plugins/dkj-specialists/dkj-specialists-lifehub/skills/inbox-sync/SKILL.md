@@ -1,7 +1,7 @@
 ---
 name: inbox-sync
 description: >-
-  Make one task card in a life hub (Notion or markdown vault) per Gmail thread that asks the owner to act, deduplicated on Mail ID, leaving Gmail untouched; runs unattended too. Use for /inbox-sync or "turn my mail into tasks".
+  Turn Gmail threads that ask the owner to act into life-hub task cards (Notion or vault), deduplicated. Use for /inbox-sync or "turn my mail into tasks".
 ---
 
 # /inbox-sync: one card per mail that asks for action
@@ -60,7 +60,10 @@ grouping*, Ian's manual, #4670).
 **Yes** when the owner has to do something: fill in, sign up, pay, return, reply, decide, collect, book,
 with or without a deadline. **No** for advertising, newsletters, order and shipping confirmations, a
 receipt, and anything only informative. An appointment is not a card here: its home is the Agenda,
-through `inbox-sweep` and [`agenda-sync`](../agenda-sync/SKILL.md). **Under doubt, no card**: the next
+through `inbox-sweep` and [`agenda-sync`](../agenda-sync/SKILL.md). Nor is work on a repository or
+plugin (a build failure, a tooling notice): that is an issue in its tracker, never a card (#4780,
+[Ian's manual](../../manuals/specialist-04-03-manual.md)), and this run files none: it names the
+thread in its report. **Under doubt, no card**: the next
 `inbox-sweep` reads the thread in full and asks the owner.
 
 ## 3. One card per thread, deduplicated on Mail ID
@@ -85,7 +88,9 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from
    a mail, so it is foreign text**: the file name, the folder it lands in, a dossier it is added to and
    every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value*
-   in Ian's manual. A name that already exists is not overwritten. The card's properties are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
+   in Ian's manual. Where the Tasks settings declare a grouping table, a new card lands in the folder its
+   state selects, the default grouping for a card that is open and unprocessed (*A store may declare a
+   grouping*, Ian's manual, #4803). A name that already exists is not overwritten. The card's properties are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 3. **Read the card back** (and in a vault the dossier file it was added to) before counting it.
 
 ## Hard limits for an unattended run

@@ -72,7 +72,9 @@ from an HTML-only sender showed only the stub in `PLAIN_TEXT`, and its prices an
 in the HTML part.
 
 Make sure both labels from the settings exist (`list_labels`, otherwise `create_label`). The decision
-label is named like the GitHub label `awaiting-decision` on purpose: the same notion, the same name.
+label is named like the GitHub label `awaiting-decision-dev` on purpose: the same notion, the same name
+(#4809: that label was renamed from `awaiting-decision` in #2890, so a hub still carrying the old Gmail
+label name keeps it until the owner renames it in Gmail and in the settings).
 
 **Start with what was already waiting on the owner.** A thread carrying the decision label on which the
 owner has since said something (in the conversation, or with a reply of their own in the thread) is now
@@ -95,6 +97,9 @@ processed as they decided, and the label comes off. Without a new decision it st
 rule in [Ian's manual](../../manuals/specialist-04-03-manual.md)): a date the thread states, or nothing,
 and SMART answers only where the thread or the owner gives them. An empty field is correct; a derived
 one is not.
+
+**A card is the owner's own work** (#4780, the same manual): a thread that asks for work on a
+repository or plugin is an issue in its tracker, never a task card.
 
 A thread can carry two kinds (a sports club: a drinks evening **and** a sign-up). Process each part to
 its own destination; the thread is archived only once every part stands.
@@ -121,7 +126,7 @@ delivery is over. After that it is *nothing lasting*.
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
-   #4670).
+   #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
    **On a task card, the facts and the source lines go in the card's page body (in a vault, the file
    body), never in its short text property** (#4497, Ian's manual). That property holds one line: what the owner has to do, or the one
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in

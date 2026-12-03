@@ -1,7 +1,7 @@
 ---
 name: ai-radar
 description: >-
-  Collect Claude Code tips and updates into a life hub's AI dossier, in Notion or a markdown vault, from followed sources or a pasted post. Use for /ai-radar, "any new Claude Code updates?" or a shared AI post.
+  Collect Claude Code tips and updates into the life hub's AI dossier. Use for /ai-radar, "any new Claude Code updates?" or a shared AI post.
 ---
 
 # /ai-radar: Claude Code tips into the AI dossier, without duplicates

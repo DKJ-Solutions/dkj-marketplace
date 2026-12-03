@@ -1,7 +1,7 @@
 ---
 name: tasks-to-dossier
 description: >-
-  Record finished task cards of a life hub (Notion or markdown vault): set each one's completion date and log it in its dossier as a dated line; runs unattended too. Use for /tasks-to-dossier or "log my finished tasks".
+  Log a life hub's finished task cards (Notion or vault) in their dossiers with a completion date. Use for /tasks-to-dossier or "log my finished tasks".
 ---
 
 # /tasks-to-dossier: finished cards into their dossier
@@ -30,6 +30,8 @@ vault first, then Notion) and read it before anything else. It names:
   data source's schema or the existing card files where the settings leave one out. Never assume them;
 - the **heading** in a dossier body that the log lines go under (for example `## Afgeronde taken`), and
   the shape of a log line if the owner keeps one (otherwise the default in step 3);
+- the **grouping** of the Tasks store where it declares one, a **grouping table** included (*A store may
+  declare a grouping*, Ian's manual, #4803);
 - the **language** the lines and the report are written in.
 
 **No settings found, or no access to a store they name (no Notion connector where a database is in
@@ -73,7 +75,15 @@ For every finished card with a Dossier and its processed box off:
    in the dossier yet, add it as the dossier's conventions place new headings, and the line under it. In a
    vault this is an edit of the dossier file that inserts the line and changes nothing else.
 3. **Read the dossier back** and check the line stands. Then tick the card's processed box.
-4. **Recount the dossier** with [`dossier-wordcount`](../dossier-wordcount/SKILL.md) (Mode 1, once per
+4. **Move the card where its new state selects (vault only; Notion has no folders).** Where the Tasks
+   store's settings declare a grouping table (*A store may declare a grouping*, Ian's manual, #4803) and
+   the ticked box now matches a different entry, move the card into that folder through the
+   [`vault-move`](../vault-move/SKILL.md) skill's script (an agent without a shell names `move <from> -> <to>`
+   in its deliverable). **The move comes after the log line and the tick**, because the tick is what selects
+   the folder, and the script rewrites every wikilink with the old path, the dossier's log line included, so
+   the line keeps pointing at the card. A destination that exists is
+   reported and the card stays.
+5. **Recount the dossier** with [`dossier-wordcount`](../dossier-wordcount/SKILL.md) (Mode 1, once per
    dossier after its last write in this run), and name one over the split threshold in the report.
 
 **A finished card without a Dossier** gets its completion date and nothing else: its processed box
@@ -82,8 +92,8 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## Hard limits for an unattended run
 
 - **Never delete anything**, and never change a card's title, deadline, done box or body, or any line
-  already in a dossier. The only card writes are the completion date and the processed box, and a finding
-  filed in the hub's Issues store.
+  already in a dossier. The only card writes are the completion date, the processed box and, where a grouping table
+  is declared, the move of step 3.4 (#4803), and a finding filed in the hub's Issues store.
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
@@ -91,7 +101,7 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 
 ## 4. Report
 
-Short, in the language the settings name: the cards logged, per dossier; the cards that only got their
+Short, in the language the settings name: the cards logged, per dossier; the cards moved, each with its new folder; the cards that only got their
 completion date; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 a dossier over the split threshold; every issue the run filed or updated, by number; and the start and end time of the run. With nothing to do, the
 report is one line.
