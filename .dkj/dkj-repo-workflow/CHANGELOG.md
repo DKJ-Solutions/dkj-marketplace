@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**14 / 16 minor entries** <!-- pending-tally -->
+**14 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4800-merge-match-head · 20261203-164132Z
+
+`ship-pr` now pins its merge to the head the certifying CI run tested (`gh pr merge --match-head-commit`). A push to the branch after step 3b's staleness reading makes GitHub refuse the merge instead of merging a head that reading never covered; the refusal says so, and a re-run certifies the new head. Certifying runs that do not name one head (they disagree, or a `head_sha` does not read) refuse the merge rather than ship it unpinned. Where step 3b read no run (`-SkipStaleCheck`, no required check) the merge stays unpinned, as before, and the run says so. This prevents a failure that has not happened yet: an uncertified head merged in the seconds, or the forward lap, between the certificate and the merge.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+ship-pr pins the merge to the certified head
+
+Plugins: dkj-repo-workflow
+
+[PR #4804](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4804)
+
+---
 
 ### DEPLOY: feat/4808-hub-sweep-awaiting-labels · 20261203-162831Z
 
