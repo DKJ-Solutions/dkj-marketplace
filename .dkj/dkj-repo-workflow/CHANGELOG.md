@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**9 / 9 minor entries** <!-- pending-tally -->
+**10 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4747-agenda-column-names-from-settings · 20261203-014442Z
+
+The `agenda` skill now takes its Agenda column names from **Instellingen agenda-sync**, the same
+contract `agenda-sync` already uses, with today's names as the default where a setting is absent. A
+column that no row carries under its name is reported in one line instead of being read as empty.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner who renames an Agenda column (`Vooraf (dagen)` to `Vooraf`, say) changes it in one
+settings page, and `/agenda` no longer silently falls back to a 21-day lead time for every row.
+
+**Score:** 2
+
+#### Pull Request
+
+The agenda skill reads its Agenda column names from the settings, as agenda-sync does
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4751](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4751)
+
+---
 
 ### DEPLOY: feat/4746-agenda-sync-same-title-suffix · 20261203-013016Z
 
