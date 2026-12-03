@@ -91,11 +91,17 @@ he decides where something belongs and keeps the whole navigable.
     area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
     flagged folders above 300, a threshold chosen for logbooks read through a table rather than browsed.
     That consumer uses 30, about one screen.
-  - **A gift idea is filed in its recipient's subfolder** (#4667): `<gift database>/<recipient>/<idea>.md`,
-    the folder named exactly as the recipient is spelled in the idea's *for whom* property, and a new
-    recipient simply gets a new folder. Flat, a second recipient turns the folder into a mixed list where
-    nobody can see who an idea is for. The database's view counts subfolders, so its table still shows
-    every idea. An idea for several recipients goes in the first one's folder.
+  - **A person has one place in the hub: their person dossier** (#4755). Another store names a person
+    with a **relation** (a link to that dossier), never with a folder or a page named after them. What
+    belongs to one person and stays stable (their gift occasions, what works for them, their wish list)
+    is a **section of the person dossier**, not a child dossier. A store that holds rows about people is
+    grouped along a field that never changes, not per person: the gift-ideas store is grouped **by year
+    of its added date** (`<gift database>/<year>/<idea>.md`), and the idea's *for whom* property links
+    each recipient's dossier, several where it is for several. The database's view counts subfolders and
+    filters on that relation, so a person's ideas are still one filter away. This replaces the
+    per-recipient folder of #4667. Measured in a consumer hub: one person existed three times (their
+    dossier, a folder in the gift-ideas store, and a gifts child dossier under the person dossier), and
+    across a social circle that shape yields dozens of near-identical pages within a few years.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
   already recorded (the repo-specific "consult what is already there first" rule; see the `## Specific
@@ -145,7 +151,7 @@ he decides where something belongs and keeps the whole navigable.
 - **No path holds the same name twice** (#4735). The rule above, widened from words in a dossier name
   to **whole folder and file names in any path the hub holds**: a folder or file a specialist creates,
   renames or moves does not carry a name already used higher in its own path, and neither does a
-  folder a skill creates (a year folder, a folder per person). `Dossiers/_rules/Dossiers.md` reads as
+  folder a skill creates (a year folder, a month folder). `Dossiers/_rules/Dossiers.md` reads as
   `Dossiers › _rules › Dossiers` in a file explorer; the file belongs at `Dossiers/_rules.md`. **The
   one exception is a folder note**, a file named after the folder it sits in (`Body/Body.md`,
   `Agenda/Agenda.base`), which is the convention and reads as one item. The test is on whole names,
@@ -164,10 +170,10 @@ he decides where something belongs and keeps the whole navigable.
      branch (tempo › variant › colour, where each colour recurs under every variant) belongs in a table
      with those as columns, not in nested dossiers.
 
-  A per-person child dossier takes the person's name: the gifts dossier under a person is
-  `Gifts <person>` (`Anna › Gifts Anna`), the one place a word may echo its path, because a proper
-  name is what makes it unique. Measured in a consumer hub: a 148-dossier grid repeated one colour
-  name 16 times and each variant name 4 times.
+  A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
+  Anna's person dossier, not `Anna › Gifts Anna` (#4755, *A person has one place in the hub* above).
+  Measured in a consumer hub: a 148-dossier grid repeated one colour name 16 times and each variant
+  name 4 times.
 - **In a vault, a dossier is findable under every name it goes by** (#4745). A file name is one name,
   usually a first name or an abbreviation, so a search, the quick switcher or an unlinked-mention scan
   for a full name, a nickname or the spelled-out form finds nothing, and that miss is also how a second

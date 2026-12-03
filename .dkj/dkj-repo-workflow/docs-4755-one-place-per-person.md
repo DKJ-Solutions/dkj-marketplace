@@ -39,21 +39,44 @@
 
 ### PLAN
 
+Inbound #4755: carry "a person has one place in the hub" in Ian's manual, replace the
+`Gifts <person>` child-dossier example under #4504, and regroup the gift-ideas store by year
+instead of per recipient (#4667). Grep of `plugins/` found no skill describing a per-person store.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the #4667 per-recipient bullet replaced by the one-place-per-person rule, the
+  gift-ideas store grouped by year of its added date with *for whom* as a relation
+- [x] Ian's manual: the #4504 `Gifts <person>` example replaced by the section-in-the-person-dossier shape
+- [x] Ian's manual: "a folder per person" dropped from the #4735 examples of folders a skill creates
 
 ### TEST
 
+- [x] Grep over `plugins/` for `Gifts <`, `recipient`, `per person`, `#4667`: no remaining per-person
+  store or gifts child dossier outside the edited bullets
+- [~] No suite covers manual prose; ship-pr's gate runs the integrity checks
+
 ### DEPLOY: docs/4755-one-place-per-person
 
-**Score:**
+Ian's manual now gives a person one place in a life hub, their person dossier: another store names them
+with a relation, stable per-person facts (gift occasions, wish list) are a section of that dossier rather
+than a `Gifts <person>` child, and the gift-ideas store is grouped by year of its added date instead of
+per recipient
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4755).
+
+**Score:** 2 -- it replaces the per-recipient folders of #4667 and the gifts child dossier of #4504,
+which made one person exist three times in a consumer hub.
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub user's gift ideas are filed by year and linked to the person's dossier; an existing vault
+keeps its per-person folders until the owner moves them.
+
+**Score:** 2
 
 #### Pull Request
 
-A person has one place in the hub: their person dossier
+Ian: a person has one place in the hub, their person dossier
+
+Plugins: dkj-specialists-lifehub
 
