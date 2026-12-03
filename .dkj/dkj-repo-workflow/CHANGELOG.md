@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**5 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4781-someday-round · 20261203-140517Z
+
+The lifehub gains a `someday-round` skill: once a quarter it puts every someday task card older than the
+settings' threshold to the owner, one at a time, to keep, plan with a deadline the owner gives, or move
+into its dossier as a line under a *Someday* heading and archive. Nothing is written without the owner's
+answer, and a moved card is archived rather than ticked done.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner whose task board drowns in old someday wishes gets a round that clears them out, one
+decision per card, without losing any.
+
+**Score:** 3
+
+#### Pull Request
+
+A quarterly someday-round skill puts old someday cards to the owner: keep, plan, or to the dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4786](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4786)
+
+---
 
 ### DEPLOY: docs/4779-ring-gives-person-dossier · 20261203-134919Z
 
