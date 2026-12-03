@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (04-03): a new bullet, *A dossier tree takes one layer of folders*, under the folder rules, between the threshold rule and the archive rule.
+- [x] The split bullet's "a child dossier is a new file in the folder" now names which folder, and that a first child moves its branch.
 
 ### TEST
 
+- [x] Doc-only; read against the threshold rule (a dossier area splits along its own hierarchy) and the archive rule (the archive folder ends the grouping): no contradiction. The plugin-integrity gate runs in `ship-pr`.
+
 ### DEPLOY: docs/4813-dossier-branch-folders
 
-**Score:**
+The lifehub's information-architect manual now says how a dossier tree sits in folders: a branch with child dossiers gets one branch folder with the whole branch flat in it, a branch without children stays in the area folder, and never the whole tree as folders, so a re-parenting is rarely a move ([#4813](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4813)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner no longer keeps this folder rule as a local rule of their own; Ian follows it from the shared manual.
+
+**Score:** 2
 
 #### Pull Request
 
