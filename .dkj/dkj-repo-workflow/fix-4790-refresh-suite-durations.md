@@ -39,19 +39,37 @@
 
 ### PLAN
 
+#4790 proposed splitting `guard-live-theme.tests.ps1` (465 s) and `script-contract.tests.ps1` (429 s).
+Those numbers came from `scripts/tests/suite-durations.json`, recorded on 2026-11-23 from runs that
+predate #4437, which split both suites the same day. So the split has already landed. Measured on
+three current PR runs (47120846854, 47118136186, 47115951631; `measure-suites`), the heaviest single
+suite is now 322 s, and the pool comes to 10,459 s over 6 x 4 lanes, about 436 s per lane. The pool sets
+the floor, not a single file. What still stands from the issue is its refresh step: the hint file held
+209 suites against 226 today, with no row for either half. So every suite missing from it was charged the
+stale 465 s maximum.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Re-recorded `scripts/tests/suite-durations.json` with `record-suite-durations.ps1` from the three runs above (226 rows; max now 322.1 s).
+- [~] Splitting the two suites further: dropped, already done in #4437, and neither half is the floor any more.
 
 ### TEST
 
+- [x] The gate reads the file only as a packing hint (its own note), so the suites under `ship-pr` prove it still parses.
+
 ### DEPLOY: fix/4790-refresh-suite-durations
 
-**Score:**
+The per-suite CI duration hints that pack the test shards are re-recorded from current CI runs. The
+old file predated the split of the two heaviest suites (#4437), so it lacked 17 suites and charged each of
+them a 465 s maximum that no suite reaches any more.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing reaches a consumer: the durations file packs this repo's own CI shards.
+
+**Score:** N/A
 
 #### Pull Request
 
