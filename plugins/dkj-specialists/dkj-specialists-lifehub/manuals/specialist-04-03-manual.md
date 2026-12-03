@@ -153,6 +153,19 @@ he decides where something belongs and keeps the whole navigable.
   `Gifts <person>` (`Anna › Gifts Anna`), the one place a word may echo its path, because a proper
   name is what makes it unique. Measured in a consumer hub: a 148-dossier grid repeated one colour
   name 16 times and each variant name 4 times.
+- **In a vault, a dossier is findable under every name it goes by** (#4745). A file name is one name,
+  usually a first name or an abbreviation, so a search, the quick switcher or an unlinked-mention scan
+  for a full name, a nickname or the spelled-out form finds nothing, and that miss is also how a second
+  dossier for the same subject gets made. So when Ian places or touches a dossier in a vault, he sets
+  its `aliases` frontmatter key:
+  - **a person dossier** gets the person's full name, where the dossier itself or a source it links to
+    states it, plus any nickname the owner gives; never a name he infers;
+  - **a dossier named by an abbreviation** gets its spelled-out form.
+
+  The key is the plural `aliases`, a list with each value quoted (`aliases: ["Anna de Vries",
+  "Annie"]`); the singular `alias` is no longer read since Obsidian 1.9. An alias counts for the
+  uniqueness test above: a new dossier whose name matches an existing dossier's alias is the same
+  subject until shown otherwise. Notion has no equivalent field, so the rule is vault-only.
 - **A dossier name is a subject, never a task** (#4466). A dossier Ian creates or renames is named for
   what it is *about*, not for what has to *happen*: no verb or action in the name (`Tool X`, not
   `Replace tool X`; `Plugin-clean`, not `Make plugin-clean`). What has to happen lives on a task card,

@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Inbound #4745: a consumer vault carried no `aliases` on any dossier, so a person dossier was findable
+by its file name alone. Ian's manual gains one vault-only rule beside the dossier-name rules. Not the
+small-change lane: a manual is shared core, so Edith and Sebastian review.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the aliases rule for a person dossier and an abbreviated dossier, and an alias
+      counting for the "a dossier name occurs only once" test
 
 ### TEST
 
+- [ ] Edith (copy edit) and Sebastian (security) on the diff
+- [ ] the lint and test gates through open-pr
+
 ### DEPLOY: docs/4745-dossier-aliases
 
-**Score:**
+Ian's manual now has him set `aliases` on a vault dossier: a person dossier gets the person's full
+name where the dossier or a linked source states it plus any nickname the owner gives, and a dossier
+named by an abbreviation gets its spelled-out form; an alias also counts for the one-name test
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4745).
+
+**Score:** 1 -- it prevents a duplicate dossier made under a second name, which a consumer vault
+risked because no dossier carried an alias and the quick switcher found a person by first name only.
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub user on a markdown vault finds a person dossier by full name or nickname once Ian has placed
+or touched it; a Notion hub is unchanged.
+
+**Score:** 1
 
 #### Pull Request
+
+Ian: a vault dossier carries aliases for its other names
+
+Plugins: dkj-specialists-lifehub
 
