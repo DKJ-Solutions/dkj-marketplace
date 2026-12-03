@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**12 / 12 minor entries** <!-- pending-tally -->
+**13 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4756-empty-dossier-layer · 20261203-111457Z
+
+Ian (lifehub) now treats an intermediate dossier layer with no text of its own and fewer than two
+dossiers under it as one that does not exist: its children move up to the layer above, and the empty
+layer is archived rather than deleted. A root of the tree is exempt.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's dossier tree stops growing paths of empty layers that only hold one child.
+
+**Score:** 2
+
+#### Pull Request
+
+A dossier layer with no own text and fewer than two children does not exist
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4760](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4760)
+
+---
 
 ### DEPLOY: feat/4753-nested-store-grouping · 20261203-104052Z
 
