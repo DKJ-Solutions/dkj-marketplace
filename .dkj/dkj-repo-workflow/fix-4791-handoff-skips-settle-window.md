@@ -39,11 +39,27 @@
 
 ### PLAN
 
+#4791 measured 12.9-14.8 min between green and merge on every PR the merge-on-green sweep finished. That is
+the 10-minute settle window plus the sweep's own run. The issue's open question was why no live ship merged
+them. The answer is in the tree: since #4355 an issue sweep ships with `-HandOff`, which exits right after
+arming, so for those PRs there is no live ship to race, by design. The window guards against a race that
+cannot happen there.
+
+Repair: the hand-off exit writes a second label, `merge-on-green-handoff`. The picker reads it as "no live
+ship holds this" and drops the window to 0, while every other check stays fail-closed. A live `ship-pr` that
+arms the PR again lifts the label, so the window returns whenever a session is watching.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [ ] `merge-on-green-lib.ps1`: `Get-MergeOnGreenHandOffLabel`; `Test-MergeOnGreenRequiredChecksSettled -HandedOff`; the PR and stranded verdicts pass it
+- [ ] `ship-pr.ps1`: `Set-ShipMergeOnGreenHandOff`; the hand-off exit sets the label; arming lifts it
+- [ ] `ship-pr` skill page: the `-HandOff` row names the label
+- [ ] Mirrors regenerated (`build-shared-scripts.ps1`)
 
 ### TEST
+
+- [ ] `merge-on-green-lib.tests.ps1`: the hand-off section (window 0, still fail-closed, exact-case label, arm label still required, ship-pr source shape)
+- [ ] The full gate, through `ship-pr`
 
 ### DEPLOY: fix/4791-handoff-skips-settle-window
 
