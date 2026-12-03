@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Issue #4753: a store may declare a nested grouping (a second level under a grouping folder, by year
+or by month of a date), read two levels deep; every other store stays one level deep. The rule lives
+in Ian's manual (*A store may declare a grouping*), and every lifehub vault reader points at it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: nested grouping, read depth, write and move into the second level, month folder
+      under the file-name rule, the #4742 split rule and the relation-target rule two levels deep
+- [x] agenda-sync: SKILL step 1 vault read and move, settings-lookup's grouping section, vault-schema's
+      database folder for any depth
+- [x] Every other lifehub vault reader (agenda, ai-radar, dossier-wordcount, inbox-sweep, inbox-sync,
+      obsidian-issues-sweep, obsidian-issues-sweep-decisions, task-phases, tasks-to-dossier) reads
+      "as deep as the store's grouping goes" instead of "direct subfolders"
 
 ### TEST
 
+- [x] Diff read end to end: no remaining "direct subfolders" statement that would miss a second
+      level; the generated subagent files are untouched. The gates run in ship-pr.
+
 ### DEPLOY: feat/4753-nested-store-grouping
 
-**Score:**
+A lifehub store may now declare a nested grouping: per value of its first grouping, a second level by
+the year or the month of a date field (with a folder-name pattern such as `MM <month name>`). Such a
+store is read two levels deep and new or moved rows go into the second-level folder; every other store
+is still read one level deep. `agenda-sync` and every other vault reader follow the same rule.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner can split a growing Agenda folder (one-off appointments by year, yearly ones by month)
+without the next sync missing those rows and recreating them flat.
+
+**Score:** 3
 
 #### Pull Request
 
