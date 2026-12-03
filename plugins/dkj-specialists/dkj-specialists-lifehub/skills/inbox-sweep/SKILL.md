@@ -96,6 +96,9 @@ rule in [Ian's manual](../../manuals/specialist-04-03-manual.md)): a date the th
 and SMART answers only where the thread or the owner gives them. An empty field is correct; a derived
 one is not.
 
+**A card is the owner's own work** (#4780, the same manual): a thread that asks for work on a
+repository or plugin is an issue in its tracker, never a task card.
+
 A thread can carry two kinds (a sports club: a drinks evening **and** a sign-up). Process each part to
 its own destination; the thread is archived only once every part stands.
 
