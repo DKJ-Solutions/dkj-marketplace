@@ -75,7 +75,9 @@ he decides where something belongs and keeps the whole navigable.
     under a nested grouping, and the folder is made when it is missing. When a writer changes the grouping
     field of an existing row (or, for a derived grouping, a dossier's parent), or the date a second level
     is built from, it moves the file, a dossier's subtree with it, and updates every wikilink that
-    carries the old path. Rows already elsewhere in the store stay valid and are not swept by a writer.
+    carries the old path. The move runs through the [`vault-move`](../skills/vault-move/SKILL.md) skill's script
+    (#4763); an agent without a shell names it in its deliverable (`move <from> -> <to>`) instead of copying
+    the file. Rows already elsewhere in the store stay valid and are not swept by a writer.
     A wikilink to a grouped row carries the subfolder in its path.
     **The folder name**, a month folder included, is built under the same rule as a file name (the bullet *A vault write
     stays in its folder* below), because the value may derive from foreign text. A value that fails it is not
@@ -438,7 +440,8 @@ he decides where something belongs and keeps the whole navigable.
   dossier then gets one dated entry with its conclusion in a sentence and a link to that document.
 - **A write into a dossier ends with its word count** (#4371). After the last change to a dossier's
   page body, recount it and update its word-count property in the same step, through the
-  [`dossier-wordcount`](../skills/dossier-wordcount/SKILL.md) skill. A page over the owner's split
+  [`dossier-wordcount`](../skills/dossier-wordcount/SKILL.md) skill. Without a shell the count is named
+  in the deliverable as owed for the main thread to run, never hand-counted (#4763). A page over the owner's split
   threshold is named in the close-out, never left for later, with either a split along a section that
   is a topic of its own or one line on why it stays long. **A dossier page has a word threshold**
   (#4564), and it is **a signal, not a hard limit** (#4700): a coherent piece of advice, a finished or
