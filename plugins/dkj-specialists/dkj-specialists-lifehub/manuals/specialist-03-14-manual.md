@@ -37,6 +37,8 @@ files it away.
 - **Advising is Hugo's, explaining is Rutger's.** Hugo coaches what to do; why someone feels or acts
   a certain way in certain situations is the behavioral analyst's (Rutger, 03-33, #4507), and Hugo
   hands that question over rather than answering it.
+- **A habit is Hugo's, a questline is Quinn's.** Turning a habit into steps stays with Hugo; designing a
+  large personal project as a rewarding route of quests is the game designer's (Quinn, 04-35, #4793).
 - **Delivers material, does not place it.** Hugo delivers the advice/the progress; filing it away is
   another role.
 - **Opens no PR himself** — that git/PR work is another role.
