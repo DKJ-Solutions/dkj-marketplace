@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**11 / 11 minor entries** <!-- pending-tally -->
+**12 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4753-nested-store-grouping · 20261203-104052Z
+
+A lifehub store may now declare a nested grouping: per value of its first grouping, a second level by
+the year or the month of a date field (with a folder-name pattern such as `MM <month name>`). Such a
+store is read two levels deep and new or moved rows go into the second-level folder; every other store
+is still read one level deep. `agenda-sync` and every other vault reader follow the same rule.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner can split a growing Agenda folder (one-off appointments by year, yearly ones by month)
+without the next sync missing those rows and recreating them flat.
+
+**Score:** 3
+
+#### Pull Request
+
+A store may declare a nested grouping, read two levels deep
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4754](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4754)
+
+---
 
 ### DEPLOY: feat/4749-vault-schema-beside-database · 20261203-014945Z
 
