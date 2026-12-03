@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**17 / 18 minor entries** <!-- pending-tally -->
+**18 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4762-references-hand-back-on-vault · 20261203-121812Z
+
+A specialist told to keep its references itself (the shared `knowledge-lookup` block, and Rutger's
+own pages) now hands a row back to whoever places its material when it cannot **write** to the store,
+and the text says plainly that a markdown vault is such a store for a specialist without `Write` or
+`Edit`. Before, *cannot reach* read as satisfied by being able to read the vault.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose References store is a vault gets new reference rows from Fiona, Hugo and Rutger
+handed to Ian to place, as the playbook now says, without a repo lens having to override the shared
+instruction.
+
+**Score:** 2
+
+#### Pull Request
+
+A specialist without a file tool hands its reference rows back on a vault store
+
+Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #4769](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4769)
+
+---
 
 ### DEPLOY: feat/4759-issues-sweep-waits-on · 20261203-121404Z
 
