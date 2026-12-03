@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4779-ring-gives-person-dossier · 20261203-134919Z
+
+Ian's manual now says when a person dossier is created: everyone the owner places in a ring of
+closeness gets one, a dossier holding only its ring and relation is complete, and a birthday or other
+calendar entry alone creates none but links to the dossier where it exists.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's person dossiers follow the rings rather than chance, and a calendar full of
+birthdays no longer seeds dossiers nobody placed.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: everyone in a ring of closeness gets a person dossier; ring and relation alone are valid content
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4784](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4784)
+
+---
 
 ### DEPLOY: docs/4778-empty-idea-dossier · 20261203-133337Z
 
