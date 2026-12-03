@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**10 / 10 minor entries** <!-- pending-tally -->
+**11 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4749-vault-schema-beside-database · 20261203-014945Z
+
+`vault-schema.md` now finds a database's schema file beside the database, as
+`<database folder>/_rules.md` (the layout Ian's manual prescribes), and falls back to a schema folder
+the consumer names. A choice table's colour column is now optional, and Ian's manual names both places,
+so the two pages agree.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub vault that keeps its schema files beside each database, as the manual says to, has those
+field rules and allowed values read by every writer before it writes. Until now no writer found them.
+
+**Score:** 3
+
+#### Pull Request
+
+vault-schema finds a database's schema file beside it (<folder>/_rules.md), with a named schema folder as the alternative
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4752](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4752)
+
+---
 
 ### DEPLOY: feat/4747-agenda-column-names-from-settings · 20261203-014442Z
 
