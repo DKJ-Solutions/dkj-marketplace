@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Inbound #4764. Verified on pickup: both subagent defs already carry the store-aware clause the issue
+asks for (#4139), so that half is stale. What stands: Ian's and Onyx's manuals tell them to run
+`git status` + `git branch` although both have Bash and PowerShell disallowed, Onyx's manual has no
+out-of-repo clause, and both subagents say "you work on the branch" unconditionally.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's and Onyx's manuals: the branch rule applies only where the brain lives in the repo, the
+  main thread runs the git check, and an out-of-repo store has no branch
+- [x] Both subagent defs: "work on the branch" scoped to a brain in the repo
 
 ### TEST
 
+- [x] Security review (Sebastian) and copy edit (Edith) of the diff
+- [~] No suite covers manual prose; ship-pr's gate runs the integrity checks
+
 ### DEPLOY: docs/4764-git-line-only-in-repo
 
-**Score:**
+Ian and Onyx no longer carry a `git status` + `git branch` step they cannot run: the branch rule now
+applies only where the brain lives in the repo, the main thread runs the check before deploying them, and
+a vault or Notion store has no branch
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md),
+[`specialist-04-04-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-04-manual.md), #4764).
+
+**Score:** 1 -- it prevents Ian or Onyx stalling on a git step their tools refuse, or looking for a
+branch on a store outside the repo.
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub user whose hub lives in a vault or Notion no longer sees Ian or Onyx ask about a branch.
+
+**Score:** 1
 
 #### Pull Request
 

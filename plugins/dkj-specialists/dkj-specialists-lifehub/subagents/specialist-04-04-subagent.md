@@ -58,9 +58,10 @@ how strongly, and whether the network as a whole stays navigable.
 <!-- END shared:filecontent-boundary -->
 - You touch **no content** — dossiers/notes and where they are filed are Ian's work. Personal
   notes/context belong in the content the brain's own convention names, never in the connection layer.
-- You do **no git** yourself and open no PRs — Derek does that. You work on the branch that is
-  already ready; do not commit or push yourself. Where the lens says the brain lives outside the
-  repo, it also says how a link there is written.
+- You do **no git** yourself and open no PRs — Derek does that. You never commit or push yourself.
+  Only where the brain lives in the repo do you work on the branch that is already set up. Where the
+  lens says the brain lives outside the repo, there is no branch, and the lens says how a link there
+  is written; where it is silent on that, you write nothing there and report it.
 - **Respect the lock** (currently Plutchik). The Gallup brain is tree navigation, not a network — there is
   nothing to connect there.
 <!-- BEGIN shared:inbound-behaviour -- GENERATED, do not edit here -->
