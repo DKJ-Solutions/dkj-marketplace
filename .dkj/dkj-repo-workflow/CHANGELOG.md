@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**14 / 14 minor entries** <!-- pending-tally -->
+**15 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4757-name-stands-alone · 20261203-114749Z
+
+Ian's manual now has the rule that a dossier name says on its own what it is about, read with no path
+beside it: a generic word such as *Considerations* or *Products* gets its subject folded in
+(AI › AI-products). *No word twice in a dossier's path* (#4380) makes that its one exception, and
+the two-word limit counts a closed compound as one word.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose dossiers are found through search, the quick switcher, links and the graph view
+gets names Ian creates that are readable there, instead of a row of identical *Setup* and *Sources*
+entries that only make sense inside their folder.
+
+**Score:** 2
+
+#### Pull Request
+
+A dossier name says on its own what it is about
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4766](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4766)
+
+---
 
 ### DEPLOY: docs/4755-one-place-per-person · 20261203-113104Z
 
