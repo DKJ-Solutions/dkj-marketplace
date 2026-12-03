@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4777-unused-scripts-sessioncheck · 20261203-132612Z
+
+A new session check, `unused-scripts-sessioncheck`, lists the scripts under `scripts/` that no hook,
+CI workflow, skill or other script names and that neither Claude's transcripts of the checkout nor the
+machine's shell history show being run. It only reports; a script kept on purpose goes in
+`Get-UnusedScriptAllowlist` in `scripts/repo-config.ps1` with its reason.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer of a repo running the workflow sees at session start which helper scripts have gone
+unused, so they can delete them instead of reading, reviewing and keeping them in step with the rest.
+
+**Score:** 2
+
+#### Pull Request
+
+Session check: repo scripts nothing has used
+
+Plugins: dkj-repo-workflow
+
+[PR #4785](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4785)
+
+---
 
 ### DEPLOY: feat/4763-vault-move-script · 20261203-130652Z
 
