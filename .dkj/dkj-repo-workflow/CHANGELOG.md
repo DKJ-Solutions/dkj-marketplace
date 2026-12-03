@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**10 / 11 minor entries** <!-- pending-tally -->
+**10 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4790-refresh-suite-durations · 20261203-154019Z
+
+The per-suite CI duration hints that pack the test shards are re-recorded from current CI runs. The
+old file predated the split of the two heaviest suites (#4437), so it lacked 17 suites and charged each of
+them a 465 s maximum that no suite reaches any more.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing reaches a consumer: the durations file packs this repo's own CI shards.
+
+**Score:** N/A
+
+#### Pull Request
+
+suite-durations.json predates the #4437 split: refresh it from current CI runs
+
+[PR #4794](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4794)
+
+---
 
 ### DEPLOY: feat/4793-game-designer-quinn · 20261203-152825Z
 
