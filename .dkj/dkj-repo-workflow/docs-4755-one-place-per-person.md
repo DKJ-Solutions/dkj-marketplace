@@ -78,5 +78,3 @@ keeps its per-person folders until the owner moves them.
 
 Ian: a person has one place in the hub, their person dossier
 
-Plugins: dkj-specialists-lifehub
-
