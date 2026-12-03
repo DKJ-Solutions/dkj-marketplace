@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Issue #4765 (inbound): Astrid's manual describes `agenda-sync` and `inbox-sweep`, and Hugo's
+`log-mental-block`, as Notion-only, though since #4580, #4582, #4585 and #4586 each works on a
+markdown vault and reads its settings vault-first. Verified: all three SKILL.md pages name the vault
+and point at `agenda-sync/settings-lookup.md`. Small-change lane: two manuals, three sentences.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Astrid's manual: `agenda-sync` keeps *the hub's Agenda (Notion or a vault)* in step, settings
+  found as `settings-lookup.md` says; `inbox-sweep` files into *their hub (Notion or a vault)*
+- [x] Hugo's manual: `log-mental-block`'s settings sit in *the owner's hub (Notion or a vault)*, found
+  as `settings-lookup.md` says
 
 ### TEST
 
+- [x] The relative link `../skills/agenda-sync/settings-lookup.md` resolves from `manuals/`; the
+  link check runs in ship-pr's gate
+
 ### DEPLOY: docs/4765-store-neutral-manuals
 
-**Score:**
+Astrid's and Hugo's manuals now describe `agenda-sync`, `inbox-sweep` and `log-mental-block` as
+working on the hub whichever store it is (Notion or a markdown vault), with their settings found as
+`settings-lookup.md` says, instead of as Notion-only.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose hub is a vault no longer has Astrid or Hugo conclude from their own manual that
+these skills need Notion, and stop or look for Notion instead of running them.
+
+**Score:** 2
 
 #### Pull Request
 

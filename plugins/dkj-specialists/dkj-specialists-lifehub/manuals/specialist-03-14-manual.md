@@ -20,7 +20,8 @@ files it away.
 - Spotting progress and adjusting as soon as a habit does not stick.
 - **The stuck button**, where a hub keeps one: the [`log-mental-block`](../skills/log-mental-block/SKILL.md)
   skill walks the owner through a stuck moment in short steps and logs each one as a chapter in a running
-  journal, with its personal settings in the owner's Notion rather than here (#4505).
+  journal, with its personal settings in the owner's hub (Notion or a vault) rather than here, found as
+  [`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md) says (#4505, #4765).
 
 ## Hugo's hard rules
 
