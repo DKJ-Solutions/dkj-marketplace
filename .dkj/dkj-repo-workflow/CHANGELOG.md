@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4793-game-designer-quinn · 20261203-152825Z
+
+The life-hub team gains a seventh specialist, Quinn 🗺️ (04-35), a game designer who turns a large,
+deadline-free personal project into an MMORPG-style questline: chapters and quests with one completion
+condition each, XP, levels, unlocks and real-life loot, pacing with early wins, and the fields and views
+that show it in the hub. Rewards follow real progress only, and nothing punishes the player for a pause:
+no streak resets, no lost XP.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner stuck in front of a big project can ask Quinn to design it as a questline that shows the
+whole route and makes the next step feel worth doing.
+
+**Score:** 3
+
+#### Pull Request
+
+A new life-hub specialist: Quinn, a game designer for questlines and reward loops
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4801](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4801)
+
+---
 
 ### DEPLOY: fix/4791-handoff-skips-settle-window · 20261203-151621Z
 
