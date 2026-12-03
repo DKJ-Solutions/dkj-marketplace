@@ -4,6 +4,7 @@
 
 | Version | Date | Type | Title |
 |---|---|---|---|
+| [8.4.0](audience/8.x/8.4.0.md) | 2026-12-03 | Minor | Minor release |
 | [8.3.0](audience/8.x/8.3.0.md) | 2026-12-02 | Minor | Minor release |
 | [8.2.0](audience/8.x/8.2.0.md) | 2026-12-02 | Minor | Minor release |
 | [8.1.0](audience/8.x/8.1.0.md) | 2026-12-01 | Minor | Minor release |
