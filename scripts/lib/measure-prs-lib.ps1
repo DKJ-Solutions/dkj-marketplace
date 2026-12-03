@@ -10,8 +10,9 @@
     itself. This lib turns GitHub's own timestamps into the same kind of split, so the whole path is timed
     and not only the half a session sees.
 
-    A LIB FOR THE REASON measure-skill-lib IS ONE: everything around these functions is a gh round-trip a
-    suite cannot run, so the decisions are the half that CAN be pinned -- scripts/tests/measure-prs.tests.ps1.
+    IT IS A LIB FOR THE SAME REASON measure-skill-lib IS: everything around these functions is a gh
+    round-trip a suite cannot run, so the decisions are the half that CAN be pinned
+    (scripts/tests/measure-prs.tests.ps1).
 
     THE TIMELINE IS WALKED IN ORDER AND EVERY MINUTE GOES TO EXACTLY ONE PHASE. A pull request is a line
     from Created to Merged. Each CI round on one of its heads is a segment from the push (the run's
@@ -100,6 +101,7 @@ function Get-PrStopwatchTimeline {
                 Pushed = ConvertTo-PrStopwatchTime $_.Pushed
                 Done   = ConvertTo-PrStopwatchTime $_.Done
                 IsLap  = [bool]$_.IsLap
+                Red    = ("$($_.Conclusion)" -eq 'failure')
             }
         } | Where-Object { $_.Done -gt $start -and $_.Pushed -lt $end } | Sort-Object Pushed)
 
@@ -111,14 +113,23 @@ function Get-PrStopwatchTimeline {
         }
     }
 
+    # A TRUNK MERGE IS A LAP ONLY AFTER A GREEN ROUND. Merged in before the first push, or after a red round
+    # to settle a conflict, it is the author's own work and its round is CI; only a head that was already
+    # green and had to merge the trunk again is step 3b's forward lap, and only the gap before THAT is a wait
+    # in line.
     $cursor = $start
+    $prev = $null
+    $lapCount = 0
     foreach ($r in $usable) {
+        $isLap = $r.IsLap -and $prev -and -not $prev.Red
         $roundStart = if ($r.Pushed -gt $cursor) { $r.Pushed } else { $cursor }
         $roundEnd = if ($r.Done -lt $end) { $r.Done } else { $end }
         if ($roundEnd -le $cursor) { continue }   # wholly inside an earlier round: nothing new
-        & $add $(if ($r.IsLap) { 'WaitInLine' } else { 'Other' }) $cursor $roundStart
-        & $add $(if ($r.IsLap) { 'ForwardLap' } else { 'CI' }) $roundStart $roundEnd
+        & $add $(if ($isLap) { 'WaitInLine' } else { 'Other' }) $cursor $roundStart
+        & $add $(if ($isLap) { 'ForwardLap' } else { 'CI' }) $roundStart $roundEnd
+        if ($isLap) { $lapCount++ }
         $cursor = $roundEnd
+        $prev = $r
     }
     & $add $(if ($usable.Count) { 'GreenToMerge' } else { 'Other' }) $cursor $end
 
@@ -127,7 +138,7 @@ function Get-PrStopwatchTimeline {
         $out[$p] = [double](($segments | Where-Object { $_.Phase -eq $p } | Measure-Object -Property Minutes -Sum).Sum)
     }
     $out.Rounds = $usable.Count
-    $out.Laps = @($usable | Where-Object { $_.IsLap }).Count
+    $out.Laps = $lapCount
     $out.Segments = $segments.ToArray()
     return [pscustomobject]$out
 }

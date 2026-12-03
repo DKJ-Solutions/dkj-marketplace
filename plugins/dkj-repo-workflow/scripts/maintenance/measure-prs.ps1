@@ -18,7 +18,11 @@
     WHAT IT REFUSES TO DO. It writes nothing and reaches no verdict. A PR whose data does not read is
     reported as skipped with the reason, never silently left out of the totals.
 
-    COST. Two gh calls per PR plus one per head commit, so -Limit 20 is around 60-80 calls, about a minute.
+    COST. One gh call for the PR list and two per PR (its commits, its branch's runs), so -Limit 20 is 41
+    calls. A re-run CI round keeps its original created_at, so it reads as one long round; the clamp to the
+    merge bounds it.
+
+    Pure ASCII (repo convention for .ps1).
 
 .PARAMETER Limit
     How many of the most recently merged pull requests to time. Default 20.
@@ -36,8 +40,6 @@
 .PARAMETER RepoRoot
     The checkout whose scripts/repo-config.ps1 is read for the seams. Defaults to CLAUDE_PROJECT_DIR, else
     the git root of the working directory.
-
-    Pure ASCII (repo convention for .ps1).
 #>
 [CmdletBinding()]
 param(
@@ -76,6 +78,10 @@ if (Test-Path -LiteralPath $configPath -PathType Leaf) {
     if (Get-Command Get-TrunkBranchName -ErrorAction SilentlyContinue) { try { $t = Get-TrunkBranchName; if ($t) { $trunk = $t } } catch { Write-Verbose 'Get-TrunkBranchName did not answer; using main.' } }
 }
 
+# A PR title is free text anybody can write on a public tracker, so control characters (a terminal escape
+# sequence among them) are stripped before it is printed or put in the JSON.
+function Remove-PrStopwatchControlChars([string]$Text) { return ($Text -replace '[\x00-\x08\x0B-\x1F\x7F]', '') }
+
 function Invoke-PrStopwatchGh {
     param([string[]]$GhArgs)
     Push-Location -LiteralPath $RepoRoot
@@ -91,8 +97,12 @@ function Invoke-PrStopwatchGh {
     $parsed | ForEach-Object { $_ }
 }
 
+# -Repo goes into API paths, so it is held to the owner/name shape: a '/..' or a '?' would redirect the call.
+if ($Repo -and $Repo -notmatch '^[\w.-]+/[\w.-]+$') { throw "-Repo '$Repo' is not of the form owner/name." }
 $repoArgs = @(); if ($Repo) { $repoArgs = @('--repo', $Repo) }
-$prs = @(Invoke-PrStopwatchGh -GhArgs (@('pr', 'list', '--state', 'merged', '--limit', "$Limit", '--json', 'number,title,createdAt,mergedAt,headRefName') + $repoArgs))
+$prs = @(@(Invoke-PrStopwatchGh -GhArgs (@('pr', 'list', '--state', 'merged', '--limit', "$Limit", '--json', 'number,title,createdAt,mergedAt,headRefName') + $repoArgs)) | Where-Object { $_ })
+# gh lists merged PRs newest-CREATED first; the report reads most-recently-MERGED first, so re-sort.
+$prs = @($prs | Sort-Object { [datetime]$_.mergedAt } -Descending)
 if (-not $Repo) {
     $view = Invoke-PrStopwatchGh -GhArgs @('repo', 'view', '--json', 'nameWithOwner')
     $Repo = $view.nameWithOwner
@@ -102,24 +112,29 @@ $timelines = New-Object System.Collections.Generic.List[object]
 $skipped = New-Object System.Collections.Generic.List[object]
 foreach ($pr in $prs) {
     try {
-        $commits = @(Invoke-PrStopwatchGh -GhArgs @('api', "repos/$Repo/pulls/$($pr.number)/commits?per_page=100"))
-        $rounds = foreach ($c in $commits) {
-            $runs = Invoke-PrStopwatchGh -GhArgs @('api', "repos/$Repo/actions/runs?head_sha=$($c.sha)&event=pull_request&per_page=50")
-            $ci = @($runs.workflow_runs | Where-Object { $_.name -eq $Workflow -and $_.status -eq 'completed' -and $_.conclusion -in @('success', 'failure') })
-            foreach ($run in $ci) {
-                [pscustomobject]@{
-                    Sha        = $c.sha
-                    Pushed     = $run.created_at
-                    Done       = $run.updated_at
-                    Conclusion = $run.conclusion
-                    IsLap      = (Test-PrTrunkMergeMessage -Message $c.commit.message -Trunk $trunk)
-                }
+        # TWO CALLS PER PR, NOT ONE PER COMMIT: the commits (for which head merged the trunk in) and the
+        # branch's pull_request runs once, matched by head_sha. Both read one page of 100, which holds every
+        # PR this workflow ships; a PR past that loses its oldest commits or runs, not its newest.
+        $commits = @(@(Invoke-PrStopwatchGh -GhArgs @('api', "repos/$Repo/pulls/$($pr.number)/commits?per_page=100")) | Where-Object { $_ })
+        $message = @{}
+        foreach ($c in $commits) { $message[$c.sha] = $c.commit.message }
+        $branch = [uri]::EscapeDataString("$($pr.headRefName)")
+        $runs = Invoke-PrStopwatchGh -GhArgs @('api', "repos/$Repo/actions/runs?branch=$branch&event=pull_request&per_page=100")
+        $rounds = foreach ($run in @($runs.workflow_runs)) {
+            if (-not $run -or $run.name -ne $Workflow -or $run.status -ne 'completed' -or $run.conclusion -notin @('success', 'failure')) { continue }
+            if (-not $message.ContainsKey($run.head_sha)) { continue }   # a run on a head this PR no longer carries
+            [pscustomobject]@{
+                Sha        = $run.head_sha
+                Pushed     = $run.created_at
+                Done       = $run.updated_at
+                Conclusion = $run.conclusion
+                IsLap      = (Test-PrTrunkMergeMessage -Message $message[$run.head_sha] -Trunk $trunk)
             }
         }
         $tl = Get-PrStopwatchTimeline -Created $pr.createdAt -Merged $pr.mergedAt -Rounds @($rounds)
         $tl | Add-Member -NotePropertyName Number -NotePropertyValue $pr.number
-        $tl | Add-Member -NotePropertyName Branch -NotePropertyValue $pr.headRefName
-        $tl | Add-Member -NotePropertyName Title -NotePropertyValue $pr.title
+        $tl | Add-Member -NotePropertyName Branch -NotePropertyValue (Remove-PrStopwatchControlChars $pr.headRefName)
+        $tl | Add-Member -NotePropertyName Title -NotePropertyValue (Remove-PrStopwatchControlChars $pr.title)
         $tl | Add-Member -NotePropertyName MergedAt -NotePropertyValue $pr.mergedAt
         $timelines.Add($tl)
     } catch {
@@ -129,6 +144,12 @@ foreach ($pr in $prs) {
 $totals = @(Get-PrStopwatchTotals -Timelines $timelines.ToArray())
 
 if ($Json) {
+    # One date format on both PowerShells: 5.1 would write a DateTime as "\/Date(...)\/", 7 as ISO.
+    foreach ($t in $timelines) {
+        $t.Segments = @($t.Segments | ForEach-Object {
+                [pscustomobject]@{ Phase = $_.Phase; Start = $_.Start.ToString('o'); End = $_.End.ToString('o'); Minutes = $_.Minutes }
+            })
+    }
     [pscustomobject]@{
         Repo      = $Repo
         Workflow  = $Workflow
@@ -145,7 +166,7 @@ function Format-PrMin([double]$m) { return $m.ToString('0.0', $inv) }
 
 Write-Host "measure-prs: $($timelines.Count) merged PR(s) of $Repo, CI workflow '$Workflow', minutes" -ForegroundColor Cyan
 Write-Host ''
-$head = '{0,-7} {1,-36} {2,7} {3,6} {4,5} {5,7} {6,7} {7,7} {8,6}' -f 'PR', 'branch', 'total', 'CI', 'laps', 'lap', 'line', 'green>m', 'other'
+$head = '{0,-7} {1,-36} {2,7} {3,6} {4,5} {5,7} {6,7} {7,7} {8,6}' -f 'PR', 'branch', 'total', 'CI', '#laps', 'fwdlap', 'wait', 'green', 'other'
 Write-Host $head
 foreach ($t in $timelines) {
     $b = "$($t.Branch)"; if ($b.Length -gt 36) { $b = $b.Substring(0, 35) + '~' }

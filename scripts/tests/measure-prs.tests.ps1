@@ -95,6 +95,20 @@ foreach ($s in $lapped.Segments) { if ($prev -and $s.Start -lt $prev.End) { $ord
 Assert-True $ordered 'the segments are in order and never overlap'
 
 # ---------------------------------------------------------------------------------------------------
+Write-Host 'Get-PrStopwatchTimeline -- a trunk merge is a lap only after a green round'
+$early = Get-PrStopwatchTimeline -Created '2026-12-03T10:00:00Z' -Merged '2026-12-03T11:20:00Z' -Rounds @(
+    New-Round '2026-12-03T11:00:00Z' '2026-12-03T11:10:00Z' -Lap)
+Assert-True ($early.Laps -eq 0) 'the trunk merged in before the first push is no lap'
+Assert-Near 60 $early.Other 'and the hour before that push is Other, not a wait in line'
+Assert-Near 10 $early.CI 'its round is CI'
+$afterRed = Get-PrStopwatchTimeline -Created '2026-12-03T10:00:00Z' -Merged '2026-12-03T10:40:00Z' -Rounds @(
+    [pscustomobject]@{ Pushed = '2026-12-03T10:00:00Z'; Done = '2026-12-03T10:10:00Z'; IsLap = $false; Conclusion = 'failure' },
+    (New-Round '2026-12-03T10:15:00Z' '2026-12-03T10:25:00Z' -Lap))
+Assert-True ($afterRed.Laps -eq 0) 'a trunk merge after a red round, to settle a conflict, is no lap'
+Assert-Near 20 $afterRed.CI 'both rounds are CI'
+Assert-Near 0 $afterRed.WaitInLine 'and nothing is a wait in line'
+
+# ---------------------------------------------------------------------------------------------------
 Write-Host 'Get-PrStopwatchTimeline -- edges'
 $none = Get-PrStopwatchTimeline -Created '2026-12-03T10:00:00Z' -Merged '2026-12-03T10:30:00Z' -Rounds @()
 Assert-Near 30 $none.Other 'no CI round at all: the whole PR is Other, not green to merge'

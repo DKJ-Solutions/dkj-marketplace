@@ -55,9 +55,10 @@ A stopwatch for pull requests (#4792): time each merged PR from GitHub data and 
 
 ### TEST
 
-- [x] `scripts/tests/measure-prs.tests.ps1`, 29 asserts on the timestamps of real merged PRs (a live ship, a swept PR, two overlapping laps, the edges), registered in `suite-groups.json`
-- [x] Run against this repo: the last 20 merged PRs in 46 s, phases summing to each total -- CI 21%, forward laps 10%, waiting in line 35%, green to merge 34%
+- [x] `scripts/tests/measure-prs.tests.ps1`, 35 asserts on the timestamps of real merged PRs (a live ship, a swept PR, two overlapping laps, a trunk merge that is no lap, the edges), registered in `suite-groups.json`
+- [x] Run against this repo: the last 20 merged PRs in 28 s, phases summing to each total -- CI 21%, forward laps 10%, waiting in line 35%, green to merge 34%
 - [x] `check-plugin-integrity` and `check-script-contract`: 0 errors
+- [x] Review (code, security, copy) applied: two `gh` calls per PR instead of one per commit, a trunk merge counts as a lap only after a green round, ISO dates in `-Json` on both PowerShells, `-Repo` held to `owner/name`, control characters stripped from titles, an empty list handled, the trust note on dot-sourcing `repo-config.ps1`
 
 ### DEPLOY: feat/4792-measure-prs
 
