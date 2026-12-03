@@ -39,19 +39,27 @@
 
 ### PLAN
 
+Resolves #4809. Small-change lane: one sentence of skill prose, no script, hook or manifest.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `inbox-sweep/SKILL.md` step 1 names the GitHub decision label by its current name, `awaiting-decision-dev`, and says a hub's existing Gmail label stays until the owner renames it.
 
 ### TEST
 
+- [x] No other lifehub file names the retired `awaiting-decision` (grep over `plugins/dkj-specialists/dkj-specialists-lifehub`). Prose only; the gates `ship-pr` runs cover the rest.
+
 ### DEPLOY: fix/4809-inbox-sweep-decision-label
 
-**Score:**
+The lifehub `inbox-sweep` skill named the GitHub decision label by its retired name, `awaiting-decision`, as the model for the Gmail decision label. It now names `awaiting-decision-dev`, which matches `obsidian-issues-sweep`. A hub that already has a Gmail label keeps it, because the name is read from the hub's settings. This prevents a new hub from creating its Gmail decision label under the retired name.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
