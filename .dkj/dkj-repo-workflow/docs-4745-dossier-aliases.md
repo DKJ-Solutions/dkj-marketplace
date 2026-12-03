@@ -53,7 +53,7 @@ small-change lane: a manual is shared core, so Edith and Sebastian review.
 - [x] Edith (copy edit) and Sebastian (security) on the diff: Obsidian wording and the one-name
       test named consistently; an alias from a source is foreign text under #4638, and an alias
       match is reported to the owner rather than merged
-- [ ] the lint and test gates through open-pr
+- [~] the lint and test gates: dropped as a step, open-pr runs them itself and refuses the PR on a failure
 
 ### DEPLOY: docs/4745-dossier-aliases
 
@@ -76,5 +76,4 @@ or touched it; a Notion hub is unchanged.
 
 Ian: a vault dossier carries aliases for its other names
 
-Plugins: dkj-specialists-lifehub
 
