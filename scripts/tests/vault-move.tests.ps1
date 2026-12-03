@@ -74,6 +74,33 @@ try {
     Assert-Equal "[[Archive/Car/Insurance#Cost]] ![[Archive/Car/Car]]" (Read-Note $v 'Log.md') 'outside links get the prefix replaced'
     Assert-Equal "not [[Dossiers/Carport]]" (Read-Note $v 'Dossiers/Carport.md') 'a sibling with the same prefix is not touched'
 
+    # A link inside a table cell carries an escaped pipe (#4812)
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Area/Old.md' "x"
+    Write-Note $v 'Area/Sub/Child.md' "y"
+    Write-Note $v 'Table.md' "| a | [[Area/Old\|Alias]] | [[Area/Old.md\|B]] | [[Area/Older\|C]] |"
+    $r = Invoke-Mover @('-VaultRoot', $v, '-From', 'Area/Old.md', '-To', 'Area/Branch/Old.md')
+    Assert-Equal 0 $r.Code 'table-link move exits 0'
+    Assert-Equal "| a | [[Area/Branch/Old\|Alias]] | [[Area/Branch/Old.md\|B]] | [[Area/Older\|C]] |" (Read-Note $v 'Table.md') 'table link with escaped pipe rewritten, the pipe kept, a longer name untouched'
+    Write-Note $v 'Table2.md' "| [[Area/Sub/Child\|C]] |"
+    $r = Invoke-Mover @('-VaultRoot', $v, '-From', 'Area/Sub', '-To', 'Area/Moved')
+    Assert-Equal "| [[Area/Moved/Child\|C]] |" (Read-Note $v 'Table2.md') 'table link under a moved folder rewritten'
+
+    # HTML internal links, the href URL-encoded as written (#4812)
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Area/Old Name.md' "x"
+    $html = '<a class="internal-link" data-href="Area/Old Name" href="Area/Old%20Name">o</a> <a data-href="Area/Old Name#Sec" href="Area/Old Name.md">s</a> <a data-href="Area/Old Name Two" href="Area/Old%20Name%20Two">t</a>'
+    Write-Note $v 'Html.md' $html
+    $r = Invoke-Mover @('-VaultRoot', $v, '-From', 'Area/Old Name.md', '-To', 'Area/Branch Dir/New Name.md')
+    Assert-Equal 0 $r.Code 'html-link move exits 0'
+    $wantHtml = '<a class="internal-link" data-href="Area/Branch Dir/New Name" href="Area/Branch%20Dir/New%20Name">o</a> <a data-href="Area/Branch Dir/New Name#Sec" href="Area/Branch Dir/New Name.md">s</a> <a data-href="Area/Old Name Two" href="Area/Old%20Name%20Two">t</a>'
+    Assert-Equal $wantHtml (Read-Note $v 'Html.md') 'data-href and href rewritten, encoding kept as written, a longer name untouched'
+    Assert-Equal $true (@($r.Lines | Where-Object { $_ -like 'rewrote: Html.md (4 link*' }).Count -eq 1) 'html links are counted'
+    Write-Note $v 'Area/Sub Dir/C.md' "c"
+    Write-Note $v 'Html2.md' '<a data-href="Area/Sub Dir/C" href="Area/Sub%20Dir/C">c</a>'
+    $r = Invoke-Mover @('-VaultRoot', $v, '-From', 'Area/Sub Dir', '-To', 'Archive/Sub Dir')
+    Assert-Equal '<a data-href="Archive/Sub Dir/C" href="Archive/Sub%20Dir/C">c</a>' (Read-Note $v 'Html2.md') 'html links under a moved folder rewritten'
+
     # Dry run
     $v = New-Vault; $made += $v
     Write-Note $v 'A/N.md' "x"

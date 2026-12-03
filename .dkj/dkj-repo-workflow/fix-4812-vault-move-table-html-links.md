@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `move-note.ps1`: the wikilink lookahead admits `\`, so `[[old\|alias]]` in a table cell is rewritten; a second pattern rewrites `data-href` / `href` HTML internal links, raw, fully URL-encoded or space-encoded, each into the same form.
+- [x] `SKILL.md` names both forms.
 
 ### TEST
 
+- [x] `scripts/tests/vault-move.tests.ps1`: seven new asserts (table link file and folder move, a longer name untouched; HTML link file and folder move, encoding kept, counted). 34 passed, 0 failed.
+
 ### DEPLOY: fix/4812-vault-move-table-html-links
 
-**Score:**
+The lifehub `vault-move` skill now also rewrites a wikilink inside a markdown table cell (`[[old\|alias]]`) and an HTML internal link (`data-href` and `href`, keeping a URL-encoded `href` encoded), so a move no longer leaves those links dead ([#4812](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4812)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner who moves dossiers with tables or imported HTML links no longer repairs dead links by hand afterwards.
+
+**Score:** 2
 
 #### Pull Request
 

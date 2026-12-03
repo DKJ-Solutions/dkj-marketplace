@@ -17,7 +17,9 @@
       3. Moves the file, or the folder with its whole subtree.
       4. Rewrites every wikilink in every .md file under the vault (the moved subtree included)
          whose target is the old path, or under the old folder: [[old/path]], [[old/path|alias]],
-         [[old/path#heading]], [[old/path.md]] and the embeds ![[...]]. The path match is
+         [[old/path#heading]], [[old/path.md]], the table-cell form [[old/path\|alias]] and the
+         embeds ![[...]]; and every HTML internal link, data-href="old/path" and href="old/path",
+         keeping a URL-encoded href (old%20path) encoded (#4812). The path match is
          case-insensitive and the rest of the link stays as written. A bare-name link [[Name]]
          with no folder is left alone: the vault resolves it by name. Folders whose name starts with
          a dot (.obsidian, .trash) are not scanned.
@@ -101,7 +103,8 @@ if ($isFolder) {
     $newText = $toRel
 }
 else {
-    $pattern = '(\[\[)' + [regex]::Escape($fromRel.Substring(0, $fromRel.Length - 3)) + '(\.md)?(?=[\]|#^])'
+    # '\' admits the escaped pipe of a link inside a table cell, [[old\|alias]] (#4812).
+    $pattern = '(\[\[)' + [regex]::Escape($fromRel.Substring(0, $fromRel.Length - 3)) + '(\.md)?(?=[\]|#^\\])'
     $newText = $toRel.Substring(0, $toRel.Length - 3)
 }
 $regex = New-Object System.Text.RegularExpressions.Regex($pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
@@ -109,6 +112,31 @@ $evaluator = [System.Text.RegularExpressions.MatchEvaluator] {
     param($m)
     if ($isFolder) { return $m.Groups[1].Value + $newText }
     return $m.Groups[1].Value + $newText + $m.Groups[2].Value
+}
+
+# HTML internal links (#4812): data-href="old" and href="old", as Obsidian or an import writes them.
+# An href may carry the path URL-encoded; each written form is rewritten into the same form.
+function ConvertTo-UrlPath {
+    param([string]$Path)
+    return (@($Path -split '/' | ForEach-Object { [System.Uri]::EscapeDataString($_) }) -join '/')
+}
+$oldBase = if ($isFolder) { $fromRel } else { $fromRel.Substring(0, $fromRel.Length - 3) }
+$htmlForms = @(
+    [pscustomobject]@{ Old = $oldBase; New = $newText },
+    [pscustomobject]@{ Old = (ConvertTo-UrlPath $oldBase); New = (ConvertTo-UrlPath $newText) },
+    [pscustomobject]@{ Old = ($oldBase -replace ' ', '%20'); New = ($newText -replace ' ', '%20') }
+)
+$seenForms = @{}
+$htmlForms = @($htmlForms | Where-Object { $k = $_.Old.ToLowerInvariant(); if ($seenForms.ContainsKey($k)) { $false } else { $seenForms[$k] = $true; $true } })
+$htmlAlt = (@($htmlForms | ForEach-Object { [regex]::Escape($_.Old) }) -join '|')
+$htmlTail = if ($isFolder) { '(?=/)' } else { '(?<md>\.md)?(?=\k<q>|#)' }
+$htmlPattern = '(?<pre>\b(?:data-)?href=(?<q>["' + "'" + ']))(?<p>' + $htmlAlt + ')' + $htmlTail
+$htmlRegex = New-Object System.Text.RegularExpressions.Regex($htmlPattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+$htmlEvaluator = [System.Text.RegularExpressions.MatchEvaluator] {
+    param($m)
+    $written = $m.Groups['p'].Value
+    $form = @($htmlForms | Where-Object { $_.Old -ieq $written })[0]
+    return $m.Groups['pre'].Value + $form.New + $m.Groups['md'].Value
 }
 
 # Every .md file under the vault (read before the move), skipping dot-folders.
@@ -125,9 +153,10 @@ Write-Host "  $fromRel -> $toRel"
 $rewrites = @()
 foreach ($f in $files) {
     $text = [System.IO.File]::ReadAllText($f.FullName)
-    $count = $regex.Matches($text).Count
+    $count = $regex.Matches($text).Count + $htmlRegex.Matches($text).Count
     if ($count -eq 0) { continue }
-    $rewrites += [pscustomobject]@{ Old = $f.FullName; Text = $regex.Replace($text, $evaluator); Count = $count }
+    $newBody = $htmlRegex.Replace($regex.Replace($text, $evaluator), $htmlEvaluator)
+    $rewrites += [pscustomobject]@{ Old = $f.FullName; Text = $newBody; Count = $count }
 }
 
 # Where a file lives after the move.
