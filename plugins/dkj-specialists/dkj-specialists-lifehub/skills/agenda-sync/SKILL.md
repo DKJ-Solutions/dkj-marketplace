@@ -80,10 +80,26 @@ Per Google event (or series):
 
 | What the Agenda has | What you do |
 |---|---|
-| A row with the same `Google ID` | Update what differs: Wat, Datum, Tijd and Jaarlijks, compared in the form below (so a run never flips a date back to a datetime). Leave the rest |
+| A row with the same `Google ID` | Update what differs: Wat, Datum, Tijd and Jaarlijks, compared in the form below (so a run never flips a date back to a datetime). Leave the rest. **In the vault, Wat is compared without a same-title suffix** (below): a file named `<Google title> <suffix>` already matches and is never renamed back to the bare title, which would collide with its siblings |
 | A folded set (step 1) whose ids sit on **several** rows, made before the fold | Keep the row with the earliest Datum, write the whole list into its `Google ID` and time property, and switch **Vervallen** on for the others (never delete them). The report names the fold (step 5) |
 | No row with that ID, but a row without an ID on the same date with (nearly) the same name | The same event: set its `Google ID` and update as above |
 | No row | Create one (below). In the vault that is a **new file**, named by the settings' pattern from the title and date alone. **The title is foreign text**: the name, the folder and every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value* in [Ian's manual](../../manuals/specialist-04-03-manual.md) (#4639) |
+
+**Same-title rows in the vault** (#4746). A vault row's file name is its title, and a name is unique per
+folder, so several events or series with one title need a suffix. **When the name the pattern gives
+already exists in the target folder, the new file takes a suffix read from the event itself**, after a
+space:
+
+- **a yearly or otherwise periodic series**: its period, the quarter (`Q1` to `Q4`) or the month, as
+  the sibling rows already use;
+- **a series on the same day at another time**: its start hour in the settings' time zone (`9 uur`,
+  in the language rows are written in);
+- **otherwise**: the date of its first instance.
+
+**Never an id or a hash**: a fragment such as `0b3b9560` says nothing, and the quick switcher shows
+the names as identical. Where the suffix still collides, the next rule down is added. **A suffix the owner
+chose by hand counts too** (`vervallen` on an expired duplicate, say): a row is found by `Google ID`,
+so the update rule above leaves any `<Google title> <suffix>` name standing.
 
 **How a Google event becomes a row:**
 

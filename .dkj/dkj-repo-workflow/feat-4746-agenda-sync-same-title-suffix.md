@@ -41,17 +41,28 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync` step 2: a same-title vault row is created with a suffix from the event (period, hour, date), never an id or hash
+- [x] `agenda-sync` step 2: the update compares Wat without that suffix, so a suffixed name is never renamed back
 
 ### TEST
 
+- [x] Read the step 2 table and the new paragraph together: create and update agree, and the row is still found by `Google ID`
+
 ### DEPLOY: feat/4746-agenda-sync-same-title-suffix
 
-**Score:**
+`agenda-sync` now names a vault row whose title another row in the folder already carries with a
+suffix taken from the event itself: the quarter or month for a periodic series, the start hour for a
+same-day series at another time, otherwise the date, and never an id or hash. An update compares the
+title without that suffix, so a later run no longer renames a suffixed row back to the bare title.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner with several Google series under one title gets readable, distinct file names in the
+vault, and the names they fixed by hand stay fixed after the next sync.
+
+**Score:** 2
 
 #### Pull Request
 
