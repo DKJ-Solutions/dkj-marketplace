@@ -1,7 +1,7 @@
 ---
 name: tasks-to-dossier
 description: >-
-  Record finished task cards of a life hub (Notion or markdown vault): set each one's completion date and log it in its dossier as a dated line; runs unattended too. Use for /tasks-to-dossier or "log my finished tasks".
+  Log a life hub's finished task cards (Notion or vault) in their dossiers with a completion date. Use for /tasks-to-dossier or "log my finished tasks".
 ---
 
 # /tasks-to-dossier: finished cards into their dossier

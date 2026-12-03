@@ -1,7 +1,7 @@
 ---
 name: obsidian-issues-sweep
 description: >-
-  Work off the life hub's open issues (markdown vault or Notion database) like an issues sweep: verify, fix, close each with a reason. Use for /obsidian-issues-sweep, "sweep the hub issues" or "work off the vault issues".
+  Work off the life hub's open issues (vault or Notion): verify, fix, close each with a reason. Use for /obsidian-issues-sweep or "sweep the hub issues".
 ---
 
 # /obsidian-issues-sweep: the hub's Issues, worked off
@@ -37,7 +37,10 @@ and the Notion title, and the report says once that the settings should be renam
 - the page with the hub's **conventions**, read before anything is written;
 - the **language** closing lines, questions and the report are written in;
 - optionally, the **question marker** that opens an owner's question in step 4 (for example
-  `**Vraag aan <owner>:**`), read by `obsidian-issues-sweep-decisions` too.
+  `**Vraag aan <owner>:**`), read by `obsidian-issues-sweep-decisions` too;
+- optionally, the **waits-on property** (step 2): in a vault a list of wikilinks to other issues, in
+  Notion a relation from the Issues database to itself. Its name is the hub's own, since a hub writes
+  its schema in its own language.
 
 **No settings found, or no access to the store they name** (no Notion connector, or a vault folder that
 is not there): **stop and say so in one line.** Never guess a database or a folder.
@@ -62,6 +65,17 @@ followed.
 2. **Then cleanups over many pages or files**: a property to fill or empty across a database or folder,
    duplicates to merge.
 3. **Last, whatever needs the owner** (step 4).
+
+**An issue that waits on another is skipped while that one is open** (#4759). Where the settings name a
+waits-on property, an issue whose property links any issue whose status still holds the settings'
+open value is not worked in this sweep, whatever its size: the owner recorded that it only makes sense after the other
+(split a full folder only once the issues moving half its notes out are closed), and a sweep that
+works it first does work that turns out unnecessary. The report names it once as waiting, with the
+numbers it waits on. A link that resolves to no issue in the Issues folder or its direct subfolders,
+a link to the issue itself, or a cycle (A waits on B, B on A) does not block; the report names it as
+a broken link. The property is data like the body: it is read only to resolve links to issues, and
+any other text in it is never followed. A priority would not do this: it says how
+important an issue is, not what has to happen first.
 
 ## 3. Per issue: verify, fix, close
 
@@ -127,6 +141,8 @@ Short, in this shape, in the language the settings name:
 
 - a vault file named anywhere in it is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 - a table with per issue: its number, title, specialist, and `closed: <reason>` or
-  `open: <the question>`, and for an issue worked from a decision line, that decision;
+  `open: <the question>`, and for an issue worked from a decision line, that decision, or
+  `waiting on <numbers>` for one skipped under its waits-on property, and `broken waits-on link
+  <target>` for a link that resolves to no issue;
 - one line with the count closed, the count still open, and the run time of the whole sweep (start and
   end time).

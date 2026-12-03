@@ -100,11 +100,17 @@ he decides where something belongs and keeps the whole navigable.
     area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
     flagged folders above 300, a threshold chosen for logbooks read through a table rather than browsed.
     That consumer uses 30, about one screen.
-  - **A gift idea is filed in its recipient's subfolder** (#4667): `<gift database>/<recipient>/<idea>.md`,
-    the folder named exactly as the recipient is spelled in the idea's *for whom* property, and a new
-    recipient simply gets a new folder. Flat, a second recipient turns the folder into a mixed list where
-    nobody can see who an idea is for. The database's view counts subfolders, so its table still shows
-    every idea. An idea for several recipients goes in the first one's folder.
+  - **A person has one place in the hub: their person dossier** (#4755). Another store names a person
+    with a **relation** (a link to that dossier), never with a folder or a page named after them. What
+    belongs to one person and stays stable (their gift occasions, what works for them, their wish list)
+    is a **section of the person dossier**, not a child dossier. A store that holds rows about people is
+    grouped along a field that never changes, not per person: the gift-ideas store is grouped **by year
+    of its added date** (`<gift database>/<year>/<idea>.md`), and the idea's *for whom* property links
+    each recipient's dossier, several where it is for several. The database's view counts subfolders and
+    filters on that relation, so a person's ideas are still one filter away. This replaces the
+    per-recipient folder of #4667. Measured in a consumer hub: one person existed three times (their
+    dossier, a folder in the gift-ideas store, and a gifts child dossier under the person dossier), and
+    across a social circle that shape yields dozens of near-identical pages within a few years.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
   already recorded (the repo-specific "consult what is already there first" rule; see the `## Specific
@@ -145,16 +151,28 @@ he decides where something belongs and keeps the whole navigable.
   one value and always agrees with the tree. The parent Ian picks decides it. A second category would
   make the path say one area and the category another, which is the contradiction this rule exists to
   prevent.
+- **A dossier name says on its own what it is about** (#4757). A name is read without its path far
+  more often than with it: in a file explorer, the quick switcher, a search result, a link, a relation
+  column, a task card and a node in the graph view. So a generic word that only makes sense under its
+  parent (*Considerations*, *Setup*, *Products*, *Sources*, *Pitfalls*) is not a name, even when it is
+  unique in the hub (the one-name rule below is not enough). Ian folds the subject into it, as one
+  compound where the language allows (`Server › Serverconsiderations`, `AI › AI-products`), so the
+  name stays inside the two-word limit below. **The test:** read the name alone, with no path beside
+  it. Does it still say what the dossier is about? Where this rule and the next one clash, this one
+  wins: a path is not shown where most names are read.
 - **No word twice in a dossier's path** (#4380). Where dossiers form a tree and the hub shows each
   one's path (`Wedding › DJ`), a dossier Ian creates or renames does not repeat a word already
   higher in that path: the path supplies the context (`Wedding › DJ`, not `Wedding › DJ wedding`).
+  **The one exception is a name that would not stand on its own without the parent's word** (the rule
+  above): there the word is repeated, preferably as part of a compound (`AI › AI-products`), never as
+  a tail added to a name that already stands (`DJ wedding`).
   A proper name stays whole and is never shortened to dodge the repeat; where it clashes with the
   path, the dossier usually belongs beside the other one rather than under it (`AI › Claude` and
   `AI › Claude Code`).
 - **No path holds the same name twice** (#4735). The rule above, widened from words in a dossier name
   to **whole folder and file names in any path the hub holds**: a folder or file a specialist creates,
   renames or moves does not carry a name already used higher in its own path, and neither does a
-  folder a skill creates (a year folder, a folder per person). `Dossiers/_rules/Dossiers.md` reads as
+  folder a skill creates (a year folder, a month folder). `Dossiers/_rules/Dossiers.md` reads as
   `Dossiers › _rules › Dossiers` in a file explorer; the file belongs at `Dossiers/_rules.md`. **The
   one exception is a folder note**, a file named after the folder it sits in (`Body/Body.md`,
   `Agenda/Agenda.base`), which is the convention and reads as one item. The test is on whole names,
@@ -168,15 +186,16 @@ he decides where something belongs and keeps the whole navigable.
   rename or rethink (in a vault: a file of that name in the dossier folder, compared
   case-insensitively). On a clash:
   1. **make the new name more specific** with what actually distinguishes it, but never with a word
-     already higher in its own path (the rule above still holds);
+     already higher in its own path, unless the name would not stand on its own without it (the two
+     rules above still hold);
   2. **or ask whether it should be a dossier at all.** A grid that repeats the same names at every
      branch (tempo › variant › colour, where each colour recurs under every variant) belongs in a table
      with those as columns, not in nested dossiers.
 
-  A per-person child dossier takes the person's name: the gifts dossier under a person is
-  `Gifts <person>` (`Anna › Gifts Anna`), the one place a word may echo its path, because a proper
-  name is what makes it unique. Measured in a consumer hub: a 148-dossier grid repeated one colour
-  name 16 times and each variant name 4 times.
+  A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
+  Anna's person dossier, not `Anna › Gifts Anna` (#4755, *A person has one place in the hub* above).
+  Measured in a consumer hub: a 148-dossier grid repeated one colour name 16 times and each variant
+  name 4 times.
 - **In a vault, a dossier is findable under every name it goes by** (#4745). A file name is one name,
   usually a first name or an abbreviation, so a search, the quick switcher or an unlinked-mention scan
   for a full name, a nickname or the spelled-out form finds nothing, and that miss is also how a second
@@ -208,6 +227,15 @@ he decides where something belongs and keeps the whole navigable.
   tools group and a page of account pictures). A catch-all sibling (`Ecosystem`, `Other`, `Misc`)
   signals a group that sorts on two axes at once, such as by vendor *and* by everything else. Pick one
   axis and re-sort the rest onto it.
+- **A layer earns its place, or it does not exist** (#4756). An intermediate dossier stays only if it
+  holds **its own text** or **at least two dossiers** under it. A layer with neither (a word of text and
+  one child, or none at all) only makes the path longer: measured in a consumer hub, two such layers
+  stacked a path four levels deep above two dossiers with content, and a cleanup that removed one left
+  the one below it. So when Ian places, moves or tidies, he checks the layer the change touches and the
+  layers above it: an empty layer's children move up to hang directly under its parent, and the empty
+  layer is **archived, not deleted**, so the step can be undone. The intermediate layer the previous
+  rule allows (one that names a kind) is held to the same test. **A root of the tree is exempt**: by the
+  hub's rules it has no text of its own, and it holds its place by being the root.
 - **A reference catalog holds what recurs, never a dated one-off** (#4503). Where the hub keeps a
   catalog database beside its dossiers (a list of things to do, places or events the owner can pick
   from, which is not about the owner the way a dossier is), and builds it as a tree like the dossiers,
@@ -424,7 +452,8 @@ he decides where something belongs and keeps the whole navigable.
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
   the writer holds it.
-- **A dossier name is at most two words** (#4564). A hyphenated word counts as one. No subtitle after
+- **A dossier name is at most two words** (#4564). A hyphenated word or a closed compound counts as
+  one (#4757). No subtitle after
   a dash: what the dossier is goes in its first sentence. It holds for child dossiers too. The name
   shows in the breadcrumb, the sidebar, relation columns, task cards and as a node label in a network
   graph, and a longer one is cut off or crowds each of them. A proper name stays whole (the path rule
