@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**11 / 13 minor entries** <!-- pending-tally -->
+**12 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4789-batch-lap-merge-on-green · 20261203-160156Z
+
+The merge-on-green sweep gains a batch lap. When two or more armed pull requests are eligible at once, it
+merges them all onto `main` as one `merge-batch/<run>` branch, which CI certifies in one run. `ship-pr`'s
+step 3b accepts that run for each member whose merge produces the batch's prefix tree (the changelog and
+branch documents aside), and waits for it while it is still running, instead of a forward lap per pull
+request. The merge-commit certificate (#2303) skips the suites when the merged tree is a green batch's
+tree, and a batched merge wakes the next sweep at once. A red batch certifies nothing, and every member
+laps one at a time as before.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A burst of pull requests that go green together no longer merges one CI cycle apart: on December 3, 2026
+ten took two and a half hours, where a batch takes one CI run plus a short sweep per member. For now this
+reaches the source repo's own sweep only; a consumer's merge-on-green template is unchanged.
+
+**Score:** 3
+
+#### Pull Request
+
+merge-on-green: a batch lap certifies armed PRs that go green together in one CI cycle
+
+Plugins: dkj-repo-workflow
+
+[PR #4805](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4805)
+
+---
 
 ### DEPLOY: feat/4802-dossier-archive-folder · 20261203-154950Z
 
