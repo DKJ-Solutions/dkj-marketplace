@@ -1,7 +1,7 @@
 ---
 name: ai-radar
 description: >-
-  Collect Claude Code tips and updates into a life hub's AI dossier, in Notion or a markdown vault, from followed sources or a pasted post. Use for /ai-radar, "any new Claude Code updates?" or a shared AI post.
+  Collect Claude Code tips and updates into the life hub's AI dossier. Use for /ai-radar, "any new Claude Code updates?" or a shared AI post.
 ---
 
 # /ai-radar: Claude Code tips into the AI dossier, without duplicates
@@ -27,8 +27,8 @@ first, then Notion) and read it before anything else. It names:
   models, API and apps, agent patterns and ways of working) and the **prompts** page. A topic page may
   sit at any depth below the dossier, for example under an intermediate **Products** page, so take each
   page from the settings page and never assume it is a direct child (in the vault, a file may sit in a
-  subfolder the same way, and a new file goes in its store's grouping subfolder where the settings name
-  one: *A store may declare a grouping*, Ian's manual, #4670);
+  subfolder the same way, as deep as the store's grouping goes, and a new file goes in its store's
+  grouping subfolder where the settings name one: *A store may declare a grouping*, Ian's manual, #4670, #4753);
 - the **repo** to compare a shared prompt with (the owner's plugin marketplace), local path or GitHub;
 - the **language** items are written in.
 

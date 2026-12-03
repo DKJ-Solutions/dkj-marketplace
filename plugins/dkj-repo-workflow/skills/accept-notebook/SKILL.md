@@ -1,7 +1,7 @@
 ---
 name: accept-notebook
 description: >-
-  Accept a specialist's notebook from the vault so the specialist reads it, or show what changed in one. Use when the session check reports a changed notebook, or the owner says "accept Gwen's notebook".
+  Accept a specialist's vault notebook, or show what changed in it. Use when the session check reports a changed notebook, or "accept Gwen's notebook".
 argument-hint: "[-Id <group>-<id>] [-Apply | -Sync]"
 ---
 

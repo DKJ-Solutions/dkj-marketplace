@@ -1,7 +1,7 @@
 ---
 name: move-data-to-cloud
 description: >-
-  Move app data a repo keeps in git into a synced cloud folder (OneDrive, Google Drive), with a fallback and a migration plan. Use for "move the data out of git", "put the data in OneDrive / Google Drive".
+  Move app data out of git into a synced cloud folder (OneDrive, Google Drive). Use for "move the data out of git" or "put the data in OneDrive".
 ---
 
 # move-data-to-cloud -- app data out of git, into a synced cloud store

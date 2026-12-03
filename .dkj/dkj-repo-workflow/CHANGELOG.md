@@ -2,7 +2,162 @@
 
 ## [Unreleased]
 
-**11 / 11 minor entries** <!-- pending-tally -->
+**16 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4758-agenda-gift-ideas · 20261203-115737Z
+
+Astrid's `agenda` skill now connects the Agenda to a lifehub's gift-ideas store, where the settings name
+one: before a birthday or another gift occasion it proposes thinking of an idea when none is chosen or
+bought yet, and after the date it asks for each bought idea whether it was given, setting *given* and
+the date only on the owner's yes.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner's gift history fills itself as the birthdays pass, instead of staying empty.
+
+**Score:** 3
+
+#### Pull Request
+
+The agenda skill asks for a gift idea before a birthday, and marks a gift as given after it
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4767](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4767)
+
+---
+
+### DEPLOY: docs/4774-shorten-skill-descriptions · 20261203-114926Z
+
+Eleven of the longest model-invocable skill descriptions are shortened to about 150 characters each, so
+check 48's sum drops from ~9,910 to ~9,120 of its 10,000 ceiling and the next new skill fits without
+trimming somebody else's (#4774).
+
+**Score:** 2 -- it frees about 790 characters of the listing budget, which was full enough that every new
+skill had to shorten another one in its own branch.
+
+#### What makes this deploy extra special
+
+N/A -- each skill still triggers on the same phrases; only its one-line listing text is shorter.
+
+**Score:** N/A
+
+#### Pull Request
+
+Shorten the longest model-invocable skill descriptions to free the listing budget
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #4776](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4776)
+
+---
+
+### DEPLOY: docs/4757-name-stands-alone · 20261203-114749Z
+
+Ian's manual now has the rule that a dossier name says on its own what it is about, read with no path
+beside it: a generic word such as *Considerations* or *Products* gets its subject folded in
+(AI › AI-products). *No word twice in a dossier's path* (#4380) makes that its one exception, and
+the two-word limit counts a closed compound as one word.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner whose dossiers are found through search, the quick switcher, links and the graph view
+gets names Ian creates that are readable there, instead of a row of identical *Setup* and *Sources*
+entries that only make sense inside their folder.
+
+**Score:** 2
+
+#### Pull Request
+
+A dossier name says on its own what it is about
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4766](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4766)
+
+---
+
+### DEPLOY: docs/4755-one-place-per-person · 20261203-113104Z
+
+Ian's manual now gives a person one place in a life hub, their person dossier: another store names them
+with a relation, stable per-person facts (gift occasions, wish list) are a section of that dossier rather
+than a `Gifts <person>` child, and the gift-ideas store is grouped by year of its added date instead of
+per recipient
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4755).
+
+**Score:** 2 -- it replaces the per-recipient folders of #4667 and the gifts child dossier of #4504,
+which made one person exist three times in a consumer hub.
+
+#### What makes this deploy extra special
+
+A lifehub user's gift ideas are filed by year and linked to the person's dossier; an existing vault
+keeps its per-person folders until the owner moves them.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a person has one place in the hub, their person dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4761](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4761)
+
+---
+
+### DEPLOY: feat/4756-empty-dossier-layer · 20261203-111457Z
+
+Ian (lifehub) now treats an intermediate dossier layer with no text of its own and fewer than two
+dossiers under it as one that does not exist: its children move up to the layer above, and the empty
+layer is archived rather than deleted. A root of the tree is exempt.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's dossier tree stops growing paths of empty layers that only hold one child.
+
+**Score:** 2
+
+#### Pull Request
+
+A dossier layer with no own text and fewer than two children does not exist
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4760](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4760)
+
+---
+
+### DEPLOY: feat/4753-nested-store-grouping · 20261203-104052Z
+
+A lifehub store may now declare a nested grouping: per value of its first grouping, a second level by
+the year or the month of a date field (with a folder-name pattern such as `MM <month name>`). Such a
+store is read two levels deep and new or moved rows go into the second-level folder; every other store
+is still read one level deep. `agenda-sync` and every other vault reader follow the same rule.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner can split a growing Agenda folder (one-off appointments by year, yearly ones by month)
+without the next sync missing those rows and recreating them flat.
+
+**Score:** 3
+
+#### Pull Request
+
+A store may declare a nested grouping, read two levels deep
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4754](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4754)
+
+---
 
 ### DEPLOY: feat/4749-vault-schema-beside-database · 20261203-014945Z
 

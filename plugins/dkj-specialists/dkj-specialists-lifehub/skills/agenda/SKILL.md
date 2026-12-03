@@ -22,6 +22,14 @@ Agenda row, and that relation's **back-relation on Agenda** (#4279); in a vault 
 **file-name pattern**, and the **frontmatter key** on a card that links to an Agenda file (#4594). These
 are optional. Without them, step 3 creates no card and says so in one line.
 
+For the gift steps (step 2 and step 4, #4758) it reads, where the settings name them, the **gift-ideas
+store** (a Notion data source or a vault folder), its **person relation** (the key that links an idea to
+the person dossier), its **status** key with the values for *idea*, *favourite*, *bought*, *given* and
+*dropped*, its **given-on** date key, and optionally its **occasion relation** (a key that links an idea
+to an Agenda row) and the **gift occasions** beyond birthdays (Agenda rows by their Wat, such as a
+holiday). Every name is the owner's, never assumed. Without a gift-ideas store, both gift steps are
+skipped, said in one line.
+
 **The Agenda lives in a Notion database or in a markdown vault folder** (one file per row, the columns
 as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings found, or no access to the
 store they name (no Notion connector, or a vault folder that is not there): stop and say so in one
@@ -39,7 +47,7 @@ never falls back to 21 days silently for every row.
 **Notion:** fetch **every row at once** with `notion-query-data-sources` in **view mode** on the view the
 settings name. Never SQL or rows mode: those share an hourly quota that runs out, and view mode does
 not. The register is small enough to fetch whole. On `has_more`, fetch the next page with
-`start_cursor`. **Vault:** read the files in the Agenda folder and its direct subfolders and their
+`start_cursor`. **Vault:** read the files in the Agenda folder and its subfolders as deep as the store's grouping goes (Ian's manual, #4753) and their
 frontmatter (*A store may declare a grouping*, Ian's manual, #4670), locally and with no quota. Skip a row whose **Vervallen** is ticked.
 
 Then work out yourself what counts:
@@ -47,7 +55,7 @@ Then work out yourself what counts:
 1. **Within 8 weeks:** `Datum` between today and today + 56 days. When the owner asks for another span
    ("the next 3 months"), use that instead.
 2. **Yearly rows** (`Jaarlijks` ticked) count as soon as their day and month fall inside the span, even
-   when the year in `Datum` is old. A yearly row whose `Datum` has passed gets its year moved on (step 4).
+   when the year in `Datum` is old. A yearly row whose `Datum` has passed gets its year moved on (step 5).
 
 Include a date once today >= the date minus **Vooraf (dagen)**, which is **21** when empty. Show each
 with what it is, the date, how many days are left and, for a birthday, the age (from the year in `Sinds`,
@@ -61,6 +69,12 @@ Look up what Notion already knows before proposing anything:
   dossier of their own). Say what you found and where.
 - **A dossier (`Dossier`):** fetch the page with `notion-fetch` and name the open points that must be
   done before that date.
+
+- **A gift occasion** (a birthday, or a row the settings list as a gift occasion), where the settings
+  name a gift-ideas store: read the ideas linked to it, by the occasion relation where the store has
+  one, and otherwise by the person relation pointing at the dossier of the row's `Wie` (its title or an
+  alias, #4745). **With no idea in *favourite* or *bought*, the action is to think of one**: name the
+  ideas still in *idea* if there are any, and offer the concept developer (Iris) for a fresh set.
 
 Then propose **one** concrete action with a moment, e.g. *"order the present before 7 November, because
 delivery takes a week"*. Never invent a preference Notion does not hold: say nothing is known, and ask.
@@ -93,12 +107,23 @@ back at once, without asking first:
   store can link to the other.
   **Check for a duplicate first, so a second run does not create the card again.** In Notion the Agenda
   row's back-relation is already in step 1's fetch, so read the cards it lists. A vault link runs one
-  way, so there read the files in the Tasks folder and its direct subfolders whose link key points at this Agenda file. When one of
+  way, so there read the files in the Tasks folder and its subfolders as deep as the store's grouping goes (Ian's manual, #4753) whose link key points at this Agenda file. When one of
   those cards has a deadline inside this occurrence's span (from the date minus Vooraf (dagen) up to the
   date itself), create nothing, and name the existing card instead. A card for last year's occurrence of
   a yearly date falls outside that span, so it does not count.
 
-## 4. Move a passed yearly date on
+## 4. After the date: was the gift given?
+
+A gift store's history is only as full as its *given* rows, so after the walk-through ask about the
+gift occasions that have **passed in the last 8 weeks** (for a yearly row, its last occurrence: this
+year's day and month, or last year's when that has not come yet), before step 5 moves their year on.
+For each, read the ideas in *bought* linked to it the way step 2 does, and ask the owner per idea
+whether it was given. **On yes**, set its status to *given* and its given-on date to the occasion's date
+(or the date the owner names). **On no**, leave it as it is, or set *dropped* when the owner says so.
+**Never set a status without the owner's word for that idea**: an idea bought for one birthday may be
+saved for the next. An occasion with no bought idea is passed over in silence.
+
+## 5. Move a passed yearly date on
 
 A yearly row from step 1 whose `Datum` has passed gets its year raised by one until it lies in the
 future again (`notion-update-page` on that row; in the vault, the file's Datum key), day and month
