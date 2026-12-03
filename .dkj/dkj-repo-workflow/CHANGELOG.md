@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**8 / 8 minor entries** <!-- pending-tally -->
+**9 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4746-agenda-sync-same-title-suffix · 20261203-013016Z
+
+`agenda-sync` now names a vault row whose title another row in the folder already carries with a
+suffix taken from the event itself: the quarter or month for a periodic series, the start hour for a
+same-day series at another time, otherwise the date, and never an id or hash. An update compares the
+title without that suffix, so a later run no longer renames a suffixed row back to the bare title.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner with several Google series under one title gets readable, distinct file names in the
+vault, and the names they fixed by hand stay fixed after the next sync.
+
+**Score:** 2
+
+#### Pull Request
+
+agenda-sync names same-title vault rows by period or hour and keeps that suffix
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4750](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4750)
+
+---
 
 ### DEPLOY: docs/4745-dossier-aliases · 20261203-005626Z
 
