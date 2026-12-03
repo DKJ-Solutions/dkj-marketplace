@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Inbound #4802: Ian's manual says to guard the archive, but not where a finished dossier goes in a
+vault grouped per life area. Carry the consumer's rule in the store-grouping section, with the folder
+name and the finished values read from the hub's settings.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`) gains the rule *A finished dossier moves to its
+  area's archive folder, and stays inside its area*, beside the grouping and full-folder rules.
 
 ### TEST
 
+- [x] Doc-only change; the gates `ship-pr` runs (integrity, script contract, suites) judge it.
+
 ### DEPLOY: feat/4802-dossier-archive-folder
 
-**Score:**
+Ian's manual now says where a finished dossier goes in a vault grouped per life area: into
+`<area>/<archive folder>/` inside its own area, through `vault-move` with every link rewritten, and
+back out when its status turns active again. The archive folder ends the grouping and never counts as
+full. Folder name and finished values come from the hub's own settings; none named means the rule is
+off ([#4802](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4802)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose area folders fill up with closed dossiers gets them moved out of sight once
+their hub names an archive folder; nothing changes for a hub that names none.
+
+**Score:** 3
 
 #### Pull Request
 
