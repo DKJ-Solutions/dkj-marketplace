@@ -2,7 +2,60 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4793-game-designer-quinn · 20261203-152825Z
+
+The life-hub team gains a seventh specialist, Quinn 🗺️ (04-35), a game designer who turns a large,
+deadline-free personal project into an MMORPG-style questline: chapters and quests with one completion
+condition each, XP, levels, unlocks and real-life loot, pacing with early wins, and the fields and views
+that show it in the hub. Rewards follow real progress only, and nothing punishes the player for a pause:
+no streak resets, no lost XP.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner stuck in front of a big project can ask Quinn to design it as a questline that shows the
+whole route and makes the next step feel worth doing.
+
+**Score:** 3
+
+#### Pull Request
+
+A new life-hub specialist: Quinn, a game designer for questlines and reward loops
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4801](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4801)
+
+---
+
+### DEPLOY: fix/4791-handoff-skips-settle-window · 20261203-151621Z
+
+A pull request shipped with `ship-pr -HandOff` now carries a second label, `merge-on-green-handoff`, and
+the merge-on-green sweep merges it as soon as its required checks are green, instead of waiting out the
+10-minute settle window first. That window exists to avoid racing a live `ship-pr`, and a hand-off has none
+(#4791 measured 12.9-14.8 min from green to merge on every swept PR). Every other refusal still holds, and a
+live `ship-pr` that arms the PR again lifts the label, so the window comes back when a session is watching.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer who runs an issue sweep sees each handed-off pull request land about ten minutes sooner.
+
+**Score:** 2
+
+#### Pull Request
+
+A handed-off PR skips the merge-on-green settle window
+
+Plugins: dkj-repo-workflow
+
+[PR #4795](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4795)
+
+---
 
 ### DEPLOY: feat/4797-lifehub-placement-block · 20261203-145934Z
 
