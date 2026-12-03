@@ -3347,6 +3347,18 @@ Run id(s) asked: $($staleRunIds -join ', '). -SkipStaleCheck ships on the old ce
 "@
                 exit 1
             }
+            # NO SINGLE CERTIFIED HEAD FAILS CLOSED, like every other read in this step (#4800 review): runs
+            # that disagree, or one whose head_sha did not read, mean the certificate is not about one head,
+            # and the likeliest cause is the very push the pin exists for. Unpinned would be a silent fail-open.
+            if (-not $certifiedHeadSha -or @($runHeadShas).Count -ne @($staleRunIds).Count) {
+                Write-Error @"
+stale-CI check: the run(s) behind PR #$pr's required check(s) do not name one head commit -- NOT merged
+(issue #4800). Run id(s) asked: $($staleRunIds -join ', '). The merge is pinned to the head those runs
+tested, so without one it cannot be pinned; re-run ship-pr once CI has settled on the branch's head.
+-SkipStaleCheck ships unpinned on the old certificate anyway.
+"@
+                exit 1
+            }
 
             $certifiedSince = Get-CertifyingRunCreatedAt -CreatedAtValues $createdAtValues
             if ($null -eq $certifiedSince) {
@@ -3947,7 +3959,7 @@ if ($certifiedHeadSha) {
     $mergeArgs += @('--match-head-commit', $certifiedHeadSha)
     Write-Host "  merge pinned to the certified head $($certifiedHeadSha.Substring(0, 8)) (issue #4800)." -ForegroundColor DarkGray
 } elseif (-not $prMergedElsewhere) {
-    Write-Host "  merge not pinned to a head: step 3b read no certifying run (issue #4800)." -ForegroundColor DarkGray
+    Write-Host "  merge not pinned to a head: step 3b read no certifying run (-SkipStaleCheck, or no required check; issue #4800)." -ForegroundColor DarkGray
 }
 $merge = if ($prMergedElsewhere) {
     [pscustomobject]@{ ExitCode = 0; Output = @() }

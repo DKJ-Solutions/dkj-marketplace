@@ -47,11 +47,12 @@
 
 ### TEST
 
-- [x] `pr-issues.tests.ps1` green (1234 asserts), with nine new asserts for `Get-CertifiedHeadSha`.
+- [x] `pr-issues.tests.ps1` green (1238 asserts): nine for `Get-CertifiedHeadSha`, four pinning the step-3b read, the step-4 pin and the no-single-head refusal.
+- [x] Victor and Sebastian reviewed the diff: no bugs; both flagged the unpinned fall-through on disagreeing runs, now a refusal.
 
 ### DEPLOY: fix/4800-merge-match-head
 
-`ship-pr` now pins its merge to the head the certifying CI run tested (`gh pr merge --match-head-commit`). A push to the branch after step 3b's staleness reading makes GitHub refuse the merge instead of merging a head that reading never covered; the refusal says so, and a re-run certifies the new head. Where step 3b read no run (`-SkipStaleCheck`, no required check) the merge stays unpinned, as before, and the run says so. This prevents a failure that has not happened yet: an uncertified head merged in the seconds, or the forward lap, between the certificate and the merge.
+`ship-pr` now pins its merge to the head the certifying CI run tested (`gh pr merge --match-head-commit`). A push to the branch after step 3b's staleness reading makes GitHub refuse the merge instead of merging a head that reading never covered; the refusal says so, and a re-run certifies the new head. Certifying runs that do not name one head (they disagree, or a `head_sha` does not read) refuse the merge rather than ship it unpinned. Where step 3b read no run (`-SkipStaleCheck`, no required check) the merge stays unpinned, as before, and the run says so. This prevents a failure that has not happened yet: an uncertified head merged in the seconds, or the forward lap, between the certificate and the merge.
 
 **Score:** 1
 
