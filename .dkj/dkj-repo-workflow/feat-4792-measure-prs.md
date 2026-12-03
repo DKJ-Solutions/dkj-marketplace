@@ -39,19 +39,41 @@
 
 ### PLAN
 
+A stopwatch for pull requests (#4792): time each merged PR from GitHub data and split its open-to-merge time into phases, so the merge path can be made faster where it actually loses time. The Admin page with a bar per PR is a second branch, because it is a visible result that waits for the owner's look.
+
+#### Choices made
+
+- **GitHub data, not the session's transcripts.** The Stopwatch already splits a `ship-pr` call inside a session; what it cannot see is a PR the merge-on-green sweep finishes later, and that is where the wait was (#4791). Reading the PR, its commits and the CI runs on each head needs only `gh`, so it also works in a private repo.
+- **Every minute goes to exactly one phase.** The timeline is walked in order and the CI rounds are clamped so they never overlap; the scratch prototype double-counted and measured the first round from the commit date.
+- **Shipped in `dkj-repo-workflow`, with `disable-model-invocation: true`.** It is for private consumers too, and a page run by name costs no session any always-on tokens.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lib/measure-prs-lib.ps1`: `Test-PrTrunkMergeMessage`, `Get-PrStopwatchTimeline`, `Get-PrStopwatchTotals`
+- [x] `scripts/maintenance/measure-prs.ps1`: reads `gh pr list`, the commits and the CI runs per head; a table per PR and a total per phase, or `-Json`
+- [x] Registered in `Get-SharedScriptPairs` (script and lib), mirrored into the plugin, listed in its scripts README, with the `measure-prs` skill page
 
 ### TEST
 
+- [x] `scripts/tests/measure-prs.tests.ps1`, 29 asserts on the timestamps of real merged PRs (a live ship, a swept PR, two overlapping laps, the edges), registered in `suite-groups.json`
+- [x] Run against this repo: the last 20 merged PRs in 46 s, phases summing to each total -- CI 21%, forward laps 10%, waiting in line 35%, green to merge 34%
+- [x] `check-plugin-integrity` and `check-script-contract`: 0 errors
+
 ### DEPLOY: feat/4792-measure-prs
 
-**Score:**
+A new skill, `measure-prs`, times each recently merged pull request from GitHub data and splits its
+open-to-merge time into CI, forward laps, waiting in line and green-to-merge, with a total per phase. It
+needs only `gh`, writes nothing, and works in a private repo as well.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A maintainer who finds merging slow can now see where the minutes go, per pull request, instead of
+guessing. On this repo it showed that two thirds of a PR's time was waiting, not testing.
+
+**Score:** 2
 
 #### Pull Request
 
+A stopwatch for pull requests: measure-prs times each merged PR from GitHub data

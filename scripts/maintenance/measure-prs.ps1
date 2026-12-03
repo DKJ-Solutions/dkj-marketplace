@@ -1,0 +1,165 @@
+<#
+.SYNOPSIS
+    A stopwatch for pull requests (issue #4792): times each recently merged pull request from GitHub's own
+    data and reports where its minutes went -- CI, forward laps, waiting in line, green to merge. Read-only.
+
+.DESCRIPTION
+    WHY IT EXISTS. The Stopwatch times a session, and splits a ship-pr call into its steps, but a pull
+    request the merge-on-green sweep finishes after its session ended is invisible to it. A scratch
+    measurement over 20 merged PRs found that the wait for that sweep cost as much as CI itself (#4791),
+    which no session-side instrument could have shown. This reads the same story off GitHub instead, so it
+    covers every PR however it was merged, and it needs only `gh` -- it works in a private repo as well.
+
+    WHAT IT READS, per merged pull request: the PR (opened, merged), its commits (which head merged the
+    trunk in: a forward lap), and the runs of the CI workflow on each head (pushed = the run's created_at,
+    done = its updated_at once completed). The split itself is Get-PrStopwatchTimeline in
+    measure-prs-lib.ps1, where every minute goes to exactly one phase.
+
+    WHAT IT REFUSES TO DO. It writes nothing and reaches no verdict. A PR whose data does not read is
+    reported as skipped with the reason, never silently left out of the totals.
+
+    COST. Two gh calls per PR plus one per head commit, so -Limit 20 is around 60-80 calls, about a minute.
+
+.PARAMETER Limit
+    How many of the most recently merged pull requests to time. Default 20.
+
+.PARAMETER Repo
+    owner/name. Defaults to the repo's Get-RepoName seam, else gh's own resolution of the checkout.
+
+.PARAMETER Workflow
+    The name of the CI workflow whose runs count as a CI round. Default 'CI'. A head with no run of that
+    name counts no round.
+
+.PARAMETER Json
+    Emit the timelines and totals as JSON on stdout instead of the report.
+
+.PARAMETER RepoRoot
+    The checkout whose scripts/repo-config.ps1 is read for the seams. Defaults to CLAUDE_PROJECT_DIR, else
+    the git root of the working directory.
+
+    Pure ASCII (repo convention for .ps1).
+#>
+[CmdletBinding()]
+param(
+    [int]$Limit = 20,
+    [string]$Repo,
+    [string]$Workflow = 'CI',
+    [switch]$Json,
+    [string]$RepoRoot
+)
+$ErrorActionPreference = 'Stop'
+
+. (Join-Path $PSScriptRoot '..\lib\native-capture-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\repo-root-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\measure-prs-lib.ps1')
+
+if (-not $RepoRoot) {
+    # DUAL-CONTEXT: the plugin mirror runs from the plugin cache, so in a session the repo is
+    # CLAUDE_PROJECT_DIR rather than wherever the process stands.
+    if ($env:CLAUDE_PROJECT_DIR) { $RepoRoot = $env:CLAUDE_PROJECT_DIR }
+    else { $RepoRoot = (Get-GitTopLevelPath).Path }
+    if (-not $RepoRoot) { throw 'Not in a git repository - pass -RepoRoot.' }
+}
+$RepoRoot = (Resolve-Path -LiteralPath $RepoRoot).Path
+
+$guardLib = Join-Path $PSScriptRoot '..\lib\source-repo-guard-lib.ps1'
+if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCopy -ScriptPath $PSCommandPath }
+
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'The gh CLI is required - install it and run gh auth login.' }
+
+# The seams, read defensively: a repo without them still measures, on gh's resolution and 'main'.
+$trunk = 'main'
+$configPath = Join-Path $RepoRoot 'scripts\repo-config.ps1'
+if (Test-Path -LiteralPath $configPath -PathType Leaf) {
+    try { . $configPath } catch { Write-Verbose "repo-config.ps1 did not load: $($_.Exception.Message)" }
+    if (-not $Repo -and (Get-Command Get-RepoName -ErrorAction SilentlyContinue)) { try { $Repo = Get-RepoName } catch { $Repo = '' } }
+    if (Get-Command Get-TrunkBranchName -ErrorAction SilentlyContinue) { try { $t = Get-TrunkBranchName; if ($t) { $trunk = $t } } catch { Write-Verbose 'Get-TrunkBranchName did not answer; using main.' } }
+}
+
+function Invoke-PrStopwatchGh {
+    param([string[]]$GhArgs)
+    Push-Location -LiteralPath $RepoRoot
+    try { $res = Invoke-NativeCapture -FilePath 'gh' -Arguments $GhArgs -DiscardStderr -Utf8 -TimeoutSeconds 120 }
+    finally { Pop-Location }
+    if ($res.TimedOut) { throw "gh $($GhArgs[0]) timed out" }
+    if ($res.ExitCode -ne 0) { throw "gh $($GhArgs[0]) exited $($res.ExitCode)" }
+    $text = (@($res.Output) -join "`n").Trim()
+    if (-not $text) { return $null }
+    # Windows PowerShell 5.1 emits a JSON array as ONE Object[] down the pipeline; enumerate it here so a
+    # caller's @(...) gets the elements, not a single array-valued item.
+    $parsed = $text | ConvertFrom-Json
+    $parsed | ForEach-Object { $_ }
+}
+
+$repoArgs = @(); if ($Repo) { $repoArgs = @('--repo', $Repo) }
+$prs = @(Invoke-PrStopwatchGh -GhArgs (@('pr', 'list', '--state', 'merged', '--limit', "$Limit", '--json', 'number,title,createdAt,mergedAt,headRefName') + $repoArgs))
+if (-not $Repo) {
+    $view = Invoke-PrStopwatchGh -GhArgs @('repo', 'view', '--json', 'nameWithOwner')
+    $Repo = $view.nameWithOwner
+}
+
+$timelines = New-Object System.Collections.Generic.List[object]
+$skipped = New-Object System.Collections.Generic.List[object]
+foreach ($pr in $prs) {
+    try {
+        $commits = @(Invoke-PrStopwatchGh -GhArgs @('api', "repos/$Repo/pulls/$($pr.number)/commits?per_page=100"))
+        $rounds = foreach ($c in $commits) {
+            $runs = Invoke-PrStopwatchGh -GhArgs @('api', "repos/$Repo/actions/runs?head_sha=$($c.sha)&event=pull_request&per_page=50")
+            $ci = @($runs.workflow_runs | Where-Object { $_.name -eq $Workflow -and $_.status -eq 'completed' -and $_.conclusion -in @('success', 'failure') })
+            foreach ($run in $ci) {
+                [pscustomobject]@{
+                    Sha        = $c.sha
+                    Pushed     = $run.created_at
+                    Done       = $run.updated_at
+                    Conclusion = $run.conclusion
+                    IsLap      = (Test-PrTrunkMergeMessage -Message $c.commit.message -Trunk $trunk)
+                }
+            }
+        }
+        $tl = Get-PrStopwatchTimeline -Created $pr.createdAt -Merged $pr.mergedAt -Rounds @($rounds)
+        $tl | Add-Member -NotePropertyName Number -NotePropertyValue $pr.number
+        $tl | Add-Member -NotePropertyName Branch -NotePropertyValue $pr.headRefName
+        $tl | Add-Member -NotePropertyName Title -NotePropertyValue $pr.title
+        $tl | Add-Member -NotePropertyName MergedAt -NotePropertyValue $pr.mergedAt
+        $timelines.Add($tl)
+    } catch {
+        $skipped.Add([pscustomobject]@{ Number = $pr.number; Reason = $_.Exception.Message })
+    }
+}
+$totals = @(Get-PrStopwatchTotals -Timelines $timelines.ToArray())
+
+if ($Json) {
+    [pscustomobject]@{
+        Repo      = $Repo
+        Workflow  = $Workflow
+        Timelines = $timelines.ToArray()
+        Totals    = $totals
+        Skipped   = $skipped.ToArray()
+    } | ConvertTo-Json -Depth 6
+    exit 0
+}
+
+# Invariant formatting: every figure here is meant to be quoted, and a comma decimal would not paste back.
+$inv = [Globalization.CultureInfo]::InvariantCulture
+function Format-PrMin([double]$m) { return $m.ToString('0.0', $inv) }
+
+Write-Host "measure-prs: $($timelines.Count) merged PR(s) of $Repo, CI workflow '$Workflow', minutes" -ForegroundColor Cyan
+Write-Host ''
+$head = '{0,-7} {1,-36} {2,7} {3,6} {4,5} {5,7} {6,7} {7,7} {8,6}' -f 'PR', 'branch', 'total', 'CI', 'laps', 'lap', 'line', 'green>m', 'other'
+Write-Host $head
+foreach ($t in $timelines) {
+    $b = "$($t.Branch)"; if ($b.Length -gt 36) { $b = $b.Substring(0, 35) + '~' }
+    Write-Host ('{0,-7} {1,-36} {2,7} {3,6} {4,5} {5,7} {6,7} {7,7} {8,6}' -f "#$($t.Number)", $b, (Format-PrMin $t.Total), (Format-PrMin $t.CI), $t.Laps, (Format-PrMin $t.ForwardLap), (Format-PrMin $t.WaitInLine), (Format-PrMin $t.GreenToMerge), (Format-PrMin $t.Other))
+}
+Write-Host ''
+Write-Host 'Where the minutes went (all PRs together):' -ForegroundColor Cyan
+foreach ($row in $totals) {
+    $bar = '#' * [int][math]::Round(40 * $row.Share)
+    Write-Host ('  {0,-13} {1,8} min {2,6}%  {3}' -f $row.Phase, (Format-PrMin $row.Minutes), ($row.Share * 100).ToString('0.0', $inv), $bar)
+}
+if ($skipped.Count) {
+    Write-Host ''
+    Write-Host "Skipped $($skipped.Count) PR(s), their data did not read:" -ForegroundColor Yellow
+    foreach ($s in $skipped) { Write-Host "  #$($s.Number) -- $($s.Reason)" }
+}
+exit 0
