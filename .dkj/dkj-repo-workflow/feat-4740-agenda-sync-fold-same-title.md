@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Issue #4740 (feature-inbound): fold series with the same title, rule and calendar that differ only in
+time of day into one Agenda row, the times as a list in the time property #4739 introduced, `Google ID`
+as a list, matching on any id, and the fold named in the report.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync/SKILL.md`: the `Google ID` key may hold a list and matches on any id; step 1 folds
+  same-title/same-rule/same-calendar series; step 2 merges rows made before the fold into one (the rest
+  Vervallen, never deleted); step 3 drops one gone series from the lists; step 5 reports a fold.
 
 ### TEST
 
+- [x] Doc-only change to a skill page; the lint and test gates run in `ship-pr` and CI.
+
 ### DEPLOY: feat/4740-agenda-sync-fold-same-title
 
-**Score:**
+`agenda-sync` now folds Google series with the same title, recurrence rule and calendar that differ only
+in their time of day into **one** Agenda row: the start times as a list in the time property, the series
+ids as a list in `Google ID`, matched on any of them, so a later run updates that one row. Rows made
+before the fold are merged into one and the rest marked Vervallen, and the run's report names every fold
+(#4740).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner who set up one habit as a series per hour sees a single row for it in the Agenda and the
+quick switcher after the next sync, with every time on it, instead of N identical rows with suffixed file
+names.
+
+**Score:** 3
 
 #### Pull Request
 
