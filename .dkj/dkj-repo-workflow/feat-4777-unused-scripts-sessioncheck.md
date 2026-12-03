@@ -39,23 +39,48 @@
 
 ### PLAN
 
-A read-only session check that lists scripts no hook, workflow, skill, script or recorded run has touched
+A read-only session check that lists scripts no hook, workflow, skill, script or recorded run has touched (#4777).
+
+#### Choices made on the issue's open questions
+
+- **Where:** a core `dkj-repo-workflow` session check, found by the dispatcher like every
+  `*-sessioncheck.ps1`; every repo running the workflow has a `scripts/` tree, so it is not DKJ-only.
+- **Runs by Claude come from Claude Code's own transcripts, not a new PostToolUse hook.** The transcripts
+  already log every tool call with a date; a hook would cost every Bash/PowerShell call a process start to
+  record the same thing. Only a tool call's `"command"` naming the script counts as a run. Their reach is
+  the harness's retention (30 days by default), and the check prints how far back it read.
+- **Exempt by nature:** `scripts/repo-config.ps1` and test files; anything else via
+  `Get-UnusedScriptAllowlist` (`@{ Path; Reason }`, the `Get-GitContentAllowlist` shape).
+- **References** are counted only from sources that run something (scripts, tests, `SKILL.md`, CI
+  workflows, `.claude/settings*.json`, `hooks.json`, `package.json`), by file name; prose docs do not count.
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lib/unused-scripts-lib.ps1` in the workflow plugin: candidates, reference scan, shell history, transcript runs
+- [x] `hooks/unused-scripts-sessioncheck.ps1`: read-only, always exit 0, names the evidence it read and the way out
+- [x] Cost measured and cut: 7.7 s to 2.1 s on this repo (a start-of-name lookbehind on the reference regex, 3.5 s to 1.0 s; transcripts read newest first, stopping once every candidate has a run)
 
 ### TEST
 
+- [x] `scripts/tests/unused-scripts-sessioncheck.tests.ps1`, 26 asserts, registered in `suite-groups.json`
+- [x] Run against this repo: all 166 scripts under `scripts/` used; the one unreferenced script (`rename-team-family.ps1`) is correctly cleared by a Claude run in the transcripts
+
 ### DEPLOY: feat/4777-unused-scripts-sessioncheck
 
-**Score:**
+A new session check, `unused-scripts-sessioncheck`, lists the scripts under `scripts/` that no hook,
+CI workflow, skill or other script names and that neither Claude's transcripts of the checkout nor the
+machine's shell history show being run. It only reports; a script kept on purpose goes in
+`Get-UnusedScriptAllowlist` in `scripts/repo-config.ps1` with its reason.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A maintainer of a repo running the workflow sees at session start which helper scripts have gone
+unused, so they can delete them instead of reading, reviewing and keeping them in step with the rest.
+
+**Score:** 2
 
 #### Pull Request
 
 Session check: repo scripts nothing has used
-
