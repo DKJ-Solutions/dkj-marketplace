@@ -39,19 +39,46 @@
 
 ### PLAN
 
+Issue #4762 (inbound): Fiona, Hugo and Rutger are told to write their references themselves, but have
+no `Write` or `Edit`, so on a markdown-vault store they cannot. Verified against the tree: the
+shared `knowledge-lookup` block already had a fallback (*where your tools cannot reach the store,
+hand the row back*), and Rutger's step 6 and manual named Ian as the placer. What failed is the
+wording: *reach* reads as satisfied by `Read` and `Grep` on a vault, and Rutger's description, his
+step-6 summary line and two manual lines stated the rule without the fallback. The issue's option (a)
+is taken: no new tool.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `specialist-shared/knowledge-lookup.md`: *where your tools cannot write to the store, hand the
+  row back* as a block at the end of the deliverable, for whoever places the material; reading a store
+  is not writing it, and a vault takes a row only through `Write` or `Edit`
+- [x] `build-agent-defs.ps1` regenerated the block into the 13 subagents that carry it
+- [x] Rutger's subagent (description, step 6, the line on his one store) and manual (four lines) say
+  *where his tools can write to it*, so none of them contradicts the fallback
+- [x] Security look (Sebastian) and copy edit (Edith) on the diff
 
 ### TEST
 
+- [x] Grep over `plugins/dkj-specialists` for the absolute wording (`writes himself`,
+  `write yourself`, `cannot reach the library`): every hit now carries the condition
+- [x] The shared-block drift check runs in ship-pr's gate (`check-plugin-integrity.ps1` check 7)
+
 ### DEPLOY: fix/4762-references-hand-back-on-vault
 
-**Score:**
+A specialist told to keep its references itself (the shared `knowledge-lookup` block, and Rutger's
+own pages) now hands a row back to whoever places its material when it cannot **write** to the store,
+and the text says plainly that a markdown vault is such a store for a specialist without `Write` or
+`Edit`. Before, *cannot reach* read as satisfied by being able to read the vault.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose References store is a vault gets new reference rows from Fiona, Hugo and Rutger
+handed to Ian to place, as the playbook now says, without a repo lens having to override the shared
+instruction.
+
+**Score:** 2
 
 #### Pull Request
 
