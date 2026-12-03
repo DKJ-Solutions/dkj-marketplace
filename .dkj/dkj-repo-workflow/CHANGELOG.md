@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**13 / 13 minor entries** <!-- pending-tally -->
+**14 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4755-one-place-per-person · 20261203-113104Z
+
+Ian's manual now gives a person one place in a life hub, their person dossier: another store names them
+with a relation, stable per-person facts (gift occasions, wish list) are a section of that dossier rather
+than a `Gifts <person>` child, and the gift-ideas store is grouped by year of its added date instead of
+per recipient
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4755).
+
+**Score:** 2 -- it replaces the per-recipient folders of #4667 and the gifts child dossier of #4504,
+which made one person exist three times in a consumer hub.
+
+#### What makes this deploy extra special
+
+A lifehub user's gift ideas are filed by year and linked to the person's dossier; an existing vault
+keeps its per-person folders until the owner moves them.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a person has one place in the hub, their person dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4761](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4761)
+
+---
 
 ### DEPLOY: feat/4756-empty-dossier-layer · 20261203-111457Z
 
