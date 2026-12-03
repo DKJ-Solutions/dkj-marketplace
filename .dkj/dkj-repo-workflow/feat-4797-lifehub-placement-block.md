@@ -39,19 +39,27 @@
 
 ### PLAN
 
+- [x] Verify the five-copy claim against the tree: four life-hub defs carry the bullet (02-10, 03-08, 03-14, 03-33); there is no 04-35, and 04-03/04-04 hold a different, git-only rule, so the circle is four.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Add specialist-shared/lifehub-placement-boundary.md, wrap it in the four defs, keep each role's tail as a local bullet, run build-agent-defs.ps1, and name the block in the shared-blocks README list.
 
 ### TEST
 
+- [x] build-agent-defs.ps1 -Check, specialist-shared.tests.ps1 (56 asserts) and check-plugin-integrity.ps1 are green (0 errors).
+
 ### DEPLOY: feat/4797-lifehub-placement-block
 
-**Score:**
+The rule that a life-hub worker never lands anything in the brain itself, opens no PRs and delivers a complete final message for Ian to place was copied near-verbatim into four life-hub agent defs. It now has one source, `lifehub-placement-boundary`, filled into those four defs only; each role's own tail (the PR hand-off, the references store) stays a local bullet. This prevents the four copies from drifting apart.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
