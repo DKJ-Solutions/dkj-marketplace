@@ -63,6 +63,9 @@ today's date (for example `**Besluit (<date>):**` in a Dutch hub, `**Decision (<
 one), then the answer. That line is what the next `obsidian-issues-sweep` reads as the owner's answer and
 carries out. In the vault it is one edit of the file, under the Issues schema where there is one
 ([`vault-schema.md`](../agenda-sync/vault-schema.md)); in Notion it is a line in the row's page body.
+**Where the settings name a labels property, the same edit takes the *waiting on the owner's choice*
+label off** (#4808): `obsidian-issues-sweep` step 4 added it with the question, and an answered question
+no longer waits on the owner.
 
 For **Drop it**, write the same line with *dropped* (in the settings' language) as the answer, and close the issue the way
 `obsidian-issues-sweep` step 3 closes one: the status to its closed value, the reason *not planned*, the

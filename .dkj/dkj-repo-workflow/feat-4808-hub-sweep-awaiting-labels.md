@@ -39,19 +39,42 @@
 
 ### PLAN
 
+Inbound #4808 (with its widening comment): the hub's Issues get two parking labels under the GitHub
+names, `awaiting-release-external` and `awaiting-decision-dev`, read from the sweep's settings. The
+sweep skips a release-waiting issue until the inbound it cites has landed in the installed plugin, and
+the question/decision pair sets and clears the decision label.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-issues-sweep`: step 0 names the optional labels property and the two label names;
+  step 2 skips a release-waiting issue and lifts the label once the cited inbound is closed as
+  completed and its number appears in the installed plugin's files; step 4 adds the decision label
+  with the question; the report names the new skip.
+- [x] `obsidian-issues-sweep-decisions`: step 3 takes the decision label off with the decision line.
+- [x] Filed #4809: `inbox-sweep` still names the retired `awaiting-decision`.
 
 ### TEST
 
+- [x] Doc-only change; the gates `ship-pr` runs (integrity, script contract, suites) judge it.
+
 ### DEPLOY: feat/4808-hub-sweep-awaiting-labels
 
-**Score:**
+`obsidian-issues-sweep` now parks a hub issue labelled *waiting on a release*
+(`awaiting-release-external` by default) until the inbound it cites as `owner/repo#n` is closed as
+completed and named in the installed plugin, then lifts the label and works it in the same sweep. An
+owner's question now also carries *waiting on the owner's choice* (`awaiting-decision-dev`), which
+`obsidian-issues-sweep-decisions` takes off with the decision line. Both names come from the hub's
+settings; a hub without a labels property is unchanged
+([#4808](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4808)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner no longer re-checks release-waiting issues by hand each sweep, and sees at a glance
+which issues wait on their answer, once their hub's settings name a labels property.
+
+**Score:** 3
 
 #### Pull Request
 
