@@ -88,7 +88,8 @@ function Invoke-PrStopwatchGh {
     try { $res = Invoke-NativeCapture -FilePath 'gh' -Arguments $GhArgs -DiscardStderr -Utf8 -TimeoutSeconds 120 }
     finally { Pop-Location }
     if ($res.TimedOut) { throw "gh $($GhArgs[0]) timed out" }
-    if ($res.ExitCode -ne 0) { throw "gh $($GhArgs[0]) exited $($res.ExitCode)" }
+    # Asked BEFORE the number is read (#2081): an unmeasured exit is not a failure of gh, and says so.
+    if (-not (Test-NativeExitMeasured $res) -or $res.ExitCode -ne 0) { throw "gh $($GhArgs[0]) failed ($(Get-NativeExitLabel $res))" }
     $text = (@($res.Output) -join "`n").Trim()
     if (-not $text) { return $null }
     # Windows PowerShell 5.1 emits a JSON array as ONE Object[] down the pipeline; enumerate it here so a
