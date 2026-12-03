@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**7 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4742-ian-split-full-folder · 20261203-004511Z
+
+Ian now keeps a folder a person browses within one screen: above a threshold the hub's settings name, he
+splits it into subfolders along a field that never changes, as the grouping rule already describes, and
+records that grouping. A year folder never counts as full, and a split never puts a row past the
+one-level read, so a full group subfolder is reported instead of split again
+([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4742).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner who names a threshold (about 30 notes is one screen in Obsidian's file explorer) gets
+folders that fit one screen instead of a dossier area that scrolls for two; an owner who names none sees
+no change.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian splits a folder that no longer fits one screen, at a threshold the hub declares
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4744](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4744)
+
+---
 
 ### DEPLOY: feat/4740-agenda-sync-fold-same-title · 20261203-004109Z
 
