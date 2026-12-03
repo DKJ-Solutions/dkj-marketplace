@@ -622,6 +622,10 @@ function Remove-ShipNoneBranchDocument {
 # script writes and pick-merge-on-green.ps1 reads. Dot-sourced for a single constant, deliberately --
 # the two halves of a handshake must not each carry their own spelling of it.
 . (Join-Path $PSScriptRoot '..\lib\merge-on-green-lib.ps1')
+# For step 3b's batch certificate (#4789): a merge-batch/* branch the sweep built and CI ran once, which
+# certifies this head when the trunk is that batch's prefix. Same plugin-payload sibling, same unguarded
+# dot-source as the libs above.
+. (Join-Path $PSScriptRoot '..\lib\merge-batch-lib.ps1')
 
 # THE CLOSE-OUT RECEIPT SHAPE (issue #1884), printed as this run's last line -- see closeout-lib.ps1
 # for why step 6 of the ritual got a mechanism after losing four times in prose. Guarded on
@@ -2154,6 +2158,60 @@ function Get-DisjointDocsVerdict {
     }
 }
 
+function Get-ShipBatchCertificate {
+    <#
+    .SYNOPSIS
+        Issue #4789's read: does a merge-batch/* branch cover merging THIS PR's head onto the trunk now, and
+        what is its CI state? Returns State ('green', 'pending', 'red' or 'none'), Tip, Position, Size and
+        Reason. With -WaitSeconds a pending batch is polled until it settles or the wait runs out.
+
+    .DESCRIPTION
+        The certificate itself is merge-batch-lib.ps1's (its header says what it proves and what it does not).
+        This is the ship-pr half: the PR head from GitHub's own pull ref -- the head the merge is about, as
+        Get-DisjointDocsVerdict reads it -- and the wait. Fails closed to 'none' or 'red', which is the lap.
+        Reads only: git (fetch, log, merge-tree, diff) and gh api. It runs nothing from any tree, so it is
+        safe under -TrustedRoot.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Pr,
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$RequiredNames,
+        [int]$WaitSeconds = 0,
+        [int]$PollEverySeconds = 30
+    )
+
+    $none = { param($why) [pscustomobject]@{ State = 'none'; Tip = ''; Position = 0; Size = 0; Reason = $why; Waited = $false } }
+    try {
+        $fetchHead = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('fetch', 'origin', "refs/pull/$Pr/head", '--quiet')
+        if ($fetchHead.ExitCode -ne 0) { return (& $none 'the PR head could not be fetched') }
+        $headRead = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('rev-parse', 'FETCH_HEAD')
+        $head = "$(@($headRead.Output | Where-Object { $_ -and "$_".Trim() }) | Select-Object -First 1)".Trim()
+        if ($headRead.ExitCode -ne 0 -or -not $head) { return (& $none 'the PR head could not be resolved') }
+
+        $cover = Get-MergeBatchCover -HeadSha $head -MainRef 'origin/main' -RepoRoot $repoRoot
+        if (-not $cover.Covered) { return (& $none $cover.Reason) }
+
+        $deadline = (Get-Date).AddSeconds([Math]::Max(0, $WaitSeconds))
+        $announced = $false
+        while ($true) {
+            $state = Get-MergeBatchCheckStateFor -Repo $repo -Sha $cover.Tip -RequiredNames $RequiredNames
+            if ($state -ne 'pending' -or (Get-Date) -ge $deadline) { break }
+            if (-not $announced) {
+                Write-Host "  stale-CI check: batch $($cover.Tip.Substring(0, 8)) covers this head (member $($cover.Position) of $($cover.Size)) and its CI is still running -- waiting for it instead of a forward lap (issue #4789)." -ForegroundColor DarkGray
+                $announced = $true
+            }
+            Start-Sleep -Seconds ([Math]::Max(5, $PollEverySeconds))
+        }
+        $why = switch ($state) {
+            'green'   { '' }
+            'pending' { "the batch's CI did not finish within $WaitSeconds s" }
+            default   { "the batch's CI went red, so it certifies nothing -- the one-at-a-time lap applies" }
+        }
+        return [pscustomobject]@{ State = $state; Tip = $cover.Tip; Position = $cover.Position; Size = $cover.Size; Reason = $why; Waited = $announced }
+    } catch {
+        return (& $none 'the batch read failed')
+    }
+}
+
 function Invoke-MergedResultChecks {
     <#
     .SYNOPSIS
@@ -2780,6 +2838,8 @@ $forwardLapsUsed = 0
 # Set by step 3b's lap when the PR turns out to have been merged by another path (issue #3868); step 4
 # then skips its gates and its merge call, and the read-back and step 5 run against the merge that landed.
 $prMergedElsewhere = $false
+# Set by step 3b when a batch certificate carried this merge (issue #4789); read after the merge.
+$shipBatchCertified = $false
 # One trunk reading per four watch polls -- a minute at the default. The reading is a fetch, plus a gh api
 # call only when the trunk has actually moved.
 $earlyProbeSec = 4 * $PollSeconds
@@ -3352,6 +3412,10 @@ if ($SkipStaleCheck) {
         # The #4432 local checks run once per gained-commit set, not once per loop pass (cache key = the SHAs).
         $docsSkipKey = ''
         $docsSkipResult = $null
+        # The batch certificate (#4789) is read at most twice: once, and once more after a wait for its CI,
+        # because the trunk may have moved while this run waited.
+        $batchReads = 0
+        $shipBatchCertified = $false
         while ($true) {
             $staleRunIds = @(Get-RequiredCheckRunIds -ChecksJson $checkFactsJson -Names $staleCheckNames)
             if ($staleRunIds.Count -eq 0) {
@@ -3467,6 +3531,32 @@ certificate anyway.
             $staleVerdict = Get-StaleCertificateVerdict -NewMainCommits $newMainCommits -ExemptCommits $foldExemptCommits
             if ($staleVerdict.ExemptCount -gt 0) {
                 Write-Host "  stale-CI check: $($staleVerdict.ExemptCount) of $($newMainCommits.Count) commit(s) 'main' gained are fold commits (changelog + branch document only) -- discounted (issue #1592)." -ForegroundColor DarkGray
+            }
+            # THE BATCH CERTIFICATE (issue #4789), read before the docs discount and the lap. When the merge-on-green
+            # sweep found several armed PRs green at once, it merged them onto the trunk as one merge-batch/* branch
+            # and CI ran that once. This head is covered when it is a member of that batch AND the merge it is about
+            # to make produces the tree of the batch's prefix up to it (folds aside) -- which holds exactly when the
+            # trunk gained the earlier members and nothing else. A green batch is the certificate; a running one is
+            # waited for, since it was started before any lap this run could start now; a red one, or none, leaves
+            # the discount and the lap below exactly as they were. Reads git and gh only, so -TrustedRoot is safe.
+            if ($staleVerdict.Stale -and $batchReads -lt 2) {
+                $batchReads++
+                $batchCert = Get-ShipBatchCertificate -Pr "$pr" -RequiredNames $staleCheckNames -WaitSeconds 900 -PollEverySeconds $PollSeconds
+                if ($batchCert.State -eq 'green' -and $batchCert.Waited) {
+                    Write-Host "  stale-CI check: the batch went green -- reading the trunk again before trusting it (issue #4789)." -ForegroundColor DarkGray
+                    continue
+                }
+                if ($batchCert.State -eq 'green') {
+                    Write-Host "  stale-CI check: $($staleVerdict.Count) gained commit(s) are the earlier members of batch $($batchCert.Tip.Substring(0, 8)), whose CI is green -- certificate holds as member $($batchCert.Position) of $($batchCert.Size), without a forward lap (issue #4789)." -ForegroundColor DarkGray
+                    # Reported to the runner only once the merge has been read back MERGED (step 4), so every
+                    # wake it buys follows a real merge (Victor #19).
+                    $shipBatchCertified = $true
+                    break
+                }
+                $batchReads = 2
+                if ($batchCert.State -ne 'none') {
+                    Write-Host "  stale-CI check: $($batchCert.Reason) (issue #4789)." -ForegroundColor DarkGray
+                }
             }
             # THE SECOND DISCOUNT (issue #4432): a docs-only PR sharing no file with what 'main' gained keeps its
             # certificate, provided the cheap cross-file checks pass on the MERGED result, run locally. A lap is
@@ -4070,6 +4160,13 @@ for ($mergeReadAttempt = 1; $mergeReadAttempt -le $mergeReadAttempts; $mergeRead
     # spin buys nothing and costs 10 seconds on every ship this repo makes. One read, then out.
     if ($mergedState -eq 'MERGED' -or $queueActive -or $mergeReadAttempt -eq $mergeReadAttempts) { break }
     Start-Sleep -Seconds 5
+}
+# A BATCHED MERGE THAT LANDED (issue #4789): the merge-on-green runner wakes the next sweep at once on this
+# line, because the next batch member is certified too. Written only here -- this run's own merge, read back
+# MERGED -- so a run that ends without merging can never wake a sweep, and the wakes are bounded by the batch.
+# Only an unattended run writes it; a session has no GITHUB_OUTPUT.
+if ($shipBatchCertified -and $mergedState -eq 'MERGED' -and -not $prMergedElsewhere -and $TrustedRoot -and $env:GITHUB_OUTPUT) {
+    try { [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "batched=true`n", (New-Object System.Text.UTF8Encoding $false)) } catch { }
 }
 # UNDER A QUEUE THIS SESSION NEVER FOLDS -- WHATEVER THE STATE READS (issue #1506). The three outcomes
 # of the read above collapse to one answer here, and that is deliberate:

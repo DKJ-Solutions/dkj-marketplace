@@ -2110,7 +2110,8 @@ foreach ($af in (@($auditFiles) + @($pluginFiles))) {
 # 136 -> 137 (#4717): accept-notebook.ps1's fetch and push, at the shared network bound; every failure refuses and puts nothing in force.
 # 135 -> 136 (#4658): trunk-sync-lib.ps1's Get-ChangedInstructionFile reads `git diff --name-only` with -TimeoutSeconds 15 and judges the capture through Test-NativeExitMeasured. Audited: bounded, and a failed read returns no claim rather than a false warning.
 # 137 -> 138 (#4792): measure-prs.ps1's $res (every `gh` read it makes), at -TimeoutSeconds 120. Judged after TimedOut and Test-NativeExitMeasured; any failure throws, and the PR it was reading is reported as skipped with the reason, never counted.
-Assert-Equal 138 $boundedTotal 'the parser still counts 138 bounded Invoke-NativeCapture sites (scripts/ plus plugin-only files) outside tests/ -- a new one is not a failure, but it has to be audited and this number moved deliberately'
+# 138 -> 139 (#4789): merge-batch-lib.ps1's Test-MergeBatchTreesFoldEqual $diff (`git diff --name-status` between two trees, -Utf8 because it carries paths). Judged by Test-NativeExitMeasured before its exit code, and an unmeasured or non-zero answer returns $false -- the trees are not called fold-equal, so no batch certificate is issued on a read it could not judge.
+Assert-Equal 139 $boundedTotal 'the parser still counts 139 bounded Invoke-NativeCapture sites (scripts/ plus plugin-only files) outside tests/ -- a new one is not a failure, but it has to be audited and this number moved deliberately'
 # THE SCAN HAS TO REACH THE PLUGINS (#4307), or the count above is a count of scripts/ alone again. Plugin-only
 # files must be walked, and the mirrors dropped (a scan that kept them would double the total).
 Assert-True ($pluginFiles.Count -gt 0) 'the audit walks plugin-only files, not scripts/ alone (#4307)'
