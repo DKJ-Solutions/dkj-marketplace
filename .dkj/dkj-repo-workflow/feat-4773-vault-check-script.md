@@ -81,5 +81,3 @@ nowhere, a check that until now silently never ran there.
 #### Pull Request
 
 A lifehub vault-check script lists dead wikilinks and orphan nodes
-
-Plugins: dkj-specialists-lifehub
