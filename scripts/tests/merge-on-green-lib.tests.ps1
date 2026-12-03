@@ -337,6 +337,64 @@ $redFresh = Get-MergeOnGreenPrVerdict -Record (New-PrRecord) -MergeBlockVerdict 
 Assert-Equal 'lint-en-tests failed' $redFresh.Reason 'a red check is reported as red, not as a settle wait'
 
 Write-Host ''
+Write-Host 'A hand-off skips the settle window (#4791)' -ForegroundColor Cyan
+
+# --- #4791: a hand-off skips the settle window ---
+# ship-pr -HandOff exits right after arming, so there is no live ship to race (#2393's reason for the
+# window). The hand-off label says so; with it the window is 0, and every other refusal still holds.
+$hoLabel = Get-MergeOnGreenHandOffLabel
+Assert-Equal 'merge-on-green-handoff' $hoLabel 'the hand-off label is merge-on-green-handoff'
+
+$hoGreen = New-Green
+$hoRedReq = [pscustomobject]@{ Blocked = $true; Reason = 'lint-en-tests failed'; UnfinishedRequired = @() }
+$hoPendReq = [pscustomobject]@{ Blocked = $false; Reason = 'ok'; UnfinishedRequired = @('lint-en-tests') }
+
+$hoReady = Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1 -HandedOff
+Assert-True $hoReady.Ready 'handed off: green for one minute is Ready'
+Assert-Equal 0 $hoReady.Settle 'handed off: the settle window is 0'
+$hoNot = Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1
+Assert-True (-not $hoNot.Ready) 'without -HandedOff one minute is still not Ready'
+Assert-True ($hoNot.Reason -match 'settle window') 'and without -HandedOff the Reason still names the window'
+Assert-True ($null -ne $hoNot.SettleRemainingMinutes) 'and without -HandedOff SettleRemainingMinutes is still set'
+Assert-True (-not (Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $null -GreenAgeMinutes 1 -HandedOff).Ready) `
+    'handed off: an unreadable verdict is still not Ready'
+Assert-True (-not (Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $hoRedReq -GreenAgeMinutes 1 -HandedOff).Ready) `
+    'handed off: a blocked required check is still not Ready'
+Assert-True (-not (Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $hoPendReq -GreenAgeMinutes 1 -HandedOff).Ready) `
+    'handed off: an unfinished required check is still not Ready'
+Assert-True (-not (Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $hoGreen -HandedOff).Ready) `
+    'handed off: an age that was never passed is still not Ready'
+Assert-True (-not (Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $hoGreen -GreenAgeMinutes ([double]::NaN) -HandedOff).Ready) `
+    'handed off: NaN is still not Ready'
+Assert-True (-not (Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $hoGreen -GreenAgeMinutes ([double]::PositiveInfinity) -HandedOff).Ready) `
+    'handed off: Infinity is still not Ready'
+
+$hoRecord = New-PrRecord -Labels @('merge-when-green', 'merge-on-green-handoff')
+$hoVerdict = Get-MergeOnGreenPrVerdict -Record $hoRecord -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1
+Assert-True $hoVerdict.Eligible 'an armed + handed-off record green for one minute is Eligible'
+Assert-True ($hoVerdict.Reason -match 'handed off') 'and its Reason says it was handed off'
+$hoPlain = Get-MergeOnGreenPrVerdict -Record (New-PrRecord) -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1
+Assert-True (-not $hoPlain.Eligible) 'the same record without the hand-off label is not Eligible'
+Assert-True ($hoPlain.Reason -match 'settle window') 'and it is refused with the settle-window reason'
+$hoNoArm = Get-MergeOnGreenPrVerdict -Record (New-PrRecord -Labels @('merge-on-green-handoff')) -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1
+Assert-True (-not $hoNoArm.Eligible) 'a hand-off label without the arm label is not Eligible -- the arm check refuses first'
+Assert-True ($hoNoArm.Reason -match 'not armed') 'and the refusal is the not-armed one'
+$hoCase = Get-MergeOnGreenPrVerdict -Record (New-PrRecord -Labels @('merge-when-green', 'Merge-On-Green-Handoff')) -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1
+Assert-True (-not $hoCase.Eligible) 'a wrong-case hand-off label gives no window skip'
+Assert-True (-not (Get-MergeOnGreenPrVerdict -Record $hoRecord -MergeBlockVerdict $hoGreen).Eligible) `
+    'handed off: an age that was never passed is still refused'
+Assert-True (-not (Get-MergeOnGreenPrVerdict -Record $hoRecord -MergeBlockVerdict $hoRedReq -GreenAgeMinutes 1).Eligible) `
+    'handed off: a red required check is still refused'
+
+# The stranded verdict passes the same signal through.
+$hoStrandFiles = @('README.md', 'scripts/repo-config.ps1')
+$hoStrand = New-PrRecord -Labels @('merge-when-green', 'merge-on-green-handoff') -Files $hoStrandFiles
+Assert-True (Get-MergeOnGreenStrandedVerdict -Record $hoStrand -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1).Stranded `
+    'a handed-off armed record touching an executed path, green for one minute, is stranded'
+Assert-True (-not (Get-MergeOnGreenStrandedVerdict -Record (New-PrRecord -Files $hoStrandFiles) -MergeBlockVerdict $hoGreen -GreenAgeMinutes 1).Stranded) `
+    'the same record without the hand-off label is not yet stranded at one minute'
+
+Write-Host ''
 Write-Host 'Get-RequiredGreenAgeMinutes -- when the LAST required check finished' -ForegroundColor Cyan
 
 $now = [datetime]::new(2026, 9, 23, 20, 0, 0, [DateTimeKind]::Utc)
@@ -971,6 +1029,18 @@ Assert-True ($handOffBlock -match 'exit 0') 'ship-pr.ps1 -HandOff with a clearab
 Assert-True ($handOffAt -ge 0 -and $handOffAt -lt $shipRaw.IndexOf('gh pr checks', $handOffAt)) 'ship-pr.ps1 -HandOff exits before the CI watch'
 $notHandingBlock = if ($handOffEnd -ge 0) { $shipRaw.Substring($handOffEnd, 400) } else { '' }
 Assert-True ($notHandingBlock -match 'NOT handing off' -and $notHandingBlock -notmatch 'exit') 'ship-pr.ps1 -HandOff with a withheld clearance says so and does not exit'
+
+# --- #4791: a hand-off skips the settle window (the ship-pr half) ---
+Assert-True ($shipRaw -match 'function Set-ShipMergeOnGreenHandOff') 'ship-pr.ps1 defines Set-ShipMergeOnGreenHandOff'
+$hoCallAt = $handOffBlock.IndexOf('Set-ShipMergeOnGreenHandOff')
+$hoExitAt = $handOffBlock.IndexOf('exit 0')
+Assert-True ($hoCallAt -ge 0 -and $hoExitAt -gt $hoCallAt) 'ship-pr.ps1 -HandOff labels the PR before it exits 0'
+Assert-True ($notHandingBlock -notmatch 'Set-ShipMergeOnGreenHandOff') 'the NOT handing off block does not apply the hand-off label'
+Assert-True ($shipRaw -match 'Get-MergeOnGreenHandOffLabel') 'ship-pr.ps1 reaches the hand-off label through the lib'
+Assert-True ($shipRaw -match [regex]::Escape('Set-ShipMergeOnGreenHandOff -Remove')) 'the arming block lifts a stale hand-off label'
+$liftAt = $shipRaw.IndexOf('Set-ShipMergeOnGreenHandOff -Remove')
+Assert-True ($liftAt -ge 0 -and $liftAt -lt $handOffAt) 'the lift comes before the hand-off write, so one run never lifts what it set'
+Assert-True ($shipRaw -match [regex]::Escape('$null -eq $filesRecord -or (Test-MergeOnGreenArmed -Record $filesRecord -Label $handOffLabel)')) 'an unreadable payload still lifts the hand-off label'
 
 Write-Host ''
 Write-Host 'Get-ShipClearanceForecast -- will the run become clearable, said before the gates? (issue #3554)' -ForegroundColor Cyan

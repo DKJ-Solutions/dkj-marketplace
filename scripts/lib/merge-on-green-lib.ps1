@@ -78,6 +78,14 @@ function Get-MergeOnGreenSettleMinutes {
         and that turned out to be hours, because GitHub delivered the source repo's */30 cron every 4 to
         8 hours (#3807). So a sweep the window refused now waits the remainder out itself and looks once
         more (Get-MergeOnGreenSettleWaitSeconds, pick-merge-on-green.ps1 -WaitForSettleSeconds).
+
+        THE WINDOW IS NOT PAID ON A HAND-OFF (#4791). It exists to keep the sweep from racing a LIVE
+        ship-pr that armed the pull request and is still watching CI. Since #4355 an issue sweep runs
+        `ship-pr -HandOff`, which exits right after arming, so no live ship exists and the window only
+        delayed the merge: 12.9 to 14.8 minutes from green to merge over 7 pull requests, about a third
+        of the total pull request time. A hand-off therefore also sets Get-MergeOnGreenHandOffLabel, and
+        the picker applies a window of 0 to a pull request that carries it. A live ship-pr lifts that
+        label when it arms again, so the window applies again exactly when somebody is watching.
     #>
     return 10
 }
@@ -338,6 +346,29 @@ function Get-MergeOnGreenRefusedLabel {
         on its own. And removing the label is the plain act a person re-arms with.
     #>
     return $script:MergeOnGreenRefusedLabel
+}
+
+# THE HAND-OFF LABEL IS A HANDSHAKE TOO (issue #4791), between ship-pr's hand-off exit, which writes it,
+# ship-pr's arming, which lifts it, and the picker, which reads it. Not a seam, for the arm label's reason.
+$script:MergeOnGreenHandOffLabel = 'merge-on-green-handoff'
+
+function Get-MergeOnGreenHandOffLabel {
+    <#
+    .SYNOPSIS
+        The label `ship-pr -HandOff` sets when it exits after arming: no live ship holds this pull
+        request, so the sweep applies no settle window to it -- issue #4791.
+
+    .DESCRIPTION
+        WHY A LABEL. The settle window (Get-MergeOnGreenSettleMinutes) protects a live ship-pr from a
+        racing sweep, and a hand-off has no live ship, so the sweep needs to know which kind it is looking
+        at. The label carries the authority: only somebody with write access can set one, the same
+        argument as the arm label, so nothing a stranger plants on a public pull request skips the
+        window. It means nothing without the arm label, which the picker checks first.
+
+        THE WRITER AND THE LIFTER. ship-pr's hand-off exit writes it. ship-pr's arming lifts it, because
+        a live ship-pr is watching that pull request again and the window must apply.
+    #>
+    return $script:MergeOnGreenHandOffLabel
 }
 
 function Get-MergeOnGreenRefusalMarker {
@@ -611,10 +642,16 @@ function Test-MergeOnGreenRequiredChecksSettled {
         [pscustomobject] Ready (bool), Reason (string, set only when Ready is $false -- the exact
         sentence Get-MergeOnGreenPrVerdict printed for this block before the extraction), Settle
         (the minutes value, so a caller composing its own success sentence need not ask a second time).
-    #>
-    param($MergeBlockVerdict, $GreenAgeMinutes = $null)
 
-    $settle = Get-MergeOnGreenSettleMinutes
+    .PARAMETER HandedOff
+        The pull request carries Get-MergeOnGreenHandOffLabel, so no live ship-pr holds it and the settle
+        window is 0 (#4791). Unreadable state, Blocked, pending required checks and an unreadable green
+        age still refuse.
+    #>
+    param($MergeBlockVerdict, $GreenAgeMinutes = $null, [switch]$HandedOff)
+
+    # A HAND-OFF'S WINDOW IS 0 (#4791). Every other check below stays fail-closed: only the clock goes.
+    $settle = if ($HandedOff) { 0 } else { Get-MergeOnGreenSettleMinutes }
 
     if ($null -eq $MergeBlockVerdict) {
         return [pscustomobject]@{ Ready = $false; Reason = 'the required-check state could not be read'; Settle = $settle }
@@ -781,7 +818,11 @@ function Get-MergeOnGreenPrVerdict {
     #
     # ALL FOUR OF THE ABOVE ARE ONE SHARED BLOCK (Victor, #2438): Test-MergeOnGreenRequiredChecksSettled,
     # reused rather than restated by Get-MergeOnGreenStrandedVerdict too, so the two cannot drift apart.
-    $settled = Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $MergeBlockVerdict -GreenAgeMinutes $GreenAgeMinutes
+    #
+    # A HAND-OFF PAYS NO WINDOW (#4791): the record carries Get-MergeOnGreenHandOffLabel, so no live
+    # ship-pr holds it. Asked only here, after the arm check, so the label alone never arms anything.
+    $handedOff = Test-MergeOnGreenArmed -Record $Record -Label (Get-MergeOnGreenHandOffLabel)
+    $settled = Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $MergeBlockVerdict -GreenAgeMinutes $GreenAgeMinutes -HandedOff:$handedOff
     if (-not $settled.Ready) {
         $verdict = [pscustomobject]@{ Eligible = $false; Reason = $settled.Reason }
         # Carried through only when the settle window is the refusal (#3807) -- see Get-MergeOnGreenSettleWaitSeconds.
@@ -791,6 +832,9 @@ function Get-MergeOnGreenPrVerdict {
         return $verdict
     }
 
+    if ($handedOff) {
+        return [pscustomobject]@{ Eligible = $true; Reason = 'armed, not a draft, touches no code the runner executes, mergeable, and every required check is green on its own head; handed off by ship-pr -HandOff, so no live ship holds it and no settle window applies' }
+    }
     return [pscustomobject]@{ Eligible = $true; Reason = "armed, not a draft, touches no code the runner executes, mergeable, and every required check has been green on its own head for at least $($settled.Settle) minutes" }
 }
 
@@ -1007,7 +1051,8 @@ function Get-MergeOnGreenStrandedVerdict {
     # AHEAD of the executed-path one (armed, not a draft, not a fork). It is stranded only once these
     # also hold -- the two checks the picker would have made NEXT, read through the SAME shared block
     # Get-MergeOnGreenPrVerdict itself calls (Victor, #2438), so the two cannot drift apart.
-    $settled = Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $MergeBlockVerdict -GreenAgeMinutes $GreenAgeMinutes
+    $handedOff = Test-MergeOnGreenArmed -Record $Record -Label (Get-MergeOnGreenHandOffLabel)
+    $settled = Test-MergeOnGreenRequiredChecksSettled -MergeBlockVerdict $MergeBlockVerdict -GreenAgeMinutes $GreenAgeMinutes -HandedOff:$handedOff
     if (-not $settled.Ready) { return $notStranded }
 
     return [pscustomobject]@{ Stranded = $true; Reason = "$hit -- ship it from a session" }
