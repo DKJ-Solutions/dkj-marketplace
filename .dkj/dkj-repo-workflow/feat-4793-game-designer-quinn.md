@@ -39,19 +39,35 @@
 
 ### PLAN
 
+The owner confirmed Quinn, Game Designer, id 04-35, in the life-hub team (#4793).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Agent def `specialist-04-35-subagent.md` with the shared blocks built in, and the portable manual `specialist-04-35-manual.md`
+- [x] Registered in the life-hub `plugin.json`, and every roster line that counted six (marketplace, README, ADOPTION)
+- [x] The boundary written on both sides: Hugo's and Rutger's manuals name Quinn
 
 ### TEST
 
+- [x] `check-plugin-integrity.ps1`: 0 errors
+
 ### DEPLOY: feat/4793-game-designer-quinn
 
-**Score:**
+The life-hub team gains a seventh specialist, Quinn 🎮 (04-35), a game designer who turns a large,
+deadline-free personal project into an MMORPG-style questline: chapters and quests with one completion
+condition each, XP, levels, unlocks and real-life loot, pacing with early wins, and the fields and views
+that show it in the hub. Rewards follow real progress only, and nothing punishes the player for a pause:
+no streak resets, no lost XP.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner stuck in front of a big project can ask Quinn to design it as a questline that shows the
+whole route and makes the next step feel worth doing.
+
+**Score:** 3
 
 #### Pull Request
 
+A new life-hub specialist: Quinn, a game designer for questlines and reward loops
