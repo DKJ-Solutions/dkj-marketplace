@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**16 / 17 minor entries** <!-- pending-tally -->
+**17 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4759-issues-sweep-waits-on · 20261203-121404Z
+
+`obsidian-issues-sweep` honours a dependency between hub issues: where the settings name a waits-on
+property, an issue linking another that is still open is skipped and reported as waiting, so a sweep on a
+second machine no longer works it first
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep/SKILL.md), #4759).
+
+**Score:** 2 -- an ordering between two issues was expressible only by holding one back by hand.
+
+#### What makes this deploy extra special
+
+A lifehub user can mark a hub issue as waiting on another by naming a waits-on property in the sweep's
+settings; without it nothing changes.
+
+**Score:** 2
+
+#### Pull Request
+
+obsidian-issues-sweep honours a waits-on property between issues
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4768](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4768)
+
+---
 
 ### DEPLOY: feat/4758-agenda-gift-ideas · 20261203-115737Z
 
