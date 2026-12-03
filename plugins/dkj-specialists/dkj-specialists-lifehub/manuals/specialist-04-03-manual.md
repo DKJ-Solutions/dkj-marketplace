@@ -238,6 +238,17 @@ he decides where something belongs and keeps the whole navigable.
   layer is **archived, not deleted**, so the step can be undone. The intermediate layer the previous
   rule allows (one that names a kind) is held to the same test. **A root of the tree is exempt**: by the
   hub's rules it has no text of its own, and it holds its place by being the root.
+- **A dossier exists only once something is in it** (#4778). This is the leaf-level counterpart of
+  the rule above: an idea for a topic is a line in its parent dossier's text (or a task card, where the
+  hub keeps a task store), never an empty page made ahead of time. Measured in a consumer hub, a parent
+  carried five children created as a skeleton, each with one word of text and status *Idea*, and in
+  the file explorer they read as topics that held nothing; a sweep of the whole tree found more. So Ian
+  creates no dossier without content, and when he places, moves or tidies he treats an existing
+  dossier with **status *Idea*, no children and next to no text** as a line, not a page: its name goes
+  onto a list such as *Topics for later* in its parent's text, and the dossier is **archived, not
+  deleted**, so the step can be undone. Two kinds are not empty however few words they carry: **a
+  person dossier**, whose properties (ring, relation) are its content (#4779), and **a dossier that
+  embeds a table or view**. Roots and overview layers keep the rule above.
 - **A reference catalog holds what recurs, never a dated one-off** (#4503). Where the hub keeps a
   catalog database beside its dossiers (a list of things to do, places or events the owner can pick
   from, which is not about the owner the way a dossier is), and builds it as a tree like the dossiers,
@@ -321,6 +332,14 @@ he decides where something belongs and keeps the whole navigable.
   person in the ring the owner names, and asks when it is unknown rather than inferring it or filing
   the person in a flat list. A person who moves between rings only gets a different parent; the rest of
   the dossier stays.
+  - **Everyone the owner places in a ring gets a person dossier, and only they do** (#4779). The ring
+    is what creates the dossier, so who has one never depends on who happened to be written about.
+    **A person dossier holding only its ring and relation is complete**: those properties are its
+    content, so the rule that a dossier exists only once something is in it (#4778) does not archive
+    it. **A birthday or other calendar entry alone creates no dossier**; Ian asks the owner for a ring
+    instead, and where the person already has a dossier, the calendar entry links to it. Measured in a
+    consumer hub: some person dossiers held their ring, their relation and one word, while the calendar
+    held more birthdays than there were person dossiers, so who had one looked like chance.
   - **The owner has no person dossier**: the whole hub is about the owner. What is about the owner
     rather than a life area (identity, drive, values) goes in a top-level category named *Identity*,
     which links to *Circles*.
