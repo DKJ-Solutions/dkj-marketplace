@@ -39,19 +39,45 @@
 
 ### PLAN
 
+The owner decided on #4789 to build the batch lap as proposed, falling back to today's one-at-a-time lap
+when the batch run is red. Design: the batch is a chain of `batch: #N` merges on the trunk tip, pushed to
+`merge-batch/<run>`; a member is covered when the merge it is about to make produces the batch's prefix
+tree (changelog and branch documents aside), so no ref, subject or ordering is trusted.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lib/merge-batch-lib.ps1` (mirrored): the certificate, the check-state read, the candidate list
+- [x] `scripts/ci/build-merge-batch.ps1` and the `batch` job in `merge-on-green.yml`; `ci.yml` runs on `merge-batch/**`
+- [x] `ship-pr.ps1` step 3b reads, and waits for, the batch certificate before the docs discount and the lap
+- [x] `get-merge-suite-skip.ps1` skips the suites when the merged tree is a green batch tip's tree
+- [x] a batched merge wakes the next sweep at once (`Get-MergeBatchWakeVerdict`)
 
 ### TEST
 
+- [x] `merge-batch-lib.tests.ps1`: pure functions, and real git for a green batch landing in order, a member
+  pushed again mid-run, a non-member commit on the trunk, and a batch commit carrying more than its merge
+- [x] `merge-on-green-lib.tests.ps1`, `ci-shard.tests.ps1`, `ship-pr-trusted-root.tests.ps1` and the four gates green
+- [x] the workflow half is proved only by its first live sweep after the merge (workflow_run runs the trunk's copy)
+
 ### DEPLOY: feat/4789-batch-lap-merge-on-green
 
-**Score:**
+The merge-on-green sweep gains a batch lap. When two or more armed pull requests are eligible at once, it
+merges them all onto `main` as one `merge-batch/<run>` branch, which CI certifies in one run. `ship-pr`'s
+step 3b accepts that run for each member whose merge produces the batch's prefix tree (the changelog and
+branch documents aside), and waits for it while it is still running, instead of a forward lap per pull
+request. The merge-commit certificate (#2303) skips the suites when the merged tree is a green batch's
+tree, and a batched merge wakes the next sweep at once. A red batch certifies nothing, and every member
+laps one at a time as before.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A burst of pull requests that go green together no longer merges one CI cycle apart: on December 3, 2026
+ten took two and a half hours, where a batch takes one CI run plus a short sweep per member. For now this
+reaches the source repo's own sweep only; a consumer's merge-on-green template is unchanged.
+
+**Score:** 3
 
 #### Pull Request
 
