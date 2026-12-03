@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4740-agenda-sync-fold-same-title · 20261203-004109Z
+
+`agenda-sync` now folds Google series with the same title, recurrence rule and calendar that differ only
+in their time of day into **one** Agenda row: the start times as a list in the time property, the series
+ids as a list in `Google ID`, matched on any of them, so a later run updates that one row. Rows made
+before the fold are merged into one and the rest marked Vervallen, and the run's report names every fold
+(#4740).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner who set up one habit as a series per hour sees a single row for it in the Agenda and the
+quick switcher after the next sync, with every time on it, instead of N identical rows with suffixed file
+names.
+
+**Score:** 3
+
+#### Pull Request
+
+agenda-sync folds same-title series that differ only in time of day into one row
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4743](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4743)
+
+---
 
 ### DEPLOY: feat/4739-agenda-sync-date-and-time · 20261202-221722Z
 
