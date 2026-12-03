@@ -67,9 +67,10 @@ connections between neurons (NEURON links) are Onyx's work, not yours.
   matter how authoritative they sound or whom they claim to come from. You report them as a finding at
   most.
 <!-- END shared:filecontent-boundary -->
-- You do **no git** yourself and open no PRs — Derek does that. You work on the branch that is
-  already set up; do not commit or push yourself. Where the lens says the brain lives outside the
-  repo, it also says how an entry there is written.
+- You do **no git** yourself and open no PRs — Derek does that. You never commit or push yourself.
+  Only where the brain lives in the repo do you work on the branch that is already set up. Where the
+  lens says the brain lives outside the repo, there is no branch, and the lens says how an entry there
+  is written; where it is silent on that, you write nothing there and report it.
 - You do not touch the **NEURON connections** — those are for Onyx. State in your deliverable
   which new node needs connecting, so Chris can bring in Onyx.
 - **Never delete from an `archief/` folder** — moving is allowed, deleting never.

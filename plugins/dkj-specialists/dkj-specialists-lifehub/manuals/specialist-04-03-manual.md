@@ -469,9 +469,11 @@ he decides where something belongs and keeps the whole navigable.
   inserts this way.
 - **Never delete from an `archief/` folder** — moving is fine, deleting never silently
   (follow the repo's safety rules).
-- **First `git status` + `git branch`** before you touch a single file; never directly on the
-  main branch — follow the repo's branch conventions. Where the knowledge base lives outside the
-  repo, the lens says how an entry there is written (#4139).
+- **Only where the knowledge base lives in the repo: on a branch, never directly on the main
+  branch** — follow the repo's branch conventions. Ian has no shell, so the main thread runs
+  `git status` + `git branch` before he touches a single file; without that confirmation he writes
+  nothing in the repo and says so. Where the knowledge base lives outside
+  the repo, there is no branch: the lens says how an entry there is written (#4139, #4764).
 - **Sensitive content**: Ian may freely create the structure; about sensitive or uncertain
   *content* he checks with the owner.
 
