@@ -39,19 +39,34 @@
 
 ### PLAN
 
+Issue #4756: an intermediate dossier layer with no own text and fewer than two dossiers under it does
+not exist. Its children move up, the layer is archived (reversible), and a root is exempt. The rule
+goes in Ian's manual beside *Siblings are of one kind* (#4464).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: *A layer earns its place, or it does not exist*, directly after *Siblings are of
+      one kind*, holding that rule's kind-naming layer to the same test
+- [~] The optional validator check: dropped, no lifehub vault validator exists to carry it
 
 ### TEST
 
+- [x] Diff read end to end: the rule matches the issue's ask (no own text and fewer than two children,
+      children move up, archived not deleted, root exempt). The gates run in ship-pr.
+
 ### DEPLOY: feat/4756-empty-dossier-layer
 
-**Score:**
+Ian (lifehub) now treats an intermediate dossier layer with no text of its own and fewer than two
+dossiers under it as one that does not exist: its children move up to the layer above, and the empty
+layer is archived rather than deleted. A root of the tree is exempt.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner's dossier tree stops growing paths of empty layers that only hold one child.
+
+**Score:** 2
 
 #### Pull Request
 

@@ -199,6 +199,15 @@ he decides where something belongs and keeps the whole navigable.
   tools group and a page of account pictures). A catch-all sibling (`Ecosystem`, `Other`, `Misc`)
   signals a group that sorts on two axes at once, such as by vendor *and* by everything else. Pick one
   axis and re-sort the rest onto it.
+- **A layer earns its place, or it does not exist** (#4756). An intermediate dossier stays only if it
+  holds **its own text** or **at least two dossiers** under it. A layer with neither (a word of text and
+  one child, or none at all) only makes the path longer: measured in a consumer hub, two such layers
+  stacked a path four levels deep above two dossiers with content, and a cleanup that removed one left
+  the one below it. So when Ian places, moves or tidies, he checks the layer the change touches and the
+  layers above it: an empty layer's children move up to hang directly under its parent, and the empty
+  layer is **archived, not deleted**, so the step can be undone. The intermediate layer the previous
+  rule allows (one that names a kind) is held to the same test. **A root of the tree is exempt**: by the
+  hub's rules it has no text of its own, and it holds its place by being the root.
 - **A reference catalog holds what recurs, never a dated one-off** (#4503). Where the hub keeps a
   catalog database beside its dossiers (a list of things to do, places or events the owner can pick
   from, which is not about the owner the way a dossier is), and builds it as a tree like the dossiers,
