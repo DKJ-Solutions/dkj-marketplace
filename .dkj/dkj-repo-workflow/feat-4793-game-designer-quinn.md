@@ -46,6 +46,7 @@ The owner confirmed Quinn, Game Designer, id 04-35, in the life-hub team (#4793)
 - [x] Agent def `specialist-04-35-subagent.md` with the shared blocks built in, and the portable manual `specialist-04-35-manual.md`
 - [x] Registered in the life-hub `plugin.json`, and every roster line that counted six (marketplace, README, ADOPTION)
 - [x] The boundary written on both sides: Hugo's and Rutger's manuals name Quinn
+- [ ] After #4798 lands: merge `main`, wrap 04-35's placement bullet in the `lifehub-placement-boundary` sentinels (keep "You deliver the design;" as a local bullet), run `scripts/agents/build-agent-defs.ps1`, and make the README's block list say five workers
 
 ### TEST
 
