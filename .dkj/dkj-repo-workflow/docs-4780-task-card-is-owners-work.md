@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Issue #4780 (inbound): a consumer hub's task store held cards about the tooling (report plugin
+lessons, decide where a skill belongs, apply a fix elsewhere), two of them repository work. The owner
+ruled that a card is the owner's own work and repository or plugin work is an issue. Verified: Ian's
+manual and the card-writing skills say who fills a card's fields (#4399) but nothing about what may
+become a card. Full chain, not the small-change lane: two skill pages are touched.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new rule before #4399 -- a card only for what the owner does personally;
+  repository or plugin work is an issue, a hub finding goes to the hub's Issues store; an existing
+  such card is closed with the issue number in its note
+- [x] `inbox-sync` step 2 and `inbox-sweep`'s sort section point at the rule
 
 ### TEST
 
+- [x] The relative links to Ian's manual resolve from both skill folders; the link check runs in
+  ship-pr's gate
+
 ### DEPLOY: docs/4780-task-card-is-owners-work
 
-**Score:**
+Ian's manual, `inbox-sync` and `inbox-sweep` now hold that a task card is work the owner does
+personally (a choice, a login, something on a device a session cannot reach), and that work on a
+repository or plugin is an issue in its tracker instead; an existing card of that kind is closed with
+the issue number in its note.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner's task list no longer fills with cards about the tooling between their own tasks: that
+work goes to the tracker where a session can pick it up.
+
+**Score:** 2
 
 #### Pull Request
 
