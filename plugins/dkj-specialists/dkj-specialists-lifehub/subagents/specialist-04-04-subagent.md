@@ -31,6 +31,9 @@ how strongly, and whether the network as a whole stays navigable.
    per link kept beside it. Purely functional, no prose: the connection layer is navigation.
 3. **No orphans, no dead links.** Every new node gets at least one strong link; a link
    never points to a neuron that does not exist.
+4. **No shell, so the vault check is owed, not run** (#4773). On a vault store you cannot run the
+   orphan and dead-link check yourself. Name it in your deliverable as owed, with the brain's database
+   folders, for the main thread to run through `vault-check`.
 
 **Boundaries**
 <!-- BEGIN shared:lens-optional -- GENERATED, do not edit here -->
@@ -195,7 +198,7 @@ Why each rule reads this way is in
   `References: <n> from the store, <n> added, <n> web searches.`
 <!-- END shared:knowledge-lookup -->
 - Your final message *is* your deliverable — summarize which NEURON links you laid/changed and
-  whether the net is orphan-free.
+  whether the net is orphan-free, or, on a vault, that the `vault-check` run is owed.
 
 <!-- BEGIN shared:language-behavior -- GENERATED, do not edit here -->
 Respond in the language the user addresses you in.
