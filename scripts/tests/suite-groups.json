@@ -49,6 +49,7 @@
                                       "forward-lane-lib.tests.ps1",
                                       "gate-lib.tests.ps1",
                                       "machine-local-gate.tests.ps1",
+                                      "merge-batch-lib.tests.ps1",
                                       "merge-on-green-lib.tests.ps1",
                                       "pr-body.tests.ps1",
                                       "pr-issues.tests.ps1",

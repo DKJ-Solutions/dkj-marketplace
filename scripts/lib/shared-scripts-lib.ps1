@@ -1196,6 +1196,16 @@ function Get-SharedScriptPairs {
             LibOnly = $true
         },
         @{
+            # THE BATCH CERTIFICATE (issue #4789): what a merge-batch/* branch proves and how a merge reads it.
+            # MIRRORED BECAUSE ship-pr.ps1 AND pick-merge-on-green.ps1 DOT-SOURCE IT, unguarded, the same
+            # load-time reason as merge-on-green-lib above. NO CONTRACT ROW: nothing in it is repo-owned --
+            # the branch prefix is a handshake constant, like the arming label.
+            Name    = 'merge-batch-lib'
+            Source  = 'scripts\lib\merge-batch-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
             # THE READING HALF OF THAT HANDSHAKE, AND IT TRAVELS BECAUSE A CONSUMER'S RUNNER CALLS IT
             # (issue #2329). ship-pr's arming reaches every consumer with the plugin; until this, the sweep
             # that reads the label did not, so in a consumer the refusal's "a sweep will finish the merge"
