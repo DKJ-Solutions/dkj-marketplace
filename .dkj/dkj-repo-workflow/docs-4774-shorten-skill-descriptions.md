@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Decision on #4774 (DaveKJohn, 2026-12-03): a shortening sweep, ceiling basis unchanged, no skill moved to
+`disable-model-invocation`. The twelve model-invocable descriptions at 200-250 characters go to about 150.
+`task-phases` and `dossier-wordcount` are left out: open PR #4775 already shortens both, and touching them
+here would conflict.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Eleven descriptions shortened to 139-155 characters, trigger phrases kept: `asana-dave-todo-sweep`,
+  `publish-release-notes`, `asana-dave-inprogress-sweep`, `notify-live`, `accept-notebook`, `inbox-sync`,
+  `obsidian-issues-sweep`, `tasks-to-dossier`, `ai-radar`, `log-mental-block`, `move-data-to-cloud`
 
 ### TEST
 
+- [x] Measured with `measure-skill-lib.ps1`'s own readers: the sum went from 9,909 to 9,116 of 10,000
+- [x] Every detail dropped from a description (unattended runs, Gmail read-only, `-LiveSince`, the
+  fallback) is still stated in that skill's body
+- [x] No test or doc outside the skills quotes an old description (grep)
+
 ### DEPLOY: docs/4774-shorten-skill-descriptions
 
-**Score:**
+Eleven of the longest model-invocable skill descriptions are shortened to about 150 characters each, so
+check 48's sum drops from ~9,910 to ~9,120 of its 10,000 ceiling and the next new skill fits without
+trimming somebody else's (#4774).
+
+**Score:** 2 -- it frees about 790 characters of the listing budget, which was full enough that every new
+skill had to shorten another one in its own branch.
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- each skill still triggers on the same phrases; only its one-line listing text is shorter.
+
+**Score:** N/A
 
 #### Pull Request
 
+Shorten the longest model-invocable skill descriptions to free the listing budget

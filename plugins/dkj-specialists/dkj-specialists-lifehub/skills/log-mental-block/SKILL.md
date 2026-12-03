@@ -1,7 +1,7 @@
 ---
 name: log-mental-block
 description: >-
-  The stuck button: walk the owner through a stuck moment in short steps and log it in a journal, in Notion or a markdown vault. Use for /log-mental-block, "I'm stuck", "I have no drive", or "nameting".
+  The stuck button: walk the owner through a stuck moment and log it in a journal. Use for /log-mental-block, "I'm stuck", "I have no drive" or "nameting".
 ---
 
 # /log-mental-block: the stuck button and the journal
