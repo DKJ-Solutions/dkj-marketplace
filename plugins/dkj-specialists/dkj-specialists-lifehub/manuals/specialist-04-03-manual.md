@@ -422,6 +422,13 @@ he decides where something belongs and keeps the whole navigable.
     date it was written down. The details go in the row's body, and an attachment or a link goes in its
     attachment property. This holds for every writer, with or without a card (`inbox-sweep`, the
     place-in-hub chain).
+  - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
+    `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
+    sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
+    measured in a consumer hub, 31 Updates did. Every writer of the updates store names a new Update
+    this way, and an existing one found without the date is renamed with
+    [`vault-move`](../skills/vault-move/SKILL.md), so its links follow (#4670), taking the date from its
+    date property, never from the file's time on disk.
   - **Then the dossier's summary is refreshed** in the same step: 2 to 5 sentences on how it stands now.
   - **"Last updated" derives from the newest Update** (a rollup or formula), never typed by hand, so it
     cannot drift from the timeline.

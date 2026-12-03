@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Inbound #4782 (feature-inbound): an Update's file name begins with its date. The issue names
+`tasks-to-dossier`, `inbox-sweep` and `ai-radar` as writers of the updates store; read against the tree,
+only `inbox-sweep` and Ian (the #4684 rule) write Update files. `tasks-to-dossier` writes a log line in
+the dossier and `ai-radar` writes the AI dossier's pages, so neither changes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a sub-rule under *Every dossier event becomes a dated Update* (#4684): the name
+  shape, the heading without the date, every writer, and an old name renamed with `vault-move` from the
+  date property.
+- [x] `inbox-sweep`: a new Update's file name begins with its date.
 
 ### TEST
 
+- [x] Doc-only change; the gates run through `ship-pr`.
+
 ### DEPLOY: docs/4782-update-name-starts-with-date
 
-**Score:**
+In a vault, an Update's file name now begins with the date from its own date property
+(`YYYY-MM-DD <what happened>`): Ian's manual states it for every writer of the updates store, with an
+old name renamed through `vault-move` so its links follow, and `inbox-sweep` names a new Update that way.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner's updates folder sorts by date in the file explorer, with no stray names at the end.
+
+**Score:** 2
 
 #### Pull Request
 
