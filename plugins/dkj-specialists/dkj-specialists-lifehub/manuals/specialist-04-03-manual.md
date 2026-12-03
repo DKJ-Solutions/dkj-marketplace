@@ -332,6 +332,14 @@ he decides where something belongs and keeps the whole navigable.
   person in the ring the owner names, and asks when it is unknown rather than inferring it or filing
   the person in a flat list. A person who moves between rings only gets a different parent; the rest of
   the dossier stays.
+  - **Everyone the owner places in a ring gets a person dossier, and only they do** (#4779). The ring
+    is what creates the dossier, so who has one never depends on who happened to be written about.
+    **A person dossier holding only its ring and relation is complete**: those properties are its
+    content, so the rule that a dossier exists only once something is in it (#4778) does not archive
+    it. **A birthday or other calendar entry alone creates no dossier**; Ian asks the owner for a ring
+    instead, and where the person already has a dossier, the calendar entry links to it. Measured in a
+    consumer hub: some person dossiers held their ring, their relation and one word, while the calendar
+    held more birthdays than there were person dossiers, so who had one looked like chance.
   - **The owner has no person dossier**: the whole hub is about the owner. What is about the owner
     rather than a life area (identity, drive, values) goes in a top-level category named *Identity*,
     which links to *Circles*.
