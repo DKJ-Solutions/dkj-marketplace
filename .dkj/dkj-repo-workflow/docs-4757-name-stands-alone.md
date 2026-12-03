@@ -39,19 +39,42 @@
 
 ### PLAN
 
+Issue #4757 (inbound from a lifehub consumer): the owner decided that a dossier name says on its own
+what it is about, also without its folder, and that this wins over *no word twice in a dossier's path*
+(#4380) where the two clash. Small-change lane: one manual, three passages, no script or skill.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new rule *A dossier name says on its own what it is about* above #4380, with
+  the test and the owner's examples (Serverconsiderations, AI-products)
+- [x] #4380 amended: the one exception is a name that would not stand on its own without the parent's
+  word, repeated preferably as a compound, never as a tail (DJ wedding stays refused)
+- [x] #4504's clash step 1 names the same exception, so the three rules agree
+- [x] #4564's two-word limit: a closed compound counts as one word, like a hyphenated one
+- [~] The per-person gifts exception (Gifts <person>) left alone: #4755 replaces that paragraph on
+  its own branch
 
 ### TEST
 
+- [x] Grep over plugins/dkj-specialists for the #4380 rule restated elsewhere (word twice,
+  epeat a word): only Ian's manual carries it, so no other page contradicts the amendment
+
 ### DEPLOY: docs/4757-name-stands-alone
 
-**Score:**
+Ian's manual now has the rule that a dossier name says on its own what it is about, read with no path
+beside it: a generic word such as *Considerations* or *Products* gets its subject folded in
+(AI › AI-products). *No word twice in a dossier's path* (#4380) makes that its one exception, and
+the two-word limit counts a closed compound as one word.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose dossiers are found through search, the quick switcher, links and the graph view
+gets names Ian creates that are readable there, instead of a row of identical *Setup* and *Sources*
+entries that only make sense inside their folder.
+
+**Score:** 2
 
 #### Pull Request
 

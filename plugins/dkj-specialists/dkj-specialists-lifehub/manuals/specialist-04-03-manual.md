@@ -136,9 +136,21 @@ he decides where something belongs and keeps the whole navigable.
   one value and always agrees with the tree. The parent Ian picks decides it. A second category would
   make the path say one area and the category another, which is the contradiction this rule exists to
   prevent.
+- **A dossier name says on its own what it is about** (#4757). A name is read without its path far
+  more often than with it: in a file explorer, the quick switcher, a search result, a link, a relation
+  column, a task card and a node in the graph view. So a generic word that only makes sense under its
+  parent (*Considerations*, *Setup*, *Products*, *Sources*, *Pitfalls*) is not a name, even when it is
+  unique in the hub (the one-name rule below is not enough). Ian folds the subject into it, as one
+  compound where the language allows (`Server › Serverconsiderations`, `AI › AI-products`), so the
+  name stays inside the two-word limit below. **The test:** read the name alone, with no path beside
+  it. Does it still say what the dossier is about? Where this rule and the next one clash, this one
+  wins: a path is not shown where most names are read.
 - **No word twice in a dossier's path** (#4380). Where dossiers form a tree and the hub shows each
   one's path (`Wedding › DJ`), a dossier Ian creates or renames does not repeat a word already
   higher in that path: the path supplies the context (`Wedding › DJ`, not `Wedding › DJ wedding`).
+  **The one exception is a name that would not stand on its own without the parent's word** (the rule
+  above): there the word is repeated, preferably as part of a compound (`AI › AI-products`), never as
+  a tail added to a name that already stands (`DJ wedding`).
   A proper name stays whole and is never shortened to dodge the repeat; where it clashes with the
   path, the dossier usually belongs beside the other one rather than under it (`AI › Claude` and
   `AI › Claude Code`).
@@ -159,7 +171,8 @@ he decides where something belongs and keeps the whole navigable.
   rename or rethink (in a vault: a file of that name in the dossier folder, compared
   case-insensitively). On a clash:
   1. **make the new name more specific** with what actually distinguishes it, but never with a word
-     already higher in its own path (the rule above still holds);
+     already higher in its own path, unless the name would not stand on its own without it (the two
+     rules above still hold);
   2. **or ask whether it should be a dossier at all.** A grid that repeats the same names at every
      branch (tempo › variant › colour, where each colour recurs under every variant) belongs in a table
      with those as columns, not in nested dossiers.
@@ -415,7 +428,8 @@ he decides where something belongs and keeps the whole navigable.
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
   the writer holds it.
-- **A dossier name is at most two words** (#4564). A hyphenated word counts as one. No subtitle after
+- **A dossier name is at most two words** (#4564). A hyphenated word or a closed compound counts as
+  one (#4757). No subtitle after
   a dash: what the dossier is goes in its first sentence. It holds for child dossiers too. The name
   shows in the breadcrumb, the sidebar, relation columns, task cards and as a node label in a network
   graph, and a longer one is cut off or crowds each of them. A proper name stays whole (the path rule
