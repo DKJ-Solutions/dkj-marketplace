@@ -39,19 +39,34 @@
 
 ### PLAN
 
+Inbound #4779 (feature-inbound): carry the owner's person-dossier rule in Ian's manual, beside #4500
+and #4755. Not yet present on `main`. The general empty-dossier rule (#4778) is in flight on its own
+branch, so this branch names it by number rather than quoting its wording.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a sub-rule under the rings-of-closeness bullet (#4500) — the ring creates the
+  dossier, ring and relation alone are complete content and exempt from #4778, a calendar entry alone
+  creates none and links to the dossier where one exists.
 
 ### TEST
 
+- [x] Doc-only change; the gates run through `ship-pr`.
+
 ### DEPLOY: docs/4779-ring-gives-person-dossier
 
-**Score:**
+Ian's manual now says when a person dossier is created: everyone the owner places in a ring of
+closeness gets one, a dossier holding only its ring and relation is complete, and a birthday or other
+calendar entry alone creates none but links to the dossier where it exists.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner's person dossiers follow the rings rather than chance, and a calendar full of
+birthdays no longer seeds dossiers nobody placed.
+
+**Score:** 2
 
 #### Pull Request
 
