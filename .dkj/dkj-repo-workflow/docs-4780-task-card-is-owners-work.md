@@ -50,7 +50,7 @@ become a card. Full chain, not the small-change lane: two skill pages are touche
 - [x] Ian's manual: a new rule before #4399 -- a card only for what the owner does personally;
   repository or plugin work is an issue, a hub finding goes to the hub's Issues store; an existing
   such card is closed with the issue number in its note
-- [x] `inbox-sync` step 2 and `inbox-sweep`'s sort section point at the rule
+- [x] `inbox-sync` step 2 and `inbox-sweep`'s sort section point at the rule; `inbox-sync` files no issue itself and names the thread, and a card or mail never picks the tracker (security review)
 
 ### TEST
 
