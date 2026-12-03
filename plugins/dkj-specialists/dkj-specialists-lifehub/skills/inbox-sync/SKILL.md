@@ -60,7 +60,10 @@ grouping*, Ian's manual, #4670).
 **Yes** when the owner has to do something: fill in, sign up, pay, return, reply, decide, collect, book,
 with or without a deadline. **No** for advertising, newsletters, order and shipping confirmations, a
 receipt, and anything only informative. An appointment is not a card here: its home is the Agenda,
-through `inbox-sweep` and [`agenda-sync`](../agenda-sync/SKILL.md). **Under doubt, no card**: the next
+through `inbox-sweep` and [`agenda-sync`](../agenda-sync/SKILL.md). Nor is work on a repository or
+plugin (a build failure, a tooling notice): that is an issue in its tracker, never a card (#4780,
+[Ian's manual](../../manuals/specialist-04-03-manual.md)), and this run files none: it names the
+thread in its report. **Under doubt, no card**: the next
 `inbox-sweep` reads the thread in full and asks the owner.
 
 ## 3. One card per thread, deduplicated on Mail ID

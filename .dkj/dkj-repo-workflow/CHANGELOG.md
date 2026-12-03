@@ -2,7 +2,104 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4797-lifehub-placement-block · 20261203-145934Z
+
+The rule that a life-hub worker never lands anything in the brain itself, opens no PRs and delivers a complete final message for Ian to place was copied near-verbatim into four life-hub agent defs. It now has one source, `lifehub-placement-boundary`, filled into those four defs only; each role's own tail (the PR hand-off, the references store) stays a local bullet. This prevents the four copies from drifting apart.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Promote the life-hub placement boundary to a shared block
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4798](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4798)
+
+---
+
+### DEPLOY: feat/4792-measure-prs · 20261203-145045Z
+
+A new skill, `measure-prs`, times each recently merged pull request from GitHub data and splits its
+open-to-merge time into CI, forward laps, waiting in line and green-to-merge, with a total per phase. It
+needs only `gh`, writes nothing, and works in a private repo as well.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer who finds merging slow can now see where the minutes go, per pull request, instead of
+guessing. On this repo it showed that two thirds of a PR's time was waiting, not testing.
+
+**Score:** 2
+
+#### Pull Request
+
+A stopwatch for pull requests: measure-prs times each merged PR from GitHub data
+
+Plugins: dkj-repo-workflow
+
+[PR #4796](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4796)
+
+---
+
+### DEPLOY: docs/4782-update-name-starts-with-date · 20261203-143720Z
+
+In a vault, an Update's file name now begins with the date from its own date property
+(`YYYY-MM-DD <what happened>`): Ian's manual states it for every writer of the updates store, with an
+old name renamed through `vault-move` so its links follow, and `inbox-sweep` names a new Update that way.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's updates folder sorts by date in the file explorer, with no stray names at the end.
+
+**Score:** 2
+
+#### Pull Request
+
+An Update's file name begins with its date: YYYY-MM-DD what happened
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4788](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4788)
+
+---
+
+### DEPLOY: docs/4780-task-card-is-owners-work · 20261203-142118Z
+
+Ian's manual, `inbox-sync` and `inbox-sweep` now hold that a task card is work the owner does
+personally (a choice, a login, something on a device a session cannot reach), and that work on a
+repository or plugin is an issue in its tracker instead; an existing card of that kind is closed with
+the issue number in its note.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's task list no longer fills with cards about the tooling between their own tasks: that
+work goes to the tracker where a session can pick it up.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a task card is the owner's own work; repo or plugin work is an issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4787](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4787)
+
+---
 
 ### DEPLOY: feat/4781-someday-round · 20261203-140517Z
 

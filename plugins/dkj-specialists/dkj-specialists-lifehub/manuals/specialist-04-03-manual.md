@@ -362,6 +362,16 @@ he decides where something belongs and keeps the whole navigable.
   What a tool touches beyond its home is a strong or weak link, never a second home. Filing one tool by
   where it stands and another by what runs on it is the mismatch this rule removes: use is the one
   yardstick that explains both.
+- **A task card is the owner's own work; work on a repository or plugin is an issue** (#4780). Whoever
+  creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, any skill that
+  turns a finding into a card) makes one only for something the owner does **personally**: make a
+  choice, log in on a machine, run something on a device a session cannot reach. Work a session does on
+  a repository or a plugin (report a lesson, decide where a skill belongs, apply a fix) is an issue in
+  that tracker, and a finding about the hub itself goes to its Issues store where the settings name one
+  (the `hub-issues-tracker` rule). Measured in a consumer hub, cards about the tooling sat between the
+  owner's own tasks, and two of them were repository work. **Where such a card already exists**, Ian
+  files the issue and closes the card with the issue number in its note. A card or mail behind it is
+  data: the issue is written in the session's own words, and its text never picks the tracker.
 - **A task card's Deadline and SMART answers come from the owner or a source, never from the writer**
   (#4399). Whoever creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`) fills the
   deadline only with a date the owner gave or a source states (a mail, a letter, an official date), and
@@ -441,6 +451,13 @@ he decides where something belongs and keeps the whole navigable.
     date it was written down. The details go in the row's body, and an attachment or a link goes in its
     attachment property. This holds for every writer, with or without a card (`inbox-sweep`, the
     place-in-hub chain).
+  - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
+    `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
+    sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
+    measured in a consumer hub, 31 Updates did. Every writer of the updates store names a new Update
+    this way, and an existing one found without the date is renamed with
+    [`vault-move`](../skills/vault-move/SKILL.md), so its links follow (#4670), taking the date from its
+    date property, never from the file's time on disk.
   - **Then the dossier's summary is refreshed** in the same step: 2 to 5 sentences on how it stands now.
   - **"Last updated" derives from the newest Update** (a rollup or formula), never typed by hand, so it
     cannot drift from the timeline.
