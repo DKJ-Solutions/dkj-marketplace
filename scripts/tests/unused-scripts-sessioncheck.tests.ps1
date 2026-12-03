@@ -63,9 +63,10 @@ try {
     Assert-True (($c -join ',') -eq 'scripts/a.ps1,scripts/d/e.py') 'scripts/ only, script extensions only, the seam file and test files exempt'
 
     Write-Host 'lib: Get-UnusedScriptReferenceSources'
-    $s = Get-UnusedScriptReferenceSources -Files @('README.md', 'CHANGELOG.md', 'docs/how.md', 'skills/x/SKILL.md', '.github/workflows/ci.yml',
-        '.claude/settings.json', '.claude/settings.local.json', 'hooks/hooks.json', 'package.json', 'scripts/a.ps1', 'tools/b.sh')
-    Assert-True (($s -join ',') -eq 'skills/x/SKILL.md,.github/workflows/ci.yml,.claude/settings.json,.claude/settings.local.json,hooks/hooks.json,package.json,scripts/a.ps1,tools/b.sh') 'skills, workflows, settings, hooks.json, package.json and scripts count; prose docs do not'
+    $s = Get-UnusedScriptReferenceSources -Files @('README.md', 'CHANGELOG.md', 'docs/how.md', 'skills/x/SKILL.md', 'skills/x/more.md', '.github/workflows/ci.yml',
+        '.github/actions/a/action.yml', '.claude/settings.json', '.claude/settings.local.json', 'hooks/hooks.json', 'package.json', 'Makefile',
+        '.pre-commit-config.yaml', '.husky/pre-commit', 'm/M.psd1', 'scripts/a.ps1', 'tools/b.sh')
+    Assert-True (($s -join ',') -eq 'skills/x/SKILL.md,skills/x/more.md,.github/workflows/ci.yml,.github/actions/a/action.yml,.claude/settings.json,.claude/settings.local.json,hooks/hooks.json,package.json,Makefile,.pre-commit-config.yaml,.husky/pre-commit,m/M.psd1,scripts/a.ps1,tools/b.sh') 'skill pages, workflows, actions, settings, hooks.json, package.json, Makefile, pre-commit, husky, psd1 and scripts count; prose docs do not'
 
     Write-Host 'lib: Get-UnusedScriptReferences and Test-UnusedScriptReferenced'
     $texts = @{
@@ -73,6 +74,7 @@ try {
         'skills/x/SKILL.md' = 'Run `powershell -File scripts/task/do-it.ps1`.'
         'scripts/only-self.ps1' = 'Write-Host "usage: only-self.ps1"'
         'scripts/subtle.ps1' = 'not-a-match-for-it.ps1x and another.ps1'
+        'tools/upper.sh' = 'run ./scripts/Shout.PS1 now'
     }
     $refs = Get-UnusedScriptReferences -Sources @($texts.Keys) -ReadText { param($r) $texts[$r] }.GetNewClosure()
     Assert-True (Test-UnusedScriptReferenced -Script 'scripts/lib/helper-lib.ps1' -References $refs) 'a dot-sourced lib counts as referenced, case-insensitively'
@@ -80,6 +82,7 @@ try {
     Assert-True (-not (Test-UnusedScriptReferenced -Script 'scripts/only-self.ps1' -References $refs)) 'a script naming only itself is not referenced'
     Assert-True (-not (Test-UnusedScriptReferenced -Script 'scripts/it.ps1' -References $refs)) 'a name inside a longer name is not a reference'
     Assert-True (Test-UnusedScriptReferenced -Script 'scripts/another.ps1' -References $refs) 'a name at a word boundary is a reference'
+    Assert-True (Test-UnusedScriptReferenced -Script 'scripts/shout.ps1' -References $refs) 'an upper-case extension in the reference still counts (Victor, review of #4777)'
     $boom = Get-UnusedScriptReferences -Sources @('x.ps1') -ReadText { throw 'locked' }
     Assert-True ($boom.Count -eq 0) 'a source that does not read is skipped, not fatal'
 
@@ -101,16 +104,26 @@ try {
     $old = Join-Path $tdir 'old.jsonl'
     [System.IO.File]::WriteAllText($old, '{"input":{"command":"./scripts/stale.ps1"}}')
     (Get-Item $old).LastWriteTime = (Get-Date).AddDays(-200)
-    $t = Find-UnusedScriptRunsInTranscripts -Names @('ran.ps1', 'read-only.ps1', 'talked.ps1', 'stale.ps1') -Dir $tdir -Days 90
+    $t = Find-UnusedScriptRunsInTranscripts -Names @('ran.ps1', 'read-only.ps1', 'talked.ps1', 'stale.ps1') -Dirs @($tdir) -Days 90
     Assert-True ($t.Found.Contains('ran.ps1')) 'a tool call whose command names the script is a run'
     Assert-True (-not $t.Found.Contains('read-only.ps1') -and -not $t.Found.Contains('talked.ps1')) 'a script only read or talked about is not a run'
     Assert-True (-not $t.Found.Contains('stale.ps1') -and $t.Files -eq 1) 'a transcript older than the window is not read'
-    $none = Find-UnusedScriptRunsInTranscripts -Names @('x.ps1') -Dir (Join-Path $tdir 'missing')
+    $none = Find-UnusedScriptRunsInTranscripts -Names @('x.ps1') -Dirs @((Join-Path $tdir 'missing'))
     Assert-True ($none.Files -eq 0 -and $null -eq $none.Since) 'no transcript folder -- nothing found, no date claimed'
+    $saved = $script:UnusedScriptMaxEvidenceBytes
+    try {
+        $script:UnusedScriptMaxEvidenceBytes = 10
+        $big = Find-UnusedScriptRunsInTranscripts -Names @('ran.ps1') -Dirs @($tdir) -Days 90
+        Assert-True ($big.Files -eq 0 -and -not $big.Found.Contains('ran.ps1')) 'a transcript over the evidence cap is skipped, not read whole'
+    } finally { $script:UnusedScriptMaxEvidenceBytes = $saved }
 
-    Write-Host 'lib: Get-UnusedScriptTranscriptDir'
+    Write-Host 'lib: Get-UnusedScriptTranscriptDir(s)'
     $d = Get-UnusedScriptTranscriptDir -RepoRoot 'C:\Users\me\repo.x' -UserHome 'C:\Users\me'
     Assert-True ($d -eq 'C:\Users\me\.claude\projects\C--Users-me-repo-x') 'the project folder is the root with every non-alphanumeric as a dash'
+    $h = New-TempDir 'dirs'
+    foreach ($n in @('C--r-repo', 'C--r-repo--claude-worktrees-lane', 'C--r-repository', 'C--r-other')) { New-Item -ItemType Directory -Path (Join-Path $h ".claude\projects\$n") -Force | Out-Null }
+    $ds = @(Get-UnusedScriptTranscriptDirs -RepoRoot 'C:\r\repo' -UserHome $h | ForEach-Object { Split-Path $_ -Leaf } | Sort-Object)
+    Assert-True (($ds -join ',') -eq 'C--r-repo,C--r-repo--claude-worktrees-lane') 'the checkout and its worktrees are read (Victor, review of #4777); a name that only shares a prefix is not'
 
     Write-Host 'hook'
     $plain = New-TempDir 'nogit'
@@ -145,7 +158,7 @@ try {
     Assert-True ($r.Out -match 'Get-UnusedScriptAllowlist') 'the way out is named'
 
     $r = Invoke-Hook $repo $emptyHome
-    Assert-True ($r.Out -match '\[WARN\] 3 script\(s\)' -and $r.Out -match 'none found for this checkout') 'with no run evidence the hand-run and Claude-run scripts are candidates too, and it says no transcripts were found'
+    Assert-True ($r.Out -match '\[WARN\] 3 script\(s\)' -and $r.Out -match 'none found for this checkout' -and $r.Out -match 'no shell history was found|\(none was found\)') 'with no run evidence the hand-run and Claude-run scripts are candidates too, and it says neither transcripts nor history were found'
 
     $clean = New-Repo @{ 'scripts/a.ps1' = '& "$PSScriptRoot/b.ps1"'; 'scripts/b.ps1' = 'x'; '.github/workflows/ci.yml' = 'run: ./scripts/a.ps1' }
     $r = Invoke-Hook $clean $emptyHome

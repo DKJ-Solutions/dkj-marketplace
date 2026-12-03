@@ -10,15 +10,27 @@
        are run by name pattern or dot-sourced by every script, never named one by one;
     2. it is not in the repo's own Get-UnusedScriptAllowlist (scripts/repo-config.ps1), each entry
        @{ Path; Reason }, Path a -like glob against the repo-relative script path;
-    3. no REFERENCE SOURCE names its file name: another script anywhere in the tree (tests included),
-       a SKILL.md, a .github/workflows file, a .claude/settings*.json, a hooks.json or a package.json.
-       Prose docs (README, CHANGELOG, a manual) do not count: a doc mentioning a script does not run it.
-       A reference counts by file name, not path, so a mention under another folder or spelling still
-       counts -- that errs toward "used", the safe side for a check that proposes deletions;
-    4. no RUN names it: Claude Code's own transcripts of this checkout (a Bash/PowerShell tool call's
-       "command" naming the file, in a transcript written in the last Days days), and the shell
-       history of this machine (PSReadLine, bash, zsh). Shell history carries no dates, so it counts as
-       "absent from the last N commands" only.
+    3. no REFERENCE SOURCE names its file name: another script anywhere in the tree (tests and .psd1
+       included), a page under a skills/ folder, a .github/workflows or .github/actions file, a
+       .claude/settings*.json, a hooks.json, a package.json, a Makefile, a .pre-commit-config or a
+       .husky hook. Prose docs (README, CHANGELOG, a manual) do not count: a doc mentioning a script does
+       not run it. A reference counts by file name, case-insensitively, not by path, so a mention under
+       another folder still counts -- that errs toward "used", the safe side for a check that proposes
+       deletions;
+    4. no RUN names it: Claude Code's own transcripts of this checkout and of its worktrees (a
+       Bash/PowerShell tool call's "command" naming the file, in a transcript written in the last -Days
+       days, 90 by default), and the shell history of this machine (PSReadLine, bash, zsh). Shell history
+       carries no dates, so it counts as "absent from the last N commands" only.
+
+    WHAT IT CANNOT SEE, so the owner decides and nothing is deleted for them: a script called through a
+    glob or a name built at run time ("check-$x.ps1"), whose file name is never written out; a file name
+    holding a character outside [A-Za-z0-9_.-] (a space, say) or a non-ASCII one, which the reference
+    regex cannot produce; runs on another machine; and runs older than the transcripts the harness kept.
+    Each reads as unused, and Get-UnusedScriptAllowlist is the answer for one that is not.
+
+    scripts/repo-config.ps1 is DOT-SOURCED to read the allowlist, so its code runs at session start --
+    the same trust every hook and the git-content check already give the repo's own seam file, and not a
+    sandbox.
 
     WHY THE TRANSCRIPTS AND NOT A NEW HOOK. The issue proposed a PostToolUse hook logging every run of a
     script. Claude Code already writes that log, with dates: every tool call lands in the session's
@@ -39,9 +51,13 @@ $script:UnusedScriptExtPattern = '\.(ps1|psm1|sh|bash|py|js|mjs|cjs|ts|bat|cmd)$
 # The lookbehind lets a match start only at the beginning of a name: without it the regex restarts at every
 # character inside every word, measured 3.5 s against 1.0 s over the source repo's 819 reference sources.
 $script:UnusedScriptNameRegex = New-Object System.Text.RegularExpressions.Regex(
-    '(?<![A-Za-z0-9_.-])[A-Za-z0-9_.-]+\.(?:ps1|psm1|sh|bash|py|js|mjs|cjs|ts|bat|cmd)\b', 'Compiled')
+    '(?<![a-z0-9_.-])[a-z0-9_.-]+\.(?:ps1|psm1|sh|bash|py|js|mjs|cjs|ts|bat|cmd)\b', 'Compiled')
+# It runs on LOWER-CASED text, so a reference to Foo.PS1 counts: the same 15537 matches as IgnoreCase over
+# the source repo's 835 sources, in 1.2 s against IgnoreCase's 2.6 s.
 $script:UnusedScriptTestPattern = '(\.tests\.ps1$|(^|/)tests?/)'
 $script:UnusedScriptMaxSourceBytes = 2MB
+# A transcript or history file larger than this is skipped rather than read whole at session start.
+$script:UnusedScriptMaxEvidenceBytes = 64MB
 
 function ConvertFrom-UnusedScriptGitLine {
     <# core.quotePath=true wraps a non-ASCII path in quotes with octal escapes; the quotes go, the escapes stay. #>
@@ -65,11 +81,16 @@ function Get-UnusedScriptReferenceSources {
     return @($Files | Where-Object {
         $_ -and (
             $_ -match $script:UnusedScriptExtPattern -or
-            $_ -match '(^|/)SKILL\.md$' -or
+            $_ -match '\.psd1$' -or
+            $_ -match '(^|/)skills/.+\.md$' -or
             $_ -like '.github/workflows/*' -or
+            $_ -like '.github/actions/*' -or
             $_ -match '(^|/)\.claude/settings[^/]*\.json$' -or
             $_ -match '(^|/)hooks\.json$' -or
-            $_ -match '(^|/)package\.json$')
+            $_ -match '(^|/)package\.json$' -or
+            $_ -match '(^|/)(GNU)?[Mm]akefile$' -or
+            $_ -match '(^|/)\.pre-commit-config\.ya?ml$' -or
+            $_ -like '.husky/*')
     })
 }
 
@@ -88,8 +109,8 @@ function Get-UnusedScriptReferences {
         $text = $null
         try { $text = & $ReadText $src } catch { $text = $null }
         if (-not $text) { continue }
-        foreach ($m in $script:UnusedScriptNameRegex.Matches($text)) {
-            $k = $m.Value.ToLowerInvariant()
+        foreach ($m in $script:UnusedScriptNameRegex.Matches($text.ToLowerInvariant())) {
+            $k = $m.Value
             if (-not $refs.ContainsKey($k)) { $refs[$k] = New-Object 'System.Collections.Generic.HashSet[string]' }
             [void]$refs[$k].Add($src)
         }
@@ -169,7 +190,8 @@ function Get-UnusedScriptShellHistory {
     }
     $lines = New-Object System.Collections.Generic.List[string]
     foreach ($p in ($paths | Select-Object -Unique)) {
-        if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+        $info = Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
+        if (-not $info -or $info.PSIsContainer -or $info.Length -gt $script:UnusedScriptMaxEvidenceBytes) { continue }
         try { foreach ($l in [System.IO.File]::ReadAllLines($p)) { $lines.Add($l) } } catch { }
     }
     return @{ Lines = $lines.ToArray(); Count = $lines.Count }
@@ -183,24 +205,43 @@ function Get-UnusedScriptTranscriptDir {
     return (Join-Path $UserHome (Join-Path '.claude\projects' $project))
 }
 
+function Get-UnusedScriptTranscriptDirs {
+    <#
+        This checkout's transcript folder and those of its worktrees: a worktree lives under the root
+        (.claude/worktrees/<name>), so its folder name starts with the checkout's own plus a dash. A sibling
+        repo whose name merely extends this one's matches too, which errs toward "used".
+    #>
+    param([Parameter(Mandatory)][string]$RepoRoot, [string]$UserHome = '')
+    $own = Get-UnusedScriptTranscriptDir -RepoRoot $RepoRoot -UserHome $UserHome
+    if (-not $own) { return @() }
+    $parent = Split-Path $own -Parent
+    $leaf = Split-Path $own -Leaf
+    if (-not (Test-Path -LiteralPath $parent -PathType Container)) { return @() }
+    return @(Get-ChildItem -LiteralPath $parent -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -eq $leaf -or $_.Name.StartsWith($leaf + '-', [System.StringComparison]::OrdinalIgnoreCase) } |
+        ForEach-Object { $_.FullName })
+}
+
 function Find-UnusedScriptRunsInTranscripts {
     <#
-        Which of -Names a tool call in this checkout's transcripts ran, in transcripts written in the last
+        Which of -Names a tool call in the transcripts under -Dirs ran, in transcripts written in the last
         -Days days. Only a JSON "command" value counts, so a script that was only read, discussed or
-        printed is not a run. @{ Found (HashSet); Files; Since (oldest transcript date read, or $null) }.
+        printed is not a run. A transcript over the evidence cap is skipped. @{ Found (HashSet); Files;
+        Since (the oldest transcript in the window, or $null) }.
     #>
     param(
         [AllowEmptyCollection()][string[]]$Names = @(),
-        [string]$Dir = '',
+        [AllowEmptyCollection()][string[]]$Dirs = @(),
         [int]$Days = 90,
         [datetime]$Now = (Get-Date)
     )
     $found = New-Object 'System.Collections.Generic.HashSet[string]'
     $result = @{ Found = $found; Files = 0; Since = $null }
-    if (-not $Names.Count -or -not $Dir -or -not (Test-Path -LiteralPath $Dir -PathType Container)) { return $result }
+    $Dirs = @($Dirs | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) })
+    if (-not $Names.Count -or -not $Dirs.Count) { return $result }
     $cut = $Now.AddDays(-$Days)
-    $files = @(Get-ChildItem -LiteralPath $Dir -Filter '*.jsonl' -File -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $_.LastWriteTime -gt $cut })
+    $files = @($Dirs | ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter '*.jsonl' -File -Recurse -ErrorAction SilentlyContinue } |
+        Where-Object { $_.LastWriteTime -gt $cut -and $_.Length -le $script:UnusedScriptMaxEvidenceBytes })
     $result.Files = $files.Count
     if (-not $files.Count) { return $result }
     $result.Since = ($files | Sort-Object LastWriteTime | Select-Object -First 1).LastWriteTime
@@ -233,7 +274,8 @@ function Invoke-UnusedScriptCheck {
         [AllowEmptyCollection()][object[]]$Allow = @(),
         [int]$Days = 90,
         [string]$UserHome = '',
-        [string]$AppData = ''
+        [string]$AppData = '',
+        [int]$Shown = 8
     )
     $files = @(git -C $RepoRoot -c core.quotePath=true ls-files 2>$null | ForEach-Object { ConvertFrom-UnusedScriptGitLine $_ })
     $scripts = @(Get-UnusedScriptCandidates -Files $files | Where-Object { -not (Test-UnusedScriptAllowed -Script $_ -Allow $Allow) })
@@ -262,15 +304,16 @@ function Invoke-UnusedScriptCheck {
     $base.History = $history.Count
     $inHistory = Find-UnusedScriptNamesInLines -Names $names -Lines $history.Lines
     $left = @($names | Where-Object { -not $inHistory.Contains($_) })
-    $runs = Find-UnusedScriptRunsInTranscripts -Names $left -Dir (Get-UnusedScriptTranscriptDir -RepoRoot $RepoRoot -UserHome $UserHome) -Days $Days
+    $runs = Find-UnusedScriptRunsInTranscripts -Names $left -Dirs (Get-UnusedScriptTranscriptDirs -RepoRoot $RepoRoot -UserHome $UserHome) -Days $Days
     $base.Transcripts = @{ Files = $runs.Files; Since = $runs.Since }
 
     $findings = @()
     foreach ($s in $unref) {
         $n = ([System.IO.Path]::GetFileName($s)).ToLowerInvariant()
         if ($inHistory.Contains($n) -or $runs.Found.Contains($n)) { continue }
-        $last = (git -C $RepoRoot log -1 --format=%cs -- $s 2>$null | Select-Object -First 1)
-        $findings += @{ Path = $s; LastCommit = [string]$last }
+        # One git process per line the hook prints (at most -Shown), not per finding.
+        $last = if ($findings.Count -lt $Shown) { [string](git -C $RepoRoot log -1 --format=%cs -- $s 2>$null | Select-Object -First 1) } else { '' }
+        $findings += @{ Path = $s; LastCommit = $last }
     }
     $base.Findings = $findings
     return $base

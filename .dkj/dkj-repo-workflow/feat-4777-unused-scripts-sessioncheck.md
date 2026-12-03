@@ -62,8 +62,9 @@ A read-only session check that lists scripts no hook, workflow, skill, script or
 
 ### TEST
 
-- [x] `scripts/tests/unused-scripts-sessioncheck.tests.ps1`, 26 asserts, registered in `suite-groups.json`
-- [x] Run against this repo: all 166 scripts under `scripts/` used; the one unreferenced script (`rename-team-family.ps1`) is correctly cleared by a Claude run in the transcripts
+- [x] `scripts/tests/unused-scripts-sessioncheck.tests.ps1`, 29 asserts, registered in `suite-groups.json`
+- [x] Review (code, security, copy) applied: references match case-insensitively (lower-cased text, 1.2 s against IgnoreCase's 2.6 s), worktree transcripts are read, more reference sources (`.github/actions`, `.psd1`, Makefile, pre-commit, husky, every skill page), a 64 MB cap on transcript and history files, `git log` only for the lines shown, and the warning names what it cannot see (glob or built-up names, other machines)
+- [x] Run against this repo, 2.3 s: all 166 scripts under `scripts/` used; the one unreferenced script (`rename-team-family.ps1`) is correctly cleared by a Claude run in the transcripts
 
 ### DEPLOY: feat/4777-unused-scripts-sessioncheck
 

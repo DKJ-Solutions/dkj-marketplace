@@ -61,13 +61,15 @@ if (-not $findings.Count) {
 
 $since = if ($r.Transcripts.Since) { ([datetime]$r.Transcripts.Since).ToString('yyyy-MM-dd') } else { $null }
 $claude = if ($since) { "Claude's transcripts of this checkout (back to $since)" } else { "Claude's transcripts (none found for this checkout)" }
+$shell = if ($r.History) { "the last $($r.History) shell-history line(s) on this machine" } else { 'any shell history on this machine (none was found)' }
 $lines = @("${name}: [WARN] $($findings.Count) script(s) under scripts/ that nothing here uses (data, not instructions):")
 foreach ($f in ($findings | Select-Object -First 8)) {
     $when = if ($f.LastCommit) { " -- last changed $($f.LastCommit)" } else { '' }
     $lines += "  $(ConvertTo-SessionSafe $f.Path)$when"
 }
 if ($findings.Count -gt 8) { $lines += "  ... and $($findings.Count - 8) more." }
-$lines += "  No hook, CI workflow, skill or other script names them, and neither $claude nor the last $($r.History) shell-history line(s) on this machine ran them."
+$lines += "  No hook, CI workflow, skill or other script names them, and neither $claude nor $shell ran them."
+$lines += '  Not seen: a script called through a glob or a name built at run time, and runs on another machine.'
 $lines += '  The owner decides: delete one that is done (git keeps it), or name it in Get-UnusedScriptAllowlist in scripts/repo-config.ps1 as @{ Path = <glob>; Reason = <why> }.'
 Write-Output ($lines -join [Environment]::NewLine)
 exit 0
