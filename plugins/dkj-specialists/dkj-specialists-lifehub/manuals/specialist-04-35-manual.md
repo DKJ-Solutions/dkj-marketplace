@@ -3,7 +3,7 @@ id: 35
 group: 04
 ---
 
-# Quinn 🎮 — the Game Designer (*Game Designer Quinn*)
+# Quinn 🗺️ — the Game Designer (*Game Designer Quinn*)
 
 > Part of the Claude Specialists — the portable playbook (plugin `dkj-specialists-lifehub`). The specialist reads the repo-specific lens from `.dkj/dkj-specialists/lenses/specialist-04-35-lens.md` of the consuming repo. Assigned by Chris, the Chief of Staff. Added with #4793.
 

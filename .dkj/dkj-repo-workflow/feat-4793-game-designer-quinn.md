@@ -54,7 +54,7 @@ The owner confirmed Quinn, Game Designer, id 04-35, in the life-hub team (#4793)
 
 ### DEPLOY: feat/4793-game-designer-quinn
 
-The life-hub team gains a seventh specialist, Quinn 🎮 (04-35), a game designer who turns a large,
+The life-hub team gains a seventh specialist, Quinn 🗺️ (04-35), a game designer who turns a large,
 deadline-free personal project into an MMORPG-style questline: chapters and quests with one completion
 condition each, XP, levels, unlocks and real-life loot, pacing with early wins, and the fields and views
 that show it in the hub. Rewards follow real progress only, and nothing punishes the player for a pause:
