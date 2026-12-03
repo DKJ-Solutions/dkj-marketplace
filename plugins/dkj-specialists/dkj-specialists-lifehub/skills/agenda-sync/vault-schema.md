@@ -4,7 +4,7 @@
 once here (#4656), the write-side counterpart of [`settings-lookup.md`](settings-lookup.md). A Notion
 database carries its house rules in its schema: a description, a description per property, and the
 allowed options of a choice field (Notion rejects an unknown option). A markdown vault has no schema, so
-the consumer exports it per database to a schema folder, and a writer reads it first. The plugin names no
+the consumer keeps one schema file per database, and a writer reads it first. The plugin names no
 path and carries no value. **One rule on this page holds for every vault write, with properties or
 without: [no writer writes into the vault's rules folder](#the-rules-folder-no-writer-writes-there)**
 (#4731).
@@ -32,16 +32,23 @@ for specialists that can commit and push (#4731, the threat model of #4717).
 
 ## Where the file is
 
-A **schema folder the consuming repo names in its own facts** (an unscoped rule such as
-`.claude/rules/<name>.md`, or the repo's own lens), beside the settings folder `settings-lookup.md`
-describes. In it, **one file per database, named `<database title>.md`**. Where the consumer names no
-schema folder, or no file for that database is in it, there is no schema.
+A writer looks in two places, in this order, and takes the first file it finds (#4749):
+
+1. **Beside the database: `<database folder>/_rules.md`**, in the database's own folder, the layout
+   Ian's manual prescribes (*No path holds the same name twice*, #4735). Where the writer is about to
+   write into a grouping subfolder, the database folder is the one above it.
+2. **A schema folder the consuming repo names in its own facts** (an unscoped rule such as
+   `.claude/rules/<name>.md`, or the repo's own lens), beside the settings folder `settings-lookup.md`
+   describes, holding **one file per database, named `<database title>.md`**.
+
+Where neither holds a file for that database, there is no schema.
 
 ## Format
 
 The database description comes first. Then, per property: a `## <property>` heading, a `Type: <type>`
 line, and the property's description. A choice property (select, multi_select, status) also has a
-two-column table, **value | colour**. The consumer writes the table header in its own language, so a
+table whose **first column is the value**; a second column with the colour is optional, since a vault
+shows none (#4749). The consumer writes the table header in its own language, so a
 writer never depends on the header words: only on **the first column being the value**.
 
 ## What a writer does with it
@@ -56,7 +63,7 @@ schema file, if there is one, and:
 
 ## No schema file: today's behaviour
 
-With no schema folder named, or no file for the database, the writer does what it did before this page
+With no schema file for the database in either place, the writer does what it did before this page
 existed. A property the schema file does not mention is written as the skill's own step says.
 
 ## Boundaries
