@@ -39,19 +39,41 @@
 
 ### PLAN
 
+Issue #4763: Ian has no shell, so on a vault a move becomes a copy that leaves the original behind, and
+a word count becomes a hand count. A `vault-move` skill carries one script that moves a note or a
+dossier subtree and rewrites every wikilink carrying the old path, with a dry run; the main thread runs
+it on a move Ian's deliverable names. Ian names owed moves and word counts instead of performing them.
+Onyx and the orphan check stay out of scope.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/vault-move/move-note.ps1` and `SKILL.md`: file or subtree move, wikilink rewrite (alias,
+      heading, `.md` and embed forms, case-insensitive, bare-name links untouched), refusals, dry run
+- [x] `scripts/tests/vault-move.tests.ps1`, registered in the `tools` group of `suite-groups.json`
+- [x] Ian's subagent (working method point 4, deliverable line) and manual (the grouping move and the
+      word-count write) name owed moves and counts instead of copying or hand-counting
 
 ### TEST
 
+- [x] New suite run standalone: 27 passed, 0 failed; `check-plugin-integrity` and
+      `check-script-contract` at 0 errors (the skill-description budget sits at 9,994 of 10,000).
+      Script and diff read end to end. The full gate runs in ship-pr.
+
 ### DEPLOY: feat/4763-vault-move-script
 
-**Score:**
+The lifehub gains a `vault-move` skill: one script that moves a vault note or a dossier subtree and
+rewrites every wikilink that carried the old path, with a dry run and refusals for anything that would
+overwrite or leave the vault. Ian, who has no shell, now names each owed move and word count in his
+deliverable for the main thread to run, instead of leaving a copy behind or counting by hand.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner on a vault no longer ends up with a duplicate note after Ian moves or archives a
+dossier, and its links follow the move.
+
+**Score:** 3
 
 #### Pull Request
 

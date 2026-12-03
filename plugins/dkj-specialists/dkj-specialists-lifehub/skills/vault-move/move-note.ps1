@@ -1,0 +1,164 @@
+<#
+.SYNOPSIS
+    Moves a note or a dossier subtree inside a markdown vault and rewrites every wikilink that carried
+    the old path (#4763).
+
+.DESCRIPTION
+    Ian (04-03) has no shell, so he cannot move a file: with Read/Write/Edit alone a move becomes a copy
+    that leaves the original behind, a duplicate name (#4504). His deliverable names the move
+    ("move <from> -> <to>") and the main thread runs this one script.
+
+    What it does, in order:
+      1. Refuses (exit 1, nothing changed) a path outside the vault root, a missing source, an
+         existing destination, a destination inside the source, or a file move whose source or
+         destination is not a .md path. It never overwrites and never deletes anything other than
+         via the move.
+      2. Creates the destination's parent folder when it is missing.
+      3. Moves the file, or the folder with its whole subtree.
+      4. Rewrites every wikilink in every .md file under the vault (the moved subtree included)
+         whose target is the old path, or under the old folder: [[old/path]], [[old/path|alias]],
+         [[old/path#heading]], [[old/path.md]] and the embeds ![[...]]. The path match is
+         case-insensitive and the rest of the link stays as written. A bare-name link [[Name]]
+         with no folder is left alone: the vault resolves it by name. Folders whose name starts with
+         a dot (.obsidian, .trash) are not scanned.
+      5. Writes a rewritten file as UTF-8 without a BOM, keeping its line endings byte for byte;
+         a file with no matching link is not touched.
+
+    Prints each moved item, each rewritten file with its link count, then a summary. With -DryRun it
+    changes nothing and says so. Exit 0 on success, 1 on a refusal.
+
+.PARAMETER VaultRoot
+    The vault's absolute folder.
+
+.PARAMETER From
+    Vault-relative path of a .md file, or of a folder (a dossier subtree).
+
+.PARAMETER To
+    Vault-relative destination: a .md path for a file, a folder path for a folder.
+
+.PARAMETER DryRun
+    Report what would move and be rewritten; change nothing.
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File move-note.ps1 -VaultRoot 'D:\Vault' -From 'Dossiers/Health.md' -To 'Dossiers/2026/Health.md' -DryRun
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$VaultRoot,
+    [Parameter(Mandatory)][string]$From,
+    [Parameter(Mandatory)][string]$To,
+    [switch]$DryRun
+)
+$ErrorActionPreference = 'Stop'
+
+function Stop-Refused {
+    param([string]$Message)
+    Write-Host "REFUSED: $Message"
+    exit 1
+}
+
+function ConvertTo-VaultRel {
+    param([string]$Path)
+    return ($Path -replace '\\', '/').Trim('/')
+}
+
+if (-not [System.IO.Path]::IsPathRooted($VaultRoot)) { Stop-Refused "VaultRoot must be an absolute path: $VaultRoot" }
+if (-not (Test-Path -LiteralPath $VaultRoot -PathType Container)) { Stop-Refused "vault root is not a folder: $VaultRoot" }
+$root = [System.IO.Path]::GetFullPath($VaultRoot).TrimEnd('\', '/')
+$sep = [string][System.IO.Path]::DirectorySeparatorChar
+
+$fromRel = ConvertTo-VaultRel $From
+$toRel = ConvertTo-VaultRel $To
+if ($fromRel -eq '' -or $toRel -eq '') { Stop-Refused 'From and To must not be empty.' }
+foreach ($p in @($fromRel, $toRel)) {
+    if ([System.IO.Path]::IsPathRooted($p) -or ($p -split '/') -contains '..') { Stop-Refused "path is not vault-relative or leaves the vault: $p" }
+}
+
+function Resolve-InVault {
+    param([string]$Rel)
+    $full = [System.IO.Path]::GetFullPath((Join-Path $root ($Rel -replace '/', $sep)))
+    if (-not $full.StartsWith($root + $sep, [System.StringComparison]::OrdinalIgnoreCase)) { Stop-Refused "path is outside the vault root: $Rel" }
+    return $full
+}
+$fromFull = Resolve-InVault $fromRel
+$toFull = Resolve-InVault $toRel
+
+if (-not (Test-Path -LiteralPath $fromFull)) { Stop-Refused "source does not exist: $fromRel" }
+if (Test-Path -LiteralPath $toFull) { Stop-Refused "destination already exists (nothing is overwritten): $toRel" }
+$isFolder = Test-Path -LiteralPath $fromFull -PathType Container
+if ($isFolder) {
+    if (($toFull + $sep).StartsWith($fromFull + $sep, [System.StringComparison]::OrdinalIgnoreCase)) { Stop-Refused 'destination is inside the source folder.' }
+}
+else {
+    if (-not $fromRel.EndsWith('.md', [System.StringComparison]::OrdinalIgnoreCase)) { Stop-Refused "a file source must be a .md note: $fromRel" }
+    if (-not $toRel.EndsWith('.md', [System.StringComparison]::OrdinalIgnoreCase)) { Stop-Refused "a file destination must be a .md path: $toRel" }
+}
+
+# The link pattern. A file target may carry .md; a folder target is a prefix followed by '/'.
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+if ($isFolder) {
+    $pattern = '(\[\[)' + [regex]::Escape($fromRel) + '(?=/)'
+    $newText = $toRel
+}
+else {
+    $pattern = '(\[\[)' + [regex]::Escape($fromRel.Substring(0, $fromRel.Length - 3)) + '(\.md)?(?=[\]|#^])'
+    $newText = $toRel.Substring(0, $toRel.Length - 3)
+}
+$regex = New-Object System.Text.RegularExpressions.Regex($pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+$evaluator = [System.Text.RegularExpressions.MatchEvaluator] {
+    param($m)
+    if ($isFolder) { return $m.Groups[1].Value + $newText }
+    return $m.Groups[1].Value + $newText + $m.Groups[2].Value
+}
+
+# Every .md file under the vault (read before the move), skipping dot-folders.
+$files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.md' -Force | Where-Object {
+        $parts = @(($_.FullName.Substring($root.Length + 1)) -split '[\\/]')
+        $dirs = if ($parts.Count -gt 1) { $parts[0..($parts.Count - 2)] } else { @() }
+        -not ($dirs | Where-Object { $_.StartsWith('.') })
+    })
+
+$mode = if ($DryRun) { 'DRY RUN (nothing is changed)' } else { 'MOVE' }
+Write-Host "vault-move: $mode"
+Write-Host "  $fromRel -> $toRel"
+
+$rewrites = @()
+foreach ($f in $files) {
+    $text = [System.IO.File]::ReadAllText($f.FullName)
+    $count = $regex.Matches($text).Count
+    if ($count -eq 0) { continue }
+    $rewrites += [pscustomobject]@{ Old = $f.FullName; Text = $regex.Replace($text, $evaluator); Count = $count }
+}
+
+# Where a file lives after the move.
+function Get-NewLocation {
+    param([string]$OldFull)
+    if ($isFolder) {
+        if ($OldFull.StartsWith($fromFull + $sep, [System.StringComparison]::OrdinalIgnoreCase)) { return $toFull + $OldFull.Substring($fromFull.Length) }
+    }
+    elseif ($OldFull -ieq $fromFull) { return $toFull }
+    return $OldFull
+}
+
+$movedCount = 1
+if ($isFolder) { $movedCount = @(Get-ChildItem -LiteralPath $fromFull -Recurse -File -Force).Count }
+
+if (-not $DryRun) {
+    $parent = Split-Path -Parent $toFull
+    if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+    Move-Item -LiteralPath $fromFull -Destination $toFull
+}
+$kind = if ($isFolder) { ' (folder subtree)' } else { '' }
+Write-Host "moved: $movedCount file(s)$kind"
+
+$links = 0
+foreach ($r in $rewrites) {
+    $target = Get-NewLocation $r.Old
+    if (-not $DryRun) { [System.IO.File]::WriteAllText($target, $r.Text, $utf8) }
+    $links += $r.Count
+    $shown = $target.Substring($root.Length + 1) -replace '\\', '/'
+    Write-Host "rewrote: $shown ($($r.Count) link(s))"
+}
+$tail = if ($DryRun) { ' [dry run: nothing changed]' } else { '' }
+Write-Host "summary: $movedCount file(s) moved, $($rewrites.Count) file(s) rewritten, $links link(s) updated$tail"
+exit 0

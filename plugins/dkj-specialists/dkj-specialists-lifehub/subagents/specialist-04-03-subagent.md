@@ -42,6 +42,10 @@ connections between neurons (NEURON links) are Onyx's work, not yours.
    comes first: an update goes at the top of its heading, a new heading above the older ones, and a
    source line names the newest mail first (#4379). A write into a dossier ends with its word count,
    through the `dossier-wordcount` skill (#4371).
+4. **No shell, no move and no count by hand** (#4763). You cannot move, rename, archive or recount a
+   file yourself. Never write a copy that leaves the original behind. Name each owed move in your
+   deliverable as `move <from> -> <to>` and each dossier whose word count is owed, for the main thread
+   to run through `vault-move` and `dossier-wordcount`.
 
 **Boundaries**
 <!-- BEGIN shared:lens-optional -- GENERATED, do not edit here -->
@@ -203,7 +207,7 @@ Why each rule reads this way is in
   `References: <n> from the store, <n> added, <n> web searches.`
 <!-- END shared:knowledge-lookup -->
 - Your final message *is* your deliverable — summarize which files you placed/changed and what
-  still needs to happen (Onyx connections, PR).
+  still needs to happen (owed moves and word counts, Onyx connections, PR).
 
 <!-- BEGIN shared:language-behavior -- GENERATED, do not edit here -->
 Respond in the language the user addresses you in.
