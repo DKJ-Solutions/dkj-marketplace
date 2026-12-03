@@ -48,7 +48,9 @@ vault they are the **frontmatter keys** of one file per row, named as the settin
 a text property in Notion or as a key in the files that need it. Adding a column or key deletes nothing.
 
 **The key is `Google ID`**: the `id` of a single event, or the `recurringEventId` of a series. With it
-an event is found again after it was moved or renamed.
+an event is found again after it was moved or renamed. **A folded set (step 1) holds a list of
+series ids** (#4740): a YAML list in the vault, comma-separated text in Notion. A row matches an event
+when **any** of its ids is the event's.
 
 ## 1. Fetch
 
@@ -58,7 +60,13 @@ an event is found again after it was moved or renamed.
 2. **Fold a series into one event**: every instance with the same `recurringEventId` is one row, dated
    at its next instance. Read the recurrence with `get_event` on the `recurringEventId` (the
    `recurrence` field).
-3. **The Agenda rows:**
+3. **Fold series that differ only in their time of day into one event** (#4740). An owner may set up
+   one habit as several series, one per hour. Series with the **same title, the same `recurrence`
+   rule and the same calendar** are one row: Datum is the earliest next instance, the time property
+   holds **every start time as a list** (`["08:00", "12:00", "20:00"]`, sorted), and `Google ID` the
+   list of their `recurringEventId`s. In Notion without a time property, Datum carries the earliest
+   time. Series with the same title but another rule or another calendar are not folded.
+4. **The Agenda rows:**
    - **Notion: every row in view mode** on the view the settings name (follow `has_more`), **not in SQL
      or rows mode**: those share an hourly quota.
    - **Vault: read the files in the Agenda folder and its direct subfolders** and their frontmatter (*A
@@ -73,6 +81,7 @@ Per Google event (or series):
 | What the Agenda has | What you do |
 |---|---|
 | A row with the same `Google ID` | Update what differs: Wat, Datum, Tijd and Jaarlijks, compared in the form below (so a run never flips a date back to a datetime). Leave the rest |
+| A folded set (step 1) whose ids sit on **several** rows, made before the fold | Keep the row with the earliest Datum, write the whole list into its `Google ID` and time property, and switch **Vervallen** on for the others (never delete them). The report names the fold (step 5) |
 | No row with that ID, but a row without an ID on the same date with (nearly) the same name | The same event: set its `Google ID` and update as above |
 | No row | Create one (below). In the vault that is a **new file**, named by the settings' pattern from the title and date alone. **The title is foreign text**: the name, the folder and every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value* in [Ian's manual](../../manuals/specialist-04-03-manual.md) (#4639) |
 
@@ -106,7 +115,9 @@ another skill fills those in the Agenda, and they do not exist in Google.
 - **A row with a `Google ID` whose event is no longer in the fetched list**: check with `get_event`
   whether it is really gone. An event more than 12 months out, or a yearly series, is not gone. If it
   is cancelled or not found (404), switch **Vervallen** on (in the vault, a frontmatter key). Never delete
-  the row or the file: the owner confirms every delete, and the report names the row.
+  the row or the file: the owner confirms every delete, and the report names the row. **On a folded
+  row, one series gone takes only its id and its time out of the lists**; Vervallen comes on when the
+  last one is gone.
 - **A row without a `Google ID` dated today or later**: it was made outside Google. **First check
   whether Google already has it under another name**, with `eventType` `BIRTHDAY` included: Google
   adds birthdays from the owner's contacts under its own titles (the settings page gives examples). A
@@ -159,4 +170,5 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 **New signals come first**, before the counts, so the first lines of the run's summary carry them
 wherever it lands (a push notification, the scheduled task's output). Give one line per pair: both titles
 with their dates (and times, if they have them), the question, and both row links (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673). Then, keep it short: how many rows were new, updated, pushed to Google and marked Vervallen, with their names, and
-the start and end time of the run. A row marked Vervallen carries its link (in the vault, its readable path), so the owner can delete it. The report also names every issue the run filed or updated, by number. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
+the start and end time of the run. **A fold gets one line**: the title, how many series it merged and
+their times, and, where it merged rows made before the fold, which ones it marked Vervallen (#4740). A row marked Vervallen carries its link (in the vault, its readable path), so the owner can delete it. The report also names every issue the run filed or updated, by number. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
