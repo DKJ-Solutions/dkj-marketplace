@@ -41,17 +41,29 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `vault-schema.md`: look for `<database folder>/_rules.md` first, then a named schema folder
+- [x] `vault-schema.md`: the colour column of a choice table is optional
+- [x] Ian's manual names both places, so the manual and the page agree
 
 ### TEST
 
+- [x] Read the manual's #4735 rule (`Dossiers/_rules.md`) against the new lookup order: the layout the manual prescribes is now the first place a writer looks
+
 ### DEPLOY: feat/4749-vault-schema-beside-database
 
-**Score:**
+`vault-schema.md` now finds a database's schema file beside the database, as
+`<database folder>/_rules.md` (the layout Ian's manual prescribes), and falls back to a schema folder
+the consumer names. A choice table's colour column is now optional, and Ian's manual names both places,
+so the two pages agree.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub vault that keeps its schema files beside each database, as the manual says to, has those
+field rules and allowed values read by every writer before it writes. Until now no writer found them.
+
+**Score:** 3
 
 #### Pull Request
 
