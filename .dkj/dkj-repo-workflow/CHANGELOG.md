@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**15 / 15 minor entries** <!-- pending-tally -->
+**15 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4774-shorten-skill-descriptions · 20261203-114926Z
+
+Eleven of the longest model-invocable skill descriptions are shortened to about 150 characters each, so
+check 48's sum drops from ~9,910 to ~9,120 of its 10,000 ceiling and the next new skill fits without
+trimming somebody else's (#4774).
+
+**Score:** 2 -- it frees about 790 characters of the listing budget, which was full enough that every new
+skill had to shorten another one in its own branch.
+
+#### What makes this deploy extra special
+
+N/A -- each skill still triggers on the same phrases; only its one-line listing text is shorter.
+
+**Score:** N/A
+
+#### Pull Request
+
+Shorten the longest model-invocable skill descriptions to free the listing budget
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #4776](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4776)
+
+---
 
 ### DEPLOY: docs/4757-name-stands-alone · 20261203-114749Z
 
