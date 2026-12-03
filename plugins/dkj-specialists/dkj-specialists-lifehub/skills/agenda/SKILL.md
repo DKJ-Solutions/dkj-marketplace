@@ -27,8 +27,12 @@ as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings fou
 store they name (no Notion connector, or a vault folder that is not there): stop and say so in one
 line.** Never guess a database or a folder.
 
-The Agenda columns: Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, and
-the `agenda-sync` columns Google ID and Vervallen.
+The Agenda columns, by their default names: Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen),
+Dossier, Notitie, and the `agenda-sync` columns Google ID and Vervallen. **Each is read and written under
+the name the settings give it, the same contract `agenda-sync` uses** (#4747); a column the settings do
+not name keeps its default name. This page uses the default names throughout. **A column that no row
+carries under its name is said in one line** rather than read as empty, so a renamed lead-time column
+never falls back to 21 days silently for every row.
 
 ## 1. Fetch the dates
 
