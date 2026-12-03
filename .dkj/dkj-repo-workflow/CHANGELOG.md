@@ -2,7 +2,83 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**11 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4802-dossier-archive-folder · 20261203-154950Z
+
+Ian's manual now says where a finished dossier goes in a vault grouped per life area: into
+`<area>/<archive folder>/` inside its own area, through `vault-move` with every link rewritten, and
+back out when its status turns active again. The archive folder ends the grouping and never counts as
+full. Folder name and finished values come from the hub's own settings; none named means the rule is
+off ([#4802](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4802)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner whose area folders fill up with closed dossiers gets them moved out of sight once
+their hub names an archive folder; nothing changes for a hub that names none.
+
+**Score:** 3
+
+#### Pull Request
+
+A finished dossier moves to an archive folder inside its life area
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4806](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4806)
+
+---
+
+### DEPLOY: fix/4790-refresh-suite-durations · 20261203-154019Z
+
+The per-suite CI duration hints that pack the test shards are re-recorded from current CI runs. The
+old file predated the split of the two heaviest suites (#4437), so it lacked 17 suites and charged each of
+them a 465 s maximum that no suite reaches any more.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing reaches a consumer: the durations file packs this repo's own CI shards.
+
+**Score:** N/A
+
+#### Pull Request
+
+suite-durations.json predates the #4437 split: refresh it from current CI runs
+
+[PR #4794](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4794)
+
+---
+
+### DEPLOY: feat/4793-game-designer-quinn · 20261203-152825Z
+
+The life-hub team gains a seventh specialist, Quinn 🗺️ (04-35), a game designer who turns a large,
+deadline-free personal project into an MMORPG-style questline: chapters and quests with one completion
+condition each, XP, levels, unlocks and real-life loot, pacing with early wins, and the fields and views
+that show it in the hub. Rewards follow real progress only, and nothing punishes the player for a pause:
+no streak resets, no lost XP.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner stuck in front of a big project can ask Quinn to design it as a questline that shows the
+whole route and makes the next step feel worth doing.
+
+**Score:** 3
+
+#### Pull Request
+
+A new life-hub specialist: Quinn, a game designer for questlines and reward loops
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4801](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4801)
+
+---
 
 ### DEPLOY: fix/4791-handoff-skips-settle-window · 20261203-151621Z
 
