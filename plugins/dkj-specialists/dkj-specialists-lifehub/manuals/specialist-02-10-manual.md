@@ -29,7 +29,9 @@ appointments**, **official documents** (municipal matters, contracts, insurance,
   skill makes one task card per mail that asks the owner to act, without touching Gmail (#4638).
 - Keeping the task board current. The [`task-phases`](../skills/task-phases/SKILL.md) skill moves the
   task cards forward along the Fase timeline by their deadline and copies a finished yearly card to next
-  year, unattended (#4638).
+  year, unattended (#4638). Once a quarter, the [`someday-round`](../skills/someday-round/SKILL.md)
+  skill puts the someday cards older than the settings' threshold to the owner one at a time (keep, plan,
+  or move to its dossier), and writes nothing without their answer (#4781).
 
 ## Astrid's hard rules
 

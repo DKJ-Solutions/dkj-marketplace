@@ -2,7 +2,136 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4780-task-card-is-owners-work · 20261203-142118Z
+
+Ian's manual, `inbox-sync` and `inbox-sweep` now hold that a task card is work the owner does
+personally (a choice, a login, something on a device a session cannot reach), and that work on a
+repository or plugin is an issue in its tracker instead; an existing card of that kind is closed with
+the issue number in its note.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's task list no longer fills with cards about the tooling between their own tasks: that
+work goes to the tracker where a session can pick it up.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a task card is the owner's own work; repo or plugin work is an issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4787](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4787)
+
+---
+
+### DEPLOY: feat/4781-someday-round · 20261203-140517Z
+
+The lifehub gains a `someday-round` skill: once a quarter it puts every someday task card older than the
+settings' threshold to the owner, one at a time, to keep, plan with a deadline the owner gives, or move
+into its dossier as a line under a *Someday* heading and archive. Nothing is written without the owner's
+answer, and a moved card is archived rather than ticked done.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner whose task board drowns in old someday wishes gets a round that clears them out, one
+decision per card, without losing any.
+
+**Score:** 3
+
+#### Pull Request
+
+A quarterly someday-round skill puts old someday cards to the owner: keep, plan, or to the dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4786](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4786)
+
+---
+
+### DEPLOY: docs/4779-ring-gives-person-dossier · 20261203-134919Z
+
+Ian's manual now says when a person dossier is created: everyone the owner places in a ring of
+closeness gets one, a dossier holding only its ring and relation is complete, and a birthday or other
+calendar entry alone creates none but links to the dossier where it exists.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's person dossiers follow the rings rather than chance, and a calendar full of
+birthdays no longer seeds dossiers nobody placed.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: everyone in a ring of closeness gets a person dossier; ring and relation alone are valid content
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4784](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4784)
+
+---
+
+### DEPLOY: docs/4778-empty-idea-dossier · 20261203-133337Z
+
+Ian's manual now holds that a dossier exists only once something is in it: an idea for a topic is a
+line in its parent's text or a task card, and an existing empty *Idea* dossier (no children, next to no
+text) has its name moved to its parent's text and is archived, not deleted. A person dossier and a
+dossier embedding a table or view are not empty.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner no longer finds Ian creating skeleton dossiers ahead of time, which look like topics in
+the file explorer while holding nothing, and Ian tidies the ones already there.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a dossier exists only once something is in it
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4783](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4783)
+
+---
+
+### DEPLOY: feat/4777-unused-scripts-sessioncheck · 20261203-132612Z
+
+A new session check, `unused-scripts-sessioncheck`, lists the scripts under `scripts/` that no hook,
+CI workflow, skill or other script names and that neither Claude's transcripts of the checkout nor the
+machine's shell history show being run. It only reports; a script kept on purpose goes in
+`Get-UnusedScriptAllowlist` in `scripts/repo-config.ps1` with its reason.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer of a repo running the workflow sees at session start which helper scripts have gone
+unused, so they can delete them instead of reading, reviewing and keeping them in step with the rest.
+
+**Score:** 2
+
+#### Pull Request
+
+Session check: repo scripts nothing has used
+
+Plugins: dkj-repo-workflow
+
+[PR #4785](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4785)
+
+---
 
 ### DEPLOY: feat/4763-vault-move-script · 20261203-130652Z
 
