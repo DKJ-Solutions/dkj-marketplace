@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**7 / 7 minor entries** <!-- pending-tally -->
+**8 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4792-measure-prs · 20261203-145045Z
+
+A new skill, `measure-prs`, times each recently merged pull request from GitHub data and splits its
+open-to-merge time into CI, forward laps, waiting in line and green-to-merge, with a total per phase. It
+needs only `gh`, writes nothing, and works in a private repo as well.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer who finds merging slow can now see where the minutes go, per pull request, instead of
+guessing. On this repo it showed that two thirds of a PR's time was waiting, not testing.
+
+**Score:** 2
+
+#### Pull Request
+
+A stopwatch for pull requests: measure-prs times each merged PR from GitHub data
+
+Plugins: dkj-repo-workflow
+
+[PR #4796](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4796)
+
+---
 
 ### DEPLOY: docs/4782-update-name-starts-with-date · 20261203-143720Z
 
