@@ -3260,6 +3260,8 @@ if ($waitReport) {
 # CLOSED: an unresolved read at that point is not "nothing to verify", it is "something to verify that
 # could not be verified", and treating that as sound is the exact bias this whole re-anchor exists to
 # close. -SkipStaleCheck is the valve for all of it, named in every refusal below.
+# The head the certifying run tested, read below beside its created_at; '' when no run was read (#4800).
+$certifiedHeadSha = ''
 if ($SkipStaleCheck) {
     Write-Host "ship-pr: -SkipStaleCheck set -- not checking whether 'main' moved since the certifying run." -ForegroundColor DarkYellow
 } else {
@@ -3317,22 +3319,43 @@ that matters, or that the check in question is not subject to this staleness mec
                 exit 1
             }
 
+            # THE SAME READ ALSO NAMES THE HEAD THE RUN TESTED (issue #4800). A pull_request run's head_sha
+            # is the PR's head commit (measured on run 47128988283: head_sha = PR #4796's headRefOid), so
+            # this is the one commit every verdict below is about. Step 4 pins the merge to it with
+            # --match-head-commit. Two lines, not a jq string: an embedded quote does not survive 5.1.
             $createdAtValues = @()
+            $runHeadShas = @()
             $createdAtReadFailed = $false
             foreach ($runId in $staleRunIds) {
-                $runRead = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @('api', "repos/$repo/actions/runs/$runId", '--jq', '.created_at')
+                $runRead = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @('api', "repos/$repo/actions/runs/$runId", '--jq', '.created_at, .head_sha')
                 if ($runRead.ExitCode -eq 0) {
-                    $createdAtValues += (($runRead.Output -join '').Trim())
+                    $runLines = @($runRead.Output | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+                    if ($runLines.Count -ge 1) { $createdAtValues += $runLines[0] }
+                    if ($runLines.Count -ge 2) { $runHeadShas += $runLines[1] }
                 } else {
                     $createdAtReadFailed = $true
                 }
             }
+            # Re-read on every lap, so a forward lap's fresh run replaces the previous head.
+            $certifiedHeadSha = Get-CertifiedHeadSha -HeadShas $runHeadShas
             if ($createdAtReadFailed) {
                 Write-Error @"
 stale-CI check: could not read 'created_at' for at least one run behind PR #$pr's required check(s) --
 NOT merged (issue #1292).
 
 Run id(s) asked: $($staleRunIds -join ', '). -SkipStaleCheck ships on the old certificate anyway.
+"@
+                exit 1
+            }
+            # NO SINGLE CERTIFIED HEAD FAILS CLOSED, like every other read in this step (#4800 review): runs
+            # that disagree, or one whose head_sha did not read, mean the certificate is not about one head,
+            # and the likeliest cause is the very push the pin exists for. Unpinned would be a silent fail-open.
+            if (-not $certifiedHeadSha -or @($runHeadShas).Count -ne @($staleRunIds).Count) {
+                Write-Error @"
+stale-CI check: the run(s) behind PR #$pr's required check(s) do not name one head commit -- NOT merged
+(issue #4800). Run id(s) asked: $($staleRunIds -join ', '). The merge is pinned to the head those runs
+tested, so without one it cannot be pinned; re-run ship-pr once CI has settled on the branch's head.
+-SkipStaleCheck ships unpinned on the old certificate anyway.
 "@
                 exit 1
             }
@@ -3927,10 +3950,21 @@ CI has already passed, so a re-run picks up from here. There is no -Force for th
 $mergeSubject = "merge: $branch (#$pr)"
 # NO MERGE CALL ON A PR THAT IS ALREADY MERGED (issue #3868). The stand-in reads as a merge call that
 # exited 0, so the read-back below still reads the state from GitHub before step 5 folds against it.
+# THE MERGE IS PINNED TO THE HEAD STEP 3B CERTIFIED (issue #4800). Every verdict 3b reached is about
+# the head its certifying run tested; without a pin, a push between that read and this call is merged
+# instead. With --match-head-commit GitHub refuses a moved head, a 4xx that the refusal below already
+# treats as a refusal. No run read (-SkipStaleCheck, no required check) means nothing to pin, said so.
+$mergeArgs = @('pr', 'merge', "$pr", "--$mergeMethod", '--subject', $mergeSubject, '--repo', $repo)
+if ($certifiedHeadSha) {
+    $mergeArgs += @('--match-head-commit', $certifiedHeadSha)
+    Write-Host "  merge pinned to the certified head $($certifiedHeadSha.Substring(0, 8)) (issue #4800)." -ForegroundColor DarkGray
+} elseif (-not $prMergedElsewhere) {
+    Write-Host "  merge not pinned to a head: step 3b read no certifying run (-SkipStaleCheck, or no required check; issue #4800)." -ForegroundColor DarkGray
+}
 $merge = if ($prMergedElsewhere) {
     [pscustomobject]@{ ExitCode = 0; Output = @() }
 } else {
-    Invoke-NativeCapture -FilePath 'gh' -Arguments @('pr', 'merge', "$pr", "--$mergeMethod", '--subject', $mergeSubject, '--repo', $repo)
+    Invoke-NativeCapture -FilePath 'gh' -Arguments $mergeArgs
 }
 $merge.Output | ForEach-Object { Write-Host $_ }
 
@@ -3962,6 +3996,9 @@ if ($merge.ExitCode -ne 0) {
         $mergeTransientRecovery = $true
     } elseif (-not (Test-GhMutationTransient -OutputLines $merge.Output)) {
         Write-Error "Merge of PR #$pr failed."
+        if ($certifiedHeadSha) {
+            Write-Host "  The merge was pinned to $($certifiedHeadSha.Substring(0, 8)); if the branch was pushed since step 3b, that is why -- re-run ship-pr to certify the new head (issue #4800)." -ForegroundColor Yellow
+        }
         # A 4xx IS GITHUB REFUSING, not a CI state -- a review or protection rule the picker cannot see
         # refuses the same way on every retry, so it disarms like the two gates above (#2393).
         Remove-ShipMergeOnGreenArmForJudgement -Gate 'merge refusal from GitHub'
