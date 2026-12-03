@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**13 / 15 minor entries** <!-- pending-tally -->
+**14 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4808-hub-sweep-awaiting-labels · 20261203-162831Z
+
+`obsidian-issues-sweep` now parks a hub issue labelled *waiting on a release*
+(`awaiting-release-external` by default) until the inbound it cites as `owner/repo#n` is closed as
+completed and named in the installed plugin, then lifts the label and works it in the same sweep. An
+owner's question now also carries *waiting on the owner's choice* (`awaiting-decision-dev`), which
+`obsidian-issues-sweep-decisions` takes off with the decision line. Both names come from the hub's
+settings; a hub without a labels property is unchanged
+([#4808](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4808)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner no longer re-checks release-waiting issues by hand each sweep, and sees at a glance
+which issues wait on their answer, once their hub's settings name a labels property.
+
+**Score:** 3
+
+#### Pull Request
+
+The hub issues sweep parks an issue waiting on a release, and labels an owner's question
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4810](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4810)
+
+---
 
 ### DEPLOY: feat/4803-conditional-store-grouping · 20261203-161439Z
 
