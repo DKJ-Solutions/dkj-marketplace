@@ -625,7 +625,7 @@ listing is always the up-to-date enumeration: `inbound-behaviour`, `laziness-aut
 `changelog-entry-boundary`, `design-owner-boundary`,
 `storefront-preview-boundary`, `artifact-publishing-boundary`, `findings-become-issues`,
 `guard-exercised`, `working-copy-boundary`, `deliverable-self-check` (the five producing specialists
-only, #4417), `knowledge-lookup` (the specialists with a canon page, #4516, and the life-hub workers without one, #4736), `hub-issues-tracker` (the life hub team, whose hub keeps its own Issues database, #4566), and `lifehub-placement-boundary` (the four life-hub workers that deliver material for Ian to place, #4797) — twenty-one. Nothing checks that count against the
+only, #4417), `knowledge-lookup` (the specialists with a canon page, #4516, and the life-hub workers without one, #4736), `hub-issues-tracker` (the life hub team, whose hub keeps its own Issues database, #4566), and `lifehub-placement-boundary` (the five life-hub workers that deliver material for Ian to place, #4797, Quinn added with #4793) — twenty-one. Nothing checks that count against the
 directory, which is how this sentence came to name twelve of them and later fourteen. The directory is the
 authority and this list is a convenience. This way changing a shared boundary
 costs one edit + one build, not a
