@@ -17,13 +17,12 @@
       3. A member that does not merge cleanly onto the chain is left out; if member 1 does not, nothing
          is built, for the reason in 2.
 
-    IT RUNS NO CODE FROM ANY PULL REQUEST. git merge reads the heads as data; a merge driver or filter
-    named in a .gitattributes needs a git config entry this checkout does not have. The scripts run here
-    come from 'trusted-main', as ship-pr's do.
+    IT RUNS NO CODE FROM ANY PULL REQUEST. The chain is built with merge-tree and commit-tree, which read
+    the heads as data and check nothing out; the scripts run here come from 'trusted-main', as ship-pr's do.
 
-    THE PUSH NEEDS THE PAT, AND THE WORKFLOW SUPPLIES IT the way the ship step does: an environment-only
-    extraheader, never written to a .git/config. A push made with the job token starts no workflow run,
-    and the whole point of the push is the CI run it starts.
+    THE PUSH NEEDS THE PAT, because a push made with the job token starts no workflow run and the whole
+    point of the push is the CI run it starts. It is an environment-only extraheader, never written to a
+    .git/config, and laid on for the push and the delete alone (Invoke-PushWithToken).
 
     BATCHES ARE SWEPT HERE TOO: a merge-batch/* branch older than Get-MergeBatchMaxAgeHours is deleted.
     A spent batch costs nothing while it stands -- no certificate reads it once the trunk has moved past
@@ -55,6 +54,30 @@ function Write-BatchOutcome {
     Write-Host "merge-batch: $Outcome -- $Reason"
     if ($env:GITHUB_OUTPUT) {
         [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "outcome=$Outcome`ntip=$Tip`n", (New-Object System.Text.UTF8Encoding $false))
+    }
+}
+
+# THE PAT IS HELD FOR THE PUSH AND THE DELETE ALONE (Sebastian #23). The workflow hands it in as
+# BATCH_PUSH_TOKEN; it is read once, removed from this process's environment, and laid on as an
+# environment-only extraheader for exactly the git call that writes to the remote. Every fetch, merge-tree
+# and commit-tree runs without it.
+$script:PushToken = "$env:BATCH_PUSH_TOKEN"
+Remove-Item -Path 'env:BATCH_PUSH_TOKEN' -ErrorAction SilentlyContinue
+
+function Invoke-PushWithToken {
+    param([string[]]$Arguments)
+    $saved = @{}
+    foreach ($k in 'GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
+    try {
+        if ($script:PushToken) {
+            $basicAuth = [Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes("x-access-token:$($script:PushToken)"))
+            $env:GIT_CONFIG_COUNT = '1'
+            $env:GIT_CONFIG_KEY_0 = 'http.https://github.com/.extraheader'
+            $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: basic $basicAuth"
+        }
+        return (Invoke-NativeCapture -FilePath 'git' -Arguments $Arguments)
+    } finally {
+        foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
     }
 }
 
@@ -105,18 +128,20 @@ $live = @()
 $maxAge = (Get-MergeBatchMaxAgeHours) * 3600
 $nowEpoch = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 foreach ($tip in $tips) {
-    $chain = @(Get-MergeBatchChain -Tip $tip -Remote 'origin')
+    # THE AGE FIRST, so an expired tip costs one fetch and no chain read.
+    [void](Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('fetch', '--quiet', '--no-tags', 'origin', $tip.Ref))
     $ct = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('log', '-1', '--format=%ct', $tip.Sha)
     $epoch = 0L
     [void][long]::TryParse("$(@($ct.Output) | Select-Object -First 1)".Trim(), [ref]$epoch)
     if ($epoch -gt 0 -and ($nowEpoch - $epoch) -gt $maxAge) {
         if ($NoPush) { Write-Host "  $($tip.Ref): older than $(Get-MergeBatchMaxAgeHours)h -- would be deleted" }
         else {
-            $del = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('push', '--quiet', 'origin', '--delete', $tip.Ref)
+            $del = Invoke-PushWithToken -Arguments @('push', '--quiet', 'origin', '--delete', $tip.Ref)
             Write-Host "  $($tip.Ref): older than $(Get-MergeBatchMaxAgeHours)h -- $(if ($del.ExitCode -eq 0) { 'deleted' } else { 'could not be deleted' })"
         }
         continue
     }
+    $chain = @(Get-MergeBatchChain -Tip $tip -Remote 'origin')
     $state = Get-MergeBatchCheckStateFor -Repo $repo -Sha $tip.Sha -RequiredNames @($checkName)
     $live += [pscustomobject]@{ Tip = $tip; Chain = $chain; State = $state }
 }
@@ -136,30 +161,36 @@ if ($usable.Count -gt 0) {
 $chosen = @($present | Where-Object { $redHeads -notcontains $_.Sha })
 if ($chosen.Count -lt 2) { Write-BatchOutcome -Outcome 'none' -Reason 'fewer than two members left once heads from a red batch are set aside'; exit 0 }
 
-# THE CHAIN: one two-parent commit per member, on the trunk tip, in the picker's order.
-$co = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('checkout', '--quiet', '--detach', 'origin/main')
-if ($co.ExitCode -ne 0) { Write-BatchOutcome -Outcome 'none' -Reason 'could not check out origin/main'; exit 0 }
-$ident = @('-c', 'user.name=merge-on-green', '-c', 'user.email=merge-on-green@users.noreply.github.com', '-c', 'commit.gpgsign=false')
+# THE CHAIN: one two-parent commit per member, on the trunk tip, in the picker's order. BUILT WITHOUT A
+# WORKING TREE (Sebastian #23): merge-tree writes the merged tree and commit-tree records it, so no PR file is
+# ever checked out and no smudge filter or other attribute-driven helper a PR could name gets a chance to run.
+# The same merge-tree the certificate side uses, so the chain is exactly the tree a certificate compares with.
+$mainRead = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('rev-parse', 'origin/main')
+$cursor = "$(@($mainRead.Output) | Select-Object -First 1)".Trim()
+if ($mainRead.ExitCode -ne 0 -or $cursor -cnotmatch '\A[0-9a-f]{40}\z') { Write-BatchOutcome -Outcome 'none' -Reason 'could not read origin/main'; exit 0 }
+$identEnv = @{ GIT_AUTHOR_NAME = 'merge-on-green'; GIT_AUTHOR_EMAIL = 'merge-on-green@users.noreply.github.com'; GIT_COMMITTER_NAME = 'merge-on-green'; GIT_COMMITTER_EMAIL = 'merge-on-green@users.noreply.github.com' }
+foreach ($k in $identEnv.Keys) { Set-Item -Path "env:$k" -Value $identEnv[$k] }
 $merged = @()
 foreach ($m in $chosen) {
-    $subject = "$(Get-MergeBatchSubjectPrefix)#$($m.Number)"
-    $mg = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments (@($ident) + @('merge', '--quiet', '--no-ff', '--no-edit', '-m', $subject, $m.Sha))
-    if ($mg.ExitCode -ne 0) {
-        [void](Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('merge', '--abort'))
+    $mt = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('merge-tree', '--write-tree', $cursor, $m.Sha)
+    $tree = "$(@($mt.Output | Where-Object { $_ -and "$_".Trim() }) | Select-Object -First 1)".Trim()
+    if ($mt.ExitCode -ne 0 -or $tree -cnotmatch '\A[0-9a-f]{40}\z') {
         if ($merged.Count -eq 0) { Write-BatchOutcome -Outcome 'none' -Reason "PR #$($m.Number) does not merge cleanly onto the trunk -- nothing to batch behind it"; exit 0 }
         Write-Host "  #$($m.Number): does not merge cleanly onto the batch -- left out"
         continue
     }
+    $ctree = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('commit-tree', $tree, '-p', $cursor, '-p', $m.Sha, '-m', "$(Get-MergeBatchSubjectPrefix)#$($m.Number)")
+    $next = "$(@($ctree.Output) | Select-Object -First 1)".Trim()
+    if ($ctree.ExitCode -ne 0 -or $next -cnotmatch '\A[0-9a-f]{40}\z') { Write-BatchOutcome -Outcome 'none' -Reason 'git commit-tree failed'; exit 0 }
+    $cursor = $next
     $merged += $m
 }
 if ($merged.Count -lt 2) { Write-BatchOutcome -Outcome 'none' -Reason 'fewer than two members merged cleanly'; exit 0 }
-
-$tipRead = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('rev-parse', 'HEAD')
-$newTip = "$(@($tipRead.Output) | Select-Object -First 1)".Trim()
+$newTip = $cursor
 $ref = "refs/heads/$(Get-MergeBatchBranchPrefix)$RunId"
 $list = (@($merged | ForEach-Object { "#$($_.Number)" }) -join ', ')
 if ($NoPush) { Write-BatchOutcome -Outcome 'built' -Reason "$list on $newTip (not pushed: -NoPush)" -Tip $newTip; exit 0 }
-$push = Invoke-NativeCapture -FilePath 'git' -Arguments @('push', '--quiet', 'origin', "HEAD:$ref")
+$push = Invoke-PushWithToken -Arguments @('push', '--quiet', 'origin', "$($newTip):$ref")
 if ($push.ExitCode -ne 0) {
     @($push.Output) | Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 3 | ForEach-Object { Write-Host "  $_" }
     Write-BatchOutcome -Outcome 'none' -Reason "the batch could not be pushed to $ref"; exit 0

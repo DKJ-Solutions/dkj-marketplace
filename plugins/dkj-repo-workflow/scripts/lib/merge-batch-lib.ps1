@@ -39,6 +39,10 @@
     one-at-a-time forward lap. The builder does not batch a head that was already in a red batch until
     that head moves, so a red member cannot cost the same CI cycle twice.
 
+    WHO CAN FORGE A BATCH: only somebody with write access. merge-batch/* is outside the main ruleset, and
+    a check run can be posted by a workflow holding checks: write -- both need write access, which already
+    reaches the trunk through a pull request. A fork can neither arm a pull request nor push a batch.
+
     TWO HALVES IN ONE FILE. The functions above the IMPURE banner are pure and asserted without git; the
     ones below it read git and gh. Both are here so ship-pr.ps1, get-merge-suite-skip.ps1 and the builder
     load one definition of the certificate rather than three.
@@ -93,6 +97,9 @@ function ConvertTo-MergeBatchCandidateText {
         THE PICKER'S OWN ORDER, so member 1 of a batch is the pull request the same sweep ships first.
         Only an eligible record with a 40-hex head and a plain branch name qualifies -- the two guards
         pick-merge-on-green.ps1 puts on the one pull request it hands over, applied to every member.
+        AND NO MEMBER CHANGES .github/ (Sebastian #23): the batch run executes the batch tip's own ci.yml,
+        so a member that edited it would decide what certifies the whole batch. Such a pull request still
+        ships, one at a time, on its own PR run.
     #>
     param($Verdicts)
 
@@ -100,10 +107,28 @@ function ConvertTo-MergeBatchCandidateText {
             $_ -and $_.PSObject.Properties['Eligible'] -and $_.Eligible -and
             $_.PSObject.Properties['Number'] -and "$($_.Number)" -match '\A\d{1,7}\z' -and
             $_.PSObject.Properties['Sha'] -and "$($_.Sha)" -cmatch '\A[0-9a-f]{40}\z' -and
-            $_.PSObject.Properties['Branch'] -and "$($_.Branch)" -cmatch '\A[A-Za-z0-9][A-Za-z0-9._/-]*\z'
+            $_.PSObject.Properties['Branch'] -and "$($_.Branch)" -cmatch '\A[A-Za-z0-9][A-Za-z0-9._/-]*\z' -and
+            -not (Test-MergeBatchTouchesWorkflows -Record $_)
         } | Sort-Object { [int]$_.Number } | Select-Object -First (Get-MergeBatchMaxMembers))
     if ($ok.Count -lt 2) { return '' }
     return (@($ok | ForEach-Object { "$($_.Number):$($_.Sha)" }) -join ',')
+}
+
+function Test-MergeBatchTouchesWorkflows {
+    <#
+    .SYNOPSIS
+        Whether a picker record's Files name any path under .github/. A record whose file list was not
+        read counts as touching it -- fail closed, out of the batch. PURE.
+    #>
+    param($Record)
+
+    if ($null -eq $Record -or -not $Record.PSObject.Properties['Files'] -or $null -eq $Record.Files) { return $true }
+    foreach ($f in @($Record.Files)) {
+        $path = if ($f -is [string]) { $f } elseif ($f -and $f.PSObject.Properties['path']) { "$($f.path)" } else { '' }
+        if (-not $path) { return $true }
+        if (($path -replace '\\', '/').TrimStart('/').StartsWith('.github/', [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    return $false
 }
 
 function ConvertFrom-MergeBatchCandidateText {
@@ -191,6 +216,8 @@ function Test-MergeBatchFoldOnlyTreeDiff {
         if (-not $line -or -not ([string]$line).Trim()) { continue }
         $fields = @((([string]$line).TrimEnd("`r", "`n") -split "`t") | Where-Object { $_ -ne '' })
         if ($fields.Count -ne 2) { return $false }
+        # A, M OR D ONLY: a type change (T) could turn a branch document into a symlink pointing elsewhere.
+        if ($fields[0].Trim() -cnotmatch '\A[AMD]\z') { return $false }
         $path = ($fields[1] -replace '\\', '/').Trim().Trim('/')
         if (-not $path) { return $false }
         if ($path -ieq $changelog) { continue }
@@ -209,11 +236,13 @@ function Get-MergeBatchCheckState {
         JSON and the repo's required check names. PURE.
 
     .DESCRIPTION
-        Per required name, the newest check run (highest id) published by GitHub Actions decides: not yet
+        Per required name, the newest check run (highest id) whose app is GitHub Actions decides -- a run naming no app counts as none: not yet
         completed is pending, completed 'success' is green, any other conclusion is red. A required name
         with no run yet is pending -- CI may not have registered. Any red makes the batch red; otherwise
-        any pending makes it pending. No required name, or unreadable JSON, is red: there is nothing a
-        certificate could rest on, and red is the state that falls back to the lap.
+        any pending makes it pending, and a required name with no run at all makes it 'absent' -- CI has not
+        registered yet, or never will; Get-MergeBatchCheckStateFor turns that into pending or red by the
+        tip's age. No required name, or unreadable JSON, is red: there is nothing a certificate could rest
+        on, and red is the state that falls back to the lap.
     #>
     param(
         [AllowEmptyString()][AllowNull()][string]$CheckRunsJson,
@@ -230,17 +259,19 @@ function Get-MergeBatchCheckState {
     } catch { return 'red' }
 
     $pending = $false
+    $absent = $false
     foreach ($name in $names) {
         $mine = @($runs | Where-Object {
                 $_ -and "$($_.name)" -ceq $name -and
-                (-not $_.PSObject.Properties['app'] -or $null -eq $_.app -or "$($_.app.slug)" -ceq 'github-actions')
+                $_.PSObject.Properties['app'] -and $null -ne $_.app -and "$($_.app.slug)" -ceq 'github-actions'
             } | Sort-Object { [long]$_.id } -Descending)
-        if ($mine.Count -eq 0) { $pending = $true; continue }
+        if ($mine.Count -eq 0) { $absent = $true; continue }
         $newest = $mine[0]
         if ("$($newest.status)" -ne 'completed') { $pending = $true; continue }
         if ("$($newest.conclusion)" -ne 'success') { return 'red' }
     }
     if ($pending) { return 'pending' }
+    if ($absent) { return 'absent' }
     return 'green'
 }
 
@@ -394,12 +425,33 @@ function Get-MergeBatchCover {
 function Get-MergeBatchCheckStateFor {
     <#
     .SYNOPSIS
-        Get-MergeBatchCheckState for one batch tip, read through `gh api`. 'red' when the read fails.
+        Get-MergeBatchCheckState for one batch tip, read through `gh api`: 'green', 'pending' or 'red', never
+        'absent' (resolved by the tip's commit age against -RegisterGraceSeconds). 'red' when a read fails.
     #>
-    param([Parameter(Mandatory = $true)][string]$Repo, [Parameter(Mandatory = $true)][string]$Sha, [AllowEmptyCollection()][string[]]$RequiredNames = @())
+    param(
+        [Parameter(Mandatory = $true)][string]$Repo,
+        [Parameter(Mandatory = $true)][string]$Sha,
+        [AllowEmptyCollection()][string[]]$RequiredNames = @(),
+        [int]$RegisterGraceSeconds = 600
+    )
 
     if ($Sha -cnotmatch '\A[0-9a-f]{40}\z') { return 'red' }
-    $read = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @('api', "repos/$Repo/commits/$Sha/check-runs?per_page=100")
-    if ($read.ExitCode -ne 0) { return 'red' }
-    return (Get-MergeBatchCheckState -CheckRunsJson ($read.Output -join "`n") -RequiredNames $RequiredNames)
+    # ONE READ PER NAME, FILTERED BY GITHUB (check_name, and filter=latest by default), so a tip with more
+    # than a page of check runs cannot hide the newest one on a page this read never fetched.
+    $runs = @()
+    foreach ($name in @($RequiredNames | Where-Object { $_ })) {
+        $read = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @('api', "repos/$Repo/commits/$Sha/check-runs?check_name=$([uri]::EscapeDataString($name))&per_page=100")
+        if ($read.ExitCode -ne 0) { return 'red' }
+        try { $runs += @((($read.Output -join "`n") | ConvertFrom-Json).check_runs) } catch { return 'red' }
+    }
+    $json = ConvertTo-Json -InputObject @{ check_runs = @($runs) } -Depth 6
+    $state = Get-MergeBatchCheckState -CheckRunsJson $json -RequiredNames $RequiredNames
+    if ($state -ne 'absent') { return $state }
+    # NO RUN AT ALL: pending while the tip is young enough for CI to be still registering, red after --
+    # a push that started no run must not hold a sweep for the whole wait (Victor #19).
+    $ct = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('log', '-1', '--format=%ct', $Sha)
+    $epoch = 0L
+    if ($ct.ExitCode -ne 0 -or -not [long]::TryParse("$(@($ct.Output) | Select-Object -First 1)".Trim(), [ref]$epoch)) { return 'red' }
+    if (([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - $epoch) -gt $RegisterGraceSeconds) { return 'red' }
+    return 'pending'
 }

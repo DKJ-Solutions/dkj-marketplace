@@ -44,13 +44,23 @@ when the batch run is red. Design: the batch is a chain of `batch: #N` merges on
 `merge-batch/<run>`; a member is covered when the merge it is about to make produces the batch's prefix
 tree (changelog and branch documents aside), so no ref, subject or ordering is trusted.
 
+**What it does not certify, for the owner to know:** CI runs the whole batch, not each prefix. A member before
+the last lands a tree (the trunk plus members 1..k) that only the full batch was run on -- if a later member
+then drops out, the trunk sits on such a tree until the next CI run on `main`. That is how every batching
+merge queue works, GitHub's included; the last member's merge reproduces the tested tree exactly.
+
+Reviewed by Victor #19 and Sebastian #23; their fixes are in (chain built with `merge-tree`/`commit-tree` and the
+PAT held for the push alone, `.github/` changes kept out of a batch, strict status letters, check runs read per
+name and from GitHub Actions only, an unregistered batch run aged out after 10 minutes, and the next-sweep wake
+written only after a confirmed merge). Filed: #4799 (consumer template), #4800 (`--match-head-commit`).
+
 ### CREATE
 
 - [x] `scripts/lib/merge-batch-lib.ps1` (mirrored): the certificate, the check-state read, the candidate list
 - [x] `scripts/ci/build-merge-batch.ps1` and the `batch` job in `merge-on-green.yml`; `ci.yml` runs on `merge-batch/**`
 - [x] `ship-pr.ps1` step 3b reads, and waits for, the batch certificate before the docs discount and the lap
 - [x] `get-merge-suite-skip.ps1` skips the suites when the merged tree is a green batch tip's tree
-- [x] a batched merge wakes the next sweep at once (`Get-MergeBatchWakeVerdict`)
+- [x] a batched merge wakes the next sweep at once (`Get-MergeBatchWakeVerdict`), only after the merge read back MERGED
 
 ### TEST
 

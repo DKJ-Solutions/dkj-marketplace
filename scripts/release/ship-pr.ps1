@@ -2785,6 +2785,8 @@ $forwardLapsUsed = 0
 # Set by step 3b's lap when the PR turns out to have been merged by another path (issue #3868); step 4
 # then skips its gates and its merge call, and the read-back and step 5 run against the merge that landed.
 $prMergedElsewhere = $false
+# Set by step 3b when a batch certificate carried this merge (issue #4789); read after the merge.
+$shipBatchCertified = $false
 # One trunk reading per four watch polls -- a minute at the default. The reading is a fetch, plus a gh api
 # call only when the trunk has actually moved.
 $earlyProbeSec = 4 * $PollSeconds
@@ -3360,6 +3362,7 @@ if ($SkipStaleCheck) {
         # The batch certificate (#4789) is read at most twice: once, and once more after a wait for its CI,
         # because the trunk may have moved while this run waited.
         $batchReads = 0
+        $shipBatchCertified = $false
         while ($true) {
             $staleRunIds = @(Get-RequiredCheckRunIds -ChecksJson $checkFactsJson -Names $staleCheckNames)
             if ($staleRunIds.Count -eq 0) {
@@ -3492,11 +3495,9 @@ certificate anyway.
                 }
                 if ($batchCert.State -eq 'green') {
                     Write-Host "  stale-CI check: $($staleVerdict.Count) gained commit(s) are the earlier members of batch $($batchCert.Tip.Substring(0, 8)), whose CI is green -- certificate holds as member $($batchCert.Position) of $($batchCert.Size), without a forward lap (issue #4789)." -ForegroundColor DarkGray
-                    # THE RUNNER WAKES THE NEXT SWEEP AT ONCE ON THIS (merge-on-green.yml), because the next member
-                    # is certified too. Only an unattended run writes it; a session's GITHUB_OUTPUT is not set.
-                    if ($TrustedRoot -and $env:GITHUB_OUTPUT) {
-                        try { [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "batched=true`n", (New-Object System.Text.UTF8Encoding $false)) } catch { }
-                    }
+                    # Reported to the runner only once the merge has been read back MERGED (step 4), so every
+                    # wake it buys follows a real merge (Victor #19).
+                    $shipBatchCertified = $true
                     break
                 }
                 $batchReads = 2
@@ -4106,6 +4107,13 @@ for ($mergeReadAttempt = 1; $mergeReadAttempt -le $mergeReadAttempts; $mergeRead
     # spin buys nothing and costs 10 seconds on every ship this repo makes. One read, then out.
     if ($mergedState -eq 'MERGED' -or $queueActive -or $mergeReadAttempt -eq $mergeReadAttempts) { break }
     Start-Sleep -Seconds 5
+}
+# A BATCHED MERGE THAT LANDED (issue #4789): the merge-on-green runner wakes the next sweep at once on this
+# line, because the next batch member is certified too. Written only here -- this run's own merge, read back
+# MERGED -- so a run that ends without merging can never wake a sweep, and the wakes are bounded by the batch.
+# Only an unattended run writes it; a session has no GITHUB_OUTPUT.
+if ($shipBatchCertified -and $mergedState -eq 'MERGED' -and -not $prMergedElsewhere -and $TrustedRoot -and $env:GITHUB_OUTPUT) {
+    try { [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "batched=true`n", (New-Object System.Text.UTF8Encoding $false)) } catch { }
 }
 # UNDER A QUEUE THIS SESSION NEVER FOLDS -- WHATEVER THE STATE READS (issue #1506). The three outcomes
 # of the read above collapse to one answer here, and that is deliberate:

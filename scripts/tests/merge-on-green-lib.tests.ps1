@@ -743,7 +743,7 @@ Assert-True ($batchJob -match '(?m)^    needs: pick\s*$') 'it runs after the pic
 Assert-True ($batchJob -match 'trusted-main/scripts/ci/build-merge-batch\.ps1') 'it runs the builder out of the trusted trunk'
 Assert-True ($batchJob -notmatch 'ship-pr\.ps1') 'and never ships anything itself'
 Assert-True ($batchJob -match 'BATCH_CANDIDATES:\s*\$\{\{\s*needs\.pick\.outputs\.batch\s*\}\}' -and $batchJob -notmatch '(?m)^\s+run:.*\$\{\{') 'the candidate list reaches the shell through env:, never through ${{ }} in run:'
-Assert-True ($batchJob -match 'GIT_CONFIG_VALUE_0' -and $batchJob -match "PUSH_TOKEN = ''") 'the push credential is environment-only, and the raw token is cleared before the builder runs'
+Assert-True ($batchJob -match 'BATCH_PUSH_TOKEN:\s*\$\{\{\s*secrets\.FOLD_PUSH_TOKEN\s*\}\}' -and $batchJob -notmatch 'GIT_CONFIG_') 'the PAT reaches the builder by env:, which lays it on for the push alone -- no job-wide credential'
 Assert-True ($shipJob -match 'batched:\s*\$\{\{\s*steps\.ship\.outputs\.batched\s*\}\}') 'the ship job exposes a batched merge'
 Assert-True ($flowRaw -match 'Get-MergeBatchWakeVerdict') 'and a batched merge wakes the next sweep through its own verdict'
 

@@ -199,6 +199,9 @@ foreach ($record in $armed) {
         Sha      = $sha
         Eligible = $verdict.Eligible
         Reason   = $verdict.Reason
+        # The changed files, read in the same list payload: the batch lap keeps a PR that touches .github/
+        # out of a batch (Test-MergeBatchTouchesWorkflows, #4789). Absent reads as touching it.
+        Files    = $(if ($record.PSObject.Properties['files']) { $record.files } else { $null })
     }
     if ($verdict.PSObject.Properties['SettleRemainingMinutes']) {
         $entry | Add-Member -NotePropertyName SettleRemainingMinutes -NotePropertyValue $verdict.SettleRemainingMinutes

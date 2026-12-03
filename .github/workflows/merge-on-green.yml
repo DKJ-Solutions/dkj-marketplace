@@ -230,10 +230,7 @@ jobs:
   # IT BUILDS AND PUSHES, AND DOES NOT WAIT: the picked pull request may be fresh and merge at once, and a
   # stale one waits inside ship-pr, where the wait is already bounded and reported.
   #
-  # ITS OWN JOB, FOR THE RUNNER BOUNDARY #4440 DREW: it merges PR heads (as data -- git runs no merge driver
-  # or filter this checkout does not configure) and holds the PAT for the push, so it shares no disk with the
-  # ship. Its scripts come from 'trusted-main'. The PAT is the push credential because a push made with the
-  # job token starts no CI run, and the CI run is the whole point; it is environment-only, as in the ship step.
+  # ITS OWN JOB, FOR THE RUNNER BOUNDARY #4440 DREW: it merges PR heads (as data -- merge-tree and commit-tree,\n  # no working tree) and holds the PAT for the push, so it shares no disk with the ship. Its scripts come from\n  # 'trusted-main'. The PAT is the push credential because a push made with the job token starts no CI run, and\n  # the CI run is the whole point; the builder lays it on for the push alone (Invoke-PushWithToken).
   batch:
     needs: pick
     if: ${{ needs.pick.outputs.picked == 'true' && needs.pick.outputs.batch != '' }}
@@ -272,14 +269,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          PUSH_TOKEN: ${{ secrets.FOLD_PUSH_TOKEN }}
+          # Read once by the builder, removed from its environment, and laid on for the push alone.
+          BATCH_PUSH_TOKEN: ${{ secrets.FOLD_PUSH_TOKEN }}
           BATCH_CANDIDATES: ${{ needs.pick.outputs.batch }}
         run: |
-          $basicAuth = [Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes("x-access-token:$env:PUSH_TOKEN"))
-          $env:GIT_CONFIG_COUNT = '1'
-          $env:GIT_CONFIG_KEY_0 = 'http.https://github.com/.extraheader'
-          $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: basic $basicAuth"
-          $env:PUSH_TOKEN = ''
           powershell -NoProfile -ExecutionPolicy Bypass -File ../trusted-main/scripts/ci/build-merge-batch.ps1
           exit $LASTEXITCODE
 

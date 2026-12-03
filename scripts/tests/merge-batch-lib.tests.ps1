@@ -40,20 +40,23 @@ $sha = { param([char]$c) ([string]$c) * 40 }
 
 Write-Host 'The candidate list the picker hands over' -ForegroundColor Cyan
 $v = @(
-    [pscustomobject]@{ Number = '12'; Branch = 'feat/12-b'; Sha = (& $sha 'b'); Eligible = $true },
-    [pscustomobject]@{ Number = '9'; Branch = 'fix/9-a'; Sha = (& $sha 'a'); Eligible = $true },
+    [pscustomobject]@{ Number = '12'; Branch = 'feat/12-b'; Sha = (& $sha 'b'); Eligible = $true; Files = @([pscustomobject]@{ path = 'scripts/b.ps1' }) },
+    [pscustomobject]@{ Number = '9'; Branch = 'fix/9-a'; Sha = (& $sha 'a'); Eligible = $true; Files = @([pscustomobject]@{ path = 'a.md' }) },
     [pscustomobject]@{ Number = '15'; Branch = 'feat/15-c'; Sha = (& $sha 'c'); Eligible = $false },
-    [pscustomobject]@{ Number = '20'; Branch = '-evil'; Sha = (& $sha 'd'); Eligible = $true }
+    [pscustomobject]@{ Number = '20'; Branch = '-evil'; Sha = (& $sha 'd'); Eligible = $true; Files = @() }
 )
 $text = ConvertTo-MergeBatchCandidateText -Verdicts $v
 Assert-Equal "9:$(& $sha 'a'),12:$(& $sha 'b')" $text 'eligible only, lowest number first, a non-plain branch left out'
 Assert-Equal '' (ConvertTo-MergeBatchCandidateText -Verdicts @($v[0])) 'one eligible pull request is no batch'
+$wf = @($v[0], $v[1], [pscustomobject]@{ Number = '30'; Branch = 'fix/30-ci'; Sha = (& $sha 'c'); Eligible = $true; Files = @([pscustomobject]@{ path = '.github/workflows/ci.yml' }) })
+Assert-Equal "9:$(& $sha 'a'),12:$(& $sha 'b')" (ConvertTo-MergeBatchCandidateText -Verdicts $wf) 'a pull request changing .github/ stays out of the batch -- it would decide what certifies it'
+Assert-Equal '' (ConvertTo-MergeBatchCandidateText -Verdicts @([pscustomobject]@{ Number = '1'; Branch = 'a/b'; Sha = (& $sha 'a'); Eligible = $true }, [pscustomobject]@{ Number = '2'; Branch = 'a/c'; Sha = (& $sha 'b'); Eligible = $true })) 'a record whose file list was not read counts as touching it'
 $back = @(ConvertFrom-MergeBatchCandidateText -Text $text)
 Assert-Equal '9,12' (($back | ForEach-Object { $_.Number }) -join ',') 'and it reads back in the same order'
 Assert-Equal 0 @(ConvertFrom-MergeBatchCandidateText -Text "9:$(& $sha 'a'),12:abc").Count 'a malformed pair refuses the whole list'
 Assert-Equal 0 @(ConvertFrom-MergeBatchCandidateText -Text "9:$(& $sha 'a')`n12:$(& $sha 'b')").Count 'so does a newline, which would add an output key'
 Assert-Equal 0 @(ConvertFrom-MergeBatchCandidateText -Text "9:$(& $sha 'a'),9:$(& $sha 'b')").Count 'and a number listed twice'
-$many = @(1..12 | ForEach-Object { [pscustomobject]@{ Number = "$_"; Branch = "feat/$_-x"; Sha = (& $sha 'e'); Eligible = $true } })
+$many = @(1..12 | ForEach-Object { [pscustomobject]@{ Number = "$_"; Branch = "feat/$_-x"; Sha = (& $sha 'e'); Eligible = $true; Files = @('x.md') } })
 Assert-Equal (Get-MergeBatchMaxMembers) @((ConvertTo-MergeBatchCandidateText -Verdicts $many) -split ',').Count 'the list is capped at the batch bound'
 
 Write-Host ''
@@ -77,6 +80,7 @@ Assert-True (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("M`t.dkj/dkj-rep
 Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("M`tscripts/a.ps1") @seamArgs)) 'any other path fails'
 Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("M`t.dkj/dkj-repo-workflow/README.md") @seamArgs)) 'a reserved page of the folder fails'
 Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("A`t.dkj/dkj-repo-workflow/sub/x.md") @seamArgs)) 'a nested path fails'
+Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("T`t.dkj/dkj-repo-workflow/feat-1-x.md") @seamArgs)) 'a type change (a document turned symlink) fails'
 Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @("R100`t.dkj/dkj-repo-workflow/a.md`tscripts/b.ps1") @seamArgs)) 'a rename line fails'
 Assert-True (-not (Test-MergeBatchFoldOnlyTreeDiff -NameStatusLines @() -ChangelogPath '' -EntryDirectory 'x')) 'a missing seam fails'
 
@@ -92,9 +96,11 @@ $rerun = New-RunsJson @(@{ id = 1; name = 'lint-en-tests'; status = 'completed';
 Assert-Equal 'green' (Get-MergeBatchCheckState -CheckRunsJson $rerun -RequiredNames @('lint-en-tests')) 'the newest run decides, so a green re-run counts'
 $running = New-RunsJson @(@{ id = 3; name = 'lint-en-tests'; status = 'in_progress'; conclusion = $null; app = $gha })
 Assert-Equal 'pending' (Get-MergeBatchCheckState -CheckRunsJson $running -RequiredNames @('lint-en-tests')) 'a running check is pending'
-Assert-Equal 'pending' (Get-MergeBatchCheckState -CheckRunsJson (New-RunsJson @()) -RequiredNames @('lint-en-tests')) 'a check not yet registered is pending'
+Assert-Equal 'absent' (Get-MergeBatchCheckState -CheckRunsJson (New-RunsJson @()) -RequiredNames @('lint-en-tests')) 'a check not yet registered is absent -- pending only while the tip is young'
 $foreign = New-RunsJson @(@{ id = 9; name = 'lint-en-tests'; status = 'completed'; conclusion = 'success'; app = @{ slug = 'someone-else' } })
-Assert-Equal 'pending' (Get-MergeBatchCheckState -CheckRunsJson $foreign -RequiredNames @('lint-en-tests')) 'a success posted by another app is not the CI run'
+Assert-Equal 'absent' (Get-MergeBatchCheckState -CheckRunsJson $foreign -RequiredNames @('lint-en-tests')) 'a success posted by another app is not the CI run'
+$noApp = New-RunsJson @(@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'failure'; app = $gha }, @{ id = 5; name = 'lint-en-tests'; status = 'completed'; conclusion = 'success'; app = $null })
+Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $noApp -RequiredNames @('lint-en-tests')) 'a newer success naming no app does not outrank the CI run''s failure'
 Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson 'not json' -RequiredNames @('lint-en-tests')) 'unreadable JSON is red'
 Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $ok -RequiredNames @()) 'no required name is red'
 
