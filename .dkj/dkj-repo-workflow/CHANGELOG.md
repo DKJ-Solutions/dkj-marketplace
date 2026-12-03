@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**12 / 14 minor entries** <!-- pending-tally -->
+**13 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4803-conditional-store-grouping · 20261203-161439Z
+
+A life-hub store can now pick its folder per card by the card's state, through a grouping table in the
+hub's settings: a condition (a checkbox set, a select value) mapped to a grouping, first match wins,
+with a default for the rest. `tasks-to-dossier` moves a card into its new folder the moment it logs it,
+through `vault-move`, so a processed task can go to a year folder while open ones stay grouped by area.
+`task-phases` and `inbox-sync` write new and copied cards under the same table.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub owner whose done tasks pile up between the open ones can have them filed away per year
+automatically, without the open cards moving every day.
+
+**Score:** 3
+
+#### Pull Request
+
+A store's grouping can depend on a row's state
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4807](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4807)
+
+---
 
 ### DEPLOY: feat/4789-batch-lap-merge-on-green · 20261203-160156Z
 
