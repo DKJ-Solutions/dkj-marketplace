@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Inbound #4759: the hub issues sweep orders by size only, so a second machine can work an issue the
+owner agreed must wait on another. Add an optional, settings-named waits-on property (vault: wikilinks;
+Notion: a self-relation) that skips an issue while any issue it links is open.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-issues-sweep` step 0: the optional waits-on property in the settings list
+- [x] Step 2: the skip rule, the waiting line in the report, and a link to no issue not blocking
+- [x] Step 5: `waiting on <numbers>` in the report table
 
 ### TEST
 
+- [x] Security review (Sebastian) and copy edit (Edith) of the skill diff
+- [~] No suite covers skill prose; ship-pr's gate runs the integrity checks
+
 ### DEPLOY: feat/4759-issues-sweep-waits-on
 
-**Score:**
+`obsidian-issues-sweep` honours a dependency between hub issues: where the settings name a waits-on
+property, an issue linking another that is still open is skipped and reported as waiting, so a sweep on a
+second machine no longer works it first
+([`SKILL.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep/SKILL.md), #4759).
+
+**Score:** 2 -- an ordering between two issues was expressible only by holding one back by hand.
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub user can mark a hub issue as waiting on another by naming a waits-on property in the sweep's
+settings; without it nothing changes.
+
+**Score:** 2
 
 #### Pull Request
 
