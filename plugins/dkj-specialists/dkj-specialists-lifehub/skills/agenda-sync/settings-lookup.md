@@ -50,9 +50,11 @@ A setting a skill marks optional stays optional: a missing key is the same as a 
 
 A settings file that names a store's folder may also name **its grouping** (#4670): a select field (the
 subfolder is its value), a date field (the subfolder is its year), or a derived field. With none named
-the store is flat, except a log store, which groups by year. **Every read of a store is recursive, one
-level deep**: the folder plus its direct subfolders. The rule, the writes and the folder-name limits are
-*A store may declare a grouping* in Ian's manual.
+the store is flat, except a log store, which groups by year. It may also name a **nested grouping**
+(#4753): a first grouping and, per value of it, an optional second one (a date field by year, or by
+month with a folder-name pattern such as `MM <month name>`). **Every read of a store is recursive, as
+deep as its grouping goes**: the folder plus its subfolders, one level, or two with a nested grouping.
+The rule, the writes and the folder-name limits are *A store may declare a grouping* in Ian's manual.
 
 ## Boundaries
 

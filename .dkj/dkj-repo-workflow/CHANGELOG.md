@@ -2,7 +2,85 @@
 
 ## [Unreleased]
 
-**11 / 11 minor entries** <!-- pending-tally -->
+**14 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4755-one-place-per-person · 20261203-113104Z
+
+Ian's manual now gives a person one place in a life hub, their person dossier: another store names them
+with a relation, stable per-person facts (gift occasions, wish list) are a section of that dossier rather
+than a `Gifts <person>` child, and the gift-ideas store is grouped by year of its added date instead of
+per recipient
+([`specialist-04-03-manual.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4755).
+
+**Score:** 2 -- it replaces the per-recipient folders of #4667 and the gifts child dossier of #4504,
+which made one person exist three times in a consumer hub.
+
+#### What makes this deploy extra special
+
+A lifehub user's gift ideas are filed by year and linked to the person's dossier; an existing vault
+keeps its per-person folders until the owner moves them.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a person has one place in the hub, their person dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4761](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4761)
+
+---
+
+### DEPLOY: feat/4756-empty-dossier-layer · 20261203-111457Z
+
+Ian (lifehub) now treats an intermediate dossier layer with no text of its own and fewer than two
+dossiers under it as one that does not exist: its children move up to the layer above, and the empty
+layer is archived rather than deleted. A root of the tree is exempt.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's dossier tree stops growing paths of empty layers that only hold one child.
+
+**Score:** 2
+
+#### Pull Request
+
+A dossier layer with no own text and fewer than two children does not exist
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4760](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4760)
+
+---
+
+### DEPLOY: feat/4753-nested-store-grouping · 20261203-104052Z
+
+A lifehub store may now declare a nested grouping: per value of its first grouping, a second level by
+the year or the month of a date field (with a folder-name pattern such as `MM <month name>`). Such a
+store is read two levels deep and new or moved rows go into the second-level folder; every other store
+is still read one level deep. `agenda-sync` and every other vault reader follow the same rule.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner can split a growing Agenda folder (one-off appointments by year, yearly ones by month)
+without the next sync missing those rows and recreating them flat.
+
+**Score:** 3
+
+#### Pull Request
+
+A store may declare a nested grouping, read two levels deep
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4754](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4754)
+
+---
 
 ### DEPLOY: feat/4749-vault-schema-beside-database · 20261203-014945Z
 

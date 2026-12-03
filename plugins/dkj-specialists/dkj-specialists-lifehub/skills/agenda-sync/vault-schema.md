@@ -36,7 +36,8 @@ A writer looks in two places, in this order, and takes the first file it finds (
 
 1. **Beside the database: `<database folder>/_rules.md`**, in the database's own folder, the layout
    Ian's manual prescribes (*No path holds the same name twice*, #4735). Where the writer is about to
-   write into a grouping subfolder, the database folder is the one above it.
+   write into a grouping subfolder, the database folder is the store folder above it, however many
+   levels up that is.
 2. **A schema folder the consuming repo names in its own facts** (an unscoped rule such as
    `.claude/rules/<name>.md`, or the repo's own lens), beside the settings folder `settings-lookup.md`
    describes, holding **one file per database, named `<database title>.md`**.

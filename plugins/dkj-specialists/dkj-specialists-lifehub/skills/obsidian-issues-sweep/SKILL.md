@@ -47,7 +47,7 @@ is not there): **stop and say so in one line.** Never guess a database or a fold
 - **Notion: in view mode**, through the view the settings name, **not in SQL or rows mode**: those share
   an hourly workspace quota. Measured in the first sweep (November 29, 2026): the quota ran out after a
   single SQL query.
-- **Vault: read the files in the Issues folder and its direct subfolders** (#4670) whose status property holds the open value. That read
+- **Vault: read the files in the Issues folder and its subfolders as deep as the store's grouping goes** (#4670, #4753) whose status property holds the open value. That read
   is local, with no quota. Measured: about 10 to 20 ms, and roughly a third of the tokens of the Notion
   view mode. A Bases file with an *Open* view, where the vault has one, shows the same set to the owner;
   the sweep reads the frontmatter itself.
@@ -88,7 +88,7 @@ Name the specialist per issue.
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the
 vault a new issue is **a new file with the next number**: one higher than the highest number in the
-Issues folder and its direct subfolders, closed files counted, so a grouped store never hands out a
+Issues folder and its subfolders as deep as the store's grouping goes, closed files counted, so a grouped store never hands out a
 number twice. It is named by the settings' pattern from the number and the title alone (no `/`, `\` or
 `..` in the name), with the same frontmatter keys, the status open and the opened date today. **Where
 the settings declare a grouping for the Issues store it goes in that subfolder**, made when missing,
