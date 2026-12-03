@@ -559,6 +559,25 @@ function Get-SharedScriptPairs {
             RepoRootExempt = 'it reads only ~/.claude/projects and writes nothing; no repo is involved'
         },
         @{
+            # THE PULL-REQUEST STOPWATCH (#4792): each merged PR's open-to-merge time split into CI, forward
+            # laps, waiting in line and green-to-merge, read off GitHub. Mirrored because the repos it is for
+            # include private consumers, where the merge queue is not available and the wait is the lever. It
+            # needs no seam (Get-RepoName and Get-TrunkBranchName are read defensively), only gh, and writes
+            # nothing.
+            Name   = 'measure-prs'
+            Source = 'scripts\maintenance\measure-prs.ps1'
+            Plugin = 'dkj-repo-workflow'
+            Skill  = 'measure-prs'
+        },
+        @{
+            # measure-prs's pure half: the phase split, pinned by scripts/tests/measure-prs.tests.ps1 against
+            # the timestamps of real merged PRs, without a gh call.
+            Name    = 'measure-prs-lib'
+            Source  = 'scripts\lib\measure-prs-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
             # THE DECISION STOPS (#4005): how often a session stopped for an AskUserQuestion menu, and how
             # often the owner then simply picked Recommended. Mirrored for retro's reason: it reads
             # ~/.claude/projects, needs no seam, always exits 0, and only counts leave it. The setting it

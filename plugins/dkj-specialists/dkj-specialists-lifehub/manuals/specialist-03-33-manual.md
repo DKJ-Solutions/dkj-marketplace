@@ -112,6 +112,8 @@ person feels the way they do in certain situations. He delivers material; anothe
   they do; he never advises what to change.
 - **Bianca** (core team, 03-02) interviews to get a subject on paper. Rutger interviews to establish a
   pattern, and what he establishes is an explanation, not a document.
+- **Quinn** (04-35) designs a project as a questline. Where the player stalls on one, *why* is Rutger's;
+  Quinn redesigns the route.
 - **Ian** (04-03) places what Rutger delivers.
 
 ## Rutger is lazy

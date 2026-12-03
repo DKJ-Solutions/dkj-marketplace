@@ -298,7 +298,8 @@
     refuse the PR, -NoMerge is off and the checkout is back on the trunk), print a short receipt and exit 0
     right before the CI watch: merge-on-green merges and fold-on-merge folds once the required check is
     green (#3442). Where it is NOT Clearable the run says which fact is unmet and carries on with the
-    ordinary watch, so a hand-off never strands a PR. Combined with -NoMerge nothing is armed, so the
+    ordinary watch, so a hand-off never strands a PR. A hand-off also labels the PR
+    'merge-on-green-handoff', so the sweep merges it with no settle window (#4791). Combined with -NoMerge nothing is armed, so the
     verdict is not Clearable and the switch has no effect; it is not refused.
 
 .PARAMETER SkipStaleCheck
@@ -1279,6 +1280,38 @@ function Set-ShipMergeOnGreenArm {
     return ($call.ExitCode -eq 0)
 }
 
+function Set-ShipMergeOnGreenHandOff {
+    <#
+    .SYNOPSIS
+        Write or remove the merge-on-green hand-off label on this run's pull request -- best-effort, and
+        $true only where gh reported success (issue #4791).
+
+    .DESCRIPTION
+        Modelled on Set-ShipMergeOnGreenArm, and for the same reasons the label creates itself on first
+        use and is never the reason a ship stops. Written by the -HandOff exit, so the sweep knows no live
+        ship holds this pull request and applies no settle window; lifted again when a live ship-pr arms
+        it.
+
+    .PARAMETER Remove
+        Lift the label instead of writing it.
+    #>
+    param([switch]$Remove)
+
+    $handOffLabel = Get-MergeOnGreenHandOffLabel
+    $verb = if ($Remove) { '--remove-label' } else { '--add-label' }
+    $call = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @(
+        'pr', 'edit', "$pr", $verb, $handOffLabel, '--repo', $repo)
+    if ($call.ExitCode -ne 0 -and -not $Remove) {
+        [void](Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @(
+            'label', 'create', $handOffLabel, '--repo', $repo,
+            '--color', '1D76DB',
+            '--description', 'ship-pr -HandOff left this armed PR to the sweep: no live ship holds it, so no settle window applies'))
+        $call = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @(
+            'pr', 'edit', "$pr", $verb, $handOffLabel, '--repo', $repo)
+    }
+    return ($call.ExitCode -eq 0)
+}
+
 function Remove-ShipMergeOnGreenArmForJudgement {
     <#
     .SYNOPSIS
@@ -1359,6 +1392,18 @@ if (-not $NoMerge) {
             Write-Host "ship-pr: lifted '$refusedLabel' from PR #$pr -- an earlier sweep's refusal no longer holds it back (issue #4449)." -ForegroundColor DarkCyan
         } else {
             Write-Warning "could not remove '$refusedLabel' from PR #$pr, so the sweep keeps skipping this head -- 'gh pr edit $pr --remove-label $refusedLabel' lifts it by hand (issue #4449)."
+        }
+    }
+    # A LIVE SHIP-PR IS HOLDING THE PR AGAIN, so an earlier hand-off's no-window label is lifted (#4791):
+    # the settle window must apply. Read off the same payload, so the common case pays no extra call --
+    # and where that payload could not be read, lifted blind (Victor, #4791): removing an absent label is
+    # harmless, while a stale one left standing lets the sweep race this very run.
+    $handOffLabel = Get-MergeOnGreenHandOffLabel
+    if ($script:ShipArmed -and ($null -eq $filesRecord -or (Test-MergeOnGreenArmed -Record $filesRecord -Label $handOffLabel))) {
+        if (Set-ShipMergeOnGreenHandOff -Remove) {
+            Write-Host "ship-pr: lifted '$handOffLabel' from PR #$pr -- a live ship is holding it again, so the settle window applies (issue #4791)." -ForegroundColor DarkCyan
+        } else {
+            Write-Warning "could not remove '$handOffLabel' from PR #$pr, so the sweep may merge it without the settle window while this run is still live -- 'gh pr edit $pr --remove-label $handOffLabel' lifts it by hand (issue #4791)."
         }
     }
     if ($script:ShipArmed) {
@@ -2539,6 +2584,14 @@ if ($HandOff -and $clearance.Clearable) {
         try { [void](Complete-RunProgress -Id (Get-RunProgressId -Name 'ship-pr-ci')) } catch { }
     }
     Write-Host "ship-pr: -HandOff -- PR #$pr is armed; merge-on-green merges it and fold-on-merge folds it once the required check is green. Not waiting here." -ForegroundColor Green
+    # THE HAND-OFF LABEL (#4791): no live ship holds this PR from here on, so the sweep needs to know the
+    # settle window has nothing to protect. Never a reason to stop: without it the sweep still finishes the PR.
+    $handOffLabelName = Get-MergeOnGreenHandOffLabel
+    if (Set-ShipMergeOnGreenHandOff) {
+        Write-Host "ship-pr: labelled PR #$pr '$handOffLabelName' -- the sweep merges it as soon as the required check is green, with no settle window (issue #4791)." -ForegroundColor DarkCyan
+    } else {
+        Write-Warning "could not label PR #$pr '$handOffLabelName', so the sweep still finishes it, but only after the settle window -- 'gh pr edit $pr --add-label $handOffLabelName' hands it off by hand (issue #4791)."
+    }
     if (Test-FunctionDefined 'Write-CloseOutReceipt') {
         # FILLED IN, not a template (#4654): the run knows the PR, the issues and the clearance.
         Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests) `

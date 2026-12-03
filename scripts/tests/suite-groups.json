@@ -243,6 +243,7 @@
                                       "find-specialist-mentions.tests.ps1",
                                       "measure-always-on.tests.ps1",
                                       "measure-decision-stops.tests.ps1",
+                                      "measure-prs.tests.ps1",
                                       "measure-session-start.tests.ps1",
                                       "measure-skill.tests.ps1",
                                       "plugin-versions.tests.ps1",

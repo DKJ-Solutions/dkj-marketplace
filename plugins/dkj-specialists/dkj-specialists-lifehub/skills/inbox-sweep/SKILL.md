@@ -124,7 +124,7 @@ delivery is over. After that it is *nothing lasting*.
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
-   #4670).
+   #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
    **On a task card, the facts and the source lines go in the card's page body (in a vault, the file
    body), never in its short text property** (#4497, Ian's manual). That property holds one line: what the owner has to do, or the one
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in

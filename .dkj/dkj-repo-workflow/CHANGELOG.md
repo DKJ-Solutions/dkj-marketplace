@@ -2,7 +2,104 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4791-handoff-skips-settle-window · 20261203-151621Z
+
+A pull request shipped with `ship-pr -HandOff` now carries a second label, `merge-on-green-handoff`, and
+the merge-on-green sweep merges it as soon as its required checks are green, instead of waiting out the
+10-minute settle window first. That window exists to avoid racing a live `ship-pr`, and a hand-off has none
+(#4791 measured 12.9-14.8 min from green to merge on every swept PR). Every other refusal still holds, and a
+live `ship-pr` that arms the PR again lifts the label, so the window comes back when a session is watching.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer who runs an issue sweep sees each handed-off pull request land about ten minutes sooner.
+
+**Score:** 2
+
+#### Pull Request
+
+A handed-off PR skips the merge-on-green settle window
+
+Plugins: dkj-repo-workflow
+
+[PR #4795](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4795)
+
+---
+
+### DEPLOY: feat/4797-lifehub-placement-block · 20261203-145934Z
+
+The rule that a life-hub worker never lands anything in the brain itself, opens no PRs and delivers a complete final message for Ian to place was copied near-verbatim into four life-hub agent defs. It now has one source, `lifehub-placement-boundary`, filled into those four defs only; each role's own tail (the PR hand-off, the references store) stays a local bullet. This prevents the four copies from drifting apart.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Promote the life-hub placement boundary to a shared block
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4798](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4798)
+
+---
+
+### DEPLOY: feat/4792-measure-prs · 20261203-145045Z
+
+A new skill, `measure-prs`, times each recently merged pull request from GitHub data and splits its
+open-to-merge time into CI, forward laps, waiting in line and green-to-merge, with a total per phase. It
+needs only `gh`, writes nothing, and works in a private repo as well.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer who finds merging slow can now see where the minutes go, per pull request, instead of
+guessing. On this repo it showed that two thirds of a PR's time was waiting, not testing.
+
+**Score:** 2
+
+#### Pull Request
+
+A stopwatch for pull requests: measure-prs times each merged PR from GitHub data
+
+Plugins: dkj-repo-workflow
+
+[PR #4796](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4796)
+
+---
+
+### DEPLOY: docs/4782-update-name-starts-with-date · 20261203-143720Z
+
+In a vault, an Update's file name now begins with the date from its own date property
+(`YYYY-MM-DD <what happened>`): Ian's manual states it for every writer of the updates store, with an
+old name renamed through `vault-move` so its links follow, and `inbox-sweep` names a new Update that way.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A lifehub owner's updates folder sorts by date in the file explorer, with no stray names at the end.
+
+**Score:** 2
+
+#### Pull Request
+
+An Update's file name begins with its date: YYYY-MM-DD what happened
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4788](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4788)
+
+---
 
 ### DEPLOY: docs/4780-task-card-is-owners-work · 20261203-142118Z
 
