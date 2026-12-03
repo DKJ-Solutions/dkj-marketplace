@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**14 / 18 minor entries** <!-- pending-tally -->
+**15 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4773-vault-check-script · 20261203-181313Z
+
+A lifehub vault gets its orphan and dead-link check: the new `vault-check` skill reads the vault's
+frontmatter and lists every wikilink whose target file does not exist and every node with no live
+strong link, writing nothing. Onyx names the check as owed in his deliverable and the main thread runs
+it, since he has no shell.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner on a markdown vault now learns which notes hang loose in the brain and which links point
+nowhere, a check that until now silently never ran there.
+
+**Score:** 3
+
+#### Pull Request
+
+A lifehub vault-check script lists dead wikilinks and orphan nodes
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4775](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4775)
+
+---
 
 ### DEPLOY: fix/4809-inbox-sweep-decision-label · 20261203-164622Z
 
