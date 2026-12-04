@@ -39,21 +39,37 @@
 
 ### PLAN
 
+Issue #4837: `claim-issue.ps1 -Candidates` died on `origin/merge-batch/47310860123-1`, a branch the
+merge-on-green batch lap (#4789) pushes. `Get-RemoteIssueBranches` cast the number after the prefix with
+`[int]`, and a run id does not fit. The same cast sat in `Get-ParkingWaitReferences` for a `#`-number in a
+parking clause (the #4822 class: a Shopify theme id).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-RemoteIssueBranches` parses the number with `[int]::TryParse` and skips a ref that does not fit
+- [x] `Get-ParkingWaitReferences` does the same for a `#`-number in the clause
+- [x] both changes made in `scripts/lib/claim-issue-lib.ps1` and its plugin mirror, byte-identical
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: a `merge-batch/<run-id>-1` ref beside an issue branch, and a `#`-number past Int32 in a parking clause -- 800 passed, 0 failed
+- [x] `claim-issue.ps1 -Candidates` against the live tracker, with both `merge-batch/` branches on origin: lists every open issue again
+
 ### DEPLOY: fix/4837-merge-batch-int-overflow
 
-**Score:**
+A sweep could not start while merge-on-green had a batch branch on origin: `claim-issue -Candidates`
+read `merge-batch/<run-id>-1` as an issue branch and crashed casting the eleven-digit run id to an Int32.
+It now skips a number past Int32, there and in a parking clause's `#`-numbers (#4837).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A sweep in a consumer that takes the batch lap, or one whose park reason cites a Shopify theme id,
+stops crashing at step 1.
+
+**Score:** 2
 
 #### Pull Request
 
 claim-issue -Candidates survives a merge-batch/<run-id> branch
-

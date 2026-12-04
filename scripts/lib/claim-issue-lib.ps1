@@ -2453,10 +2453,13 @@ function Get-RemoteIssueBranches {
         $name = $ref.Substring($prefix.Length)
         $m = [regex]::Match($name, '^[^/]+/(?<n>\d+)(-|$)')
         if (-not $m.Success) { continue }
+        # A number past Int32 is never an issue: merge-on-green's batch lap pushes merge-batch/<run-id>-1 (#4837).
+        $issueNo = 0
+        if (-not [int]::TryParse($m.Groups['n'].Value, [ref]$issueNo)) { continue }
         $unix = [long]0
         [void][long]::TryParse($fields[2].Trim(), [ref]$unix)
         [pscustomobject]@{
-            Issue      = [int]$m.Groups['n'].Value
+            Issue      = $issueNo
             Branch     = $ref
             Author     = $fields[1].Trim()
             CommitUnix = $unix
@@ -3235,7 +3238,9 @@ function Get-ParkingWaitReferences {
         $local = [regex]::Replace($clause, $crossRepo, ' ')
         # Not after a name: `dkj-recipes#29` is another repo's number with its owner left off, never this one's.
         foreach ($n in [regex]::Matches($local, '(?<![\w.-])#(\d+)')) {
-            $v = [int]$n.Groups[1].Value
+            # A '#'-number past Int32 (a Shopify theme id) is no issue of this repo's (#4837, as #4822).
+            $v = 0
+            if (-not [int]::TryParse($n.Groups[1].Value, [ref]$v)) { continue }
             if (-not $issues.Contains($v)) { $issues.Add($v) }
         }
         foreach ($b in [regex]::Matches($local, '(?<![\w#/.-])[A-Za-z0-9][\w.-]*/[\w./-]*[\w-]')) {
