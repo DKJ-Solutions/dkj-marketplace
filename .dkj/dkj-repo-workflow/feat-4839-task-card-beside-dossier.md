@@ -39,19 +39,44 @@
 
 ### PLAN
 
+Inbound #4839: a life hub places each task card beside its first dossier instead of in an area/year
+subfolder of the Tasks store. Made generic and opt-in: a store may declare a placement beside a related
+row (relation, target store, identifying property) in its settings; undeclared, nothing changes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new bullet *A store may place its rows beside a related row* (#4839) -- the
+  declaration, the write (beside the first target, folder-note case, flat otherwise), the read (own
+  folder plus every file carrying the identifying property under the target store), readers of the
+  target store skip such files, no year grouping.
+- [x] `task-phases`, `inbox-sync`, `tasks-to-dossier`, `someday-round`, `agenda` read placed cards;
+  `inbox-sync` and `task-phases` write a new card beside its dossier; `tasks-to-dossier`'s completion
+  line links the card's actual path.
+- [x] `vault-schema.md`: a placed row takes its own store's schema file, never the dossier folder's.
+- [x] Dossier-store readers (`dossier-wordcount`, `inbox-sync`'s dossier lookup) skip a placed card.
 
 ### TEST
 
+- [x] Docs only, no script changed; the diff was read against the issue's four asks. The gates run in
+  `ship-pr`.
+
 ### DEPLOY: feat/4839-task-card-beside-dossier
 
-**Score:**
+A life hub can now keep each task card beside the dossier it belongs to, instead of in an area or
+year subfolder of the Tasks folder. The hub declares the placement in its settings (the dossier
+relation, the dossier store, and the done property that marks a card wherever it sits). From then on
+`inbox-sync` and `task-phases` write a new card next to its first dossier, every task skill also finds
+cards that sit there, dossier readers skip them, and `tasks-to-dossier` links a finished card at its
+actual path. A hub that declares nothing works as before. The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4839).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
