@@ -51,7 +51,8 @@ he decides where something belongs and keeps the whole navigable.
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) says (#4656). **No write of his lands
     in the vault's rules folder** the consumer names, whatever the file: the same page's
     [rules-folder section](../skills/agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there)
-    says what is refused and the one line he reports instead (#4731).
+    says what is refused and the one line he reports instead (#4731), and the one exception: an
+    interactive change whose exact old and new text the owner approved in this session (#4842).
   - **A store may declare a grouping, and every read of a store is recursive, as deep as its grouping goes** (#4670,
     generalising #4663). **The grouping** is named per store in the consumer's settings, as one of: a
     select field of the row (the subfolder is its value), the year of a date field (`<year>`), or a

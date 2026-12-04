@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Inbound #4842, decided by the owner on 2026-12-04 (adopt the valve): the #4731 rules-folder guardrail
+keeps refusing every skill and scheduled run, and gains one exception for an interactive specialist write
+the owner approved in the session, under four conditions.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `vault-schema.md`, *The rules folder*: the four-condition exception (interactive only, exact change
+  approved by the owner in their own words in the session, text not copied from an imported source, only
+  the approved lines), why it does not reopen #4731, and the consumer's detection as backstop. Heading
+  kept, so the anchor cited by five files (the 8.4.0 notes among them) still resolves.
+- [x] Ian's manual: the rules-folder line names the exception.
 
 ### TEST
 
+- [x] Docs only, no script changed; the diff was read against the issue's four conditions. The skill
+  pages that say a skill never writes there (`vault-move`, `dossier-wordcount`) stay true. The gates run
+  in `ship-pr`.
+
 ### DEPLOY: feat/4842-rules-folder-approved-write
 
-**Score:**
+A life hub's specialist may now edit a file in the vault's rules folder in an interactive session, but
+only the exact change the owner was shown and approved in their own words in that session, written by
+the session or the owner rather than copied from mail or the web, and nothing beyond the approved lines.
+Skills and scheduled tasks are still refused there, as before. This saves the owner pasting rule edits by
+hand after, for example, renaming vault folders. The rule is in
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there) (#4842).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 

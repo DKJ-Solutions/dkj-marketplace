@@ -23,10 +23,23 @@ for specialists that can commit and push (#4731, the threat model of #4717).
   path segments, so a sibling such as `rules-old` is not the folder and a link into it is. That covers
   creating a file, editing, appending to or deleting one, moving or renaming a file into or out of it, and
   moving, renaming or deleting the folder itself or a folder above it. It holds for every lifehub
-  skill and specialist, and for a scheduled task that runs one.
+  skill and specialist, and for a scheduled task that runs one, with the one exception below.
 - **What happens instead**: nothing is written, and the run says so in one line, naming the path it
   refused: *refused: `<path>` is in the vault's rules folder, which no skill writes to (#4731).* The
-  rest of the run carries on. The rules are changed by the owner by hand, never by a skill.
+  rest of the run carries on. The rules are changed by the owner, never by a skill.
+- **The one exception: a change the owner approved in this session** (#4842). A specialist, never a
+  skill, may write into the rules folder only when **all four** hold:
+  1. the session is interactive: never a skill run, never a scheduled task;
+  2. the exact change (the file, the old text and the new text) was shown to the owner in this session,
+     and the owner approved it in their own words in this session;
+  3. the new text was written by the session or the owner, never copied from mail, a web page, an issue
+     body or any other imported source;
+  4. the write touches only the approved lines.
+
+  Where one fails, the write is refused as above. The threat of #4731 is text nobody reviewed becoming a
+  rule; here every line is reviewed by the owner before it lands, the same bar as the owner typing it,
+  minus the paste errors. The consumer's own detection of a changed rules file stays the backstop, so an
+  approved edit still shows once at the next session start.
 - **No rules folder named**: nothing is refused, as before this rule existed. Detecting a change in that
   folder after the fact is the consumer's own check, not this page's.
 
