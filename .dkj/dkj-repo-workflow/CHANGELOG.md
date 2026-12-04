@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**10 / 11 minor entries** <!-- pending-tally -->
+**11 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4834-story-title-names · 20261204-113308Z
+
+Ian's naming rule now separates story pages from containers: where a life hub tells the two apart, a story page may be named like the title of a book or film, while roots and overview pages keep the two-word cap. Existing stories get their title only when Ian touches them anyway, through `vault-move`, so no link breaks.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub owner can now read from a page's name alone whether it is a story or a container, and the hub's own bridge rule can go once this release is installed.
+
+**Score:** 3
+
+#### Pull Request
+
+A story page may be named like a book or film title; containers keep the two-word cap
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4835](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4835)
+
+---
 
 ### DEPLOY: feat/4816-gifts-view-embed · 20261204-110422Z
 
