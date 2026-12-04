@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4829-move-scripts-pin · 20261204-105030Z
+
+A store's Asana workflows load the shared scripts at a pinned release, and until now nothing moved that pin, because Dependabot does not read it. So a store kept running whatever release it was last set up with. smartwatchbanden was still on v7.3.0 under plugin v8.5.0, and the renamed `— Claude Code automation 🤖` header never reached its closed messages. Every session start in a store now reports a pin older than the plugin, and `move-scripts-pin` (in `adopt-dkj-repo-workflow-bwj` step 1) moves it to the running release in one command. It changes only the pin line, and a copy that differs from the template in other ways is left for the maintainer.
+
+**Score:** 4
+
+#### What makes this deploy extra special
+
+The session check used to ignore the pin on purpose, so that a pin would never be read as a stale copy, and that made a pin left behind invisible. The pin's definition is now one lib that the hook and the script share.
+
+**Score:** 2
+
+#### Pull Request
+
+A store's pinned scripts ref is moved by a script and reported when behind
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4833](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4833)
+
+---
 
 ### DEPLOY: fix/4822-oversize-hash-number · 20261204-104029Z
 
