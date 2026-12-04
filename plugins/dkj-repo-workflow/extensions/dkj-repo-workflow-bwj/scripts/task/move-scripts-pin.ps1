@@ -74,6 +74,8 @@ $Workflows = @('asana-closed-message', 'asana-prio-label', 'asana-open-section')
 function Resolve-TagCommit {
     <# The commit tag v<Version> points at, read from the source repo, or '' when the read fails. #>
     param([string]$Tag)
+    # Under the script's 'Stop', a line git writes on stderr would throw before $LASTEXITCODE is read.
+    $ErrorActionPreference = 'Continue'
     $out = @(& git ls-remote $SourceRepoUrl "refs/tags/$Tag" "refs/tags/$Tag^{}" 2>$null)
     if ($LASTEXITCODE -ne 0) { return '' }
     $plain = ''; $peeled = ''
