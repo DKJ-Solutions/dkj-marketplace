@@ -27,6 +27,12 @@
       2. each is identical to its template, line endings and the shared-scripts 'ref:' pin aside -- git
          may check a file out with CRLF, and the pin names the release it was placed from (#4351). Beside
          it, a .github/scripts/asana-*.ps1 copy the pre-#4351 workflow ran is reported as left behind;
+      2b. the pin itself names no release older than this plugin's own version (#4829). Measured in
+         smartwatchbanden, December 4, 2026: all three workflows still pinned v7.3.0 under plugin v8.5.0,
+         so the renamed automation header never reached its closed messages. Dependabot does not move a
+         'with: ref:' input, and the comparison above ignores the pin by design, so nothing said so. A
+         pin naming no release ('main', a SHA without its '# vX.Y.Z') is not judged. The pin's
+         definition is scripts/lib/scripts-pin-rules.ps1, shared with move-scripts-pin, which moves it;
       3. an ASANA_PAT secret is visible to the repo, as a repo secret or an organisation secret;
       4. scripts/repo-config.ps1 defines Get-ResolvesExemptMatchers (#2959) -- the seam dkj-repo-workflow's
          resolves gate reads to refuse `Closes #<n>` on an Asana-linked issue (#2120). Without it a merge
@@ -96,7 +102,7 @@
     IT NEVER BLOCKS. Always exit 0, and silent when everything is in place, like every session check in
     this family. A finding is an [ERROR] line because that is what the family forwards to the transcript.
 
-    Read-only: it reads up to three workflows, their templates, three retired script paths, scripts/repo-config.ps1 as TEXT for finding 4, the
+    Read-only: it reads up to three workflows, their templates, this plugin's own plugin.json, three retired script paths, scripts/repo-config.ps1 as TEXT for finding 4, the
     origin URL and (through gh) two secret NAME lists, two pull-request lists and the open issues. The one
     exception to reading the config as text is finding 6's reach label, read through asana-mirror-gate's
     Get-ProjectMirrorLabel (Get-AsanaMirrorLabel, else Get-ReachLabel, #4665) -- the definition guard-asana-mirror and asana-link-pickupcheck already run on
@@ -133,6 +139,9 @@
 .PARAMETER SessionCacheRootOverride
     (For tests) The session cache folder instead of the per-user one.
 
+.PARAMETER PluginVersionOverride
+    (For tests) This plugin's version ('X.Y.Z') instead of the one in its own plugin.json (#4829).
+
     Pure ASCII (repo convention for .ps1).
 #>
 [CmdletBinding()]
@@ -144,7 +153,8 @@ param(
     [string]$PullDataOverride = '',
     [ValidateRange(0, 50)][int]$PrepWaitSeconds = 20,
     [string]$SessionIdOverride = '',
-    [string]$SessionCacheRootOverride = ''
+    [string]$SessionCacheRootOverride = '',
+    [string]$PluginVersionOverride = ''
 )
 
 Set-StrictMode -Version Latest
@@ -189,15 +199,16 @@ function Get-NormalizedText {
     return ([System.IO.File]::ReadAllText($Path) -replace "`r`n", "`n")
 }
 
-function Get-PinNeutralText {
-    <#
-        A workflow's text with the shared-scripts pin taken out (#4351): the template carries
-        'ref: @@SCRIPTS_REF@@', a placed copy carries 'ref: <sha> # vX.Y.Z' (or a bare tag, or main where
-        the release could not be read), and only that line may differ. Any other 'ref:' line is compared
-        as it stands.
-    #>
-    param([string]$Path)
-    return ((Get-NormalizedText $Path) -replace '(?m)^([ \t]*ref:)[ \t]*(?:@@SCRIPTS_REF@@|[0-9a-f]{40}(?:[ \t]*#[^\n]*)?|v\d+\.\d+\.\d+|main)[ \t]*$', '$1 <pin>')
+function Get-RunningPluginVersion {
+    <# This plugin's own version from its manifest, as a [version], or $null where it cannot be read (#4829). #>
+    param([string]$Override)
+    try {
+        $raw = if ($Override) { $Override }
+               else { ([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\.claude-plugin\plugin.json')) | ConvertFrom-Json).version }
+        $m = [regex]::Match([string]$raw, '^\s*(\d+\.\d+\.\d+)\s*$')
+        if ($m.Success) { return [version]$m.Groups[1].Value }
+    } catch { }
+    return $null
 }
 
 function Wait-TrunkSyncPrep {
@@ -379,6 +390,10 @@ try {
     Wait-TrunkSyncPrep -Seconds $PrepWaitSeconds -SessionId $SessionIdOverride -CacheRoot $SessionCacheRootOverride
 
     $remedy = "Run the 'adopt-dkj-repo-workflow-bwj' skill"
+    # The pin's one definition, shared with move-scripts-pin (#4829).
+    . (Join-Path $PSScriptRoot '..\scripts\lib\scripts-pin-rules.ps1')
+    $running = Get-RunningPluginVersion -Override $PluginVersionOverride
+    $behind = @()
     # One group per workflow, so a finding names the files of ONE workflow and says what that workflow's
     # absence costs (#2945 added the second). Repos is the workflow's reach (#3518).
     $groups = @(@(
@@ -412,7 +427,12 @@ try {
             # comparison, and no line blaming the store for it.
             if (-not (Test-Path -LiteralPath $templateFile -PathType Leaf)) { continue }
             # The pin line is the store's own (#4351): the template cannot know which release it was placed from.
-            if ((Get-PinNeutralText $repoFile) -cne (Get-PinNeutralText $templateFile)) { $stale += $p.Repo }
+            $placed = Get-NormalizedText $repoFile
+            if ((Get-PinNeutralText $placed) -cne (Get-PinNeutralText (Get-NormalizedText $templateFile))) { $stale += $p.Repo }
+            # FINDING 2b (#4829): the pin itself. Nothing else moves it, so a pin older than this plugin means
+            # the store's CI still runs the scripts of that older release. A pin naming no release is not judged.
+            $pinned = Get-ScriptsPinVersion -Text $placed
+            if ($running -and $pinned -and $pinned -lt $running) { $behind += "$($p.Repo) (v$pinned)" }
         }
 
         # The script the workflow used to run from the store's own tree (#4351). A placed workflow fetches it
@@ -434,6 +454,13 @@ try {
                 "$remedy (step 1 diffs an existing copy against the template, and taking the difference is " +
                 "the maintainer's call).")
         }
+    }
+    if ($behind.Count -gt 0) {
+        Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug pins the shared Asana scripts to an older release than this " +
+            "plugin (v$running): $($behind -join ', '). Its CI still runs that release's scripts, so a fix or a " +
+            "changed colleague-facing message since then has not reached it, and Dependabot does not move a " +
+            "'with: ref:' pin. On a branch, run the 'adopt-dkj-repo-workflow-bwj' skill's move-scripts-pin " +
+            "(step 1), which moves the ref: line to v$running.")
     }
 
     $secrets = if ($null -ne $SecretNamesOverride) { , @($SecretNamesOverride) } else { Get-VisibleSecretNames -Slug $slug }

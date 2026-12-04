@@ -73,10 +73,12 @@ function New-PullData {
 
 function Invoke-Hook {
     <# ONE secret name: -File does not split a comma list into a [string[]], so two names would arrive as one. #>
-    param([string]$Root, [string]$Slug, [string]$Secret, [string]$Pulls = $script:NoPulls)
+    # -PluginVersion defaults below every fixture pin, so only the #4829 cases see a pin behind the plugin.
+    param([string]$Root, [string]$Slug, [string]$Secret, [string]$Pulls = $script:NoPulls, [string]$PluginVersion = '7.0.0')
     $hookArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Hook,
         '-RepoRootOverride', $Root, '-TemplateRootOverride', $Templates, '-RepoSlugOverride', $Slug,
-        '-SecretNamesOverride', $Secret, '-PullDataOverride', $Pulls, '-PrepWaitSeconds', '0')
+        '-SecretNamesOverride', $Secret, '-PullDataOverride', $Pulls, '-PrepWaitSeconds', '0',
+        '-PluginVersionOverride', $PluginVersion)
     $out = & powershell @hookArgs 2>&1 | ForEach-Object { "$_" }
     return [pscustomobject]@{ Text = ($out -join "`n"); Code = $LASTEXITCODE }
 }
@@ -113,6 +115,27 @@ try {
     $badPin = New-Store -Label 'pin-bad' -Copy -Pin 'some-branch'
     $r = Invoke-Hook -Root $badPin -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT'
     Assert-True ($r.Text -match 'asana-closed-message\.yml in BWJ-Development/smartwatchbanden differs') 'a ref: that is no release pin is not waved through'
+
+    # A PIN BEHIND THE PLUGIN (#4829): the measured case, v7.3.0 placed under plugin v8.5.0.
+    $old = New-Store -Label 'pin-behind' -Copy
+    $r = Invoke-Hook -Root $old -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -PluginVersion '8.5.0'
+    Assert-True ($r.Text -match 'smartwatchbanden pins the shared Asana scripts to an older release than this plugin \(v8\.5\.0\)') 'a pin older than the plugin is reported (#4829)'
+    Assert-True ($r.Text -match 'asana-closed-message\.yml \(v7\.3\.0\), \.github/workflows/asana-prio-label\.yml \(v7\.3\.0\), \.github/workflows/asana-open-section\.yml \(v7\.3\.0\)') 'naming every behind workflow with its release'
+    Assert-True ($r.Text -match 'move-scripts-pin') 'and the script that moves it'
+    Assert-True (@([regex]::Matches($r.Text, 'pins the shared Asana scripts')).Count -eq 1) 'on one line, not one per workflow'
+    Assert-True ($r.Text -notmatch 'differs from the template') 'and the pin alone is still no stale copy'
+    $r = Invoke-Hook -Root $old -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -PluginVersion '7.3.0'
+    Assert-True ($r.Text.Trim() -eq '') 'a pin on the running release is silent'
+    $ahead = New-Store -Label 'pin-ahead' -Copy -Pin '0123456789abcdef0123456789abcdef01234567 # v9.0.0'
+    $r = Invoke-Hook -Root $ahead -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -PluginVersion '8.5.0'
+    Assert-True ($r.Text.Trim() -eq '') 'a pin ahead of the plugin is silent (the store updated first)'
+    foreach ($pin in @('main', '0123456789abcdef0123456789abcdef01234567 # ahead of v8.0.0; move to the next release')) {
+        $unjudged = New-Store -Label ('pin-unjudged-' + ($pin.Length)) -Copy -Pin $pin
+        $r = Invoke-Hook -Root $unjudged -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -PluginVersion '8.5.0'
+        Assert-True ($r.Text -notmatch 'pins the shared Asana scripts') "a pin naming no release ('$($pin.Substring(0, [Math]::Min(12, $pin.Length)))...') is not judged"
+    }
+    $r = Invoke-Hook -Root $old -Slug 'BWJ-Development/phone-factory' -Secret 'ASANA_PAT' -PluginVersion '8.5.0'
+    Assert-True ($r.Text -match 'asana-closed-message\.yml \(v7\.3\.0\)\.' -and $r.Text -notmatch 'asana-prio-label\.yml \(v') 'phone-factory is held to its one workflow'
 
     # THE RETIRED COPIES (#4351): a .github/scripts/ copy left behind is reported per workflow.
     $legacy = New-Store -Label 'legacy' -Copy -Legacy
@@ -420,7 +443,7 @@ try {
     $hookArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Hook, '-RepoRootOverride', $late,
         '-TemplateRootOverride', $Templates, '-RepoSlugOverride', 'BWJ-Development/xoxowildhearts',
         '-SecretNamesOverride', 'ASANA_PAT', '-PullDataOverride', $script:NoPulls, '-PrepWaitSeconds', '20',
-        '-SessionIdOverride', $sid, '-SessionCacheRootOverride', $cacheRoot)
+        '-SessionIdOverride', $sid, '-SessionCacheRootOverride', $cacheRoot, '-PluginVersionOverride', '7.0.0')
     $job = Start-Job -ScriptBlock { param($a) & powershell @a 2>&1 | ForEach-Object { "$_" } } -ArgumentList (, $hookArgs)
     Start-Sleep -Seconds 3
     $synced = New-Store -Label 'late' -Copy

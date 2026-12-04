@@ -58,14 +58,19 @@ Nothing moved the ref: pin in a store's placed Asana workflows (Dependabot does 
 
 - [x] `move-scripts-pin.tests.ps1` (new, 22 asserts): the rules, the measured v7.3.0 to v8.5.0 move (only the pin changes), CRLF kept, `-DryRun`, a differing copy left and then taken with `-TakeTemplate`, bad input refused.
 - [x] `closed-message-sessioncheck.tests.ps1`: pin behind, on, and ahead of the plugin, unjudged pins, phone-factory's one workflow (106 asserts, green).
+- [x] Reviewed by Victor, Sebastian and Edith. Taken: every pin line must already match before "already current"; `-Commit` checked case-sensitively and anchored at `\z`; a BOM is kept; exit codes documented; "no single release" wording. Declined: a tag with no peeled line, because `ls-remote` asked for `^{}` returns it for every annotated tag.
 
 ### DEPLOY: fix/4829-move-scripts-pin
 
-**Score:**
+A store's Asana workflows load the shared scripts at a pinned release, and until now nothing moved that pin, because Dependabot does not read it. So a store kept running whatever release it was last set up with. smartwatchbanden was still on v7.3.0 under plugin v8.5.0, and the renamed `— Claude Code automation 🤖` header never reached its closed messages. Every session start in a store now reports a pin older than the plugin, and `move-scripts-pin` (in `adopt-dkj-repo-workflow-bwj` step 1) moves it to the running release in one command. It changes only the pin line, and a copy that differs from the template in other ways is left for the maintainer.
+
+**Score:** 4
 
 #### What makes this deploy extra special
 
-**Score:**
+The session check used to ignore the pin on purpose, so that a pin would never be read as a stale copy, and that made a pin left behind invisible. The pin's definition is now one lib that the hook and the script share.
+
+**Score:** 2
 
 #### Pull Request
 
