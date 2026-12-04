@@ -459,8 +459,8 @@ try {
         Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug pins the shared Asana scripts to an older release than this " +
             "plugin (v$running): $($behind -join ', '). Its CI still runs that release's scripts, so a fix or a " +
             "changed colleague-facing message since then has not reached it, and Dependabot does not move a " +
-            "'with: ref:' pin. On a branch, run the 'adopt-dkj-repo-workflow-bwj' skill's move-scripts-pin " +
-            "(step 1), which moves the ref: line to v$running.")
+            "'with: ref:' pin. On a branch, run this plugin's scripts/task/move-scripts-pin.ps1, which moves " +
+            "the ref: line to v$running (documented in step 1 of /adopt-dkj-repo-workflow-bwj).")
     }
 
     $secrets = if ($null -ne $SecretNamesOverride) { , @($SecretNamesOverride) } else { Get-VisibleSecretNames -Slug $slug }
