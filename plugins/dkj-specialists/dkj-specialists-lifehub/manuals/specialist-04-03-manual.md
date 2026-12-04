@@ -476,7 +476,9 @@ he decides where something belongs and keeps the whole navigable.
   - **Consistency**: a card that has a milestone carries that milestone's dossier. Where the two
     differ, the milestone wins and Ian corrects the card's dossier.
   - **A contact moment is a structured Update** (#4559). Where the updates store carries contact
-    fields, an Update that records contact with the person a dossier is about fills them: **one-on-one**
+    fields, an Update that records contact with a person fills them (it links that person's People
+    page in the updates store's person field, beside Dossier for the story, where the hub keeps a
+    People store, #4819, #4820): **one-on-one**
     (yes, or a group), **initiative** (the owner, the other person, or mutual) and **feeling** (how the
     owner felt, in the owner's own words). A field the owner did not state stays empty, never guessed,
     and the feeling stays in its field, out of the observed text. An Update that is not about contact

@@ -24,11 +24,16 @@ are optional. Without them, step 3 creates no card and says so in one line.
 
 For the gift steps (step 2 and step 4, #4758) it reads, where the settings name them, the **gift-ideas
 store** (a Notion data source or a vault folder), its **person relation** (the key that links an idea to
-the person dossier), its **status** key with the values for *idea*, *favourite*, *bought*, *given* and
+the person's page: their People page where the hub keeps a People store, otherwise their dossier), its **status** key with the values for *idea*, *favourite*, *bought*, *given* and
 *dropped*, its **given-on** date key, and optionally its **occasion relation** (a key that links an idea
 to an Agenda row) and the **gift occasions** beyond birthdays (Agenda rows by their Wat, such as a
 holiday). Every name is the owner's, never assumed. Without a gift-ideas store, both gift steps are
 skipped, said in one line.
+
+**Where the settings name the Agenda's person field and a People store** (#4820, the People store is
+#4819 in Ian's manual), the person a row is about is the **People page that field links**, not a dossier
+found by name: steps 2 and 3 follow that link. Without the two, or on a row whose person field is
+empty, the person is looked up by `Wie` as before.
 
 **The Agenda lives in a Notion database or in a markdown vault folder** (one file per row, the columns
 as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings found, or no access to the
@@ -36,7 +41,8 @@ store they name (no Notion connector, or a vault folder that is not there): stop
 line.** Never guess a database or a folder.
 
 The Agenda columns, by their default names: Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen),
-Dossier, Notitie, and the `agenda-sync` columns Google ID and Vervallen. **Each is read and written under
+Dossier, Notitie, the `agenda-sync` columns Google ID and Vervallen, and the person field where the
+settings name one. **Each is read and written under
 the name the settings give it, the same contract `agenda-sync` uses** (#4747); a column the settings do
 not name keeps its default name. This page uses the default names throughout. **A column that no row
 carries under its name is said in one line** rather than read as empty, so a renamed lead-time column
@@ -65,15 +71,17 @@ or a birth year in `Notitie`, only when one is there).
 
 Look up what Notion already knows before proposing anything:
 
-- **A person (`Wie`):** `notion-search` for that name in the hub (preferences, earlier presents, a
-  dossier of their own). Say what you found and where.
+- **A person:** where the row's person field links a People page, read that page (preferences,
+  earlier presents, their wish list). Otherwise search the hub for the name in `Wie` (`notion-search`,
+  or the vault's file names and aliases): a People page, or a dossier of their own. Say what you found
+  and where.
 - **A dossier (`Dossier`):** fetch the page with `notion-fetch` and name the open points that must be
   done before that date.
 
 - **A gift occasion** (a birthday, or a row the settings list as a gift occasion), where the settings
   name a gift-ideas store: read the ideas linked to it, by the occasion relation where the store has
-  one, and otherwise by the person relation pointing at the dossier of the row's `Wie` (its title or an
-  alias, #4745). **With no idea in *favourite* or *bought*, the action is to think of one**: name the
+  one, and otherwise by the person relation pointing at the row's person: the People page its person
+  field links, or else the page or dossier of the row's `Wie` (its title or an alias, #4745). **With no idea in *favourite* or *bought*, the action is to think of one**: name the
   ideas still in *idea* if there are any, and offer the concept developer (Iris) for a fresh set.
 
 Then propose **one** concrete action with a moment, e.g. *"order the present before 7 November, because
@@ -88,11 +96,13 @@ back at once, without asking first:
   a new file named by `agenda-sync`'s file-name pattern, following
   *A vault write stays in its folder, and foreign text stays one value* in
   [Ian's manual](../../manuals/specialist-04-03-manual.md), #4639), with Wat,
-  Datum, Jaarlijks, Wie and where known Vooraf (dagen), Dossier and Notitie. A row with a time or a
+  Datum, Jaarlijks, Wie and where known Vooraf (dagen), Dossier, the person field and Notitie. A row with a time or a
   place belongs in Google Calendar first; that is `agenda-sync`'s, so say so rather than writing both.
-- **A present idea, or what was given:** in that row's `Notitie`, or on the person's dossier page, at
-  the top of the heading it belongs to (newest first, #4379). A write to a dossier page ends with its recount through
-  [`dossier-wordcount`](../dossier-wordcount/SKILL.md) (mode 1).
+- **A present idea, or what was given:** in that row's `Notitie`, or on the person's page (the People
+  page the person field links, #4820; otherwise their dossier), at the top of the heading it belongs to
+  (newest first, #4379). A write to a dossier page ends with its recount through
+  [`dossier-wordcount`](../dossier-wordcount/SKILL.md) (mode 1); a People page is no dossier and is not
+  recounted (#4819).
 - **An accepted action becomes a card in Tasks** (#4279). When the owner accepts the action proposed in
   step 2, create one page in the Tasks data source the settings name. Its title is the action, in the
   language the settings name. Its deadline is the action's moment. Its relation (the one the settings

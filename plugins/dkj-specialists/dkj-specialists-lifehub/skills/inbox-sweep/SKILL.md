@@ -36,7 +36,11 @@ first, then Notion) and read it before anything else. It names:
   owner's decision;
 - where **AI posts** go: the AI dossier (in Notion or in the vault), and the skill that collects them, if the consumer has one;
 - the **language** rows, notes and the report are written in;
-- the **order** the inbox is processed in, if the owner keeps one (otherwise the default in step 1).
+- the **order** the inbox is processed in, if the owner keeps one (otherwise the default in step 1);
+- optionally, the updates store's **person field** and the **People store** (#4820): a list field
+  beside Dossier that links the People page of the person an Update is about, where the hub keeps
+  people in a People store (Ian's manual, #4819). Without them, an Update links only its dossier, as
+  before.
 
 **No settings found, or no Gmail or Google Calendar connector, or no access to a store the settings
 name (no Notion connector where a destination is in Notion, or a vault folder that is not there): stop
@@ -127,6 +131,11 @@ delivery is over. After that it is *nothing lasting*.
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
    #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
+   **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
+   the settings name the person field (#4820): the person field links their People page, found by its
+   title or an alias in the People store, and Dossier links the story it belongs to, or stays empty
+   when there is none. A person with no People page gets none from the sweep (a page comes from the
+   owner's ring, #4779): the field stays empty and the report names the person once.
    **On a task card, the facts and the source lines go in the card's page body (in a vault, the file
    body), never in its short text property** (#4497, Ian's manual). That property holds one line: what the owner has to do, or the one
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in
