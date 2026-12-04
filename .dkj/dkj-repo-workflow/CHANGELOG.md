@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4816-gifts-view-embed · 20261204-110422Z
+
+The lifehub's information-architect manual now says a person page's gifts section embeds one per-person view of the gift-ideas store, filtered on the page it sits in, so a person's ideas appear there without a list kept by hand, and Ian adds that section when he creates a person page ([#4816](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4816)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner no longer keeps the gifts-embed rule locally; Ian adds the section from the shared manual.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a person page's gifts section embeds a per-person view of the gift-ideas store
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4828](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4828)
+
+---
 
 ### DEPLOY: fix/4829-move-scripts-pin · 20261204-105030Z
 
