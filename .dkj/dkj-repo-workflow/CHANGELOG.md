@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**1 / 3 minor entries** <!-- pending-tally -->
+**1 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4842-rules-folder-approved-write · 20261204-155500Z
+
+A life hub's specialist may now edit a file in the vault's rules folder in an interactive session, but
+only the exact change the owner was shown and approved in their own words in that session, written by
+the session or the owner rather than copied from mail or the web, and nothing beyond the approved lines.
+Skills and scheduled tasks are still refused there, as before. This saves the owner pasting rule edits by
+hand after, for example, renaming vault folders. The rule is in
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there) (#4842).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+A specialist may write into the rules folder on the owner's in-session approval
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4844](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4844)
+
+---
 
 ### DEPLOY: feat/4841-owner-words-in-owner-area · 20261204-153504Z
 
