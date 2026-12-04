@@ -98,14 +98,12 @@ try {
     Write-Host 'The calibrated factor' -ForegroundColor Cyan
 
     $f = Get-CalibratedCharsPerToken
-    Assert-Equal 3.12 $f.Value 'the factor is the calibrated median, not the retired 3.70'
+    Assert-Equal 2.75 $f.Value 'the factor is the always-on aggregate (#4821), not the retired 3.12 or 3.70'
     Assert-True ($f.Basis -match 'count_tokens') 'the factor carries its provenance'
     Assert-True ($f.Caveat -match 'ESTIMATE') 'the factor carries the estimate caveat'
-    # 1000 / 3.12 = 320.5, so this rounds UP. The first draft asserted 320 and was simply wrong; pinned
-    # at 321 rather than loosened, because a rounding rule is exactly the kind of thing worth fixing in
-    # place once so it never drifts.
-    Assert-Equal 321 (ConvertTo-EstimatedTokens -Bytes 1000 -CharsPerToken 3.12) '1000 B is ~321 tokens at 3.12'
-    Assert-Equal 3205 (ConvertTo-EstimatedTokens -Bytes 10000) 'the default factor is the calibrated one'
+    # 1000 / 2.75 = 363.6, so this rounds UP to 364; 10000 / 2.75 = 3636.4 rounds down to 3636.
+    Assert-Equal 364 (ConvertTo-EstimatedTokens -Bytes 1000 -CharsPerToken 2.75) '1000 B is ~364 tokens at 2.75'
+    Assert-Equal 3636 (ConvertTo-EstimatedTokens -Bytes 10000) 'the default factor is the calibrated one'
 
     Write-Host ''
     Write-Host 'Invariant formatting -- pinned under a comma-decimal culture' -ForegroundColor Cyan
@@ -520,7 +518,7 @@ try {
     Assert-Equal 0 $LASTEXITCODE 'the script exits 0 -- it reports, it does not gate'
     Assert-True ($text -match 'MEASUREMENT') 'the output states that bytes are a measurement'
     Assert-True ($text -match 'ESTIMATE') 'the output states that tokens are an estimate'
-    Assert-True ($text -match '3\.12') 'the output names the factor with a decimal point'
+    Assert-True ($text -match '2\.75') 'the output names the factor with a decimal point'
     Assert-True ($text -notmatch 'reaches a verdict') 'the output does not claim a verdict'
 
     $outDocs = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script -Documents 2>&1

@@ -2,7 +2,58 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4817-ian-avoid-chase-taste · 20261204-095425Z
+
+Ian's manual places two things differently in a life hub. In a hub whose roots are basic needs, each
+root dossier carries two headings, Avoid and Chase, with a trigger under Avoid (#4817). And what the
+owner has watched or heard is a row in the hub's taste table, no longer a separate collection database.
+A trip made is an archived dossier, and an idea for one goes under Inspirations (#4525, #4817).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose hub keeps a separate collection layer sees Ian stop adding to it. Records go to
+the taste tables instead, and that user notices it the first time Ian places a film or a track.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian's manual: Avoid/Chase per basic need, collections fold into taste
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4824](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4824)
+
+---
+
+### DEPLOY: fix/4821-always-on-token-factor · 20261204-094353Z
+
+Every always-on token estimate (`measure-always-on`, the `always-on-sessioncheck` line, the budget
+check's token figure, the dashboards) now uses 2.75 bytes/token, calibrated on the always-on documents
+themselves, so it reads ~12% higher and close to what count_tokens reports. The byte budget itself is
+unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+measure-context-lib: recalibrate the token factor on the always-on documents it prices
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers
+
+[PR #4827](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4827)
+
+---
 
 ### DEPLOY: feat/4819-people-database · 20261204-092848Z
 
