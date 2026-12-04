@@ -43,17 +43,23 @@ The home-board rule of #4282 reads the repo's board GID from the text of Get-Asa
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-RepoProjectGid` (both copies: `asana-closed-message.ps1` and `asana-open-section.ps1`, held equal by the parity assert) follows a `return $script:<Name>` / `$<Name>` in `Get-AsanaProjectGid` to that variable's literal assignment in the same file; two assignments naming different GIDs read as none (fails closed).
 
 ### TEST
 
+- [x] Four new asserts in `dkj-repo-workflow-bwj.tests.ps1`: smartwatchbanden's measured shape (`$script:AsanaProjectGid = '...'` plus `return $script:AsanaProjectGid`) with a commented-out decoy, a bare variable, two conflicting assignments, an unassigned variable. Suite green: 1158 asserts.
+
 ### DEPLOY: fix/4831-project-gid-follows-variable
 
-**Score:**
+The #4282 home-board rule now also fires where a repo's `Get-AsanaProjectGid` returns a variable instead of a literal GID: `asana-closed-message` moves a card that is on several boards to InReview (and back to InDevelopment on a reopen) on the repo's own board, and `asana-open-section` keeps it in step, where both skipped the move before ([#4831](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4831)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store repo whose config sets the board GID in a script variable gets its multi-board Asana cards moved again, so a requester who also keeps the task on a team board sees the card follow the message.
+
+**Score:** 2
 
 #### Pull Request
 
