@@ -97,6 +97,23 @@ he decides where something belongs and keeps the whole navigable.
     explorer, while a Bases table over the folder is unaffected, since `file.inFolder` counts subfolders.
     Moving 77 flat Agenda rows into subfolders under a flat read would make the next unattended sync
     miss every row and create a duplicate of each.
+  - **A store may place its rows beside a related row instead of in its own folder** (#4839). It is
+    declared per store in the consumer's settings: the **relation property** whose first target decides
+    placement (a task's dossier relation, say), the **target store** (the dossier store), and the
+    **identifying property** that marks a file as a row of this store wherever it sits (the done
+    checkbox, say). No placement declared means this rule is off, and the store reads and writes exactly
+    as before. **The write**: a new row goes in a folder named after its first related row, beside that
+    row (`<dir of target>/<target name>/<row>.md`), or directly in the target's folder when the target is
+    a folder note (`<folder>/<folder>.md`, #4818); a row whose first target lies outside the target store,
+    or that has none, goes flat in the store's own folder. The folder name is built under the same rule
+    as a file name. Changing the first relation moves the file through
+    [`vault-move`](../skills/vault-move/SKILL.md) (#4763), like any grouping move. **The read**: the
+    store's own folder as before **plus every file under the target store that carries the identifying
+    property**, so a deduplication or an "is it already in the hub?" check never misses a row. **Every
+    reader of the target store skips such a file**: it is a row of the other store, not one of its own.
+    A store placed this way declares no grouping of its own, and a done row stays where it is (its done
+    property hides it from views), so the year grouping of #4803 does not apply to it. Measured in a
+    consumer vault: 83 task cards moved with `vault-move`, with no dead link and no orphan dossier.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, and nothing else, with one allowance: a database that has a page of its
@@ -468,7 +485,7 @@ he decides where something belongs and keeps the whole navigable.
   the board, so anything longer than a line makes the board unreadable.
 - **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
   by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
-  other. So whoever writes a card with a Dossier into a vault Tasks folder (Ian, `inbox-sync`,
+  other. So whoever writes a card with a Dossier into a vault (the Tasks folder, or beside its dossier under #4839) (Ian, `inbox-sync`,
   `task-phases`) also adds that card's wikilink to the list of tasks in the dossier file's frontmatter
   (the key the hub's settings name), in the same step, and reads both files back. A card the dossier does
   not list is invisible to every formula or view the dossier builds from that list, such as its next task.
