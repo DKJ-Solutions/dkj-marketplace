@@ -1759,6 +1759,12 @@ Assert-Equal '302' (Resolve-ReopenCardWrites -Gid '123' -InDevelopmentCode '2' -
 Assert-Equal '1207000000000001' (Get-RepoProjectGid -ConfigText "function Get-AsanaProjectGid {`n    # 999999999 is the old board`n    '1207000000000001'`n}`nfunction Get-Other { '555555555' }") 'the home board is read from Get-AsanaProjectGid as text, not from a comment or the next function'
 Assert-Equal '' (Get-RepoProjectGid -ConfigText "function Get-AsanaProjectGid { '<the Asana project>' }") 'and is empty where it names no GID'
 Assert-Equal '' (Get-RepoProjectGid -ConfigText '') 'or where there is no seam file'
+# A FUNCTION THAT RETURNS A VARIABLE IS FOLLOWED to its literal (#4831): smartwatchbanden's measured shape.
+$gidVarCfg = "`$script:AsanaProjectGid = '1216936502427971'`n# `$script:AsanaProjectGid = '999999999'`nfunction Get-AsanaProjectGid {`n    <# the board #>`n    return `$script:AsanaProjectGid`n}`nfunction Get-Other { '555555555' }"
+Assert-Equal '1216936502427971' (Get-RepoProjectGid -ConfigText $gidVarCfg) 'a returned $script: variable is followed to its literal assignment, not to a commented-out one'
+Assert-Equal '1207000000000002' (Get-RepoProjectGid -ConfigText "`$Board = `"1207000000000002`"`nfunction Get-AsanaProjectGid { `n    `$Board`n}") 'and so is a bare variable on its own line'
+Assert-Equal '' (Get-RepoProjectGid -ConfigText "`$script:G = '1207000000000001'`n`$script:G = '1207000000000009'`nfunction Get-AsanaProjectGid {`n    return `$script:G`n}") 'two assignments naming different GIDs read as none (fails closed)'
+Assert-Equal '' (Get-RepoProjectGid -ConfigText "function Get-AsanaProjectGid {`n    return `$script:Unset`n}") 'and a variable the file never assigns reads as none'
 
 # A PUBLIC REPO WRITES ONLY TO ITS OWN BOARD (#4665): anybody can put a marker in a public issue's body.
 Assert-True (Select-PublicRepoTaskVerdict -IsPrivate $true -HomeProject '' -Boards $null).Allow 'a private repo keeps the old model: any task the marker names, no board read'
