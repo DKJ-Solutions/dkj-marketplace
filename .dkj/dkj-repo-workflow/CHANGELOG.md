@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4831-project-gid-follows-variable · 20261204-102844Z
+
+The #4282 home-board rule now also fires where a repo's `Get-AsanaProjectGid` returns a variable instead of a literal GID: `asana-closed-message` moves a card that is on several boards to InReview (and back to InDevelopment on a reopen) on the repo's own board, and `asana-open-section` keeps it in step, where both skipped the move before ([#4831](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4831)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store repo whose config sets the board GID in a script variable gets its multi-board Asana cards moved again, so a requester who also keeps the task on a team board sees the card follow the message.
+
+**Score:** 2
+
+#### Pull Request
+
+Get-RepoProjectGid follows a returned variable to its literal
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4832](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4832)
+
+---
 
 ### DEPLOY: feat/4818-database-folder-note · 20261204-101714Z
 
