@@ -39,19 +39,30 @@
 
 ### PLAN
 
+Inbound #4816, built on #4819 (people moved into a People store): the gifts section the one-place
+rule names is a per-person view of the gift-ideas store, embedded on the person page.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual, under *A person has one place in the hub*: the gift-ideas store keeps one view
+      filtering on the embedding page, grouped by status, and every person page with a ring embeds it;
+      Ian adds that section when he creates a person page. View and field names stay the hub's.
 
 ### TEST
 
+- [x] Reviewed the diff: no consumer path, view name or personal information named.
+
 ### DEPLOY: feat/4816-gifts-view-embed
 
-**Score:**
+The lifehub's information-architect manual now says a person page's gifts section embeds one per-person view of the gift-ideas store, filtered on the page it sits in, so a person's ideas appear there without a list kept by hand, and Ian adds that section when he creates a person page ([#4816](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4816)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner no longer keeps the gifts-embed rule locally; Ian adds the section from the shared manual.
+
+**Score:** 2
 
 #### Pull Request
 
