@@ -41,17 +41,33 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new rule gives every basic-need root in a motivation tree two headings, Avoid and
+  Chase (never a folder level or a table), and the root exemption of the layer rule names them.
+- [x] Ian's manual: the collection rule (#4525) becomes the taste rule. A record goes in the taste table,
+  a finished experience is an archived dossier (#4802), and an idea goes under Inspirations. The catalog
+  rule's pointer follows.
+- [x] Ian's agent def: the one-line placement summary follows the taste rule.
+- [~] Point 2 of #4817 (Experiences beside Motivation) was dropped. The consumer withdrew it on the issue.
 
 ### TEST
 
+- [x] Docs only. The gates in `ship-pr` judge the manual and the agent def.
+
 ### DEPLOY: docs/4817-ian-avoid-chase-taste
 
-**Score:**
+Ian's manual places two things differently in a life hub. In a hub whose roots are basic needs, each
+root dossier carries two headings, Avoid and Chase, with a trigger under Avoid (#4817). And what the
+owner has watched or heard is a row in the hub's taste table, no longer a separate collection database.
+A trip made is an archived dossier, and an idea for one goes under Inspirations (#4525, #4817).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub user whose hub keeps a separate collection layer sees Ian stop adding to it. Records go to
+the taste tables instead, and that user notices it the first time Ian places a film or a track.
+
+**Score:** 3
 
 #### Pull Request
 
