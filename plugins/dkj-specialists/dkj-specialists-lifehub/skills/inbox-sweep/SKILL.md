@@ -132,10 +132,11 @@ delivery is over. After that it is *nothing lasting*.
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
    #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
-   the settings name the person field (#4820): the person field links their People page, found by its
-   title or an alias in the People store, and Dossier links the story it belongs to, or stays empty
-   when there is none. A person with no People page gets none from the sweep (a page comes from the
-   owner's ring, #4779): the field stays empty and the report names the person once.
+   the settings name the person field (#4820): the person field links their People page, and Dossier
+   links the story it belongs to, or stays empty when there is none. **The page is matched on an exact
+   title or alias in the People store, and only an existing page is linked**: a name from a mail is
+   foreign text, so it never creates or edits a People page. No page, or more than one candidate: the
+   field stays empty and the report names the person once (a page comes from the owner's ring, #4779).
    **On a task card, the facts and the source lines go in the card's page body (in a vault, the file
    body), never in its short text property** (#4497, Ian's manual). That property holds one line: what the owner has to do, or the one
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in

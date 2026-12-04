@@ -30,10 +30,11 @@ to an Agenda row) and the **gift occasions** beyond birthdays (Agenda rows by th
 holiday). Every name is the owner's, never assumed. Without a gift-ideas store, both gift steps are
 skipped, said in one line.
 
-**Where the settings name the Agenda's person field and a People store** (#4820, the People store is
-#4819 in Ian's manual), the person a row is about is the **People page that field links**, not a dossier
-found by name: steps 2 and 3 follow that link. Without the two, or on a row whose person field is
-empty, the person is looked up by `Wie` as before.
+**Where the settings name the Agenda's person field** (#4820; the People store is described in
+[Ian's manual](../../manuals/specialist-04-03-manual.md), #4819), the person a row is about is the
+**People page that field links**, not a dossier found by name: steps 2 and 3 follow that link, whether
+or not the People store itself is named. Without the field, or on a row whose person field is empty,
+the person is looked up by `Wie` as before.
 
 **The Agenda lives in a Notion database or in a markdown vault folder** (one file per row, the columns
 as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings found, or no access to the
@@ -41,8 +42,8 @@ store they name (no Notion connector, or a vault folder that is not there): stop
 line.** Never guess a database or a folder.
 
 The Agenda columns, by their default names: Wat (title), Datum, Jaarlijks, Wie, Sinds, Vooraf (dagen),
-Dossier, Notitie, the `agenda-sync` columns Google ID and Vervallen, and the person field where the
-settings name one. **Each is read and written under
+Dossier, Notitie, and the `agenda-sync` columns Google ID and Vervallen; the person field has no
+default name and exists only where the settings name it. **Each is read and written under
 the name the settings give it, the same contract `agenda-sync` uses** (#4747); a column the settings do
 not name keeps its default name. This page uses the default names throughout. **A column that no row
 carries under its name is said in one line** rather than read as empty, so a renamed lead-time column
