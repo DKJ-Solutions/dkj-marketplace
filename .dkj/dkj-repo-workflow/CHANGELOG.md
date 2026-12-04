@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4821-always-on-token-factor · 20261204-094353Z
+
+Every always-on token estimate (`measure-always-on`, the `always-on-sessioncheck` line, the budget
+check's token figure, the dashboards) now uses 2.75 bytes/token, calibrated on the always-on documents
+themselves, so it reads ~12% higher and close to what count_tokens reports. The byte budget itself is
+unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+measure-context-lib: recalibrate the token factor on the always-on documents it prices
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers
+
+[PR #4827](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4827)
+
+---
 
 ### DEPLOY: feat/4819-people-database · 20261204-092848Z
 
