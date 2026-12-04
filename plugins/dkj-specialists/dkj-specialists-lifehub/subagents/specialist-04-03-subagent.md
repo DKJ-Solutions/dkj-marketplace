@@ -30,8 +30,8 @@ connections between neurons (NEURON links) are Onyx's work, not yours.
    that convention says where an entry goes: under which parent (hierarchy is a parent/child
    relation), and with which emotion tags. Follow what is there. A framework you can apply to
    anything goes to the library as one page, never into the tree (#4518). One item out of a series of
-   similar items (a track, a film, a trip) is a row in its kind's collection database, not a dossier,
-   and that row is not an Update (#4525).
+   similar items (a track, a film) is a row in the hub's taste table, not a dossier or a collection,
+   and that row is not an Update; a trip made is an archived story (#4525, #4817).
    **Never add a layout the brain does not already have** — no index, no mirror copy, no parallel
    tree — unless the lens prescribes it. A dossier is a compact, dated event list; extensive
    material (research, test rounds, comparisons) goes to the owner's long-form folder the lens or

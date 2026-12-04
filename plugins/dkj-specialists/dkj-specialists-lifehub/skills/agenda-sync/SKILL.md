@@ -34,7 +34,12 @@ Notion) and read it before anything else. It names:
 - optionally, **words that do not count** for the near-duplicate signal (step 4): common title words in
   the owner's language, such as "bij" or "verjaardag";
 - the **time zone** a start time is written in, and the name of the **time property** (default `Tijd`;
-  vault, and Notion only where named there, #4739).
+  vault, and Notion only where named there, #4739);
+- optionally, the Agenda's **person field** (#4820): a list field beside Dossier that links the People
+  page of the person a row is about (a birthday, a contact moment), where the hub keeps people in a
+  People store (Ian's manual, #4819). Dossier then holds the story, the person field the person. The
+  **People store** itself (a data source or a folder) may be named beside it; this skill does not read
+  it, [`agenda`](../agenda/SKILL.md) does.
 
 **No settings found, no Google Calendar connector, or no access to the store they name (no Notion
 connector, or a vault folder that is not there): stop and say so in one line.** Never guess a database
@@ -43,7 +48,8 @@ or a folder.
 ## The Agenda columns
 
 Wat (title), Datum, **Tijd** (vault; step 2), Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, **Google ID**,
-**Vervallen** and **Gesignaleerd** (text, step 4). In Notion they are the database's properties. In the
+**Vervallen** and **Gesignaleerd** (text, step 4), plus the **person field** where the settings name
+one (#4820). In Notion they are the database's properties. In the
 vault they are the **frontmatter keys** of one file per row, named as the settings name them. If Gesignaleerd is missing, add it once, as
 a text property in Notion or as a key in the files that need it. Adding a column or key deletes nothing.
 
@@ -125,8 +131,9 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
 **An update in the vault edits frontmatter keys only.** The body of the file, where Notitie may live
 after creation, is never rewritten. Before a vault file is created or a key changed, read the Agenda's schema file where there is one, as [`vault-schema.md`](vault-schema.md) says (#4656).
 
-**The sync never overwrites** Notitie (after creation), Dossier, Vooraf (dagen) or Wie. The owner or
-another skill fills those in the Agenda, and they do not exist in Google.
+**The sync never overwrites** Notitie (after creation), Dossier, the person field (#4820), Vooraf
+(dagen) or Wie. The owner or another skill fills those in the Agenda, and they do not exist in Google.
+A new row leaves the person field empty: the sync does not infer a person from a title.
 
 ## 3. What only the Agenda still has
 
