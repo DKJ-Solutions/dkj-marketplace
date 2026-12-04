@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4819-people-database · 20261204-092848Z
+
+The lifehub's information-architect manual now keeps people in a People store beside the topic tree, one page per person grouped by relation with ring, relation and contact as fields, instead of person dossiers in a ring tree; a story with someone stays a dossier and links to the person's page ([#4819](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4819)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who moved people out of the topic tree no longer keeps that placement as a local rule; Ian files a person in the People store from the shared manual.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: people are their own database, not dossiers in the topic tree
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4823](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4823)
+
+---
 
 ### DEPLOY: docs/4813-dossier-branch-folders · 20261203-194210Z
 
