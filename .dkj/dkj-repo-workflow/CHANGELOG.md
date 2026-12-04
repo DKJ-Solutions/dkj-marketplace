@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4822-oversize-hash-number · 20261204-104029Z
+
+`open-pr` and `ship-pr` no longer die on a `#`-prefixed number too large to be an issue (a 12-digit Shopify theme id in a branch document): the issue-mention and closing-reference scans skip it instead of throwing an Int32 overflow ([#4822](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4822)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store repo whose branch document cites a theme id ships without rewriting the id by hand first.
+
+**Score:** 2
+
+#### Pull Request
+
+open-pr: a '#'-number above Int32 in the branch document no longer kills the run
+
+Plugins: dkj-repo-workflow
+
+[PR #4826](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4826)
+
+---
 
 ### DEPLOY: fix/4831-project-gid-follows-variable · 20261204-102844Z
 
