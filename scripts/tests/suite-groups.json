@@ -307,6 +307,7 @@
                                       "bwj-test-lib.tests.ps1",
                                       "bwj-go-live.tests.ps1",
                                       "closed-message-sessioncheck.tests.ps1",
+                                      "move-scripts-pin.tests.ps1",
                                       "filed-with-stamp.tests.ps1",
                                       "guard-asana-mirror.tests.ps1",
                                       "guard-asana-origin.tests.ps1",
