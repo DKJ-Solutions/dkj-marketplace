@@ -41,17 +41,23 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a story page may carry a title instead of the two-word name; containers and roots keep the cap; no mass rename (#4834)
 
 ### TEST
 
+- [x] `check-plugin-integrity.ps1` and the suites, through `open-pr.ps1`
+
 ### DEPLOY: docs/4834-story-title-names
 
-**Score:**
+Ian's naming rule now separates story pages from containers: where a life hub tells the two apart, a story page may be named like the title of a book or film, while roots and overview pages keep the two-word cap. Existing stories get their title only when Ian touches them anyway, through `vault-move`, so no link breaks.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub owner can now read from a page's name alone whether it is a story or a container, and the hub's own bridge rule can go once this release is installed.
+
+**Score:** 3
 
 #### Pull Request
 
