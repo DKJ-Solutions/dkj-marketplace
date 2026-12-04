@@ -68,5 +68,3 @@ A hub owner who moved people out of the topic tree no longer keeps that placemen
 #### Pull Request
 
 Ian: people are their own database, not dossiers in the topic tree
-
-Plugins: dkj-specialists-lifehub
