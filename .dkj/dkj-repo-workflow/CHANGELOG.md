@@ -2,7 +2,121 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4822-oversize-hash-number · 20261204-104029Z
+
+`open-pr` and `ship-pr` no longer die on a `#`-prefixed number too large to be an issue (a 12-digit Shopify theme id in a branch document): the issue-mention and closing-reference scans skip it instead of throwing an Int32 overflow ([#4822](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4822)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store repo whose branch document cites a theme id ships without rewriting the id by hand first.
+
+**Score:** 2
+
+#### Pull Request
+
+open-pr: a '#'-number above Int32 in the branch document no longer kills the run
+
+Plugins: dkj-repo-workflow
+
+[PR #4826](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4826)
+
+---
+
+### DEPLOY: fix/4831-project-gid-follows-variable · 20261204-102844Z
+
+The #4282 home-board rule now also fires where a repo's `Get-AsanaProjectGid` returns a variable instead of a literal GID: `asana-closed-message` moves a card that is on several boards to InReview (and back to InDevelopment on a reopen) on the repo's own board, and `asana-open-section` keeps it in step, where both skipped the move before ([#4831](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4831)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store repo whose config sets the board GID in a script variable gets its multi-board Asana cards moved again, so a requester who also keeps the task on a team board sees the card follow the message.
+
+**Score:** 2
+
+#### Pull Request
+
+Get-RepoProjectGid follows a returned variable to its literal
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4832](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4832)
+
+---
+
+### DEPLOY: feat/4818-database-folder-note · 20261204-101714Z
+
+A life hub on a markdown vault may keep a database's own page inside its folder as its folder note (`<folder>/<folder>.md`), so the file explorer shows the name once. Ian's manual now states the database-folder layout and that a folder note is never a row, and the lifehub `vault-check` no longer reports such a note as an orphan ([#4818](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4818)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who already keeps this exemption locally can drop it once they take the release.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a database folder may hold its own folder note beside the .base
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4825](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4825)
+
+---
+
+### DEPLOY: feat/4820-person-field-agenda-updates · 20261204-100541Z
+
+The lifehub's `agenda-sync`, `agenda` and `inbox-sweep` skills read an optional person field on Agenda and Updates rows, beside Dossier: it links the People page of the person a row is about, so a birthday's gift lookup and a contact moment's Update reach the person rather than a dossier ([#4820](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4820)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub that keeps people in a People store gets its birthdays and contact moments linked to the person's page by the shared skills, instead of a person dossier that no longer exists.
+
+**Score:** 2
+
+#### Pull Request
+
+agenda-sync, agenda, inbox-sweep: a person field beside Dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4830](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4830)
+
+---
+
+### DEPLOY: docs/4817-ian-avoid-chase-taste · 20261204-095425Z
+
+Ian's manual places two things differently in a life hub. In a hub whose roots are basic needs, each
+root dossier carries two headings, Avoid and Chase, with a trigger under Avoid (#4817). And what the
+owner has watched or heard is a row in the hub's taste table, no longer a separate collection database.
+A trip made is an archived dossier, and an idea for one goes under Inspirations (#4525, #4817).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose hub keeps a separate collection layer sees Ian stop adding to it. Records go to
+the taste tables instead, and that user notices it the first time Ian places a film or a track.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian's manual: Avoid/Chase per basic need, collections fold into taste
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4824](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4824)
+
+---
 
 ### DEPLOY: fix/4821-always-on-token-factor · 20261204-094353Z
 

@@ -25,7 +25,8 @@
         attachment link resolves against any file. Vault text is printed with control characters
         replaced, since it is data.
       - orphan: a node with no live strong link, in or out. A node is a .md file under one of the
-        -NodeFolder folders (the whole vault when none is named), never a database's _rules.md. A
+        -NodeFolder folders (the whole vault when none is named), never a database's _rules.md, and
+        never a named node folder's own folder note (<folder>/<folder>.md, #4818). A
         strong link counts only when it resolves, and a strong link into a node may come from any
         note in the vault. A link from a note to itself does not count.
 
@@ -186,6 +187,13 @@ function Test-IsNode {
     param($File)
     if ((Split-Path -Leaf $File.Rel) -ieq '_rules.md') { return $false }
     if ($nodeFolders.Count -eq 0) { return $true }
+    # A database's folder note (<folder>/<folder>.md, directly in ANY named node folder, so the order of
+    # overlapping folders does not matter) is its page, not a row (#4818); a branch's folder note deeper
+    # down (Body/Body.md) stays a node.
+    foreach ($nf in $nodeFolders) {
+        $l = $nf.ToLowerInvariant()
+        if ($File.Lower -eq ($l + '/' + (Split-Path -Leaf $l) + '.md')) { return $false }
+    }
     foreach ($nf in $nodeFolders) { if ($File.Lower.StartsWith($nf.ToLowerInvariant() + '/')) { return $true } }
     return $false
 }

@@ -186,11 +186,16 @@ function Get-IssueMentions {
     # yielded 334 alone) -- found in review, and precisely the failure mode the gate is built to
     # prevent. URL forms are already handled: /pull/<n> is scrubbed above and /issues/<n> is matched
     # separately below, so '/' needs no guard here.
+    #
+    # TryParse, never an [int] cast: a '#'-prefixed number too large for an [int] (a 12-digit Shopify
+    # theme id, '#205216907647') cannot be an issue or PR number, so it is skipped -- the cast threw
+    # and killed the whole open-pr run on it (#4822).
+    $n = 0
     foreach ($m in [regex]::Matches($scrubbed, '(?<!\w)#(\d+)\b')) {
-        $numbers.Add([int]$m.Groups[1].Value)
+        if ([int]::TryParse($m.Groups[1].Value, [ref]$n)) { $numbers.Add($n) }
     }
     foreach ($m in [regex]::Matches($scrubbed, '(?i)/issues/(\d+)\b')) {
-        $numbers.Add([int]$m.Groups[1].Value)
+        if ([int]::TryParse($m.Groups[1].Value, [ref]$n)) { $numbers.Add($n) }
     }
 
     return @($numbers | Sort-Object -Unique)
@@ -293,11 +298,13 @@ function Get-ClosedIssueNumbers {
     $kw = (Get-PrClosingKeywords) -join '|'
     $numbers = New-Object System.Collections.Generic.List[int]
 
+    # TryParse, as in Get-IssueMentions: an oversize number is no issue and must not throw (#4822).
+    $n = 0
     foreach ($m in [regex]::Matches($clean, "(?i)\b($kw)\s*:?\s+#(\d+)\b")) {
-        $numbers.Add([int]$m.Groups[2].Value)
+        if ([int]::TryParse($m.Groups[2].Value, [ref]$n)) { $numbers.Add($n) }
     }
     foreach ($m in [regex]::Matches($clean, "(?i)\b($kw)\s*:?\s+https?://\S+/issues/(\d+)\b")) {
-        $numbers.Add([int]$m.Groups[2].Value)
+        if ([int]::TryParse($m.Groups[2].Value, [ref]$n)) { $numbers.Add($n) }
     }
 
     return @($numbers | Sort-Object -Unique)
