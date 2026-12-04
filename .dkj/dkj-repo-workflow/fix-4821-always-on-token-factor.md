@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Issue #4821: the token factor 3.12 was calibrated on prose skill pages, and every caller prices the
+link-dense always-on documents, which count_tokens put at 2.75 bytes/token (~12% under-stated). The
+claim "no API prices documents" is false. Repair: recalibrate on the subject, correct the claim. The
+optional `-Exact` count_tokens switch the issue floated is left out: it adds an outbound API call and a
+credential to a measurement script, for a figure the recalibrated estimate now gets within ~10%.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-CalibratedCharsPerToken` recalibrated to 2.75 (n=8 always-on documents, December 4, 2026), 3.12 kept as history with the corpus lesson
+- [x] The false "no API prices documents" sentence corrected wherever it stood (lib, measure-always-on, script-contract record and the blueprint generated from it, repo-config comment, measure-skill page, performance lens)
+- [x] Dashboard and session-start template fallbacks follow the factor; mirrors regenerated
+- [x] Performance manual gains "calibrate on the corpus you will price"; the lens records the recalibration
 
 ### TEST
 
+- [x] `measure-always-on.tests.ps1` repinned (2.75, 364, 3636): 119 passed, 0 failed
+- [x] `measure-session-start`, `dev-pages`, `shared-scripts` suites pass (they pass their factor explicitly)
+
 ### DEPLOY: fix/4821-always-on-token-factor
 
-**Score:**
+Every always-on token estimate (`measure-always-on`, the `always-on-sessioncheck` line, the budget
+check's token figure, the dashboards) now uses 2.75 bytes/token, calibrated on the always-on documents
+themselves, so it reads ~12% higher and close to what count_tokens reports. The byte budget itself is
+unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
