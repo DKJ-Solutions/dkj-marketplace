@@ -1787,6 +1787,11 @@ Assert-True (@(Get-RemoteIssueBranches -Text "origin/fix/1-x${us}only-two-fields
 $tabAuthor = @(Get-RemoteIssueBranches -Text "origin/fix/4-x${us}Ada`tLovelace${us}1790000000")
 Assert-True ($tabAuthor.Count -eq 1 -and $tabAuthor[0].Author -eq "Ada`tLovelace" -and $tabAuthor[0].CommitUnix -eq 1790000000) `
     'a tab in the author name does not shift the fields -- the unit separator is why'
+# #4837: merge-on-green's batch lap pushes merge-batch/<run-id>-1, and a run id past Int32 killed -Candidates
+$batch = @(Get-RemoteIssueBranches -Text ("origin/merge-batch/47310860123-1${us}merge-on-green${us}1790000000`norigin/fix/7-x${us}x${us}1790000000"))
+Assert-True ($batch.Count -eq 1 -and $batch[0].Issue -eq 7) 'a number past Int32 is skipped as no issue, and the branches beside it still read (#4837)'
+$rBig = Get-ParkingWaitReferences -Comments @() -Body 'Parked: waiting on #4269 and theme #184467440737.'
+Assert-True (($rBig.Issues -join ',') -eq '4269') 'a #-number past Int32 in a parking clause is skipped, not cast (#4837)'
 $unknownAge = @(Get-SweepCandidates -Json '[{"number":4,"title":"t","labels":[],"comments":[]}]' -Branches @(Get-RemoteIssueBranches -Text "origin/fix/4-x${us}a${us}not-a-number") -NowUnix 1790000000)
 Assert-True ($unknownAge[0].Verdict -eq 'branch' -and $unknownAge[0].Reason -match 'at an unknown time') `
     'an unreadable commit time reads as unknown, never as an age computed from zero'
