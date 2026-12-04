@@ -490,13 +490,15 @@ he decides where something belongs and keeps the whole navigable.
   - **Consistency**: a card that has a milestone carries that milestone's dossier. Where the two
     differ, the milestone wins and Ian corrects the card's dossier.
   - **A contact moment is a structured Update** (#4559). Where the updates store carries contact
-    fields, an Update that records contact with the person a dossier is about fills them: **one-on-one**
+    fields, an Update that records contact with a person fills them: **one-on-one**
     (yes, or a group), **initiative** (the owner, the other person, or mutual) and **feeling** (how the
     owner felt, in the owner's own words). A field the owner did not state stays empty, never guessed,
     and the feeling stays in its field, out of the observed text. An Update that is not about contact
     leaves all three empty. The contact itself is a new dated Update, never an edit to the dossier's
     summary ("twice a month", "felt obliged"), because only dated, structured rows let the behavioural
     analyst compare a pattern over time. What the fields are called is the hub's; the lens names them.
+    Where the hub keeps a People store, the Update also links that person's People page in the updates
+    store's person field, beside Dossier for the story (#4819, #4820).
 - **Every dossier event becomes a dated Update, and the dossier's state follows from it** (#4684). This
   is the general rule; the finished card above is one case of it. Where the hub keeps an updates store:
   - **Whatever happens in a dossier** (a decision, a conversation, a document, a note, an action) becomes
