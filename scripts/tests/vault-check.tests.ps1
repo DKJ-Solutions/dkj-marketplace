@@ -82,6 +82,8 @@ try {
     Write-Note $v 'Brein/Dossiers/Body/Body.md' "# a branch`n"
     $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Brein/Dossiers')
     Assert-Equal 'orphan: Brein/Dossiers/Body/Body' (Get-Found $r 'orphan') 'a database folder note is never a node; a branch folder note deeper down is'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Brein,Brein/Dossiers')
+    Assert-Equal 'orphan: Brein/Dossiers/Body/Body' (Get-Found $r 'orphan') 'the exemption holds whatever the order of overlapping node folders'
 
     # Resolution the way the vault resolves: bare name, path suffix, .md suffix, case, attachments.
     $v = New-Vault; $made += $v
