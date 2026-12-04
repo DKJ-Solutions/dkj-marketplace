@@ -21,12 +21,12 @@
 
     THE PROVENANCE RULE, WHICH IS NOT DECORATION. `measure-skill` owns the authoritative token figure by
     driving `claude plugin details`, whose numbers come from the count_tokens API, and its standing rule
-    is DO NOT ESTIMATE FROM FILE SIZES. That rule is about a subject the API prices. It does not price
-    DOCUMENTS -- there is no API path here -- so a calibrated estimate is the only answer available, and
-    the honest move is to label it as one rather than to refuse. Hence: the BYTE column is a
-    measurement, the TOKEN column is an estimate at a named factor, and every consumer of this lib is
-    expected to print that distinction. A number that looks authoritative and is not is the failure this
-    repo has the most scar tissue from.
+    is DO NOT ESTIMATE FROM FILE SIZES. This lib calls no API, so what it prints for a document is a
+    calibrated estimate (count_tokens could price a document, but nothing here calls it), and the honest
+    move is to label it as one rather than to refuse. Hence: the BYTE column is a measurement, the TOKEN
+    column is an estimate at a named factor, and every consumer of this lib is expected to print that
+    distinction. A number that looks authoritative and is not is the failure this repo has the most scar
+    tissue from.
 
     THE LOAD PATH IS RESOLVED, NOT ASSUMED. `.dkj/dkj-specialists/dkj-specialists.md` imports the
     orchestrator's persona from the MARKETPLACE CLONE, not from `plugins/` in the tree. Those two files
@@ -110,30 +110,34 @@ function Get-CalibratedCharsPerToken {
         THE ONE PLACE THE FACTOR LIVES, with its provenance attached so a reader never has to trust a
         bare number.
 
-        Calibrated August 15, 2026 over 10 of this repo's own skill pages, each sized on disk and
-        token-counted by the count_tokens API behind `claude plugin details`, spanning 5,002 B to
-        47,434 B:
+        RECALIBRATED December 4, 2026 (#4821) on the subject every caller actually prices: the 8
+        always-on documents (comments and frontmatter stripped), token-counted by the count_tokens API
+        (one-token baseline subtracted), 70,789 LF bytes -> 25,711 tokens:
 
-            n=10   min 2.95   median 3.12   mean 3.07   max 3.23
+            n=8   aggregate 2.75   min 1.62   median 2.58   mean 2.56   max 3.08
 
-        The median is the factor to use. The spread is tight enough to decide on, but the reported
-        on-invoke figures it was derived from are rounded to two significant figures, so the ratio is
-        good to a few percent -- NOT to three digits. Anything computed at the older 3.70 is low by
-        ~19%.
+        The value is the AGGREGATE ratio, because callers print the path TOTAL. Per document it is good
+        to ~10%: link-dense documents run ~2.5-2.6, prose ~3.1.
+
+        HISTORY: the factor was 3.12 (calibrated August 15, 2026 over 10 skill pages, prose, token-counted
+        behind `claude plugin details`; n=10, min 2.95, median 3.12, mean 3.07, max 3.23), and before that
+        3.70, ~19% too generous. THE LESSON: a factor calibrated on one corpus (prose skill pages) does not
+        carry to another (link-dense markdown with relative paths, anchors and issue URLs). Anything
+        computed at 3.12 for these documents is low by ~12% (#4821).
 
         It is returned as an object rather than a scalar on purpose: a caller that prints the estimate
         without the basis reintroduces exactly the problem this lib exists to close.
     #>
     return [pscustomobject]@{
-        Value      = 3.12
-        Calibrated = '2026-08-15'
-        SampleSize = 10
-        Min        = 2.95
-        Median     = 3.12
-        Mean       = 3.07
-        Max        = 3.23
-        Basis      = 'median of 10 skill pages sized on disk and token-counted by the count_tokens API behind `claude plugin details`'
-        Caveat     = 'an ESTIMATE, not an API count: no API prices documents. Good to a few percent, not to three digits.'
+        Value      = 2.75
+        Calibrated = '2026-12-04'
+        SampleSize = 8
+        Min        = 1.62
+        Median     = 2.58
+        Mean       = 2.56
+        Max        = 3.08
+        Basis      = 'aggregate ratio of the 8 always-on documents (70,789 LF bytes -> 25,711 tokens) priced by the count_tokens API'
+        Caveat     = 'an ESTIMATE, not an API count: this lib calls no API (count_tokens could price a document). Good to ~10% per document (link-dense documents ~2.5-2.6, prose ~3.1).'
     }
 }
 
