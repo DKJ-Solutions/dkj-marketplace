@@ -39,21 +39,34 @@
 
 ### PLAN
 
+Inbound #4819: a life hub moved people out of the topic tree into a People store. Ian's manual reads
+#4500, #4755 and #4779 as a person page in that store instead of a person dossier.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the one-place rule, the gifts example, aliases, the #4778 exemption and the ring
+      rule rewritten for a People store beside the topic tree (one page per person, grouped by
+      relation, ring/relation/contact as fields, a story with someone stays a dossier).
 
 ### TEST
 
+- [x] Reviewed the diff: no "person dossier" or "Circles" left in the manual; no consumer path,
+      field name or personal information named. The `agenda` skill's mentions stay for #4820.
+
 ### DEPLOY: feat/4819-people-database
 
-**Score:**
+The lifehub's information-architect manual now keeps people in a People store beside the topic tree, one page per person grouped by relation with ring, relation and contact as fields, instead of person dossiers in a ring tree; a story with someone stays a dossier and links to the person's page ([#4819](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4819)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner who moved people out of the topic tree no longer keeps that placement as a local rule; Ian files a person in the People store from the shared manual.
+
+**Score:** 2
 
 #### Pull Request
 
 Ian: people are their own database, not dossiers in the topic tree
 
+Plugins: dkj-specialists-lifehub
