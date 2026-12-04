@@ -571,6 +571,16 @@ he decides where something belongs and keeps the whole navigable.
   shows in the breadcrumb, the sidebar, relation columns, task cards and as a node label in a network
   graph, and a longer one is cut off or crowds each of them. A proper name stays whole (the path rule
   above), so it is the one name that may run longer.
+  - **A story page may carry a title instead** (#4834). Where the hub tells **story pages** (a page
+    that tells one story) apart from **containers** (a root or an overview page that only groups
+    others), the two-word cap is the containers' rule, and a story page may be named the way a book or
+    a film is titled: *The gamble on X* rather than *X-gamble*. The name alone then says which of the
+    two a page is: a title reads as a story, a businesslike topic name as a container. A title still
+    fits on one line in a file explorer, still carries no dash or subtitle, and still says on its own
+    what the story is about (the rule above). **No mass rename**: an existing story page gets its
+    title when Ian touches it anyway, through [`vault-move`](../skills/vault-move/SKILL.md) (or the
+    page's own rename in Notion), so every link moves with it. A hub that keeps no such split keeps the
+    two-word cap for every dossier.
 - **Data lives once, as a table in the dossier body** (#4564). A copy in another format (JSON, CSV, a
   second database) is added only when a program actually reads it. A copy with no reader costs tokens
   on every read and drifts from the table: measured in a consumer hub, a JSON copy was almost five
