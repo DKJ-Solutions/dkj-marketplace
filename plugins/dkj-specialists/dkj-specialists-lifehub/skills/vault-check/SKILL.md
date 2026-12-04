@@ -31,7 +31,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
   name included, the shortest path winning where several match. An attachment link resolves against
   any file.
 - `orphan: <node>`: a node with no live strong link, in or out. A dead strong link and a link to itself
-  do not count, a strong link in from any note does, and a database's `_rules.md` is never a node.
+  do not count, a strong link in from any note does, and a database's `_rules.md` is never a node,
+  nor is a named node folder's own folder note (`<folder>/<folder>.md` directly in it, #4818): it is the
+  database's page, not a row. A branch's folder note deeper down (`Body/Body.md`) is a node as before.
 
 Each note is named by its vault-relative path without `.md`; the reply makes it a markdown link to the
 note, as Ian's manual says (#4673). Dot-folders (`.obsidian`) are not read. Exit 0 whenever the vault
