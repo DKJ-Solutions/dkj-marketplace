@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4818-database-folder-note · 20261204-101714Z
+
+A life hub on a markdown vault may keep a database's own page inside its folder as its folder note (`<folder>/<folder>.md`), so the file explorer shows the name once. Ian's manual now states the database-folder layout and that a folder note is never a row, and the lifehub `vault-check` no longer reports such a note as an orphan ([#4818](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4818)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who already keeps this exemption locally can drop it once they take the release.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a database folder may hold its own folder note beside the .base
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4825](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4825)
+
+---
 
 ### DEPLOY: feat/4820-person-field-agenda-updates · 20261204-100541Z
 
