@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**1 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4841-owner-words-in-owner-area · 20261204-153504Z
+
+Ian now names everything in the owner's own area (folders, databases, properties) in the words the
+owner uses for their own life, not in system terms: before he places one, he asks whether the owner
+would use that word for it, and a system term he finds there is proposed for a rename through
+`vault-move`. Settings and the schema fields a skill reads keep their own words. The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4841).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Ian names the owner's area in the owner's own words
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4843](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4843)
+
+---
 
 ### DEPLOY: feat/4839-task-card-beside-dossier · 20261204-144018Z
 
