@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4820-person-field-agenda-updates · 20261204-100541Z
+
+The lifehub's `agenda-sync`, `agenda` and `inbox-sweep` skills read an optional person field on Agenda and Updates rows, beside Dossier: it links the People page of the person a row is about, so a birthday's gift lookup and a contact moment's Update reach the person rather than a dossier ([#4820](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4820)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub that keeps people in a People store gets its birthdays and contact moments linked to the person's page by the shared skills, instead of a person dossier that no longer exists.
+
+**Score:** 2
+
+#### Pull Request
+
+agenda-sync, agenda, inbox-sweep: a person field beside Dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4830](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4830)
+
+---
 
 ### DEPLOY: docs/4817-ian-avoid-chase-taste · 20261204-095425Z
 
