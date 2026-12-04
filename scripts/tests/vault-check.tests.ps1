@@ -75,6 +75,16 @@ try {
     Assert-Equal $true ((Get-Found $r 'orphan') -like '*orphan: Agenda/2026-12-03*') 'without -NodeFolder every note is a node'
     Assert-Equal $false ((Get-Found $r 'orphan') -like '*_rules*') 'a _rules.md is never a node'
 
+    # A database's folder note (<folder>/<folder>.md directly in a named node folder) is its page, not a
+    # node (#4818); a branch's folder note deeper down is still a node.
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Brein/Dossiers/Dossiers.md' "# the database page`n"
+    Write-Note $v 'Brein/Dossiers/Body/Body.md' "# a branch`n"
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Brein/Dossiers')
+    Assert-Equal 'orphan: Brein/Dossiers/Body/Body' (Get-Found $r 'orphan') 'a database folder note is never a node; a branch folder note deeper down is'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'Brein,Brein/Dossiers')
+    Assert-Equal 'orphan: Brein/Dossiers/Body/Body' (Get-Found $r 'orphan') 'the exemption holds whatever the order of overlapping node folders'
+
     # Resolution the way the vault resolves: bare name, path suffix, .md suffix, case, attachments.
     $v = New-Vault; $made += $v
     Write-Note $v 'Brein/X/Deep.md' "---`nSterke links: [`"[[Y]]`", `"[[x/deep]]`", `"[[Brein/Y.md]]`", `"[[img.png]]`"]`n---`n"

@@ -283,7 +283,7 @@ function keepTokens(bytes,budget,ratio){return budget>0&&ratio>0&&bytes>0?Math.r
 /* 100 is reserved for a start with nothing above the floor, so rounding never awards it before then. */
 function score(none,total,keep){var base=Math.max(none,total-(keep||0));return base>0?Math.max(1,Math.min(none<base?99:100,Math.round(none/base*100))):null}
 var DOC0=D.documents||{};
-var CPT=Number(DOC0.charsPerToken)||3.12;
+var CPT=Number(DOC0.charsPerToken)||2.75;
 var keep=keepTokens((DOC0.items||[]).reduce(function(a,d){return a+(Number(d.bytes)||0)},0),Number(DOC0.budgetBytes)||0,CPT);
 var sc=score(tot.none,tot.direct+tot.setting+tot.none,keep);
 var P=D.previous||{};

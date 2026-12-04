@@ -28,9 +28,9 @@
     this script's own arithmetic, and it failing means the report is wrong, not the repo.
 
     THE ONE DISTINCTION THE OUTPUT MUST CARRY. Bytes are a MEASUREMENT. Tokens are an ESTIMATE at a
-    calibrated factor, because no API prices a document -- `measure-skill` owns the authoritative figure
-    for the subject the count_tokens API does price, and its standing rule is "do not estimate from file
-    sizes". That rule is about that subject. Here an estimate is the only answer available, so the honest
+    calibrated factor, because this script calls no API (count_tokens could price a document) -- `measure-skill` owns the
+    authoritative figure for the subject it prices, and its standing rule is "do not estimate from file
+    sizes". Here no API is called, so the honest
     move is to label it, every time, in the output itself rather than in a docstring nobody reads at 2am.
 
 .PARAMETER RepoRoot

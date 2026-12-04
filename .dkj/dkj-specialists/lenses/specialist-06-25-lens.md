@@ -282,6 +282,25 @@ earlier tables, which is the second half of the under-count):
 | `dkj-repo-workflow` listing | — | 2,317 | **API-measured** |
 | **total** | | **~41,800** | range ~40,600–43,900 |
 
+**Recalibrated December 4, 2026 (#4821): the factor is 2.75, on the always-on documents themselves.**
+The 3.12 above was fitted to prose skill pages and under-states link-dense documents by ~12%; the claim
+that no API prices a document was also wrong (`count_tokens` prices any text). The 8 always-on documents
+(comments and frontmatter stripped), priced by `count_tokens` with a one-token baseline subtracted:
+
+| document | LF bytes | tokens | B/token |
+|---|---:|---:|---:|
+| `CLAUDE.md` | 252 | 156 | 1.62 |
+| `.claude/rules/this-repo.md` | 8,512 | 3,282 | 2.59 |
+| workflow constitution | 10,881 | 3,663 | 2.97 |
+| `-dkj` extension | 4,526 | 1,762 | 2.57 |
+| `-bwj` extension | 1,684 | 674 | 2.50 |
+| `dkj-specialists.md` | 9,092 | 3,508 | 2.59 |
+| Chris's persona (clone) | 19,933 | 6,478 | 3.08 |
+| Chris's repo lens | 15,909 | 6,192 | 2.57 |
+| **total** | **70,789** | **25,711** | **2.75** |
+
+The lib returns the aggregate (callers print the total); per document it is good to ~10%.
+
 **~41,800 tokens, not ~30,205.** The plugin listing has also *fallen* since v2.10.0 — 3,009 against the
 ~3,505 baseline for `dkj-specialists-alpha`, despite the same 15 agents — so the growth is entirely in the
 documents.
@@ -980,9 +999,9 @@ code rather than remembered:
 - **The factor lives in the lib with its provenance** — 3.12, n=10, min 2.95, max 3.23, calibrated
   August 15 — so it can no longer be inherited by copying a table.
 - **The byte column is labelled a measurement and the token column an estimate, in the output.** `do not
-  estimate from file sizes` is about the subject the count_tokens API prices; **it does not price
-  documents**, so here an estimate is the only answer available and the honest move is to label it every
-  time. The plugin listings stay `measure-skill`'s, and the report says so rather than absorbing them.
+  estimate from file sizes` is about the subject the count_tokens API prices; the always-on
+  report calls no API (count_tokens could price a document), so it is an estimate and the honest move is
+  to label it every time. The plugin listings stay `measure-skill`'s, and the report says so rather than absorbing them.
 - **It resolves the load path.** The persona that loads is the marketplace clone's copy: 16,585 B against
   21,860 in the tree, so **5,275 B is queued cost** — named, not smoothed. **It arrives on a
   `claude plugin marketplace update` and not on a plugin update**, which this bullet had the wrong way

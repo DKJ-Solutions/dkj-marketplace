@@ -97,6 +97,16 @@ he decides where something belongs and keeps the whole navigable.
     explorer, while a Bases table over the folder is unaffected, since `file.inFolder` counts subfolders.
     Moving 77 flat Agenda rows into subfolders under a flat read would make the next unattended sync
     miss every row and create a duplicate of each.
+  - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
+    The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
+    subfolders that hold them, and nothing else, with one allowance: a database that has a page of its
+    own (a note that introduces and embeds its table) keeps that note **inside** the folder as its
+    **folder note**, `<folder>/<folder>.md`, the convention *No path holds the same name twice* (#4735)
+    already exempts. Kept beside the folder instead, the name shows twice in a file explorer, once as
+    the folder and once as the note; inside it, a folder-notes plugin collapses the two into one item.
+    **A folder note is not a row**: every read of the store skips the file directly in the store folder
+    whose name is the folder's own, the `.base` excludes it (`file.basename != "<folder>"`), and no
+    writer creates or moves a row to that name.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
     threshold is the owner's preference, not a constant: it is a number of notes directly in one
     folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it
@@ -139,16 +149,16 @@ he decides where something belongs and keeps the whole navigable.
     counts as full under the threshold above, and it is not split further by branch. Measured in a
     consumer hub: finished dossiers sat between the live ones in their area folder, and moving them took
     49 dossiers and rewrote 488 links in 216 files, with no new dead link.
-  - **A person has one place in the hub: their person dossier** (#4755). Another store names a person
-    with a **relation** (a link to that dossier), never with a folder or a page named after them. What
-    belongs to one person and stays stable (their gift occasions, what works for them, their wish list)
-    is a **section of the person dossier**, not a child dossier. A store that holds rows about people is
+  - **A person has one place in the hub: their person page in the People store** (#4755, #4819).
+    Another store names a person with a **relation** (a link to that page), never with a folder or a
+    page named after them. What belongs to one person and stays stable (their gift occasions, what
+    works for them, their wish list) is a **section of the person page**, not a child dossier. A store that holds rows about people is
     grouped along a field that never changes, not per person: the gift-ideas store is grouped **by year
     of its added date** (`<gift database>/<year>/<idea>.md`), and the idea's *for whom* property links
-    each recipient's dossier, several where it is for several. The database's view counts subfolders and
+    each recipient's person page, several where it is for several. The database's view counts subfolders and
     filters on that relation, so a person's ideas are still one filter away. This replaces the
     per-recipient folder of #4667. Measured in a consumer hub: one person existed three times (their
-    dossier, a folder in the gift-ideas store, and a gifts child dossier under the person dossier), and
+    person page, a folder in the gift-ideas store, and a gifts child dossier under it), and
     across a social circle that shape yields dozens of near-identical pages within a few years.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
@@ -232,7 +242,7 @@ he decides where something belongs and keeps the whole navigable.
      with those as columns, not in nested dossiers.
 
   A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
-  Anna's person dossier, not `Anna › Gifts Anna` (#4755, *A person has one place in the hub* above).
+  Anna's person page, not `Anna › Gifts Anna` (#4755, #4819, *A person has one place in the hub* above).
   Measured in a consumer hub: a 148-dossier grid repeated one colour name 16 times and each variant
   name 4 times.
 - **In a vault, a dossier is findable under every name it goes by** (#4745). A file name is one name,
@@ -240,7 +250,7 @@ he decides where something belongs and keeps the whole navigable.
   for a full name, a nickname or the spelled-out form finds nothing, and that miss is also how a second
   dossier for the same subject gets made. So when Ian places or touches a dossier in a vault, he sets
   its `aliases` frontmatter key:
-  - **a person dossier** gets the person's full name, where the dossier itself or a source it links to
+  - **a person page** (in the People store) gets the person's full name, where the page itself or a source it links to
     states it, plus any nickname the owner gives; never a name he infers;
   - **a dossier named by an abbreviation** gets its spelled-out form.
 
@@ -274,7 +284,17 @@ he decides where something belongs and keeps the whole navigable.
   layers above it: an empty layer's children move up to hang directly under its parent, and the empty
   layer is **archived, not deleted**, so the step can be undone. The intermediate layer the previous
   rule allows (one that names a kind) is held to the same test. **A root of the tree is exempt**: by the
-  hub's rules it has no text of its own, and it holds its place by being the root.
+  hub's rules it has no text of its own (in a motivation tree, nothing beyond the two headings the next
+  rule gives it), and it holds its place by being the root.
+- **Where the roots are basic needs, each carries two headings, Avoid and Chase** (#4817). In a hub
+  whose tree is a motivation tree, every root dossier holds exactly these two headings and nothing
+  else of its own. A need is pursued from both directions (you hunt for food because you are hungry
+  *and* because you fear starving), so approach and avoidance are **never a folder level and never a
+  separate table**: they are two sections on the root. Under Avoid, a *trigger* names the need's
+  survival alarm (Exile for the social need, Shame for the inner world). Basis: approach-avoidance
+  motivation (Elliot & Thrash 2002, JPSP 82(5)), regulatory focus (Higgins 1997, Am Psychol 52(12)),
+  fundamental motives (Kenrick et al. 2010, PPS 5(3); Neel et al. 2016, JPSP 110(6)). A hub whose roots
+  are not needs does not get them.
 - **A dossier exists only once something is in it** (#4778). This is the leaf-level counterpart of
   the rule above: an idea for a topic is a line in its parent dossier's text (or a task card, where the
   hub keeps a task store), never an empty page made ahead of time. Measured in a consumer hub, a parent
@@ -283,9 +303,8 @@ he decides where something belongs and keeps the whole navigable.
   creates no dossier without content, and when he places, moves or tidies he treats an existing
   dossier with **status *Idea*, no children and next to no text** as a line, not a page: its name goes
   onto a list such as *Topics for later* in its parent's text, and the dossier is **archived, not
-  deleted**, so the step can be undone. Two kinds are not empty however few words they carry: **a
-  person dossier**, whose properties (ring, relation) are its content (#4779), and **a dossier that
-  embeds a table or view**. Roots and overview layers keep the rule above.
+  deleted**, so the step can be undone. **A dossier that embeds a table or view** is not
+  empty however few words it carries. A person page is no dossier and lives outside this rule (#4819). Roots and overview layers keep the rule above.
 - **A reference catalog holds what recurs, never a dated one-off** (#4503). Where the hub keeps a
   catalog database beside its dossiers (a list of things to do, places or events the owner can pick
   from, which is not about the owner the way a dossier is), and builds it as a tree like the dossiers,
@@ -294,20 +313,24 @@ he decides where something belongs and keeps the whole navigable.
   depth it is concrete. **Does it happen once and carry a date** (a film release, a one-night concert)?
   Then it is a plan, not a catalog entry: a card in the hub's task store with that date as its deadline,
   or an appointment in the calendar. What the owner *has* watched, heard or done (films, series,
-  albums, trips) is not the catalog's either: it is a row in the hub's collection (the next rule). A
+  albums, trips) is not the catalog's either: a record of what was watched or heard is a row in the
+  hub's taste table, and a trip made is an archived dossier (the next rule). A
   catalog that takes in dated one-offs fills with entries that have expired by the time anyone browses it.
-- **A collection item is a row, never a dossier** (#4525). Where the hub keeps a collection page beside
-  its dossiers, it holds **one database per kind of collection** (music tracks, films and series
-  watched, trips taken), and each row is one thing. Ian places with one test: *is it one item out of a
-  series of similar items?* Then it is a row in that kind's database. Is there a story or a decision
-  around it? Then it is a dossier that links to the row. A grouping (mood › genre › tempo) is a filter on
-  columns, never a page tree, and where the hub keeps a colour model for moods, mood is a multi-select
-  column in it, so items filter the way dossiers are coloured. **A new kind of collection** (books,
-  concerts, restaurants) becomes a new database on the collection page, not a dossier. The reference
-  catalog above holds what the owner *can* do repeatedly; the collection holds what the owner *has*
-  done. **Adding or changing a row is not an Update**: the updates store stays the timeline of a dossier
-  only. Item lists grow to hundreds of rows, and in the dossier tree they would bury the topics that
-  carry a narrative.
+- **Taste is a row, never a dossier and never a separate collection** (#4525, #4817). The owner
+  collects films and tracks *because it is their taste*, so a collection layer beside the taste tables
+  only duplicates them. Where the hub keeps taste tables, a record of something the owner has watched,
+  heard or liked is **one row in the table for that kind**. Ian places with one test: *is it one item
+  out of a series of similar items?* Then it is a row. Is there a story or a decision around it? Then
+  it is a dossier that links to the row. **A finished experience** (a trip made) is not a row: it is
+  a finished story, so an archived dossier (#4802), never a record in a collection or experiences
+  database. **An idea for something to do** (a possible trip) goes under the hub's Inspirations, kept
+  apart from what the owner did. A grouping (mood › genre › tempo) is a filter on columns, never a
+  page tree, and where the hub keeps a colour model for moods, mood is a multi-select column, so rows
+  filter the way dossiers are coloured. **A new kind** (books, concerts, restaurants) becomes a new
+  taste table, not a dossier. The reference catalog above holds what the owner *can* do repeatedly; the
+  taste tables hold what the owner *has* watched, heard or liked. **Adding or changing a row is not an
+  Update**: the updates store stays the timeline of a dossier only. Item lists grow to hundreds of rows,
+  and in the dossier tree they would bury the topics that carry a narrative.
 - **A source goes to the library, not to a dossier** (#4513). Where the hub keeps a source library (a
   database of external evidence written by others, beside the dossiers), Ian places with one test:
   *is it about the owner, or about the world?* A paper, study, guideline or textbook is about the
@@ -319,7 +342,7 @@ he decides where something belongs and keeps the whole navigable.
   the DOI in the frontmatter), so one source stays one row. Where the library keeps a topic field,
   he checks each row he places carries exactly one value from the list on its rules page (#4693):
   that field is what the library's folder is split on once it grows, one subfolder per topic, under
-  the one-overview-then-subfolders rule; until the lookups read subfolders, the folder stays flat.
+  the one-overview-then-subfolders rule (*A database folder holds its overview*, above); until the lookups read subfolders, the folder stays flat.
   A source is not a neuron: it gets no place in the dossier tree and no links of its own. This differs
   from the reference catalog above, which holds things the owner can do; the library holds evidence.
 - **An analysis goes beside the dossiers, never to the library** (#4555). A specialist's conclusion
@@ -361,27 +384,30 @@ he decides where something belongs and keeps the whole navigable.
   its sub-dossiers beneath it, so "which apps do I have?" keeps one answer. The subject's dossier
   reaches the app through a strong link, and the app links back: that pair is the ontologist's to lay.
   This is the one case where the subject a dossier serves does not decide its parent.
-- **A person dossier is placed in the ring of closeness the owner names** (#4500). Where the hub keeps
-  person dossiers, they hang under one social overview in numbered rings (*Social › Circles › Ring 1*,
-  *Ring 2*, ...), so the owner can add a ring as the group grows. Ring 1 holds the people who are
-  certainly close, split into *Family* and *Friends*; a higher ring holds people further out, such as
-  friends mostly met in a group. **The ring is the owner's judgement of closeness**, so Ian places a
-  person in the ring the owner names, and asks when it is unknown rather than inferring it or filing
-  the person in a flat list. A person who moves between rings only gets a different parent; the rest of
-  the dossier stays.
-  - **Everyone the owner places in a ring gets a person dossier, and only they do** (#4779). The ring
-    is what creates the dossier, so who has one never depends on who happened to be written about.
-    **A person dossier holding only its ring and relation is complete**: those properties are its
-    content, so the rule that a dossier exists only once something is in it (#4778) does not archive
-    it. **A birthday or other calendar entry alone creates no dossier**; Ian asks the owner for a ring
-    instead, and where the person already has a dossier, the calendar entry links to it. Measured in a
-    consumer hub: some person dossiers held their ring, their relation and one word, while the calendar
-    held more birthdays than there were person dossiers, so who had one looked like chance.
-  - **The owner has no person dossier**: the whole hub is about the owner. What is about the owner
+- **People are their own store, not dossiers in the topic tree** (#4819, which carries #4500 and #4755
+  over). The topic tree holds stories: a dossier lives there while it asks for a reaction and moves to
+  its area's archive once the story is over. A person never ends, so a person page could never be
+  archived, and person-only fields (ring, relation, contact frequency) cluttered every dossier's
+  schema. So where the hub keeps people, it keeps **one page per person in a People store beside the
+  topic tree**, in one subfolder per relation (family, friend, ...; the store's grouping is the
+  relation field, as in the grouping rule above). Ring, relation and contact frequency are fields of
+  the page, and a view grouped by ring replaces a ring tree under the social area. **The ring is the
+  owner's judgement of closeness**, so Ian sets the ring the owner names, and asks when it is unknown
+  rather than inferring it. A person who moves between rings changes a field, not a parent. **A story
+  with someone** (a party, a quarrel, a fading friendship) stays a dossier in the social area and links
+  to the person's page.
+  - **Everyone the owner places in a ring gets a person page, and only they do** (#4779). The ring
+    is what creates the page, so who has one never depends on who happened to be written about.
+    **A page holding only its ring and relation is complete**: those fields are its content. **A
+    birthday or other calendar entry alone creates no page**; Ian asks the owner for a ring
+    instead, and where the person already has a page, the calendar entry links to it. Measured in a
+    consumer hub: some person pages held their ring, their relation and one word, while the calendar
+    held more birthdays than there were person pages, so who had one looked like chance.
+  - **The owner has no person page**: the whole hub is about the owner. What is about the owner
     rather than a life area (identity, drive, values) goes in a top-level category named *Identity*,
-    which links to *Circles*.
+    which links to the People store.
   - **Interests** live in an inline table in an *Interests* dossier, one row per interest: the owner's
-    own level (favourite / like / want to try / not for me) and a relation to the person dossiers of
+    own level (favourite / like / want to try / not for me) and a relation to the person pages of
     the others who like it, which is the "shared with" answer. The table exists to make it easy to
     think of something to do together with someone.
 - **A tool is filed under what it is used for, not under who owns it or where it stands** (#4499). A
@@ -474,13 +500,15 @@ he decides where something belongs and keeps the whole navigable.
   - **Consistency**: a card that has a milestone carries that milestone's dossier. Where the two
     differ, the milestone wins and Ian corrects the card's dossier.
   - **A contact moment is a structured Update** (#4559). Where the updates store carries contact
-    fields, an Update that records contact with the person a dossier is about fills them: **one-on-one**
+    fields, an Update that records contact with a person fills them: **one-on-one**
     (yes, or a group), **initiative** (the owner, the other person, or mutual) and **feeling** (how the
     owner felt, in the owner's own words). A field the owner did not state stays empty, never guessed,
     and the feeling stays in its field, out of the observed text. An Update that is not about contact
     leaves all three empty. The contact itself is a new dated Update, never an edit to the dossier's
     summary ("twice a month", "felt obliged"), because only dated, structured rows let the behavioural
     analyst compare a pattern over time. What the fields are called is the hub's; the lens names them.
+    Where the hub keeps a People store, the Update also links that person's People page in the updates
+    store's person field, beside Dossier for the story (#4819, #4820).
 - **Every dossier event becomes a dated Update, and the dossier's state follows from it** (#4684). This
   is the general rule; the finished card above is one case of it. Where the hub keeps an updates store:
   - **Whatever happens in a dossier** (a decision, a conversation, a document, a note, an action) becomes

@@ -1409,11 +1409,11 @@ function Get-TriageLabels {
 # become is the way past a red gate: the PATH's own baseline is what moves in that case
 # (check-always-on-budget.ps1 -Raise), because that write carries a reason and this one does not.
 #
-# BYTES, NOT TOKENS, and the unit is not arbitrary. No API prices a document, so a token figure here
+# BYTES, NOT TOKENS, and the unit is not arbitrary. A token figure here
 # would be a calibrated estimate wearing the trousers of a measurement -- the exact failure
 # measure-context-lib.ps1 records as this repo's worst: a chars-per-token factor inherited unexamined
 # through three re-measurements, ~19% too generous, every derived figure under-stated while looking
-# precise. A byte is checkable with `wc -c`.
+# precise. A byte is checkable with `wc -c`, and the budget is a byte budget.
 $script:AlwaysOnBudget = 100000
 
 function Get-AlwaysOnBudget {

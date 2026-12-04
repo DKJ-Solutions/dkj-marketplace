@@ -237,9 +237,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 the same reason as pass 1: the plugin cache holds the last *released* mirror.
 
 **Bytes are a measurement, tokens are an estimate, and the output says which is which every time.**
-No API prices a document: `count_tokens` prices the subject pass 1 reports, which is why *do not
-estimate from file sizes* governs there and not here. Here an estimate is the only answer available,
-so the factor is calibrated rather than guessed and lives in `measure-context-lib.ps1` with its
+`count_tokens` prices the subject pass 1 reports, which is why *do not estimate from file sizes*
+governs there; the always-on report calls no API, so here the figure is an estimate and the factor is calibrated rather than guessed and lives in `measure-context-lib.ps1` with its
 calibration attached — it was inherited unexamined at 3.70 through three hand measurements and was
 ~19% too generous, so every figure derived from it was under-stated while looking precise.
 

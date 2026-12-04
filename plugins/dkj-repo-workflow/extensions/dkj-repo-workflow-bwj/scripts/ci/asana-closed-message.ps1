@@ -1246,6 +1246,11 @@ function Get-RepoProjectGid {
         Pure: the Asana project the repo's Get-AsanaProjectGid names -- its own board -- read from the TEXT
         of scripts/repo-config.ps1 as Get-RepoStageCode reads the stage map, or '' where the file names
         none (#4282). Only a numeric GID of six digits or more is read, and a comment does not count.
+
+        A FUNCTION THAT RETURNS A VARIABLE IS FOLLOWED (#4831): where the body holds no literal but
+        returns $script:<Name> or $<Name>, that variable's literal assignment elsewhere in the same file
+        is read instead. Two assignments naming different GIDs read as none, so the move is skipped
+        rather than made on a guessed board.
     #>
     param([AllowEmptyString()][string]$ConfigText = '')
     $start = [regex]::Match([string]$ConfigText, '(?im)^\s*function\s+Get-AsanaProjectGid\b')
@@ -1257,6 +1262,14 @@ function Get-RepoProjectGid {
     $body = [regex]::Replace($body, '(?m)#.*$', '')
     $m = [regex]::Match($body, '(?<![\w.-])[''"]?([0-9]{6,})[''"]?(?![\w.-])')
     if ($m.Success) { return $m.Groups[1].Value }
+    $ref = [regex]::Match($body, '(?im)^\s*(?:return\s+)?\$(?:script:)?([A-Za-z_]\w*)\s*;?\s*$')
+    if (-not $ref.Success) { return '' }
+    $file = [regex]::Replace($ConfigText, '(?s)<#.*?#>', '')
+    $file = [regex]::Replace($file, '(?m)#.*$', '')
+    $name = [regex]::Escape($ref.Groups[1].Value)
+    $values = @([regex]::Matches($file, "(?im)^\s*\`$(?:script:)?$name\s*=\s*['`"]?([0-9]{6,})['`"]?\s*;?\s*$") |
+        ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+    if ($values.Count -eq 1) { return $values[0] }
     return ''
 }
 

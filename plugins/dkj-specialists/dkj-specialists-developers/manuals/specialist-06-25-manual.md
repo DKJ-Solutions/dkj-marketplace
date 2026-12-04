@@ -161,6 +161,8 @@ work.
     one draw, and a factor is exactly the kind of number that gets quoted for years.
   - **State the factor in the same breath as the figure it produced**, so the next reader can re-derive
     the estimate instead of inheriting it — and can see at a glance when it has gone stale.
+  - **Calibrate on the corpus you will price.** A factor fitted to prose under-states link-dense
+    markdown (relative paths, anchors, issue URLs): measured ~12% low on an always-on path (#4821).
   - **Re-derive it when the corpus changes character.** Prose, tables, code and links do not convert
     alike, and a document that has grown mostly tables is no longer the corpus the factor came from.
 - **MEASURE THE COPY THAT IS ACTUALLY LOADED, NOT THE ONE IN THE REPOSITORY.** Where content reaches a
