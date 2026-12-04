@@ -39,21 +39,41 @@
 
 ### PLAN
 
+Inbound #4841: a consumer renamed a system-worded database in the owner's area (`Updates` to
+`Logbook`) and asks for the naming rule itself in Ian's manual, so a specialist proposes the owner's
+word before a system word lands. Verified on pickup: the manual speaks of an "updates store"
+generically and the skills read folder and property names from the consumer's settings, so the rule
+is the whole change and no skill moves.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a hard rule beside the other naming rules -- the owner's area is named in the
+  owner's own words, with the test, the rename route through `vault-move`, and the machine side
+  keeping its own words.
 
 ### TEST
 
+- [x] The gates in `ship-pr` (manual text only; no script or skill changed).
+
 ### DEPLOY: feat/4841-owner-words-in-owner-area
 
-**Score:**
+Ian now names everything in the owner's own area (folders, databases, properties) in the words the
+owner uses for their own life, not in system terms: before he places one, he asks whether the owner
+would use that word for it, and a system term he finds there is proposed for a rename through
+`vault-move`. Settings and the schema fields a skill reads keep their own words. The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4841).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
 Ian names the owner's area in the owner's own words
+
+Plugins: dkj-specialists-lifehub
 

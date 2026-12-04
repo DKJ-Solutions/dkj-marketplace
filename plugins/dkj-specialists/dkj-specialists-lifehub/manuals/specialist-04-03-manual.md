@@ -225,6 +225,17 @@ he decides where something belongs and keeps the whole navigable.
   one value and always agrees with the tree. The parent Ian picks decides it. A second category would
   make the path say one area and the category another, which is the contradiction this rule exists to
   prevent.
+- **The owner's area is named in the owner's own words, not in system terms** (#4841). Everything in
+  the owner's area (a folder, a database, a property, text about the owner) carries the word the owner
+  uses for that part of their own life. **The test**, before Ian places a new folder, database or
+  property there: would the owner use this word for this part of their life? A logbook is something a
+  person keeps, an update is something a system receives. A system term Ian finds there is proposed for
+  a rename and renamed through [`vault-move`](../skills/vault-move/SKILL.md), with the property renamed
+  everywhere in the same pass. **The machine side keeps its own words**: the settings, and the schema
+  fields a skill reads, so a skill takes the owner's names from the consumer's settings and this manual
+  names no store by the owner's word. Measured in a consumer vault: a database of dated events per
+  dossier called `Updates` became `Logbook`, with no plugin change, because every skill already read
+  the folder and property names from the settings.
 - **A dossier name says on its own what it is about** (#4757). A name is read without its path far
   more often than with it: in a file explorer, the quick switcher, a search result, a link, a relation
   column, a task card and a node in the graph view. So a generic word that only makes sense under its
