@@ -285,6 +285,10 @@ Assert-Set @(331, 332)  (Get-IssueMentions -Text '#331 and #332')          'two 
 Assert-Set @(332)       (Get-IssueMentions -Text '#332 and again #332')    'duplicates collapse'
 Assert-Set @(331, 332)  (Get-IssueMentions -Text '#332 then #331')         'result is sorted'
 Assert-Set @(340)       (Get-IssueMentions -Text 'see https://github.com/o/r/issues/340') 'issue LINK is a mention'
+# #4822: a 12-digit Shopify theme id threw in the [int] cast and killed open-pr; now it is skipped.
+Assert-Set @(332)       (Get-IssueMentions -Text 'theme (#205216907647), fixes #332') 'a #-number above Int32 is skipped, not thrown on'
+Assert-Set @()          (Get-IssueMentions -Text 'see https://github.com/o/r/issues/99999999999') 'an oversize issue LINK is skipped'
+Assert-Set @(332)       (Get-ClosedIssueNumbers -Text 'Closes #99999999999. Fixes #332')     'Get-ClosedIssueNumbers skips an oversize number too'
 
 # Property 2 -- the anti-cry-wolf direction.
 Assert-Set @()  (Get-IssueMentions -Text 'as PR #341 established for this class')       'PR #341 is not an issue mention'

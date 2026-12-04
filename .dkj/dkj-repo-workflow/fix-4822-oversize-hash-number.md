@@ -39,19 +39,32 @@
 
 ### PLAN
 
+Inbound #4822: `pr-issues-lib.ps1` cast every `#<n>` and `/issues/<n>` match with `[int]`, so a
+12-digit Shopify theme id in a branch document threw and killed `open-pr`. Cause verified in the code
+(four casts, in `Get-IssueMentions` and `Get-ClosedIssueNumbers`).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lib/pr-issues-lib.ps1`: the four casts become `[int]::TryParse`, so a number too large
+      to be an issue is skipped; the plugin mirror copied byte-identical.
+- [x] `scripts/tests/pr-issues.tests.ps1`: three asserts (an oversize `#`-number, an oversize issue
+      link, an oversize closing reference) beside a real issue number.
 
 ### TEST
 
+- [x] `pr-issues.tests.ps1` standalone: all 1241 asserts pass.
+
 ### DEPLOY: fix/4822-oversize-hash-number
 
-**Score:**
+`open-pr` and `ship-pr` no longer die on a `#`-prefixed number too large to be an issue (a 12-digit Shopify theme id in a branch document): the issue-mention and closing-reference scans skip it instead of throwing an Int32 overflow ([#4822](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4822)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store repo whose branch document cites a theme id ships without rewriting the id by hand first.
+
+**Score:** 2
 
 #### Pull Request
 
