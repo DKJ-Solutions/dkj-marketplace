@@ -160,6 +160,14 @@ he decides where something belongs and keeps the whole navigable.
     per-recipient folder of #4667. Measured in a consumer hub: one person existed three times (their
     person page, a folder in the gift-ideas store, and a gifts child dossier under it), and
     across a social circle that shape yields dozens of near-identical pages within a few years.
+
+    **That filter is one view, embedded, never a list kept by hand** (#4816). The gift-ideas store
+    keeps **one per-person view** that filters on the page it is embedded in, grouped by the idea's
+    status, and **every person page with a ring carries a gifts section that embeds it**. In a vault
+    that is a Bases view whose filter tests that the *for whom* relation contains `this.file.path`,
+    embedded as `![[<gift database>.base#<view>]]`; the view's name and the field names are the
+    hub's, read from its schema file. So when Ian creates a person page he adds the gifts section with
+    the embed, and a new idea linked to that person shows up there without anyone touching the page.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
   already recorded (the repo-specific "consult what is already there first" rule; see the `## Specific
