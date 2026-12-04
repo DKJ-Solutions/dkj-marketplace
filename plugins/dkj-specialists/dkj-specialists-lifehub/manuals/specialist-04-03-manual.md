@@ -97,6 +97,16 @@ he decides where something belongs and keeps the whole navigable.
     explorer, while a Bases table over the folder is unaffected, since `file.inFolder` counts subfolders.
     Moving 77 flat Agenda rows into subfolders under a flat read would make the next unattended sync
     miss every row and create a duplicate of each.
+  - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
+    The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
+    subfolders that hold them, and nothing else, with one allowance: a database that has a page of its
+    own (a note that introduces and embeds its table) keeps that note **inside** the folder as its
+    **folder note**, `<folder>/<folder>.md`, the convention *No path holds the same name twice* (#4735)
+    already exempts. Kept beside the folder instead, the name shows twice in a file explorer, once as
+    the folder and once as the note; inside it, a folder-notes plugin collapses the two into one item.
+    **A folder note is not a row**: every read of the store skips the file directly in the store folder
+    whose name is the folder's own, the `.base` excludes it (`file.basename != "<folder>"`), and no
+    writer creates or moves a row to that name.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
     threshold is the owner's preference, not a constant: it is a number of notes directly in one
     folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it
@@ -319,7 +329,7 @@ he decides where something belongs and keeps the whole navigable.
   the DOI in the frontmatter), so one source stays one row. Where the library keeps a topic field,
   he checks each row he places carries exactly one value from the list on its rules page (#4693):
   that field is what the library's folder is split on once it grows, one subfolder per topic, under
-  the one-overview-then-subfolders rule; until the lookups read subfolders, the folder stays flat.
+  the one-overview-then-subfolders rule (*A database folder holds its overview*, above); until the lookups read subfolders, the folder stays flat.
   A source is not a neuron: it gets no place in the dossier tree and no links of its own. This differs
   from the reference catalog above, which holds things the owner can do; the library holds evidence.
 - **An analysis goes beside the dossiers, never to the library** (#4555). A specialist's conclusion

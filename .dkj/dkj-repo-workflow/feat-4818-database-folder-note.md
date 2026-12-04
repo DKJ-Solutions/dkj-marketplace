@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Inbound #4818: a database folder may keep its own folder note inside it. Verified on pickup: Ian's
+manual referred to "the one-overview-then-subfolders rule" (the library bullet) without stating it, and
+every store read takes "the files directly in the store folder", so a folder note there would be read as
+a row by the lifehub skills; the shared `vault-check` would also report it as an orphan.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet under the vault rules states the database-folder layout (one `.base`,
+      its `_rules.md`, its rows or grouping subfolders, at most one folder note) and that a folder note is
+      never a row; the library bullet's dangling reference now points at it.
+- [x] `vault-check`: a named node folder's own folder note (`<folder>/<folder>.md`, directly in it) is
+      not a node, like `_rules.md`; a branch's folder note deeper down still is. Docstring and SKILL.md
+      follow.
 
 ### TEST
 
+- [x] `scripts/tests/vault-check.tests.ps1`: a new case (database folder note exempt, `Body/Body.md`
+      still an orphan node); 17 passed, 0 failed.
+
 ### DEPLOY: feat/4818-database-folder-note
 
-**Score:**
+A life hub on a markdown vault may keep a database's own page inside its folder as its folder note (`<folder>/<folder>.md`), so the file explorer shows the name once. Ian's manual now states the database-folder layout and that a folder note is never a row, and the lifehub `vault-check` no longer reports such a note as an orphan ([#4818](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4818)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner who already keeps this exemption locally can drop it once they take the release.
+
+**Score:** 2
 
 #### Pull Request
 
