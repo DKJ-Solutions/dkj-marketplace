@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**1 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4839-task-card-beside-dossier · 20261204-144018Z
+
+A life hub can now keep each task card beside the dossier it belongs to, instead of in an area or
+year subfolder of the Tasks folder. The hub declares the placement in its settings (the dossier
+relation, the dossier store, and the done property that marks a card wherever it sits). From then on
+`inbox-sync` and `task-phases` write a new card next to its first dossier, every task skill also finds
+cards that sit there, dossier readers skip them, and `tasks-to-dossier` links a finished card at its
+actual path. A hub that declares nothing works as before. The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4839).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+dkj-specialists-lifehub: a task card can live next to its dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4840](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4840)
+
+---
 
 ### DEPLOY: fix/4837-merge-batch-int-overflow · 20261204-133220Z
 
