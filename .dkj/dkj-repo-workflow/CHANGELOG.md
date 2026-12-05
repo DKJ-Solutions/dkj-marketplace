@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4853-cut-certificate-waits-on-running-run · 20261205-164011Z
+
+A cut on a freshly merged trunk now waits for the main-push run while its shards are still running
+(within the first round's five-minute bound) instead of giving up after about two minutes and running the
+full local gates. At v8.7.0 that would have saved about seven minutes of local gates.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A consumer cutting a release right after a merge now has its gates stood down by CI's green, where it
+used to re-run them locally. When the certificate is refused, the refusal now names the cause, timing or a
+run that finished without the check, instead of pointing at the ruleset.
+
+**Score:** 2
+
+#### Pull Request
+
+cut-release: the CI certificate waits while the main-push run is still running, instead of giving up before its summary check registers
+
+Plugins: dkj-repo-workflow
+
+[PR #4855](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4855)
+
+---
 
 ### DEPLOY: docs/4852-folder-note-subtitle · 20261205-162201Z
 
