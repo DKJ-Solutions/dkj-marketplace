@@ -39,19 +39,41 @@
 
 ### PLAN
 
+Issue #4856 (feature-inbound): a consumer vault keeps one `_rules.md` above several page databases with
+the shared base fields, their order, the page body shape and the folder-note shape. Writers, Ian and
+Onyx have to read it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `vault-schema.md`: a writer also reads the nearest `_rules.md` above the database folder; its
+  fields are inherited, the database's own file wins on a conflict, the parent's order is the write order.
+- [x] Ian's manual (04-03): base properties in the parent's order, present even when empty; body shape
+  kept; a folder note takes the container shape.
+- [x] Onyx's manual (04-04): the closing connections block lists every strong and weak link with a
+  reason; a line without one is owed work.
 
 ### TEST
 
+- [x] Diff read against the issue and its follow-up comment: all three asks are covered, the fallback
+  with no schema file is unchanged, and no consumer path, value or name appears.
+- [x] Gates: run by `ship-pr`.
+
 ### DEPLOY: docs/4856-shared-base-schema
 
-**Score:**
+Inside this repo, the writers' schema page gets one lookup more; nothing else moves.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can keep one shared base schema above several page databases: the base fields, their order,
+the page body shape and the folder-note shape. Writers now read the nearest `_rules.md` above a database
+as inherited, with the database's own file winning on a conflict
+([`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)).
+Ian writes pages and folder notes in that shape, and Onyx treats a connection line without a reason as
+owed work (#4856).
+
+**Score:** 3
 
 #### Pull Request
 

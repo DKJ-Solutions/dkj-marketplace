@@ -148,6 +148,12 @@ he decides where something belongs and keeps the whole navigable.
     A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
     folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
+  - **A database under a parent schema is written to it** (#4856). Where the lookup in
+    [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) finds a parent `_rules.md` above the
+    database, Ian writes the base properties in the order that file gives, each present even when empty
+    (`[]` for a list), and keeps the body shape it prescribes. **A folder note takes the container
+    shape that file prescribes instead of the page shape**, so the page-only fields stay off it; the
+    `Subtitle` above is one of that shape's fields.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
     threshold is the owner's preference, not a constant: it is a number of notes directly in one
     folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it
