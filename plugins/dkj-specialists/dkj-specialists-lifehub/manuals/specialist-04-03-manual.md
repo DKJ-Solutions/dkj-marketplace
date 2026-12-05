@@ -137,6 +137,17 @@ he decides where something belongs and keeps the whole navigable.
     well. A new subfolder gets its view and its heading in the same turn. Without headings, a page with
     five embedded tables reads as one wall, and with an order of its own the page and the explorer
     disagree and the reader searches twice.
+  - **A folder note carries a one-line `Subtitle`, and the overview shows it, not the summary** (#4852).
+    Every folder note gets a property `Subtitle`: a short description of its title, at most one line.
+    Its summary stays on the folder note itself, capped at three lines. On a folder note that bundles
+    other folders, each child's `Subtitle` stands as plain text directly under that child's `##`
+    heading, above its embedded table; the `Containers` view of a database (one row per child folder)
+    shows the `Subtitle` column in place of the summary, and the table under each child heading carries
+    a `Container` column: the row's `Parent` when set, otherwise the folder above the row (a link to its
+    folder note where one exists, plain text otherwise), empty for a row directly in the child folder.
+    A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
+    folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
+    ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
     threshold is the owner's preference, not a constant: it is a number of notes directly in one
     folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it
