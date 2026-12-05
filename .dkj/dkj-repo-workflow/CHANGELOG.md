@@ -2,7 +2,58 @@
 
 ## [Unreleased]
 
-**1 / 4 minor entries** <!-- pending-tally -->
+**1 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4846-folder-note-bundles-databases · 20261205-135219Z
+
+In a life hub, Ian now lays out a folder note over subfolders with one heading per subfolder, in the
+order the file explorer shows, each embedding that subfolder's table (its own `.base`, or a view of the
+database's `.base` filtered to it). The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4846).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Ian: a folder note that bundles databases gets one heading per database, in explorer order
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4849](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4849)
+
+---
+
+### DEPLOY: docs/4845-dossier-with-children-is-container · 20261205-133424Z
+
+Ian now keeps at most one story title per path in a life hub. A page that has dossiers under it is a
+container with a business name, even when it carries a story's colour; a sequel to a story becomes a
+new story beside it rather than a child; and under one parent the dossiers are either all containers or
+all stories. The rules are in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4845).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Ian: a dossier with child dossiers is a container; a story never gets a child; content never beside a container
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4848](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4848)
+
+---
 
 ### DEPLOY: feat/4842-rules-folder-approved-write · 20261204-155500Z
 

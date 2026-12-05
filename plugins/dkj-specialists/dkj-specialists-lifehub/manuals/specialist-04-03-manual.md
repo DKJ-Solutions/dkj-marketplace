@@ -125,6 +125,18 @@ he decides where something belongs and keeps the whole navigable.
     **A folder note is not a row**: every read of the store skips the file directly in the store folder
     whose name is the folder's own, the `.base` excludes it (`file.basename != "<folder>"`), and no
     writer creates or moves a row to that name.
+  - **A folder note over subfolders gets one heading per subfolder, in explorer order** (#4846). It
+    holds for the folder note of a folder whose subfolders are each a database with its own `.base`,
+    and for the folder note of a single database whose rows sit in subfolders. Each subfolder gets a
+    `##` heading with its table embedded under it, and the headings run **alphabetically, the order the
+    file explorer shows**, so the page and the explorer read the same. A subfolder with a `.base` of its
+    own embeds that one; a subfolder of one database embeds a view of the database's own `.base` that
+    carries the subfolder's name and filters to `file.inFolder("<subfolder>")`
+    (`![[<db>.base#<subfolder>]]`). Where the subfolder has a folder note of its own, the heading is a
+    wikilink to it; where it bundles databases itself, those go under `###` headings, alphabetical as
+    well. A new subfolder gets its view and its heading in the same turn. Without headings, a page with
+    five embedded tables reads as one wall, and with an order of its own the page and the explorer
+    disagree and the reader searches twice.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
     threshold is the owner's preference, not a constant: it is a number of notes directly in one
     folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it
@@ -313,6 +325,12 @@ he decides where something belongs and keeps the whole navigable.
   tools group and a page of account pictures). A catch-all sibling (`Ecosystem`, `Other`, `Misc`)
   signals a group that sorts on two axes at once, such as by vendor *and* by everything else. Pick one
   axis and re-sort the rest onto it.
+- **Content never stands beside a container** (#4845). Where the hub tells story pages apart from
+  containers (*A story page may carry a title instead*, below), the dossiers under one parent are either
+  all containers or all stories, never a mix. Each layer of the path then says one thing: pick a group
+  here, or read a story here. A new story under a parent that holds containers goes into one of them, or
+  into a new container that names its kind. *Siblings are of one kind* is about the topic; this rule is
+  about the form, and both hold.
 - **A layer earns its place, or it does not exist** (#4756). An intermediate dossier stays only if it
   holds **its own text** or **at least two dossiers** under it. A layer with neither (a word of text and
   one child, or none at all) only makes the path longer: measured in a consumer hub, two such layers
@@ -610,6 +628,15 @@ he decides where something belongs and keeps the whole navigable.
     title when Ian touches it anyway, through [`vault-move`](../skills/vault-move/SKILL.md) (or the
     page's own rename in Notion), so every link moves with it. A hub that keeps no such split keeps the
     two-word cap for every dossier.
+  - **A page with child dossiers is a container, and a story never gets a child** (#4845). Whatever
+    else marks a story page in the hub (its own colour, say), a page that has dossiers under it is a
+    container and keeps a business name of at most two words. A sequel to a story is a new story
+    *beside* the first, under the same container, like the second book of a series, never a child of
+    it. So a story is always the last step of its path, only business names stand above it, and a path
+    shows at most one title. Before Ian gives a page a story title, he checks that it has no child
+    dossiers; where a story would gain a child, he makes the new page a sibling instead, and where a
+    page already holds children under a title, he renames it to a business name through
+    [`vault-move`](../skills/vault-move/SKILL.md).
 - **Structural names in a vault are English** (#4847). Every property name (a frontmatter key) and
   every container name (a page that groups other dossiers rather than telling a story, a folder's
   folder note included) is written in English; story titles, the prose inside pages and, for now, the
