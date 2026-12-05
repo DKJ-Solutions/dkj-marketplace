@@ -39,19 +39,35 @@
 
 ### PLAN
 
+#4853's reason verified: `Read-MainPushCertificate` never passed `-AllChecksJson`, so the #3344 rule
+(an absent check reads as in flight while siblings are pending) could not fire on the cut's path, and the
+grace reads (~2 min) ran out before `lint-en-tests` registered.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `cut-release.ps1`: the main-push reader returns the commit's check list as `AllChecksJson` too, and both certificate calls pass it on
+- [x] `gate-lib.ps1`: the not-registered refusal is worded by cause, and no longer says "not among this trunk's required checks"
+- [x] Plugin mirrors of both scripts kept byte-identical
 
 ### TEST
 
+- [x] `gate-lib.tests.ps1`: wording asserts plus source asserts on the reader; suite green standalone (335 pass, 0 fail)
+
 ### DEPLOY: fix/4853-cut-certificate-waits-on-running-run
 
-**Score:**
+A cut on a freshly merged trunk now waits for the main-push run while its shards are still running
+(within the first round's five-minute bound) instead of giving up after about two minutes and running the
+full local gates. At v8.7.0 that would have saved about seven minutes of local gates.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A consumer cutting a release right after a merge now has its gates stood down by CI's green, where it
+used to re-run them locally. When the certificate is refused, the refusal now names the cause, timing or a
+run that finished without the check, instead of pointing at the ruleset.
+
+**Score:** 2
 
 #### Pull Request
 

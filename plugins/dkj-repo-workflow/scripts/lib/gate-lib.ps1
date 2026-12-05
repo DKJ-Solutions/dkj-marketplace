@@ -766,6 +766,9 @@ function Get-CiTestCertificate {
         if ($pendingCount -gt 0) {
             return (& $refuse ("'{0}' has not registered on this exact commit ({1}) yet, while {2} other check(s) on it are still running" -f $wanted, (& $short $head), $pendingCount) $true)
         }
+        # Worded by cause (#4853): where every check on the commit was read and none is still running, the
+        # run finished without the named check -- a timing question no longer, so say so.
+        if ($AllChecksJson -and $AllChecksJson.Trim()) { return (& $refuse ("{0} -- and no other check on it is still running, so the run finished without it" -f $Why)) }
         return (& $refuse $Why)
     }
     # Eight characters is what git itself abbreviates to here, and a reader asked to compare two
@@ -818,7 +821,7 @@ function Get-CiTestCertificate {
         if ($lookAlike.Count -gt 0) {
             return (& $refuse ("a required check prints as '{0}' but is not that name character for character -- a look-alike does not certify" -f $wanted))
         }
-        return (& $unregistered ("'{0}' is not among this trunk's required checks on this commit (found: {1})" -f $wanted, ($present -join ', ')))
+        return (& $unregistered ("'{0}' is not among the checks reported on this commit (found: {1})" -f $wanted, ($present -join ', ')))
     }
 
     # THE BUCKETS ARE READ ONCE AND KEPT, because two questions are asked of them now: is the named

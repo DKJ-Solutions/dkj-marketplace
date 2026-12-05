@@ -894,13 +894,18 @@ function Read-MainPushCertificate {
     $readChecks = {
         $rcCap = Invoke-NativeCapture -FilePath 'gh' -Arguments @('api', "repos/$RepoName/commits/$Sha/check-runs?per_page=100") -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
         if (-not (Test-NativeExitMeasured -Capture $rcCap) -or $rcCap.ExitCode -ne 0) { return $null }
-        [pscustomobject]@{ PrHeadSha = $Sha; RequiredChecksJson = (ConvertTo-CommitCheckBucketsJson -CheckRunsJson (@($rcCap.Output) -join "`n")) }
+        # THE SAME PAYLOAD IS BOTH ARGUMENTS (#4853). A commit's check-runs list is every check on it, so it
+        # is also what -AllChecksJson asks for: a summary check that `needs:` the shards registers only once
+        # the slowest finishes (~4.5 min at the v8.7.0 cut), and with its siblings still pending the absent
+        # check reads as in flight and is waited for, instead of being refused after the grace reads.
+        $buckets = ConvertTo-CommitCheckBucketsJson -CheckRunsJson (@($rcCap.Output) -join "`n")
+        [pscustomobject]@{ PrHeadSha = $Sha; RequiredChecksJson = $buckets; AllChecksJson = $buckets }
     }
     $first = & $readChecks
     if ($null -eq $first) {
         return [pscustomobject]@{ Certified = $false; InFlight = $false; Note = ("the CI run for {0} could not be read (gh api)" -f $short) }
     }
-    $cert = Get-CiTestCertificate -HeadSha $Sha -PrHeadSha $first.PrHeadSha -RequiredChecksJson $first.RequiredChecksJson -CheckName $CheckName
+    $cert = Get-CiTestCertificate -HeadSha $Sha -PrHeadSha $first.PrHeadSha -RequiredChecksJson $first.RequiredChecksJson -CheckName $CheckName -AllChecksJson $first.AllChecksJson
 
     # A REGISTRATION GRACE, because the race this exists for lands here too (code review of #3155): a merge
     # seconds before this read has a push run that has not registered its check yet, and "not registered"
@@ -920,7 +925,7 @@ function Read-MainPushCertificate {
         $next = & $readChecks
         if ($null -eq $next) { continue }
         $first = $next
-        $cert = Get-CiTestCertificate -HeadSha $Sha -PrHeadSha $first.PrHeadSha -RequiredChecksJson $first.RequiredChecksJson -CheckName $CheckName
+        $cert = Get-CiTestCertificate -HeadSha $Sha -PrHeadSha $first.PrHeadSha -RequiredChecksJson $first.RequiredChecksJson -CheckName $CheckName -AllChecksJson $first.AllChecksJson
     }
     if (-not $cert.Certified -and $cert.InFlight -and $WaitSeconds -gt 0) {
         Write-Host "  $($cert.Note) -- waiting for it, up to $([Math]::Round($WaitSeconds / 60.0, 1)) min, one read every $($script:CiCertificateWaitPollSeconds)s." -ForegroundColor Cyan
