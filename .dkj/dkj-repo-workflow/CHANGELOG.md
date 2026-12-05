@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**1 / 6 minor entries** <!-- pending-tally -->
+**1 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4847-vault-structure-names-english · 20261205-150705Z
+
+Ian now names every new property and container in a life hub vault in English, and renames an existing
+one when he touches it, together with every settings file, schema file and `.base` filter that reads
+it. Story titles, page prose and choice values keep the hub's own language. The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4847).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Ian: property names and container names in a vault are English
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4850](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4850)
+
+---
 
 ### DEPLOY: docs/4846-folder-note-bundles-databases · 20261205-135219Z
 
