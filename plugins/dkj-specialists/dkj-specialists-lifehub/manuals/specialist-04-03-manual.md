@@ -136,7 +136,11 @@ he decides where something belongs and keeps the whole navigable.
     wikilink to it; where it bundles databases itself, those go under `###` headings, alphabetical as
     well. A new subfolder gets its view and its heading in the same turn. Without headings, a page with
     five embedded tables reads as one wall, and with an order of its own the page and the explorer
-    disagree and the reader searches twice.
+    disagree and the reader searches twice. **Its `Children` property lists the same targets as those
+    headings, in the same order** (#4858): the subfolder's own folder note where it has one, its `.base`
+    where it holds only a database. It is never `[]` while the note has headings. Filled on one folder
+    note and left empty on its siblings, the property makes notes of one shape look different, and the
+    match between headings and `Children` is mechanical enough to check.
   - **A folder note carries a one-line `Subtitle`, and the overview shows it, not the summary** (#4852).
     Every folder note gets a property `Subtitle`: a short description of its title, at most one line.
     Its summary stays on the folder note itself, capped at three lines. On a folder note that bundles

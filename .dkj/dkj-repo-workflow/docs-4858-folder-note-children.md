@@ -39,19 +39,32 @@
 
 ### PLAN
 
+Inbound #4858: Ian's manual says a folder note over subfolders gets one heading per subfolder (#4846),
+but says nothing about the folder note's own `Children` property, so a consumer filled it on one folder
+note of seven. Verified on pickup: no `Children` anywhere in the lifehub plugin.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`), the #4846 bullet: `Children` lists the same targets
+  as the per-subfolder headings, in the same order; never `[]` while the note has headings.
 
 ### TEST
 
+- [x] Doc-only change; the gates `ship-pr` runs cover the manual's links and shape.
+
 ### DEPLOY: docs/4858-folder-note-children
 
-**Score:**
+Inside this repo, one sentence more in the lifehub writer's manual; nothing else moves.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+In a life hub, a folder note over subfolders now fills its `Children` property with the same targets as
+its per-subfolder headings, in the same order, instead of leaving it `[]` on some notes and filled on
+others ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4858).
+
+**Score:** 2
 
 #### Pull Request
 
