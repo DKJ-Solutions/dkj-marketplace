@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4858-folder-note-children · 20261205-200537Z
+
+Inside this repo, one sentence more in the lifehub writer's manual; nothing else moves.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+In a life hub, a folder note over subfolders now fills its `Children` property with the same targets as
+its per-subfolder headings, in the same order, instead of leaving it `[]` on some notes and filled on
+others ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4858).
+
+**Score:** 2
+
+#### Pull Request
+
+dkj-specialists-lifehub: a folder note's Children lists the same targets as its per-subfolder headings
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4859](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4859)
+
+---
 
 ### DEPLOY: docs/4856-shared-base-schema · 20261205-192239Z
 
