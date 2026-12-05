@@ -39,19 +39,31 @@
 
 ### PLAN
 
+Inbound #4852 and its two comments: carry the folder-note `Subtitle`, the overview line, the
+`Containers` view column and the `Container` column in Ian's manual.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] One rule added to [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), under the #4846 heading rule
 
 ### TEST
 
+- [x] Doc-only change; the lint and test gates run in `ship-pr`
+
 ### DEPLOY: docs/4852-folder-note-subtitle
 
-**Score:**
+Inside this repo, one manual rule more; nothing else moves.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub's folder notes now carry a one-line `Subtitle`, and the overview page shows that line under
+each heading instead of the full summary, so a new folder gets its subtitle and its overview line in the
+same turn. The `Containers` view shows the `Subtitle` column, and container tables gain a `Container`
+column ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), #4852).
+
+**Score:** 3
 
 #### Pull Request
 
