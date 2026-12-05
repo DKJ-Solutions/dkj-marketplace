@@ -141,6 +141,16 @@ he decides where something belongs and keeps the whole navigable.
     where it holds only a database. It is never `[]` while the note has headings. Filled on one folder
     note and left empty on its siblings, the property makes notes of one shape look different, and the
     match between headings and `Children` is mechanical enough to check.
+  - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
+    `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
+    tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is
+    reserved for a subpage, linking to the dossier it belongs to. A new or moved container gets `Parent`
+    in the same turn. A `.base` keeps the containers out of its own table by name, generically with
+    `file.basename != file.folder.split("/")[file.folder.split("/").length - 1]` (a filter on `Children`
+    does not work, because most pages carry that key empty), and `!file.hasProperty("Folder")` stays the
+    filter that keeps subpages out. One property with two meanings left every writer guessing: measured
+    in a consumer vault where `Folder` was the rule with exceptions, 28 containers used `Folder` and 22
+    used `Parent` for the same relation, and a new container got the wrong one even under the written rule.
   - **A folder note carries a one-line `Subtitle`, and the overview shows it, not the summary** (#4852).
     Every folder note gets a property `Subtitle`: a short description of its title, at most one line.
     Its summary stays on the folder note itself, capped at three lines. On a folder note that bundles
