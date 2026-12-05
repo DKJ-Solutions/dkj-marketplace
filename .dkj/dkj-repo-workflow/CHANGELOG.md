@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4860-container-parent · 20261205-204416Z
+
+The life-hub specialist Ian now gives every container (a folder note) a `Parent` link to the container
+above it, everywhere, and keeps `Folder` for subpages alone, so one property no longer carries two
+meanings. His manual also names the generic `.base` filter that keeps containers out of their own
+table ([#4860](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4860)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: a container points up with Parent, never Folder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4861](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4861)
+
+---
 
 ### DEPLOY: docs/4858-folder-note-children · 20261205-200537Z
 
