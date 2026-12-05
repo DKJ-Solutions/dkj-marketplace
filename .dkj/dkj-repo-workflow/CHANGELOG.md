@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4856-shared-base-schema · 20261205-192239Z
+
+Inside this repo, the writers' schema page gets one lookup more; nothing else moves.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A life hub can keep one shared base schema above several page databases: the base fields, their order,
+the page body shape and the folder-note shape. Writers now read the nearest `_rules.md` above a database
+as inherited, with the database's own file winning on a conflict
+([`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)).
+Ian writes pages and folder notes in that shape, and Onyx treats a connection line without a reason as
+owed work (#4856).
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a shared base schema above several databases
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4857](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4857)
+
+---
 
 ### DEPLOY: fix/4853-cut-certificate-waits-on-running-run · 20261205-164011Z
 
