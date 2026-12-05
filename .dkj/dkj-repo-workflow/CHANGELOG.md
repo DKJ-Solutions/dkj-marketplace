@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**1 / 5 minor entries** <!-- pending-tally -->
+**1 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4846-folder-note-bundles-databases · 20261205-135219Z
+
+In a life hub, Ian now lays out a folder note over subfolders with one heading per subfolder, in the
+order the file explorer shows, each embedding that subfolder's table (its own `.base`, or a view of the
+database's `.base` filtered to it). The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4846).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Ian: a folder note that bundles databases gets one heading per database, in explorer order
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4849](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4849)
+
+---
 
 ### DEPLOY: docs/4845-dossier-with-children-is-container · 20261205-133424Z
 
