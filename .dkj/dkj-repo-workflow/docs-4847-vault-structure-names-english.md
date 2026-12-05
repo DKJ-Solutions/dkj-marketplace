@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Inbound #4847. The second ask (skills must not hard-code property names) already holds: `agenda`,
+`agenda-sync`, `inbox-sync`, `inbox-sweep`, `task-phases`, `tasks-to-dossier` and `ai-radar` take
+names from the hub's settings, schema files or existing frontmatter (#4747, #4656). So the manual
+carries the rule and says so.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new bullet *Structural names in a vault are English* -- scope (property and
+  container names), what keeps the hub's language, rename-on-touch together with every reader.
 
 ### TEST
 
+- [x] Docs only, no script changed; each listed skill was read for how it resolves property names. The
+  gates run in `ship-pr`.
+
 ### DEPLOY: docs/4847-vault-structure-names-english
 
-**Score:**
+Ian now names every new property and container in a life hub vault in English, and renames an existing
+one when he touches it, together with every settings file, schema file and `.base` filter that reads
+it. Story titles, page prose and choice values keep the hub's own language. The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4847).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 

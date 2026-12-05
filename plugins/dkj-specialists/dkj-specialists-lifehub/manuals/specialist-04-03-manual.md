@@ -610,6 +610,17 @@ he decides where something belongs and keeps the whole navigable.
     title when Ian touches it anyway, through [`vault-move`](../skills/vault-move/SKILL.md) (or the
     page's own rename in Notion), so every link moves with it. A hub that keeps no such split keeps the
     two-word cap for every dossier.
+- **Structural names in a vault are English** (#4847). Every property name (a frontmatter key) and
+  every container name (a page that groups other dossiers rather than telling a story, a folder's
+  folder note included) is written in English; story titles, the prose inside pages and, for now, the
+  values of choice lists keep the hub's own language. The structure is what scripts, skills and `.base`
+  filters read, so one language there keeps those names predictable. A new property or container gets
+  an English name. An existing one in another language is renamed when Ian touches it anyway, never in
+  a mass rename, and **together with every reader of that name**: the settings and schema files that
+  name it, every `.base` filter or formula that uses it, and the file through
+  [`vault-move`](../skills/vault-move/SKILL.md) where a container's page moves. The lifehub skills take
+  property names from the hub's settings, schema files or existing frontmatter rather than assuming
+  them, so a rename recorded there reaches them without a plugin change.
 - **Data lives once, as a table in the dossier body** (#4564). A copy in another format (JSON, CSV, a
   second database) is added only when a program actually reads it. A copy with no reader costs tokens
   on every read and drifts from the table: measured in a consumer hub, a JSON copy was almost five
