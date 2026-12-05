@@ -125,6 +125,18 @@ he decides where something belongs and keeps the whole navigable.
     **A folder note is not a row**: every read of the store skips the file directly in the store folder
     whose name is the folder's own, the `.base` excludes it (`file.basename != "<folder>"`), and no
     writer creates or moves a row to that name.
+  - **A folder note over subfolders gets one heading per subfolder, in explorer order** (#4846). It
+    holds for the folder note of a folder whose subfolders are each a database with its own `.base`,
+    and for the folder note of a single database whose rows sit in subfolders. Each subfolder gets a
+    `##` heading with its table embedded under it, and the headings run **alphabetically, the order the
+    file explorer shows**, so the page and the explorer read the same. A subfolder with a `.base` of its
+    own embeds that one; a subfolder of one database embeds a view of the database's own `.base` that
+    carries the subfolder's name and filters to `file.inFolder("<subfolder>")`
+    (`![[<db>.base#<subfolder>]]`). Where the subfolder has a folder note of its own, the heading is a
+    wikilink to it; where it bundles databases itself, those go under `###` headings, alphabetical as
+    well. A new subfolder gets its view and its heading in the same turn. Without headings, a page with
+    five embedded tables reads as one wall, and with an order of its own the page and the explorer
+    disagree and the reader searches twice.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
     threshold is the owner's preference, not a constant: it is a number of notes directly in one
     folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it

@@ -39,19 +39,34 @@
 
 ### PLAN
 
+Inbound #4846, widened in its comment to the folder note of a single database with subfolders.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new sub-bullet under the folder-note rule (#4818) -- one `##` heading per
+  subfolder, alphabetical as in the explorer, embedding the subfolder's own `.base` or a named view of
+  the database's `.base` filtered to the subfolder; wikilinked heading where a folder note exists,
+  `###` for a nested bundle.
 
 ### TEST
 
+- [x] Docs only, no script changed; the diff was read against the issue and its comment. The gates run
+  in `ship-pr`.
+
 ### DEPLOY: docs/4846-folder-note-bundles-databases
 
-**Score:**
+In a life hub, Ian now lays out a folder note over subfolders with one heading per subfolder, in the
+order the file explorer shows, each embedding that subfolder's table (its own `.base`, or a view of the
+database's `.base` filtered to it). The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4846).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
