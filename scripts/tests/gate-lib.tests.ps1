@@ -878,6 +878,14 @@ exit __EXIT__
     $w3344s = Wait-CiTestCertificate -HeadSha $sha -CheckName $named -MaxLaps 5 -Reader { [pscustomobject]@{ PrHeadSha = $sha; RequiredChecksJson = ''; AllChecksJson = $idle } }
     Assert-True ($w3344s.Outcome -eq 'settled' -and $w3344s.Laps -eq 1) 'and settles at once when the check is absent with nothing left running'
 
+    # WORDED BY CAUSE (#4853): an absent named check reads as a run that finished without it once every
+    # check was read and none is pending, and never points the reader at the ruleset.
+    $c4853 = Get-CiTestCertificate -HeadSha $sha -PrHeadSha $sha -RequiredChecksJson $idle -CheckName $named -AllChecksJson $idle
+    Assert-True (-not $c4853.InFlight -and $c4853.Note -match 'finished without it') 'an absent check with nothing pending says the run finished without it'
+    Assert-True ($c4853.Note -notmatch "trunk's required checks") 'and no longer calls it missing from the required checks'
+    $c4853p = Get-CiTestCertificate -HeadSha $sha -PrHeadSha $sha -RequiredChecksJson $idle -CheckName $named
+    Assert-True ($c4853p.Note -notmatch 'finished without it') 'without every check in hand it claims no cause'
+
     # --- 18c. Wait-CiTestCertificate -- the loop around it (issue #2317) ---------------------------
     #
     # Every exit is walked here, because none of them is reachable from a fixture: they need a real PR
@@ -1342,6 +1350,10 @@ exit __EXIT__
     Assert-Equal 2 ([regex]::Matches($cutSrc, 'Read-MainPushCertificate -Sha ')).Count 'the catch-up and the first round share one certificate reader'
     Assert-True ($cutSrc -match '-WaitSeconds \$script:CutRoundOneCiWaitSeconds') 'and a first round waits on a run in flight only up to its own, shorter bound'
     Assert-True ($cutSrc -match "if \(\`$r1Cert\.Certified\) \{\s+\`$catchUpCertified = \`$true") 'and stands the gates down only on a green certificate'
+    # #4853: the reader hands the commit's whole check list on as -AllChecksJson, so a summary check that
+    # registers only after the shards reads as in flight while they run, and is waited for.
+    Assert-True ($cutSrc -match 'AllChecksJson = \$buckets') 'the main-push reader returns every check as AllChecksJson (#4853)'
+    Assert-Equal 2 ([regex]::Matches($cutSrc, 'CheckName \$CheckName -AllChecksJson \$first\.AllChecksJson')).Count 'and both of its certificate calls pass it on'
 
 } finally {
     if (Test-Path -LiteralPath $FixtureRoot) {
