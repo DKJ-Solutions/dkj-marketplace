@@ -39,19 +39,33 @@
 
 ### PLAN
 
+Inbound #4860: Ian's manual names no rule for how a container points up, so a consumer kept two
+property names for one relation. Add the rule beside the other folder-note rules.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): new bullet *A container points up with `Parent`,
+      never `Folder`*, with the generic `.base` filter for keeping containers out and the
+      `Folder` filter for subpages.
 
 ### TEST
 
+- [x] Docs-only change; the gates run in `ship-pr` (step 4 of the sweep).
+
 ### DEPLOY: docs/4860-container-parent
 
-**Score:**
+The life-hub specialist Ian now gives every container (a folder note) a `Parent` link to the container
+above it, everywhere, and keeps `Folder` for subpages alone, so one property no longer carries two
+meanings. His manual also names the generic `.base` filter that keeps containers out of their own
+table ([#4860](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4860)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
