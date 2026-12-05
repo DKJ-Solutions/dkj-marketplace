@@ -59,6 +59,13 @@ A writer looks in two places, in this order, and takes the first file it finds (
 
 Where neither holds a file for that database, there is no schema.
 
+**A parent schema sits above it** (#4856). Besides the file it takes, the writer also reads the nearest
+`_rules.md` **above** the database folder, within the hub or vault and no further. The consumer puts one
+in the parent folder of several databases to hold what they share: base fields, their order, the shape
+of a page body and the shape of a folder note. Which databases inherit it is decided by where the
+consumer puts the file: a database with no such file above it has no parent schema, and the plugin
+keeps no rule for telling a list-like database from a page database.
+
 ## Format
 
 The database description comes first. Then, per property: a `## <property>` heading, a `Type: <type>`
@@ -75,7 +82,10 @@ schema file, if there is one, and:
 
 - **follows each property's description** as the rule for that field;
 - **writes a choice value only if it appears in that property's table**; a value that does not appear is
-  not written, and the report names it. A writer never invents an option.
+  not written, and the report names it. A writer never invents an option;
+- **treats a parent schema's fields as inherited** (#4856): the database's own file wins on a conflict,
+  the parent file's field order is the order properties are written in, and a database file that only
+  adds fields is complete together with its parent.
 
 ## No schema file: today's behaviour
 
