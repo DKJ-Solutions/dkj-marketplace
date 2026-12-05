@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Inbound #4845, as the owner sharpened it in two comments: a page with child dossiers is a container
+even with a colour, a story never gets a child (a sequel is a sibling), and content never stands beside
+a container. The third ask in the first comment (excluding task cards from the dossier views) is a
+vault setting in the consumer, not shared core.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new sub-bullet under *A story page may carry a title instead* (#4834) -- a page
+  with child dossiers is a container, a story never gets a child, rename through `vault-move`.
+- [x] Ian's manual: new bullet *Content never stands beside a container*, beside *Siblings are of one
+  kind* (#4464).
 
 ### TEST
 
+- [x] Docs only, no script changed; the diff was read against the issue and both comments. The gates
+  run in `ship-pr`.
+
 ### DEPLOY: docs/4845-dossier-with-children-is-container
 
-**Score:**
+Ian now keeps at most one story title per path in a life hub. A page that has dossiers under it is a
+container with a business name, even when it carries a story's colour; a sequel to a story becomes a
+new story beside it rather than a child; and under one parent the dossiers are either all containers or
+all stories. The rules are in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4845).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
