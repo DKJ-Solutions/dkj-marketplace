@@ -2,7 +2,54 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4863-bundling-views · 20261206-120103Z
+
+Ian's manual now has a folder that bundles databases show each one through a view of the folder's own `.base` -- one view per database, the same columns in each -- instead of embedding every database's `.base` whole, and gives each database folder a folder note that the heading links to (#4863).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's container pages read as one table set with matching columns, instead of a stack of unrelated tables whose own view tabs sometimes render empty.
+
+**Score:** 2
+
+#### Pull Request
+
+A bundling folder shows its databases through views of its own base
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4875](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4875)
+
+---
+
+### DEPLOY: feat/4862-skip-folder-note · 20261206-115317Z
+
+The vault skills that read a database folder as rows -- `agenda-sync`, `agenda` and `inbox-sweep` --
+now skip that folder's own folder note (`<folder>/<folder>.md`), so a sync never gives it a `Google ID`
+or moves it into a grouping subfolder (#4862).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner who gave a database folder its own folder note no longer needs a bridge in their own
+`agenda-sync` settings to keep the sync from treating that page as an Agenda row.
+
+**Score:** 2
+
+#### Pull Request
+
+Vault skills skip a database folder's own folder note
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4874](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4874)
+
+---
 
 ### DEPLOY: docs/4860-container-parent · 20261205-204416Z
 

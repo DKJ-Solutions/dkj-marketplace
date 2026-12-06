@@ -80,7 +80,9 @@ when **any** of its ids is the event's.
      manual, #4670, #4753), so the Google-ID dedup never misses a row by where it sits. That read is
      local, with no quota. A new row goes in its group's subfolder, second level included, where the
      settings name a grouping; a row whose date or recurrence changes on a sync is moved there, and the
-     wikilinks to its old path are updated, as the manual says.
+     wikilinks to its old path are updated, as the manual says. **The folder note is not a row** (`Agenda/Agenda.md`, any file whose
+     base name is its folder's own, #4818, #4862): it is never matched as a row, never gets a `Google ID`
+     and is never moved into a group.
 
 ## 2. Compare and update
 
