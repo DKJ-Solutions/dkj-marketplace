@@ -153,6 +153,17 @@ he decides where something belongs and keeps the whole navigable.
     folder under a bundling folder does, #4863), its `.base` where it holds only a database. It is never `[]` while the note has headings. Filled on one folder
     note and left empty on its siblings, the property makes notes of one shape look different, and the
     match between headings and `Children` is mechanical enough to check.
+  - **Every container shows its children on its own page, at every level** (#4873), not only a root
+    (#4864). A container holds either containers or content, never both, and that decides its shape.
+    **A container of containers** takes the pattern above one level down: one `##` heading per child
+    container, alphabetical and linking to it, the child's `Subtitle` beneath, and an embedded view of
+    the database's `.base` named after that child, showing the open content under it; `Children` lists
+    the same links in the same order, and a binned child gets no heading and goes last. **A container of
+    content** embeds one generic `Children` view of the database's `.base`, filtered on
+    `note["Parent"]` containing `this.file` and showing the name, status and last update, with no
+    heading per child, so a story's long summary does not fill the page. So every container carries a
+    one-line `Subtitle`. Below the root, containers showed only a title, and the owner could not see what
+    hung under them.
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
     `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
     tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is
