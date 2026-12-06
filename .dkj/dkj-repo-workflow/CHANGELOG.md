@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4865-no-summary-echo · 20261206-124732Z
+
+Ian's manual and the shared vault schema now leave a page's opening paragraph out when it only repeats the page's `Summary` property; it is written only when it says more (#4865).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's pages stop showing the same summary twice, once in the properties panel and once under the title.
+
+**Score:** 2
+
+#### Pull Request
+
+A page has no opening paragraph when it only repeats the Summary property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4877](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4877)
+
+---
 
 ### DEPLOY: feat/4864-root-container · 20261206-122338Z
 
