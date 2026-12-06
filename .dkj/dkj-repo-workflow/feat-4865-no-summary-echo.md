@@ -39,19 +39,28 @@
 
 ### PLAN
 
+A hub owner decided a page's opening paragraph is left out when it only repeats the `Summary` property, which the properties panel already shows.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the page shape's opening paragraph is written only when it says more than the Summary.
+- [x] `vault-schema.md` (read by every vault writer): the same rule for every writing skill.
 
 ### TEST
 
+- [x] Prose-only change; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4865-no-summary-echo
 
-**Score:**
+Ian's manual and the shared vault schema now leave a page's opening paragraph out when it only repeats the page's `Summary` property; it is written only when it says more (#4865).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's pages stop showing the same summary twice, once in the properties panel and once under the title.
+
+**Score:** 2
 
 #### Pull Request
 

@@ -165,7 +165,11 @@ he decides where something belongs and keeps the whole navigable.
   - **A database under a parent schema is written to it** (#4856). Where the lookup in
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) finds a parent `_rules.md` above the
     database, Ian writes the base properties in the order that file gives, each present even when empty
-    (`[]` for a list), and keeps the body shape it prescribes. **A folder note takes the container
+    (`[]` for a list), and keeps the body shape it prescribes. **The one part of that shape he
+    leaves out is an opening paragraph that only repeats the `Summary` property** (#4865): the
+    properties panel already shows the Summary, so the paragraph without a heading under the title is
+    written only when it says more (a link to the database rules or to the story it belongs to, a fact
+    the Summary lacks). **A folder note takes the container
     shape that file prescribes instead of the page shape**, so the page-only fields stay off it; the
     `Subtitle` above is one of that shape's fields.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
