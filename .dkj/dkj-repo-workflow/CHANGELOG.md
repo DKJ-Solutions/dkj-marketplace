@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**12 / 13 minor entries** <!-- pending-tally -->
+**13 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4870-no-log-on-container · 20261206-132120Z
+
+`tasks-to-dossier` no longer writes a log line or heading on a container (a page whose `Children` is not empty): such a card only gets its processed box ticked, and the report names it (#4870).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's container pages stop growing a completed-tasks heading that has to be removed by hand after every run.
+
+**Score:** 3
+
+#### Pull Request
+
+tasks-to-dossier does not log on a container
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4882](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4882)
+
+---
 
 ### DEPLOY: feat/4869-english-formula-names · 20261206-130850Z
 
