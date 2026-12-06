@@ -55,7 +55,7 @@ never falls back to 21 days silently for every row.
 settings name. Never SQL or rows mode: those share an hourly quota that runs out, and view mode does
 not. The register is small enough to fetch whole. On `has_more`, fetch the next page with
 `start_cursor`. **Vault:** read the files in the Agenda folder and its subfolders as deep as the store's grouping goes (Ian's manual, #4753) and their
-frontmatter (*A store may declare a grouping*, Ian's manual, #4670), locally and with no quota. Skip a row whose **Vervallen** is ticked.
+frontmatter (*A store may declare a grouping*, Ian's manual, #4670), locally and with no quota. Skip a row whose **Vervallen** is ticked, and skip the folder note: a file whose base name is its folder's own is the database's page, never a row (Ian's manual, #4818, #4862).
 
 Then work out yourself what counts:
 
@@ -118,7 +118,7 @@ back at once, without asking first:
   store can link to the other.
   **Check for a duplicate first, so a second run does not create the card again.** In Notion the Agenda
   row's back-relation is already in step 1's fetch, so read the cards it lists. A vault link runs one
-  way, so there read the files in the Tasks folder and its subfolders as deep as the store's grouping goes (Ian's manual, #4753), plus every card under the Dossiers store where the Tasks store declares a placement beside its dossier (*A store may place its rows beside a related row*, Ian's manual, #4839), whose link key points at this Agenda file. When one of
+  way, so there read the files in the Tasks folder and its subfolders as deep as the store's grouping goes (Ian's manual, #4753), the folder note skipped (#4862), plus every card under the Dossiers store where the Tasks store declares a placement beside its dossier (*A store may place its rows beside a related row*, Ian's manual, #4839), whose link key points at this Agenda file. When one of
   those cards has a deadline inside this occurrence's span (from the date minus Vooraf (dagen) up to the
   date itself), create nothing, and name the existing card instead. A card for last year's occurrence of
   a yearly date falls outside that span, so it does not count.

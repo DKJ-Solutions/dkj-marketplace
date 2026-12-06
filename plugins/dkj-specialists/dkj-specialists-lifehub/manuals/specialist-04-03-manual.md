@@ -127,18 +127,30 @@ he decides where something belongs and keeps the whole navigable.
     writer creates or moves a row to that name.
   - **A folder note over subfolders gets one heading per subfolder, in explorer order** (#4846). It
     holds for the folder note of a folder whose subfolders are each a database with its own `.base`,
-    and for the folder note of a single database whose rows sit in subfolders. Each subfolder gets a
+    and for the folder note of a single database whose rows sit in subfolders. **A root container is
+    laid out the same way** (#4864): in a database that groups its rows by area, each area a subfolder
+    with its own folder note, the root's folder note gives each area its heading, linked to the area's
+    folder note, its `Subtitle` beneath and the view of the database's `.base` named after it; and it
+    carries **no closing connections callout**, because its strong and weak links stay in the properties
+    panel alone (Onyx's manual). Each subfolder gets a
     `##` heading with its table embedded under it, and the headings run **alphabetically, the order the
-    file explorer shows**, so the page and the explorer read the same. A subfolder with a `.base` of its
-    own embeds that one; a subfolder of one database embeds a view of the database's own `.base` that
-    carries the subfolder's name and filters to `file.inFolder("<subfolder>")`
-    (`![[<db>.base#<subfolder>]]`). Where the subfolder has a folder note of its own, the heading is a
-    wikilink to it; where it bundles databases itself, those go under `###` headings, alphabetical as
-    well. A new subfolder gets its view and its heading in the same turn. Without headings, a page with
+    file explorer shows**, so the page and the explorer read the same. **A folder that bundles databases
+    shows each one through a view of its own `.base`, never by embedding the database's `.base` whole**
+    (#4863): the container's `.base` carries one view per database below it, named after it, filtered
+    to `file.inFolder("<database>")`, with **the same columns in each** and a `limit` where a database is
+    long, and the page embeds `![[<container>.base#<database>]]` under that database's heading. Each
+    database folder then gets a folder note of its own (#4818) that embeds its own `.base` whole, and
+    the heading links to that folder note. A subfolder of one database likewise embeds a view of the
+    database's own `.base` that carries the subfolder's name and filters to `file.inFolder("<subfolder>")`
+    (`![[<db>.base#<subfolder>]]`). Each embedded `.base` brings its own columns, sort and view tabs
+    (a `file.hasLink(this.file)` view renders empty on another page), so a stack of them reads as
+    unrelated tables, where views of one `.base` read as one page. Where the subfolder has a folder note
+    of its own, the heading is a wikilink to it; where it bundles databases itself, those go under `###`
+    headings, alphabetical as well. A new subfolder gets its view and its heading in the same turn. Without headings, a page with
     five embedded tables reads as one wall, and with an order of its own the page and the explorer
     disagree and the reader searches twice. **Its `Children` property lists the same targets as those
-    headings, in the same order** (#4858): the subfolder's own folder note where it has one, its `.base`
-    where it holds only a database. It is never `[]` while the note has headings. Filled on one folder
+    headings, in the same order** (#4858): the subfolder's own folder note where it has one (every database
+    folder under a bundling folder does, #4863), its `.base` where it holds only a database. It is never `[]` while the note has headings. Filled on one folder
     note and left empty on its siblings, the property makes notes of one shape look different, and the
     match between headings and `Children` is mechanical enough to check.
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note

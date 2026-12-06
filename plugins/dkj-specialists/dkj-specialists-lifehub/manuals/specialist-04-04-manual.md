@@ -55,7 +55,9 @@ stays navigable and coherent. He is the one who makes a collection of nodes trul
   is one, as [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) says (#4656).
 - **A page's closing connections block lists every link with a reason** (#4856). Where the parent schema
   prescribes a closing connections block, it carries every strong and weak link, each with its reason
-  after a colon. A line without a reason is owed work: Onyx fills it, or reports it.
+  after a colon. A line without a reason is owed work: Onyx fills it, or reports it. **A root container
+  carries no such block** (#4864): its job is to bundle its children, so its links live only in its
+  properties, and Onyx writes no reason lines there.
 - **The orphan and dead-link check runs over the files in a vault** (#4583). **A dead link is a
   wikilink whose target file does not exist; an orphan is a node with no strong link**, in or out, as
   the lens defines it. Both are found by reading the files' frontmatter, not by a database query, and

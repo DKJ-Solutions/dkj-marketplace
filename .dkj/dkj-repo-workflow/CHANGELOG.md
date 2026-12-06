@@ -2,7 +2,76 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4864-root-container · 20261206-122338Z
+
+Ian's and Onyx's manuals now say how a root container is laid out: one heading per area subfolder with its `Subtitle` and a view of the database's `.base`, and no closing connections callout -- its links stay in the properties panel (#4864).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's root pages stop repeating their strong links in a callout; the properties panel is the one place for them.
+
+**Score:** 2
+
+#### Pull Request
+
+A root container shows a view per subfolder and has no connections callout
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4876](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4876)
+
+---
+
+### DEPLOY: feat/4863-bundling-views · 20261206-120103Z
+
+Ian's manual now has a folder that bundles databases show each one through a view of the folder's own `.base` -- one view per database, the same columns in each -- instead of embedding every database's `.base` whole, and gives each database folder a folder note that the heading links to (#4863).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's container pages read as one table set with matching columns, instead of a stack of unrelated tables whose own view tabs sometimes render empty.
+
+**Score:** 2
+
+#### Pull Request
+
+A bundling folder shows its databases through views of its own base
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4875](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4875)
+
+---
+
+### DEPLOY: feat/4862-skip-folder-note · 20261206-115317Z
+
+The vault skills that read a database folder as rows -- `agenda-sync`, `agenda` and `inbox-sweep` --
+now skip that folder's own folder note (`<folder>/<folder>.md`), so a sync never gives it a `Google ID`
+or moves it into a grouping subfolder (#4862).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner who gave a database folder its own folder note no longer needs a bridge in their own
+`agenda-sync` settings to keep the sync from treating that page as an Agenda row.
+
+**Score:** 2
+
+#### Pull Request
+
+Vault skills skip a database folder's own folder note
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4874](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4874)
+
+---
 
 ### DEPLOY: docs/4860-container-parent · 20261205-204416Z
 
