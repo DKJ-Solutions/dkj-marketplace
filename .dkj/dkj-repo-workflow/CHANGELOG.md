@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**14 / 15 minor entries** <!-- pending-tally -->
+**15 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4873-container-shows-children · 20261206-133033Z
+
+Ian's manual now has every container show its children on its own page, at every level: per-child headings with a view for a container of containers, one `Children` view for a container of content (#4873).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner sees what hangs under every container on the container's own page, not only under the roots.
+
+**Score:** 3
+
+#### Pull Request
+
+Every container shows its children on its own page, at every level
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4885](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4885)
+
+---
 
 ### DEPLOY: feat/4872-container-folders · 20261206-132521Z
 
