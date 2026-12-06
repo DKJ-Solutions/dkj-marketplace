@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**11 / 12 minor entries** <!-- pending-tally -->
+**12 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4869-english-formula-names · 20261206-130850Z
+
+Ian's manual now writes the name of every formula a `.base` view shows, sorts on or groups by in English, like a property name, and renames it together with every `formula.<name>` that reads it (#4869).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's tables stop mixing English property columns with formula columns in another language.
+
+**Score:** 2
+
+#### Pull Request
+
+Formula names shown in a .base view are English too
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4881](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4881)
+
+---
 
 ### DEPLOY: feat/4868-summary-not-subtitle · 20261206-130313Z
 
