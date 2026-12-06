@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4862-skip-folder-note · 20261206-115317Z
+
+The vault skills that read a database folder as rows -- `agenda-sync`, `agenda` and `inbox-sweep` --
+now skip that folder's own folder note (`<folder>/<folder>.md`), so a sync never gives it a `Google ID`
+or moves it into a grouping subfolder (#4862).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner who gave a database folder its own folder note no longer needs a bridge in their own
+`agenda-sync` settings to keep the sync from treating that page as an Agenda row.
+
+**Score:** 2
+
+#### Pull Request
+
+Vault skills skip a database folder's own folder note
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4874](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4874)
+
+---
 
 ### DEPLOY: docs/4860-container-parent · 20261205-204416Z
 
