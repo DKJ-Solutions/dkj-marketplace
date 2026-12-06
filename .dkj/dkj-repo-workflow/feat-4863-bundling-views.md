@@ -39,19 +39,27 @@
 
 ### PLAN
 
+Ian's manual (#4846) let a bundling folder's note embed each database's own `.base` whole, which stacks unrelated tables with their own columns, sorts and view tabs.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a bundling folder shows each database through a view of its own `.base` (same columns, a `limit` where long), embeds `<container>.base#<database>`, and each database folder gets a folder note embedding its own `.base`; headings and `Children` link to those folder notes.
 
 ### TEST
 
+- [x] Prose-only change to one manual; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4863-bundling-views
 
-**Score:**
+Ian's manual now has a folder that bundles databases show each one through a view of the folder's own `.base` -- one view per database, the same columns in each -- instead of embedding every database's `.base` whole, and gives each database folder a folder note that the heading links to (#4863).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's container pages read as one table set with matching columns, instead of a stack of unrelated tables whose own view tabs sometimes render empty.
+
+**Score:** 2
 
 #### Pull Request
 
