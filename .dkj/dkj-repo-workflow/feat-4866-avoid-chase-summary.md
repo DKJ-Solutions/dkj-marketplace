@@ -39,19 +39,27 @@
 
 ### PLAN
 
+A hub owner decided a needs-based root states Avoid and Chase in its Summary, not as two headings in its body.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the #4817 rule now puts Avoid (trigger) and Chase in the root's Summary, with no Avoid/Chase headings; the root-exemption sentence above it follows.
 
 ### TEST
 
+- [x] Prose-only change to one manual; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4866-avoid-chase-summary
 
-**Score:**
+Ian's manual now has a needs-based root state its Avoid trigger and its Chase side in one Summary sentence instead of two headings in its body (#4866).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner sees both sides of each need wherever the root is listed, and every root page loses two headings.
+
+**Score:** 2
 
 #### Pull Request
 
