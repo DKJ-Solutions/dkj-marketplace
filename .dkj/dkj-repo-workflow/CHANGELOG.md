@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4867-summary-blurb · 20261206-125839Z
+
+Ian's manual now writes a `Summary` as a back-cover blurb -- 2 to 5 sentences on what the content is about -- with no renames, moves, dates or issue numbers and no list of children or links; history goes in the Logbook (#4867).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's Summaries say what a page is about instead of accumulating a log of restructures.
+
+**Score:** 2
+
+#### Pull Request
+
+A Summary is a back-cover blurb, never a change log
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4879](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4879)
+
+---
 
 ### DEPLOY: feat/4866-avoid-chase-summary · 20261206-125317Z
 
