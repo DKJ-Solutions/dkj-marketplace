@@ -39,19 +39,28 @@
 
 ### PLAN
 
+A hub owner decided how a root container is laid out: the per-subfolder headings and views of #4846, and no closing connections callout.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a root container is laid out like the #4846 folder note and carries no connections callout.
+- [x] Onyx's manual: a root container carries no closing connections block; its links stay in the properties.
 
 ### TEST
 
+- [x] Prose-only change to two manuals; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4864-root-container
 
-**Score:**
+Ian's and Onyx's manuals now say how a root container is laid out: one heading per area subfolder with its `Subtitle` and a view of the database's `.base`, and no closing connections callout -- its links stay in the properties panel (#4864).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's root pages stop repeating their strong links in a callout; the properties panel is the one place for them.
+
+**Score:** 2
 
 #### Pull Request
 

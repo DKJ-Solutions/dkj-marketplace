@@ -127,7 +127,12 @@ he decides where something belongs and keeps the whole navigable.
     writer creates or moves a row to that name.
   - **A folder note over subfolders gets one heading per subfolder, in explorer order** (#4846). It
     holds for the folder note of a folder whose subfolders are each a database with its own `.base`,
-    and for the folder note of a single database whose rows sit in subfolders. Each subfolder gets a
+    and for the folder note of a single database whose rows sit in subfolders. **A root container is
+    laid out the same way** (#4864): in a database that groups its rows by area, each area a subfolder
+    with its own folder note, the root's folder note gives each area its heading, linked to the area's
+    folder note, its `Subtitle` beneath and the view of the database's `.base` named after it; and it
+    carries **no closing connections callout**, because its strong and weak links stay in the properties
+    panel alone (Onyx's manual). Each subfolder gets a
     `##` heading with its table embedded under it, and the headings run **alphabetically, the order the
     file explorer shows**, so the page and the explorer read the same. A subfolder with a `.base` of its
     own embeds that one; a subfolder of one database embeds a view of the database's own `.base` that
