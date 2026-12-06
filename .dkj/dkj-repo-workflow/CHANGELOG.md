@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4864-root-container · 20261206-122338Z
+
+Ian's and Onyx's manuals now say how a root container is laid out: one heading per area subfolder with its `Subtitle` and a view of the database's `.base`, and no closing connections callout -- its links stay in the properties panel (#4864).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's root pages stop repeating their strong links in a callout; the properties panel is the one place for them.
+
+**Score:** 2
+
+#### Pull Request
+
+A root container shows a view per subfolder and has no connections callout
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4876](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4876)
+
+---
 
 ### DEPLOY: feat/4863-bundling-views · 20261206-120103Z
 
