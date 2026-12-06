@@ -205,15 +205,23 @@ he decides where something belongs and keeps the whole navigable.
     area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
     flagged folders above 300, a threshold chosen for logbooks read through a table rather than browsed.
     That consumer uses 30, about one screen.
-  - **A dossier tree takes one layer of folders: a branch folder, flat inside** (#4813). This is how a
+  - **A dossier tree takes a branch folder, with a folder per container inside it** (#4813, #4872). This is how a
     dossier area follows its rank (the parent property) on disk. A dossier directly under its area's
     root dossier that has child dossiers of its own gets **one branch folder** named after it, and its
     whole branch sits **flat** in that folder, however deep the parent chain goes; the branch dossier is
     the folder note of its folder. A branch without child dossiers stays directly in the area folder. A
-    subpage sits in a folder named after its dossier, beside that dossier. **Never the whole tree as
-    folders**: then every change of parent becomes a move, and paths grow deep. So a move is owed only
-    when a dossier's parent puts it in another branch, or a branch gains its first child or loses its
-    last, and it runs through [`vault-move`](../skills/vault-move/SKILL.md). A finished dossier follows
+    subpage sits in a folder named after its dossier, beside that dossier. **Inside a branch, the folders
+    follow the containers** (#4872): a container with stories (or other dossiers) under it gets its own
+    folder inside the folder of the container above it, with itself as the folder note, so a story sits
+    in the folder of the container it hangs under (`<area>/<branch>/<container>/<story>.md`) and never
+    beside containers it does not belong to; a story's subpage folder moves with it. A container whose
+    only children are archived or binned stays a plain file, since archived stories live in the area's
+    archive folder. **Never folders for the stories themselves**: a story is a file, so paths grow only
+    as deep as the containers. So a move is owed only when a dossier's parent puts it under another
+    container, or a branch or container gains its first non-archived child or loses its last, and it
+    runs through [`vault-move`](../skills/vault-move/SKILL.md). Flat inside the branch, a story under one
+    container sat in the same folder as its sibling containers, and the owner read the mix in the file
+    explorer as unfinished work. A finished dossier follows
     the archive rule below instead. Measured in a consumer vault: a flat area folder hid the rank in the
     file explorer; with one layer, 7 areas took 13 branch folders and 130 dossiers moved, after which
     each area folder held only its root dossier.
@@ -669,8 +677,9 @@ he decides where something belongs and keeps the whole navigable.
   roughly equal weight, each large one a child dossier) is in that skill's Mode 1.
   Notion does not split a page by itself, so the writer keeps the sections splittable from the start.
   A vault file does not split itself either: the same holds, and a child dossier is a new file, in
-  the folder *A dossier tree takes one layer of folders* puts it in, that the parent links to by
-  wikilink. A split that gives a branch its first child moves the branch into its branch folder (#4813).
+  the folder *A dossier tree takes a branch folder* puts it in, that the parent links to by
+  wikilink. A split that gives a branch or a container its first child moves it into a folder of its
+  own (#4813, #4872).
 - **No em dash in a dossier body** (#4564). Whoever writes into a dossier (Ian, or a skill that places
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
