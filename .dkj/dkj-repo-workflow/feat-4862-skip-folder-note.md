@@ -39,19 +39,34 @@
 
 ### PLAN
 
+Ian's manual already says a folder note is not a row (#4818); the skills that read a vault folder as rows
+did not repeat it at the point of reading, so `agenda-sync` could match `Agenda/Agenda.md` as a hand-made
+row or move it into a group.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync`: the vault read names the folder note as not a row -- never matched, no `Google ID`, never moved.
+- [x] `agenda`: the Agenda read and the Tasks duplicate check skip the folder note.
+- [x] `inbox-sweep`: the duplicate search in a database folder skips its folder note.
 
 ### TEST
 
+- [x] Prose-only change to three skill pages; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4862-skip-folder-note
 
-**Score:**
+The vault skills that read a database folder as rows -- `agenda-sync`, `agenda` and `inbox-sweep` --
+now skip that folder's own folder note (`<folder>/<folder>.md`), so a sync never gives it a `Google ID`
+or moves it into a grouping subfolder (#4862).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner who gave a database folder its own folder note no longer needs a bridge in their own
+`agenda-sync` settings to keep the sync from treating that page as an Agenda row.
+
+**Score:** 2
 
 #### Pull Request
 
