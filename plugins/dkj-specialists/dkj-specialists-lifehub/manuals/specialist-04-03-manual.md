@@ -677,12 +677,16 @@ he decides where something belongs and keeps the whole navigable.
     [`vault-move`](../skills/vault-move/SKILL.md).
 - **Structural names in a vault are English** (#4847). Every property name (a frontmatter key) and
   every container name (a page that groups other dossiers rather than telling a story, a folder's
-  folder note included) is written in English; story titles, the prose inside pages and, for now, the
+  folder note included) is written in English, and so is **the name of every formula a `.base` view
+  shows as a column, sorts on or groups by**, with its `displayName` where one is set (#4869): Obsidian
+  puts that name in the column header beside the property columns, so it reads as a property. A helper
+  formula no view shows may keep any name. Story titles, the prose inside pages and, for now, the
   values of choice lists keep the hub's own language. The structure is what scripts, skills and `.base`
   filters read, so one language there keeps those names predictable. A new property or container gets
   an English name. An existing one in another language is renamed when Ian touches it anyway, never in
   a mass rename, and **together with every reader of that name**: the settings and schema files that
-  name it, every `.base` filter or formula that uses it, and the file through
+  name it, every `.base` filter or formula that uses it (for a formula, every `formula.<name>` in the
+  same `.base`: order, sort, groupBy, columnSize, summaries and other formulas), and the file through
   [`vault-move`](../skills/vault-move/SKILL.md) where a container's page moves. The lifehub skills take
   property names from the hub's settings, schema files or existing frontmatter rather than assuming
   them, so a rename recorded there reaches them without a plugin change.

@@ -39,19 +39,27 @@
 
 ### PLAN
 
+After the #4847 property rename, a consumer vault still showed dozens of formula columns in its own language, and schema and table disagreed.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the English-names rule covers a formula a `.base` view shows, sorts on or groups by (and its `displayName`); the rename clause names every `formula.<name>` reader.
 
 ### TEST
 
+- [x] Prose-only change to one manual; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4869-english-formula-names
 
-**Score:**
+Ian's manual now writes the name of every formula a `.base` view shows, sorts on or groups by in English, like a property name, and renames it together with every `formula.<name>` that reads it (#4869).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's tables stop mixing English property columns with formula columns in another language.
+
+**Score:** 2
 
 #### Pull Request
 
