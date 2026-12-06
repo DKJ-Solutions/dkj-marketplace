@@ -386,14 +386,19 @@ he decides where something belongs and keeps the whole navigable.
   layers above it: an empty layer's children move up to hang directly under its parent, and the empty
   layer is **archived, not deleted**, so the step can be undone. The intermediate layer the previous
   rule allows (one that names a kind) is held to the same test. **A root of the tree is exempt**: by the
-  hub's rules it has no text of its own (in a motivation tree, nothing beyond the two headings the next
+  hub's rules it has no text of its own (in a motivation tree, nothing beyond the Summary the next
   rule gives it), and it holds its place by being the root.
-- **Where the roots are basic needs, each carries two headings, Avoid and Chase** (#4817). In a hub
-  whose tree is a motivation tree, every root dossier holds exactly these two headings and nothing
-  else of its own. A need is pursued from both directions (you hunt for food because you are hungry
-  *and* because you fear starving), so approach and avoidance are **never a folder level and never a
-  separate table**: they are two sections on the root. Under Avoid, a *trigger* names the need's
-  survival alarm (Exile for the social need, Shame for the inner world). Basis: approach-avoidance
+- **Where the roots are basic needs, each states Avoid and Chase in its Summary** (#4817, #4866). In a
+  hub whose tree is a motivation tree, every root dossier's `Summary` is one sentence naming both sides:
+  the Avoid *trigger*, which names the need's survival alarm (Exile for the social need, Shame for the
+  inner world), with a short gloss, and what the Chase side pursues, e.g. *Avoid is the trigger Wound
+  (injury, illness, pain), Chase a healthy, strong body.* A source that backs a side goes in the Summary
+  too. The root's body carries **no Avoid or Chase headings**, only the per-child headings with their
+  `Subtitle` and view: the Summary is what the folder views and the parent page show, so the two sides
+  are visible wherever the root is listed, and two headings repeating one sentence cost screen height on
+  every root. A need is pursued from both directions (you hunt for food because you are hungry *and*
+  because you fear starving), so approach and avoidance are **never a folder level and never a separate
+  table**. Basis: approach-avoidance
   motivation (Elliot & Thrash 2002, JPSP 82(5)), regulatory focus (Higgins 1997, Am Psychol 52(12)),
   fundamental motives (Kenrick et al. 2010, PPS 5(3); Neel et al. 2016, JPSP 110(6)). A hub whose roots
   are not needs does not get them.
