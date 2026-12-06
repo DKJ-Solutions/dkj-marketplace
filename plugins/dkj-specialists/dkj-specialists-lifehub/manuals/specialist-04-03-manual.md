@@ -169,6 +169,11 @@ he decides where something belongs and keeps the whole navigable.
     A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
     folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
+    **The `Summary` never begins with the `Subtitle`** (#4868): it is read right after it, so it starts
+    where the `Subtitle` stops (what is in the folder, how it is organised, what is missing), and where
+    there is nothing more to say it names the contents (one note per item, a folder per year, a few
+    examples). Measured in a consumer hub, 31 of 73 notes carrying both opened their `Summary` with the
+    `Subtitle` verbatim, and 15 held nothing else.
   - **A database under a parent schema is written to it** (#4856). Where the lookup in
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) finds a parent `_rules.md` above the
     database, Ian writes the base properties in the order that file gives, each present even when empty

@@ -39,19 +39,27 @@
 
 ### PLAN
 
+A consumer hub measured 31 of 73 folder notes whose Summary opened with the Subtitle verbatim; the manual gets the rule.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the Subtitle bullet (#4852) adds that a Summary never begins with the Subtitle and says what it holds instead.
 
 ### TEST
 
+- [x] Prose-only change to one manual; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4868-summary-not-subtitle
 
-**Score:**
+Ian's manual now keeps a folder note's `Summary` from opening with its `Subtitle`: it starts where the subtitle stops, or names the folder's contents (#4868).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's folder notes stop repeating their one-line subtitle as the first words of the summary.
+
+**Score:** 2
 
 #### Pull Request
 
