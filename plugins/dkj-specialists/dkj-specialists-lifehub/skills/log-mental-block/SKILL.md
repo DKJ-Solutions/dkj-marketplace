@@ -133,7 +133,7 @@ Send every message below in the language the settings page names.
     heading in the main dossier: average predicted against actual, average mood before against after,
     average rest of the day, the triggers that recur most, on which days and at what times it happens, the
     days between moments and whether they grow, and which activities most often beat their prediction.
-    Every line is an observation with its date, never a diagnosis. Then update the main dossier's summary.
+    Every line is an observation with its date, never a diagnosis. Then update the main dossier's summary, as a back-cover blurb with no history in it (Ian's manual, #4867).
 11. **Close in one line.** At or above the threshold: the average gap between predicted and actual, and
     between mood before and after. Otherwise only: *"Recorded."* End with: *"Say 'nameting' later today
     for the rest of the day."*
