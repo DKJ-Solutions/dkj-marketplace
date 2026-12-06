@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**13 / 14 minor entries** <!-- pending-tally -->
+**14 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4872-container-folders · 20261206-132521Z
+
+Ian's manual now gives a container with stories under it a folder of its own inside its branch folder, so each story sits in the folder of the container it hangs under (#4872).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's file explorer shows each story inside its own container's folder, instead of mixed in with sibling containers.
+
+**Score:** 3
+
+#### Pull Request
+
+A container with stories under it gets its own folder inside the branch folder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4884](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4884)
+
+---
 
 ### DEPLOY: feat/4870-no-log-on-container · 20261206-132120Z
 
