@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**10 / 11 minor entries** <!-- pending-tally -->
+**11 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4868-summary-not-subtitle · 20261206-130313Z
+
+Ian's manual now keeps a folder note's `Summary` from opening with its `Subtitle`: it starts where the subtitle stops, or names the folder's contents (#4868).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's folder notes stop repeating their one-line subtitle as the first words of the summary.
+
+**Score:** 2
+
+#### Pull Request
+
+A folder note's Summary never begins with its Subtitle
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4880](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4880)
+
+---
 
 ### DEPLOY: feat/4867-summary-blurb · 20261206-125839Z
 
