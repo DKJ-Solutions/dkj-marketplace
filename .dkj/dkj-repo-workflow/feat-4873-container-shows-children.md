@@ -39,19 +39,28 @@
 
 ### PLAN
 
+A hub owner decided every container shows its children on its own page, at every level, in one of two shapes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a container of containers takes the per-child heading and view; a container of content embeds one generic `Children` view; every container carries a `Subtitle`.
+- [~] A check that reports a container without its children: no lifehub skill or check reads `Children` today, so there is none to extend; the manual rule is what Ian holds a container to.
 
 ### TEST
 
+- [x] Prose-only change to one manual; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4873-container-shows-children
 
-**Score:**
+Ian's manual now has every container show its children on its own page, at every level: per-child headings with a view for a container of containers, one `Children` view for a container of content (#4873).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner sees what hangs under every container on the container's own page, not only under the roots.
+
+**Score:** 3
 
 #### Pull Request
 
