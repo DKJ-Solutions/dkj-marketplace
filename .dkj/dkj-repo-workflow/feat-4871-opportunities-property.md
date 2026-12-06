@@ -39,19 +39,29 @@
 
 ### PLAN
 
+A hub owner wants one visible place where specialists note what a page or container lacks; the consumer added an `Opportunities` property.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the `Opportunities` rule (multitext under Summary, one dated line per gap, not a task, removed once resolved, absent when empty).
+- [x] `vault-schema.md`: every writer knows the field is never written as `[]`.
+- [~] The optional vault-check count of open opportunities: left out, the issue marks it optional.
 
 ### TEST
 
+- [x] Prose-only change; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4871-opportunities-property
 
-**Score:**
+Ian's manual and the shared vault schema now give a hub page or container an `Opportunities` property: one dated line per gap a specialist noticed, removed once resolved, absent when none is open (#4871).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner sees on the page itself what a specialist found missing, instead of a gap going unnoticed.
+
+**Score:** 3
 
 #### Pull Request
 

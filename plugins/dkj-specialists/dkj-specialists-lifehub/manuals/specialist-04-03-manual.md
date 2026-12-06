@@ -169,6 +169,19 @@ he decides where something belongs and keeps the whole navigable.
     A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
     folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
+  - **A page or container carries the gaps a reader noticed in `Opportunities`** (#4871). A
+    `multitext` property, registered vault-wide as that type and placed directly under `Summary`, on
+    containers and pages alike: one line per gap, phrased as a question or a finding and ending with
+    who saw it and when, `"<finding> (<specialist>, <date>)"`. A gap is what is missing or what would
+    make the content better: an embedded table that stays empty, a Summary that promises a child that
+    does not exist, a question only the owner can answer. When Ian places or touches a page he checks
+    it for gaps and writes them there, and any specialist reading a hub page may add one in the same
+    form, after reading what stands (a duplicate is noise). **An opportunity is not a task**: anything
+    the owner must do by a date is a task card. It is **removed once resolved** by whoever fills the
+    gap, with what happened in the Logbook, and with none open the property is absent, never `[]`,
+    unlike the other base fields. Measured in a consumer hub: a container embedded two tables, one stayed
+    empty because every child under it was a container whose stories were all archived, and nothing on
+    the page said so.
   - **A database under a parent schema is written to it** (#4856). Where the lookup in
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) finds a parent `_rules.md` above the
     database, Ian writes the base properties in the order that file gives, each present even when empty
