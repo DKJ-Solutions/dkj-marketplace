@@ -609,7 +609,13 @@ he decides where something belongs and keeps the whole navigable.
     this way, and an existing one found without the date is renamed with
     [`vault-move`](../skills/vault-move/SKILL.md), so its links follow (#4670), taking the date from its
     date property, never from the file's time on disk.
-  - **Then the dossier's summary is refreshed** in the same step: 2 to 5 sentences on how it stands now.
+  - **Then the dossier's summary is refreshed** in the same step, and **a `Summary` is the back cover of
+    a book, never a change log** (#4867): 2 to 5 sentences on what the content is about, so a reader
+    knows at a glance what they are opening (a container at most three lines). It carries **no history**
+    (no rename, move or removed layer, no date of a restructure, no issue number: those go in the
+    Logbook) and **no inventory** of children or links (`Children`, the tables and the strong links
+    show those). Refreshed with every logbook line as "the current state", it had turned into a list of
+    renames and moves.
   - **"Last updated" derives from the newest Update** (a rollup or formula), never typed by hand, so it
     cannot drift from the timeline.
   - **Lasting facts stay in the dossier body**, not in Updates: contract clauses, rates, reference

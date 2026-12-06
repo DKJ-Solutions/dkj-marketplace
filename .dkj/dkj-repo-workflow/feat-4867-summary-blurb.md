@@ -39,19 +39,28 @@
 
 ### PLAN
 
+A hub owner decided a Summary describes what the content is about, like a back cover, and carries no history or inventory.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the summary-refresh rule makes a Summary a back-cover blurb, with history in the Logbook and no inventory of children or links.
+- [x] `log-mental-block`: its summary update points at that rule.
 
 ### TEST
 
+- [x] Prose-only change; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4867-summary-blurb
 
-**Score:**
+Ian's manual now writes a `Summary` as a back-cover blurb -- 2 to 5 sentences on what the content is about -- with no renames, moves, dates or issue numbers and no list of children or links; history goes in the Logbook (#4867).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's Summaries say what a page is about instead of accumulating a log of restructures.
+
+**Score:** 2
 
 #### Pull Request
 
