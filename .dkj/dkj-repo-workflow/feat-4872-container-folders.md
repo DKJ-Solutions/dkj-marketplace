@@ -39,19 +39,28 @@
 
 ### PLAN
 
+A hub owner extended #4813's flat branch folder: a container with stories under it gets its own folder, so a story never sits beside containers it does not belong to.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the #4813 rule now gives each container with non-archived children a folder (itself the folder note) inside the container above it; moves run through `vault-move`.
+- [x] The split rule's cross-reference follows the new rule name.
 
 ### TEST
 
+- [x] Prose-only change to one manual; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4872-container-folders
 
-**Score:**
+Ian's manual now gives a container with stories under it a folder of its own inside its branch folder, so each story sits in the folder of the container it hangs under (#4872).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's file explorer shows each story inside its own container's folder, instead of mixed in with sibling containers.
+
+**Score:** 3
 
 #### Pull Request
 
