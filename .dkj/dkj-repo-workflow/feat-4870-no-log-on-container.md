@@ -39,19 +39,27 @@
 
 ### PLAN
 
+`tasks-to-dossier` added its log heading to a container, whose headings mirror `Children`; a hand removal came back on the next run.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `tasks-to-dossier`: a card whose dossier is a container (`Children` not empty) only gets its processed box ticked, and the report names those cards in one clause.
 
 ### TEST
 
+- [x] Prose-only change to one skill page; read back in the diff. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/4870-no-log-on-container
 
-**Score:**
+`tasks-to-dossier` no longer writes a log line or heading on a container (a page whose `Children` is not empty): such a card only gets its processed box ticked, and the report names it (#4870).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault owner's container pages stop growing a completed-tasks heading that has to be removed by hand after every run.
+
+**Score:** 3
 
 #### Pull Request
 
