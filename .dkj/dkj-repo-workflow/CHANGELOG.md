@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4866-avoid-chase-summary · 20261206-125317Z
+
+Ian's manual now has a needs-based root state its Avoid trigger and its Chase side in one Summary sentence instead of two headings in its body (#4866).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner sees both sides of each need wherever the root is listed, and every root page loses two headings.
+
+**Score:** 2
+
+#### Pull Request
+
+Avoid and Chase live in a root's Summary, not as headings
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4878](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4878)
+
+---
 
 ### DEPLOY: feat/4865-no-summary-echo · 20261206-124732Z
 
