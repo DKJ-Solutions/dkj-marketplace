@@ -414,7 +414,7 @@ automation* until December 2, 2026, renamed by the owner because Claude Code ses
 comments). The content
 comes after the header and never before. The second writer is the `asana-closed-message` workflow, whose
 closed message opens with the same header (#2818), followed where the issue has an assignee by
-*", for <name>"* (#4664, which amends #2656's wording): Asana credits every comment to the one person whose token
+*" by <name>"* (#4664, which amends #2656's wording): Asana credits every comment to the one person whose token
 posts it, so the message names who did the work, as an @mention where the seam's optional `Get-AsanaUserMap`
 maps the login.
 
