@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**14 / 21 minor entries** <!-- pending-tally -->
+**15 / 22 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4920-story-page-logbook · 20261207-203520Z
+
+Lifehub: in a vault, every story page now embeds its own Logbook (the updates rows whose Dossier points at it, newest first), and an Update's Dossier always names the story it belongs to, never a ledger row or folder where the thing is kept, so a new log row shows on the story the owner works in.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner sees a new payslip, mail or event at the top of the story it belongs to, instead of only in the logbook's own views.
+
+**Score:** 3
+
+#### Pull Request
+
+Every story page embeds its own Logbook, and a log row points Dossier at the story
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4924](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4924)
+
+---
 
 ### DEPLOY: feat/4927-story-people · 20261207-191511Z
 
