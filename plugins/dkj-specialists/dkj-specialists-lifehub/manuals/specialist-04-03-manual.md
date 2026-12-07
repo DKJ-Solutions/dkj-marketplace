@@ -150,6 +150,20 @@ he decides where something belongs and keeps the whole navigable.
     the book as a chapter. Later (#4913) the owner decided that every card is a chapter: a card beside a
     container sat in a second tree that mirrored the dossier tree, and a book gives every card an
     opening emotion and a colour.
+  - **A book for cyclic work carries the year in its title, one book per year** (#4917). Work that
+    comes back in a fixed cycle (monthly, quarterly, yearly) does not get one book that runs forever: a
+    finished chapter stays in its book (above), so such a book would never end, never take its outcome
+    colour, and its folder would only grow until the folder limit flags it. **The year comes from the
+    `Date` of its chapters**, never from when a card was written: a card for a December occasion is a
+    chapter of that year's book, one for the next July of next year's. After the last chapter of that
+    year, the book takes its outcome colour (`Fulfilled`) and moves to the archive folder like any
+    finished story; **the next year is a new book beside it, under the same container**, with the same
+    colour to start from (a sequel is a new book, never a chapter). **A story that happens once carries
+    no year, even when its end is unknown**: it runs until it is done, across years if need be. The test
+    is repetition, not the end: would the owner write the same chapter again next year? Then the book
+    carries a year. An earlier criterion, "has no planned end", was rejected in the owner's review,
+    because many one-off stories have no planned end either, and cutting those at 31 December would
+    split a running story.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),
@@ -348,6 +362,16 @@ he decides where something belongs and keeps the whole navigable.
     embedded as `![[<gift database>.base#<view>]]`; the view's name and the field names are the
     hub's, read from its schema file. So when Ian creates a person page he adds the gifts section with
     the embed, and a new idea linked to that person shows up there without anyone touching the page.
+
+    **The gift-ideas store is optional, read from the hub's settings** (#4918), as the
+    [`agenda`](../skills/agenda/SKILL.md) skill already reads it. Where the settings name a gift-ideas
+    store, the two paragraphs above hold unchanged. **Where they name none**, a gift idea is filed as a
+    **chapter of the book for that person and that occasion** (one per year where the occasion recurs),
+    under the hub's gifts container, and a new book goes beside the others when there is none yet. A
+    person page then gets **no** gifts section and no embed, because an embed of a store that does not
+    exist is a dead one; what is stable about the person (their occasions, what works, their wish list)
+    stays a section of their person page, as above. Measured in a consumer hub that dissolved its store:
+    the per-person embed sat on 17 person pages and rendered empty on 16 of them.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
   already recorded (the repo-specific "consult what is already there first" rule; see the `## Specific

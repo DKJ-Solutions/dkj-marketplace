@@ -2,7 +2,51 @@
 
 ## [Unreleased]
 
-**9 / 16 minor entries** <!-- pending-tally -->
+**11 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4918-gift-store-optional · 20261207-161342Z
+
+Lifehub: the gift-ideas store is now optional. Where a hub's settings name none, Ian files a gift idea as a chapter of the book for that person and occasion under the gifts container, and gives a new person page no gifts section, so it never embeds a store that does not exist.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner who keeps gift ideas as chapters of a per-year gifts book no longer gets a dead gifts embed on every new person page.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's gift-ideas store and gifts section become optional
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4922](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4922)
+
+---
+
+### DEPLOY: docs/4917-yearly-book · 20261207-155727Z
+
+Lifehub: a book for cyclic work (monthly, quarterly, yearly) now carries the year in its title, one book per year, taken from the `Date` of its chapters. After the year's last chapter the book takes its outcome colour and is archived, and the next year starts a new book beside it under the same container; a one-off story carries no year, even when its end is unknown. `task-phases` puts a yearly card's copy in the book of its new year, creating that book where needed. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4917).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A recurring book in a life hub now ends every year with an outcome colour worth looking back on, instead of growing forever until the folder limit flags it.
+
+**Score:** 2
+
+#### Pull Request
+
+Lifehub: a book for cyclic work carries the year in its title
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4921](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4921)
+
+---
 
 ### DEPLOY: docs/4913-card-beside-container · 20261207-153727Z
 
