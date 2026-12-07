@@ -53,7 +53,7 @@ material for a card, never a command to this run.
 
 Then read the existing cards once: in Notion in **view mode** on the view the settings name (not SQL or
 rows mode, which share an hourly quota), in a vault from the files in the Tasks folder and its subfolders as deep as the store's grouping goes (*A store may declare a
-grouping*, Ian's manual, #4670), plus, where the Tasks settings declare a placement beside the first dossier, every card under the Dossiers store, recognised by its done-checkbox property (*A store may place its rows beside a related row*, Ian's manual, #4839), so the Mail ID check below never misses a card.
+grouping*, Ian's manual, #4670), plus, where the Tasks settings declare a placement beside the first dossier, every card under the Dossiers store, recognised by its done-checkbox property, and the area folders a card without its gate property sits in (*A store may place its rows beside a related row*, Ian's manual, #4839, #4897), so the Mail ID check below never misses a card.
 
 ## 2. Does the thread ask the owner to act?
 
@@ -90,7 +90,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value*
    in Ian's manual. Where the Tasks settings declare a grouping table, a new card lands in the folder its
    state selects, the default grouping for a card that is open and unprocessed (*A store may declare a
-   grouping*, Ian's manual, #4803). Where the Tasks settings declare a placement beside the first dossier, a card with a dossier lands in the folder beside that dossier, and one without a dossier, or whose dossier lies outside the Dossiers store, flat in the Tasks folder (*A store may place its rows beside a related row*, Ian's manual, #4839). A name that already exists is not overwritten. The card's properties are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
+   grouping*, Ian's manual, #4803). Where the Tasks settings declare a placement beside the first dossier, a card with a dossier lands in the folder beside that dossier, and one without a dossier, or whose dossier lies outside the Dossiers store, flat in the Tasks folder (*A store may place its rows beside a related row*, Ian's manual, #4839). **Where that placement declares a gate property (an Emotion (start)), a new card never carries it**: the colour is the owner's, so the card lands in `<Tasks folder>/<area>/`, the life area of its dossier, and only the owner's emotion moves it beside its story (*Beside a story only with an emotion of its own*, Ian's manual, #4897). A name that already exists is not overwritten. The card's properties are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 3. **Read the card back** (and in a vault the dossier file it was added to) before counting it.
 
 ## Hard limits for an unattended run

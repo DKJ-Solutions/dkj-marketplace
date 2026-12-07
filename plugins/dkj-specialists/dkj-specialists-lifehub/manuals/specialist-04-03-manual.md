@@ -123,6 +123,19 @@ he decides where something belongs and keeps the whole navigable.
     among the stories, and the owner asked where one came from. A done row not yet logged stays where it
     is. A target left holding only its own folder note becomes a loose file again (#4895). Measured in a
     consumer vault: 83 task cards moved with `vault-move`, with no dead link and no orphan dossier.
+  - **Beside a story only with an emotion of its own** (#4897). Where the target store has an emotion
+    field (Tension, shown as *Emotion (start)*), **everything in it that is not a container has at least
+    an Emotion (start), task cards included**. So a placement beside the first related row may declare a
+    **gate property** (the card's own Emotion (start)): a row is placed beside its target only while that
+    property is filled. A row without it goes to `<store folder>/<area>/`, the life area of its first
+    target, and flat in the store's own folder where it has no target in the store. The store's readers
+    take those area folders in too, one level deep. **The gate is the owner's to fill, never a writer's**:
+    no skill picks a colour, so a new card always lands in its area folder, and one moves beside its story
+    (through `vault-move`) only once the owner gives it an emotion; one whose emotion is emptied moves
+    back. A card that can have a real start and end emotion is part of the story; one that cannot is a
+    chore, and belongs on the timeline. Measured in a consumer hub: 39 open cards sat among the stories
+    and none had an Emotion (start); all 39 moved to `Tasks/<area>/`, and 20 story folders left holding
+    only their folder note became loose files again (#4895).
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, and nothing else, with one allowance: a database that has a page of its
