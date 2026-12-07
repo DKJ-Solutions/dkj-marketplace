@@ -49,7 +49,8 @@ settings name them.
 
 The Momenten columns: Moment (title, `YYYY-MM-DD HH:mm`), Datum, Slaap, Energie, Stemming voor, Spanning,
 Activiteit, Voorspeld, Echt, Stemming na, Aanleidingen, Afloop, Bronnen, Rest van de dag, Daarna nog iets
-gedaan, Nameting open. Afloop values include *Rode vlag*, *Halverwege gestopt* and *Niet gedaan*. Take
+gedaan, Nameting open, and the optional *Story* (#4929), a link to the story in Motivation the moment
+fell in. Afloop values include *Rode vlag*, *Halverwege gestopt* and *Niet gedaan*. Take
 exact property names from the database's own schema; in the vault, from the frontmatter keys of the
 existing moment files, and where there are none yet, the columns as named here. **A vault file name
 cannot hold the `:` of the stamp** (Windows refuses it), so the file is named by the settings' pattern
@@ -110,6 +111,9 @@ Send every message below in the language the settings page names.
    - the row's columns: Slaap, Energie, Stemming voor, Spanning, Activiteit, Voorspeld, Echt, Stemming na,
      Aanleidingen, Afloop, and Bronnen (the tags of the phenomena that fit, **verbatim as the sources page
      writes them**, never a variant of your own);
+   - *Story* (#4929), only when the owner names the story the moment belongs to: a link to that story's
+     page in Motivation. Never guessed from the context, and left absent otherwise, because a stuck moment
+     does not always belong to one story;
    - the row's page body, the chapter, with these headings:
      - **Context**: day and time, what the Agenda held yesterday, today and tomorrow, and how many days
        since the previous moment;
