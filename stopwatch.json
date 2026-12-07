@@ -745,6 +745,67 @@
                                         "seconds":  0.811
                                     }
                                 ]
+                 },
+                 {
+                     "id":  "20261207-073655-638f",
+                     "label":  "release cut",
+                     "start":  "2026-12-07T07:36:55.075Z",
+                     "end":  "2026-12-07T07:40:01.326Z",
+                     "sessions":  1,
+                     "phases":  [
+                                    {
+                                        "name":  "Cut: start",
+                                        "seconds":  0.121
+                                    },
+                                    {
+                                        "name":  "Cut: origin check and guardrails",
+                                        "seconds":  3.452
+                                    },
+                                    {
+                                        "name":  "Cut: lint gate",
+                                        "seconds":  0.005
+                                    },
+                                    {
+                                        "name":  "Cut: test gate",
+                                        "seconds":  0.004
+                                    },
+                                    {
+                                        "name":  "Cut: origin check after the gates",
+                                        "seconds":  0.718
+                                    },
+                                    {
+                                        "name":  "Cut: release builds",
+                                        "seconds":  0.004
+                                    },
+                                    {
+                                        "name":  "Cut: notes, overview and version bumps",
+                                        "seconds":  2.382
+                                    },
+                                    {
+                                        "name":  "Cut: commit and tag",
+                                        "seconds":  0.304
+                                    },
+                                    {
+                                        "name":  "Cut: push",
+                                        "seconds":  4.876
+                                    },
+                                    {
+                                        "name":  "Local gates and tests",
+                                        "seconds":  125.803
+                                    },
+                                    {
+                                        "name":  "Other tool calls",
+                                        "seconds":  19.207
+                                    },
+                                    {
+                                        "name":  "Claude thinking and writing",
+                                        "seconds":  28.568
+                                    },
+                                    {
+                                        "name":  "Waiting on you",
+                                        "seconds":  0.807
+                                    }
+                                ]
                  }
              ]
 }
