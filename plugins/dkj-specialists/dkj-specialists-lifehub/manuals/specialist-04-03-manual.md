@@ -167,20 +167,27 @@ he decides where something belongs and keeps the whole navigable.
     carries **no closing connections callout**, because its strong and weak links stay in the properties
     panel alone (Onyx's manual). Each subfolder gets a
     `##` heading with its table embedded under it, and the headings run **alphabetically, the order the
-    file explorer shows**, so the page and the explorer read the same. **A folder that bundles databases
-    shows each one through a view of its own `.base`, never by embedding the database's `.base` whole**
-    (#4863): the container's `.base` carries one view per database below it, named after it, filtered
-    to `file.inFolder("<database>")`, with **the same columns in each** and a `limit` where a database is
-    long, and the page embeds `![[<container>.base#<database>]]` under that database's heading. Each
-    database folder then gets a folder note of its own (#4818), and the heading links to that folder
-    note; that folder note lists its rows as headings rather than showing the same table again (#4890,
-    below). A subfolder of one database likewise embeds a view of the
-    database's own `.base` that carries the subfolder's name and filters to `file.inFolder("<subfolder>")`
-    (`![[<db>.base#<subfolder>]]`). Each embedded `.base` brings its own columns, sort and view tabs
-    (a `file.hasLink(this.file)` view renders empty on another page), so a stack of them reads as
-    unrelated tables, where views of one `.base` read as one page. Where the subfolder has a folder note
+    file explorer shows**, so the page and the explorer read the same. **A folder that only bundles
+    databases (it is not a database itself) shows each one through a `base` code block in its folder
+    note, and has no `.base` of its own** (#4910, replacing the container `.base` of #4863): under each
+    database's heading the note carries a fenced code block of language `base` holding one view filtered to
+    `file.inFolder("<database>")`, with **the same formulas and columns in every block** and a `limit`
+    where a database is long. Never embed the database's `.base` whole. Opened on its own, a bundling
+    folder's `.base` showed the very tables its folder note already shows, without the headings and
+    their one-line descriptions, and added only a second explorer row duplicating the folder note; a
+    code block renders the same table in place. **A new database under a bundling folder gets a new
+    heading with its own code block**, never a view in a folder `.base`. **The page above that lists
+    each bundling folder's database rules (the `Containers` table) is a code block too**, not an embed
+    of the bundling folder's `.base`. Each database folder keeps its own `.base` and gets a folder note
+    of its own (#4818), and the heading links to that folder note; that folder note lists its rows as
+    headings rather than showing the same table again (#4890, below). A subfolder of one database
+    embeds a view of the database's own `.base` that carries the subfolder's name and filters to
+    `file.inFolder("<subfolder>")` (`![[<db>.base#<subfolder>]]`). An embedded database `.base` brings
+    its own columns, sort and view tabs (a `file.hasLink(this.file)` view renders empty on another
+    page), so a stack of them reads as unrelated tables, where blocks or views with one set of columns
+    read as one page. Where the subfolder has a folder note
     of its own, the heading is a wikilink to it; where it bundles databases itself, those go under `###`
-    headings, alphabetical as well. A new subfolder gets its view and its heading in the same turn. Without headings, a page with
+    headings, alphabetical as well. A new subfolder gets its block or view and its heading in the same turn. Without headings, a page with
     five embedded tables reads as one wall, and with an order of its own the page and the explorer
     disagree and the reader searches twice. **Its `Children` property lists the same targets as those
     headings, in the same order** (#4858): the subfolder's own folder note where it has one (every database
