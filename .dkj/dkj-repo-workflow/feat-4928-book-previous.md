@@ -39,19 +39,32 @@
 
 ### PLAN
 
+Issue #4928: a book that continues a series links its previous part through one `Previous`
+property; the next part follows from the back-reference. Ian's manual names the field, and
+`task-phases` sets it when it creates next year's book.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`), beside the #4917 yearly-book rule: `Previous`
+      stored on every later part, `Next part` derived from `file.backlinks`, set in the same write
+      that creates a part, a series view in the stories base.
+- [x] `task-phases` step 3: the yearly book it creates gets `Previous` set to the original's book.
 
 ### TEST
 
+- [x] Docs and skill text only; `ship-pr`'s gate runs the integrity checks and suites.
+
 ### DEPLOY: feat/4928-book-previous
 
-**Score:**
+Lifehub: a book that continues a series (a sequel, or next year's book of cyclic work) now links its previous part through a `Previous` property, and the next part is derived from the back-reference. `task-phases` sets it when it creates next year's book.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner can walk a series of yearly books from one to the next instead of finding them side by side with no link.
+
+**Score:** 2
 
 #### Pull Request
 
