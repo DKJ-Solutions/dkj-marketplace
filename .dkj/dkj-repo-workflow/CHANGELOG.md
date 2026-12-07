@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4890-folder-note-children-headings · 20261207-084220Z
+
+Ian's manual now forbids a folder note from repeating the table the page above already shows for its
+folder ([#4890](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4890)). Under its h1 it lists
+its children instead: one `##` heading per child in the folder's order, one line under each (its
+`Subtitle`), `Children` naming the same, and a child whose `Parent` is inside the folder as `###`. A
+database folder note under a bundling folder and a container of content follow it rather than embedding
+a table. Year folders with hundreds of rows keep their table until the owner decides
+([#4892](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4892)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner who clicks one level deeper now gets the children listed as headings, instead of the
+same table a second time.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a folder-note never repeats the parent's table; it lists children as headings
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4894](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4894)
+
+---
 
 ### DEPLOY: docs/4888-quinn-reward-fits-quest · 20261207-083908Z
 
