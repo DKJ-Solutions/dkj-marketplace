@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**17 / 24 minor entries** <!-- pending-tally -->
+**18 / 25 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4929-moment-story · 20261207-213805Z
+
+Lifehub: a Moment can now link the story it fell in through an optional `Story` property, which `log-mental-block` fills only when the owner names the story, so a story page can show its key scenes.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner sees a story's turning points on the story's own page instead of searching the Moments store for them.
+
+**Score:** 2
+
+#### Pull Request
+
+A Moment links the story it fell in (optional Story property)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4934](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4934)
+
+---
 
 ### DEPLOY: feat/4930-card-quest · 20261207-210841Z
 
