@@ -131,6 +131,10 @@ delivery is over. After that it is *nothing lasting*.
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
    #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
+   **An Update carries the mail's time** where the updates store has a time property (#4919, Ian's
+   manual): the sent time of the mail it records, as local `"HH:MM"` in the hub's time zone, beside the
+   date-only date; an Update for an event the mail announces takes that event's start instead, where
+   the mail states one.
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
    the settings name the person field (#4820): the person field links their People page, and Dossier
    links the story it belongs to, or stays empty when there is none. **The page is matched on an exact
