@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**12 / 19 minor entries** <!-- pending-tally -->
+**13 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4925-story-title-want · 20261207-164436Z
+
+Lifehub: a story's title now states what the protagonist wants, the goal rather than the problem (*A PC that just starts*, not *The PC that won't start in the morning*), so it is obvious which story a new note belongs to. A story on the Avoid side names what is there once the irritation is gone, the battles under Mind keep a title that records what is happening, and the need goes in Reflection, not the title. Existing titles change only when Ian touches the story anyway, keeping the old name as an alias. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4925).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Placing a note in a life hub gets easier: a story title phrased as the goal tells at a glance which story the note belongs to.
+
+**Score:** 2
+
+#### Pull Request
+
+Lifehub: a story's title states what the protagonist wants
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4926](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4926)
+
+---
 
 ### DEPLOY: docs/4919-logbook-time · 20261207-162913Z
 
