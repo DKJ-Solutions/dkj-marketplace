@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual, dossier-tree rule: a story with subpages or task cards is the folder note of its own folder, with the owner's limit (a book with chapters one level deep, a sequel or a grown chapter becomes a book beside it), the checker exclusion and the database-row carve-out (#4895). The old 'subpage folder beside its dossier' sentence and 'never folders for stories' are rewritten to match.
+- [~] vault-move guidance: dropped, the skill names no subpage placement of its own and moves whatever the manual's rule asks for.
 
 ### TEST
 
+- [x] Read the two edited paragraphs against the issue body and its last comment (the reversal of the reversal): the body holds, the chapter limit is added, the intermediate 'no subpages' comment is ignored as the owner asked.
+
 ### DEPLOY: docs/4895-story-folder-note
 
-**Score:**
+[Ian](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) now places a story that has subpages or task cards as the folder note of its own folder, so the file explorer shows it as one row instead of a folder and a file with the same name (#4895). A story is a book whose subpages are chapters one level deep; a chapter that needs chapters, or a sequel, becomes a book of its own beside it.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
