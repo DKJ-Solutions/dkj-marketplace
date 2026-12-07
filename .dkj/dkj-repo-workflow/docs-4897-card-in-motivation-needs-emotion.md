@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *Beside a story only with an emotion of its own* (#4897): a placement beside the first related row may declare a gate property (Emotion (start)); without it a row goes to `<store folder>/<area>/`, and readers take those area folders in too. The gate is the owner's, never a writer's.
+- [x] inbox-sync, task-phases, tasks-to-dossier: their vault reads include the area folders; inbox-sync's new card and task-phases' yearly copy never carry the gate property and so land in the area folder.
 
 ### TEST
 
+- [x] Checked each skill's vault read and write path against the new rule; tasks-to-dossier's step 3.4 is left to #4896 (PR #4901) to avoid two branches editing the same lines.
+
 ### DEPLOY: docs/4897-card-in-motivation-needs-emotion
 
-**Score:**
+In a life hub whose story store has an emotion field, a task card now sits beside its story only once the owner has given it its own Emotion (start); every other card goes to the Tasks folder of its life area, so chores stop landing among the stories (#4897). [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) states the rule, and `inbox-sync`, `task-phases` and `tasks-to-dossier` read and place cards that way.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
