@@ -163,7 +163,12 @@ he decides where something belongs and keeps the whole navigable.
     is repetition, not the end: would the owner write the same chapter again next year? Then the book
     carries a year. An earlier criterion, "has no planned end", was rejected in the owner's review,
     because many one-off stories have no planned end either, and cutting those at 31 December would
-    split a running story.
+    split a running story. **The year is added to a book title, never in place of one** (#4931): a
+    yearly book is still titled like a book that says what the owner wants (*A story's title states
+    what the protagonist wants*, below), with the year at the end: *Keeping my salary in check 2026*,
+    never *Employer 2026*. A bare subject plus a year names only where the story plays and when, so a
+    reader cannot tell which book a new chapter belongs to. The next year's book takes the same title
+    with the next year.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),

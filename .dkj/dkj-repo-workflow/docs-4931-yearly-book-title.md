@@ -39,19 +39,28 @@
 
 ### PLAN
 
+Follow-up to #4917, owner's decision 2026-12-07 (#4931): the year is added to a yearly book's title, never in place of a book title. Verified on pickup: the #4917 bullet carries no `<Subject> 2026` example in the tree, so there is nothing to replace; what it lacked is the rule that the title stays a book title, so a hub read it as subject + year.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the #4917 bullet gains the rule, pointing at the #4925 title rule, with the issue's example (*Keeping my salary in check 2026*, never *Employer 2026*), and says the next year's book takes the same title with the next year.
+- [x] `task-phases` step 2: a new yearly book created for a copy is titled as the original's book with the new year.
 
 ### TEST
 
+- [x] Docs only. Read the diff against the issue's ask; the gates run in ship-pr.
+
 ### DEPLOY: docs/4931-yearly-book-title
 
-**Score:**
+Lifehub: a yearly book keeps a real book title, and the year is added at its end, never in its place: *Keeping my salary in check 2026*, never *Employer 2026*. `task-phases` titles the next year's book the same way. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4931).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A yearly book in a life hub still says what the owner wants, instead of only naming a subject and a year.
+
+**Score:** 2
 
 #### Pull Request
 
