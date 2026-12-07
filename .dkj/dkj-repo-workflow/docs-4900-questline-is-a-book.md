@@ -41,17 +41,25 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Quinn's manual: a quest is a book in the hub's main dossier database and its assignments are the book's chapters (#4900); no separate quest note or count; a colliding field gets a prefix; game views live in the host `.base`; a finished quest archives like any story. The #4889 vocabulary (quest, assignment, objective) is kept; the old grouping label 'chapter' becomes 'stage', since chapter now names an assignment.
+- [~] Ian's manual: dropped, it holds no quest placement text to change; filing a book's chapters is already covered by #4895.
+- [~] Quinn's subagent def: out of this branch (agent-def review chain); its older vocabulary is filed as #4904.
 
 ### TEST
 
+- [x] Searched the lifehub plugin for questline/chapter wording: the manual is consistent; Hugo's and Rutger's manuals only name Quinn's craft; the subagent def's mismatch is #4904.
+
 ### DEPLOY: docs/4900-questline-is-a-book
 
-**Score:**
+[Quinn](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-35-manual.md) now designs a quest as a book in the hub's own dossier database, with each assignment a chapter of that book in route order, instead of a quest database of its own (#4900). A finished quest goes to the archive like any finished story.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
