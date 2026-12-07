@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**8 / 15 minor entries** <!-- pending-tally -->
+**9 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4913-card-beside-container · 20261207-153727Z
+
+Lifehub: a task card is now always a chapter of a book (Container › Book › Chapter), never directly under a container and never beside a page outside the dossier store. A card that fits no open story gets a new book under the right container, and a card at a database's folder note becomes a chapter of a book under that database rather than going into a topic subfolder (#4908). The tasks store keeps no area folders. A card carries its book's emotion, and the check reports a card without `Book`. The change is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and in `inbox-sync`, `task-phases`, `someday-round` and `tasks-to-dossier` (#4913).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner finds every task card as a chapter in a story, with its emotion and colour, instead of loose under containers or in a second tree of area folders.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub: a task card is always a chapter of a book
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4916](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4916)
+
+---
 
 ### DEPLOY: fix/asana-header-on-behalf-of · 20261207-132833Z
 
