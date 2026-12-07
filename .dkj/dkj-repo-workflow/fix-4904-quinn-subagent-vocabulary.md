@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Quinn's subagent def: description and steps 2-6 and the no-punishment boundary now use quest (the end goal), assignments and objectives (#4889), stages for the grouping label, and the book/chapters storage (#4900) (#4904).
+- [x] Hugo's manual: 'a route of quests' becomes 'a quest, a route of assignments'.
 
 ### TEST
 
+- [x] Grepped the subagent def for 'quest' and 'chapter': what remains is the craft name (MMORPG questlines) and the book's chapters.
+
 ### DEPLOY: fix/4904-quinn-subagent-vocabulary
 
-**Score:**
+Quinn, dispatched as a subagent, now designs in the same words as his manual: a quest is the end goal, its steps are assignments with objectives, and a grouping label is a stage, so a design no longer calls each step a quest (#4904).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
