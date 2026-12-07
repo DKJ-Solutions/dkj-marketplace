@@ -113,29 +113,32 @@ he decides where something belongs and keeps the whole navigable.
     property**, so a deduplication or an "is it already in the hub?" check never misses a row. **Every
     reader of the target store skips such a file**: it is a row of the other store, not one of its own.
     A store placed this way declares no grouping of its own, so the year grouping of #4803 does not apply
-    to its live rows. **A done row moves out of view once its target logs it** (#4896): when its logged
-    property is set (a card logged in its dossier by
-    [`tasks-to-dossier`](../skills/tasks-to-dossier/SKILL.md)), it goes to
-    `<store folder>/<archive folder>/<year>/`, the year taken from its completion date and the archive
-    folder's name from the hub's settings, through `vault-move` so every link to it is rewritten. The
-    target already carries the log line, so the row adds nothing there, and a finished row left beside it
-    breaks *guarding the archive* (#4802): measured in a consumer hub, 25 finished cards had piled up
-    among the stories, and the owner asked where one came from. A done row not yet logged stays where it
-    is. A target left holding only its own folder note becomes a loose file again (#4895). Measured in a
-    consumer vault: 83 task cards moved with `vault-move`, with no dead link and no orphan dossier.
-  - **Beside a story only with an emotion of its own** (#4897). Where the target store has an emotion
-    field (Tension, shown as *Emotion (start)*), **everything in it that is not a container has at least
-    an Emotion (start), task cards included**. So a placement beside the first related row may declare a
-    **gate property** (the card's own Emotion (start)): a row is placed beside its target only while that
-    property is filled. A row without it goes to `<store folder>/<area>/`, the life area of its first
-    target, and flat in the store's own folder where it has no target in the store. The store's readers
-    take those area folders in too, one level deep. **The gate is the owner's to fill, never a writer's**:
-    no skill picks a colour, so a new card always lands in its area folder, and one moves beside its story
-    (through `vault-move`) only once the owner gives it an emotion; one whose emotion is emptied moves
-    back. A card that can have a real start and end emotion is part of the story; one that cannot is a
-    chore, and belongs on the timeline. Measured in a consumer hub: 39 open cards sat among the stories
-    and none had an Emotion (start); all 39 moved to `Tasks/<area>/`, and 20 story folders left holding
-    only their folder note became loose files again (#4895).
+    to its live rows. Measured in a consumer vault: 83 task cards moved with `vault-move`, with no dead
+    link and no orphan dossier.
+  - **A task card at a story is a chapter of its book** (#4902, replacing the emotion gate of #4897).
+    Where the target store has stories (a page with an opening or closing emotion, not a container) and
+    books (#4895), **a card whose first Dossier is a story lives in that story's book folder**,
+    `<story>/<card>.md`, with the story as its folder note; a story that is still a loose file becomes a
+    book first, through `vault-move`. A card whose first Dossier is a chapter belongs to that chapter's
+    book, since a chapter never has chapters of its own. **The card becomes a chapter**: it gets the
+    book's chapter property (`Book`, say) linking the story and `Order` (the next free chapter number in
+    that book) at the top of its properties, and keeps every card field, its Dossier included, so every
+    reader of the Dossier relation keeps working. **It carries no emotion of its own**: like any chapter
+    it has its story's colour, and a check that every non-container has an emotion skips anything with
+    the chapter property. The target store's `.base` lets a card with the chapter property through its
+    card filter, so the book's chapters view shows it. **Only a card without a story goes to
+    `<store folder>/<area>/`**, the life area of its first Dossier: a card at a container or at a page
+    in the bin, and flat in the store's own folder where it has no Dossier. The store's readers take
+    those area folders in too, one level deep. A card at a page outside the target store keeps the
+    placement above. **A finished card-chapter stays in its book**: it is logged in its dossier as
+    always, and leaves view with its book when the story itself is archived (#4802). **A finished card
+    outside a book moves out of view once its target logs it** (#4896): when its logged property is set
+    (by [`tasks-to-dossier`](../skills/tasks-to-dossier/SKILL.md)), it goes to
+    `<store folder>/<archive folder>/<year>/`, the year from its completion date and the archive folder's
+    name from the hub's settings, through `vault-move`; a done card not yet logged stays where it is.
+    Measured in a consumer hub: the owner first moved 39 cards out of Motivation into `Tasks/<area>/`
+    (#4897), then decided the same day that a card at a story is part of that story, so it belongs in
+    the book as a chapter.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, and nothing else, with one allowance: a database that has a page of its

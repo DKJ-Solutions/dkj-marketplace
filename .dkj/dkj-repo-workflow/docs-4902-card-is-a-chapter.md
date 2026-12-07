@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the #4897 emotion-gate rule replaced by *A task card at a story is a chapter of its book* (#4902): placement in the story's book folder, chapter property and next free Order, no emotion of its own, the .base card filter, area folders only for cards without a story, a finished card-chapter stays in its book; the #4896 archive move kept for cards outside a book.
+- [x] inbox-sync, task-phases, tasks-to-dossier, someday-round: reads and writes follow the chapter rule; the gate property is gone everywhere.
 
 ### TEST
 
+- [x] Searched the lifehub plugin for 'gate property' and #4897: no reference left outside the manual's provenance line.
+
 ### DEPLOY: docs/4902-card-is-a-chapter
 
-**Score:**
+In a life hub that keeps stories as books, a task card that belongs to a story now becomes a chapter of that story's book, with no emotion of its own, and stays there once finished; only cards without a story go to the Tasks folder of their life area (#4902). This replaces the emotion gate of #4897 in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and in `inbox-sync`, `task-phases`, `tasks-to-dossier` and `someday-round`.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
