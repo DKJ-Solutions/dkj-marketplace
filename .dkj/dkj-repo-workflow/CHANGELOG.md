@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**13 / 20 minor entries** <!-- pending-tally -->
+**14 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4927-story-people · 20261207-191511Z
+
+Lifehub: a story page now carries a `People` property listing the people who take part in it. A person there is no longer also in the strong or weak links, a chapter inherits its book's People, and every People page embeds a view of the stories that person appears in.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner can see at a glance who takes part in a story, and a person's page lists every story they are in.
+
+**Score:** 2
+
+#### Pull Request
+
+A story carries the people in it as a People property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4932](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4932)
+
+---
 
 ### DEPLOY: docs/4925-story-title-want · 20261207-164436Z
 
