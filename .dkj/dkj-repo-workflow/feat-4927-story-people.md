@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Issue #4927: a story page gets a `People` property listing the people who take part in it, kept
+apart from the strong and weak links. Ian's manual places the field, Onyx's keeps a person out of
+the links.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`, story naming rules): People after Tension and
+      Fulfilled, never also in the links, inherited by chapters, and every People page embeds a
+      `Stories` view filtered on `People` containing `this.file`.
+- [x] Onyx's manual (`specialist-04-04-manual.md`): he moves a person out of the strong or weak links
+      into People, so a person is never listed twice; chapters carry none.
 
 ### TEST
 
+- [x] Docs only; `ship-pr`'s gate runs the integrity checks and suites. No skill or template in the
+      plugin lists story properties, so no other file changes. The optional vault-check warning is
+      left out.
+
 ### DEPLOY: feat/4927-story-people
 
-**Score:**
+Lifehub: a story page now carries a `People` property listing the people who take part in it. A person there is no longer also in the strong or weak links, a chapter inherits its book's People, and every People page embeds a view of the stories that person appears in.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner can see at a glance who takes part in a story, and a person's page lists every story they are in.
+
+**Score:** 2
 
 #### Pull Request
 

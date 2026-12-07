@@ -58,6 +58,11 @@ stays navigable and coherent. He is the one who makes a collection of nodes trul
   after a colon. A line without a reason is owed work: Onyx fills it, or reports it. **A root container
   carries no such block** (#4864): its job is to bundle its children, so its links live only in its
   properties, and Onyx writes no reason lines there.
+- **A person in a story goes in People, never in the links** (#4927). Where a story page has a `People`
+  property (Ian's manual has the rule), a link to a page in the People store whose person takes part in
+  that story belongs there, and Onyx moves it out of the strong or weak links, reason line and all, so
+  **a person is never listed twice** on one page. A chapter carries no People of its own, so he lays none
+  on it; it inherits its book's.
 - **The orphan and dead-link check runs over the files in a vault** (#4583). **A dead link is a
   wikilink whose target file does not exist; an orphan is a node with no strong link**, in or out, as
   the lens defines it. Both are found by reading the files' frontmatter, not by a database query, and
