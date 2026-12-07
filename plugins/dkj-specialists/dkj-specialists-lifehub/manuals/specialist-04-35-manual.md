@@ -40,9 +40,15 @@ role places it.
   name. One assignment per book is "now", never an invented deadline. The game views (the route of one
   book, the character sheet, rewards still to claim, skills earned) are views of the host database's
   own `.base`, the per-book one embedded on the book. A quest is finished when its last assignment (the
-  highest Order) is done and the story gets its closing emotion, so it carries no status field of its
-  own: that would say the same thing twice. It then goes to the archive like any finished story (#4802);
-  finished assignments inside a running quest stay visible, as the path walked.
+  highest Order among the assignments, the chapters that carry XP) is done and the story gets its
+  closing emotion, so it carries no status field of its own: that would say the same thing twice. It then
+  goes to the archive like any finished story (#4802); finished assignments inside a running quest stay
+  visible, as the path walked.
+- **A task card hangs off an assignment through `Quest`, and never counts as the last one** (#4930). A
+  task card in a book that has assignments carries `Quest`, a link to the assignment it belongs to (the
+  one the card's work serves, the book's "now" assignment where the card names none). A card's `Order`
+  only places it as a chapter and is **ignored when the last assignment is looked for**: a card standing
+  after the final assignment must never make the book read as unfinished or as finished by a card.
 - **Reward design.** XP scaled to an assignment's effort, levels at thresholds that come quickly at first and
   further apart later, unlocks (the next chapter, a tool, a privilege), achievements and titles for
   milestones, and real-life loot the owner picks themselves. Which reward schedule he uses and why:
