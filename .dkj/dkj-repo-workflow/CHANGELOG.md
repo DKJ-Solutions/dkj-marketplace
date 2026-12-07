@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 10 minor entries** <!-- pending-tally -->
+**4 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4904-quinn-subagent-vocabulary · 20261207-113810Z
+
+Quinn, dispatched as a subagent, now designs in the same words as his manual: a quest is the end goal, its steps are assignments with objectives, and a grouping label is a stage, so a design no longer calls each step a quest (#4904).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Quinn's subagent def speaks the quest, assignment and objective vocabulary
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4907](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4907)
+
+---
 
 ### DEPLOY: docs/4902-card-is-a-chapter · 20261207-112913Z
 
