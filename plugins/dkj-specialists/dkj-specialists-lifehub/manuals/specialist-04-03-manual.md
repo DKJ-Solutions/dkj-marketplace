@@ -180,8 +180,11 @@ he decides where something belongs and keeps the whole navigable.
     that parent. **A heading and the line under it are always separated by a blank line.** The page above
     keeps its view; the folder note is where the reader goes one level deeper, so the same rows twice is
     two pages and one table. Measured in a consumer vault: 14 folder notes embedded exactly the view
-    their parent already showed under their heading. **A folder whose rows run to hundreds** (a year
-    folder of transactions) keeps its table until the owner decides how it reads (#4892).
+    their parent already showed under their heading. **A folder whose direct children are content rows
+    beyond about 30** (a year folder of transactions) flips it (#4892): there a heading per row does not
+    fit, so its folder note embeds a view of its own instead of headings, and the page above shows that
+    folder as its `##` heading with its `Subtitle`, no table, or at most a short view (a `limit`, or a
+    count). The rule holds both ways: one full table, never on both pages.
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
     `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
     tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is
@@ -251,15 +254,25 @@ he decides where something belongs and keeps the whole navigable.
     dossier area follows its rank (the parent property) on disk. A dossier directly under its area's
     root dossier that has child dossiers of its own gets **one branch folder** named after it, and its
     whole branch sits **flat** in that folder, however deep the parent chain goes; the branch dossier is
-    the folder note of its folder. A branch without child dossiers stays directly in the area folder. A
-    subpage sits in a folder named after its dossier, beside that dossier. **Inside a branch, the folders
+    the folder note of its folder. A branch without child dossiers stays directly in the area folder.
+    **A story with subpages or task cards is the folder note of its own folder** (#4895):
+    `<story>/<story>.md`, with its subpages and cards beside it inside that folder, so the file explorer
+    shows the story as one row rather than as a folder and a file of the same name. **A story is a book,
+    and its subpages are its chapters, one level deep only**: a chapter never has chapters of its own. A
+    chapter that grows to need them becomes a book of its own, beside the first under the same
+    container, and so does a sequel. The story keeps its colour (Tension, Fulfilled) and stays a story,
+    not a container, so a check that recognises a container by the `<folder>/<folder>.md` path alone
+    excludes a folder note that carries one. A story without subpages or cards stays a loose file, and
+    one whose last subpage or card leaves becomes a loose file again. This holds for story dossiers, not
+    for the rows of a database whose `.base` drops a folder note by name, where the row would vanish
+    from its table. **Inside a branch, the folders
     follow the containers** (#4872): a container with stories (or other dossiers) under it gets its own
     folder inside the folder of the container above it, with itself as the folder note, so a story sits
     in the folder of the container it hangs under (`<area>/<branch>/<container>/<story>.md`) and never
-    beside containers it does not belong to; a story's subpage folder moves with it. A container whose
+    beside containers it does not belong to; a story's own folder moves with it. A container whose
     only children are archived or binned stays a plain file, since archived stories live in the area's
-    archive folder. **Never folders for the stories themselves**: a story is a file, so paths grow only
-    as deep as the containers. So a move is owed only when a dossier's parent puts it under another
+    archive folder. **No folder for a story of its own beyond that**: a story without chapters or cards
+    is a file, so paths grow only as deep as the containers, plus one level for a book. So a move is owed only when a dossier's parent puts it under another
     container, or a branch or container gains its first non-archived child or loses its last, and it
     runs through [`vault-move`](../skills/vault-move/SKILL.md). Flat inside the branch, a story under one
     container sat in the same folder as its sibling containers, and the owner read the mix in the file
