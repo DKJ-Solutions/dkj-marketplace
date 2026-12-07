@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**16 / 23 minor entries** <!-- pending-tally -->
+**17 / 24 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4930-card-quest · 20261207-210841Z
+
+Lifehub: a task card in a book with assignments now links the assignment it hangs off through a `Quest` property, and a card no longer counts as the book's last assignment, so a card standing after the final assignment cannot make a quest read as unfinished.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner running a questline sees which assignment each task card serves, and the quest finishes when its last assignment does.
+
+**Score:** 2
+
+#### Pull Request
+
+A task card in a questline links its quest (Quest), and cards never count as the last quest
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4935](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4935)
+
+---
 
 ### DEPLOY: feat/4928-book-previous · 20261207-204026Z
 
