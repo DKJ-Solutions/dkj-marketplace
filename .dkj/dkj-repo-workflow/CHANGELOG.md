@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 6 minor entries** <!-- pending-tally -->
+**4 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4896-logged-card-to-archive · 20261207-104439Z
+
+[`tasks-to-dossier`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/tasks-to-dossier/SKILL.md) now moves a finished card out of its dossier's folder once it has logged it, into the Tasks archive per year named in the hub's settings, so finished cards no longer pile up among the stories (#4896). [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) states the same rule.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+tasks-to-dossier: a logged card moves to the Tasks archive
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4901](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4901)
+
+---
 
 ### DEPLOY: docs/4895-story-folder-note · 20261207-102923Z
 
