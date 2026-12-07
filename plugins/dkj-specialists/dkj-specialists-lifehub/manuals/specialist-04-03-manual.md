@@ -139,8 +139,9 @@ he decides where something belongs and keeps the whole navigable.
     (#4863): the container's `.base` carries one view per database below it, named after it, filtered
     to `file.inFolder("<database>")`, with **the same columns in each** and a `limit` where a database is
     long, and the page embeds `![[<container>.base#<database>]]` under that database's heading. Each
-    database folder then gets a folder note of its own (#4818) that embeds its own `.base` whole, and
-    the heading links to that folder note. A subfolder of one database likewise embeds a view of the
+    database folder then gets a folder note of its own (#4818), and the heading links to that folder
+    note; that folder note lists its rows as headings rather than showing the same table again (#4890,
+    below). A subfolder of one database likewise embeds a view of the
     database's own `.base` that carries the subfolder's name and filters to `file.inFolder("<subfolder>")`
     (`![[<db>.base#<subfolder>]]`). Each embedded `.base` brings its own columns, sort and view tabs
     (a `file.hasLink(this.file)` view renders empty on another page), so a stack of them reads as
@@ -159,11 +160,20 @@ he decides where something belongs and keeps the whole navigable.
     container, alphabetical and linking to it, the child's `Subtitle` beneath, and an embedded view of
     the database's `.base` named after that child, showing the open content under it; `Children` lists
     the same links in the same order, and a binned child gets no heading and goes last. **A container of
-    content** embeds one generic `Children` view of the database's `.base`, filtered on
-    `note["Parent"]` containing `this.file` and showing the name, status and last update, with no
-    heading per child, so a story's long summary does not fill the page. So every container carries a
+    content** lists its children as headings, one line each (#4890, below), never their summaries, so
+    a story's long summary does not fill the page. So every container carries a
     one-line `Subtitle`. Below the root, containers showed only a title, and the owner could not see what
     hung under them.
+  - **A folder note never repeats the table the page above already shows for its folder** (#4890). Under
+    its h1 it lists its children instead: one `##` heading per child, linking to it, in the folder's
+    order (`Order` where the children carry it, alphabetical otherwise), with one line under it (the
+    child's `Subtitle`, or a defining one-liner where it has none), and `Children` naming the same
+    children in the same order (#4858). A child whose `Parent` lies inside the folder sits as `###` under
+    that parent. **A heading and the line under it are always separated by a blank line.** The page above
+    keeps its view; the folder note is where the reader goes one level deeper, so the same rows twice is
+    two pages and one table. Measured in a consumer vault: 14 folder notes embedded exactly the view
+    their parent already showed under their heading. **A folder whose rows run to hundreds** (a year
+    folder of transactions) keeps its table until the owner decides how it reads (#4892).
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
     `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
     tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is
