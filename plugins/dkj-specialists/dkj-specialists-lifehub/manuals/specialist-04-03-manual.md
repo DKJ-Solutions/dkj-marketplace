@@ -130,7 +130,15 @@ he decides where something belongs and keeps the whole navigable.
     `<store folder>/<area>/`**, the life area of its first Dossier: a card at a container or at a page
     in the bin, and flat in the store's own folder where it has no Dossier. The store's readers take
     those area folders in too, one level deep. A card at a page outside the target store keeps the
-    placement above. **A finished card-chapter stays in its book**: it is logged in its dossier as
+    placement above. **A card whose first Dossier is the folder note of a database goes in a topic
+    subfolder of that database** (#4908), not in an area folder: `<database folder>/<topic>/<card>.md`,
+    the topic named after what the card is about, under the same rule as a file name, and an existing
+    topic subfolder reused where one fits. It holds for the folder note of a database that holds rows
+    (a container of content); a container of containers keeps the area folder, since it holds no rows
+    to stand beside. The database's own `.base` shows no such card as a row, because it already drops
+    files with the identifying property, and the store's readers find it as they find every card under
+    the target store. Measured in a consumer hub: cards at a database's folder note sat in the Tasks
+    folder, far from the page they belong to, while every other card stood with its page. **A finished card-chapter stays in its book**: it is logged in its dossier as
     always, and leaves view with its book when the story itself is archived (#4802). **A finished card
     outside a book moves out of view once its target logs it** (#4896): when its logged property is set
     (by [`tasks-to-dossier`](../skills/tasks-to-dossier/SKILL.md)), it goes to
@@ -141,7 +149,8 @@ he decides where something belongs and keeps the whole navigable.
     the book as a chapter.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
-    subfolders that hold them, and nothing else, with one allowance: a database that has a page of its
+    subfolders that hold them, the topic subfolders of the task cards placed at its folder note (#4908,
+    above), and nothing else, with one allowance: a database that has a page of its
     own (a note that introduces and embeds its table) keeps that note **inside** the folder as its
     **folder note**, `<folder>/<folder>.md`, the convention *No path holds the same name twice* (#4735)
     already exempts. Kept beside the folder instead, the name shows twice in a file explorer, once as
