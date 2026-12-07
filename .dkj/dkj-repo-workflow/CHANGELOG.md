@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4889-quest-assignments-objectives · 20261207-082521Z
+
+Quinn's manual now fixes the vocabulary of a questline at three levels: a **quest** and a **questline**
+are one thing (the end goal), made of **assignments** (the steps, one row each, carrying Done when, XP,
+Reward, Difficulty, Status and Order), and an assignment in progress has **objectives** (15 to 30 minute
+checklist items) ([#4889](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4889)). A quest is
+finished when its last assignment is done, with no status field of its own, and moves out of view with
+its folder into `_archief/`; finished assignments in a running quest stay visible.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner who works a big project with Quinn gets one fixed set of words (quest, assignment,
+objective) instead of "quest" for a step and "questline" for the whole, and a finished quest leaves view
+instead of crowding the list.
+
+**Score:** 2
+
+#### Pull Request
+
+Quinn: quest = questline, made of assignments with objectives
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4891](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4891)
+
+---
 
 ### DEPLOY: docs/4886-folder-choice-values-english · 20261207-075052Z
 
