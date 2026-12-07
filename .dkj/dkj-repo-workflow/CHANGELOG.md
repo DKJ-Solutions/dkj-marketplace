@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**10 / 17 minor entries** <!-- pending-tally -->
+**11 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4918-gift-store-optional · 20261207-161342Z
+
+Lifehub: the gift-ideas store is now optional. Where a hub's settings name none, Ian files a gift idea as a chapter of the book for that person and occasion under the gifts container, and gives a new person page no gifts section, so it never embeds a store that does not exist.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner who keeps gift ideas as chapters of a per-year gifts book no longer gets a dead gifts embed on every new person page.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's gift-ideas store and gifts section become optional
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4922](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4922)
+
+---
 
 ### DEPLOY: docs/4917-yearly-book · 20261207-155727Z
 
