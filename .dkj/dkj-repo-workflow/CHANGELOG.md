@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**11 / 18 minor entries** <!-- pending-tally -->
+**12 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4919-logbook-time · 20261207-162913Z
+
+Lifehub: an Update (a logbook row) now carries the time of day whenever its source has one: a mail's sent time, a calendar event's start or the moment the owner names, written as local `"HH:MM"` in the store's time property beside the date. A source without a time leaves it out. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), and `inbox-sweep` fills it from the mail (#4919).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner reads when something happened, not just on which day.
+
+**Score:** 2
+
+#### Pull Request
+
+Lifehub: a logbook row carries the time of day whenever its source has one
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4923](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4923)
+
+---
 
 ### DEPLOY: feat/4918-gift-store-optional · 20261207-161342Z
 
