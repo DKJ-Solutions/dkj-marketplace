@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**7 / 14 minor entries** <!-- pending-tally -->
+**8 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/asana-header-on-behalf-of · 20261207-132833Z
+
+The first line of every Asana comment the `asana-closed-message` workflow posts now names the issue's assignees as *"— Claude Code automation 🤖 by <name>"* instead of *"— Claude Code automation 🤖, for <name>"*. Read on a colleague's task, *for* said the message was addressed to that developer, while it is posted on the developer's behalf, for the person who requested the task. Only the wording changes: the mention, the mapping and the header without an assignee stay as they were (#4664).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store's colleagues read the closed, on-hold and reopened messages on their own Asana tasks, and no longer read them as meant for the developer who did the work.
+
+**Score:** 2
+
+#### Pull Request
+
+Asana closed-message header reads 'by <assignee>' instead of 'for <assignee>'
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4915](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4915)
+
+---
 
 ### DEPLOY: docs/4911-asana-intake-build-offer · 20261207-130848Z
 
