@@ -2,7 +2,95 @@
 
 ## [Unreleased]
 
-**9 / 16 minor entries** <!-- pending-tally -->
+**13 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4925-story-title-want · 20261207-164436Z
+
+Lifehub: a story's title now states what the protagonist wants, the goal rather than the problem (*A PC that just starts*, not *The PC that won't start in the morning*), so it is obvious which story a new note belongs to. A story on the Avoid side names what is there once the irritation is gone, the battles under Mind keep a title that records what is happening, and the need goes in Reflection, not the title. Existing titles change only when Ian touches the story anyway, keeping the old name as an alias. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4925).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Placing a note in a life hub gets easier: a story title phrased as the goal tells at a glance which story the note belongs to.
+
+**Score:** 2
+
+#### Pull Request
+
+Lifehub: a story's title states what the protagonist wants
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4926](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4926)
+
+---
+
+### DEPLOY: docs/4919-logbook-time · 20261207-162913Z
+
+Lifehub: an Update (a logbook row) now carries the time of day whenever its source has one: a mail's sent time, a calendar event's start or the moment the owner names, written as local `"HH:MM"` in the store's time property beside the date. A source without a time leaves it out. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), and `inbox-sweep` fills it from the mail (#4919).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner reads when something happened, not just on which day.
+
+**Score:** 2
+
+#### Pull Request
+
+Lifehub: a logbook row carries the time of day whenever its source has one
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4923](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4923)
+
+---
+
+### DEPLOY: feat/4918-gift-store-optional · 20261207-161342Z
+
+Lifehub: the gift-ideas store is now optional. Where a hub's settings name none, Ian files a gift idea as a chapter of the book for that person and occasion under the gifts container, and gives a new person page no gifts section, so it never embeds a store that does not exist.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner who keeps gift ideas as chapters of a per-year gifts book no longer gets a dead gifts embed on every new person page.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's gift-ideas store and gifts section become optional
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4922](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4922)
+
+---
+
+### DEPLOY: docs/4917-yearly-book · 20261207-155727Z
+
+Lifehub: a book for cyclic work (monthly, quarterly, yearly) now carries the year in its title, one book per year, taken from the `Date` of its chapters. After the year's last chapter the book takes its outcome colour and is archived, and the next year starts a new book beside it under the same container; a one-off story carries no year, even when its end is unknown. `task-phases` puts a yearly card's copy in the book of its new year, creating that book where needed. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4917).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A recurring book in a life hub now ends every year with an outcome colour worth looking back on, instead of growing forever until the folder limit flags it.
+
+**Score:** 2
+
+#### Pull Request
+
+Lifehub: a book for cyclic work carries the year in its title
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4921](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4921)
+
+---
 
 ### DEPLOY: docs/4913-card-beside-container · 20261207-153727Z
 

@@ -84,14 +84,17 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    or any card with the same title and the new deadline. If either exists, do nothing.
 2. **Create the copy**: the same title, the yearly box on, the Dossier and the other properties of the
    original, **except** the done box (off), and the short text property, any completion or
-   processing property (empty). A copy that is a chapter of a book takes the next free `Order` in that
-   book (#4902). Its
+   processing property (empty). A copy that is a chapter of a book is a chapter of **the book of its
+   new deadline's year**, not of the original's (*A book for cyclic work carries the year in its
+   title*, Ian's manual, #4917): where that year's book does not exist yet, create it beside the
+   original's book, under the same container and with the same colour (Tension), before writing the
+   copy. The copy takes the next free `Order` in that book (#4902). Its
    deadline is the original's deadline one year on, day and month unchanged (29 February becomes
    28 February). Its phase comes from the table in step 2. The page body of the original is not copied:
    its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern
    from the title and the new date, and it lands directly in the Tasks folder, or in the folder the store's grouping selects for the copy's own
    (reset) state where the settings declare a grouping table (*A store may declare a grouping*, Ian's manual,
-   #4803), or, where the Tasks settings declare a placement beside the first dossier, in the book folder of the original (a copy is always a chapter of a book, never directly under a container or beside a page outside the Dossiers store, #4913), or is not written (*A vault
+   #4803), or, where the Tasks settings declare a placement beside the first dossier, in the book folder of its year's book (a copy is always a chapter of a book, never directly under a container or beside a page outside the Dossiers store, #4913), or is not written (*A vault
    write stays in its folder*, Ian's manual: the allowed characters, an existing name, the escaping).
 3. **In a vault, list the copy on its dossier as well.** A vault relation is one-way, so a copy with a
    Dossier is also added to the task list on that dossier file (the key the settings name), or the
