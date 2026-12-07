@@ -128,6 +128,8 @@ delivery is over. After that it is *nothing lasting*.
    with the thread's `viewUrl`. Attachments are not copied; name them in the source line. Where a
    source line lists several mails, the newest comes first. A fact from a mail goes into its dossier
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
+   An Update's Dossier names the **story** it belongs to, never a ledger row or a folder where the
+   thing itself is kept (a payslip, a contract), so it shows on that story's Logbook (#4920).
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
    #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).

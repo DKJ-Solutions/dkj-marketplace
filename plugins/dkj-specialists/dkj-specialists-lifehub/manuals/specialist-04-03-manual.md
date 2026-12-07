@@ -726,6 +726,11 @@ he decides where something belongs and keeps the whole navigable.
     date it was written down. The details go in the row's body, and an attachment or a link goes in its
     attachment property. This holds for every writer, with or without a card (`inbox-sweep`, the
     place-in-hub chain).
+  - **An Update's Dossier names the story it belongs to** (#4920), never a ledger row, a property
+    folder or another page outside the dossier store, even where the thing itself is kept there (a
+    payslip in a ledger, a contract in a property folder): Dossier targets the story database, and a
+    story only shows the rows that point at it. Measured in a consumer hub: payslip rows pointed
+    Dossier at the ledger folder, so the story they belonged to never showed them.
   - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
     `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
     sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
@@ -748,6 +753,27 @@ he decides where something belongs and keeps the whole navigable.
     never on the owner's own next step.
   - **A dossier page shows the Updates of the past year**; the full history lives in the updates store's
     timeline view. Store and property names are the hub's settings, not this manual's.
+  - **In a vault, every story page embeds its own Logbook** (#4920): a story (a page with a status, not
+    a container) carries, under its chapters table, a logbook heading with an embedded view of the
+    updates store that lists the rows whose Dossier points at the embedding page, newest first. Like a
+    chapters view, the view filters on the page it is embedded in, so Ian adds the section when he
+    places a story and no row is ever listed by hand:
+
+    ```yaml
+    - type: table
+      name: <view>
+      filters:
+        and:
+          - note["<Dossier>"].map(value.asFile().path).contains(this.file.path)
+      sort:
+        - property: <date>
+          direction: DESC
+    ```
+
+    embedded as `![[<updates store>.base#<view>]]`; the heading, view and field names are the hub's,
+    read from its schema file. Measured in a consumer hub: the owner expected a new payslip at the top
+    of its story, but no page embedded its own log (the base had only all-rows and per-year views), so
+    the log kept filling nowhere the owner works.
 - **A dossier is a record of moments in time** (#4394). It reads as an event list: under the status
   line, dated entries, each one what happened or what was decided, in the order #4379 sets. Every entry
   is written super compact and to the point: the fact, the date, the consequence, and no background

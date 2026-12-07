@@ -39,19 +39,33 @@
 
 ### PLAN
 
+Issue #4920: in a vault life hub every story page embeds its own Logbook view (filtered on the
+embedding page, newest first), and a log row's Dossier points at the story, never at a ledger row or
+folder. Carry it in Ian's manual and in the skill that writes log rows from outside input.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`, *Every dossier event becomes a dated Update*): a
+      rule that an Update's Dossier names its story, and a rule that every story page embeds its own
+      Logbook view, with the view's shape and the embed.
+- [x] `inbox-sweep` step 3: the Dossier-names-the-story clause where it writes an Update.
 
 ### TEST
 
+- [x] Docs only; `ship-pr`'s gate runs the integrity checks and suites. `tasks-to-dossier` and
+      `ai-radar` take their Dossier from the card or the AI dossier, so neither changes.
+
 ### DEPLOY: feat/4920-story-page-logbook
 
-**Score:**
+Lifehub: in a vault, every story page now embeds its own Logbook (the updates rows whose Dossier points at it, newest first), and an Update's Dossier always names the story it belongs to, never a ledger row or folder where the thing is kept, so a new log row shows on the story the owner works in.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner sees a new payslip, mail or event at the top of the story it belongs to, instead of only in the logbook's own views.
+
+**Score:** 3
 
 #### Pull Request
 
