@@ -112,8 +112,16 @@ he decides where something belongs and keeps the whole navigable.
     store's own folder as before **plus every file under the target store that carries the identifying
     property**, so a deduplication or an "is it already in the hub?" check never misses a row. **Every
     reader of the target store skips such a file**: it is a row of the other store, not one of its own.
-    A store placed this way declares no grouping of its own, and a done row stays where it is (its done
-    property hides it from views), so the year grouping of #4803 does not apply to it. Measured in a
+    A store placed this way declares no grouping of its own, so the year grouping of #4803 does not apply
+    to its live rows. **A done row moves out of view once its target logs it** (#4896): when its logged
+    property is set (a card logged in its dossier by
+    [`tasks-to-dossier`](../skills/tasks-to-dossier/SKILL.md)), it goes to
+    `<store folder>/<archive folder>/<year>/`, the year taken from its completion date and the archive
+    folder's name from the hub's settings, through `vault-move` so every link to it is rewritten. The
+    target already carries the log line, so the row adds nothing there, and a finished row left beside it
+    breaks *guarding the archive* (#4802): measured in a consumer hub, 25 finished cards had piled up
+    among the stories, and the owner asked where one came from. A done row not yet logged stays where it
+    is. A target left holding only its own folder note becomes a loose file again (#4895). Measured in a
     consumer vault: 83 task cards moved with `vault-move`, with no dead link and no orphan dossier.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
