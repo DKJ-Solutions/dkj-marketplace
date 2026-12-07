@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**15 / 22 minor entries** <!-- pending-tally -->
+**16 / 23 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4928-book-previous · 20261207-204026Z
+
+Lifehub: a book that continues a series (a sequel, or next year's book of cyclic work) now links its previous part through a `Previous` property, and the next part is derived from the back-reference. `task-phases` sets it when it creates next year's book.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner can walk a series of yearly books from one to the next instead of finding them side by side with no link.
+
+**Score:** 2
+
+#### Pull Request
+
+A book in a series links its previous part (Previous)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4933](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4933)
+
+---
 
 ### DEPLOY: feat/4920-story-page-logbook · 20261207-203520Z
 
