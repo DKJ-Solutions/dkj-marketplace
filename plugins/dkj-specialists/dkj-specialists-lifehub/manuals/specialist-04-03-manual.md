@@ -163,7 +163,12 @@ he decides where something belongs and keeps the whole navigable.
     is repetition, not the end: would the owner write the same chapter again next year? Then the book
     carries a year. An earlier criterion, "has no planned end", was rejected in the owner's review,
     because many one-off stories have no planned end either, and cutting those at 31 December would
-    split a running story.
+    split a running story. **The year is added to a book title, never in place of one** (#4931): a
+    yearly book is still titled like a book that says what the owner wants (*A story's title states
+    what the protagonist wants*, below), with the year at the end: *Keeping my salary in check 2026*,
+    never *Employer 2026*. A bare subject plus a year names only where the story plays and when, so a
+    reader cannot tell which book a new chapter belongs to. The next year's book takes the same title
+    with the next year.
   - **A book that continues a series carries one link, `Previous`, to the previous part** (#4928). This
     holds for a sequel and for each yearly book above: only `Previous` is stored, and **the next part is
     never written** but follows from the back-reference (a `Next part` formula over `file.backlinks`),
