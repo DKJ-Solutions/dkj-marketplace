@@ -88,7 +88,10 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    new deadline's year**, not of the original's (*A book for cyclic work carries the year in its
    title*, Ian's manual, #4917): where that year's book does not exist yet, create it beside the
    original's book, under the same container and with the same colour (Tension), titled as the
-   original's book with the new year in place of the old (#4931), before writing the copy. The copy takes the next free `Order` in that book (#4902). Its
+   original's book with the new year in place of the old (#4931), and with `Previous` set to the
+   original's book (*A book that continues a series carries one link*, Ian's manual, #4928), before
+   writing the copy. The copy takes the next free `Order` in that book (#4902), and in a book that has
+   assignments it carries `Quest` of the assignment it hangs off there, per Quinn's manual (#4930). Its
    deadline is the original's deadline one year on, day and month unchanged (29 February becomes
    28 February). Its phase comes from the table in step 2. The page body of the original is not copied:
    its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern
