@@ -41,17 +41,30 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Quinn's manual (`specialist-04-35-manual.md`): the quest > assignment > objective vocabulary, where the fields live, when a quest is finished, the `_archief/` move, and every "quest" that meant a step renamed to "assignment".
 
 ### TEST
 
+- [x] Read the manual back: every remaining "quest" names the whole goal, every step is an "assignment". The gates run in ship-pr.
+
 ### DEPLOY: docs/4889-quest-assignments-objectives
 
-**Score:**
+Quinn's manual now fixes the vocabulary of a questline at three levels: a **quest** and a **questline**
+are one thing (the end goal), made of **assignments** (the steps, one row each, carrying Done when, XP,
+Reward, Difficulty, Status and Order), and an assignment in progress has **objectives** (15 to 30 minute
+checklist items) ([#4889](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4889)). A quest is
+finished when its last assignment is done, with no status field of its own, and moves out of view with
+its folder into `_archief/`; finished assignments in a running quest stay visible.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner who works a big project with Quinn gets one fixed set of words (quest, assignment,
+objective) instead of "quest" for a step and "questline" for the whole, and a finished quest leaves view
+instead of crowding the list.
+
+**Score:** 2
 
 #### Pull Request
 
