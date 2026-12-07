@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**15 / 16 minor entries** <!-- pending-tally -->
+**16 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4871-opportunities-property · 20261207-072326Z
+
+Ian's manual and the shared vault schema now give a hub page or container an `Opportunities` property: one dated line per gap a specialist noticed, removed once resolved, absent when none is open (#4871).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner sees on the page itself what a specialist found missing, instead of a gap going unnoticed.
+
+**Score:** 3
+
+#### Pull Request
+
+A page or container carries an Opportunities property for the gaps a specialist notices
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4883](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4883)
+
+---
 
 ### DEPLOY: feat/4873-container-shows-children · 20261206-133033Z
 
