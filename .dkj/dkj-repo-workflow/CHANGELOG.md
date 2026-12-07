@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**4 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4895-story-folder-note · 20261207-102923Z
+
+[Ian](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) now places a story that has subpages or task cards as the folder note of its own folder, so the file explorer shows it as one row instead of a folder and a file with the same name (#4895). A story is a book whose subpages are chapters one level deep; a chapter that needs chapters, or a sequel, becomes a book of its own beside it.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Ian: a story with chapters or cards is the folder note of its own folder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4899](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4899)
+
+---
 
 ### DEPLOY: docs/4892-large-folder-keeps-table · 20261207-101135Z
 
