@@ -172,8 +172,11 @@ he decides where something belongs and keeps the whole navigable.
     that parent. **A heading and the line under it are always separated by a blank line.** The page above
     keeps its view; the folder note is where the reader goes one level deeper, so the same rows twice is
     two pages and one table. Measured in a consumer vault: 14 folder notes embedded exactly the view
-    their parent already showed under their heading. **A folder whose rows run to hundreds** (a year
-    folder of transactions) keeps its table until the owner decides how it reads (#4892).
+    their parent already showed under their heading. **A folder whose direct children are content rows
+    beyond about 30** (a year folder of transactions) flips it (#4892): there a heading per row does not
+    fit, so its folder note embeds a view of its own instead of headings, and the page above shows that
+    folder as its `##` heading with its `Subtitle`, no table, or at most a short view (a `limit`, or a
+    count). The rule holds both ways: one full table, never on both pages.
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
     `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
     tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is

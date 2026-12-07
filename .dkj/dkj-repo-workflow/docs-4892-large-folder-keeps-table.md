@@ -41,17 +41,23 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the open exception for a folder of hundreds of rows replaced by the owner's decision (#4892), reconciled with #4890's owner comment (heading and Subtitle only on the page above, a short view at most).
 
 ### TEST
 
+- [x] Re-read the paragraph against #4892's Decision comment and #4890's owner comment: both readings hold, and the old 'until the owner decides' sentence is gone.
+
 ### DEPLOY: docs/4892-large-folder-keeps-table
 
-**Score:**
+[Ian](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) no longer holds open the case of a folder with hundreds of rows (#4892). Where a folder's direct children run past about 30 content rows, its folder note keeps a view of its own instead of a heading per row, and the page above shows that folder as its heading and Subtitle only, or a short view at most, so the full table still appears on one page.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
