@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**6 / 13 minor entries** <!-- pending-tally -->
+**7 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4911-asana-intake-build-offer · 20261207-130848Z
+
+`asana-intake`: when the intake files an issue and judges the ticket ready, its receipt now ends with one line offering to claim and build that issue, so the build that usually follows an intake is not dropped; it stays an offer, and there is none when the ticket is not ready or nothing needs building (#4911).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store maintainer who runs an intake is offered the build in the same turn instead of having to ask for it.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-intake offers to build a ready issue at the end of its receipt
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4914](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4914)
+
+---
 
 ### DEPLOY: docs/4910-bundling-folder-base-blocks · 20261207-125515Z
 
