@@ -39,19 +39,34 @@
 
 ### PLAN
 
+Issue #4930: a task card in a book with assignments (chapters with XP) links the assignment it hangs
+off through `Quest`, and a card never counts as the book's last assignment. Quinn's manual carries
+the rule; `inbox-sync` and `task-phases`, the two skills that write cards into books, fill it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Quinn's manual (`specialist-04-35-manual.md`): the last assignment is the highest `Order` among
+      the assignments only, and a new bullet: a card carries `Quest`, and its `Order` is ignored when
+      the last assignment is looked for.
+- [x] `inbox-sync` step 2 and `task-phases` step 3: a card written into a book with assignments gets
+      `Quest`, per Quinn's manual.
 
 ### TEST
 
+- [x] Docs and skill text only; `ship-pr`'s gate runs the integrity checks and suites. `inbox-sweep`
+      and `tasks-to-dossier` write no cards into books, so they stay unchanged.
+
 ### DEPLOY: feat/4930-card-quest
 
-**Score:**
+Lifehub: a task card in a book with assignments now links the assignment it hangs off through a `Quest` property, and a card no longer counts as the book's last assignment, so a card standing after the final assignment cannot make a quest read as unfinished.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner running a questline sees which assignment each task card serves, and the quest finishes when its last assignment does.
+
+**Score:** 2
 
 #### Pull Request
 
