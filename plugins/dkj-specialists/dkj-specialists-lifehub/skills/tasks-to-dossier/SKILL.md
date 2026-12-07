@@ -32,7 +32,8 @@ vault first, then Notion) and read it before anything else. It names:
   the shape of a log line if the owner keeps one (otherwise the default in step 3);
 - the **grouping** of the Tasks store where it declares one, a **grouping table** included (*A store may
   declare a grouping*, Ian's manual, #4803), or its **placement beside the first dossier** where it
-  declares that instead (*A store may place its rows beside a related row*, Ian's manual, #4839);
+  declares that instead (*A store may place its rows beside a related row*, Ian's manual, #4839), and
+  there the Tasks store's **archive folder** a logged card moves to (#4896);
 - the **language** the lines and the report are written in.
 
 **No settings found, or no access to a store they name (no Notion connector where a database is in
@@ -69,7 +70,8 @@ For every finished card with a Dossier and its processed box off:
 whose `Children` property is not empty), skip steps 1 to 3 and 5: only tick the card's processed box,
 then run step 4. A container's headings mirror its `Children`, so a log heading added there is a heading
 outside `Children`, and a hand removal does not hold, because the next finished card puts it back. The
-card keeps its own completion date and sits in the container's folder, so nothing is lost.
+card keeps its own completion date and stays findable (in the container's folder, or the Tasks archive
+once step 4 moves it there), so nothing is lost.
 
 1. **Is it already there?** Read the dossier's heading from the settings. A line that links this card
    means it was logged before (a run that stopped after the write): only tick the processed box.
@@ -89,8 +91,12 @@ card keeps its own completion date and sits in the container's folder, so nothin
    in its deliverable). **The move comes after the log line and the tick**, because the tick is what selects
    the folder, and the script rewrites every wikilink with the old path, the dossier's log line included, so
    the line keeps pointing at the card. A destination that exists is
-   reported and the card stays. A store placed beside its dossier declares no grouping table, so a done
-   card stays where it is (*A store may place its rows beside a related row*, Ian's manual, #4839).
+   reported and the card stays. **A store placed beside its dossier** declares no grouping table, and there
+   the logged card leaves its dossier's folder instead (#4896): it moves through the same script to
+   `<Tasks folder>/<archive folder>/<year>/`, the year taken from its completion date and the archive
+   folder's name from the settings (*A store may place its rows beside a related row*, Ian's manual,
+   #4839). No archive folder named means the card stays where it is. Where the dossier's folder then
+   holds only the dossier itself, the dossier becomes a loose file again through `vault-move` (#4895).
 5. **Recount the dossier** with [`dossier-wordcount`](../dossier-wordcount/SKILL.md) (Mode 1, once per
    dossier after its last write in this run), and name one over the split threshold in the report.
 
@@ -100,8 +106,9 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## Hard limits for an unattended run
 
 - **Never delete anything**, and never change a card's title, deadline, done box or body, or any line
-  already in a dossier. The only card writes are the completion date, the processed box and, where a grouping table
-  is declared, the move of step 3.4 (#4803), and a finding filed in the hub's Issues store.
+  already in a dossier. The only card writes are the completion date, the processed box and the move of
+  step 3.4, into a grouping table's folder (#4803) or a placed store's archive folder (#4896), and a
+  finding filed in the hub's Issues store.
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that

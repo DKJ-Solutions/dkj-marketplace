@@ -41,17 +41,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] tasks-to-dossier step 3.4: in a store placed beside its dossier, a logged card moves to `<Tasks folder>/<archive folder>/<year>/` through vault-move; the archive folder's name comes from the settings, never hard-coded (#4896, after #4802). A dossier folder left with only its folder note becomes a loose file (#4895). Settings list, hard limits and the container note updated to match.
+- [x] Ian's manual, placement rule (#4839): a done row moves out of view once its target logs it.
 
 ### TEST
 
+- [x] Read step 3 end to end for the container path (steps 1-3 skipped, step 4 still runs) and the no-archive-folder case (card stays): both consistent with the new move. The issue's `_archief` is the consumer's own name, so it is read from the settings rather than written here.
+
 ### DEPLOY: docs/4896-logged-card-to-archive
 
-**Score:**
+[`tasks-to-dossier`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/tasks-to-dossier/SKILL.md) now moves a finished card out of its dossier's folder once it has logged it, into the Tasks archive per year named in the hub's settings, so finished cards no longer pile up among the stories (#4896). [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) states the same rule.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
