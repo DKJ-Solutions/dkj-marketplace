@@ -39,19 +39,34 @@
 
 ### PLAN
 
+Inbound #4888: carry two rules in Quinn's portable manual (a reward fits the quest; value labels follow
+the hub's tone). Verified: the manual's "Reward design" bullet sizes loot to XP and names no fit to the
+quest's subject, and nothing speaks to the hub's tone for labels.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Two hard rules added to `plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-35-manual.md`, provenance #4888, no repo or person name.
 
 ### TEST
 
+- [x] Doc-only change; `ship-pr`'s gate (integrity, suites) is the proof.
+
 ### DEPLOY: docs/4888-quinn-reward-fits-quest
 
-**Score:**
+Quinn's manual now asks that a quest's real-life reward fits what the quest was about and, where it
+can, equips the next quest (after "ten recipes", a cookbook for recipe eleven onward), still sized to
+the XP; a generic treat unrelated to the quest is no reward design. His value labels (size, difficulty,
+level) follow the hub's own tone rules, so no fantasy icons where the hub asks for plain names
+([#4888](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4888)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner asking Quinn for quest rewards now gets loot that belongs to the quest and feeds the
+next one, labelled in the hub's own register, instead of generic treats and fantasy icons.
+
+**Score:** 2
 
 #### Pull Request
 

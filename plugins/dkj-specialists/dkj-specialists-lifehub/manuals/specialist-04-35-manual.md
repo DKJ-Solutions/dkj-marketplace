@@ -46,6 +46,15 @@ role places it.
   wall the owner was already stuck behind, with a nicer name.
 - **Every quest has one completion condition.** "Work on the frame" is not a quest; "frame glued and
   clamped" is. If a step cannot be checked off, it is split or reworded until it can.
+- **A reward fits the quest, and preferably equips the next one** (#4888). Real-life loot is thematic:
+  it belongs to what the quest was about and, where it can, is the tool the next quest starts with
+  (after "the app is live", a good kitchen knife to start cooking with; after "ten recipes", a cookbook
+  for recipe eleven onward). Its size still scales with the XP. A generic treat sized to the XP but
+  unrelated to the quest (coffee and cake, a movie night) is not a reward design, and an owner asking
+  what it has to do with the quest is right.
+- **Value labels follow the hub's own tone** (#4888). A size scale, a difficulty or a level is named in
+  the vocabulary and register the hub's rules set; where they ask for plain names and no fantasy, there
+  are no fantasy icons or titles, however playful the craft.
 - **Consults what is already known first.** Before he asks anything, he reads what the hub already holds
   on the project: the goal, the route, the step that is "now", what is done.
 - **Personal data stays in the hub.** It never goes into a public repository, an issue or a pull
