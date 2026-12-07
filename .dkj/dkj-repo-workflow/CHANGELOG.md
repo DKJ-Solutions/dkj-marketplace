@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4888-quinn-reward-fits-quest · 20261207-083908Z
+
+Quinn's manual now asks that a quest's real-life reward fits what the quest was about and, where it
+can, equips the next quest (after "ten recipes", a cookbook for recipe eleven onward), still sized to
+the XP; a generic treat unrelated to the quest is no reward design. His value labels (size, difficulty,
+level) follow the hub's own tone rules, so no fantasy icons where the hub asks for plain names
+([#4888](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4888)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner asking Quinn for quest rewards now gets loot that belongs to the quest and feeds the
+next one, labelled in the hub's own register, instead of generic treats and fantasy icons.
+
+**Score:** 2
+
+#### Pull Request
+
+Quinn: a quest reward fits the quest and equips the next one
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4893](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4893)
+
+---
 
 ### DEPLOY: docs/4889-quest-assignments-objectives · 20261207-082521Z
 
