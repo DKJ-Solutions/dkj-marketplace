@@ -722,10 +722,19 @@ he decides where something belongs and keeps the whole navigable.
 - **Every dossier event becomes a dated Update, and the dossier's state follows from it** (#4684). This
   is the general rule; the finished card above is one case of it. Where the hub keeps an updates store:
   - **Whatever happens in a dossier** (a decision, a conversation, a document, a note, an action) becomes
-    a row in the updates store, dated with its **original** date (with the time where known), never the
+    a row in the updates store, dated with its **original** date, never the
     date it was written down. The details go in the row's body, and an attachment or a link goes in its
     attachment property. This holds for every writer, with or without a card (`inbox-sweep`, the
     place-in-hub chain).
+  - **An Update carries the time of day whenever its source has one** (#4919). Where the updates store
+    has a time property (the name is the hub's, from its schema file or settings, like the agenda's
+    time property), every writer fills it whenever the source carries a time: a mail's sent time, a
+    calendar event's start, or the moment the owner names. It is written as local `"HH:MM"` in the
+    hub's time zone, beside the date-only date property, never folded into it. A source without a time
+    leaves the property out, never guessed and never the time the row was written. Measured in a
+    consumer hub: the logbook schema had the field, yet 6 of 462 rows filled it, because the writers
+    left it empty even where the source carried a timestamp, while the owner reads the exact time of an
+    event as part of it.
   - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
     `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
     sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:

@@ -39,21 +39,30 @@
 
 ### PLAN
 
+Inbound #4919: a logbook (updates store) row fills its time property whenever the source carries a time. Measured in a consumer hub: 6 of 462 rows had it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet under *Every dossier event becomes a dated Update*. Every writer fills the store's time property (its name the hub's) as local `"HH:MM"` from the mail's sent time, the event's start or the moment the owner names; a source without a time leaves it out.
+- [x] `inbox-sweep` step 3: an Update carries the mail's sent time, or the start of the event the mail announces.
 
 ### TEST
 
+- [x] Docs only. Verified the issue's list of writers against the skills: `tasks-to-dossier` writes a log line in the dossier body, not an updates-store row, and `ai-radar` writes items on topic pages, so neither writes a row with a time property; the manual's rule covers the place-in-hub chain. The gates run in ship-pr.
+
 ### DEPLOY: docs/4919-logbook-time
 
-**Score:**
+Lifehub: an Update (a logbook row) now carries the time of day whenever its source has one: a mail's sent time, a calendar event's start or the moment the owner names, written as local `"HH:MM"` in the store's time property beside the date. A source without a time leaves it out. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), and `inbox-sweep` fills it from the mail (#4919).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner reads when something happened, not just on which day.
+
+**Score:** 2
 
 #### Pull Request
 
-A logbook row carries the time of day whenever its source has one
+Lifehub: a logbook row carries the time of day whenever its source has one
 
