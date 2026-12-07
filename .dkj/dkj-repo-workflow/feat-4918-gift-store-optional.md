@@ -39,19 +39,33 @@
 
 ### PLAN
 
+Issue #4918: Ian's manual assumes every hub keeps a gift-ideas store and gives every person page a
+gifts section embedding it. Make the store optional, read from the hub's settings, the way the
+`agenda` skill already does.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`, *A person has one place in the hub*): a paragraph
+      making the gift-ideas store optional; without one, an idea is a chapter of the person's
+      occasion book under the gifts container, and a person page gets no gifts section or embed.
 
 ### TEST
 
+- [x] Docs only; `ship-pr`'s gate runs the integrity checks and suites. The `agenda` skill's
+      existing "Without a gift-ideas store, both gift steps are skipped" already agrees, so no other
+      file changes.
+
 ### DEPLOY: feat/4918-gift-store-optional
 
-**Score:**
+Lifehub: the gift-ideas store is now optional. Where a hub's settings name none, Ian files a gift idea as a chapter of the book for that person and occasion under the gifts container, and gives a new person page no gifts section, so it never embeds a store that does not exist.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner who keeps gift ideas as chapters of a per-year gifts book no longer gets a dead gifts embed on every new person page.
+
+**Score:** 2
 
 #### Pull Request
 
