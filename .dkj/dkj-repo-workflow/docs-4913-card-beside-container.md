@@ -39,19 +39,28 @@
 
 ### PLAN
 
+Inbound #4913: a task card at a container stands next to that container in the dossier tree; the tasks store keeps only its archive.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the `Tasks/<area>/` passage of #4902 replaced by the beside-the-container rule, a card carries no emotion and the opening-emotion check skips it, #4908 kept as the database special case, the reason added to the history sentence.
+- [x] `inbox-sync`, `task-phases`: the placement clause for any other container or a binned page now lands beside it; `someday-round`, `tasks-to-dossier` (and the two above): the read scope no longer names area folders.
 
 ### TEST
 
+- [x] Docs-only; reviewed the diff against the issue and #4908. Gates run in ship-pr.
+
 ### DEPLOY: docs/4913-card-beside-container
 
-**Score:**
+Lifehub: a task card whose first Dossier is a container now stands next to that container's folder note in the dossier tree, and a card at a binned page next to that page, instead of in a `Tasks/<area>/` folder that mirrored the dossier tree; a card carries no emotion of its own, and the tasks store keeps only its archive. In [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and `inbox-sync`, `task-phases`, `someday-round` and `tasks-to-dossier` (#4913).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner finds a task card beside the dossier it belongs to, with no second tree of area folders.
+
+**Score:** 3
 
 #### Pull Request
 
