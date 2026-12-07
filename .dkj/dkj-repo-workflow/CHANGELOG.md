@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 7 minor entries** <!-- pending-tally -->
+**4 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4897-card-in-motivation-needs-emotion · 20261207-105806Z
+
+In a life hub whose story store has an emotion field, a task card now sits beside its story only once the owner has given it its own Emotion (start); every other card goes to the Tasks folder of its life area, so chores stop landing among the stories (#4897). [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) states the rule, and `inbox-sync`, `task-phases` and `tasks-to-dossier` read and place cards that way.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: a task card stays beside its story only with its own Emotion (start)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4903](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4903)
+
+---
 
 ### DEPLOY: docs/4896-logged-card-to-archive · 20261207-104439Z
 
