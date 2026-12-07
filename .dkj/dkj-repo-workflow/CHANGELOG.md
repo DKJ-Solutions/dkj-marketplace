@@ -2,7 +2,73 @@
 
 ## [Unreleased]
 
-**13 / 20 minor entries** <!-- pending-tally -->
+**16 / 23 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4928-book-previous · 20261207-204026Z
+
+Lifehub: a book that continues a series (a sequel, or next year's book of cyclic work) now links its previous part through a `Previous` property, and the next part is derived from the back-reference. `task-phases` sets it when it creates next year's book.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner can walk a series of yearly books from one to the next instead of finding them side by side with no link.
+
+**Score:** 2
+
+#### Pull Request
+
+A book in a series links its previous part (Previous)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4933](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4933)
+
+---
+
+### DEPLOY: feat/4920-story-page-logbook · 20261207-203520Z
+
+Lifehub: in a vault, every story page now embeds its own Logbook (the updates rows whose Dossier points at it, newest first), and an Update's Dossier always names the story it belongs to, never a ledger row or folder where the thing is kept, so a new log row shows on the story the owner works in.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner sees a new payslip, mail or event at the top of the story it belongs to, instead of only in the logbook's own views.
+
+**Score:** 3
+
+#### Pull Request
+
+Every story page embeds its own Logbook, and a log row points Dossier at the story
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4924](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4924)
+
+---
+
+### DEPLOY: feat/4927-story-people · 20261207-191511Z
+
+Lifehub: a story page now carries a `People` property listing the people who take part in it. A person there is no longer also in the strong or weak links, a chapter inherits its book's People, and every People page embeds a view of the stories that person appears in.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner can see at a glance who takes part in a story, and a person's page lists every story they are in.
+
+**Score:** 2
+
+#### Pull Request
+
+A story carries the people in it as a People property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4932](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4932)
+
+---
 
 ### DEPLOY: docs/4925-story-title-want · 20261207-164436Z
 
