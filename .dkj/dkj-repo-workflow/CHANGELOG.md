@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**18 / 25 minor entries** <!-- pending-tally -->
+**19 / 26 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4931-yearly-book-title · 20261207-215954Z
+
+Lifehub: a yearly book keeps a real book title, and the year is added at its end, never in its place: *Keeping my salary in check 2026*, never *Employer 2026*. `task-phases` titles the next year's book the same way. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4931).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A yearly book in a life hub still says what the owner wants, instead of only naming a subject and a year.
+
+**Score:** 2
+
+#### Pull Request
+
+Lifehub: a yearly book keeps a real book title, the year is added to it
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4936](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4936)
+
+---
 
 ### DEPLOY: feat/4929-moment-story · 20261207-213805Z
 
