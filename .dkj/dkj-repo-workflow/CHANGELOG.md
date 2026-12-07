@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**5 / 12 minor entries** <!-- pending-tally -->
+**6 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4910-bundling-folder-base-blocks · 20261207-125515Z
+
+Lifehub: a folder that only bundles databases now shows each one through a `base` code block in its folder note, with the same formulas and columns in every block, and keeps no `.base` of its own; a new database under it gets a new heading with its own block, and the parent page's `Containers` table is a code block too. This replaces the container `.base` of #4863 in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4910).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner's file explorer loses the duplicate `.base` row beside each bundling folder note.
+
+**Score:** 2
+
+#### Pull Request
+
+Bundling folder shows its databases through base code blocks
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4912](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4912)
+
+---
 
 ### DEPLOY: feat/4908-database-card-topic-folder · 20261207-121814Z
 
