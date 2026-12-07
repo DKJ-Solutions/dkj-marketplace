@@ -835,6 +835,15 @@ he decides where something belongs and keeps the whole navigable.
     only shows afterwards and goes in Reflection, never in the title. **No mass rename** here either:
     Ian rewrites a title when he touches the story anyway, keeping the old name as an alias, as #4834
     does.
+  - **A story page carries People: the people who take part in it** (#4927). In a hub with a Motivation
+    database and a People store (the names come from the hub's settings), a story page has a `People`
+    property after `Tension` and `Fulfilled`: a list of links to the pages in the People store of the
+    people in the story. **A person listed in People is not also in the strong or weak links**: those
+    stay for the thing behind the story, so a glance at the page shows who takes part. **A chapter
+    inherits its book's People and does not carry the field**, like the colour. **Every People page
+    embeds a view of the Motivation base** (`Stories`, filtered on `People` containing `this.file`), so a
+    person's page lists the stories they appear in. The owner named the field *People*, not
+    *Characters*, because these are real people.
   - **A page with child dossiers is a container, and a story never gets a child** (#4845). Whatever
     else marks a story page in the hub (its own colour, say), a page that has dossiers under it is a
     container and keeps a business name of at most two words. A sequel to a story is a new story
