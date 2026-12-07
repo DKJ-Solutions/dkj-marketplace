@@ -66,6 +66,11 @@ of a page body and the shape of a folder note. Which databases inherit it is dec
 consumer puts the file: a database with no such file above it has no parent schema, and the plugin
 keeps no rule for telling a list-like database from a page database.
 
+**An opening paragraph that only repeats `Summary` is left out** (#4865). Where the page shape asks for
+a paragraph under the title, a writer fills the `Summary` property and adds that paragraph only when it
+says more than the Summary does; the properties panel already shows the Summary, so a copy shows the
+same text twice.
+
 **`Opportunities` is absent until a gap is noticed** (#4871). The one base field never written as an
 empty `[]`: a `multitext` list under `Summary` of what a reader found missing, one
 `"<finding> (<specialist>, <date>)"` per line, removed once resolved ([Ian's manual](../../manuals/specialist-04-03-manual.md)).

@@ -2,7 +2,205 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**15 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4873-container-shows-children · 20261206-133033Z
+
+Ian's manual now has every container show its children on its own page, at every level: per-child headings with a view for a container of containers, one `Children` view for a container of content (#4873).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner sees what hangs under every container on the container's own page, not only under the roots.
+
+**Score:** 3
+
+#### Pull Request
+
+Every container shows its children on its own page, at every level
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4885](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4885)
+
+---
+
+### DEPLOY: feat/4872-container-folders · 20261206-132521Z
+
+Ian's manual now gives a container with stories under it a folder of its own inside its branch folder, so each story sits in the folder of the container it hangs under (#4872).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's file explorer shows each story inside its own container's folder, instead of mixed in with sibling containers.
+
+**Score:** 3
+
+#### Pull Request
+
+A container with stories under it gets its own folder inside the branch folder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4884](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4884)
+
+---
+
+### DEPLOY: feat/4870-no-log-on-container · 20261206-132120Z
+
+`tasks-to-dossier` no longer writes a log line or heading on a container (a page whose `Children` is not empty): such a card only gets its processed box ticked, and the report names it (#4870).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's container pages stop growing a completed-tasks heading that has to be removed by hand after every run.
+
+**Score:** 3
+
+#### Pull Request
+
+tasks-to-dossier does not log on a container
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4882](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4882)
+
+---
+
+### DEPLOY: feat/4869-english-formula-names · 20261206-130850Z
+
+Ian's manual now writes the name of every formula a `.base` view shows, sorts on or groups by in English, like a property name, and renames it together with every `formula.<name>` that reads it (#4869).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's tables stop mixing English property columns with formula columns in another language.
+
+**Score:** 2
+
+#### Pull Request
+
+Formula names shown in a .base view are English too
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4881](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4881)
+
+---
+
+### DEPLOY: feat/4868-summary-not-subtitle · 20261206-130313Z
+
+Ian's manual now keeps a folder note's `Summary` from opening with its `Subtitle`: it starts where the subtitle stops, or names the folder's contents (#4868).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's folder notes stop repeating their one-line subtitle as the first words of the summary.
+
+**Score:** 2
+
+#### Pull Request
+
+A folder note's Summary never begins with its Subtitle
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4880](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4880)
+
+---
+
+### DEPLOY: feat/4867-summary-blurb · 20261206-125839Z
+
+Ian's manual now writes a `Summary` as a back-cover blurb -- 2 to 5 sentences on what the content is about -- with no renames, moves, dates or issue numbers and no list of children or links; history goes in the Logbook (#4867).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's Summaries say what a page is about instead of accumulating a log of restructures.
+
+**Score:** 2
+
+#### Pull Request
+
+A Summary is a back-cover blurb, never a change log
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4879](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4879)
+
+---
+
+### DEPLOY: feat/4866-avoid-chase-summary · 20261206-125317Z
+
+Ian's manual now has a needs-based root state its Avoid trigger and its Chase side in one Summary sentence instead of two headings in its body (#4866).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner sees both sides of each need wherever the root is listed, and every root page loses two headings.
+
+**Score:** 2
+
+#### Pull Request
+
+Avoid and Chase live in a root's Summary, not as headings
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4878](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4878)
+
+---
+
+### DEPLOY: feat/4865-no-summary-echo · 20261206-124732Z
+
+Ian's manual and the shared vault schema now leave a page's opening paragraph out when it only repeats the page's `Summary` property; it is written only when it says more (#4865).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's pages stop showing the same summary twice, once in the properties panel and once under the title.
+
+**Score:** 2
+
+#### Pull Request
+
+A page has no opening paragraph when it only repeats the Summary property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4877](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4877)
+
+---
+
+### DEPLOY: feat/4864-root-container · 20261206-122338Z
+
+Ian's and Onyx's manuals now say how a root container is laid out: one heading per area subfolder with its `Subtitle` and a view of the database's `.base`, and no closing connections callout -- its links stay in the properties panel (#4864).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A vault owner's root pages stop repeating their strong links in a callout; the properties panel is the one place for them.
+
+**Score:** 2
+
+#### Pull Request
+
+A root container shows a view per subfolder and has no connections callout
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4876](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4876)
+
+---
 
 ### DEPLOY: feat/4863-bundling-views · 20261206-120103Z
 

@@ -65,6 +65,12 @@ Only the completion date is written. A completion date that is already filled is
 
 For every finished card with a Dossier and its processed box off:
 
+**A container takes no log line** (#4870). Where the card's dossier is a container (in a vault, a page
+whose `Children` property is not empty), skip steps 1 to 3 and 5: only tick the card's processed box,
+then run step 4. A container's headings mirror its `Children`, so a log heading added there is a heading
+outside `Children`, and a hand removal does not hold, because the next finished card puts it back. The
+card keeps its own completion date and sits in the container's folder, so nothing is lost.
+
 1. **Is it already there?** Read the dossier's heading from the settings. A line that links this card
    means it was logged before (a run that stopped after the write): only tick the processed box.
 2. **Write one line at the top of that heading**, newest first (#4379): by default
@@ -104,6 +110,6 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## 4. Report
 
 Short, in the language the settings name: the cards logged, per dossier; the cards moved, each with its new folder; the cards that only got their
-completion date; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
+completion date; the cards ticked without a line because their dossier is a container, in one clause; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 a dossier over the split threshold; every issue the run filed or updated, by number; and the start and end time of the run. With nothing to do, the
 report is one line.

@@ -127,7 +127,12 @@ he decides where something belongs and keeps the whole navigable.
     writer creates or moves a row to that name.
   - **A folder note over subfolders gets one heading per subfolder, in explorer order** (#4846). It
     holds for the folder note of a folder whose subfolders are each a database with its own `.base`,
-    and for the folder note of a single database whose rows sit in subfolders. Each subfolder gets a
+    and for the folder note of a single database whose rows sit in subfolders. **A root container is
+    laid out the same way** (#4864): in a database that groups its rows by area, each area a subfolder
+    with its own folder note, the root's folder note gives each area its heading, linked to the area's
+    folder note, its `Subtitle` beneath and the view of the database's `.base` named after it; and it
+    carries **no closing connections callout**, because its strong and weak links stay in the properties
+    panel alone (Onyx's manual). Each subfolder gets a
     `##` heading with its table embedded under it, and the headings run **alphabetically, the order the
     file explorer shows**, so the page and the explorer read the same. **A folder that bundles databases
     shows each one through a view of its own `.base`, never by embedding the database's `.base` whole**
@@ -148,6 +153,17 @@ he decides where something belongs and keeps the whole navigable.
     folder under a bundling folder does, #4863), its `.base` where it holds only a database. It is never `[]` while the note has headings. Filled on one folder
     note and left empty on its siblings, the property makes notes of one shape look different, and the
     match between headings and `Children` is mechanical enough to check.
+  - **Every container shows its children on its own page, at every level** (#4873), not only a root
+    (#4864). A container holds either containers or content, never both, and that decides its shape.
+    **A container of containers** takes the pattern above one level down: one `##` heading per child
+    container, alphabetical and linking to it, the child's `Subtitle` beneath, and an embedded view of
+    the database's `.base` named after that child, showing the open content under it; `Children` lists
+    the same links in the same order, and a binned child gets no heading and goes last. **A container of
+    content** embeds one generic `Children` view of the database's `.base`, filtered on
+    `note["Parent"]` containing `this.file` and showing the name, status and last update, with no
+    heading per child, so a story's long summary does not fill the page. So every container carries a
+    one-line `Subtitle`. Below the root, containers showed only a title, and the owner could not see what
+    hung under them.
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
     `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
     tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is
@@ -169,6 +185,11 @@ he decides where something belongs and keeps the whole navigable.
     A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
     folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
+    **The `Summary` never begins with the `Subtitle`** (#4868): it is read right after it, so it starts
+    where the `Subtitle` stops (what is in the folder, how it is organised, what is missing), and where
+    there is nothing more to say it names the contents (one note per item, a folder per year, a few
+    examples). Measured in a consumer hub, 31 of 73 notes carrying both opened their `Summary` with the
+    `Subtitle` verbatim, and 15 held nothing else.
   - **A page or container carries the gaps a reader noticed in `Opportunities`** (#4871). A
     `multitext` property, registered vault-wide as that type and placed directly under `Summary`, on
     containers and pages alike: one line per gap, phrased as a question or a finding and ending with
@@ -185,7 +206,11 @@ he decides where something belongs and keeps the whole navigable.
   - **A database under a parent schema is written to it** (#4856). Where the lookup in
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) finds a parent `_rules.md` above the
     database, Ian writes the base properties in the order that file gives, each present even when empty
-    (`[]` for a list), and keeps the body shape it prescribes. **A folder note takes the container
+    (`[]` for a list), and keeps the body shape it prescribes. **The one part of that shape he
+    leaves out is an opening paragraph that only repeats the `Summary` property** (#4865): the
+    properties panel already shows the Summary, so the paragraph without a heading under the title is
+    written only when it says more (a link to the database rules or to the story it belongs to, a fact
+    the Summary lacks). **A folder note takes the container
     shape that file prescribes instead of the page shape**, so the page-only fields stay off it; the
     `Subtitle` above is one of that shape's fields.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
@@ -204,15 +229,23 @@ he decides where something belongs and keeps the whole navigable.
     area took two screens of scrolling in Obsidian's file explorer, while the consumer's own check only
     flagged folders above 300, a threshold chosen for logbooks read through a table rather than browsed.
     That consumer uses 30, about one screen.
-  - **A dossier tree takes one layer of folders: a branch folder, flat inside** (#4813). This is how a
+  - **A dossier tree takes a branch folder, with a folder per container inside it** (#4813, #4872). This is how a
     dossier area follows its rank (the parent property) on disk. A dossier directly under its area's
     root dossier that has child dossiers of its own gets **one branch folder** named after it, and its
     whole branch sits **flat** in that folder, however deep the parent chain goes; the branch dossier is
     the folder note of its folder. A branch without child dossiers stays directly in the area folder. A
-    subpage sits in a folder named after its dossier, beside that dossier. **Never the whole tree as
-    folders**: then every change of parent becomes a move, and paths grow deep. So a move is owed only
-    when a dossier's parent puts it in another branch, or a branch gains its first child or loses its
-    last, and it runs through [`vault-move`](../skills/vault-move/SKILL.md). A finished dossier follows
+    subpage sits in a folder named after its dossier, beside that dossier. **Inside a branch, the folders
+    follow the containers** (#4872): a container with stories (or other dossiers) under it gets its own
+    folder inside the folder of the container above it, with itself as the folder note, so a story sits
+    in the folder of the container it hangs under (`<area>/<branch>/<container>/<story>.md`) and never
+    beside containers it does not belong to; a story's subpage folder moves with it. A container whose
+    only children are archived or binned stays a plain file, since archived stories live in the area's
+    archive folder. **Never folders for the stories themselves**: a story is a file, so paths grow only
+    as deep as the containers. So a move is owed only when a dossier's parent puts it under another
+    container, or a branch or container gains its first non-archived child or loses its last, and it
+    runs through [`vault-move`](../skills/vault-move/SKILL.md). Flat inside the branch, a story under one
+    container sat in the same folder as its sibling containers, and the owner read the mix in the file
+    explorer as unfinished work. A finished dossier follows
     the archive rule below instead. Measured in a consumer vault: a flat area folder hid the rank in the
     file explorer; with one layer, 7 areas took 13 branch folders and 130 dossiers moved, after which
     each area folder held only its root dossier.
@@ -390,14 +423,19 @@ he decides where something belongs and keeps the whole navigable.
   layers above it: an empty layer's children move up to hang directly under its parent, and the empty
   layer is **archived, not deleted**, so the step can be undone. The intermediate layer the previous
   rule allows (one that names a kind) is held to the same test. **A root of the tree is exempt**: by the
-  hub's rules it has no text of its own (in a motivation tree, nothing beyond the two headings the next
+  hub's rules it has no text of its own (in a motivation tree, nothing beyond the Summary the next
   rule gives it), and it holds its place by being the root.
-- **Where the roots are basic needs, each carries two headings, Avoid and Chase** (#4817). In a hub
-  whose tree is a motivation tree, every root dossier holds exactly these two headings and nothing
-  else of its own. A need is pursued from both directions (you hunt for food because you are hungry
-  *and* because you fear starving), so approach and avoidance are **never a folder level and never a
-  separate table**: they are two sections on the root. Under Avoid, a *trigger* names the need's
-  survival alarm (Exile for the social need, Shame for the inner world). Basis: approach-avoidance
+- **Where the roots are basic needs, each states Avoid and Chase in its Summary** (#4817, #4866). In a
+  hub whose tree is a motivation tree, every root dossier's `Summary` is one sentence naming both sides:
+  the Avoid *trigger*, which names the need's survival alarm (Exile for the social need, Shame for the
+  inner world), with a short gloss, and what the Chase side pursues, e.g. *Avoid is the trigger Wound
+  (injury, illness, pain), Chase a healthy, strong body.* A source that backs a side goes in the Summary
+  too. The root's body carries **no Avoid or Chase headings**, only the per-child headings with their
+  `Subtitle` and view: the Summary is what the folder views and the parent page show, so the two sides
+  are visible wherever the root is listed, and two headings repeating one sentence cost screen height on
+  every root. A need is pursued from both directions (you hunt for food because you are hungry *and*
+  because you fear starving), so approach and avoidance are **never a folder level and never a separate
+  table**. Basis: approach-avoidance
   motivation (Elliot & Thrash 2002, JPSP 82(5)), regulatory focus (Higgins 1997, Am Psychol 52(12)),
   fundamental motives (Kenrick et al. 2010, PPS 5(3); Neel et al. 2016, JPSP 110(6)). A hub whose roots
   are not needs does not get them.
@@ -629,7 +667,13 @@ he decides where something belongs and keeps the whole navigable.
     this way, and an existing one found without the date is renamed with
     [`vault-move`](../skills/vault-move/SKILL.md), so its links follow (#4670), taking the date from its
     date property, never from the file's time on disk.
-  - **Then the dossier's summary is refreshed** in the same step: 2 to 5 sentences on how it stands now.
+  - **Then the dossier's summary is refreshed** in the same step, and **a `Summary` is the back cover of
+    a book, never a change log** (#4867): 2 to 5 sentences on what the content is about, so a reader
+    knows at a glance what they are opening (a container at most three lines). It carries **no history**
+    (no rename, move or removed layer, no date of a restructure, no issue number: those go in the
+    Logbook) and **no inventory** of children or links (`Children`, the tables and the strong links
+    show those). Refreshed with every logbook line as "the current state", it had turned into a list of
+    renames and moves.
   - **"Last updated" derives from the newest Update** (a rollup or formula), never typed by hand, so it
     cannot drift from the timeline.
   - **Lasting facts stay in the dossier body**, not in Updates: contract clauses, rates, reference
@@ -657,8 +701,9 @@ he decides where something belongs and keeps the whole navigable.
   roughly equal weight, each large one a child dossier) is in that skill's Mode 1.
   Notion does not split a page by itself, so the writer keeps the sections splittable from the start.
   A vault file does not split itself either: the same holds, and a child dossier is a new file, in
-  the folder *A dossier tree takes one layer of folders* puts it in, that the parent links to by
-  wikilink. A split that gives a branch its first child moves the branch into its branch folder (#4813).
+  the folder *A dossier tree takes a branch folder* puts it in, that the parent links to by
+  wikilink. A split that gives a branch or a container its first child moves it into a folder of its
+  own (#4813, #4872).
 - **No em dash in a dossier body** (#4564). Whoever writes into a dossier (Ian, or a skill that places
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
@@ -690,12 +735,16 @@ he decides where something belongs and keeps the whole navigable.
     [`vault-move`](../skills/vault-move/SKILL.md).
 - **Structural names in a vault are English** (#4847). Every property name (a frontmatter key) and
   every container name (a page that groups other dossiers rather than telling a story, a folder's
-  folder note included) is written in English; story titles, the prose inside pages and, for now, the
+  folder note included) is written in English, and so is **the name of every formula a `.base` view
+  shows as a column, sorts on or groups by**, with its `displayName` where one is set (#4869): Obsidian
+  puts that name in the column header beside the property columns, so it reads as a property. A helper
+  formula no view shows may keep any name. Story titles, the prose inside pages and, for now, the
   values of choice lists keep the hub's own language. The structure is what scripts, skills and `.base`
   filters read, so one language there keeps those names predictable. A new property or container gets
   an English name. An existing one in another language is renamed when Ian touches it anyway, never in
   a mass rename, and **together with every reader of that name**: the settings and schema files that
-  name it, every `.base` filter or formula that uses it, and the file through
+  name it, every `.base` filter or formula that uses it (for a formula, every `formula.<name>` in the
+  same `.base`: order, sort, groupBy, columnSize, summaries and other formulas), and the file through
   [`vault-move`](../skills/vault-move/SKILL.md) where a container's page moves. The lifehub skills take
   property names from the hub's settings, schema files or existing frontmatter rather than assuming
   them, so a rename recorded there reaches them without a plugin change.
