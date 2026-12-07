@@ -87,8 +87,9 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    processing property (empty). A copy that is a chapter of a book is a chapter of **the book of its
    new deadline's year**, not of the original's (*A book for cyclic work carries the year in its
    title*, Ian's manual, #4917): where that year's book does not exist yet, create it beside the
-   original's book, under the same container and with the same colour (Tension), before writing the
-   copy. The copy takes the next free `Order` in that book (#4902). Its
+   original's book, under the same container and with the same colour (Tension), and with `Previous`
+   set to the original's book (*A book that continues a series carries one link*, Ian's manual, #4928),
+   before writing the copy. The copy takes the next free `Order` in that book (#4902). Its
    deadline is the original's deadline one year on, day and month unchanged (29 February becomes
    28 February). Its phase comes from the table in step 2. The page body of the original is not copied:
    its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern

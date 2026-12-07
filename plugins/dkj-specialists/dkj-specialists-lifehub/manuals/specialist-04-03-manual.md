@@ -164,6 +164,12 @@ he decides where something belongs and keeps the whole navigable.
     carries a year. An earlier criterion, "has no planned end", was rejected in the owner's review,
     because many one-off stories have no planned end either, and cutting those at 31 December would
     split a running story.
+  - **A book that continues a series carries one link, `Previous`, to the previous part** (#4928). This
+    holds for a sequel and for each yearly book above: only `Previous` is stored, and **the next part is
+    never written** but follows from the back-reference (a `Next part` formula over `file.backlinks`),
+    so the two ends cannot disagree. Whenever a new part is created, Ian sets `Previous` in the same
+    write, to last year's book (or the book it continues). A series view in the stories base, named in
+    the hub's settings, lists the parts in order. The first part has no `Previous`.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),
