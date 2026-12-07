@@ -39,19 +39,27 @@
 
 ### PLAN
 
+Inbound #4911 from a store consumer: after an intake files a ready issue, its receipt should offer to build it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-intake` SKILL.md, Output: on *Issue needed* + *ready* the receipt ends with one plain line offering to claim and build the issue; no offer when not ready, already resolved or no repo change. "What it never does" gains: starts building before the owner says yes.
 
 ### TEST
 
+- [x] Docs-only change; the gates run in ship-pr.
+
 ### DEPLOY: docs/4911-asana-intake-build-offer
 
-**Score:**
+`asana-intake`: when the intake files an issue and judges the ticket ready, its receipt now ends with one line offering to claim and build that issue, so the build that usually follows an intake is not dropped; it stays an offer, and there is none when the ticket is not ready or nothing needs building (#4911).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store maintainer who runs an intake is offered the build in the same turn instead of having to ask for it.
+
+**Score:** 2
 
 #### Pull Request
 
