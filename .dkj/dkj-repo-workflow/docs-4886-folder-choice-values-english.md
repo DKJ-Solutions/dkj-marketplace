@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Inbound #4886: the #4847 rule (structure English, choice-list values in the hub's language)
+contradicts itself for a field whose values are folders. Write the exception into Ian's manual.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`, the "Structural names in a vault are English"
+  rule): a choice list whose values decide a page's subfolder holds English values, the whole list at
+  once, and a rename of such a value moves folder, folder note, field values, schema choice list,
+  `.base` views and filters, and skill layout settings in one move.
 
 ### TEST
 
+- [x] Doc-only change: the manual's links and shape are judged by `ship-pr`'s gate.
+
 ### DEPLOY: docs/4886-folder-choice-values-english
 
-**Score:**
+Ian's manual now names the one exception to "choice-list values keep the hub's language": a field
+whose values are folders (it decides the subfolder a page lives in) holds English values, for the
+whole list, because each value is a container name and the two rules otherwise left a half-migrated
+vault ([#4886](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4886)). Renaming such a value
+moves the folder and folder note, the field on every page, the schema's choice list, every `.base`
+view or filter and every skill layout setting that names it, in one move.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner whose vault splits a folder by a choice field (people by relationship, references by
+domain, agenda by recurrence and month) now gets English folder values from Ian, and a rename that
+moves everything at once instead of a half-migrated tree.
+
+**Score:** 2
 
 #### Pull Request
 

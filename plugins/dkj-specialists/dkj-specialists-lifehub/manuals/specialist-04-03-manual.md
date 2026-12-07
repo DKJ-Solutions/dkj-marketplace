@@ -739,7 +739,15 @@ he decides where something belongs and keeps the whole navigable.
   shows as a column, sorts on or groups by**, with its `displayName` where one is set (#4869): Obsidian
   puts that name in the column header beside the property columns, so it reads as a property. A helper
   formula no view shows may keep any name. Story titles, the prose inside pages and, for now, the
-  values of choice lists keep the hub's own language. The structure is what scripts, skills and `.base`
+  values of choice lists keep the hub's own language, **except a choice list whose values are folders**
+  (#4886): where a field decides the subfolder a page lives in (a relationship field that splits a
+  people folder, a domain field that splits a references folder, an agenda's recurrence and month
+  folders), each value is the name of a container, so the values are English, the whole list at once
+  and not only the values that already have a folder. Two rules that each claim the same name leave a
+  half-migrated vault, English containers above folders still in the hub's language. Renaming such a
+  value is one move: the folder and its folder note through [`vault-move`](../skills/vault-move/SKILL.md),
+  the field value on every page, the choice list in the schema, every `.base` view or filter that names
+  it, and every skill setting that names the folder layout (an `agenda-sync` layout table, say). The structure is what scripts, skills and `.base`
   filters read, so one language there keeps those names predictable. A new property or container gets
   an English name. An existing one in another language is renamed when Ian touches it anyway, never in
   a mass rename, and **together with every reader of that name**: the settings and schema files that
