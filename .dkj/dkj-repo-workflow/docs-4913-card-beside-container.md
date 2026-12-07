@@ -39,30 +39,29 @@
 
 ### PLAN
 
-Inbound #4913: a task card at a container stands next to that container in the dossier tree; the tasks store keeps only its archive.
+Inbound #4913, reshaped by the owner the same day: a task card is always a chapter of a book (Container › Book › Chapter). The first version (a card beside its container) was built, disarmed in PR #4916 before merging, and replaced on this branch.
 
 ### CREATE
 
-- [x] Ian's manual: the `Tasks/<area>/` passage of #4902 replaced by the beside-the-container rule, a card carries no emotion and the opening-emotion check skips it, #4908 kept as the database special case, the reason added to the history sentence.
-- [x] `inbox-sync`, `task-phases`: the placement clause for any other container or a binned page now lands beside it; `someday-round`, `tasks-to-dossier` (and the two above): the read scope no longer names area folders.
+- [x] Ian's manual: the card bullet now says a card is always a chapter of a book. A card that fits no open story gets a new book under the right container, and the owner picks its colour. A new card is written by finding or creating its book first. The check never reports a card as content without an emotion, and it reports a card without `Book` or outside the dossier store. The #4908 topic subfolders are replaced by books. The archive holds only cards finished before they were chapters.
+- [x] `inbox-sync` and `task-phases`: the write and yearly-copy placement are the book rule. `someday-round`, `tasks-to-dossier` and the two above: the read scope says cards sit only in book folders, plus the Tasks folder's archive folder.
 
 ### TEST
 
-- [x] Docs-only; reviewed the diff against the issue and #4908. Gates run in ship-pr.
+- [x] Docs only. Reviewed the diff against the reshaped issue, and checked that nothing of the first version or of the #4908 topic subfolders survives. The gates run in ship-pr.
 
 ### DEPLOY: docs/4913-card-beside-container
 
-Lifehub: a task card whose first Dossier is a container now stands next to that container's folder note in the dossier tree, and a card at a binned page next to that page, instead of in a `Tasks/<area>/` folder that mirrored the dossier tree; a card carries no emotion of its own, and the tasks store keeps only its archive. In [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and `inbox-sync`, `task-phases`, `someday-round` and `tasks-to-dossier` (#4913).
+Lifehub: a task card is now always a chapter of a book (Container › Book › Chapter), never directly under a container and never beside a page outside the dossier store. A card that fits no open story gets a new book under the right container, and a card at a database's folder note becomes a chapter of a book under that database rather than going into a topic subfolder (#4908). The tasks store keeps no area folders. A card carries its book's emotion, and the check reports a card without `Book`. The change is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and in `inbox-sync`, `task-phases`, `someday-round` and `tasks-to-dossier` (#4913).
 
 **Score:** 3
 
 #### What makes this deploy extra special
 
-A life-hub owner finds a task card beside the dossier it belongs to, with no second tree of area folders.
+A life-hub owner finds every task card as a chapter in a story, with its emotion and colour, instead of loose under containers or in a second tree of area folders.
 
 **Score:** 3
 
 #### Pull Request
 
-Lifehub: a task card at a container lives next to it in the dossier tree
-
+Lifehub: a task card is always a chapter of a book

@@ -124,38 +124,36 @@ he decides where something belongs and keeps the whole navigable.
     book's chapter property (`Book`, say) linking the story and `Order` (the next free chapter number in
     that book) at the top of its properties, and keeps every card field, its Dossier included, so every
     reader of the Dossier relation keeps working. **It carries no emotion of its own**: like any chapter
-    it has its story's colour, and a check that every non-container has an emotion skips anything with
+    it has its book's colour, and a check that every non-container has an emotion skips anything with
     the chapter property. The target store's `.base` lets a card with the chapter property through its
-    card filter, so the book's chapters view shows it. **A card without a story stands next to its first
-    Dossier** (#4913, which replaces the `Tasks/<area>/` bullet of #4902): a card whose first Dossier is a
-    container lives next to that container's folder note, `<area>/.../<container>/<card>.md`, and a card at
-    a page in the bin lives next to that page in the bin; it is flat in the store's own folder only where
-    it has no Dossier, and the store's archive folder is the only folder the store keeps of its own. A card
-    at a page outside the target store keeps the placement above. **A card carries no emotion of its own**
-    (it is not content): the check that everything in the target store that is not a container has an
-    opening emotion skips a card, as it skips a chapter, recognising it by its done-checkbox property. **A
-    card whose first Dossier is the folder note of a database goes in a topic subfolder of that database**
-    (#4908), the special case of the rule above: `<database folder>/<topic>/<card>.md`,
-    the topic named after what the card is about, under the same rule as a file name, and an existing
-    topic subfolder reused where one fits. It holds for the folder note of a database that holds rows
-    (a container of content); a container of containers holds no rows, so its card stands next to its
-    folder note. The database's own `.base` shows no such card as a row, because it already drops
-    files with the identifying property, and the store's readers find it as they find every card under
-    the target store. Measured in a consumer hub: cards at a database's folder note sat in the Tasks
-    folder, far from the page they belong to, while every other card stood with its page. **A finished card-chapter stays in its book**: it is logged in its dossier as
-    always, and leaves view with its book when the story itself is archived (#4802). **A finished card
-    outside a book moves out of view once its target logs it** (#4896): when its logged property is set
-    (by [`tasks-to-dossier`](../skills/tasks-to-dossier/SKILL.md)), it goes to
-    `<store folder>/<archive folder>/<year>/`, the year from its completion date and the archive folder's
-    name from the hub's settings, through `vault-move`; a done card not yet logged stays where it is.
+    card filter, so the book's chapters view shows it. **A task card is always a chapter of a book**
+    (#4913, which tightens #4902 and replaces the placement of cards beside a container, a page in the
+    bin or a database of #4908): the shape is always **Container › Book › Chapter**, the book a story with
+    an opening emotion and the card a chapter in that book's folder. **A card is never directly under a
+    container, and never next to a page outside the target store** (a ledger, people or property page). A
+    card that fits no open story gets a **new book under the right container**, and the owner picks the
+    book's colour; this includes a card whose first Dossier is the folder note of a database, which is a
+    chapter of a book under that database, not of a topic subfolder (the topic subfolders of #4908 are
+    gone, because a topic subfolder is no story: it has no folder note, no emotion and no `Book`). **Writing
+    a new card**: find or create its book first, then write the card as the next chapter (`Book`, `Order`
+    the next free number), its Dossier the book. The target store keeps no area folders, and the
+    store's archive folder is the only folder the store keeps of its own. **A card carries no emotion of
+    its own** (it carries its book's): the check that everything in the target store that is not a
+    container has an opening emotion never reports a card, recognising it by its done-checkbox property
+    or the chapter property. **The check instead reports a card in the target store without `Book`, and a
+    card outside the target store.** **A finished card-chapter stays in its book**: it is logged in its dossier as
+    always, and leaves view with its book when the story itself is archived (#4802). The
+    archive folder `<store folder>/<archive folder>/<year>/` holds only cards finished before they were
+    chapters (#4896); a card written now never goes there.
     Measured in a consumer hub: the owner first moved 39 cards out of Motivation into `Tasks/<area>/`
     (#4897), then decided the same day that a card at a story is part of that story, so it belongs in
-    the book as a chapter. Later (#4913) the area folders went too: `Tasks/<area>/` repeated the roots
-    of the dossier tree, so a card sat in a second tree that mirrored the first.
+    the book as a chapter. Later (#4913) the owner decided that every card is a chapter: a card beside a
+    container sat in a second tree that mirrored the dossier tree, and a book gives every card an
+    opening emotion and a colour.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
-    subfolders that hold them, the topic subfolders of the task cards placed at its folder note (#4908,
-    above), and nothing else, with one allowance: a database that has a page of its
+    subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),
+    and nothing else, with one allowance: a database that has a page of its
     own (a note that introduces and embeds its table) keeps that note **inside** the folder as its
     **folder note**, `<folder>/<folder>.md`, the convention *No path holds the same name twice* (#4735)
     already exempts. Kept beside the folder instead, the name shows twice in a file explorer, once as
