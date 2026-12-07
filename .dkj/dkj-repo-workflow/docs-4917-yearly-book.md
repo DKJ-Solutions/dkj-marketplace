@@ -39,21 +39,30 @@
 
 ### PLAN
 
+Inbound #4917, decided by the owner on 2026-12-07: a book for work that comes back in a fixed cycle carries the year in its title, one book per year, so a recurring book ends, takes its outcome colour and is archived. Builds on #4913 (a card is always a chapter of a book).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet under the card-chapter rule. The year comes from the chapters' `Date`; after the year's last chapter the book takes `Fulfilled` and is archived, and the next year is a new book beside it under the same container. A one-off story carries no year even when its end is unknown; the test is repetition, not the end.
+- [x] `task-phases` step 3: the yearly copy is a chapter of the book of its new deadline's year, created beside the original's book (same container, same Tension) when it does not exist yet.
 
 ### TEST
 
+- [x] Docs only. Reviewed the diff against the issue; no other lifehub skill creates recurring cards from a template (`agenda-sync` writes agenda rows, not task cards). The gates run in ship-pr.
+
 ### DEPLOY: docs/4917-yearly-book
 
-**Score:**
+Lifehub: a book for cyclic work (monthly, quarterly, yearly) now carries the year in its title, one book per year, taken from the `Date` of its chapters. After the year's last chapter the book takes its outcome colour and is archived, and the next year starts a new book beside it under the same container; a one-off story carries no year, even when its end is unknown. `task-phases` puts a yearly card's copy in the book of its new year, creating that book where needed. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4917).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A recurring book in a life hub now ends every year with an outcome colour worth looking back on, instead of growing forever until the folder limit flags it.
+
+**Score:** 2
 
 #### Pull Request
 
-A book for cyclic work carries the year in its title
+Lifehub: a book for cyclic work carries the year in its title
 
