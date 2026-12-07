@@ -7,7 +7,7 @@
     "./subagents/specialist-06-27-subagent.md",
     "./subagents/specialist-06-28-subagent.md"
   ],
-  "version": "8.8.0",
+  "version": "8.9.0",
   "dependencies": ["dkj-specialists-alpha"],
   "defaultEnabled": false,
   "author": { "name": "DaveKJohn" },

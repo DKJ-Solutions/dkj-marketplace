@@ -4,6 +4,7 @@
 
 | Version | Date | Type | Title |
 |---|---|---|---|
+| [8.9.0](audience/8.x/8.9.0.md) | 2026-12-07 | Minor | Minor release |
 | [8.8.0](audience/8.x/8.8.0.md) | 2026-12-07 | Minor | Minor release |
 | [8.7.0](audience/8.x/8.7.0.md) | 2026-12-05 | Minor | Vault and dossier conventions sharpened, plus a fix for an integer overflow in merge batches. |
 | [8.6.0](audience/8.x/8.6.0.md) | 2026-12-04 | Minor | Minor release |
