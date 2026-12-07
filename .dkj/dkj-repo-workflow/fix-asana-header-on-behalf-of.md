@@ -41,7 +41,7 @@
 
 ### CREATE
 
-- [x] `asana-closed-message.ps1`: `Get-ClosedMessageHeader` and `Get-ClosedMessageHeaderHtml` write `, on behalf of <assignee>` instead of `, for <assignee>`
+- [x] `asana-closed-message.ps1`: `Get-ClosedMessageHeader` and `Get-ClosedMessageHeaderHtml` write ` by <assignee>` instead of `, for <assignee>`
 - [x] The README seam line and `WORKFLOW-portable.md` name the new wording
 
 ### TEST
@@ -50,7 +50,7 @@
 
 ### DEPLOY: fix/asana-header-on-behalf-of
 
-The first line of every Asana comment the `asana-closed-message` workflow posts now names the issue's assignees as *"— Claude Code automation 🤖, on behalf of <name>"* instead of *", for <name>"*. Read on a colleague's task, *for* said the message was addressed to that developer, while it is posted on the developer's behalf, for the person who requested the task. Only the wording changes: the mention, the mapping and the header without an assignee stay as they were (#4664).
+The first line of every Asana comment the `asana-closed-message` workflow posts now names the issue's assignees as *"— Claude Code automation 🤖 by <name>"* instead of *"— Claude Code automation 🤖, for <name>"*. Read on a colleague's task, *for* said the message was addressed to that developer, while it is posted on the developer's behalf, for the person who requested the task. Only the wording changes: the mention, the mapping and the header without an assignee stay as they were (#4664).
 
 **Score:** 2
 
@@ -62,5 +62,5 @@ A store's colleagues read the closed, on-hold and reopened messages on their own
 
 #### Pull Request
 
-Asana closed-message header reads 'on behalf of <assignee>' instead of 'for <assignee>'
+Asana closed-message header reads 'by <assignee>' instead of 'for <assignee>'
 

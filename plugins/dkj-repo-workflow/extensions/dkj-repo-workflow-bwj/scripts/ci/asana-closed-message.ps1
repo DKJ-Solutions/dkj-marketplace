@@ -207,8 +207,8 @@
     Get-AsanaProjectGid names, read as text from scripts/repo-config.ps1 (Get-RepoProjectGid, #4282).
 
     The comment's first line names the issue's assignees (ISSUE_ASSIGNEES, a JSON array of logins, #4664),
-    because ASANA_PAT is one person's token and Asana credits every comment to them: 'Claude Code automation,
-    on behalf of <name>' (#4664; it read ', for <name>' until December 7, 2026, which read as addressed TO that
+    because ASANA_PAT is one person's token and Asana credits every comment to them: 'Claude Code automation
+    by <name>' (#4664; it read ', for <name>' until December 7, 2026, which read as addressed TO that
     person). A login the repo's optional Get-AsanaUserMap maps to an Asana user GID, read as text from
     scripts/repo-config.ps1 (Get-RepoAsanaUserMap), becomes an @mention; an unmapped one stays its login;
     no assignee is the header of #2656 unchanged. This amends that wording on purpose. A bot account and
@@ -271,7 +271,7 @@ function Get-ClosedMessageHeader {
         owner), and the robot emoji U+1F916, composed from code points.
 
         WITH ASSIGNEES IT NAMES WHO DID THE WORK (#4664), which DELIBERATELY AMENDS the wording #2656 fixed:
-        ', on behalf of <login>, <login>' follows the robot (', for' until December 7, 2026). Plain text carries the GitHub login whether or not the
+        ' by <login>, <login>' follows the robot (', for' until December 7, 2026). Plain text carries the GitHub login whether or not the
         login is mapped, because a mention is markup and this form has none (Get-ClosedMessageHeaderHtml
         carries it). No assignee is today's header, byte for byte, which is also what the go-live block
         opens with. -UserMap is unused here and accepted so both forms take the same arguments.
@@ -283,7 +283,7 @@ function Get-ClosedMessageHeader {
     $base = "$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
     $names = @(@($Assignees) | Where-Object { $_ })
     if ($names.Count -eq 0) { return $base }
-    return "$base, on behalf of $($names -join ', ')"
+    return "$base by $($names -join ', ')"
 }
 
 function Get-ClosedMessageHeaderHtml {
@@ -305,7 +305,7 @@ function Get-ClosedMessageHeaderHtml {
         $gid = if ($UserMap -and $UserMap.ContainsKey($n)) { [string]$UserMap[$n] } else { '' }
         if ($gid -match '\A[0-9]+\z') { "<a data-asana-gid=`"$gid`"/>" } else { ConvertTo-AsanaXmlText -Text $n }
     }
-    return "$html, on behalf of $(@($who) -join ', ')"
+    return "$html by $(@($who) -join ', ')"
 }
 
 function Get-ClosedMessageIntroTail {
