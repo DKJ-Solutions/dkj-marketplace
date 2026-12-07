@@ -164,6 +164,12 @@ he decides where something belongs and keeps the whole navigable.
     carries a year. An earlier criterion, "has no planned end", was rejected in the owner's review,
     because many one-off stories have no planned end either, and cutting those at 31 December would
     split a running story.
+  - **A book that continues a series carries one link, `Previous`, to the previous part** (#4928). This
+    holds for a sequel and for each yearly book above: only `Previous` is stored, and **the next part is
+    never written** but follows from the back-reference (a `Next part` formula over `file.backlinks`),
+    so the two ends cannot disagree. Whenever a new part is created, Ian sets `Previous` in the same
+    write, to last year's book (or the book it continues). A series view in the stories base, named in
+    the hub's settings, lists the parts in order. The first part has no `Previous`.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),
@@ -750,6 +756,11 @@ he decides where something belongs and keeps the whole navigable.
     date it was written down. The details go in the row's body, and an attachment or a link goes in its
     attachment property. This holds for every writer, with or without a card (`inbox-sweep`, the
     place-in-hub chain).
+  - **An Update's Dossier names the story it belongs to** (#4920), never a ledger row, a property
+    folder or another page outside the dossier store, even where the thing itself is kept there (a
+    payslip in a ledger, a contract in a property folder): Dossier targets the story database, and a
+    story only shows the rows that point at it. Measured in a consumer hub: payslip rows pointed
+    Dossier at the ledger folder, so the story they belonged to never showed them.
   - **An Update carries the time of day whenever its source has one** (#4919). Where the updates store
     has a time property (the name is the hub's, from its schema file or settings, like the agenda's
     time property), every writer fills it whenever the source carries a time: a mail's sent time, a
@@ -781,6 +792,27 @@ he decides where something belongs and keeps the whole navigable.
     never on the owner's own next step.
   - **A dossier page shows the Updates of the past year**; the full history lives in the updates store's
     timeline view. Store and property names are the hub's settings, not this manual's.
+  - **In a vault, every story page embeds its own Logbook** (#4920): a story (a page with a status, not
+    a container) carries, under its chapters table, a logbook heading with an embedded view of the
+    updates store that lists the rows whose Dossier points at the embedding page, newest first. Like a
+    chapters view, the view filters on the page it is embedded in, so Ian adds the section when he
+    places a story and no row is ever listed by hand:
+
+    ```yaml
+    - type: table
+      name: <view>
+      filters:
+        and:
+          - note["<Dossier>"].map(value.asFile().path).contains(this.file.path)
+      sort:
+        - property: <date>
+          direction: DESC
+    ```
+
+    embedded as `![[<updates store>.base#<view>]]`; the heading, view and field names are the hub's,
+    read from its schema file. Measured in a consumer hub: the owner expected a new payslip at the top
+    of its story, but no page embedded its own log (the base had only all-rows and per-year views), so
+    the log kept filling nowhere the owner works.
 - **A dossier is a record of moments in time** (#4394). It reads as an event list: under the status
   line, dated entries, each one what happened or what was decided, in the order #4379 sets. Every entry
   is written super compact and to the point: the fact, the date, the consequence, and no background
@@ -838,6 +870,15 @@ he decides where something belongs and keeps the whole navigable.
     `this.file`. Store and property names come from the hub's settings. **No mass rename** here either:
     Ian rewrites a title when he touches the story anyway, keeping the old name as an alias, as #4834
     does.
+  - **A story page carries People: the people who take part in it** (#4927). In a hub with a Motivation
+    database and a People store (the names come from the hub's settings), a story page has a `People`
+    property after `Tension` and `Fulfilled`: a list of links to the pages in the People store of the
+    people in the story. **A person listed in People is not also in the strong or weak links**: those
+    stay for the thing behind the story, so a glance at the page shows who takes part. **A chapter
+    inherits its book's People and does not carry the field**, like the colour. **Every People page
+    embeds a view of the Motivation base** (`Stories`, filtered on `People` containing `this.file`), so a
+    person's page lists the stories they appear in. The owner named the field *People*, not
+    *Characters*, because these are real people.
   - **A page with child dossiers is a container, and a story never gets a child** (#4845). Whatever
     else marks a story page in the hub (its own colour, say), a page that has dossiers under it is a
     container and keeps a business name of at most two words. A sequel to a story is a new story
