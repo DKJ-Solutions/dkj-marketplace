@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Inbound #4908: a task card whose first Dossier is a database's folder note goes in a topic subfolder of
+that database. Verified against the source: no "page next to a `.base` → flat in Tasks" row exists here;
+under #4902 such a card counted as a container and went to `<Tasks folder>/<area>/`. The new rule
+replaces that for a database that holds rows; a container of containers keeps the area folder.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the placement rule under *A task card at a story is a chapter of its book*, and the
+  topic subfolders allowed in *A database folder holds its overview*.
+- [x] `inbox-sync` and `task-phases` (its yearly copy): the placement line names the topic subfolder.
 
 ### TEST
 
+- [x] The other card readers (`agenda`, `someday-round`, `tasks-to-dossier`, `dossier-wordcount`)
+  already read every card under the Dossiers store by its identifying property, so a topic subfolder
+  needs no change there.
+
 ### DEPLOY: feat/4908-database-card-topic-folder
 
-**Score:**
+Lifehub: a task card whose first Dossier is the folder note of a database that holds rows now goes in a
+topic subfolder of that database (`<database folder>/<topic>/<card>.md`) instead of the Tasks area folder,
+in Ian's manual, `inbox-sync` and `task-phases` (#4908).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner sees new cards for a database page land beside that database, where they look for them.
+
+**Score:** 3
 
 #### Pull Request
 

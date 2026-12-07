@@ -91,7 +91,7 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern
    from the title and the new date, and it lands directly in the Tasks folder, or in the folder the store's grouping selects for the copy's own
    (reset) state where the settings declare a grouping table (*A store may declare a grouping*, Ian's manual,
-   #4803), or, where the Tasks settings declare a placement beside the first dossier, in the folder beside that dossier, which is the story's book folder where the dossier is a story and `<Tasks folder>/<area>/` where it is a container or a binned page (*A store may place its rows beside a related row* and *A task card at a story is a chapter of its book*, Ian's manual, #4839, #4902), or is not written (*A vault
+   #4803), or, where the Tasks settings declare a placement beside the first dossier, in the folder beside that dossier, which is the story's book folder where the dossier is a story, a topic subfolder of the database, `<database folder>/<topic>/`, where it is the folder note of a database that holds rows (#4908), and `<Tasks folder>/<area>/` where it is any other container or a binned page (*A store may place its rows beside a related row* and *A task card at a story is a chapter of its book*, Ian's manual, #4839, #4902), or is not written (*A vault
    write stays in its folder*, Ian's manual: the allowed characters, an existing name, the escaping).
 3. **In a vault, list the copy on its dossier as well.** A vault relation is one-way, so a copy with a
    Dossier is also added to the task list on that dossier file (the key the settings name), or the
