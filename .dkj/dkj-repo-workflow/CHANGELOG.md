@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 9 minor entries** <!-- pending-tally -->
+**4 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4902-card-is-a-chapter · 20261207-112913Z
+
+In a life hub that keeps stories as books, a task card that belongs to a story now becomes a chapter of that story's book, with no emotion of its own, and stays there once finished; only cards without a story go to the Tasks folder of their life area (#4902). This replaces the emotion gate of #4897 in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and in `inbox-sync`, `task-phases`, `tasks-to-dossier` and `someday-round`.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Lifehub: a task card at a story is a chapter of its book
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4906](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4906)
+
+---
 
 ### DEPLOY: docs/4900-questline-is-a-book · 20261207-111123Z
 
