@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 8 minor entries** <!-- pending-tally -->
+**4 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4900-questline-is-a-book · 20261207-111123Z
+
+[Quinn](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-35-manual.md) now designs a quest as a book in the hub's own dossier database, with each assignment a chapter of that book in route order, instead of a quest database of its own (#4900). A finished quest goes to the archive like any finished story.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Quinn: a questline is a story's chapters, not its own database
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4905](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4905)
+
+---
 
 ### DEPLOY: docs/4897-card-in-motivation-needs-emotion · 20261207-105806Z
 
