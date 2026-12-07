@@ -362,6 +362,16 @@ he decides where something belongs and keeps the whole navigable.
     embedded as `![[<gift database>.base#<view>]]`; the view's name and the field names are the
     hub's, read from its schema file. So when Ian creates a person page he adds the gifts section with
     the embed, and a new idea linked to that person shows up there without anyone touching the page.
+
+    **The gift-ideas store is optional, read from the hub's settings** (#4918), as the
+    [`agenda`](../skills/agenda/SKILL.md) skill already reads it. Where the settings name a gift-ideas
+    store, the two paragraphs above hold unchanged. **Where they name none**, a gift idea is filed as a
+    **chapter of the book for that person and that occasion** (one per year where the occasion recurs),
+    under the hub's gifts container, and a new book goes beside the others when there is none yet. A
+    person page then gets **no** gifts section and no embed, because an embed of a store that does not
+    exist is a dead one; what is stable about the person (their occasions, what works, their wish list)
+    stays a section of their person page, as above. Measured in a consumer hub that dissolved its store:
+    the per-person embed sat on 17 person pages and rendered empty on 16 of them.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
   already recorded (the repo-specific "consult what is already there first" rule; see the `## Specific
