@@ -61,9 +61,17 @@ own procedural writes are the session's.
 A receipt of three to five lines: the outcome, the issue number (or "none"), the readiness verdict, and
 the draft closing comment or question.
 
+**When the outcome is *Issue needed* and the verdict is *ready*, the receipt ends with one plain line
+offering to build it**, e.g. *"I can claim #<n> and start building it now. Shall I?"* (#4911). An intake
+is usually the first half of a chain, and the build is its next step, so a receipt that says only "the
+session can be cleared" drops it. It stays an offer, never an act: the build may produce a visible
+result or a preview the owner has to look at. **Not ready**: no offer, the draft question goes to the
+requester first. **Already resolved** or **No repo change**: no offer, there is nothing to build.
+
 ## What it never does
 
 - Posts a message or comment to a person.
+- Starts building the issue it filed before the owner says yes to the offer.
 - Creates a second Asana task for a ticket that already has one.
 - Files a GitHub issue for an act outside the repo.
 
