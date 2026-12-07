@@ -39,19 +39,27 @@
 
 ### PLAN
 
+Inbound #4910: a folder that only bundles databases drops its own `.base` and shows each database through a `base` code block in its folder note.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (vault placement): the bundling-folder rule now prescribes one `base` code block per database with the same formulas and columns, no folder `.base`; a new database gets a new heading with its own block; the `Containers` table on the page above is a code block too. Database folders keep their own `.base`.
 
 ### TEST
 
+- [x] Docs-only change; the gates run in ship-pr. Re-read the rule against the #4858 `Children` wording (a database folder's own folder note, or its `.base`), which still reads true.
+
 ### DEPLOY: docs/4910-bundling-folder-base-blocks
 
-**Score:**
+Lifehub: a folder that only bundles databases now shows each one through a `base` code block in its folder note, with the same formulas and columns in every block, and keeps no `.base` of its own; a new database under it gets a new heading with its own block, and the parent page's `Containers` table is a code block too. This replaces the container `.base` of #4863 in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4910).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner's file explorer loses the duplicate `.base` row beside each bundling folder note.
+
+**Score:** 2
 
 #### Pull Request
 
