@@ -150,6 +150,20 @@ he decides where something belongs and keeps the whole navigable.
     the book as a chapter. Later (#4913) the owner decided that every card is a chapter: a card beside a
     container sat in a second tree that mirrored the dossier tree, and a book gives every card an
     opening emotion and a colour.
+  - **A book for cyclic work carries the year in its title, one book per year** (#4917). Work that
+    comes back in a fixed cycle (monthly, quarterly, yearly) does not get one book that runs forever: a
+    finished chapter stays in its book (above), so such a book would never end, never take its outcome
+    colour, and its folder would only grow until the folder limit flags it. **The year comes from the
+    `Date` of its chapters**, never from when a card was written: a card for a December occasion is a
+    chapter of that year's book, one for the next July of next year's. After the last chapter of that
+    year, the book takes its outcome colour (`Fulfilled`) and moves to the archive folder like any
+    finished story; **the next year is a new book beside it, under the same container**, with the same
+    colour to start from (a sequel is a new book, never a chapter). **A story that happens once carries
+    no year, even when its end is unknown**: it runs until it is done, across years if need be. The test
+    is repetition, not the end: would the owner write the same chapter again next year? Then the book
+    carries a year. An earlier criterion, "has no planned end", was rejected in the owner's review,
+    because many one-off stories have no planned end either, and cutting those at 31 December would
+    split a running story.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),
