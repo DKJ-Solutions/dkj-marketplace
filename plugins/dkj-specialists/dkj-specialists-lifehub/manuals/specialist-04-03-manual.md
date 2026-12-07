@@ -832,7 +832,10 @@ he decides where something belongs and keeps the whole navigable.
     already says it *must* happen, so the title need not. **The battles under Mind are the exception**
     and keep a title that records what is happening, because a goal there reads as advice, which the
     behavioural pages must not give. What the owner really needed (the *need*, as opposed to the want)
-    only shows afterwards and goes in Reflection, never in the title. **No mass rename** here either:
+    only shows afterwards and goes in Reflection, never in the title. **A turning point, high or low, is a
+    Moment in Reflection, and its optional `Story` property links the story it fell in** (#4929); a story
+    page shows its key scenes through a view of the Moments base filtered on `Story` containing
+    `this.file`. Store and property names come from the hub's settings. **No mass rename** here either:
     Ian rewrites a title when he touches the story anyway, keeping the old name as an alias, as #4834
     does.
   - **A page with child dossiers is a container, and a story never gets a child** (#4845). Whatever

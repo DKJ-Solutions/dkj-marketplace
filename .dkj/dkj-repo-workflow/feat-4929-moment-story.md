@@ -39,19 +39,31 @@
 
 ### PLAN
 
+Issue #4929: a Moment gets an optional `Story` property linking the story it fell in, so a story
+page can show its key scenes. `log-mental-block` fills it only when the owner names the story.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `log-mental-block`: `Story` in the Momenten column list, and in step 9 a line that fills it
+      only when the owner names the story, never guessed.
+- [x] Ian's manual (`specialist-04-03-manual.md`), where Reflection is named: a turning point is a
+      Moment whose optional `Story` links its story, shown on the story page through a filtered view.
 
 ### TEST
 
+- [x] Docs and skill text only; `ship-pr`'s gate runs the integrity checks and suites.
+
 ### DEPLOY: feat/4929-moment-story
 
-**Score:**
+Lifehub: a Moment can now link the story it fell in through an optional `Story` property, which `log-mental-block` fills only when the owner names the story, so a story page can show its key scenes.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner sees a story's turning points on the story's own page instead of searching the Moments store for them.
+
+**Score:** 2
 
 #### Pull Request
 
