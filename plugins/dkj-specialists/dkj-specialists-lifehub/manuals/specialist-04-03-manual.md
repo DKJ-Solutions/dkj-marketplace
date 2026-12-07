@@ -814,6 +814,18 @@ he decides where something belongs and keeps the whole navigable.
     title when Ian touches it anyway, through [`vault-move`](../skills/vault-move/SKILL.md) (or the
     page's own rename in Notion), so every link moves with it. A hub that keeps no such split keeps the
     two-word cap for every dossier.
+  - **A story's title states what the protagonist wants: the goal, not the problem** (#4925). In a
+    hub with a Motivation database, the title names the *want*, the question the story opens, which its
+    ending (`Fulfilled`) answers: *A PC that just starts*, not *The PC that won't start in the
+    morning*. A title phrased as a topic or a problem makes it hard to tell which story a new note
+    belongs to; one phrased as the goal makes it obvious. **A story on the Avoid side** (an open
+    Magenta or Red) names what is there once the irritation or threat is gone: the `Tension` colour
+    already says it *must* happen, so the title need not. **The battles under Mind are the exception**
+    and keep a title that records what is happening, because a goal there reads as advice, which the
+    behavioural pages must not give. What the owner really needed (the *need*, as opposed to the want)
+    only shows afterwards and goes in Reflection, never in the title. **No mass rename** here either:
+    Ian rewrites a title when he touches the story anyway, keeping the old name as an alias, as #4834
+    does.
   - **A page with child dossiers is a container, and a story never gets a child** (#4845). Whatever
     else marks a story page in the hub (its own colour, say), a page that has dossiers under it is a
     container and keeps a business name of at most two words. A sequel to a story is a new story

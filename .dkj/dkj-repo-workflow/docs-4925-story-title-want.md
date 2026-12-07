@@ -39,19 +39,30 @@
 
 ### PLAN
 
+Inbound #4925, a follow-up to #4834: Ian's naming rules for a story gain the want-not-problem rule, with
+the Avoid-side phrasing and the Mind/battles exception. No mass rename.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): a new sub-bullet under the story-title rule (#4834)
+  stating that a story's title names the goal, with the Avoid-side case, the battles exception, the
+  need going in Reflection, and rename-on-touch with the old name kept as an alias.
 
 ### TEST
 
+- [x] Docs-only change; `ship-pr`'s gate checks the manual (integrity, links, contract).
+
 ### DEPLOY: docs/4925-story-title-want
 
-**Score:**
+Lifehub: a story's title now states what the protagonist wants, the goal rather than the problem (*A PC that just starts*, not *The PC that won't start in the morning*), so it is obvious which story a new note belongs to. A story on the Avoid side names what is there once the irritation is gone, the battles under Mind keep a title that records what is happening, and the need goes in Reflection, not the title. Existing titles change only when Ian touches the story anyway, keeping the old name as an alias. The rule is in [Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) (#4925).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+Placing a note in a life hub gets easier: a story title phrased as the goal tells at a glance which story the note belongs to.
+
+**Score:** 2
 
 #### Pull Request
 
