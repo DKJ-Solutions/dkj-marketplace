@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4892-large-folder-keeps-table · 20261207-101135Z
+
+[Ian](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) no longer holds open the case of a folder with hundreds of rows (#4892). Where a folder's direct children run past about 30 content rows, its folder note keeps a view of its own instead of a heading per row, and the page above shows that folder as its heading and Subtitle only, or a short view at most, so the full table still appears on one page.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Ian: a folder note over many rows keeps a table of its own
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4898](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4898)
+
+---
 
 ### DEPLOY: docs/4890-folder-note-children-headings · 20261207-084220Z
 
