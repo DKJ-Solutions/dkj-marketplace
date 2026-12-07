@@ -41,17 +41,31 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): a new rule that a folder note never repeats the table the page above shows for its folder, and lists its children as headings instead; the #4863 database folder note and the #4873 container of content now point at it instead of embedding a table.
+- [x] The open exception (year folders with hundreds of rows) filed as a decision, #4892, and named in the rule.
 
 ### TEST
 
+- [x] Read the three touched passages back together: no sentence still tells a folder note to embed the table its parent already shows. The gates run in ship-pr.
+
 ### DEPLOY: docs/4890-folder-note-children-headings
 
-**Score:**
+Ian's manual now forbids a folder note from repeating the table the page above already shows for its
+folder ([#4890](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4890)). Under its h1 it lists
+its children instead: one `##` heading per child in the folder's order, one line under each (its
+`Subtitle`), `Children` naming the same, and a child whose `Parent` is inside the folder as `###`. A
+database folder note under a bundling folder and a container of content follow it rather than embedding
+a table. Year folders with hundreds of rows keep their table until the owner decides
+([#4892](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4892)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner who clicks one level deeper now gets the children listed as headings, instead of the
+same table a second time.
+
+**Score:** 2
 
 #### Pull Request
 
