@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**4 / 11 minor entries** <!-- pending-tally -->
+**5 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4908-database-card-topic-folder · 20261207-121814Z
+
+Lifehub: a task card whose first Dossier is the folder note of a database that holds rows now goes in a
+topic subfolder of that database (`<database folder>/<topic>/<card>.md`) instead of the Tasks area folder,
+in Ian's manual, `inbox-sync` and `task-phases` (#4908).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner sees new cards for a database page land beside that database, where they look for them.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a card at a database folder-note goes in a topic subfolder of that database
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4909](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4909)
+
+---
 
 ### DEPLOY: fix/4904-quinn-subagent-vocabulary · 20261207-113810Z
 
