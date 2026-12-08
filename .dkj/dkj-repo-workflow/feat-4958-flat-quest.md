@@ -39,19 +39,41 @@
 
 ### PLAN
 
+Issue #4958 (feature-inbound): teach Quinn the flat-layout quest variant beside the book/chapter
+model. The issue proposes picking the variant by "whether the hub's stores declare books". The tree
+already has a declared switch for that, `hub shape: flat` (#4947), which must never be inferred from
+the folders. So the variant hangs on that declaration and does not add a second test.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Quinn's manual: a flat-variant bullet under the three container-tree quest bullets (story with
+  a route, goals are task cards via `Dossier`, order is the story's `Tasks` list, "Done when:" plus
+  `Objectives`, done when every goal is logged, no game fields, reward is the hub's choice).
+- [x] Quinn's agent def, step 2: the one-line pointer to the flat variant.
+- [x] Ian's manual, the flat-shape paragraph: how a quest is placed there.
 
 ### TEST
 
+- [x] Read back: the task-phases and inbox-sync skills already drop `Quest`, `Book` and `Order` under the
+  flat shape, and task-phases step 3 still lists a recurring copy on its dossier's `Tasks` list. That
+  is the route order, so no skill needs a change.
+
 ### DEPLOY: feat/4958-flat-quest
 
-**Score:**
+In a life hub that declares the flat shape, Quinn now designs a quest as a story whose goals are task
+cards linked through `Dossier` ([#4958](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4958)).
+The route runs in the order of the story's `Tasks` list, and each goal opens with "Done when:" and keeps
+its 15-30 minute steps under `Objectives`. No XP or other game fields are added. Ian's manual places a
+quest that way. Hubs on the container tree keep the book/chapter model.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner of a flat hub can ask Quinn for a quest again without being given books, chapters and XP
+fields their vault has no place for.
+
+**Score:** 3
 
 #### Pull Request
 
