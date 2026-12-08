@@ -2,7 +2,59 @@
 
 ## [Unreleased]
 
-**6 / 8 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4952-logbook-time-of-writing · 20261208-195908Z
+
+A logbook entry that a session or skill writes about something happening in that session now carries
+the time of writing in its time property (#4952). Ian's manual extends the #4919 rule: there the
+session is the source, so its moment counts. An earlier event without a time stays empty, as before.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The owner of a life hub sees a time on every entry a session logs, not just a date. Their logbook
+reads in order within a day.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a logbook entry a session or skill writes carries its Time
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4957](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4957)
+
+---
+
+### DEPLOY: docs/4953-endpoint-folder-view · 20261208-194630Z
+
+In a life hub with the flat, question-driven shape, the information architect now shows an endpoint
+folder (one whose decision question is *None*) as a Bases view on its folder note, named after the
+folder, and keeps it collapsed in Obsidian's file explorer through one CSS snippet listing the endpoint
+paths ([#4953](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4953)). A folder of ~90 or ~500
+notes stays readable without subfolders, and no file moves, so no link breaks.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner on the flat shape sees a long endpoint folder as one table instead of a buried explorer
+list; a hub on the default container tree sees nothing change.
+
+**Score:** 2
+
+#### Pull Request
+
+An endpoint folder shows its notes as a view on its folder note, collapsed in the explorer
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4956](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4956)
+
+---
 
 ### DEPLOY: feat/4951-brainstorm-lands-at-start · 20261208-193050Z
 

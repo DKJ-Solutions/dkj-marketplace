@@ -195,7 +195,17 @@ he decides where something belongs and keeps the whole navigable.
     whose answers share one schema carries it once rather than a copy per subfolder, and a folder that
     holds only subfolders needs no `_rules.md`, having no notes to describe. The views live in **one
     `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
-    folder notes embed. **Not applicable under it**: *A store may place its rows beside a
+    folder notes embed. **An endpoint folder shows its notes as a view and is collapsed in the
+    explorer** (#4953). An endpoint is a folder whose decision question is *None*: notes land there
+    directly. Its folder note shows, under the decision question, the view of the shared `.base` named
+    after the folder (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note. One CSS snippet
+    lists the endpoint paths and hides their children in the file explorer
+    (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
+    and **a new endpoint folder is added to that snippet in the same turn as its view**. Only the screen
+    changes: no file moves, so path wikilinks and the skills that write there are unaffected. An endpoint
+    grows past one screen (measured in a consumer hub: one tasks folder held ~90 open notes, a yearly log
+    folder ~500), and splitting it into subfolders would break the flat shape and keep moving notes whose
+    state changes daily. **Not applicable under it**: *A store may place its rows beside a
     related row instead of in its own folder*, *A task card at a story is a chapter of its book*, *A book
     for cyclic work carries the year in its title*, *A book that continues a series carries one link*,
     *A folder note over subfolders gets one heading per subfolder*, *Every container shows its children
@@ -821,6 +831,15 @@ he decides where something belongs and keeps the whole navigable.
     consumer hub: the logbook schema had the field, yet 6 of 462 rows filled it, because the writers
     left it empty even where the source carried a timestamp, while the owner reads the exact time of an
     event as part of it.
+  - **An Update a session or skill writes about what happens now carries the time of writing** (#4952).
+    Where the event is the writing itself, or happens in the same session (a decision taken in the
+    conversation, an action the session performs, a note the owner dictates), the session is the
+    source and the moment of writing is its time, so the time property is filled with it, never left
+    empty. *Never the time the row was written* above still holds for an event that happened earlier
+    (a mail from yesterday, a task finished on another day). Empty stays only for an entry without a
+    time, or a whole-day one the owner fills in by hand. Measured in a consumer hub: the schema's
+    "empty for something without a time" was read as permission, so an entry a session wrote showed
+    only its date, and the owner asked why the log showed no time.
   - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
     `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
     sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
