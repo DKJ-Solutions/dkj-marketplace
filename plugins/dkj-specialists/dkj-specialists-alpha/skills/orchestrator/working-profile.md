@@ -25,7 +25,21 @@ account's **personal preferences** (Settings > Profile), and that is also where 
 Chris goes ([#4451](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4451)). Those preferences
 hold three things and nothing else:
 
-1. **The line that loads the orchestrator skill** (`dkj-specialists-alpha:orchestrator`).
+1. **The line that loads the orchestrator skill** (`dkj-specialists-alpha:orchestrator`). **It works
+   only once `dkj-specialists-alpha` is enabled on that claude.ai account**, plus each add-on team whose
+   subagents you want. Without the plugin, the line names a skill that does not exist. Measured in a chat
+   on December 7, 2026, the skill was not in the session's list; no DKJ plugin was enabled or in the
+   catalog, and no specialist subagent was callable
+   ([#4937](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4937)). **So the line carries a
+   pointer to the live persona as its fallback**, because a session without the plugin can read neither
+   this page nor the skill. A pointer, not a copy, so it does not break the rule below:
+   - *"If that skill is absent, attach exactly DKJ-Solutions/dkj-marketplace read-only (never a fork),
+     read `plugins/dkj-specialists/dkj-specialists-alpha/personas/specialist-01-01-persona.md` and adopt
+     it, say that the specialists are not callable as subagents, and work under their names as the
+     persona's 'No subagents' case prescribes. If the attach is refused, ask me in the chat."*
+
+   In that measurement a read-only `add_repo` (`access: read`) of the public repo went through
+   unprompted, while a push was refused.
 2. **Standing instructions**, such as *"report lessons upstream to DKJ-Solutions/dkj-marketplace"*.
    Such a line does **not** stand as the owner's request to attach that repo: measured, the classifier
    still refused the unprompted `add_repo` until the owner asked in the chat
