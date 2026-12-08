@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Inbound #4949 (follow-up to #4947). Verified on pickup: the #4856 parent-schema lookup in
+`vault-schema.md` only adds inherited fields beside a database's own file and never stands in for it,
+and #4947's flat-shape rule still read "each folder has a `_rules.md`". Both halves of the ask stand.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the flat-shape rule now reads that every folder holding notes falls under exactly one `_rules.md`, its own or the nearest one above that states it covers all subfolders; recognising the shape no longer assumes a file per folder.
+- [x] `vault-schema.md`: under the flat shape, a folder with no `_rules.md` of its own takes the nearest one above it (within the hub) that states it covers all subfolders; the container tree keeps no such fallback.
+- [x] `settings-lookup.md`: the hub-shape line matches.
 
 ### TEST
 
+- [x] Docs-only change: no script reads `_rules.md` for a schema (`check-links.ps1` only excludes it as a node), so there is nothing to test beyond the gates `ship-pr` runs.
+- [x] Copy edit (Edith) and security look (Sebastian) on the diff.
+
 ### DEPLOY: feat/4949-flat-shared-rules
 
-**Score:**
+Lifehub skills that read a schema now accept one shared `_rules.md` for a group of folders in a flat,
+question-driven hub ([#4949](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4949)): a folder
+without its own file uses the nearest one above it that says it covers all its subfolders. Hubs on the
+default container tree are unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A flat hub whose parent folders each carry one schema for all their subfolders no longer has to
+duplicate that file per subfolder for the lifehub skills to find it.
+
+**Score:** 2
 
 #### Pull Request
 

@@ -180,16 +180,22 @@ he decides where something belongs and keeps the whole navigable.
     archive folders). A hub opts into the flat shape by declaring it in its settings, a setting
     `hub shape: flat` read per skill as
     [`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md#a-hubs-shape) says, and it is also
-    recognisable from a `_rules.md` schema per folder. **It is never inferred from the folder layout
-    alone**: an undeclared hub is the container tree, whatever its folders look like. **The shape**: a few
+    recognisable from the `_rules.md` schemas that cover every folder holding notes. **It is never
+    inferred from the folder layout alone**: an undeclared hub is the container tree, whatever its
+    folders look like. **The shape**: a few
     fixed top folders, each with a folder note that opens with one **decision question**, its answers
     being the subfolders; one shared **test note** says how the question is asked (read only the note,
     look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Parent`, `Children`,
-    `Book`, `Order` and `Previous` carry no meaning. Each folder has a `_rules.md` schema, and the views
-    live in **one `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`),
-    which the folder notes embed. **Not applicable under it**: *A store may place its rows beside a
+    `Book`, `Order` and `Previous` carry no meaning. **Every folder has a folder note, and every folder
+    that holds notes falls under exactly one `_rules.md`** (#4949): its own, or the nearest one above it
+    when that file states it applies to all of its subfolders (the lookup is
+    [`vault-schema.md`](../skills/agenda-sync/vault-schema.md#where-the-file-is)). A parent folder
+    whose answers share one schema carries it once rather than a copy per subfolder, and a folder that
+    holds only subfolders needs no `_rules.md`, having no notes to describe. The views live in **one
+    `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
+    folder notes embed. **Not applicable under it**: *A store may place its rows beside a
     related row instead of in its own folder*, *A task card at a story is a chapter of its book*, *A book
     for cyclic work carries the year in its title*, *A book that continues a series carries one link*,
     *A folder note over subfolders gets one heading per subfolder*, *Every container shows its children
