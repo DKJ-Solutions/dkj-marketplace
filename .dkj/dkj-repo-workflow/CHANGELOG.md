@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**7 / 9 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4952-logbook-time-of-writing · 20261208-195908Z
+
+A logbook entry that a session or skill writes about something happening in that session now carries
+the time of writing in its time property (#4952). Ian's manual extends the #4919 rule: there the
+session is the source, so its moment counts. An earlier event without a time stays empty, as before.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The owner of a life hub sees a time on every entry a session logs, not just a date. Their logbook
+reads in order within a day.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a logbook entry a session or skill writes carries its Time
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4957](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4957)
+
+---
 
 ### DEPLOY: docs/4953-endpoint-folder-view · 20261208-194630Z
 
