@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**4 / 6 minor entries** <!-- pending-tally -->
+**5 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4949-flat-shared-rules · 20261208-164959Z
+
+Lifehub skills that read a schema now accept one shared `_rules.md` for a group of folders in a flat,
+question-driven hub ([#4949](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4949)): a folder
+without its own file uses the nearest one above it that says it covers all its subfolders. Hubs on the
+default container tree are unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A flat hub whose parent folders each carry one schema for all their subfolders no longer has to
+duplicate that file per subfolder for the lifehub skills to find it.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: in a flat hub, one parent _rules.md may cover all subfolders
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4950](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4950)
+
+---
 
 ### DEPLOY: feat/4947-flat-hub-shape · 20261208-153553Z
 
