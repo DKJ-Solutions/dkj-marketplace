@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**3 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4941-update-plugins-moves-asana-pin · 20261208-105840Z
+
+Running `update-plugins` in a BWJ store now also moves the store's Asana workflows to the release the
+plugins run, and ships that change as a pull request that merges on green. Until now the pin had to be
+moved by hand after every release, and it was missed twice, so colleagues on the Asana board read
+outdated closed messages ([#4941](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4941)). It only
+acts on a clean trunk, leaves a workflow that differs from its template to the maintainer, and
+`-SkipScriptsPin` leaves it out.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+update-plugins moves a bwj store's Asana scripts pin and ships it
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #4946](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4946)
+
+---
 
 ### DEPLOY: fix/4944-target-mirror-label · 20261208-103750Z
 
