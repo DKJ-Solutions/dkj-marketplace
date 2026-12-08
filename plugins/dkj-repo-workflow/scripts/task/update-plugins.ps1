@@ -886,7 +886,13 @@ function Invoke-ScriptsPinStep {
     $name = "fix/asana-scripts-pin-$($version -replace '\.', '-')"
     $local = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'rev-parse', '--verify', '--quiet', "refs/heads/$name") -DiscardStderr
     $remote = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'ls-remote', '--heads', 'origin', $name) -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
-    if ($local.ExitCode -eq 0 -or ($remote.ExitCode -eq 0 -and @(@($remote.Output) | Where-Object { "$_".Trim() }).Count -gt 0)) {
+    # Only a POSITIVE measured 0 rules a remote branch out: an origin that did not answer is not asked again
+    # by cutting one (#2081).
+    if (-not ((Test-NativeExitMeasured -Capture $remote) -and $remote.ExitCode -eq 0)) {
+        Write-Host "  not moved -- origin could not be asked whether '$name' exists ($(Get-NativeExitLabel -Capture $remote)). Re-run when it answers." -ForegroundColor Yellow
+        return 'skipped'
+    }
+    if ($local.ExitCode -eq 0 -or @(@($remote.Output) | Where-Object { "$_".Trim() }).Count -gt 0) {
         Write-Host "  not moved -- '$name' already exists, so an earlier run's PR for this pin is likely still open." -ForegroundColor Yellow
         return 'skipped'
     }
