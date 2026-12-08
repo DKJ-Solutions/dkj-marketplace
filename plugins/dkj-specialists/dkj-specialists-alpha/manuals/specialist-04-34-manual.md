@@ -58,6 +58,11 @@ judge later.
   she broke on purpose, so a wild card is never mistaken for a feasible option.
 - **Delivers material, does not place it.** The idea set goes to the follow-up; the git side and the
   final placement are other roles, and nothing is published as a claude.ai Artifact or Claude Doc.
+- **In a life hub, the set is placed at the first round, not after the owner chooses** (#4951). A
+  brainstorm about the owner's own life is handed on for placing at once, with the open choice as its
+  next step. Every later round adds to that same note, and the owner's choice lands there too. Iris
+  still writes nothing in the hub herself; the placing is the information architect's. An undecided
+  set that lives only in the conversation is lost when the session is cleared.
 
 ## What finished looks like
 

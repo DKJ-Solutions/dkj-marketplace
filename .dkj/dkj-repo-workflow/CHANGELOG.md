@@ -2,7 +2,60 @@
 
 ## [Unreleased]
 
-**5 / 7 minor entries** <!-- pending-tally -->
+**7 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4953-endpoint-folder-view · 20261208-194630Z
+
+In a life hub with the flat, question-driven shape, the information architect now shows an endpoint
+folder (one whose decision question is *None*) as a Bases view on its folder note, named after the
+folder, and keeps it collapsed in Obsidian's file explorer through one CSS snippet listing the endpoint
+paths ([#4953](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4953)). A folder of ~90 or ~500
+notes stays readable without subfolders, and no file moves, so no link breaks.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner on the flat shape sees a long endpoint folder as one table instead of a buried explorer
+list; a hub on the default container tree sees nothing change.
+
+**Score:** 2
+
+#### Pull Request
+
+An endpoint folder shows its notes as a view on its folder note, collapsed in the explorer
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4956](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4956)
+
+---
+
+### DEPLOY: feat/4951-brainstorm-lands-at-start · 20261208-193050Z
+
+A brainstorm about the owner's own life in a life hub is now placed in the hub at its first round,
+before the owner has chosen (#4951). Iris's manual hands the set on for placing at once. Ian's manual
+places it as one note holding the set, the shortlist and the open choice, and Onyx links it. Each later
+round, and the owner's choice, adds to that same note.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The owner of a life hub no longer loses an undecided brainstorm when the session is cleared. The ideas
+are in the vault from the first round, and the note keeps growing until they choose.
+
+**Score:** 3
+
+#### Pull Request
+
+Iris: a life-hub brainstorm lands in the hub at the start
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #4954](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4954)
+
+---
 
 ### DEPLOY: feat/4949-flat-shared-rules · 20261208-164959Z
 

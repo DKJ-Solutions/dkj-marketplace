@@ -195,7 +195,17 @@ he decides where something belongs and keeps the whole navigable.
     whose answers share one schema carries it once rather than a copy per subfolder, and a folder that
     holds only subfolders needs no `_rules.md`, having no notes to describe. The views live in **one
     `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
-    folder notes embed. **Not applicable under it**: *A store may place its rows beside a
+    folder notes embed. **An endpoint folder shows its notes as a view and is collapsed in the
+    explorer** (#4953). An endpoint is a folder whose decision question is *None*: notes land there
+    directly. Its folder note shows, under the decision question, the view of the shared `.base` named
+    after the folder (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note. One CSS snippet
+    lists the endpoint paths and hides their children in the file explorer
+    (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
+    and **a new endpoint folder is added to that snippet in the same turn as its view**. Only the screen
+    changes: no file moves, so path wikilinks and the skills that write there are unaffected. An endpoint
+    grows past one screen (measured in a consumer hub: one tasks folder held ~90 open notes, a yearly log
+    folder ~500), and splitting it into subfolders would break the flat shape and keep moving notes whose
+    state changes daily. **Not applicable under it**: *A store may place its rows beside a
     related row instead of in its own folder*, *A task card at a story is a chapter of its book*, *A book
     for cyclic work carries the year in its title*, *A book that continues a series carries one link*,
     *A folder note over subfolders gets one heading per subfolder*, *Every container shows its children
@@ -587,6 +597,13 @@ he decides where something belongs and keeps the whole navigable.
   onto a list such as *Topics for later* in its parent's text, and the dossier is **archived, not
   deleted**, so the step can be undone. **A dossier that embeds a table or view** is not
   empty however few words it carries. A person page is no dossier and lives outside this rule (#4819). Roots and overview layers keep the rule above.
+- **A brainstorm about the owner's life is placed at its first round, not after the choice** (#4951).
+  When the concept developer (Iris, core team) delivers an idea set about the owner's own life, Ian
+  places it as a note straight away, before the owner has chosen. The note holds the full set, the
+  shortlist and the open choice as its next step, with a log line for it, and the ontologist (Onyx)
+  links it. A later round adds to the same note, never a new one, and the owner's choice lands there
+  too. Measured in a consumer hub: a first round of seven ideas and a shortlist existed only in the
+  conversation when the owner asked where the note was, and a cleared session would have lost it.
 - **A reference catalog holds what recurs, never a dated one-off** (#4503). Where the hub keeps a
   catalog database beside its dossiers (a list of things to do, places or events the owner can pick
   from, which is not about the owner the way a dossier is), and builds it as a tree like the dossiers,
