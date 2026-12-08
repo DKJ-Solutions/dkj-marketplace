@@ -62,7 +62,9 @@
 
     NO TIMING LINE. From #3659 the dispatcher ended its systemMessage with a line timing the prep steps
     and the slowest checks. The owner retired it (Dave, November 13, 2026): what a session start shows
-    the person is the release check's line and the dev-preview hook's server ports, and nothing else.
+    the person is the release check's line, the dev-preview hook's server ports and, since #4942, a
+    one-line count of the [ERROR] lines the checks reported (sessioncheck-summary.ps1, dot-sourced
+    below; the full text stays in additionalContext, and zero errors add no line).
     A slow start still shows up -- a check past the deadline is named in additionalContext -- and the
     timing can be re-measured by running this script by hand. The spinner text while this runs is
     hooks.json's statusMessage.
@@ -89,6 +91,8 @@ Set-StrictMode -Version Latest
 function Format-DispatchSafeText([string]$Text) {
     return ((((($Text) -replace '\s+', ' ') -replace '\p{C}', '') -replace '\[', '(') -replace '\]', ')').Trim()
 }
+
+. (Join-Path $PSScriptRoot 'sessioncheck-summary.ps1') -LibraryOnly
 
 $system  = New-Object System.Collections.Generic.List[string]
 $context = New-Object System.Collections.Generic.List[string]
@@ -196,6 +200,12 @@ try {
     # Checks may still be running on the pool, and Close() would wait on them.
     $exitHard = $true
 }
+
+# The person-visible [ERROR] count over everything the checks reported (#4942). A failure costs the line only.
+try {
+    $errLine = Get-SessionErrorSummaryLine -Text ($context -join "`n") -Source 'dkj-repo-workflow'
+    if ($errLine) { $system.Add($errLine) }
+} catch { }
 
 if ($system.Count -gt 0 -or $context.Count -gt 0) {
     $payload = [ordered]@{}

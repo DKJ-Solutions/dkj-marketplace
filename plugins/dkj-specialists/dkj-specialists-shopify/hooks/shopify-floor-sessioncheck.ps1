@@ -4,6 +4,10 @@
     a second, hand-written guard is still registered beside the shipped one.
 
 .DESCRIPTION
+    OUTPUT WRAPPED (#4942): its hooks.json entry pipes this script's output through sessioncheck-summary.ps1,
+    which keeps the text as additionalContext and adds a one-line [ERROR] count the person sees (a plain
+    hook's stdout reaches the model only).
+
     The guard beside this file has three rules. Two of them need nothing from the repo -- a theme
     publish and a theme delete are refused whatever the configuration. The third, a push aimed at the
     LIVE theme, has two triggers and only one of them is self-declaring:

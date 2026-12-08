@@ -39,21 +39,41 @@
 
 ### PLAN
 
+#### The decision being built
+
+#4942, decided by the owner on December 8, 2026 (option 1): the session checks add a one-line
+`systemMessage` summary of their `[ERROR]` count that the person sees, covering every session-check
+ERROR. Option 3 (moving the Asana pin automatically) stays with #4941.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `sessioncheck-summary.ps1`: a function counting `[ERROR]` lines plus a stdin wrapper that emits SessionStart JSON. Four byte-identical copies, one per plugin whose hook uses it (dkj-repo-workflow, -bwj, developers, shopify).
+- [x] `sessioncheck-dispatch.ps1` adds the count over all its checks' output to its systemMessage, and its docstring names the new line.
+- [x] The three standalone checks (closed-message, roster, shopify-floor) pipe through their plugin's copy in `hooks.json`, and each docstring says why.
 
 ### TEST
 
+- [x] `sessioncheck-dispatch.tests.ps1` (98 asserts) covers: the dispatcher with and without `[ERROR]` lines and alongside release-freshness's own systemMessage; the wrapper on blank stdin, without ERROR, with ERROR and passing JSON through; ASCII purity; the identical copies; and the three hooks.json wirings.
+- [x] `hook-stdin-guard.tests.ps1` (73) and `hook-fail-closed.tests.ps1` (52) pass with the new hook file in place.
+
 ### DEPLOY: feat/4942-session-error-summary
 
-**Score:**
+Session checks now show the person a one-line count of their `[ERROR]` findings
+([#4942](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4942)). Until now those lines reached
+only the model's session context, so a stale Asana workflow pin was reported at every session start
+and still went unseen. The full report stays in the session context. The new line appears only when
+there is at least one error, and it comes from the workflow dispatcher and from each standalone
+check: the bwj closed-message check, the developers' roster check and the shopify floor check.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A maintainer running these plugins sees, at session start, that a check found something to act on,
+without having to ask the session.
+
+**Score:** 3
 
 #### Pull Request
 
 Session checks show the person a one-line [ERROR] summary
-
