@@ -55,7 +55,8 @@ The open point of the issue is settled as the hub setting `endpoint snippet`, pa
 
 - [x] `scripts/tests/vault-check.tests.ps1`: a flat hub with a good endpoint, a wrong view name, a dead
   `.base`, a missing folder note and a view in a code fence; snippet missing, stale and case mismatch;
-  the three refusals; nothing written. 30 passed, 0 failed.
+  a case variant beside the right path, a commented-out line, two leaf flat roots; the three refusals;
+  nothing written. 31 passed, 0 failed.
 
 ### DEPLOY: feat/4955-endpoint-folder-check
 

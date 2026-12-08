@@ -132,7 +132,7 @@ try {
     Write-Note $v 'Mine/Log/Log.md' "# None`n![[Mine.base#Other]] ![[Gone.base#Log]]`n"
     New-Item -ItemType Directory -Path (Join-Path $v 'Mine\Plans\Empty') -Force | Out-Null
     Write-Note $v 'Mine/.hidden/x.md' "# not walked`n"
-    Write-Note $v '.obsidian/snippets/endpoints.css' ":is(.nav-folder-title, .tree-item-self):is([data-path=`"Mine/Plans/Tasks`"], [data-path=`"Mine/log`"], [data-path='Mine/Old'])`n  + :is(.nav-folder-children, .tree-item-children) { display: none; }`n"
+    Write-Note $v '.obsidian/snippets/endpoints.css' ":is(.nav-folder-title, .tree-item-self):is([data-path=`"Mine/Plans/Tasks`"], [data-path=`"Mine/log`"], [data-path=`"Mine/Log`"], [data-path='Mine/Old'])`n/* [data-path=`"Mine/Plans/Ideas`"] */`n  +:is(.nav-folder-children, .tree-item-children) { display: none; }`n"
     $before = Get-Snapshot $v
 
     $r = Invoke-Checker @('-VaultRoot', $v)
@@ -146,8 +146,11 @@ try {
     Assert-Equal 'summary: 0 dead link(s), 6 orphan(s), 4 endpoint folder(s), 3 without a view' (@($r.Lines)[-1]) 'the summary counts endpoints and missing views'
 
     $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine', '-EndpointSnippet', '.obsidian/snippets/endpoints.css')
-    Assert-Equal 'endpoint-snippet-missing: Mine/Log | endpoint-snippet-missing: Mine/Plans/Empty | endpoint-snippet-missing: Mine/Plans/Ideas' (Get-Found $r 'endpoint-snippet-missing') 'an endpoint absent from the snippet is missing; a case mismatch does not collapse it'
-    Assert-Equal 'endpoint-snippet-stale: Mine/log | endpoint-snippet-stale: Mine/Old' (Get-Found $r 'endpoint-snippet-stale') 'a listed path that is no endpoint folder is stale, in either quote style'
+    Assert-Equal 'endpoint-snippet-missing: Mine/Plans/Empty | endpoint-snippet-missing: Mine/Plans/Ideas' (Get-Found $r 'endpoint-snippet-missing') 'an endpoint absent from the snippet is missing; a commented-out line does not count'
+    Assert-Equal 'endpoint-snippet-stale: Mine/log | endpoint-snippet-stale: Mine/Old' (Get-Found $r 'endpoint-snippet-stale') 'a listed path that is no endpoint folder is stale, in either quote style; a case variant beside the right path is kept apart'
+
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine/Plans/Tasks,Mine/Log')
+    Assert-Equal 'endpoint-view: Mine/Log' (Get-Found $r 'endpoint-view') 'a comma list of flat roots, each a leaf folder and so an endpoint itself'
     Assert-Equal $before (Get-Snapshot $v) 'the endpoint check changes nothing'
 
     $r = Invoke-Checker @('-VaultRoot', $v, '-EndpointSnippet', '.obsidian/snippets/endpoints.css')

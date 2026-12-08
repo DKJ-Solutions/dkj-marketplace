@@ -304,8 +304,10 @@ if ($flatRoots.Count -gt 0) {
         if (-not $hasView) { $endpointNoView += $ep }
     }
     if ($snippetRel -ne '') {
-        $css = [System.IO.File]::ReadAllText((Join-Path $root $snippetRel))
-        $listed = @([regex]::Matches($css, 'data-path\s*=\s*["'']([^"'']*)["'']') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        # A commented-out selector collapses nothing, so CSS comments are dropped first. -CaseSensitive:
+        # 'Mine/Log' and 'Mine/log' are two selectors, and only one of them can match the folder.
+        $css = [regex]::Replace([System.IO.File]::ReadAllText((Join-Path $root $snippetRel)), '(?s)/\*.*?\*/', '')
+        $listed = @([regex]::Matches($css, 'data-path\s*=\s*["'']([^"'']*)["'']') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
         $snippetMissing = @($endpoints | Where-Object { $listed -cnotcontains $_ })
         $snippetStale = @($listed | Where-Object { $endpoints -cnotcontains $_ })
     }
