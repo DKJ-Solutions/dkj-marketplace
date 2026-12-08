@@ -57,7 +57,16 @@ A writer looks in two places, in this order, and takes the first file it finds (
    `.claude/rules/<name>.md`, or the repo's own lens), beside the settings folder `settings-lookup.md`
    describes, holding **one file per database, named `<database title>.md`**.
 
-Where neither holds a file for that database, there is no schema.
+Where neither holds a file for that database, there is no schema, with one exception.
+
+**In a flat hub, a folder's schema may sit above it** (#4949). Under the flat, question-driven shape
+([`settings-lookup.md`](settings-lookup.md#a-hubs-shape)), a folder that holds notes and has no
+`_rules.md` of its own takes the nearest `_rules.md` above it (the walk stops at the hub's root folder
+and never reads past it) when that file states it applies to all of its subfolders, and reads it as its
+own schema, as step 1 would have. That file is then the folder's schema, so it is not read a second time
+as a parent schema (below); the parent schema is the nearest `_rules.md` above it. A parent file that
+makes no such statement is no stand-in, and the folder has no schema. In the container tree, the default
+shape, there is no such fallback: a database's schema is what steps 1 and 2 find, or none.
 
 **A parent schema sits above it** (#4856). Besides the file it takes, the writer also reads the nearest
 `_rules.md` **above** the database folder, within the hub or vault and no further. The consumer puts one
