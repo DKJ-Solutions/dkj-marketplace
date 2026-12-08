@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Inbound #4951 (owner's decision, 2026-12-08): a life-hub brainstorm is placed in the hub at its first
+round, not after the owner chooses. The "place in the hub" chain itself lives in the consumer's lens,
+so the source change is the two manuals that own the step.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Iris's manual (04-34): a hard rule saying that in a life hub, the set is handed on for placing at
+  the first round, later rounds add to the same note, and Iris still does not write in the hub.
+- [x] Ian's manual (04-03): a placing rule beside *A dossier exists only once something is in it*
+  saying the note is placed straight away (set, shortlist, open choice, log line), Onyx links it, and
+  later rounds and the choice add to it.
 
 ### TEST
 
+- [x] Docs only; the gates run in `ship-pr`.
+
 ### DEPLOY: feat/4951-brainstorm-lands-at-start
 
-**Score:**
+A brainstorm about the owner's own life in a life hub is now placed in the hub at its first round,
+before the owner has chosen (#4951). Iris's manual hands the set on for placing at once. Ian's manual
+places it as one note holding the set, the shortlist and the open choice, and Onyx links it. Each later
+round, and the owner's choice, adds to that same note.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner of a life hub no longer loses an undecided brainstorm when the session is cleared. The ideas
+are in the vault from the first round, and the note keeps growing until they choose.
+
+**Score:** 3
 
 #### Pull Request
 
