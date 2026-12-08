@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**9 / 11 minor entries** <!-- pending-tally -->
+**10 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4958-flat-quest · 20261208-202139Z
+
+In a life hub that declares the flat shape, Quinn now designs a quest as a story whose goals are task
+cards linked through `Dossier` ([#4958](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4958)).
+The route runs in the order of the story's `Tasks` list, and each goal opens with "Done when:" and keeps
+its 15-30 minute steps under `Objectives`. No XP or other game fields are added. Ian's manual places a
+quest that way. Hubs on the container tree keep the book/chapter model.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The owner of a flat hub can ask Quinn for a quest again without being given books, chapters and XP
+fields their vault has no place for.
+
+**Score:** 3
+
+#### Pull Request
+
+Quinn: a quest in a flat vault is a story whose goals are tasks linked through Dossier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4959](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4959)
+
+---
 
 ### DEPLOY: feat/4955-endpoint-folder-check · 20261208-200830Z
 
