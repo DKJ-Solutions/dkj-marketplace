@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4942-session-error-summary · 20261208-101847Z
+
+Session checks now show the person a one-line count of their `[ERROR]` findings
+([#4942](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4942)). Until now those lines reached
+only the model's session context, so a stale Asana workflow pin was reported at every session start
+and still went unseen. The full report stays in the session context. The new line appears only when
+there is at least one error, and it comes from the workflow dispatcher and from each standalone
+check: the bwj closed-message check, the developers' roster check and the shopify floor check.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer running these plugins sees, at session start, that a check found something to act on,
+without having to ask the session.
+
+**Score:** 3
+
+#### Pull Request
+
+Session checks show the person a one-line [ERROR] summary
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #4943](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4943)
+
+---
 
 ### DEPLOY: docs/4938-profile-measured-clause · 20261208-084559Z
 
