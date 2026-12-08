@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Inbound #4937: the claude.ai preference line that loads `dkj-specialists-alpha:orchestrator` names no
+prerequisite and no fallback. Verified: `working-profile.md` item 1 named only the skill, and
+`SKILL.md` has no word on the skill being absent (it cannot: an absent skill is never read). So the
+fallback goes into the preference line the page recommends, which is the one text such a session loads.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `working-profile.md`, item 1 under "In a claude.ai or desktop chat": the prerequisite (the plugin
+  enabled on the account), the December 7 measurement, and a fallback sentence for the preference line
+  itself (read-only attach of the public repo, read and adopt the persona, say subagents are absent).
+- [x] Copy edit (Edith #17) and security look (Sebastian #23) on the diff; findings applied.
 
 ### TEST
 
+- [x] Doc-only change; the gates run through `ship-pr`.
+
 ### DEPLOY: docs/4937-profile-plugin-prereq
 
-**Score:**
+The working-profile page now says that the claude.ai preference line loading Chris works only once
+`dkj-specialists-alpha` is enabled on that account, and gives a fallback sentence to put in the line
+itself: attach `DKJ-Solutions/dkj-marketplace` read-only, read and adopt Chris's persona, and say the
+specialists are not callable as subagents
+([#4937](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4937)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A chat user whose account lacks the plugin gets a working Chris instead of a preference line naming a
+skill that does not exist.
+
+**Score:** 2
 
 #### Pull Request
 
