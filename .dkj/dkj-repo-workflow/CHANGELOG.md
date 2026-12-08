@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4944-target-mirror-label · 20261208-103750Z
+
+A BWJ store session that filed a `bwj` issue here with a plain `gh issue create` was never stopped, so
+the issue reached the tracker with no `## Why bwj` section and BWJ's Asana board got no card (#4941). The
+two reach-label guards now judge each call against its target repo's label, so that call is refused until
+the section is written, and the refusal points at report-issue's card steps.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store session that files a `bwj` issue on dkj-marketplace is now held to the `## Why bwj` section and
+told to make the Asana card. Until now nothing stopped that filing, so the colleague following the label
+never got a card.
+
+**Score:** 2
+
+#### Pull Request
+
+Reach-label guards judge the target repo's mirror label, not the session's
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4945](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4945)
+
+---
 
 ### DEPLOY: feat/4942-session-error-summary · 20261208-101847Z
 
