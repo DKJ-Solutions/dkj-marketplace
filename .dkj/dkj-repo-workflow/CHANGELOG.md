@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**8 / 10 minor entries** <!-- pending-tally -->
+**9 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4955-endpoint-folder-check · 20261208-200830Z
+
+In a life hub with the flat, question-driven shape, `vault-check` now also reports an endpoint folder
+whose folder note shows no view of the shared `.base`, and, given the hub's `endpoint snippet`, an
+endpoint missing from the CSS snippet that collapses it in the file explorer, or a snippet line that is
+no endpoint any more ([#4955](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4955)). A
+forgotten line no longer shows up only as an expanded folder of hundreds of notes.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** 1
+
+#### Pull Request
+
+vault-check reports an endpoint folder without its view or its collapse-snippet line
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4960](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4960)
+
+---
 
 ### DEPLOY: feat/4952-logbook-time-of-writing · 20261208-195908Z
 

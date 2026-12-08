@@ -30,8 +30,19 @@
         strong link counts only when it resolves, and a strong link into a node may come from any
         note in the vault. A link from a note to itself does not count.
 
+      - endpoint-view / endpoint-snippet-missing / endpoint-snippet-stale (#4955), only with
+        -FlatRoot, for a hub that declares the flat, question-driven shape. An endpoint folder is a
+        folder under a flat root with no subfolder of its own: its decision question is None, so it
+        has no answers. endpoint-view: its folder note (<folder>/<folder>.md) is missing or embeds no
+        view named after the folder from a .base file (![[<x>.base#<folder>]]). With
+        -EndpointSnippet, the CSS snippet that collapses endpoints in the file explorer is read for
+        its data-path="..." values: endpoint-snippet-missing names an endpoint not among them,
+        endpoint-snippet-stale a listed path that is no endpoint folder (any more). Paths compare
+        exactly, case included, as a CSS attribute selector does.
+
     Writes nothing. Exit 0 when the vault was read, whatever it found; exit 1 on a refusal (a vault
-    root that is not an absolute folder, a node folder that is not in it).
+    root that is not an absolute folder, a node or flat-root folder that is not in it, a snippet that
+    is not a file in it, or a snippet without a flat root).
 
 .PARAMETER VaultRoot
     The vault's absolute folder.
@@ -49,6 +60,14 @@
 .PARAMETER AllLinks
     Also check every wikilink in the body for a dead target, not only the two link properties.
 
+.PARAMETER FlatRoot
+    Vault-relative root folder(s) of the flat, question-driven shape, comma-separated. Pass it only
+    where the hub's settings declare 'hub shape: flat'; it turns on the endpoint-folder checks.
+
+.PARAMETER EndpointSnippet
+    Vault-relative path of the CSS snippet that collapses the endpoint folders (the hub's settings
+    name it as 'endpoint snippet', for example .obsidian/snippets/endpoints.css). Needs -FlatRoot.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File check-links.ps1 -VaultRoot 'D:\Vault' -NodeFolder 'Brein/Dossiers,Brein/Notities'
 #>
@@ -58,7 +77,9 @@ param(
     [string]$NodeFolder = '',
     [string]$StrongProperty = 'Sterke links',
     [string]$WeakProperty = 'Zwakke links',
-    [switch]$AllLinks
+    [switch]$AllLinks,
+    [string]$FlatRoot = '',
+    [string]$EndpointSnippet = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -83,19 +104,34 @@ foreach ($nf in $nodeFolders) {
     if ([System.IO.Path]::IsPathRooted($nf) -or ($nf -split '/') -contains '..') { Stop-Refused "node folder is not vault-relative: $nf" }
     if (-not (Test-Path -LiteralPath (Join-Path $root $nf) -PathType Container)) { Stop-Refused "node folder does not exist in the vault: $nf" }
 }
+$flatRoots = @($FlatRoot -split ',' | ForEach-Object { ConvertTo-VaultRel $_ } | Where-Object { $_ -ne '' })
+foreach ($fr in $flatRoots) {
+    if ([System.IO.Path]::IsPathRooted($fr) -or ($fr -split '/') -contains '..') { Stop-Refused "flat root is not vault-relative: $fr" }
+    if (-not (Test-Path -LiteralPath (Join-Path $root $fr) -PathType Container)) { Stop-Refused "flat root does not exist in the vault: $fr" }
+}
+$snippetRel = ConvertTo-VaultRel $EndpointSnippet
+if ($snippetRel -ne '') {
+    if ($flatRoots.Count -eq 0) { Stop-Refused "-EndpointSnippet needs -FlatRoot: the snippet is checked against the flat root's endpoint folders" }
+    if ([System.IO.Path]::IsPathRooted($snippetRel) -or ($snippetRel -split '/') -contains '..') { Stop-Refused "endpoint snippet is not vault-relative: $snippetRel" }
+    if (-not (Test-Path -LiteralPath (Join-Path $root $snippetRel) -PathType Leaf)) { Stop-Refused "endpoint snippet is not a file in the vault: $snippetRel" }
+}
 
 # Every file under the vault: the .md notes are read, every file can be a target. Dot-folders
 # (.obsidian, .git, .trash) and reparse points (a junction could lead outside the vault) are pruned
 # at the folder, so their contents are never walked.
 $fileList = New-Object System.Collections.Generic.List[object]
+# Every walked folder (vault-relative) -> whether it holds a walked subfolder; the endpoint check reads it.
+$hasSubfolder = @{}
 $pending = New-Object System.Collections.Generic.Stack[string]
 $pending.Push($root)
 while ($pending.Count -gt 0) {
     $dir = $pending.Pop()
+    $dirRel = if ($dir.Length -gt $root.Length) { $dir.Substring($root.Length + 1) -replace '\\', '/' } else { '' }
+    $hasSubfolder[$dirRel] = $false
     foreach ($item in @(Get-ChildItem -LiteralPath $dir -Force)) {
         if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { continue }
         if ($item.PSIsContainer) {
-            if (-not $item.Name.StartsWith('.')) { $pending.Push($item.FullName) }
+            if (-not $item.Name.StartsWith('.')) { $pending.Push($item.FullName); $hasSubfolder[$dirRel] = $true }
             continue
         }
         $rel = $item.FullName.Substring($root.Length + 1) -replace '\\', '/'
@@ -241,6 +277,42 @@ foreach ($n in $notes) {
 $nodes = @($notes | Where-Object { Test-IsNode $_ })
 $orphans = @($nodes | Where-Object { -not $hasStrong.ContainsKey($_.Rel) } | ForEach-Object { $_.Rel } | Sort-Object)
 
+# The endpoint folders of a flat hub (#4955): a folder under a flat root with no subfolder of its own.
+$endpointNoView = @()
+$snippetMissing = @()
+$snippetStale = @()
+$endpoints = @()
+if ($flatRoots.Count -gt 0) {
+    $endpoints = @($hasSubfolder.Keys | Where-Object {
+            $k = $_
+            (-not $hasSubfolder[$k]) -and @($flatRoots | Where-Object { $k -eq $_ -or $k.StartsWith($_ + '/') }).Count -gt 0
+        } | Sort-Object)
+    $embedRx = New-Object System.Text.RegularExpressions.Regex('!\[\[([^\]\|#\^]*)#([^\]\|]*)(?:\|[^\]]*)?\]\]')
+    $byRel = @{}
+    foreach ($n in $notes) { $byRel[$n.Rel] = $n }
+    foreach ($ep in $endpoints) {
+        $leaf = Split-Path -Leaf $ep
+        $folderNote = "$ep/$leaf.md"
+        $hasView = $false
+        if ($byRel.ContainsKey($folderNote)) {
+            $body = (Split-Note ([System.IO.File]::ReadAllText($byRel[$folderNote].Full))).Body
+            foreach ($m in $embedRx.Matches($fenceRx.Replace($body, ''))) {
+                $hit = Get-Resolved $m.Groups[1].Value
+                if ($null -ne $hit -and $hit.ToLowerInvariant().EndsWith('.base') -and $m.Groups[2].Value.Trim() -ieq $leaf) { $hasView = $true; break }
+            }
+        }
+        if (-not $hasView) { $endpointNoView += $ep }
+    }
+    if ($snippetRel -ne '') {
+        # A commented-out selector collapses nothing, so CSS comments are dropped first. -CaseSensitive:
+        # 'Mine/Log' and 'Mine/log' are two selectors, and only one of them can match the folder.
+        $css = [regex]::Replace([System.IO.File]::ReadAllText((Join-Path $root $snippetRel)), '(?s)/\*.*?\*/', '')
+        $listed = @([regex]::Matches($css, 'data-path\s*=\s*["'']([^"'']*)["'']') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
+        $snippetMissing = @($endpoints | Where-Object { $listed -cnotcontains $_ })
+        $snippetStale = @($listed | Where-Object { $endpoints -cnotcontains $_ })
+    }
+}
+
 $scope = if ($nodeFolders.Count -gt 0) { $nodeFolders -join ', ' } else { 'the whole vault' }
 Write-Host 'vault-check: read-only (nothing is changed)'
 Write-Host "  $($notes.Count) note(s) read, $($nodes.Count) node(s) under $scope, $strongCount strong and $weakCount weak link(s)"
@@ -248,5 +320,13 @@ foreach ($d in ($dead | Sort-Object From, Target)) {
     Write-Host "dead: $(Format-Safe (Format-Node $d.From)) -> [[$(Format-Safe $d.Target)]] ($(Format-Safe $d.Where))"
 }
 foreach ($o in $orphans) { Write-Host "orphan: $(Format-Safe (Format-Node $o))" }
-Write-Host "summary: $($dead.Count) dead link(s), $($orphans.Count) orphan(s)"
+foreach ($e in $endpointNoView) { Write-Host "endpoint-view: $(Format-Safe $e)" }
+foreach ($e in $snippetMissing) { Write-Host "endpoint-snippet-missing: $(Format-Safe $e)" }
+foreach ($e in $snippetStale) { Write-Host "endpoint-snippet-stale: $(Format-Safe $e)" }
+$summary = "summary: $($dead.Count) dead link(s), $($orphans.Count) orphan(s)"
+if ($flatRoots.Count -gt 0) {
+    $summary += ", $($endpoints.Count) endpoint folder(s), $($endpointNoView.Count) without a view"
+    if ($snippetRel -ne '') { $summary += ", $($snippetMissing.Count) missing from and $($snippetStale.Count) stale in the snippet" }
+}
+Write-Host $summary
 exit 0
