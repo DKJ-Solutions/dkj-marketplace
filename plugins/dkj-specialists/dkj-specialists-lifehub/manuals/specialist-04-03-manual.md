@@ -597,6 +597,13 @@ he decides where something belongs and keeps the whole navigable.
   onto a list such as *Topics for later* in its parent's text, and the dossier is **archived, not
   deleted**, so the step can be undone. **A dossier that embeds a table or view** is not
   empty however few words it carries. A person page is no dossier and lives outside this rule (#4819). Roots and overview layers keep the rule above.
+- **A brainstorm about the owner's life is placed at its first round, not after the choice** (#4951).
+  When the concept developer (Iris, core team) delivers an idea set about the owner's own life, Ian
+  places it as a note straight away, before the owner has chosen. The note holds the full set, the
+  shortlist and the open choice as its next step, with a log line for it, and the ontologist (Onyx)
+  links it. A later round adds to the same note, never a new one, and the owner's choice lands there
+  too. Measured in a consumer hub: a first round of seven ideas and a shortlist existed only in the
+  conversation when the owner asked where the note was, and a cleared session would have lost it.
 - **A reference catalog holds what recurs, never a dated one-off** (#4503). Where the hub keeps a
   catalog database beside its dossiers (a list of things to do, places or events the owner can pick
   from, which is not about the owner the way a dossier is), and builds it as a tree like the dossiers,
