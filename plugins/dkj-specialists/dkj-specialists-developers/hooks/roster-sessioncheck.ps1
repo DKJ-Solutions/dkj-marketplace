@@ -5,6 +5,10 @@
     enabled plugins, and surfaces a blocking-signal summary if a specialist is missing.
 
 .DESCRIPTION
+    OUTPUT WRAPPED (#4942): its hooks.json entry pipes this script's output through sessioncheck-summary.ps1,
+    which keeps the text as additionalContext and adds a one-line [ERROR] count the person sees (a plain
+    hook's stdout reaches the model only).
+
     Runs in EVERY repo that has the plugin (consumers and the workshop itself). Unlike the consumer
     session check, the roster check runs LOCALLY: check-roster-sync.ps1 reads this repo's own settings
     chain (~/.claude/settings.json, .claude/settings.json, .claude/settings.local.json), the plugin

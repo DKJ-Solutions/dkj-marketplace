@@ -234,8 +234,88 @@ try {
     $env:LOCALAPPDATA = $prevLocal
 }
 
+# --- the person-visible [ERROR] summary (#4942) ----------------------------------------------------
+Write-Host ''
+Write-Host 'the [ERROR] summary line' -ForegroundColor Cyan
+$errTree = New-Tree -Label errsum -Files @{
+    'a-err-sessioncheck.ps1' = "Write-Host '[ERROR] a: first'`nWrite-Host 'a: fine'`nWrite-Host '  [ERROR] a: second, indented'`nWrite-Host 'not an [ERROR] mid-line'`n"
+    'b-json-sessioncheck.ps1' = "Write-Output '{${q}systemMessage${q}:${q}b shown to the user${q},${q}hookSpecificOutput${q}:{${q}hookEventName${q}:${q}SessionStart${q},${q}additionalContext${q}:${q}[ERROR] b: from a JSON check${q}}}'`nexit 0`n"
+}
+$r = Invoke-Dispatch -Dir $errTree
+if ($r.Json) {
+    $sys = @(([string]$r.Json.systemMessage) -split "`n")
+    Assert-Equal 'b shown to the user' $sys[0] 'release-freshness-style systemMessage stays first'
+    Assert-Equal 2 $sys.Count 'and the summary is one added line'
+    Assert-True ($sys[1] -match '^dkj-repo-workflow: 3 session-check error\(s\)') 'it counts [ERROR] lines at line start, indented ones and a JSON check''s included, not mid-line ones'
+    $ctx = [string]$r.Json.hookSpecificOutput.additionalContext
+    Assert-True ($ctx -match '\[ERROR\] a: first' -and $ctx -match 'a: fine') 'the full check text stays in additionalContext'
+} else {
+    Assert-True $false 'the error-summary run produced its JSON report'
+}
+$r = Invoke-Dispatch -Dir (New-Tree -Label errplain -Files @{ 'a-err-sessioncheck.ps1' = "Write-Host '[ERROR] only'`n" })
+Assert-True ($null -ne $r.Json -and [string]$r.Json.systemMessage -match '^dkj-repo-workflow: 1 session-check error') 'a plain check''s ERROR alone yields the summary as the only systemMessage'
+$r = Invoke-Dispatch -Dir (New-Tree -Label noerr -Files @{ 'a-ok-sessioncheck.ps1' = "Write-Host '[INFO] all well'`n" })
+Assert-True ($null -ne $r.Json -and -not $r.Json.PSObject.Properties['systemMessage']) 'no [ERROR] line: no systemMessage'
+
+# --- sessioncheck-summary.ps1, and its four identical copies ---------------------------------------
+Write-Host ''
+Write-Host 'sessioncheck-summary.ps1' -ForegroundColor Cyan
+$summaryCopies = @(
+    'plugins\dkj-repo-workflow\hooks',
+    'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\hooks',
+    'plugins\dkj-specialists\dkj-specialists-developers\hooks',
+    'plugins\dkj-specialists\dkj-specialists-shopify\hooks'
+) | ForEach-Object { Join-Path $RepoRoot (Join-Path $_ 'sessioncheck-summary.ps1') }
+$hashes = @($summaryCopies | ForEach-Object { if (Test-Path -LiteralPath $_) { (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash } else { 'missing' } })
+Assert-True (@($hashes | Where-Object { $_ -eq 'missing' }).Count -eq 0) 'all four plugins ship a copy'
+Assert-Equal 1 @($hashes | Select-Object -Unique).Count 'the four copies are byte-identical'
+Assert-True (-not ('sessioncheck-summary.ps1' -like '*-sessioncheck.ps1')) 'its name does not match the dispatcher''s discovery pattern'
+$Summary = $summaryCopies[0]
+. $Summary -LibraryOnly
+Assert-Equal '' (Get-SessionErrorSummaryLine -Text "[INFO] x`n[WARN] y" -Source 'p') 'the function returns nothing for zero errors'
+Assert-Equal '' (Get-SessionErrorSummaryLine -Text '' -Source 'p') 'and for empty text'
+Assert-True ((Get-SessionErrorSummaryLine -Text "[ERROR] x`n[ERROR] y" -Source 'p') -match '^p: 2 session-check error\(s\)') 'and one line with the count and source otherwise'
+
+function Invoke-Summary { param([string]$Stdin, [string]$Source = 'x')
+    $out = @($Stdin | & powershell -NoProfile -ExecutionPolicy Bypass -File $Summary -Source $Source 2>$null)
+    return [pscustomobject]@{ Code = $LASTEXITCODE; Text = (($out | ForEach-Object { "$_" }) -join "`n").Trim() }
+}
+$s = Invoke-Summary -Stdin ''
+Assert-True ($s.Code -eq 0 -and $s.Text -eq '') 'blank stdin: exit 0, no output'
+$s = Invoke-Summary -Stdin "[INFO] all well`nsecond"
+$j = $null; try { $j = $s.Text | ConvertFrom-Json } catch { }
+Assert-True ($s.Code -eq 0 -and $null -ne $j) 'text without ERROR: exit 0 and one JSON object'
+if ($j) {
+    Assert-Equal 'SessionStart' $j.hookSpecificOutput.hookEventName 'it is a SessionStart object'
+    Assert-Equal "[INFO] all well`nsecond" ([string]$j.hookSpecificOutput.additionalContext) 'the text is additionalContext as read'
+    Assert-True (-not $j.PSObject.Properties['systemMessage']) 'and carries no systemMessage'
+}
+$s = Invoke-Summary -Stdin "[ERROR] one`nfine`n[ERROR] two" -Source 'plug'
+$j = $null; try { $j = $s.Text | ConvertFrom-Json } catch { }
+Assert-True ($null -ne $j -and [string]$j.systemMessage -match '^plug: 2 session-check error\(s\)') 'two ERROR lines: systemMessage with the count and the source'
+Assert-True ($null -ne $j -and [string]$j.hookSpecificOutput.additionalContext -match '\[ERROR\] one') 'and the full text stays in additionalContext'
+$s = Invoke-Summary -Stdin '{"systemMessage":"kept"}'
+Assert-True ($s.Code -eq 0 -and $s.Text -eq '{"systemMessage":"kept"}') 'text that is already a JSON object passes through untouched'
+foreach ($c in $summaryCopies) { Assert-True (-not ((Get-Content -LiteralPath $c -Raw) -cmatch '[^\x00-\x7F]')) "$([System.IO.Path]::GetFileName((Split-Path (Split-Path $c)))) copy is pure ASCII" }
+
+# --- the three standalone hooks pipe through it ----------------------------------------------------
+Write-Host ''
+Write-Host 'standalone checks are wrapped' -ForegroundColor Cyan
+foreach ($pair in @(
+    @('plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\hooks', 'closed-message-sessioncheck.ps1', 'dkj-repo-workflow-bwj'),
+    @('plugins\dkj-specialists\dkj-specialists-developers\hooks', 'roster-sessioncheck.ps1', 'dkj-specialists-developers'),
+    @('plugins\dkj-specialists\dkj-specialists-shopify\hooks', 'shopify-floor-sessioncheck.ps1', 'dkj-specialists-shopify'))) {
+    $hj = Get-Content -LiteralPath (Join-Path $RepoRoot (Join-Path $pair[0] 'hooks.json')) -Raw | ConvertFrom-Json
+    $e = @(@($hj.hooks.SessionStart) | ForEach-Object { $_.hooks } | ForEach-Object { $_ } | Where-Object { $_.command -match [regex]::Escape($pair[1]) })
+    Assert-Equal 1 $e.Count "$($pair[1]) has one SessionStart entry"
+    if ($e.Count -eq 1) {
+        Assert-True ($e[0].command -match ([regex]::Escape($pair[1]) + '\\?"\s*\|\s*powershell .*sessioncheck-summary\.ps1\\?"\s+-Source ' + [regex]::Escape($pair[2]) + '$')) "$($pair[1]) is piped into the summary with -Source $($pair[2])"
+        Assert-True ([int]$e[0].timeout -ge 60) "$($pair[1]) keeps its timeout"
+    }
+}
+
 # --- the source ------------------------------------------------------------------------------------
-$raw = Get-Content -LiteralPath $Hook -Raw
+$raw =Get-Content -LiteralPath $Hook -Raw
 Assert-True (-not ($raw -cmatch '[^\x00-\x7F]')) 'sessioncheck-dispatch.ps1 is pure ASCII'
 
 foreach ($t in $script:trees) {
