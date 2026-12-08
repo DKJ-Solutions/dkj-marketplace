@@ -39,19 +39,46 @@
 
 ### PLAN
 
+#4944: a `bwj` issue filed on dkj-marketplace from a store session got no Asana card. Verified: both
+reach-label guards resolve the label from the SESSION's repo (`Get-ProjectMirrorLabel` on
+`CLAUDE_PROJECT_DIR`), so a store session (`minor`) never matched a `--label bwj` call at all. Route
+taken, of the two the issue named: the guards resolve the TARGET repo's label, from a by-name table in
+the lib (no new hook).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-mirror-gate.ps1`: `$script:AsanaMirrorFixedLabels` (`dkj-marketplace` and its retired name to
+  `bwj`) and `Get-RepoMirrorLabel -Repo -SessionLabel`.
+- [x] `guard-reach-reason.ps1`: calls collected under the session label plus the table's labels, each
+  judged only under its own repo's label; messages grouped per label; the refusal names report-issue
+  steps 2-3 for the card.
+- [x] `guard-asana-mirror.ps1`: each ref judged against its own repo's label, named beside the ref.
 
 ### TEST
 
+- [x] `guard-reach-reason.tests.ps1`: 67 passed, 0 failed. It covers a `bwj` create on dkj-marketplace
+  from a `minor` session, which is refused without `## Why bwj` and passes with it. `## Why minor` does
+  not satisfy it, `--label bwj` on a store is not judged, and a store `minor` call is still refused.
+- [x] `guard-asana-mirror.tests.ps1`: 86 passed, 0 failed, including an assert that the lib table agrees
+  with this repo's own `Get-AsanaMirrorLabel`.
+- [x] `check-plugin-integrity.ps1`: 0 errors.
+
 ### DEPLOY: fix/4944-target-mirror-label
 
-**Score:**
+A BWJ store session that filed a `bwj` issue here with a plain `gh issue create` was never stopped, so
+the issue reached the tracker with no `## Why bwj` section and BWJ's Asana board got no card (#4941). The
+two reach-label guards now judge each call against its target repo's label, so that call is refused until
+the section is written, and the refusal points at report-issue's card steps.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store session that files a `bwj` issue on dkj-marketplace is now held to the `## Why bwj` section and
+told to make the Asana card. Until now nothing stopped that filing, so the colleague following the label
+never got a card.
+
+**Score:** 2
 
 #### Pull Request
 

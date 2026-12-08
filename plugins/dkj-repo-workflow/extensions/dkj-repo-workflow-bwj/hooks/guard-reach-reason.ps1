@@ -16,8 +16,12 @@
     edit, the issue's current body, read through gh. A create with no body at all is refused, since it
     carries no reason either.
 
-    THE LABEL'S NAME is the project's mirror label (Get-ProjectMirrorLabel, #4665: Get-AsanaMirrorLabel, else Get-ReachLabel; the definition the
-    other two reach-label hooks use), defaulting to 'minor'.
+    THE LABEL'S NAME is the TARGET repo's mirror label, not the session's (#4944): Get-RepoMirrorLabel gives
+    the fixed label of a repo in its by-name table ('bwj' for dkj-marketplace, whichever repo the session
+    runs in), else the session project's own (Get-ProjectMirrorLabel, #4665: Get-AsanaMirrorLabel, else
+    Get-ReachLabel; the definition the other reach-label hooks use), defaulting to 'minor'. A call is judged
+    under the label its own repo takes, so a store session filing '--label bwj' on dkj-marketplace is held
+    to a '## Why bwj' section, and '--label bwj' on a store repo is not judged at all.
 
     IT FAILS OPEN, with a warning, the direction guard-asana-mirror chose for the same reason (#2482):
     a body it cannot read (gh absent, slow or logged out, a body file that is not there, a body on stdin,
@@ -72,14 +76,27 @@ if ($reach.ReadFailed) {
     [Console]::Error.WriteLine("guard-reach-reason: scripts\repo-config.ps1 could not be read -- judging against the default reach label '$label'.")
 }
 
-$calls = @(Get-ReachLabelInvocation -Command $command -ReachLabel $label)
-if ($calls.Count -eq 0) { exit 0 }
+# THE LABEL IS THE TARGET REPO'S, NOT THE SESSION'S (#4944). Calls are collected under the session's label
+# and under every fixed label of the table, each as a (call, matched label) pair; below, a pair is kept only
+# where its label is the one Get-RepoMirrorLabel gives the call's repo, so no call is judged twice.
+$pairs = @()
+foreach ($l in @(@($label) + @($script:AsanaMirrorFixedLabels.Values) | Select-Object -Unique)) {
+    foreach ($inv in @(Get-ReachLabelInvocation -Command $command -ReachLabel $l)) {
+        $pairs += [pscustomobject]@{ Call = $inv; Label = $l }
+    }
+}
+if ($pairs.Count -eq 0) { exit 0 }
 
 $deadline = [DateTime]::UtcNow.AddSeconds(25)
 $currentRepo = $null
 $refused = @()
 $unchecked = @()
-foreach ($c in $calls) {
+# Each finding keeps the label it was judged under (#4944); both helpers read $callLabel from the loop.
+function Add-Refused { param([string]$What) $script:refused += [pscustomobject]@{ What = $What; Label = $callLabel } }
+function Add-Unchecked { param([string]$What) $script:unchecked += [pscustomobject]@{ What = $What; Label = $callLabel } }
+foreach ($pair in $pairs) {
+    $c = $pair.Call
+    $callLabel = $pair.Label
     $nwo = [string]$c.Repo
     # A --repo given as a variable is unknown, never the checkout's own repo (#4293): left empty, it reads
     # as 'repo unknown' below.
@@ -95,54 +112,61 @@ foreach ($c in $calls) {
         $nwo = $currentRepo
     }
     $what = if ($c.Kind -eq 'create') { 'the new issue' } else { (@($c.Numbers) | ForEach-Object { "#$_" }) -join ', ' }
-    if ($nwo -notmatch '\A([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+)\z') { $unchecked += "$what (repo unknown)"; continue }
+    if ($nwo -notmatch '\A([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+)\z') { Add-Unchecked "$what (repo unknown)"; continue }
     $owner = $Matches[1]
     $name = $Matches[2]
     if ($script:AsanaMirrorAdmittedRepos -notcontains $name.ToLowerInvariant()) { continue }
+    # Not this repo's label: judged under the other pair, or not at all (--label bwj on a store repo).
+    if ($callLabel -ine (Get-RepoMirrorLabel -Repo $name -SessionLabel $label)) { continue }
     if ($c.Kind -eq 'create') { $what = "a new issue on $nwo" } else { $what = (@($c.Numbers) | ForEach-Object { "$nwo#$_" }) -join ', ' }
 
     switch ($c.BodySource) {
         'inline' {
-            if (Test-ReachReasonSection -Body $c.Body -ReachLabel $label) { break }
-            if ($c.BodyDynamic) { $unchecked += "$what (body built at run time)" } else { $refused += $what }
+            if (Test-ReachReasonSection -Body $c.Body -ReachLabel $callLabel) { break }
+            if ($c.BodyDynamic) { Add-Unchecked "$what (body built at run time)" } else { Add-Refused $what }
         }
-        'elsewhere' { $unchecked += "$what (body from a template, the browser or an editor)" }
+        'elsewhere' { Add-Unchecked "$what (body from a template, the browser or an editor)" }
         'file' {
             $path = if ([System.IO.Path]::IsPathRooted($c.BodyFile)) { $c.BodyFile } else { Join-Path $projectDir $c.BodyFile }
-            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $unchecked += "$what (body file not found)"; break }
-            if (-not (Test-ReachReasonSection -Body ([System.IO.File]::ReadAllText($path)) -ReachLabel $label)) { $refused += $what }
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Add-Unchecked "$what (body file not found)"; break }
+            if (-not (Test-ReachReasonSection -Body ([System.IO.File]::ReadAllText($path)) -ReachLabel $callLabel)) { Add-Refused $what }
         }
-        'stdin' { $unchecked += "$what (body on stdin)" }
+        'stdin' { Add-Unchecked "$what (body on stdin)" }
         default {
-            if ($c.Kind -eq 'create') { $refused += $what; break }
+            if ($c.Kind -eq 'create') { Add-Refused $what; break }
             foreach ($n in @($c.Numbers)) {
                 $ref = "$nwo#$n"
                 $leftMs = [int]($deadline - [DateTime]::UtcNow).TotalMilliseconds
-                if ($leftMs -le 1000) { $unchecked += $ref; continue }
+                if ($leftMs -le 1000) { Add-Unchecked $ref; continue }
                 $state = Read-AsanaIssueBlockState -Owner $owner -Repo $name -Number $n -TimeoutMs ([Math]::Min(20000, $leftMs)) -WorkingDirectory $projectDir
-                if (-not $state.Ok) { $unchecked += $ref; continue }
-                if (-not (Test-ReachReasonSection -Body ([string]$state.Body) -ReachLabel $label)) { $refused += $ref }
+                if (-not $state.Ok) { Add-Unchecked $ref; continue }
+                if (-not (Test-ReachReasonSection -Body ([string]$state.Body) -ReachLabel $callLabel)) { Add-Refused $ref }
             }
         }
     }
 }
 
-if ($unchecked.Count -gt 0) {
-    [Console]::Error.WriteLine("guard-reach-reason: could not read the body of $($unchecked -join ', ') -- the reason check did NOT judge it. Confirm by hand that the body carries a '## Why $label' section saying who notices the defect.")
+foreach ($group in @($unchecked | Group-Object Label)) {
+    [Console]::Error.WriteLine("guard-reach-reason: could not read the body of $(@($group.Group | ForEach-Object { $_.What } | Select-Object -Unique) -join ', ') -- the reason check did NOT judge it. Confirm by hand that the body carries a '## Why $($group.Name)' section saying who notices the defect.")
 }
 if ($refused.Count -eq 0) { exit 0 }
 
-[Console]::Error.WriteLine("BLOCKED (guard-reach-reason): $($refused -join ', ') would carry the reach label '$label' with no '## Why $label' section in its body.")
-[Console]::Error.WriteLine(@(
-    "  The label puts an issue on the colleague-facing board and the management worklist, so it is given",
-    '  only with its reason written into the issue (report-issue step 1, #4057). Add, in the body:',
-    '',
-    "    ## Why $label",
-    '    <who notices it -- management, the commissioner, or a customer they answer for -- and what they',
-    '    notice; one or two sentences>',
-    '',
-    "  On an existing issue, write the section in the same move as the label (gh issue edit <n> --body",
-    "  <body with the section> --add-label '$label'). 'Visible on the storefront' alone does not answer it:",
-    '  the test is whether that reader notices the DEFECT. If you cannot say who, leave the label off.'
-) -join "`n")
+foreach ($group in @($refused | Group-Object Label)) {
+    $gl = $group.Name
+    [Console]::Error.WriteLine("BLOCKED (guard-reach-reason): $(@($group.Group | ForEach-Object { $_.What }) -join ', ') would carry the reach label '$gl' with no '## Why $gl' section in its body.")
+    [Console]::Error.WriteLine(@(
+        "  The label puts an issue on the colleague-facing board and the management worklist, so it is given",
+        '  only with its reason written into the issue (report-issue step 1, #4057). Add, in the body:',
+        '',
+        "    ## Why $gl",
+        '    <who notices it -- management, the commissioner, or a customer they answer for -- and what they',
+        '    notice; one or two sentences>',
+        '',
+        "  On an existing issue, write the section in the same move as the label (gh issue edit <n> --body",
+        "  <body with the section> --add-label '$gl'). 'Visible on the storefront' alone does not answer it:",
+        '  the test is whether that reader notices the DEFECT. If you cannot say who, leave the label off.',
+        "  The label '$gl' also puts the issue on the Asana board, so once the section is written the card is",
+        '  report-issue steps 2-3 -- whichever repo this session runs in.'
+    ) -join "`n")
+}
 exit 2

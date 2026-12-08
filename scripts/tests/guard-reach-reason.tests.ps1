@@ -147,6 +147,25 @@ Assert-Equal 0 $r.Code 'a list is not a create or an edit'
 $r = Invoke-Hook "echo 'gh issue create --label minor' > notes.txt"
 Assert-Equal 0 $r.Code 'a mention passes'
 
+# THE LABEL IS THE TARGET REPO'S (#4944): this fixture has no config, so the session label is 'minor'.
+$src = '--repo DKJ-Solutions/dkj-marketplace'
+$r = Invoke-Hook "gh issue create $src --title 'x' --label bwj --body 'no reason'"
+Assert-Equal 2 $r.Code "from a 'minor' session, a create on dkj-marketplace with --label bwj and no section is refused (#4944)"
+Assert-True ($r.Text -match "reach label 'bwj' with no '## Why bwj' section") 'and the refusal names the target repo''s label'
+Assert-True ($r.Text -match 'Asana board' -and $r.Text -match 'steps 2-3') 'and says the label puts the issue on the Asana board'
+$r = Invoke-Hook ("gh issue create $src --label bwj --body '" + ($why -replace 'minor', 'bwj') + "'")
+Assert-Equal 0 $r.Code 'with a Why bwj section it passes'
+$r = Invoke-Hook "gh issue create $src --label bwj --body '$why'"
+Assert-Equal 2 $r.Code 'a Why minor section does not answer the bwj label'
+$r = Invoke-Hook "gh issue create $src --label minor --body 'x'"
+Assert-Equal 0 $r.Code 'minor on dkj-marketplace is the release tier, not the board label, and is not judged here'
+$r = Invoke-Hook "gh issue create $store --label minor --body 'no reason'"
+Assert-Equal 2 $r.Code 'a create to a store repo with --label minor and no section is still refused'
+$r = Invoke-Hook "gh issue create $store --label bwj --body 'no reason'"
+Assert-Equal 0 $r.Code '--label bwj on a store repo is not judged'
+$r = Invoke-Hook "gh issue create --repo DKJ-Solutions/dkj-claude-plugins --label bwj --body 'x'"
+Assert-Equal 2 $r.Code 'the retired repo name takes the same label'
+
 [System.IO.Directory]::CreateDirectory((Join-Path $Fixture 'scripts')) | Out-Null
 [System.IO.File]::WriteAllText((Join-Path $Fixture 'scripts\repo-config.ps1'), "function Get-ReachLabel { 'tier-1' }`n")
 $r = Invoke-Hook "gh issue create $store --label minor --body 'x'"

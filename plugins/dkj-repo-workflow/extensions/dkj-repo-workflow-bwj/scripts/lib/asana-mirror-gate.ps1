@@ -28,6 +28,29 @@
 # The repos report-issue admits, by NAME -- see "Before you start" in skills/report-issue/SKILL.md.
 $script:AsanaMirrorAdmittedRepos = @('smartwatchbanden', 'xoxowildhearts', 'dkj-marketplace', 'dkj-claude-plugins', 'phone-factory')
 
+# Admitted repos whose mirror label is fixed whatever session files to them, by NAME (#4944): the source
+# repo's board label is 'bwj' (its own scripts\repo-config.ps1 Get-AsanaMirrorLabel, #4665), and
+# 'dkj-claude-plugins' is that repo's retired name. A store is absent here: it answers nothing and uses the
+# session's own label.
+$script:AsanaMirrorFixedLabels = @{ 'dkj-marketplace' = 'bwj'; 'dkj-claude-plugins' = 'bwj' }
+
+function Get-RepoMirrorLabel {
+    <#
+        The label that admits an issue of repo -Repo (a NAME, or owner/name) to the Asana board: the fixed
+        label of $script:AsanaMirrorFixedLabels where the repo is in it, else -SessionLabel.
+
+        WHY (#4944). The label belongs to the TARGET repo of a call, not to the session's repo: a store
+        session ('minor') filing 'gh issue create --repo <owner>/dkj-marketplace --label bwj' was never
+        judged, because the hooks compared against the session's label only, and the issue got no card.
+        The source repo's own scripts\repo-config.ps1 Get-AsanaMirrorLabel must agree with the table
+        (a test pins it).
+    #>
+    param([string]$Repo, [string]$SessionLabel)
+    $name = (([string]$Repo).Trim() -split '/')[-1].ToLowerInvariant()
+    if ($name -and $script:AsanaMirrorFixedLabels.ContainsKey($name)) { return $script:AsanaMirrorFixedLabels[$name] }
+    return $SessionLabel
+}
+
 function Get-MirroredIssueRefs {
     <#
         Every distinct GitHub issue on an admitted repo that $Text cites as a URL, as objects with
