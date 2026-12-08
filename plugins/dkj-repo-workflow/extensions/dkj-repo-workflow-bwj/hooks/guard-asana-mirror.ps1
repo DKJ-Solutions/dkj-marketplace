@@ -23,7 +23,9 @@
     13, 2026): every task report-issue creates carries a score, so its issue gets its prio-N label from
     asana-prio-label the same day. Unset, the seam requires nothing: most boards carry no such field.
 
-    THE LABEL'S NAME is the project's Get-AsanaMirrorLabel, else its Get-ReachLabel (Get-ProjectMirrorLabel, #4665), defaulting to
+    THE LABEL'S NAME is the TARGET repo's, per issue ref, not the session's (#4944): Get-RepoMirrorLabel gives a
+    repo in its by-name table its fixed label ('bwj' for dkj-marketplace), else the session project's
+    Get-AsanaMirrorLabel, else its Get-ReachLabel (Get-ProjectMirrorLabel, #4665), defaulting to
     'minor' -- the same read, and the same default, report-issue's own "Before you start" prescribes.
 
     IT FAILS OPEN, and that direction is chosen, not inherited. When gh cannot answer (absent, logged
@@ -140,29 +142,31 @@ $deadline = [DateTime]::UtcNow.AddSeconds(25)
 $refused = @()
 $unknown = @()
 foreach ($r in $refs) {
+    # The label is the target repo's, not the session's (#4944).
+    $refLabel = Get-RepoMirrorLabel -Repo $r.Repo -SessionLabel $reachLabel
     $leftMs = [int]($deadline - [DateTime]::UtcNow).TotalMilliseconds
     $labels = if ($leftMs -gt 1000) {
         Get-IssueLabelsBounded -Number $r.Number -Owner $r.Owner -Repo $r.Repo -TimeoutMs ([Math]::Min(20000, $leftMs))
     } else { $null }
-    switch (Get-AsanaMirrorVerdict -Labels $labels -ReachLabel $reachLabel) {
-        'refuse'  { $refused += $r.Ref }
-        'unknown' { $unknown += $r.Ref }
+    switch (Get-AsanaMirrorVerdict -Labels $labels -ReachLabel $refLabel) {
+        'refuse'  { $refused += "$($r.Ref) ('$refLabel')" }
+        'unknown' { $unknown += "$($r.Ref) ('$refLabel')" }
     }
 }
 
 if ($unknown.Count -gt 0) {
-    [Console]::Error.WriteLine("guard-asana-mirror: could not read the labels of $($unknown -join ', ') -- the reach-label gate did NOT check them. Confirm by hand that each carries '$reachLabel' before this card stays on the board.")
+    [Console]::Error.WriteLine("guard-asana-mirror: could not read the labels of $($unknown -join ', ') -- the reach-label gate did NOT check them. Confirm by hand that each carries the label named beside it before this card stays on the board.")
 }
 if ($refused.Count -eq 0) { exit 0 }
 
-[Console]::Error.WriteLine("BLOCKED (guard-asana-mirror): $($refused -join ', ') does not carry the reach label '$reachLabel', so it gets no Asana task.")
+[Console]::Error.WriteLine("BLOCKED (guard-asana-mirror): $($refused -join ', ') does not carry the reach label named beside it, so it gets no Asana task.")
 [Console]::Error.WriteLine(@(
     '  Only an issue carrying the reach label is mirrored to the board (report-issue step 2, #2360).',
     '  Without it the issue is tier 0 -- developer-only, GitHub-only -- and the absence of a card IS',
     '  the answer: skip steps 2 and 3 of report-issue and say so in step 4.',
     '',
     "  IF A COLLEAGUE WILL GENUINELY NOTICE THIS, the label is what was missing, not the card: add it",
-    "  first (gh issue edit <n> --repo <owner>/<repo> --add-label '$reachLabel') and create the task",
+    "  first (gh issue edit <n> --repo <owner>/<repo> --add-label '<the label named beside the ref>') and create the task",
     '  again. Do not add it only to get past this gate -- the label also puts the issue on the',
     '  colleague-facing backlog, and a card on a tier-0 issue blocks its own auto-close at the merge.'
 ) -join "`n")

@@ -92,6 +92,19 @@ Assert-Equal 'refuse'  (Get-AsanaMirrorVerdict -Labels @('documentation') -Reach
 Assert-Equal 'refuse'  (Get-AsanaMirrorVerdict -Labels ([string[]]@()) -ReachLabel 'minor') 'an issue with no labels at all is refused'
 Assert-Equal 'unknown' (Get-AsanaMirrorVerdict -Labels $null -ReachLabel 'minor') 'labels that could not be read are unknown, never refused'
 
+# THE LABEL IS THE TARGET REPO'S (#4944).
+Assert-Equal 'bwj'   (Get-RepoMirrorLabel -Repo 'dkj-marketplace' -SessionLabel 'minor') 'dkj-marketplace takes bwj whatever the session label'
+Assert-Equal 'bwj'   (Get-RepoMirrorLabel -Repo 'DKJ-Solutions/DKJ-Marketplace' -SessionLabel 'minor') 'owner/name, any case, is read by its name'
+Assert-Equal 'bwj'   (Get-RepoMirrorLabel -Repo 'dkj-claude-plugins' -SessionLabel 'minor') 'its retired name takes bwj too'
+Assert-Equal 'minor' (Get-RepoMirrorLabel -Repo 'smartwatchbanden' -SessionLabel 'minor') 'a store takes the session label'
+Assert-Equal 'tier-1' (Get-RepoMirrorLabel -Repo 'BWJ-Development/xoxowildhearts' -SessionLabel 'tier-1') 'whatever it is'
+Assert-Equal 'minor' (Get-RepoMirrorLabel -Repo '' -SessionLabel 'minor') 'no repo falls back to the session label'
+$ownCfg = & powershell -NoProfile -ExecutionPolicy Bypass -Command ". '$(Join-Path $RepoRoot 'scripts\repo-config.ps1')'; Get-AsanaMirrorLabel"
+Assert-Equal 'bwj' (@($ownCfg)[-1]).ToString().Trim() 'the table agrees with this repo''s own Get-AsanaMirrorLabel'
+Assert-Equal (@($ownCfg)[-1]).ToString().Trim() (Get-RepoMirrorLabel -Repo 'dkj-marketplace' -SessionLabel 'minor') 'and Get-RepoMirrorLabel answers what that seam answers'
+Assert-Equal 'refuse' (Get-AsanaMirrorVerdict -Labels @('minor') -ReachLabel (Get-RepoMirrorLabel -Repo 'dkj-marketplace' -SessionLabel 'minor')) 'a dkj-marketplace issue carrying only minor is refused from a minor session'
+Assert-Equal 'admit'  (Get-AsanaMirrorVerdict -Labels @('bwj') -ReachLabel (Get-RepoMirrorLabel -Repo 'dkj-marketplace' -SessionLabel 'minor')) 'and one carrying bwj is admitted'
+
 $parsed = ConvertFrom-GhIssueLabels -Json '{"labels":[{"name":"documentation"},{"name":"minor"}]}'
 Assert-Equal 'documentation,minor' ($parsed -join ',') 'gh --json labels output parses to label names'
 $empty = ConvertFrom-GhIssueLabels -Json '{"labels":[]}'
