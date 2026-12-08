@@ -44,7 +44,7 @@ update <marketplace>`, then one `claude plugin update <id> --scope <scope>` per 
 skill is that wrapper, and nothing more: it runs exactly the commands a person would otherwise type by
 hand, in the order plugin-versions' own verdict table already prescribes.
 
-## The three steps
+## The three steps -- and a fourth in a bwj store
 
 1. **Refresh.** `claude plugin marketplace update <marketplace>`, once per **distinct** marketplace
    this checkout's enabled plugins name (ordinarily one).
@@ -53,6 +53,19 @@ hand, in the order plugin-versions' own verdict table already prescribes.
    the same set plugin-versions.ps1 reports on. **The scope is read off the install record, never
    assumed** ([#1986](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1986)) -- see
    [the scope section](#the-scope-is-read-not-assumed) below.
+2b. **The Asana scripts pin, where `dkj-repo-workflow-bwj` is enabled** ([#4941](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4941)).
+   A store's placed Asana workflows check the shared scripts out at `ref: <sha> # vX.Y.Z`, and Dependabot
+   cannot move a `with: ref:` input. #4833 made a stale pin a session-check line and one command to move,
+   and it fell behind again anyway (#4829, then #4941). So this run asks the **installed** bwj plugin's
+   `move-scripts-pin.ps1 -DryRun` and, where it would move a pin and the checkout is a clean trunk, opens
+   `fix/asana-scripts-pin-X-Y-Z` with `new-branch`, moves the pin, fills the branch document, commits and
+   runs `ship-pr -HandOff -NoResolves`: a CI-only change, so it merges on green with nobody's look. A
+   checkout on a branch or with tracked changes, a branch of that name already there, and a workflow that
+   differs from its template beyond the pin (`[LEFT]`, the maintainer's call) are reported and left alone;
+   a pin that cannot be judged only warns. Only a move that started and did not ship counts as a failure,
+   and its line names the parked branch. Under `-AllCheckouts` every bwj store pays its own `open-pr`
+   gates, so the sweep takes longer in the runs where a release moved the pin. `-SkipScriptsPin` leaves
+   the step out.
 3. **Receipt.** plugin-versions.ps1 runs and prints its usual summary, so the result of steps 1-2 is
    read off the same tool that would have reported the checkout as behind in the first place, rather
    than trusted on the strength of the update commands' own "success" lines.
@@ -186,15 +199,17 @@ Anything else is reported under a `Skipped` line and never handed to the CLI.
 ## Parameters
 
 The default run takes no arguments. `-DryRun` and `-AllCheckouts` are the two a caller might
-genuinely pass; the other three are **test seams** a consumer never types.
+genuinely pass; `-SkipScriptsPin` leaves step 2b out; the rest are **test seams** a consumer never types.
 
 | parameter | what it does |
 |---|---|
 | `-DryRun` | print every command this run would execute and run none of them -- no receipt either, since nothing changed for it to report on. |
 | `-AllCheckouts` | run the whole thing in every checkout on this machine that holds an install record, under the guards in [the boundary](#the-boundary----this-checkout-unless-you-ask-for-all-of-them). Cannot be combined with `-RootOverride`. |
+| `-SkipScriptsPin` | leave step 2b out: a bwj store's Asana scripts pin is not moved, even where it is behind. Passed on to every child under `-AllCheckouts`. |
 | `-RootOverride` | the repo root to resolve the enable state against. |
 | `-UserHomeOverride` | the home directory `~/.claude` hangs off. |
 | `-ReceiptScriptOverride` | the plugin-versions.ps1 path step 3 runs as a child process -- a test double, never a consumer's own path. |
+| `-PinScriptOverride`, `-NewBranchScriptOverride`, `-ShipScriptOverride` | the three scripts step 2b runs -- test doubles, never a consumer's own path. |
 
 ## Requirements in the consumer
 

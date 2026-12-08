@@ -118,8 +118,10 @@ be moved where a commit cannot (adopt-ci-floor's #2333 reasoning, the same one `
 follows). Where `ls-remote` does not answer, write the tag and say so; the session check accepts it, and
 the maintainer replaces it with the commit later.
 
-**Updating the plugin later moves that line, and a script does it** (#4829). Dependabot does not: it
-updates `uses:` references, and the pin is a `with: ref:` input. So on a branch, run
+**Updating the plugin later moves that line, and nobody has to act** (#4829, #4941). Dependabot does
+not: it updates `uses:` references, and the pin is a `with: ref:` input. So `update-plugins` does it: on a
+clean trunk where the pin is behind, it runs the script below on a `fix/asana-scripts-pin-X-Y-Z` branch and
+ships it with `ship-pr -HandOff` (its step 2b). By hand, on a branch, run
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/move-scripts-pin.ps1"

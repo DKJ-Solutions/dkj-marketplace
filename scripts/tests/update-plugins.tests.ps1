@@ -83,6 +83,14 @@
                                                              fast-forwards BEFORE the child runs; a
                                                              diverged trunk is skipped with a sync-trunk
                                                              hint; an unreachable origin only warns
+      34-40 step 2b, the bwj Asana scripts pin (#4941) -> a pin behind on a clean trunk is moved on
+                                                             fix/asana-scripts-pin-X-Y-Z, its document
+                                                             filled, shipped with -HandOff; an existing
+                                                             branch, a checkout off its trunk and a [LEFT]
+                                                             workflow are left alone; a ship that fails
+                                                             is a failure; an unjudged pin only warns;
+                                                             -SkipScriptsPin and -DryRun run no pin step;
+                                                             a foreign origin is never shipped to (41)
 
     Dependency-free (no Pester), same style as plugin-versions.tests.ps1. Pure ASCII (repo convention
     for .ps1).
@@ -1024,6 +1032,173 @@ try {
     Assert-CleanExit -Run $r -Label '33: exit 0'
     Assert-Has   $r 'could not check whether the trunk is behind origin' '33: the warning is printed'
     Assert-Has   $r "CLAUDE-SHIM-CALLED plugin update $ID1 --scope project" '33: and the child still ran'
+    # --- 34-40. Step 2b: a bwj store's Asana scripts pin follows the update (#4941) -------------------
+    #     A real clone of a bare origin (so origin/HEAD, the trunk check and ls-remote are real) and three
+    #     doubles: move-scripts-pin, new-branch and ship-pr. Each double prints a marker line, which the
+    #     script re-prints, so a scenario can tell which of them ran.
+    $IDB = 'dkj-repo-workflow-bwj@ccs-fixture'
+    $pinRoot = Join-Path $Fixture 'pin'
+    $pinBare = Join-Path $pinRoot 'origin.git'
+    $pinCo = Join-Path $pinRoot 'store'
+    $pinDbl = Join-Path $pinRoot 'doubles'
+    New-Item -ItemType Directory -Path $pinDbl -Force | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('init', '-q', '--bare', '-b', 'main', $pinBare) -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('clone', '-q', $pinBare, $pinCo) -DiscardStderr | Out-Null
+    foreach ($kv in @(@('user.name', 't'), @('user.email', 't@example.invalid'), @('commit.gpgsign', 'false'))) {
+        Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinCo, 'config', $kv[0], $kv[1]) -DiscardStderr | Out-Null
+    }
+    Set-Enabled -RepoDir $pinCo -Ids @($ID1, $IDB)
+    New-Item -ItemType Directory -Path (Join-Path $pinCo '.github\workflows') -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $pinCo '.github\workflows\asana-prio-label.yml'), "ref: old # v8.6.0`n", $Utf8)
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinCo, 'add', '-A') -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinCo, 'commit', '-q', '-m', 'store') -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinCo, 'push', '-q', '-u', 'origin', 'main') -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinCo, 'remote', 'set-head', 'origin', '--auto') -DiscardStderr | Out-Null
+    # A store of one of the two organisations, as configured; insteadOf sends every read to the bare origin.
+    $pinUrl = 'https://github.com/BWJ-Development/pin-fixture.git'
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinCo, 'remote', 'set-url', 'origin', $pinUrl) -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinCo, 'config', "url.$pinBare.insteadOf", $pinUrl) -DiscardStderr | Out-Null
+    $pinHome = Join-Path $pinRoot 'home'
+    $pinBin = Join-Path $pinRoot 'bin'
+    New-Item -ItemType Directory -Path $pinHome, $pinBin -Force | Out-Null
+    Set-InstallRecords -HomeDir $pinHome -Records @{ $ID1 = @(@{ scope = 'project'; projectPath = $pinCo }); $IDB = @(@{ scope = 'project'; projectPath = $pinCo }) }
+    New-ClaudeShim -BinDir $pinBin
+    $pinReceipt = Join-Path $pinRoot 'receipt.ps1'
+    New-Receipt -Path $pinReceipt
+
+    function Set-PinDouble {
+        # 'move' would move and then moves the prio-label pin to $Version; 'current', 'left' and 'fail'
+        # answer the way move-scripts-pin does for those states.
+        param([string]$Mode, [string]$Version = '9.1.0')
+        $wf = '.github/workflows/asana-prio-label.yml'
+        $body = "param([string]`$RepoRoot = '', [switch]`$DryRun)`r`nWrite-Host `"PIN-DOUBLE dry=`$DryRun`"`r`n"
+        $body += switch ($Mode) {
+            'move'    { "if (`$DryRun) { Write-Host '  [WOULD] $wf -- pin moved, v8.6.0 -> v$Version (abc).'; exit 0 }`r`n[System.IO.File]::AppendAllText((Join-Path `$RepoRoot '$wf'), `"ref: new # v$Version``n`")`r`nWrite-Host '  [MOVED] $wf -- pin moved, v8.6.0 -> v$Version (abc).'`r`nexit 0`r`n" }
+            'current' { "Write-Host '  [OK]    $wf -- already pinned to v$Version.'`r`nexit 0`r`n" }
+            'left'    { "Write-Host '  [LEFT]  $wf -- differs from the template beyond its pin.'`r`nexit 2`r`n" }
+            'fail'    { "Write-Host '[ERROR] move-scripts-pin: could not read the commit.'`r`nexit 1`r`n" }
+        }
+        [System.IO.File]::WriteAllText((Join-Path $pinDbl 'pin.ps1'), $body, $Utf8Ascii)
+    }
+    # new-branch: cut the branch and commit a scaffold shaped like the real one, as its park commit does.
+    $nbBody = @'
+param([string]$Name, [string]$Title, [string]$RepoRoot)
+Write-Host "NEWBRANCH-DOUBLE $Name | $Title"
+git -C $RepoRoot checkout -q -b $Name
+$doc = '.dkj/dkj-repo-workflow/' + ($Name -replace '/', '-') + '.md'
+New-Item -ItemType Directory -Path (Join-Path $RepoRoot '.dkj/dkj-repo-workflow') -Force | Out-Null
+$t = "## $Name`n`n> guidance`n`n### PLAN`n`n### CREATE`n`n- [ ] TODO: the first step of this branch`n`n### TEST`n`n### DEPLOY: $Name`n`n**Score:**`n`n#### What makes this deploy extra special`n`n**Score:**`n`n#### Pull Request`n`n$Title`n"
+[System.IO.File]::WriteAllText((Join-Path $RepoRoot $doc), $t)
+git -C $RepoRoot add -- $doc
+git -C $RepoRoot commit -q -m "park: $Name (the branch files only)"
+exit 0
+'@
+    [System.IO.File]::WriteAllText((Join-Path $pinDbl 'new-branch.ps1'), $nbBody, $Utf8Ascii)
+    function Set-ShipDouble {
+        # Records its arguments and returns to the trunk, as ship-pr does once the PR exists.
+        param([int]$Code = 0)
+        $body = "Write-Host `"SHIP-DOUBLE `$args`"`r`ngit checkout -q main`r`nexit $Code`r`n"
+        [System.IO.File]::WriteAllText((Join-Path $pinDbl 'ship.ps1'), $body, $Utf8Ascii)
+    }
+    function Invoke-UPPin {
+        param([string[]]$Extra = @())
+        $prevPath = $env:PATH
+        $prevProj = $env:CLAUDE_PROJECT_DIR
+        $env:PATH = "$pinBin;$prevPath"
+        $env:CLAUDE_PROJECT_DIR = $pinCo
+        try {
+            $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Script, '-RootOverride', $pinCo,
+                   '-UserHomeOverride', $pinHome, '-ReceiptScriptOverride', $pinReceipt,
+                   '-PinScriptOverride', (Join-Path $pinDbl 'pin.ps1'),
+                   '-NewBranchScriptOverride', (Join-Path $pinDbl 'new-branch.ps1'),
+                   '-ShipScriptOverride', (Join-Path $pinDbl 'ship.ps1')) + $Extra
+            $run = Invoke-NativeCapture -FilePath 'powershell' -Arguments $a -Utf8
+            $joined = ($run.Output | ForEach-Object { "$_" }) -join "`n"
+            return [pscustomobject]@{ Code = $run.ExitCode; Text = $joined; Squish = ($joined -replace '\s', '') }
+        } finally {
+            $env:PATH = $prevPath
+            if ($null -eq $prevProj) { Remove-Item Env:\CLAUDE_PROJECT_DIR -ErrorAction SilentlyContinue } else { $env:CLAUDE_PROJECT_DIR = $prevProj }
+        }
+    }
+    function Get-PinGit { param([string[]]$GitArgs) return ((@((Invoke-NativeCapture -FilePath 'git' -Arguments (@('-C', $pinCo) + $GitArgs) -DiscardStderr).Output) | ForEach-Object { "$_" }) -join "`n").Trim() }
+
+    Write-Host "34. a pin behind on a clean trunk is moved on its own branch, the document filled, and shipped with -HandOff" -ForegroundColor Cyan
+    Set-PinDouble -Mode 'move'
+    Set-ShipDouble
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '34: exit 0'
+    Assert-Has   $r 'NEWBRANCH-DOUBLE fix/asana-scripts-pin-9-1-0 | Asana workflows: shared scripts pin moved to v9.1.0' '34: new-branch cut the versioned branch with its title'
+    Assert-Has   $r 'SHIP-DOUBLE -HandOff -NoResolves' '34: ship-pr ran with -HandOff -NoResolves'
+    Assert-Before $r 'CLAUDE-SHIM-CALLED plugin update' 'PIN-DOUBLE' '34: the pin step runs after the plugin update'
+    Assert-Equal 'main' (Get-PinGit @('branch', '--show-current')) '34: the checkout is back on the trunk'
+    $pinDoc = Get-PinGit @('show', 'fix/asana-scripts-pin-9-1-0:.dkj/dkj-repo-workflow/fix-asana-scripts-pin-9-1-0.md')
+    Assert-True ($pinDoc -match '- \[x\] move-scripts-pin moved the shared-scripts pin to v9\.1\.0 in `\.github/workflows/asana-prio-label\.yml`') '34: CREATE names the moved workflow'
+    Assert-True ($pinDoc -notmatch '- \[ \]') '34: no step is left open'
+    Assert-True ($pinDoc -match '\*\*Score:\*\* 1' -and $pinDoc -match 'N/A\s+\*\*Score:\*\* N/A') '34: the first tier is scored 1, the other N/A'
+    Assert-True ((Get-PinGit @('show', 'fix/asana-scripts-pin-9-1-0:.github/workflows/asana-prio-label.yml')) -match 'v9\.1\.0') '34: the moved pin is committed on the branch'
+    Assert-Summary -Run $r -Needle 'the Asana scripts pin moved and shipped' -Label '34: the summary says it shipped'
+
+    Write-Host "35. a branch for that pin already there is not cut twice" -ForegroundColor Cyan
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '35: exit 0'
+    Assert-Has   $r "'fix/asana-scripts-pin-9-1-0' already exists" '35: the existing branch is named'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '35: no branch is cut'
+    Assert-Lacks $r 'SHIP-DOUBLE' '35: nothing is shipped'
+
+    Write-Host "36. a checkout off its trunk is told the command and left alone" -ForegroundColor Cyan
+    Set-PinDouble -Mode 'move' -Version '9.2.0'
+    Get-PinGit @('checkout', '-q', '-b', 'feat/mid-work') | Out-Null
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '36: exit 0 -- a skip is not a failure'
+    Assert-Has   $r 'not moved -- the checkout is not on its trunk' '36: the skip says why'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '36: no branch is cut'
+    Assert-Has   $r 'the Asana scripts pin not moved (see step 2b)' '36: the summary points at step 2b'
+    Get-PinGit @('checkout', '-q', 'main') | Out-Null
+
+    Write-Host "37. a workflow left for the maintainer is reported, and nothing is cut" -ForegroundColor Cyan
+    Set-PinDouble -Mode 'left'
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '37: exit 0'
+    Assert-Has   $r '[LEFT]' '37: the [LEFT] line is shown'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '37: no branch is cut'
+    Assert-Has   $r 'an Asana workflow left for the maintainer' '37: the summary says so'
+
+    Write-Host "38. a move that started and did not ship is a failure, naming the parked branch" -ForegroundColor Cyan
+    Set-PinDouble -Mode 'move' -Version '9.2.0'
+    Set-ShipDouble -Code 1
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '38: exit 1'
+    Assert-Has   $r 'ship-pr exited 1; the pin move is committed on fix/asana-scripts-pin-9-2-0' '38: the failure names the branch'
+    Assert-Has   $r 'the Asana scripts pin move failed' '38: the red summary counts it'
+    Get-PinGit @('checkout', '-q', 'main') | Out-Null
+    Set-ShipDouble
+
+    Write-Host "39. a pin move that cannot be judged only warns" -ForegroundColor Cyan
+    Set-PinDouble -Mode 'fail'
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '39: exit 0'
+    Assert-Has   $r 'move-scripts-pin could not judge the pin' '39: the warning is printed'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '39: no branch is cut'
+
+    Write-Host "41. a checkout whose origin is not a DKJ-Solutions or BWJ-Development repo is never shipped to" -ForegroundColor Cyan
+    Set-PinDouble -Mode 'move' -Version '9.4.0'
+    Get-PinGit @('remote', 'set-url', 'origin', 'https://github.com/someone-else/pin-fixture.git') | Out-Null
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '41: exit 0 -- a skip is not a failure'
+    Assert-Has   $r 'origin is not a DKJ-Solutions or BWJ-Development repo' '41: the skip says why'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '41: no branch is cut'
+    Get-PinGit @('remote', 'set-url', 'origin', $pinUrl) | Out-Null
+
+    Write-Host "40. -SkipScriptsPin and -DryRun run no pin step" -ForegroundColor Cyan
+    Set-PinDouble -Mode 'move' -Version '9.3.0'
+    $r = Invoke-UPPin -Extra @('-SkipScriptsPin')
+    Assert-CleanExit -Run $r -Label '40: -SkipScriptsPin exit 0'
+    Assert-Has   $r 'skipped -- -SkipScriptsPin.' '40: -SkipScriptsPin is said'
+    Assert-Lacks $r 'PIN-DOUBLE' '40: -SkipScriptsPin runs no pin script'
+    $r = Invoke-UPPin -Extra @('-DryRun')
+    Assert-CleanExit -Run $r -Label '40: -DryRun exit 0'
+    Assert-Has   $r 'then step 2b: move-scripts-pin' '40: -DryRun names the step'
+    Assert-Lacks $r 'PIN-DOUBLE' '40: -DryRun runs no pin script'
 }
 finally {
     if (Test-Path -LiteralPath $Fixture) { Remove-Item -Recurse -Force -LiteralPath $Fixture -ErrorAction SilentlyContinue }
