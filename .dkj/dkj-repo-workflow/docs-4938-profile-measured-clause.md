@@ -39,19 +39,31 @@
 
 ### PLAN
 
+Inbound #4938: `working-profile.md` item 2 still called the `add_repo`-naming preference line "still to
+be measured", while `SKILL.md` records it as measured and refused three times (#4601). Small-change
+lane: one clause in one doc.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Replaced the clause with the measured result and the pointer to #4601.
 
 ### TEST
 
+- [x] Doc-only change; the gates run through `ship-pr`.
+
 ### DEPLOY: docs/4938-profile-measured-clause
 
-**Score:**
+The working-profile page no longer calls the `add_repo`-naming preference line unmeasured. It now agrees
+with the orchestrator skill: that line was refused three times, and only an in-chat ask from the owner
+counts ([#4938](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4938)).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
