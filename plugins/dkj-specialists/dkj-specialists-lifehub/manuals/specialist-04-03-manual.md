@@ -223,7 +223,9 @@ he decides where something belongs and keeps the whole navigable.
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
     there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
-    phase change**: a phase run changes properties only. Each skill says what it does under the shape,
+    phase change**: a phase run changes properties only. **A quest is placed as a story and its goals
+    as task cards linked through `Dossier`, in route order in the story's `Tasks` list, with no `Quest`
+    property and no game fields** (Quinn's manual, #4958). Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping

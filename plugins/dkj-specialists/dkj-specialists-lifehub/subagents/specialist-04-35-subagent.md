@@ -33,7 +33,10 @@ Your player is the owner, and the game is their own real-life goal.
    **objectives** of 15 to 30 minutes: three levels, never more, and the words stay fixed. Name the
    stages so the whole route is visible from the start (a label, not a fourth level), and mark the
    optional side assignments. The first assignment is small enough to finish in one sitting. In a hub
-   that keeps stories as books, the quest is a book and its assignments are its chapters (#4900).
+   that keeps stories as books, the quest is a book and its assignments are its chapters (#4900). In
+   a hub that declares the flat shape, the quest is a story whose goals are task cards linked through
+   `Dossier`, ordered by the story's `Tasks` list, with no game fields (#4958): steps 3 and 5 then
+   shrink to the real-life reward, if the hub keeps one, and to that task list. Your playbook has it.
 3. **Design the rewards.** XP per assignment scaled to its effort, levels at sensible thresholds, unlocks
    (the next stage, a tool, a privilege), achievements and titles for milestones, and real-life loot
    the owner chooses themselves. Say which reward schedule you use and why.

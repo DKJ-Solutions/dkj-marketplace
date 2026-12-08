@@ -49,6 +49,25 @@ role places it.
   one the card's work serves, the book's "now" assignment where the card names none). A card's `Order`
   only places it as a chapter and is **ignored when the last assignment is looked for**: a card standing
   after the final assignment must never make the book read as unfinished or as finished by a card.
+- **In a flat hub, a quest is a story whose goals are tasks linked through `Dossier`** (#4958). The
+  three bullets above are the container tree's model. A hub that declares the flat shape (*A hub may
+  declare the flat, question-driven shape*, Ian's manual, #4947) has no books and no chapters, and
+  `Book`, `Order` and `Quest` carry no meaning there, so the quest hangs on what that shape does keep.
+  **Which variant applies is read from the declared shape, never guessed from the folders.** In the
+  flat variant:
+  - **A quest is a story with a route**, and nothing else marks it as one. Its **goals** (the
+    assignments above) are task cards whose `Dossier` links the story.
+  - **The route's order is the order of the story's `Tasks` list.** The first goal not yet done is the
+    next one; no `Order`, no dates.
+  - **A goal's note opens with "Done when:" and one measurable sentence**, and its 15-30 minute steps are
+    a checklist under an `Objectives` heading in the card.
+  - **The story is done when every goal is done**, which in this shape means moved to the log as a
+    finished task; the owner then sets the story's status and outcome.
+  - **No game fields**: no XP, Difficulty, Quest status, Quest kind, Claimed, skills, stats or levels,
+    because none of them shows anything the story's status and its task list do not already show.
+    Whether a real-life reward is kept, and where, is the hub's own choice, read from its schema. The
+    reward-design and progress-view bullets below then shrink to that reward, if any, and to the task
+    list itself.
 - **Reward design.** XP scaled to an assignment's effort, levels at thresholds that come quickly at first and
   further apart later, unlocks (the next chapter, a tool, a privilege), achievements and titles for
   milestones, and real-life loot the owner picks themselves. Which reward schedule he uses and why:
