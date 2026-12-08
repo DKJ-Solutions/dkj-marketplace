@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Issue #4941, route (a) as decided on the thread: `update-plugins` moves a bwj store's Asana scripts pin
+itself and ships it through `ship-pr -HandOff`, so the pin follows the plugin release without anybody
+acting (recurrence of #4829, whose #4833 only made a stale pin visible).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `update-plugins.ps1` (root + mirror): step 2b, `Invoke-ScriptsPinStep` and `Set-PinBranchDocument`,
+      plus `-SkipScriptsPin` and three test seams.
+- [x] `update-plugins` SKILL.md, the adopt-dkj-repo-workflow-bwj page and the stale-pin session-check line
+      name the new route.
 
 ### TEST
 
+- [x] `update-plugins.tests.ps1` scenarios 34-40 (moved and shipped, existing branch, off-trunk, `[LEFT]`,
+      failed ship, unjudged pin, `-SkipScriptsPin` / `-DryRun`): 223 pass.
+- [x] `closed-message-sessioncheck.tests.ps1`: 106 pass.
+- [ ] Victor and Sebastian's reviews handled.
+
 ### DEPLOY: fix/4941-update-plugins-moves-asana-pin
 
-**Score:**
+Running `update-plugins` in a BWJ store now also moves the store's Asana workflows to the release the
+plugins run, and ships that change as a pull request that merges on green. Until now the pin had to be
+moved by hand after every release, and it was missed twice, so colleagues on the Asana board read
+outdated closed messages ([#4941](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4941)). It only
+acts on a clean trunk, leaves a workflow that differs from its template to the maintainer, and
+`-SkipScriptsPin` leaves it out.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
