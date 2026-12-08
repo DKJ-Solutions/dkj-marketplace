@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Inbound #4952 (owner's decision, 2026-12-08): a logbook entry a session or skill writes always carries
+its time. This extends #4919 (time whenever the source has one): when the session itself is the source,
+the moment of writing is the source's time. The lifehub skills that write Updates point to Ian's
+manual for the rule, so the manual is the one place to change.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (04-03): a rule under the #4919 one saying an Update about what happens in the
+  session carries the time of writing. *Never the time the row was written* still holds for an earlier
+  event, and the field stays empty only for an entry without a time or a hand-filled whole-day one.
 
 ### TEST
 
+- [x] Docs only; the gates run in `ship-pr`.
+
 ### DEPLOY: feat/4952-logbook-time-of-writing
 
-**Score:**
+A logbook entry that a session or skill writes about something happening in that session now carries
+the time of writing in its time property (#4952). Ian's manual extends the #4919 rule: there the
+session is the source, so its moment counts. An earlier event without a time stays empty, as before.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner of a life hub sees a time on every entry a session logs, not just a date. Their logbook
+reads in order within a day.
+
+**Score:** 2
 
 #### Pull Request
 

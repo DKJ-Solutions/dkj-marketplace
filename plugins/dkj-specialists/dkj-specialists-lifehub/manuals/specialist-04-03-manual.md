@@ -812,6 +812,15 @@ he decides where something belongs and keeps the whole navigable.
     consumer hub: the logbook schema had the field, yet 6 of 462 rows filled it, because the writers
     left it empty even where the source carried a timestamp, while the owner reads the exact time of an
     event as part of it.
+  - **An Update a session or skill writes about what happens now carries the time of writing** (#4952).
+    Where the event is the writing itself, or happens in the same session (a decision taken in the
+    conversation, an action the session performs, a note the owner dictates), the session is the
+    source and the moment of writing is its time, so the time property is filled with it, never left
+    empty. *Never the time the row was written* above still holds for an event that happened earlier
+    (a mail from yesterday, a task finished on another day). Empty stays only for an entry without a
+    time, or a whole-day one the owner fills in by hand. Measured in a consumer hub: the schema's
+    "empty for something without a time" was read as permission, so an entry a session wrote showed
+    only its date, and the owner asked why the log showed no time.
   - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
     `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
     sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
