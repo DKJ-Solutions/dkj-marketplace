@@ -844,7 +844,7 @@ function Invoke-ScriptsPinStep {
             . (Join-Path $PSScriptRoot '..\lib\plugin-payload-lib.ps1')
             $pinScript = Resolve-PluginScript -RelativePath 'scripts\task\move-scripts-pin.ps1' -Plugin $Bwj.Name -Marketplace $Bwj.Marketplace -RepoRoot $repoRoot
         } catch {
-            Write-Host "  could not find move-scripts-pin in the installed $($Bwj.Name) -- nothing moved: $($_.Exception.Message)" -ForegroundColor Yellow
+            Write-Host "  could not find move-scripts-pin in the installed $($Bwj.Name) -- nothing moved: $(Format-SafeProseToken -Value $_.Exception.Message)" -ForegroundColor Yellow
             return 'warned'
         }
     }
