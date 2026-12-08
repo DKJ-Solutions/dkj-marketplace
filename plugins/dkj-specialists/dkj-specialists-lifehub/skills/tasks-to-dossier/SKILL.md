@@ -34,11 +34,30 @@ vault first, then Notion) and read it before anything else. It names:
   declare a grouping*, Ian's manual, #4803), or its **placement beside the first dossier** where it
   declares that instead (*A store may place its rows beside a related row*, Ian's manual, #4839), and
   there the Tasks store's **archive folder** a logged card moves to (#4896);
+- optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
+  declare the flat, question-driven shape*, Ian's manual), and then also the **log folder** a finished
+  task goes to; absent is the container tree, and the steps below read as written;
 - the **language** the lines and the report are written in.
 
 **No settings found, or no access to a store they name (no Notion connector where a database is in
 Notion, or a vault folder that is not there): stop and say so in one line.** Never guess a database or a
 folder.
+
+## Under the flat shape
+
+**Where the settings declare `hub shape: flat`** (*A hub may declare the flat, question-driven shape*,
+Ian's manual, #4947), a finished task is not logged as a line on a dossier. It **becomes a log note**: step 1
+reads only files that carry the done-property (any other file in the Tasks folder is not a card), step 2
+sets the completion date as written, and then the file is moved through the
+[`vault-move`](../vault-move/SKILL.md) skill's script (an agent without a shell names `move <from> -> <to>`
+in its deliverable) to `<log folder>/<year>/<Completed on> <title>.md` (for example
+`Log/Logbook/<year>/...`), with the log folder as the settings name it and the year taken from the
+completion date. In the moved file `Date` is renamed `Completed on`
+(carrying the completion date), and every other field and the dossier link are kept. **No line is written
+on the story or dossier**: steps 3.1 to 3.3 and 3.5 and the container rule do not run, there is no
+processed-box bookkeeping on a dossier, and the book, `Order` and archive-folder moves of step 3.4 do not
+apply. A destination that exists is reported and the card stays. The hard limits below hold, the move
+being the one write besides the completion date and the key rename.
 
 ## 1. Fetch the finished cards
 
@@ -108,7 +127,8 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 - **Never delete anything**, and never change a card's title, deadline, done box or body, or any line
   already in a dossier. The only card writes are the completion date, the processed box and the move of
   step 3.4, into a grouping table's folder (#4803) or a placed store's archive folder (#4896), and a
-  finding filed in the hub's Issues store.
+  finding filed in the hub's Issues store. Under the flat shape the writes are the completion date, the
+  `Date` to `Completed on` rename and the move to the log folder (#4947).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that

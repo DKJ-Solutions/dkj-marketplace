@@ -56,6 +56,16 @@ month with a folder-name pattern such as `MM <month name>`). **Every read of a s
 deep as its grouping goes**: the folder plus its subfolders, one level, or two with a nested grouping.
 The rule, the writes and the folder-name limits are *A store may declare a grouping* in Ian's manual.
 
+## A hub's shape
+
+A settings file may also name the **`hub shape`** (#4947), optional like any setting a skill marks
+optional. **Absent means the container tree**, the default; `flat` declares the flat, question-driven
+shape, in which a hub lays out its folders by a decision question and keeps no containers, books or
+archive folders. The shape is read from this setting (or a `_rules.md` schema per folder), never inferred
+from the folder layout. What it changes for a writer, and which rules of Ian's manual stand aside, is
+*A hub may declare the flat, question-driven shape* in the manual; each skill that places or moves files
+says what it does under it.
+
 ## Boundaries
 
 - **The vault lives outside git.** It is the owner's own content (a synced folder, not a checkout), so
