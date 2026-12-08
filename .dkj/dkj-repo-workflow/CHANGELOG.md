@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**1 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/4938-profile-measured-clause · 20261208-084559Z
+
+The working-profile page no longer calls the `add_repo`-naming preference line unmeasured. It now agrees
+with the orchestrator skill: that line was refused three times, and only an in-chat ask from the owner
+counts ([#4938](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4938)).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+working-profile.md: the add_repo-naming preference line is measured, not still to be measured
+
+Plugins: dkj-specialists-alpha
+
+[PR #4940](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4940)
+
+---
 
 ### DEPLOY: docs/4937-profile-plugin-prereq · 20261208-082838Z
 
