@@ -7,6 +7,10 @@
     so a merge can close an Asana-linked issue before its go-live block is on it (#2959).
 
 .DESCRIPTION
+    OUTPUT WRAPPED (#4942): its hooks.json entry pipes this script's output through sessioncheck-summary.ps1,
+    which keeps the text as additionalContext and adds a one-line [ERROR] count the person sees (a plain
+    hook's stdout reaches the model only).
+
     WHY THIS EXISTS (inbound #2871, October 7, 2026). The closed and reopened messages on the Asana task
     are posted by a CI workflow the store COPIES from templates/ (adopt-dkj-repo-workflow-bwj step 1), because
     GitHub runs a workflow only from the repo's own .github/. Since #4351 only the workflow is copied: the

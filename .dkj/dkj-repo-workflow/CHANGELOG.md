@@ -2,7 +2,62 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4944-target-mirror-label · 20261208-103750Z
+
+A BWJ store session that filed a `bwj` issue here with a plain `gh issue create` was never stopped, so
+the issue reached the tracker with no `## Why bwj` section and BWJ's Asana board got no card (#4941). The
+two reach-label guards now judge each call against its target repo's label, so that call is refused until
+the section is written, and the refusal points at report-issue's card steps.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store session that files a `bwj` issue on dkj-marketplace is now held to the `## Why bwj` section and
+told to make the Asana card. Until now nothing stopped that filing, so the colleague following the label
+never got a card.
+
+**Score:** 2
+
+#### Pull Request
+
+Reach-label guards judge the target repo's mirror label, not the session's
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4945](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4945)
+
+---
+
+### DEPLOY: feat/4942-session-error-summary · 20261208-101847Z
+
+Session checks now show the person a one-line count of their `[ERROR]` findings
+([#4942](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4942)). Until now those lines reached
+only the model's session context, so a stale Asana workflow pin was reported at every session start
+and still went unseen. The full report stays in the session context. The new line appears only when
+there is at least one error, and it comes from the workflow dispatcher and from each standalone
+check: the bwj closed-message check, the developers' roster check and the shopify floor check.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A maintainer running these plugins sees, at session start, that a check found something to act on,
+without having to ask the session.
+
+**Score:** 3
+
+#### Pull Request
+
+Session checks show the person a one-line [ERROR] summary
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #4943](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4943)
+
+---
 
 ### DEPLOY: docs/4938-profile-measured-clause · 20261208-084559Z
 
