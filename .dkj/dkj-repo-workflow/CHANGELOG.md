@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**3 / 5 minor entries** <!-- pending-tally -->
+**4 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4947-flat-hub-shape · 20261208-153553Z
+
+A life hub can now declare a second layout for its personal folder: flat leaf folders chosen by a decision
+question, with no containers, books or archive folders (#4947). Ian's manual describes the shape and which
+of its container and book rules stand aside under it. `task-phases`, `tasks-to-dossier`, `agenda-sync`,
+`inbox-sync` and `someday-round` each say what they do there. In the flat layout a finished task becomes a
+log note, and a phase run changes properties only. A hub that declares nothing keeps the container tree,
+unchanged.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The owner of a life hub laid out flat can now set `hub shape: flat` in their skill settings. The daily
+task, calendar, inbox and someday runs then stop assuming containers, books and `_archief/`. Without this
+they write chapters and archive moves into a hub that has none. A hub that declares nothing sees no
+change.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub: support a flat, question-driven personal folder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4948](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4948)
+
+---
 
 ### DEPLOY: fix/4941-update-plugins-moves-asana-pin · 20261208-105840Z
 
