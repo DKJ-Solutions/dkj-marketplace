@@ -39,21 +39,39 @@
 
 ### PLAN
 
-Extend check-links.ps1 with -FlatRoot / -EndpointSnippet; tests; SKILL.md; Ian's manual names the endpoint snippet setting.
+Make `vault-check` hold #4953's endpoint-folder rule (#4955). An endpoint is detected as a folder under the
+flat root with no subfolder (a *None* question has no answers), so no wording of *None* has to be parsed.
+The open point of the issue is settled as the hub setting `endpoint snippet`, passed as `-EndpointSnippet`.
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-links.ps1`: `-FlatRoot` reports `endpoint-view:`; `-EndpointSnippet` adds
+  `endpoint-snippet-missing:` and `endpoint-snippet-stale:`; three new refusals.
+- [x] `vault-check/SKILL.md`: parameters, findings, refusals and description.
+- [x] Ian's manual: the snippet is named in the hub's settings as `endpoint snippet`, and `vault-check`
+  checks the rule.
 
 ### TEST
 
+- [x] `scripts/tests/vault-check.tests.ps1`: a flat hub with a good endpoint, a wrong view name, a dead
+  `.base`, a missing folder note and a view in a code fence; snippet missing, stale and case mismatch;
+  the three refusals; nothing written. 30 passed, 0 failed.
+
 ### DEPLOY: feat/4955-endpoint-folder-check
 
-**Score:**
+In a life hub with the flat, question-driven shape, `vault-check` now also reports an endpoint folder
+whose folder note shows no view of the shared `.base`, and, given the hub's `endpoint snippet`, an
+endpoint missing from the CSS snippet that collapses it in the file explorer, or a snippet line that is
+no endpoint any more ([#4955](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4955)). A
+forgotten line no longer shows up only as an expanded folder of hundreds of notes.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** 1
 
 #### Pull Request
 
