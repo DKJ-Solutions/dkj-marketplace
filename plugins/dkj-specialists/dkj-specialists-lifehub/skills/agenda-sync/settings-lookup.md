@@ -64,7 +64,9 @@ shape, in which a hub lays out its folders by a decision question and keeps no c
 archive folders. The shape is read from this setting (or the `_rules.md` schemas covering its
 folders), never inferred from the folder layout. What it changes for a writer, and which rules of Ian's manual stand aside, is
 *A hub may declare the flat, question-driven shape* in the manual; each skill that places or moves files
-says what it does under it.
+says what it does under it. A flat hub may also name its **`endpoint snippet`** (#4955), the
+vault-relative path of the CSS snippet that collapses its endpoint folders in the file explorer; the
+[`vault-check`](../vault-check/SKILL.md) skill checks that snippet against the endpoint folders.
 
 ## Boundaries
 
