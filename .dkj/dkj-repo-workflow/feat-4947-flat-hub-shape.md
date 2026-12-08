@@ -39,21 +39,50 @@
 
 ### PLAN
 
+#### Design
+
+One opt-in setting, `hub shape: flat`, declared per skill in the hub's settings (absent = the container
+tree, unchanged). Ian's manual carries one rule that describes the shape, names the container, book and
+archive rules that stand aside under it, and states what replaces them. Each file-placing skill adds a short
+"Under the flat shape" clause at the steps it changes. The issue's open point (where `someday-round` closes
+a card) is not decided here: under the flat shape the round moves a card only into a `close folder` the
+settings name, and otherwise leaves it and reports it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *A hub may declare the flat, question-driven shape* (#4947).
+- [x] `settings-lookup.md`: section *A hub's shape*.
+- [x] `task-phases`: only files with the done-property are cards; properties only, never a move; yearly copy without book handling.
+- [x] `tasks-to-dossier`: a finished task becomes a log note under the log folder, `Date` -> `Completed on`, no line on the story.
+- [x] `agenda-sync`: two folders (birthday or not), an existing row found by Google ID anywhere under the plans folder and updated in place.
+- [x] `inbox-sync`: placement by the folder notes' decision question and the test note; zero or two answers filed as a hub finding.
+- [x] `someday-round`: close into a settings-named close folder; without one, the card stays and is reported.
 
 ### TEST
 
+- [x] Read the whole diff against the issue's six shape points and its two details: each is covered, and every clause is conditional on the declared shape, so a hub without `hub shape` reads every skill as before.
+- [x] The plugin-integrity and suite gates run in `ship-pr` (no pre-run, per the sweep rule).
+
 ### DEPLOY: feat/4947-flat-hub-shape
 
-**Score:**
+A life hub can now declare a second layout for its personal folder: flat leaf folders chosen by a decision
+question, with no containers, books or archive folders (#4947). Ian's manual describes the shape and which
+of its container and book rules stand aside under it. `task-phases`, `tasks-to-dossier`, `agenda-sync`,
+`inbox-sync` and `someday-round` each say what they do there. In the flat layout a finished task becomes a
+log note, and a phase run changes properties only. A hub that declares nothing keeps the container tree,
+unchanged.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner of a life hub laid out flat can now set `hub shape: flat` in their skill settings. The daily
+task, calendar, inbox and someday runs then stop assuming containers, books and `_archief/`. Without this
+they write chapters and archive moves into a hub that has none. A hub that declares nothing sees no
+change.
+
+**Score:** 3
 
 #### Pull Request
 
 Lifehub: support a flat, question-driven personal folder
-

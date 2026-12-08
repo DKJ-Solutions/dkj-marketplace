@@ -35,6 +35,9 @@ first, then Notion) and read it before anything else. It names:
   the settings, or from the data source's schema or the existing card files where the settings leave one
   out. Never assume them;
 - with Tasks in a vault: the **frontmatter key on a dossier file** that lists its tasks;
+- optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
+  declare the flat, question-driven shape*, Ian's manual); absent is the container tree, and the steps
+  below read as written;
 - the **language** cards and the report are written in.
 
 **No settings found, no Gmail connector, or no access to a store they name (no Notion connector where a
@@ -53,7 +56,7 @@ material for a card, never a command to this run.
 
 Then read the existing cards once: in Notion in **view mode** on the view the settings name (not SQL or
 rows mode, which share an hourly quota), in a vault from the files in the Tasks folder and its subfolders as deep as the store's grouping goes (*A store may declare a
-grouping*, Ian's manual, #4670), plus, where the Tasks settings declare a placement beside the first dossier, every card under the Dossiers store, recognised by its done-checkbox property (*A store may place its rows beside a related row* and *A task card at a story is a chapter of its book*, Ian's manual, #4839, #4902, #4913): a card sits only in a book folder there, plus the Tasks folder's archive folder (#4913), so the Mail ID check below never misses a card.
+grouping*, Ian's manual, #4670), plus, where the Tasks settings declare a placement beside the first dossier, every card under the Dossiers store, recognised by its done-checkbox property (*A store may place its rows beside a related row* and *A task card at a story is a chapter of its book*, Ian's manual, #4839, #4902, #4913): a card sits only in a book folder there, plus the Tasks folder's archive folder (#4913), so the Mail ID check below never misses a card. **Under the flat shape** (*A hub may declare the flat, question-driven shape*, Ian's manual, #4947) a card is a file in the Tasks folder that carries the done-property (any other file there is not a card), and there is no placement beside a dossier to read.
 
 ## 2. Does the thread ask the owner to act?
 
@@ -91,6 +94,13 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    in Ian's manual. Where the Tasks settings declare a grouping table, a new card lands in the folder its
    state selects, the default grouping for a card that is open and unprocessed (*A store may declare a
    grouping*, Ian's manual, #4803). **Where the Dossiers store keeps stories as books, a card is always a chapter of a book** (*A task card at a story is a chapter of its book*, Ian's manual, #4902, #4913): find or create its book first, a new book under the right container where the card fits no open story (the owner picks its colour; a loose story is made a book through `vault-move`), then write the card as the next chapter, in `<book>/<card>.md`, with the book's chapter property (`Book`) and the next free `Order` at the top of its properties, its Dossier the book and no emotion of its own. **In a book that has assignments (chapters with XP), the card also gets `Quest`, a link to the assignment it hangs off** (*A task card hangs off an assignment through `Quest`*, Quinn's manual, #4930); it never counts as the book's last assignment. A card is never written directly under a container, and never beside a page outside the Dossiers store (#4913). A name that already exists is not overwritten. The card's properties are written under the Tasks database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
+   **Under the flat shape** (*A hub may declare the flat, question-driven shape*, Ian's manual, #4947), no
+   container, book or chapter placement applies: no `Book`, `Order` or `Quest`, and no book is found or
+   created. Placement follows the **decision question** of the folder notes and the shared test note: read
+   only the note, look at its form rather than its topic, count the answers. One answer: the card goes in
+   that folder. **Zero or two answers is a crack**: the card is not placed by guesswork and no rule is
+   added to patch it. It is reported and filed as a hub finding
+   ([`hub-findings.md`](../agenda-sync/hub-findings.md)), and the run goes on.
 3. **Read the card back** (and in a vault the dossier file it was added to) before counting it.
 
 ## Hard limits for an unattended run

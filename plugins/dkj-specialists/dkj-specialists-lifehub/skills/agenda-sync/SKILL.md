@@ -33,6 +33,10 @@ Notion) and read it before anything else. It names:
   Wie, how Google names birthdays imported from contacts, and the closing text of a new row's Notitie;
 - optionally, **words that do not count** for the near-duplicate signal (step 4): common title words in
   the owner's language, such as "bij" or "verjaardag";
+- optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
+  declare the flat, question-driven shape*, Ian's manual) and names the **two folders** a row goes to
+  (birthday or not) under the plans folder; absent is the container tree, and the steps below read as
+  written;
 - the **time zone** a start time is written in, and the name of the **time property** (default `Tijd`;
   vault, and Notion only where named there, #4739);
 - optionally, the Agenda's **person field** (#4820): a list field beside Dossier that links the People
@@ -83,6 +87,9 @@ when **any** of its ids is the event's.
      wikilinks to its old path are updated, as the manual says. **The folder note is not a row** (`Agenda/Agenda.md`, any file whose
      base name is its folder's own, #4818, #4862): it is never matched as a row, never gets a `Google ID`
      and is never moved into a group.
+   - **Under the flat shape** (*A hub may declare the flat, question-driven shape*, Ian's manual, #4947):
+     the rows are read from the whole plans folder, so an existing row is **found by its Google ID
+     anywhere under it** and updated where it stands. There is no grouping to read.
 
 ## 2. Compare and update
 
@@ -129,6 +136,11 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
   Notitie saying how it repeats in Google (wording from the settings). Every run moves the date on.
 - **Notitie** on creation: the Google description and location, plus the closing text from the
   settings.
+
+**Under the flat shape** (*A hub may declare the flat, question-driven shape*, Ian's manual, #4947): a new
+row goes to **one of the two folders the settings name**, the birthday one for a birthday and the other
+for everything else, and no grouping applies. **An existing row is updated where it stands and nothing is
+moved**, whether its date, its recurrence or a lapse (Vervallen) changes.
 
 **An update in the vault edits frontmatter keys only.** The body of the file, where Notitie may live
 after creation, is never rewritten. Before a vault file is created or a key changed, read the Agenda's schema file where there is one, as [`vault-schema.md`](vault-schema.md) says (#4656).

@@ -175,6 +175,37 @@ he decides where something belongs and keeps the whole navigable.
     so the two ends cannot disagree. Whenever a new part is created, Ian sets `Previous` in the same
     write, to last year's book (or the book it continues). A series view in the stories base, named in
     the hub's settings, lists the parts in order. The first part has no `Previous`.
+  - **A hub may declare the flat, question-driven shape** (#4947). **The container tree is the default**
+    (everything in this vault list and below that speaks of containers, branch folders, books and
+    archive folders). A hub opts into the flat shape by declaring it in its settings, a setting
+    `hub shape: flat` read per skill as
+    [`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md#a-hubs-shape) says, and it is also
+    recognisable from a `_rules.md` schema per folder. **It is never inferred from the folder layout
+    alone**: an undeclared hub is the container tree, whatever its folders look like. **The shape**: a few
+    fixed top folders, each with a folder note that opens with one **decision question**, its answers
+    being the subfolders; one shared **test note** says how the question is asked (read only the note,
+    look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
+    a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
+    no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Parent`, `Children`,
+    `Book`, `Order` and `Previous` carry no meaning. Each folder has a `_rules.md` schema, and the views
+    live in **one `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`),
+    which the folder notes embed. **Not applicable under it**: *A store may place its rows beside a
+    related row instead of in its own folder*, *A task card at a story is a chapter of its book*, *A book
+    for cyclic work carries the year in its title*, *A book that continues a series carries one link*,
+    *A folder note over subfolders gets one heading per subfolder*, *Every container shows its children
+    on its own page*, *A folder note never repeats the table the page above already shows*, *A container
+    points up with `Parent`*, *A dossier tree takes a branch folder*, *A finished dossier moves to its
+    area's archive folder*, *Content never stands beside a container*, *A page with child dossiers is a
+    container, and a story never gets a child*, and *Never delete from an `archief/` folder*, plus the
+    one-`.base`-per-folder part of *A database folder holds its overview, its rules, at most one folder
+    note, and its rows*. **What replaces them**: a **finished task becomes a log note**, moved to
+    `Log/Logbook/<year>/<Completed on> <title>.md` (the log folder as the settings name it), its `Date`
+    becoming `Completed on`, with its fields and its dossier link kept and no line written on the story
+    (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
+    the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
+    there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
+    phase change**: a phase run changes properties only. Each skill says what it does under the shape,
+    and `someday-round` moves nothing until the settings name a close folder.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),
