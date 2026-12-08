@@ -53,9 +53,11 @@ acting (recurrence of #4829, whose #4833 only made a stale pin visible).
 ### TEST
 
 - [x] `update-plugins.tests.ps1` scenarios 34-40 (moved and shipped, existing branch, off-trunk, `[LEFT]`,
-      failed ship, unjudged pin, `-SkipScriptsPin` / `-DryRun`): 223 pass.
+      failed ship, unjudged pin, `-SkipScriptsPin` / `-DryRun`, foreign origin): 226 pass.
 - [x] `closed-message-sessioncheck.tests.ps1`: 106 pass.
-- [ ] Victor and Sebastian's reviews handled.
+- [x] Victor and Sebastian's reviews handled: an origin allow-list (DKJ-Solutions, BWJ-Development), the
+      configured origin read rather than the insteadOf-rewritten one, `Continue` around the one `2>&1`
+      call, failure lines naming the branch left checked out, and a full issue URL in the store document.
 
 ### DEPLOY: fix/4941-update-plugins-moves-asana-pin
 

@@ -45,6 +45,14 @@
          checkout gets `claude plugin install <id> --scope project` instead (#2560): an update there
          moved another checkout's record. A RETIRED id (Get-RetiredPolicyExtensionNames) is not a
          target at all: it is named with its successor and skipped, never counted as failed (#3055).
+      2b. Where dkj-repo-workflow-bwj is enabled (#4941): the INSTALLED bwj plugin's move-scripts-pin.ps1,
+         first as -DryRun. Where it would move a placed Asana workflow's shared-scripts pin and this
+         checkout is a clean trunk, the run opens fix/asana-scripts-pin-X-Y-Z with new-branch, moves the
+         pin, fills the branch document, commits and runs ship-pr -HandOff -NoResolves, so the pin follows
+         the plugin release without anybody acting -- a CI-only change, which merges on green. A checkout
+         on a branch or with tracked changes, a branch of that name already there, and a [LEFT] workflow
+         are reported and left alone; only a move that started and did not ship counts as a failure.
+         See Invoke-ScriptsPinStep.
       3. plugin-versions.ps1, run as a CHILD PROCESS (Start-Process, live console, exactly the pattern
          Invoke-TestSuiteGate and the lint gate already use) -- never dot-sourced, because that script
          ends in `exit 0` on every path and dot-sourcing it would exit THIS script too.
@@ -108,6 +116,18 @@
     .git/config -- the same trust as opening it, extended to repos you did not open this time. -DryRun is passed through, so -AllCheckouts -DryRun
     prints every checkout's commands and runs none. Exits 1 if any checkout's run failed.
 
+.PARAMETER SkipScriptsPin
+    Leave step 2b out: do not move a bwj store's Asana scripts pin, even where it is behind (#4941).
+
+.PARAMETER PinScriptOverride
+    The move-scripts-pin.ps1 step 2b runs, for the test suite. A consumer never types this.
+
+.PARAMETER NewBranchScriptOverride
+    The new-branch.ps1 step 2b runs, for the test suite. A consumer never types this.
+
+.PARAMETER ShipScriptOverride
+    The ship-pr.ps1 step 2b runs, for the test suite. A consumer never types this.
+
 .PARAMETER RootOverride
     Repo root to resolve the enable state against, for the test suite. A consumer never types this.
 
@@ -132,7 +152,11 @@ param(
     [switch]$AllCheckouts,
     [string]$RootOverride = '',
     [string]$UserHomeOverride = '',
-    [string]$ReceiptScriptOverride = ''
+    [string]$ReceiptScriptOverride = '',
+    [switch]$SkipScriptsPin,
+    [string]$PinScriptOverride = '',
+    [string]$NewBranchScriptOverride = '',
+    [string]$ShipScriptOverride = ''
 )
 
 Set-StrictMode -Version Latest
@@ -370,6 +394,7 @@ if ($AllCheckouts) {
         # the `claude plugin` calls, which write the checkout they are run from.
         $childArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $childScript, '-RootOverride', $p)
         if ($DryRun) { $childArgs += '-DryRun' }
+        if ($SkipScriptsPin) { $childArgs += '-SkipScriptsPin' }
         if ($UserHomeOverride) { $childArgs += @('-UserHomeOverride', $UserHomeOverride) }
         if ($ReceiptScriptOverride) { $childArgs += @('-ReceiptScriptOverride', $ReceiptScriptOverride) }
 
@@ -603,6 +628,9 @@ if ($DryRun) {
     foreach ($t in $targets) { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
     foreach ($t in $siblings) { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
     foreach ($t in $shadows) { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
+    if (@($targets | Where-Object { $_.Name -eq 'dkj-repo-workflow-bwj' }).Count -gt 0 -and -not $SkipScriptsPin) {
+        Write-Host "  (then step 2b: move-scripts-pin, and a branch + ship-pr -HandOff for any Asana scripts pin it moves -- #4941)"
+    }
     exit 0
 }
 
@@ -720,6 +748,207 @@ foreach ($t in ([object[]]$targets.ToArray() + [object[]]$siblings.ToArray() + [
     }
 }
 
+# --- step 2b: a bwj store's Asana scripts pin follows the update (issue #4941) ---------------------
+
+function Set-PinBranchDocument {
+    <#
+        Fills the branch document new-branch just wrote, for a pin move nobody typed: a PLAN paragraph, the
+        CREATE and TEST steps resolved, and the DEPLOY tiers scored (the first at 1 with its reason, every
+        other one N/A). Only the four phases are touched; the guidance above PLAN stays byte for byte, and
+        the file keeps its own line endings. Where a repo's scaffold has a shape this does not know, its
+        open-pr refuses the document and the run reports the parked branch rather than guessing.
+    #>
+    param([string]$Path, [string]$Version, [string[]]$Moved)
+    # A full URL: in a store repo a bare '#4941' would link to that repo's own issue (code review).
+    $IssueUrl = 'https://github.com/DKJ-Solutions/dkj-marketplace/issues/4941'
+    $raw = [System.IO.File]::ReadAllText($Path)
+    $nl = if ($raw -match "`r`n") { "`r`n" } else { "`n" }
+    $lines = $raw -split "`r?`n"
+    $files = ($Moved | ForEach-Object { '`' + $_ + '`' }) -join ', '
+    $out = New-Object System.Collections.Generic.List[string]
+    $section = ''
+    $scored = $false
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $l = $lines[$i]
+        if ($l -match '^### (PLAN|CREATE|TEST|DEPLOY)\b') {
+            $section = $Matches[1]
+            $out.Add($l)
+            if ($section -eq 'PLAN') {
+                $out.Add('')
+                $out.Add("Opened by update-plugins ([#4941]($IssueUrl)): the plugin update moved dkj-repo-workflow-bwj to v$Version, and the")
+                $out.Add('placed Asana workflows still checked the shared scripts out at an older release. A pin-only change:')
+                $out.Add('the wording it brings to Asana is that of a release already shipped, so it merges on green.')
+            } elseif ($section -eq 'TEST') {
+                $out.Add('')
+                $out.Add('- [x] A pin line only: the gates in open-pr and the required CI check are its test.')
+            }
+            continue
+        }
+        if ($section -eq 'CREATE' -and $l -match '^- \[ \]') {
+            $out.Add("- [x] move-scripts-pin moved the shared-scripts pin to v$Version in $files.")
+            continue
+        }
+        if ($section -eq 'DEPLOY' -and $l -match '^\*\*Score:\*\*\s*$') {
+            if (-not $scored) {
+                $out.Add("The Asana workflows check the shared scripts out at v$Version, the release this repo's plugins run, so")
+                $out.Add('the messages they post on an Asana task use that release''s wording.')
+                $out.Add('')
+                $out.Add('**Score:** 1')
+                $scored = $true
+            } else {
+                $out.Add('N/A')
+                $out.Add('')
+                $out.Add('**Score:** N/A')
+            }
+            continue
+        }
+        $out.Add($l)
+    }
+    $enc = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, ($out -join $nl), $enc)
+}
+
+$PinOriginPattern = '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)(DKJ-Solutions|BWJ-Development)/[A-Za-z0-9._-]+?(\.git)?/?$'
+
+function Invoke-ScriptsPinStep {
+    <#
+        THE PIN FOLLOWS THE RELEASE WITHOUT A PERSON (issue #4941, recurrence of #4829). A store's placed
+        Asana workflows check the shared scripts out at 'ref: <sha> # vX.Y.Z', and Dependabot cannot move a
+        'with: ref:' input. #4833 made a stale pin visible at session start and one command to move, and it
+        was still left behind: the line sat among a dozen others. So the update that moves the plugin now
+        moves the pin as well, and ships it as a PR that merges on green -- the route the owner chose on
+        #4941: the pin brings in nothing that a release this checkout already runs has not shipped, so
+        there is nothing new for anyone to judge by eye.
+
+        ONLY A STORE OF THE TWO ORGANISATIONS (security review). Shipping runs the repo's own gates and
+        pushes a PR under this account, so a fork or a clone of somebody else's repo is never shipped to:
+        origin must be github.com/DKJ-Solutions/... or github.com/BWJ-Development/... ($PinOriginPattern).
+
+        Returns the outcome: 'none' (nothing to move), 'left', 'skipped', 'warned' (a read failed, nothing
+        written), 'shipped', or 'failed' -- only the last counts against this run's exit code.
+
+        Bounded the way #1890 bounds this script: it writes only in this checkout, and only from a clean
+        trunk. A checkout on a branch or with tracked changes is told the command and left alone. [LEFT]
+        (a workflow differing from its template beyond the pin) is reported, never -TakeTemplate'd: taking
+        that difference is the maintainer's call, exactly as move-scripts-pin says.
+    #>
+    param([object]$Bwj)
+    Write-Host ""
+    Write-Host "Step 2b -- the Asana workflows' scripts pin (dkj-repo-workflow-bwj, #4941):" -ForegroundColor Cyan
+    if ($SkipScriptsPin) { Write-Host "  skipped -- -SkipScriptsPin."; return 'skipped' }
+    if ($updateFailures -gt 0) { Write-Host "  skipped -- a plugin update above failed, so the pin target may be the old release." -ForegroundColor Yellow; return 'skipped' }
+
+    $pinScript = $PinScriptOverride
+    if (-not $pinScript) {
+        try {
+            . (Join-Path $PSScriptRoot '..\lib\plugin-payload-lib.ps1')
+            $pinScript = Resolve-PluginScript -RelativePath 'scripts\task\move-scripts-pin.ps1' -Plugin $Bwj.Name -Marketplace $Bwj.Marketplace -RepoRoot $repoRoot
+        } catch {
+            Write-Host "  could not find move-scripts-pin in the installed $($Bwj.Name) -- nothing moved: $($_.Exception.Message)" -ForegroundColor Yellow
+            return 'warned'
+        }
+    }
+    $pinArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $pinScript, '-RepoRoot', $repoRoot)
+    $probe = Invoke-NativeCapture -FilePath 'powershell' -Arguments ($pinArgs + '-DryRun') -Utf8 -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+    foreach ($line in @($probe.Output)) { Write-Host "  $line" }
+    $would = @(@($probe.Output) | ForEach-Object { "$_" } | Where-Object { $_ -match '\[WOULD\]' })
+    if ($probe.ExitCode -eq 1 -or ($probe.ExitCode -ne 0 -and $probe.ExitCode -ne 2)) {
+        Write-Host "  move-scripts-pin could not judge the pin ($(Get-NativeExitLabel -Capture $probe)) -- nothing written; the session check reports it again." -ForegroundColor Yellow
+        return 'warned'
+    }
+    if ($would.Count -eq 0) { return $(if ($probe.ExitCode -eq 2) { 'left' } else { 'none' }) }
+    $vm = [regex]::Match(($would -join "`n"), '-> v(\d+\.\d+\.\d+)')
+    if (-not $vm.Success) { Write-Host "  could not read the target release off move-scripts-pin's output -- nothing written." -ForegroundColor Yellow; return 'warned' }
+    $version = $vm.Groups[1].Value
+    $manual = "move-scripts-pin.ps1 on a branch in $repoRoot, then ship it through the PR"
+
+    # A CLEAN TRUNK, or nothing is written: a mid-work branch is never touched (#1890), and a tracked
+    # change would ride along into a PR nobody wrote. A .claude/ rewrite that changes no meaning (this
+    # run's own step 2, #3979) is restored first rather than counted as a change.
+    $branch = Get-GitLine -Path $repoRoot -GitArgs @('branch', '--show-current')
+    $trunk = (Get-GitLine -Path $repoRoot -GitArgs @('symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD')) -replace '^origin/', ''
+    if (-not $trunk -or $branch -ne $trunk) {
+        Write-Host "  not moved -- the checkout is not on its trunk$(if ($trunk) { " '$trunk'" }). Run $manual." -ForegroundColor Yellow
+        return 'skipped'
+    }
+    if (Test-ClaudeDirDirty -Path $repoRoot) { [void](Restore-NoMeaningClaudeChange -Path $repoRoot) }
+    $st = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'status', '--porcelain', '--untracked-files=no') -DiscardStderr
+    if ($st.ExitCode -ne 0 -or @(@($st.Output) | Where-Object { "$_".Trim() }).Count -gt 0) {
+        Write-Host "  not moved -- the trunk has uncommitted tracked changes (or git could not say). Run $manual." -ForegroundColor Yellow
+        return 'skipped'
+    }
+    # The CONFIGURED url, not 'remote get-url', which applies url.<x>.insteadOf: who the repo is, as written.
+    $origin = Get-GitLine -Path $repoRoot -GitArgs @('config', '--get', 'remote.origin.url')
+    if ($origin -notmatch $PinOriginPattern) {
+        Write-Host "  not moved -- origin is not a DKJ-Solutions or BWJ-Development repo on github.com, so nothing is pushed there. Run $manual." -ForegroundColor Yellow
+        return 'skipped'
+    }
+    $name = "fix/asana-scripts-pin-$($version -replace '\.', '-')"
+    $local = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'rev-parse', '--verify', '--quiet', "refs/heads/$name") -DiscardStderr
+    $remote = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'ls-remote', '--heads', 'origin', $name) -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+    if ($local.ExitCode -eq 0 -or ($remote.ExitCode -eq 0 -and @(@($remote.Output) | Where-Object { "$_".Trim() }).Count -gt 0)) {
+        Write-Host "  not moved -- '$name' already exists, so an earlier run's PR for this pin is likely still open." -ForegroundColor Yellow
+        return 'skipped'
+    }
+
+    $prevProj = $env:CLAUDE_PROJECT_DIR
+    $env:CLAUDE_PROJECT_DIR = $repoRoot
+    Push-Location -LiteralPath $repoRoot
+    try {
+        $newBranch = if ($NewBranchScriptOverride) { $NewBranchScriptOverride } else { Join-Path $PSScriptRoot 'new-branch.ps1' }
+        Write-Host "  opening $name"
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $newBranch -Name $name -Title "Asana workflows: shared scripts pin moved to v$version" -RepoRoot $repoRoot | ForEach-Object { Write-Host "    $_" }
+        if ($LASTEXITCODE -ne 0) { Write-Host "  FAILED -- new-branch exited $LASTEXITCODE; nothing was moved." -ForegroundColor Red; return 'failed' }
+        $doc = Get-GitLine -Path $repoRoot -GitArgs @('diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')
+
+        # 'Continue' for this one call: under the script's 'Stop', a stderr line from the child would throw
+        # out of the step with the checkout on the new branch (code review).
+        $eap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $moveOut = @(& powershell @pinArgs 2>&1 | ForEach-Object { "$_" })
+            $moveCode = $LASTEXITCODE
+        } finally { $ErrorActionPreference = $eap }
+        foreach ($line in $moveOut) { Write-Host "    $line" }
+        $moved = @($moveOut | ForEach-Object { [regex]::Match($_, '\[MOVED\]\s+(\S+)') } | Where-Object { $_.Success } | ForEach-Object { $_.Groups[1].Value })
+        if (($moveCode -ne 0 -and $moveCode -ne 2) -or $moved.Count -eq 0) {
+            Write-Host "  FAILED -- move-scripts-pin moved nothing on $name (exit $moveCode); the checkout is still on $name, which is parked on origin. Finish it by hand: $manual." -ForegroundColor Red
+            return 'failed'
+        }
+        if (-not $doc -or -not (Test-Path -LiteralPath (Join-Path $repoRoot $doc) -PathType Leaf)) {
+            Write-Host "  FAILED -- could not find the branch document new-branch wrote on $name; the pin is moved but uncommitted, and the checkout is still on $name." -ForegroundColor Red
+            return 'failed'
+        }
+        Set-PinBranchDocument -Path (Join-Path $repoRoot $doc) -Version $version -Moved $moved
+        $add = Invoke-NativeCapture -FilePath 'git' -Arguments (@('-C', $repoRoot, 'add', '--', $doc) + $moved) -DiscardStderr
+        $commit = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'commit', '-q', '-m', "fix: move the Asana workflows' scripts pin to v$version") -DiscardStderr
+        if ($add.ExitCode -ne 0 -or $commit.ExitCode -ne 0) {
+            Write-Host "  FAILED -- could not commit the pin move on $name; the checkout is still on $name. Finish it by hand: $manual." -ForegroundColor Red
+            return 'failed'
+        }
+
+        # -HandOff: once the PR is armed and the checkout is back on the trunk, merge-on-green merges it
+        # and fold-on-merge folds it, so this run does not sit through the store's CI (#4355).
+        $ship = if ($ShipScriptOverride) { $ShipScriptOverride } else { Join-Path $PSScriptRoot '..\release\ship-pr.ps1' }
+        Write-Host "  shipping $name (ship-pr -HandOff -NoResolves)"
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $ship -HandOff -NoResolves | ForEach-Object { Write-Host "    $_" }
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "  FAILED -- ship-pr exited $LASTEXITCODE; the pin move is committed on $name. Finish it with ship-pr in that checkout." -ForegroundColor Red
+            return 'failed'
+        }
+        Write-Host "  shipped -- the pin moves to v$version once the PR's required check is green." -ForegroundColor Green
+        return 'shipped'
+    } finally {
+        Pop-Location
+        if ($null -eq $prevProj) { Remove-Item Env:\CLAUDE_PROJECT_DIR -ErrorAction SilentlyContinue }
+        else { $env:CLAUDE_PROJECT_DIR = $prevProj }
+    }
+}
+
+$pinOutcome = ''
+$bwjTarget = @($targets | Where-Object { $_.Name -eq 'dkj-repo-workflow-bwj' } | Select-Object -First 1)
+if ($bwjTarget.Count -gt 0) { $pinOutcome = Invoke-ScriptsPinStep -Bwj $bwjTarget[0] }
+
 # --- step 3: the receipt -- plugin-versions.ps1, as a CHILD PROCESS ------------------------------
 # Never dot-sourced: it ends in `exit 0` on every path, and dot-sourcing it would exit this script
 # too. Start-Process -NoNewWindow -Wait is the pattern gate-lib.ps1 already uses for exactly this
@@ -734,7 +963,8 @@ if ($UserHomeOverride) { $receiptArgs += @('-UserHomeOverride', ('"' + $UserHome
 Start-Process -FilePath 'powershell' -ArgumentList $receiptArgs -NoNewWindow -Wait -WorkingDirectory (Get-Location).Path | Out-Null
 
 Write-Host ""
-$totalFailures = $marketplaceFailures + $updateFailures
+$pinFailures = if ($pinOutcome -eq 'failed') { 1 } else { 0 }
+$totalFailures = $marketplaceFailures + $updateFailures + $pinFailures
 if ($totalFailures -eq 0) {
     $extras = @()
     if ($siblings.Count -gt 0) { $extras += "$($siblings.Count) other-scope record(s) for this checkout" }
@@ -745,8 +975,16 @@ if ($totalFailures -eq 0) {
     $currentText = if ($alreadyCurrent -gt 0) { ", $alreadyCurrent already at the latest version" } else { '' }
     $retiredText = if ($retiredIds.Count -gt 0) { ", $($retiredIds.Count) retired id(s) skipped" } else { '' }
     $mpCurrentText = if ($marketplaceCurrent -gt 0) { " ($marketplaceCurrent of them already current after a failed refresh)" } else { '' }
-    Write-Host "update-plugins: $($marketplaces.Count) marketplace(s) refreshed$mpCurrentText,$($targets.Count - $installed - $alreadyCurrent) plugin(s) updated$shadowText$currentText$installText$retiredText, 0 failed." -ForegroundColor Green
+    $pinText = switch ($pinOutcome) {
+        'shipped' { ', the Asana scripts pin moved and shipped' }
+        'left'    { ', an Asana workflow left for the maintainer' }
+        'skipped' { ', the Asana scripts pin not moved (see step 2b)' }
+        'warned'  { ', the Asana scripts pin not judged (see step 2b)' }
+        default   { '' }
+    }
+    Write-Host "update-plugins: $($marketplaces.Count) marketplace(s) refreshed$mpCurrentText,$($targets.Count - $installed - $alreadyCurrent) plugin(s) updated$shadowText$currentText$installText$retiredText$pinText, 0 failed." -ForegroundColor Green
     exit 0
 }
-Write-Host "update-plugins: $marketplaceFailures marketplace refresh(es) failed, $updateFailures plugin update(s) failed -- see FAILED lines above." -ForegroundColor Red
+$pinFailText = if ($pinFailures -gt 0) { ', the Asana scripts pin move failed' } else { '' }
+Write-Host "update-plugins: $marketplaceFailures marketplace refresh(es) failed, $updateFailures plugin update(s) failed$pinFailText -- see FAILED lines above." -ForegroundColor Red
 exit 1
