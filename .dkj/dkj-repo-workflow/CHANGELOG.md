@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**5 / 7 minor entries** <!-- pending-tally -->
+**6 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4951-brainstorm-lands-at-start · 20261208-193050Z
+
+A brainstorm about the owner's own life in a life hub is now placed in the hub at its first round,
+before the owner has chosen (#4951). Iris's manual hands the set on for placing at once. Ian's manual
+places it as one note holding the set, the shortlist and the open choice, and Onyx links it. Each later
+round, and the owner's choice, adds to that same note.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The owner of a life hub no longer loses an undecided brainstorm when the session is cleared. The ideas
+are in the vault from the first round, and the note keeps growing until they choose.
+
+**Score:** 3
+
+#### Pull Request
+
+Iris: a life-hub brainstorm lands in the hub at the start
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #4954](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4954)
+
+---
 
 ### DEPLOY: feat/4949-flat-shared-rules · 20261208-164959Z
 
