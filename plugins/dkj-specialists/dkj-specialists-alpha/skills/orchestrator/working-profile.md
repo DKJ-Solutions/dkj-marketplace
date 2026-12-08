@@ -44,8 +44,10 @@ hold three things and nothing else:
    Such a line does **not** stand as the owner's request to attach that repo: measured, the classifier
    still refused the unprompted `add_repo` until the owner asked in the chat
    ([#4450](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4450),
-   [#4460](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4460)). The orchestrator skill says
-   what to do instead, and which more explicit line is still to be measured.
+   [#4460](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4460)). Nor does a line that names
+   `add_repo` itself: measured three times and refused each time
+   ([#4601](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4601)). Only an in-chat ask from the
+   owner counts, and the orchestrator skill says what to do instead.
 3. **This working profile, kept short**: the template below, filled in as tersely as it will go.
 
 **They never hold a copy of a persona, a manual or a rule.** The skill reads the live plugin copy, while
