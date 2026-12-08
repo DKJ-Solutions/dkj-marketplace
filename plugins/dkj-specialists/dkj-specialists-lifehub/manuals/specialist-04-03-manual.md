@@ -195,7 +195,17 @@ he decides where something belongs and keeps the whole navigable.
     whose answers share one schema carries it once rather than a copy per subfolder, and a folder that
     holds only subfolders needs no `_rules.md`, having no notes to describe. The views live in **one
     `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
-    folder notes embed. **Not applicable under it**: *A store may place its rows beside a
+    folder notes embed. **An endpoint folder shows its notes as a view and is collapsed in the
+    explorer** (#4953). An endpoint is a folder whose decision question is *None*: notes land there
+    directly. Its folder note shows, under the decision question, the view of the shared `.base` named
+    after the folder (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note. One CSS snippet
+    lists the endpoint paths and hides their children in the file explorer
+    (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
+    and **a new endpoint folder is added to that snippet in the same turn as its view**. Only the screen
+    changes: no file moves, so path wikilinks and the skills that write there are unaffected. An endpoint
+    grows past one screen (measured in a consumer hub: one tasks folder held ~90 open notes, a yearly log
+    folder ~500), and splitting it into subfolders would break the flat shape and keep moving notes whose
+    state changes daily. **Not applicable under it**: *A store may place its rows beside a
     related row instead of in its own folder*, *A task card at a story is a chapter of its book*, *A book
     for cyclic work carries the year in its title*, *A book that continues a series carries one link*,
     *A folder note over subfolders gets one heading per subfolder*, *Every container shows its children

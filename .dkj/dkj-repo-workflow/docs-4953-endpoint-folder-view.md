@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Carry the endpoint-folder rule of #4953 in the information architect's manual, inside the flat,
+question-driven shape (#4947, #4949). The checker follow-up the issue names as possible is #4955.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`), flat-shape bullet: an endpoint folder (decision
+  question *None*) shows the shared `.base`'s view named after it on its folder note, no `##` per note,
+  and is collapsed in the explorer by one CSS snippet that gains the folder in the same turn as its view.
 
 ### TEST
 
+- [x] Docs only: no script or skill reads this text. `ship-pr`'s gate runs the manual checks.
+
 ### DEPLOY: docs/4953-endpoint-folder-view
 
-**Score:**
+In a life hub with the flat, question-driven shape, the information architect now shows an endpoint
+folder (one whose decision question is *None*) as a Bases view on its folder note, named after the
+folder, and keeps it collapsed in Obsidian's file explorer through one CSS snippet listing the endpoint
+paths ([#4953](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4953)). A folder of ~90 or ~500
+notes stays readable without subfolders, and no file moves, so no link breaks.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner on the flat shape sees a long endpoint folder as one table instead of a buried explorer
+list; a hub on the default container tree sees nothing change.
+
+**Score:** 2
 
 #### Pull Request
 
