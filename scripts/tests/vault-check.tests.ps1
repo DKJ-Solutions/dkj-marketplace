@@ -119,6 +119,46 @@ try {
     Write-Note $v 'N2/R.md' "# R`n"
     $r = Invoke-Checker @('-VaultRoot', $v, '-NodeFolder', 'N1,N2', '-StrongProperty', 'Strong')
     Assert-Equal 'orphan: N2/R' (Get-Found $r 'orphan') '-StrongProperty and a comma list of node folders'
+
+    # A flat hub's endpoint folders (#4955): a folder under the flat root with no subfolder of its own
+    # owes a view of the shared .base named after it on its folder note, and a line in the snippet.
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Mine/Mine.md' "# Which area?`n"
+    Write-Note $v 'Mine/Mine.base' "views: []`n"
+    Write-Note $v 'Mine/Plans/Plans.md' "# Which kind of plan?`n"
+    Write-Note $v 'Mine/Plans/Tasks/Tasks.md' "---`ntitle: Tasks`n---`n# None`n![[Mine/Mine.base#Tasks]]`n"
+    Write-Note $v 'Mine/Plans/Tasks/T1.md' "# a task`n"
+    Write-Note $v 'Mine/Plans/Ideas/Ideas.md' "# None`n## Idea one`n``````n![[Mine/Mine.base#Ideas]]`n```````n"
+    Write-Note $v 'Mine/Log/Log.md' "# None`n![[Mine.base#Other]] ![[Gone.base#Log]]`n"
+    New-Item -ItemType Directory -Path (Join-Path $v 'Mine\Plans\Empty') -Force | Out-Null
+    Write-Note $v 'Mine/.hidden/x.md' "# not walked`n"
+    Write-Note $v '.obsidian/snippets/endpoints.css' ":is(.nav-folder-title, .tree-item-self):is([data-path=`"Mine/Plans/Tasks`"], [data-path=`"Mine/log`"], [data-path=`"Mine/Log`"], [data-path='Mine/Old'])`n/* [data-path=`"Mine/Plans/Ideas`"] */`n  +:is(.nav-folder-children, .tree-item-children) { display: none; }`n"
+    $before = Get-Snapshot $v
+
+    $r = Invoke-Checker @('-VaultRoot', $v)
+    Assert-Equal '' (Get-Found $r 'endpoint-view') 'without -FlatRoot no endpoint check runs'
+    Assert-Equal 'summary: 0 dead link(s), 6 orphan(s)' (@($r.Lines)[-1]) 'without -FlatRoot the summary is unchanged'
+
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine')
+    Assert-Equal 0 $r.Code 'the endpoint check exits 0 with findings'
+    Assert-Equal 'endpoint-view: Mine/Log | endpoint-view: Mine/Plans/Empty | endpoint-view: Mine/Plans/Ideas' (Get-Found $r 'endpoint-view') 'a wrong view name, a dead .base, no folder note and a view inside a code fence each lack a view; the Tasks embed counts; folders with subfolders and dot-folders are no endpoints'
+    Assert-Equal '' (Get-Found $r 'endpoint-snippet-missing') 'no snippet check without -EndpointSnippet'
+    Assert-Equal 'summary: 0 dead link(s), 6 orphan(s), 4 endpoint folder(s), 3 without a view' (@($r.Lines)[-1]) 'the summary counts endpoints and missing views'
+
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine', '-EndpointSnippet', '.obsidian/snippets/endpoints.css')
+    Assert-Equal 'endpoint-snippet-missing: Mine/Plans/Empty | endpoint-snippet-missing: Mine/Plans/Ideas' (Get-Found $r 'endpoint-snippet-missing') 'an endpoint absent from the snippet is missing; a commented-out line does not count'
+    Assert-Equal 'endpoint-snippet-stale: Mine/log | endpoint-snippet-stale: Mine/Old' (Get-Found $r 'endpoint-snippet-stale') 'a listed path that is no endpoint folder is stale, in either quote style; a case variant beside the right path is kept apart'
+
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine/Plans/Tasks,Mine/Log')
+    Assert-Equal 'endpoint-view: Mine/Log' (Get-Found $r 'endpoint-view') 'a comma list of flat roots, each a leaf folder and so an endpoint itself'
+    Assert-Equal $before (Get-Snapshot $v) 'the endpoint check changes nothing'
+
+    $r = Invoke-Checker @('-VaultRoot', $v, '-EndpointSnippet', '.obsidian/snippets/endpoints.css')
+    Assert-Equal 1 $r.Code 'a snippet without a flat root is refused'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Nope')
+    Assert-Equal 1 $r.Code 'a flat root missing from the vault is refused'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine', '-EndpointSnippet', '.obsidian/snippets/none.css')
+    Assert-Equal 1 $r.Code 'a snippet that is not a file in the vault is refused'
 }
 finally {
     foreach ($m in $made) { if (Test-Path -LiteralPath $m) { Remove-Item -LiteralPath $m -Recurse -Force } }

@@ -201,7 +201,10 @@ he decides where something belongs and keeps the whole navigable.
     after the folder (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note. One CSS snippet
     lists the endpoint paths and hides their children in the file explorer
     (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
-    and **a new endpoint folder is added to that snippet in the same turn as its view**. Only the screen
+    and **a new endpoint folder is added to that snippet in the same turn as its view**. The hub's
+    settings name that snippet as **`endpoint snippet`** (a vault-relative path), and
+    [`vault-check`](../skills/vault-check/SKILL.md) reports an endpoint without its view, one missing
+    from the snippet, and a snippet line that is no endpoint any more (#4955). Only the screen
     changes: no file moves, so path wikilinks and the skills that write there are unaffected. An endpoint
     grows past one screen (measured in a consumer hub: one tasks folder held ~90 open notes, a yearly log
     folder ~500), and splitting it into subfolders would break the flat shape and keep moving notes whose
