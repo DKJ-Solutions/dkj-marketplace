@@ -39,19 +39,43 @@
 
 ### PLAN
 
+#4968: the job's `if:` let an edit through on the substring `asana-task:`, so a prose mention or an
+empty marker in the old body blocked a later real marker for good, silently. GitHub expressions have
+no regex, so the edit is now judged in a job of its own by `Resolve-AsanaTaskRef`, the parser the
+script already uses. No new script file: consumers' placed copies pin a released ref, and only
+functions that exist there (`asana-task-lib.ps1`, v8.10.0) may be called.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Template `asana-closed-message.yml`: a new `edit-gate` job (no secret, no concurrency group,
+      libs only at the same pin) resolves the old and new body, which it reads from env, and outputs
+      `adds-task=true` only when a GID newly resolves. `closed-message` `needs` it, behind `!cancelled()`.
+- [x] This repo's placed copy `.github/workflows/asana-closed-message.yml`: the same change, with both
+      `ref:` lines on v8.10.0. The pin scripts already replace every `ref:` line.
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: shape asserts for the gate and the `needs`, the old substring
+      test asserted gone, and decision cases (prose mention, empty marker, same marker, prose-only new body).
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1` 1167/0, `closed-message-sessioncheck.tests.ps1` 106/0,
+      `move-scripts-pin.tests.ps1` 22/0. The full gate is `ship-pr`'s.
+
 ### DEPLOY: fix/4968-closed-message-edit-trigger
 
-**Score:**
+The Asana closed message now goes out when an Asana task is linked to an already closed issue, even
+where the issue's text mentioned `asana-task:` before, or an earlier edit added an empty marker. Until
+now either case left the message silent with no signal
+([#4968](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4968)). The edit is judged by
+the same marker parser the script uses, in a job that holds no secret.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a store repo that takes the new template, a requester whose task was linked to a closed issue
+after the fact now hears that it closed, instead of hearing nothing.
+
+**Score:** 2
 
 #### Pull Request
 
