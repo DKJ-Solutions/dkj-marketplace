@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4968-closed-message-edit-trigger · 20261209-100012Z
+
+The Asana closed message now goes out when an Asana task is linked to an already closed issue, even
+where the issue's text mentioned `asana-task:` before, or an earlier edit added an empty marker. Until
+now either case left the message silent with no signal
+([#4968](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4968)). The edit is judged by
+the same marker parser the script uses, in a job that holds no secret.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a store repo that takes the new template, a requester whose task was linked to a closed issue
+after the fact now hears that it closed, instead of hearing nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-closed-message: an edit passes only when a real Asana marker newly resolves
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4971](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4971)
+
+---
 
 ### DEPLOY: feat/4967-logbook-time-never-empty · 20261209-094742Z
 
