@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**8 / 10 minor entries** <!-- pending-tally -->
+**9 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4982-task-card-logbook-entry · 20261209-115727Z
+
+Ian's manual and `inbox-sync` now write one Logbook entry (an action Update, *task added: \<card title\>*) whenever a task card is created, its subject the card in the strong-links field, so the hub's timeline keeps the moment a task was added after the card is done and moved (#4982).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's owner sees every added task as a permanent row in their Logbook, where before it vanished from the timeline the moment the card was finished.
+
+**Score:** 3
+#### Pull Request
+
+lifehub: creating a task card writes a Logbook entry
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4984](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4984)
+
+---
 
 ### DEPLOY: feat/4980-logbook-subject-field · 20261209-113343Z
 
