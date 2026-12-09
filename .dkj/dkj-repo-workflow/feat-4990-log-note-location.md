@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Issue #4990 (feature-inbound): a consumer hub gave every note in its log folder a real `Location`
+property naming its subfolder, replacing a `.base` formula. Same writers as #4988, same pattern: one
+rule in Ian's manual, each writer cites it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new Update-rules bullet *A log note names its own subfolder in a location property*; the bank-import transaction bullet, the task-card-into-log-note passage and the hub-issue bullet's property list name it too
+- [x] Writers cite it: the Stop-hook prompt (`hooks.json`), `inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep` (opening and closing note), `tasks-to-dossier` (the move and its never-list)
 
 ### TEST
 
+- [x] `hooks.json` still parses as JSON
+- [x] Grep: no other lifehub writer lists the origin or received property, so none is missed; `vault-check` enumerates no required Logbook properties, so nothing there contradicts the new rule
+- [x] The gates run in `ship-pr`
+
 ### DEPLOY: feat/4990-log-note-location
 
-**Score:**
+Every lifehub writer of a log note now fills a `Location` property with the log subfolder the note
+lands in (`Logbook` for a Logbook entry, `Transactions` for a bank-import transaction), where the hub's
+log folder has that property. A note moved into the log folder or between its subfolders takes its new
+folder's value in the same step. A hub without the property is untouched.
+
+A life hub whose log table shows `Location` as a real property gets it written by every skill and by the Stop hook, instead of a session filling it in afterwards.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+**Score:** N/A
 
 #### Pull Request
 

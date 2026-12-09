@@ -222,7 +222,7 @@ he decides where something belongs and keeps the whole navigable.
     becoming `Completed on` in the file name, and in the note the card's event-datetime property
     (`Event date`: the completion day, with the task's time where it has one, #4988) replacing
     its date, time and created properties, its received property (`Received at`) the moment of
-    the move, with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
+    the move, its location property (`Location`) the Logbook subfolder's value (#4990), with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
     Update names its subject in `About`*) and no line written on the story
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
@@ -899,6 +899,15 @@ he decides where something belongs and keeps the whole navigable.
     (multitext, another meaning) and a vault has one type per property name. Why: the owner wants to see
     where each log came from, a session, an import or a skill; a body line such as *source: mail from
     ...* names the evidence, not the writer, and the file's creation time says nothing about the writer.
+  - **A log note names its own subfolder in a location property** (#4990, the owner's decision of
+    2026-12-09). Where the log folder's notes have a **location** property (text, one value, `Location`
+    by default; the name and the values are the hub's, from its schema file or settings), every writer
+    fills it **at write time** with the name of the log subfolder the note lands in: in a consumer hub,
+    `Logbook` for an Update and `Transactions` for a bank-import transaction. A note moved between log
+    subfolders, or moved into the log folder (*tasks-to-dossier*), gets the value of its new folder in
+    the same step. Why: a real property shows on the table and in a filter, where a `.base` formula of
+    the same name only computed it from the path, and one table over the whole log folder then tells its
+    rows apart.
   - **Opening a hub issue writes a Logbook note, and closing it writes another** (#4975, the owner's
     decisions of 2026-12-09 on #4966). Where the hub keeps both an Issues store and an updates store,
     whoever **opens** an issue (a session, `obsidian-issues-sweep`, an unattended routine filing a
@@ -908,7 +917,7 @@ he decides where something belongs and keeps the whole navigable.
     and names it in its text with what was done. **The note hangs only on the issue** in `About`, so it
     stays out of every dossier's Logbook table. A hub's Logbook view derives its kind column from where
     `About` points, the Issues folder (in a consumer hub it reads *Obsidian issue*). Both notes follow the Update rules
-    above (event date, received at, file name). Why: a hub issue was the one change to the hub that left no
+    above (event date, received at, location, file name). Why: a hub issue was the one change to the hub that left no
     line in its Logbook, so the owner's timeline showed neither when a problem was seen nor when it was
     solved.
   - **In a vault, an Update's file name begins with the day of its event-datetime property** (#4782, #4988):
@@ -920,7 +929,8 @@ he decides where something belongs and keeps the whole navigable.
     event-datetime property, never from the file's time on disk.
   - **A transaction note in the log folder uses the same event-datetime property** (#4988, the owner's
     decision of 2026-12-09): a note written there by a bank import carries `Event date` (the day only,
-    `"YYYY-MM-DD"`, as a bank gives no time) instead of a `Date` property of its own. Why: one table over
+    `"YYYY-MM-DD"`, as a bank gives no time) instead of a `Date` property of its own, and the location
+    property with the transactions subfolder's value (#4990). Why: one table over
     the whole log folder then shows one property for when each row happened, instead of two columns that
     are each half empty.
   - **Then the dossier's summary is refreshed** in the same step, and **a `Summary` is the back cover of
