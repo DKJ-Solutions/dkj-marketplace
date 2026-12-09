@@ -43,17 +43,23 @@ The session check reports the workflow differs from the template: it is still pi
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Copy `templates/asana-closed-message.yml` over `.github/workflows/asana-closed-message.yml` verbatim, with `@@SCRIPTS_REF@@` replaced by v8.10.0's commit `9b2fc79` (the `^{}` line of `git ls-remote`).
 
 ### TEST
 
+- [x] A `diff` against the template now shows only the `ref:` line, the one line the adopt skill tells a copy to change.
+
 ### DEPLOY: fix/asana-closed-message-template
 
-**Score:**
+This repo's own `asana-closed-message` workflow was still pinned to `c9fa022`, the pre-v8.0.0 commit #4665 took ahead of a release, and it lacked the `ISSUE_ASSIGNEES` line from #4664. So the Asana task of a closed `bwj` issue got the older message, which credits only the token owner, and the session check reported an `[ERROR]` at every start. It now matches the v8.10.0 template, pinned to that release's commit.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: this is the workflow file of this repo alone, and no consumer takes it.
+
+**Score:** N/A
 
 #### Pull Request
 
