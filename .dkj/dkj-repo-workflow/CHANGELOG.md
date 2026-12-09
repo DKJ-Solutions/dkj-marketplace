@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**13 / 16 minor entries** <!-- pending-tally -->
+**13 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4988-logbook-event-date · 20261209-141749Z
+
+Every lifehub writer of a Logbook entry now fills `Event date` (when it happened, `YYYY-MM-DDTHH:mm:ss`,
+or the day alone when the time cannot be known) and `Received at` (when it reached the vault, never
+empty: it falls back to the Event date value) instead of `Date`, `Time` and `Created`. A hub on
+the old shape keeps working through its own schema names until it migrates, and the other stores keep
+their own properties.
+
+A life hub that has migrated its Logbook to the two datetime properties gets entries written in that shape by every skill and by the Stop hook, instead of a session converting them afterwards.
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: a logbook entry carries Event date and Received at instead of Date, Time and Created
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4995](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4995)
+
+---
 
 ### DEPLOY: feat/4989-vault-check-about-aware · 20261209-140149Z
 
