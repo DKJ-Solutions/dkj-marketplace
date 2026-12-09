@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**7 / 9 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4980-logbook-subject-field · 20261209-113343Z
+
+Ian's manual now states that every Logbook note (Update) names its subject in a relation field
+(Dossier, Person, Issue, Story, Supplier, the strong links or Folder), and the three skills that write
+Logbook notes (`tasks-to-dossier`, `log-mental-block`, `inbox-sweep`) say which one they set (#4980).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's owner can now run `vault-check` with `-LogbookFolder` to list every Logbook note without a
+subject, which drops out of every story's Logbook table, plus an `Issue` link that does not land on an
+issue note and a subject-less note that links an issue only in its body.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: every Logbook writer sets its subject field, and vault-check reports one without
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4983](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4983)
+
+---
 
 ### DEPLOY: fix/4979-closed-message-source-templates · 20261209-111209Z
 
