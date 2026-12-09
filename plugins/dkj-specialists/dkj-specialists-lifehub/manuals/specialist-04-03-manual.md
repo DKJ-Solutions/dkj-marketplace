@@ -828,15 +828,18 @@ he decides where something belongs and keeps the whole navigable.
   - **An Update carries the time of day whenever its source has one** (#4919). Where the updates store
     has a time property (the name is the hub's, from its schema file or settings, like the agenda's
     time property), every writer fills it whenever the source carries a time: a mail's sent time, a
-    calendar event's start, or the moment the owner names. It is written as local `"HH:MM"` in the
-    hub's time zone, beside the date-only date property, never folded into it. A source without a time
+    calendar event's start, or the moment the owner names. It is written as local `"HH:MM:SS"` in the
+    hub's time zone (#4974, the owner's decision of 2026-12-09), so the date and time read together as
+    a full timestamp; seconds the source does not give are `00`. An older `"HH:MM"` value stays valid
+    and is never rewritten: a view pads it with `:00`. It sits beside the date-only date property,
+    never folded into it. A source without a time
     takes the moment the event was observed (the next bullet, #4967), never a guessed one. Measured in a
     consumer hub: the logbook schema had the field, yet 6 of 462 rows filled it, because the writers
     left it empty even where the source carried a timestamp, while the owner reads the exact time of an
     event as part of it.
   - **When it happened and when it was written are two properties, never one** (#4962, revising
     #4952). The date and time properties say when the event **happened**: the time is the event's own
-    local `"HH:MM"`. **A new Update's time is never empty** (#4967, the owner's decision of
+    local `"HH:MM:SS"`. **A new Update's time is never empty** (#4967, the owner's decision of
     2026-12-09): where the event has no time of its own, or lasted the whole day, it takes the moment
     the event was observed, the earliest moment the source shows it was known (a mail's arrival, the
     owner mentioning it), and only where nothing earlier shows, the moment of writing. Where the updates store has a **created** property (text, `Created` by
