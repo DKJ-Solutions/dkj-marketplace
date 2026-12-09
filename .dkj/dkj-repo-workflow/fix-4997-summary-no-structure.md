@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Inbound #4997: Ian's manual told a folder note's `Summary` to describe how the folder is organised
+(#4868 passage), while the logbook section calls a `Summary` a back cover with no inventory (#4867).
+Verified on the tree before building: both passages stand as reported. Reword the #4868 passage so the
+two agree; structure goes to the folder's `_rules.md`, the measurement stays.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Reword the #4868 `Summary` passage in `specialist-04-03-manual.md`: the summary goes on about
+  what the reader finds (content, real names, what is missing); how the folder is organised lives in
+  its `_rules.md`, never in the summary.
 
 ### TEST
 
+- [x] Read both passages side by side after the edit: they no longer contradict; Edith copy-edited the
+  diff.
+
 ### DEPLOY: fix/4997-summary-no-structure
 
-**Score:**
+Ian's manual no longer contradicts itself on a folder note's `Summary`: the folder-note passage used to
+ask it to say how the folder is organised, while the logbook section forbids any inventory. It now says
+the `Summary` names what the reader finds there, and that structure belongs in the folder's `_rules.md`
+([#4997](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4997)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner whose Ian writes folder summaries gets one rule instead of two that disagree, so a
+summary stops listing "one note per item" or "a folder per year" once they take this version.
+
+**Score:** 2
 
 #### Pull Request
 
