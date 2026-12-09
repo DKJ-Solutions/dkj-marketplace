@@ -145,7 +145,8 @@ Name the specialist per issue.
    links this issue (#4986) and whose text names it with what was done. An issue
    closed as *not planned* or *duplicate* gets one too, saying why. Every Logbook note this sweep
    writes fills the origin property, where the store has one, with its own skill name,
-   `obsidian-issues-sweep` (#4985, Ian's manual).
+   `obsidian-issues-sweep` (#4985, Ian's manual), and the location property, where the log folder's notes
+   have one, with the Logbook subfolder's value (#4990, Ian's manual).
 
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the
@@ -159,7 +160,7 @@ The expected grouping is **the year of the opened date**: it never changes, so c
 moves its file. A close moves a file only when it changes the declared grouping field itself, and then
 by the manual's move rule. **A new issue gets its opening Logbook note in the same step** (#4975): an
 observation Update whose `About` links the new issue (#4986), its event datetime and received property
-filled as above (#4988). **In the vault, a new issue file ends with the logbook heading and its `base`
+filled as above (#4988), and its location property too (#4990). **In the vault, a new issue file ends with the logbook heading and its `base`
 block** (#4992, *a hub issue shows its own Logbook notes*, Ian's manual), so those notes show on the
 issue itself.
 

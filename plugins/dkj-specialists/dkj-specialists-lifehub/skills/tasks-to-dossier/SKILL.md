@@ -55,7 +55,7 @@ in its deliverable) to `<log folder>/<year>/<Completed on> <title>.md` (for exam
 completion date. In the moved file the card's `Date` becomes the
 event-datetime property (`Event date` by default): the completion date, with the task's time where it has one
 and the day alone where it has none, and the file name's `Completed on` is the same day. The received property (`Received at` by
-default) is set to the moment of the move, and the card's own `Date`, `Time` and `Created` are dropped (#4988, Ian's manual).
+default) is set to the moment of the move, the location property (`Location` by default, where the log folder's notes have one) to the Logbook subfolder's value (#4990), and the card's own `Date`, `Time` and `Created` are dropped (#4988, Ian's manual).
 Every other field is kept, while the card's `Dossier` is moved into `About`. **The log note always
 names its subject in `About`** (required, never empty), here the card's dossier, so it never lands
 subject-less (#4980, #4986, *Every Update names its subject in `About`*, Ian's manual). **Where the store has an origin
@@ -134,8 +134,8 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   already in a dossier. The only card writes are the completion date, the processed box and the move of
   step 3.4, into a grouping table's folder (#4803) or a placed store's archive folder (#4896), and a
   finding filed in the hub's Issues store. Under the flat shape the writes are the completion date, the
-  swap of `Date`, `Time` and `Created` for the event-datetime and received properties and the move to
-  the log folder (#4947, #4988).
+  swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location
+  property and the move to the log folder (#4947, #4988, #4990).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that

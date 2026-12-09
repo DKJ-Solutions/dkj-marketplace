@@ -123,6 +123,8 @@ Send every message below in the language the settings page names.
      itself (#4988, Ian's manual); the file name begins with the day of the event;
    - an **origin**, where the row sits in a Logbook whose store has an origin property: its own skill
      name, `log-mental-block` (#4985, Ian's manual);
+   - a **location**, where the log folder's notes have a location property (`Location` by default): the
+     Logbook subfolder's value (#4990, Ian's manual);
    - the row's page body, the chapter, with these headings:
      - **Context**: day and time, what the Agenda held yesterday, today and tomorrow, and how many days
        since the previous moment;

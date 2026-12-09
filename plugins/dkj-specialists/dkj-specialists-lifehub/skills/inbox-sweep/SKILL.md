@@ -144,7 +144,8 @@ delivery is over. After that it is *nothing lasting*.
    by default; #4962, #4988, Ian's manual): the local time of writing in the same form, filled by the
    sweep itself, always filled, never in the event datetime and never left to the file's own creation time.
    **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own
-   skill name, `inbox-sweep`.
+   skill name, `inbox-sweep`. **And the location property** (`Location` by default) with the Logbook
+   subfolder's value (#4990, Ian's manual).
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
    the hub keeps a People store (#4820): `About` links their People page, and the story it belongs to
    beside it where there is one. **The page is matched on an exact
