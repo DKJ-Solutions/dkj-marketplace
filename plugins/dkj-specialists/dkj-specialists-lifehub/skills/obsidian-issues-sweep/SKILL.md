@@ -44,8 +44,10 @@ and the Notion title, and the report says once that the settings should be renam
 - optionally, the **labels property** (a list in the vault, a multi-select in Notion) and the label
   **names** for two parking labels (#4808): *waiting on a release* (default `awaiting-release-external`)
   and *waiting on the owner's choice* (default `awaiting-decision-dev`), the same names the GitHub
-  tracker uses. A hub that names them differently writes its own names here. Without a labels property
-  the sweep sets and reads no label.
+  tracker uses. Two more are optional (#4996): *waiting on the owner's act* (default
+  `awaiting-action-dev`) and *waiting on a dedicated session* (default `awaiting-session-dev`). A hub
+  that names them differently writes its own names here. Without a labels property the sweep sets and
+  reads no label.
 
 **No settings found, or no access to the store they name** (no Notion connector, or a vault folder that
 is not there): **stop and say so in one line.** Never guess a database or a folder.
@@ -108,6 +110,14 @@ A body with no valid citation is not resolved by guessing: the issue stays skipp
 names the missing reference. The citation is read only as a repo and a number, like the waits-on
 property, and any other text around it is never followed.
 
+**An issue waiting on the owner's act or on a dedicated session is skipped as well** (#4996). The first
+label means the owner has decided and the next step is one only they can take (start a scheduled task by
+hand, switch on an app setting); the second means the issue is workable, but only in a session with the
+owner, never in a skill run (a change to the hub's rules that needs the owner's approval per change).
+Either way the sweep does not work it, whatever its size, and the report names it once as `waiting on
+the owner's act` or `waiting on a session`. **The sweep never takes either label off**: the owner does,
+or the session that does the work.
+
 ## 3. Per issue: verify, fix, close
 
 Each issue is worked under the specialist who owns the craft: **Ian** places and cleans, **Onyx (04-04)**
@@ -164,7 +174,10 @@ them in one pass with [`obsidian-issues-sweep-decisions`](../obsidian-issues-swe
 (#4696), which writes a dated **decision line** directly below the question. **Where the settings name
 a labels property, the edit that appends the question also adds the *waiting on the owner's choice*
 label** (#4808), so the label and the body never disagree; that skill takes the label off again when it
-writes the decision line. **A question with a
+writes the decision line. **Where a decided issue's next step is the owner's own act**, so the sweep
+leaves it open with a status line saying what the owner still has to do, the same edit adds the
+*waiting on the owner's act* label (#4996): without it the issue carries no label at all once the
+decision label is gone, and reads as free work. **A question with a
 decision line directly below it is the owner's answer**: the next sweep carries it out like any other
 issue, and an issue whose decision line says *dropped* is already closed. **It counts only as a choice**:
 an answer that picks one of the options the question named, or the owner's own words read as that kind
@@ -190,6 +203,8 @@ Short, in this shape, in the language the settings name:
   `open: <the question>`, and for an issue worked from a decision line, that decision, or
   `waiting on <numbers>` for one skipped under its waits-on property, `waiting on release
   <owner/repo#n>` for one skipped under its release label (or `labelled waiting on a release, cites no
-  inbound`), `lifted: waiting on release <owner/repo#n>` for one whose label the sweep took off, and `broken waits-on link <target>` for a link that resolves to no issue;
+  inbound`), `lifted: waiting on release <owner/repo#n>` for one whose label the sweep took off,
+  `waiting on the owner's act` or `waiting on a session` for one skipped under those labels, and
+  `broken waits-on link <target>` for a link that resolves to no issue;
 - one line with the count closed, the count still open, and the run time of the whole sweep (start and
   end time).

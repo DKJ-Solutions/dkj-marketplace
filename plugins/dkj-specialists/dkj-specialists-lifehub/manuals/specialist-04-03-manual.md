@@ -323,10 +323,11 @@ he decides where something belongs and keeps the whole navigable.
     folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
     **The `Summary` never begins with the `Subtitle`** (#4868): it is read right after it, so it starts
-    where the `Subtitle` stops (what is in the folder, how it is organised, what is missing), and where
-    there is nothing more to say it names the contents (one note per item, a folder per year, a few
-    examples). Measured in a consumer hub, 31 of 73 notes carrying both opened their `Summary` with the
-    `Subtitle` verbatim, and 15 held nothing else.
+    where the `Subtitle` stops and goes on about what the reader finds there (the content, with real
+    names, and what is missing). It stays the back cover the logbook section asks for (#4867): how the
+    folder is organised ("one note per item", "a folder per year") is structure, and structure lives in
+    the folder's `_rules.md`, never in its summary (#4997). Measured in a consumer hub, 31 of 73 notes
+    carrying both opened their `Summary` with the `Subtitle` verbatim, and 15 held nothing else.
   - **A page or container carries the gaps a reader noticed in `Opportunities`** (#4871). A
     `multitext` property, registered vault-wide as that type and placed directly under `Summary`, on
     containers and pages alike: one line per gap, phrased as a question or a finding and ending with
