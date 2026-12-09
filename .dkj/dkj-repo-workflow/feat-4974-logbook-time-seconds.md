@@ -39,19 +39,40 @@
 
 ### PLAN
 
+Carry the owner's decision of 2026-12-09 (comment on #4966) into every place the tree prescribes a
+Logbook Update's time: local `HH:MM:SS`, older `HH:MM` stays valid and is padded with `:00` by a view.
+
+#### Judged: agenda-sync keeps `HH:MM`
+
+`agenda-sync` writes the agenda store's time property (`Tijd`), not the Logbook's, and writes no
+Update. The decision is about the Logbook's Event date column, so the agenda's format stays as it is.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (#4919 and #4962/#4967 bullets): the Update's time is local `"HH:MM:SS"`, seconds
+  the source lacks are `00`, an older `"HH:MM"` stays valid and is padded by a view, never rewritten.
+- [x] `inbox-sweep`: a mail's sent time is written as `"HH:MM:SS"`.
 
 ### TEST
 
+- [x] Doc-only change: a grep over `plugins/` for `HH:MM` not followed by `:` leaves only the manual's
+  own "older value" clause and agenda-sync's agenda time, judged above.
+
 ### DEPLOY: feat/4974-logbook-time-seconds
 
-**Score:**
+A life hub's Logbook Update now carries its time of day as local `HH:MM:SS`, so the date and time
+columns read together as a full timestamp; an older `HH:MM` value stays valid and a view pads it with
+`:00` ([#4974](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4974)). Ian's manual and the
+`inbox-sweep` skill prescribe the new format; the agenda's own time property is unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner reads each Logbook event at the second it happened, and nothing they logged before
+has to change.
+
+**Score:** 2
 
 #### Pull Request
 
