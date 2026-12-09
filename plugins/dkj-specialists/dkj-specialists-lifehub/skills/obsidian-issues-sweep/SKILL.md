@@ -132,7 +132,9 @@ Name the specialist per issue.
 4. **Write the closing Logbook note** in the same step, where the hub keeps an updates store (#4975,
    *Opening a hub issue writes a Logbook note*, Ian's manual): an action Update dated today whose issue
    property links this issue and whose text names it with what was done, with no Dossier. An issue
-   closed as *not planned* or *duplicate* gets one too, saying why.
+   closed as *not planned* or *duplicate* gets one too, saying why. Every Logbook note this sweep
+   writes fills the origin property, where the store has one, with its own skill name,
+   `obsidian-issues-sweep` (#4985, Ian's manual).
 
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the

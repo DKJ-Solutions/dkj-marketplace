@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Carry #4985 (the owner's decision of 2026-12-09) into the lifehub plugin: a logbook entry records who
+wrote it in an origin property, the companion of the created property from #4962.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new Update rule for the origin property (hub-named, `Origin` by default, choice
+      list in the hub's schema; a skill writes its own name, a session outside a skill the hub's session
+      value; filled at write time; old entries only where certain), and the task-card bullet names it.
+- [x] The five writing skills fill it with their own name: `inbox-sync`, `inbox-sweep`,
+      `tasks-to-dossier`, `log-mental-block`, `obsidian-issues-sweep`.
 
 ### TEST
 
+- [x] Doc-only change; the diff was read against the issue, and the gates run in `ship-pr`.
+
 ### DEPLOY: feat/4985-logbook-origin
 
-**Score:**
+A life hub's logbook entry now says who wrote it: Ian's manual adds an origin property (`Origin` by
+default, its choice list in the hub's schema), filled at write time, and `inbox-sync`, `inbox-sweep`,
+`tasks-to-dossier`, `log-mental-block` and `obsidian-issues-sweep` each write their own name into it
+([#4985](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4985)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner of a life hub sees in each new logbook entry whether a session, an import or a named skill
+wrote it, once their hub's schema carries the property.
+
+**Score:** 2
 
 #### Pull Request
 

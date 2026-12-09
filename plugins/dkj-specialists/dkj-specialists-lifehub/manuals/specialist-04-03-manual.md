@@ -750,7 +750,7 @@ he decides where something belongs and keeps the whole navigable.
   creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, any skill that
   turns a finding into a card) also writes one action Update for that event in the same step: titled
   *task added: \<card title\>* in the hub's own language, dated and timed when the card was created,
-  with its created property filled (the Update rules below), and its subject the card itself in the
+  with its created and origin properties filled (the Update rules below), and its subject the card itself in the
   strong-links field, by its full path in a vault. When `tasks-to-dossier` later moves the card, it moves
   through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
@@ -867,6 +867,18 @@ he decides where something belongs and keeps the whole navigable.
     copied or synced. Why: #4952 had a session fill the time property with the time of writing, so an
     event at 19:52 logged at 22:26 showed 22:26, and an event from last week logged today showed today's
     writing time beside last week's date, a moment that never existed.
+  - **An Update records who wrote it, in an origin property** (#4985, the owner's decision of
+    2026-12-09; the companion of the created property above). Where the updates store has an **origin**
+    property (text, one value, `Origin` by default; the name and the choice list are the hub's, from its
+    schema file or settings), every writer fills it **at write time**, like the created property: a skill
+    writes its own skill name, a session outside any skill writes the hub's value for a Claude session
+    (in a consumer hub, `Claude-sessie`), and an import or a hand-made entry takes its own value from
+    the hub's choice list. **A new kind of writer adds its value to the schema's choice list first.** An
+    existing entry gets a value only where its origin is certain, and otherwise stays empty, which reads
+    as unknown. The property is not called `Source`, because the Moment kind already carries `Sources`
+    (multitext, another meaning) and a vault has one type per property name. Why: the owner wants to see
+    where each log came from, a session, an import or a skill; a body line such as *source: mail from
+    ...* names the evidence, not the writer, and the file's creation time says nothing about the writer.
   - **Opening a hub issue writes a Logbook note, and closing it writes another** (#4975, the owner's
     decisions of 2026-12-09 on #4966). Where the hub keeps both an Issues store and an updates store,
     whoever **opens** an issue (a session, `obsidian-issues-sweep`, an unattended routine filing a

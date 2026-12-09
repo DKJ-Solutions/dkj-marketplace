@@ -117,6 +117,8 @@ Send every message below in the language the settings page names.
    - a **subject**, where the row sits in a Logbook (an updates store): the Dossier field links the main
      dossier, so the note shows on a Logbook table and is never subject-less (#4980, *Every Update names
      its subject in a relation field*, Ian's manual);
+   - an **origin**, where the row sits in a Logbook whose store has an origin property: its own skill
+     name, `log-mental-block` (#4985, Ian's manual);
    - the row's page body, the chapter, with these headings:
      - **Context**: day and time, what the Agenda held yesterday, today and tomorrow, and how many days
        since the previous moment;

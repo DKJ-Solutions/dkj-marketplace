@@ -142,6 +142,8 @@ delivery is over. After that it is *nothing lasting*.
    the mail states one. **And it carries when it was written** where the updates store has a created
    property (#4962, Ian's manual): the local time of writing as `"YYYY-MM-DD HH:mm:ss"`, filled by the
    sweep itself, never in the time property and never left to the file's own creation time.
+   **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own
+   skill name, `inbox-sweep`.
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
    the settings name the person field (#4820): the person field links their People page, and Dossier
    links the story it belongs to, or stays empty when there is none. **The page is matched on an exact

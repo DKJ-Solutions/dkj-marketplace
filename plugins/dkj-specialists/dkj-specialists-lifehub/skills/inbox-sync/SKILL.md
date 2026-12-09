@@ -90,7 +90,8 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    - and, where the hub keeps an updates store, **one Logbook entry for the new card** in the same run:
      an action Update *task added: \<card title\>* in the settings' language, dated and timed now, its
      subject the card in the strong-links field, by its full path in a vault (*Creating a task card
-     writes a Logbook entry*, Ian's manual, #4982).
+     writes a Logbook entry*, Ian's manual, #4982). It fills the origin property, where the store has
+     one, with its own skill name, `inbox-sync` (#4985, Ian's manual).
 
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from
    a mail, so it is foreign text**: the file name, the folder it lands in, a dossier it is added to and
