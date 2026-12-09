@@ -865,6 +865,19 @@ he decides where something belongs and keeps the whole navigable.
     never on the owner's own next step.
   - **A dossier page shows the Updates of the past year**; the full history lives in the updates store's
     timeline view. Store and property names are the hub's settings, not this manual's.
+  - **A problem a session finds that affects the owner gets a Logbook note, and so does its solution**
+    (#4966). *Affects the owner* means their machines, their notes app or vault, an app, service or
+    account they use, their life. When the problem is found, a note is written in the hub's log
+    folder: title `<YYYY-MM-DD> <the problem>`, `Type` the schema's value for an observation, the
+    cause as far as known, status open. When it is solved, a second note, `<YYYY-MM-DD> <the
+    solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
+    problem note's status becomes solved with a link back. Both carry `Date`, `Time` and `Created` by
+    the Logbook's own rules, plus the `Dossier` where a story or fact belongs to it, and the session
+    names the note in its reply. **Excluded: a bug in a repo's code or tests**, which is a GitHub
+    issue. **A hook backs the rule, because prose alone was not followed**: the plugin's `type: prompt`
+    Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
+    problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
+    small-model check over a prose rule a session had skipped; with `stop_hook_active` the hook lets the turn end.
   - **In a vault, every story page embeds its own Logbook** (#4920): a story (a page with a status, not
     a container) carries, under its chapters table, a logbook heading with an embedded view of the
     updates store that lists the rows whose Dossier points at the embedding page, newest first. Like a

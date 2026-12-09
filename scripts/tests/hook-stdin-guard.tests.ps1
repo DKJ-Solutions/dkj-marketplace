@@ -404,6 +404,14 @@ foreach ($w in $wrappers) {
 # draining wrapper is the normal case and must not turn this suite red for existing.
 Assert-True ($wrappers.Count -ge 2) "the scan found the draining wrappers (>= 2, got $($wrappers.Count)) -- a drop means the matcher broke or a wrapper changed shape, never that the tree is clean"
 
+# A PROMPT-TYPE ENTRY HAS NO command (#4966): the walk above skips it on the empty-command continue, and the
+# life-hub plugin's Stop hook is one. Pinned here so the walk's tolerance and the manifest's shape are read together.
+$lhManifest = Join-Path $RepoRoot 'plugins/dkj-specialists/dkj-specialists-lifehub/hooks/hooks.json'
+$lhJson = Get-Content -LiteralPath $lhManifest -Raw | ConvertFrom-Json
+$lhEntry = @(@($lhJson.hooks.Stop) | ForEach-Object { $_.hooks } | ForEach-Object { $_ })
+Assert-True ($lhEntry.Count -eq 1 -and $lhEntry[0].type -eq 'prompt' -and -not $lhEntry[0].command) 'the life-hub manifest carries one Stop entry, of type prompt, with no command'
+Assert-True ([string]$lhEntry[0].prompt -match '\$ARGUMENTS' -and [string]$lhEntry[0].prompt -match 'stop_hook_active') 'and its prompt reads $ARGUMENTS and answers the stop_hook_active escape'
+
 foreach ($w in $wrappers) {
     Assert-True $w.HandsBack "$(Get-DisplayPath -Path $w.Path) [$(Get-DisplayRef -Ref $w.Event)]: the wrapper pipes the drained payload back into the interpreter"
 }

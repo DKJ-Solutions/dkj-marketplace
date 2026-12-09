@@ -39,19 +39,31 @@
 
 ### PLAN
 
+Inbound #4966: carry the consumer's bridge (a `type: prompt` Stop hook in its own settings) as a generic hook shipped by `dkj-specialists-lifehub`, plus the rule in Ian's manual. The related "Time is never empty" decision in the issue's comment contradicts #4962/PR #4965 and is filed apart as #4967 (parked on #4965), so `Time` semantics are untouched here.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `dkj-specialists-lifehub/hooks/hooks.json`: the plugin's first hook, a Stop prompt hook, generic and English (no owner name, vault path or Dutch values: the log folder comes from the hub's settings, the Type values from the Logbook schema). Keeps `$ARGUMENTS`, the `stop_hook_active` escape and the code/test-bug exclusion; timeout 30. Auto-discovered like the developers plugin's, so no manifest key.
+- [x] `plugin.json` description and the plugins table in `plugins/dkj-specialists/README.md` name the hook. No version bump.
+- [x] Ian's manual (`specialist-04-03-manual.md`): the problem/solution Logbook pair rule under the hard rules, clear of the lines PR #4965 rewrites.
+- [x] Every walker of `hooks.json` read for a prompt entry with no `command`: `hook-stdin-guard` already skips it, the dashboard only counts entries, the rest read named manifests. No fix needed.
 
 ### TEST
 
+- [x] `hook-stdin-guard.tests.ps1` pins the lifehub manifest's shape: one Stop entry of type prompt with no command, its prompt reading `$ARGUMENTS` and `stop_hook_active`.
+- [x] The full gate runs in `ship-pr`.
+
 ### DEPLOY: feat/4966-logbook-problem-hook
 
-**Score:**
+A new kind of hook in this tree: the first `type: prompt` entry, which every hooks.json walker already tolerated, now pinned in `hook-stdin-guard.tests.ps1` (#4966).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub that enables `dkj-specialists-lifehub` gets a Stop hook: when a session's reply states a problem that affects the owner, or reports one solved, and names no Logbook note for it, a small-model check sends the session back to write the note first. A problem note and its solution note are linked to each other, and Ian's manual carries the rule. Each turn pays one small-model check. A hub that carried its own copy of this hook as a bridge drops it once it takes this version (#4966).
+
+**Score:** 3
 
 #### Pull Request
 
