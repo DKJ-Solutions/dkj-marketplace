@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**10 / 12 minor entries** <!-- pending-tally -->
+**11 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4985-logbook-origin · 20261209-125333Z
+
+A life hub's logbook entry now says who wrote it: Ian's manual adds an origin property (`Origin` by
+default, its choice list in the hub's schema), filled at write time, and `inbox-sync`, `inbox-sweep`,
+`tasks-to-dossier`, `log-mental-block` and `obsidian-issues-sweep` each write their own name into it
+([#4985](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4985)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The owner of a life hub sees in each new logbook entry whether a session, an import or a named skill
+wrote it, once their hub's schema carries the property.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a logbook entry records who wrote it (Origin)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4987](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4987)
+
+---
 
 ### DEPLOY: feat/4966-logbook-problem-hook · 20261209-124700Z
 
