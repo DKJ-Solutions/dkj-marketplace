@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**9 / 11 minor entries** <!-- pending-tally -->
+**10 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4966-logbook-problem-hook · 20261209-124700Z
+
+A new kind of hook in this tree: the first `type: prompt` entry, which every hooks.json walker already tolerated, now pinned in `hook-stdin-guard.tests.ps1` (#4966).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub that enables `dkj-specialists-lifehub` gets a Stop hook: when a session's reply states a problem that affects the owner, or reports one solved, and names no Logbook note for it, a small-model check sends the session back to write the note first. A problem note and its solution note are linked to each other, and Ian's manual carries the rule. A problem with the notes app or the vault itself is filed as a hub issue first, and both notes hang on that issue instead of a dossier. Each turn pays one small-model check. A hub that carried its own copy of this hook as a bridge drops it once it takes this version (#4966).
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: log a found problem and its solution as a Logbook pair (Stop prompt hook)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4973](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4973)
+
+---
 
 ### DEPLOY: feat/4982-task-card-logbook-entry · 20261209-115727Z
 
