@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4974-logbook-time-seconds · 20261209-103329Z
+
+A life hub's Logbook Update now carries its time of day as local `HH:MM:SS`, so the date and time
+columns read together as a full timestamp; an older `HH:MM` value stays valid and a view pads it with
+`:00` ([#4974](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4974)). Ian's manual and the
+`inbox-sweep` skill prescribe the new format; the agenda's own time property is unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner reads each Logbook event at the second it happened, and nothing they logged before
+has to change.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a Logbook note's Time is HH:MM:SS (local), older HH:MM stays valid
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4976](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4976)
+
+---
 
 ### DEPLOY: feat/4969-dossier-logbook-base-block · 20261209-100440Z
 
