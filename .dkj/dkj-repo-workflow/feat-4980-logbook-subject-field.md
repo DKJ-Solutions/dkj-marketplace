@@ -39,19 +39,35 @@
 
 ### PLAN
 
+#4980 carries the owner's decision of 2026-12-09 (on #4966): every Logbook note names its subject in a
+relation field. The issue assumed #4966 put the rule in Ian's manual; its PR #4973 does not, so this
+branch adds the rule there too.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet, *Every Update names its subject in a relation field*, beside the #4920 Dossier bullet.
+- [x] `tasks-to-dossier`, `log-mental-block` and `inbox-sweep` name the subject field they set on the note they write.
+- [x] `vault-check`'s `check-links.ps1` gains opt-in `-LogbookFolder` (with `-SubjectProperty`, `-IssueProperty`, `-IssuesFolder`) and the findings `logbook-no-subject`, `logbook-issue-outside` and `logbook-issue-in-body`; its page documents them.
 
 ### TEST
 
+- [x] `vault-check.tests.ps1` gains the logbook cases (subject present, weak or body link only, Folder or strong link, Issue into the issues folder or at its `.base`, body-linked issue, opt-in, refusals): 45 passed, 0 failed.
+
 ### DEPLOY: feat/4980-logbook-subject-field
 
-**Score:**
+Ian's manual now states that every Logbook note (Update) names its subject in a relation field
+(Dossier, Person, Issue, Story, Supplier, the strong links or Folder), and the three skills that write
+Logbook notes (`tasks-to-dossier`, `log-mental-block`, `inbox-sweep`) say which one they set (#4980).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub's owner can now run `vault-check` with `-LogbookFolder` to list every Logbook note without a
+subject, which drops out of every story's Logbook table, plus an `Issue` link that does not land on an
+issue note and a subject-less note that links an issue only in its body.
+
+**Score:** 3
 
 #### Pull Request
 
