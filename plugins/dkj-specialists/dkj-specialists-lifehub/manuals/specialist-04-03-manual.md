@@ -978,6 +978,16 @@ he decides where something belongs and keeps the whole navigable.
     list of names with no time or kind, and the owner found the table much clearer (#4969). Earlier,
     the owner expected a new payslip at the top of its story, but no page embedded its own log (the
     base had only all-rows and per-year views), so the log kept filling nowhere the owner works.
+  - **In a vault, a hub issue shows its own Logbook notes the same way, as its last section** (#4992,
+    the owner's decision of 2026-12-09). Whoever **creates** a hub issue note (a session,
+    `obsidian-issues-sweep`, an unattended routine filing a finding) ends it with the same logbook
+    heading and `base` block a story carries (above), so every Logbook note whose `About` links the
+    issue (*Opening a hub issue writes a Logbook note*) shows on the issue itself. **That section stays
+    last**: whoever adds text to the issue later (a status or observation line, an owner's question, a
+    decision line, the closing line) writes it **above** the logbook heading, never below the block.
+    **No hand-written list of logs is kept in an issue**: the block is the list. Why: several Logbook
+    notes can point at one hub issue (#4975, #4986), yet opening the issue showed none of them, while a
+    story page already solved that with this block.
   - **Every table view a specialist creates in a vault carries `limit: 100`** (#4969, the owner's
     standing rule of 2026-12-09), in a `.base` file and in a `base` code block alike, set under
     `- type: table`.

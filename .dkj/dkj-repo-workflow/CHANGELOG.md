@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**12 / 14 minor entries** <!-- pending-tally -->
+**13 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4992-hub-issue-logbook-table · 20261209-134826Z
+
+In a markdown-vault life hub, a hub issue note now ends with the same Logbook `base` table a story
+carries, listing every log note whose `About` links the issue. Whoever later adds a line to the issue
+(a status, a question, a decision, the closing line) writes it above that table, so it stays last
+([#4992](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4992)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner opening a hub issue sees when it was found and when it was solved right on the issue,
+instead of hunting the log for notes that point at it.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a hub issue shows its Logbook notes in an embedded table at the bottom
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4994](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4994)
+
+---
 
 ### DEPLOY: feat/4986-logbook-about-property · 20261209-132405Z
 
