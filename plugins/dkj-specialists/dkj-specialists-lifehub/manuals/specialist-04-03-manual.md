@@ -869,27 +869,44 @@ he decides where something belongs and keeps the whole navigable.
     never on the owner's own next step.
   - **A dossier page shows the Updates of the past year**; the full history lives in the updates store's
     timeline view. Store and property names are the hub's settings, not this manual's.
-  - **In a vault, every story page embeds its own Logbook** (#4920): a story (a page with a status, not
-    a container) carries, under its chapters table, a logbook heading with an embedded view of the
-    updates store that lists the rows whose Dossier points at the embedding page, newest first. Like a
-    chapters view, the view filters on the page it is embedded in, so Ian adds the section when he
-    places a story and no row is ever listed by hand:
+  - **In a vault, every story page shows its own Logbook as a table in a `base` code block** (#4920,
+    #4969): a story (a page with a status, not a container) carries, under its chapters table, a
+    logbook heading with a fenced `base` block that lists every note in the updates store's folder
+    linking to the page, newest first, with when (date and time), name and kind. The block filters on
+    the page it sits in, so Ian adds the section when he places a story, and **no `Logbook` list
+    property is kept on the page**: a row's own Dossier field is the relation, and a list beside it was
+    a second copy that had to be kept in sync and left a note unreachable where a link was missed.
+    A new story gets the heading and the block, never an empty list property:
 
     ```yaml
-    - type: table
-      name: <view>
-      filters:
-        and:
-          - note["<Dossier>"].map(value.asFile().path).contains(this.file.path)
-      sort:
-        - property: <date>
-          direction: DESC
+    filters:
+      and:
+        - file.inFolder("<updates folder>")
+        - file.hasLink(this.file)
+    formulas:
+      When: date(note.<date>).format("YYYY-MM-DD") + if(note.<time>, " " + list(note.<time>)[0], "")
+    views:
+      - type: table
+        name: <view>
+        limit: 100
+        order: [formula.When, file.name, <type>]
+        sort:
+          - property: formula.When
+            direction: DESC
     ```
 
-    embedded as `![[<updates store>.base#<view>]]`; the heading, view and field names are the hub's,
-    read from its schema file. Measured in a consumer hub: the owner expected a new payslip at the top
-    of its story, but no page embedded its own log (the base had only all-rows and per-year views), so
-    the log kept filling nowhere the owner works.
+    The heading, view, folder and field names are the hub's, read from its schema file. It is a code
+    block, not an embed of the store's `.base`, because a `file.hasLink(this.file)` view in an embedded
+    `.base` renders empty on another page (above). **A vault check that compares a page's text
+    leaves a `base` block out**: it is a view, so adding or changing one is no content change that owes
+    a logbook entry (a consumer hub's check counted it, and reported pages "changed without a logbook
+    entry" until it stopped). Measured in a consumer hub: a list property beside the table was a bare
+    list of names with no time or kind, and the owner found the table much clearer (#4969). Earlier,
+    the owner expected a new payslip at the top of its story, but no page embedded its own log (the
+    base had only all-rows and per-year views), so the log kept filling nowhere the owner works.
+  - **Every table view a specialist creates in a vault carries `limit: 100`** (#4969, the owner's
+    standing rule of 2026-12-09), in a `.base` file and in a `base` code block alike, set under
+    `- type: table`.
 - **A dossier is a record of moments in time** (#4394). It reads as an event list: under the status
   line, dated entries, each one what happened or what was decided, in the order #4379 sets. Every entry
   is written super compact and to the point: the fact, the date, the consequence, and no background

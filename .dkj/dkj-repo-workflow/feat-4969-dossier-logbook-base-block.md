@@ -39,19 +39,42 @@
 
 ### PLAN
 
+#4969 (inbound, the owner's decision of 2026-12-09). Verified against the tree before building:
+
+- **Stands:** Ian's manual (#4920) still prescribes an embed of the updates store's `.base`, filtered on
+  the Dossier field; the owner now uses a `base` code block on `file.hasLink(this.file)` with a When
+  column. The `limit: 100` standing rule (issue comments) is nowhere in the plugin.
+- **Does not exist here:** no `Logbook` list property, no skill step that moves a task link from `Tasks`
+  into one (under the flat shape `tasks-to-dossier` already writes no line on the dossier, and
+  `someday-round` writes a line under a heading, not a property), and no vault check that hashes
+  dossier text. Those three asks are the consumer's own tooling, so the manual states the rule for a
+  check and nothing else changes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the #4920 bullet now prescribes the `base` code block (placeholders, no hub path),
+      with no `Logbook` list property, and says a text-comparing vault check leaves the block out.
+- [x] Ian's manual: a new bullet, every table view a specialist creates in a vault carries `limit: 100`.
 
 ### TEST
 
+- [x] Doc-only change; `ship-pr`'s gate runs the integrity checks and suites.
+
 ### DEPLOY: feat/4969-dossier-logbook-base-block
 
-**Score:**
+In a markdown-vault life hub, a story page now shows its Logbook as a table in a `base` code block,
+listing every log note that links to it with when, name and kind, newest first. It no longer keeps a
+`Logbook` list property beside it. Every table view a specialist creates carries `limit: 100`
+([#4969](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4969)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner sees each story's log as a dated, sortable table that fills itself, instead of a bare
+list of names someone has to keep in sync.
+
+**Score:** 2
 
 #### Pull Request
 
