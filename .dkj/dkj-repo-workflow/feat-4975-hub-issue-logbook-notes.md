@@ -39,19 +39,49 @@
 
 ### PLAN
 
+Carry the owner's decisions of 2026-12-09 (comments on #4966) into the shared rule: whoever opens a hub
+issue writes an observation Logbook note linking it, whoever closes it writes an action note, and
+neither carries a Dossier.
+
+#### Built to the latest decision, not the issue body alone
+
+The 10:17 comment on #4966 amends the body: the closing note also carries the `Issue` field, pointing
+at the same issue note (not the issues `.base`), so it is built that way. The same comment's broader rule
+(every Logbook note links a subject, for `tasks-to-dossier`, `log-mental-block`, `inbox-sweep`) is
+addressed to #4966 and stays there.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new Update bullet carrying the full rule (issue property, observation on open,
+  action on close linking the same issue, no Dossier, derived kind column).
+- [x] `specialist-shared/hub-issues-tracker.md`: one bullet pointing at the manual; regenerated into
+  the seven lifehub subagents with `build-agent-defs.ps1`.
+- [x] `obsidian-issues-sweep`: step 3 gains the closing note (step 4 of the close), the new-issue
+  paragraph gains the opening note.
+- [x] `agenda-sync/hub-findings.md`: a new issue from an unattended run gets its opening note.
 
 ### TEST
 
+- [x] `build-agent-defs.ps1` regenerated the shared block into 7 subagents; the gate's `-Check` runs
+  in ship-pr.
+
 ### DEPLOY: feat/4975-hub-issue-logbook-notes
 
-**Score:**
+In a life hub, opening a hub issue now writes an observation note in the Logbook that links the issue,
+and closing it writes an action note linking the same issue; neither carries a Dossier, so they stay
+out of every dossier's Logbook table
+([#4975](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4975)). Ian's manual holds the
+rule, the shared hub-tracker block points at it in every lifehub subagent, and `obsidian-issues-sweep`
+and the unattended routines' finding page write the notes.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner's Logbook now shows when a problem with the hub was seen and when it was solved,
+instead of hub repairs leaving no line in the timeline.
+
+**Score:** 2
 
 #### Pull Request
 
