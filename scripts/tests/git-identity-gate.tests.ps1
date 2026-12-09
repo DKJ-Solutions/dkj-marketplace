@@ -130,6 +130,10 @@ try {
         'it names the by-NAME claim as the interim idiom, with the committing account filled in'
     Assert-True ($r.Out -match 'git config user\.name' -and $r.Out -match 'gh auth login') `
         'both ways out are printed -- the check does not pick one of the two accounts for the reader'
+    Assert-True ($r.Out -match 'GH_CONFIG_DIR' -and $r.Out -match 'includeIf' -and $r.Out -match 'no --global') `
+        'both ways out are PER FOLDER (#4961) -- a machine working in two accounts at once can end the report'
+    Assert-True ($r.Out -notmatch 'gh auth switch\s*$' -and $r.Out -notmatch "The claim rule writes the WRONG account") `
+        'the stale reasoning is gone: claim-issue already claims by name (#1315), so the report no longer says it does not'
     Assert-True ($r.Out -match 'construction') `
         'it says the cross-device tell is not diagnostic here, which is the second consequence of #1315'
 
