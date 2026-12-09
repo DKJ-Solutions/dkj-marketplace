@@ -882,9 +882,12 @@ he decides where something belongs and keeps the whole navigable.
     the Logbook's own rules, plus the `Dossier` where a story or fact belongs to it, and the session
     names the note in its reply. **A problem with the notes app or the vault itself is a hub issue
     first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store, and
-    the problem note keeps its observation `Type` but gains an `Issue` property linking to that issue;
-    the solution note links to the issue in its text, and the issue is closed. Both hang on the issue,
-    not on a story, so neither carries a `Dossier`. **Excluded: a bug in a repo's code or tests**, which is a GitHub
+    the problem note keeps its observation `Type` but gains an `Issue` property linking to that issue
+    note; the solution note carries the same `Issue` property, pointing at the same issue note (never
+    at the issues store's view), and the issue is closed. Both hang on the issue, not on a story, so
+    neither carries a `Dossier`. **Every Logbook note names its subject in a relation field** (the
+    owner's decision of 2026-12-09): `Dossier`, `Issue` or another relation the schema lists; a link in
+    the body alone does not count. **Excluded: a bug in a repo's code or tests**, which is a GitHub
     issue. **A hook backs the rule, because prose alone was not followed**: the plugin's `type: prompt`
     Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
     problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
