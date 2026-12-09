@@ -39,19 +39,36 @@
 
 ### PLAN
 
+#4967: the owner decided on 2026-12-09 that a new Logbook note always carries its time, which revises
+the "empty when untimed or whole-day" rule #4962 had just landed. Searched the lifehub plugin for every
+writer of the rule: only Ian's manual states it. `inbox-sweep` always has the mail's sent time, and
+`agenda-sync` writes the agenda, not the Logbook, so neither changes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): the #4919 bullet no longer leaves the time out for
+      a source without one, and the #4962 bullet says a new Update's time is never empty -- the event's
+      own time, else the moment it was observed, else the moment of writing. `Created` is unchanged.
 
 ### TEST
 
+- [x] Doc-only change; `ship-pr`'s gate runs the integrity checks and suites.
+
 ### DEPLOY: feat/4967-logbook-time-never-empty
 
-**Score:**
+In a life hub, a new Logbook (Update) entry now always carries its time: the event's own time, or
+for an untimed or whole-day event the moment it was observed, and only where nothing earlier shows, the
+moment of writing ([#4967](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4967), revising
+#4962's empty-when-untimed rule). `Created` still records when the entry was written.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner sees a time on every new log entry instead of a blank one for whole-day or untimed
+events.
+
+**Score:** 2
 
 #### Pull Request
 
