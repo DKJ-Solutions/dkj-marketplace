@@ -41,11 +41,14 @@
 
 Inbound #4966: carry the consumer's bridge (a `type: prompt` Stop hook in its own settings) as a generic hook shipped by `dkj-specialists-lifehub`, plus the rule in Ian's manual. The related "Time is never empty" decision in the issue's comment contradicts #4962/PR #4965 and is filed apart as #4967 (parked on #4965), so `Time` semantics are untouched here.
 
+The owner's later comments on #4966 are taken where they shape the pair itself (the hub-issue route) and split off where they are their own subject: HH:MM:SS → #4974, every hub-issue opener/closer writes a Logbook note → #4975, the dossier's Logbook property → #4969 (held by another session, commented there).
+
 ### CREATE
 
 - [x] `dkj-specialists-lifehub/hooks/hooks.json`: the plugin's first hook, a Stop prompt hook, generic and English (no owner name, vault path or Dutch values: the log folder comes from the hub's settings, the Type values from the Logbook schema). Keeps `$ARGUMENTS`, the `stop_hook_active` escape and the code/test-bug exclusion; timeout 30. Auto-discovered like the developers plugin's, so no manifest key.
 - [x] `plugin.json` description and the plugins table in `plugins/dkj-specialists/README.md` name the hook. No version bump.
 - [x] Ian's manual (`specialist-04-03-manual.md`): the problem/solution Logbook pair rule under the hard rules, clear of the lines PR #4965 rewrites.
+- [x] Hook prompt and Ian's rule carry the hub-issue route: a problem with the notes app or vault is filed in the Issues store first, the problem note gains an `Issue` link, the solution note links the issue and it is closed, neither carries a `Dossier`. The hook's explicit `HH:MM` gives way to "the formats the Logbook's rules give", so it cannot contradict #4974 when that lands.
 - [x] Every walker of `hooks.json` read for a prompt entry with no `command`: `hook-stdin-guard` already skips it, the dashboard only counts entries, the rest read named manifests. No fix needed.
 
 ### TEST
@@ -61,7 +64,7 @@ A new kind of hook in this tree: the first `type: prompt` entry, which every hoo
 
 #### What makes this deploy extra special
 
-A life hub that enables `dkj-specialists-lifehub` gets a Stop hook: when a session's reply states a problem that affects the owner, or reports one solved, and names no Logbook note for it, a small-model check sends the session back to write the note first. A problem note and its solution note are linked to each other, and Ian's manual carries the rule. Each turn pays one small-model check. A hub that carried its own copy of this hook as a bridge drops it once it takes this version (#4966).
+A life hub that enables `dkj-specialists-lifehub` gets a Stop hook: when a session's reply states a problem that affects the owner, or reports one solved, and names no Logbook note for it, a small-model check sends the session back to write the note first. A problem note and its solution note are linked to each other, and Ian's manual carries the rule. A problem with the notes app or the vault itself is filed as a hub issue first, and both notes hang on that issue instead of a dossier. Each turn pays one small-model check. A hub that carried its own copy of this hook as a bridge drops it once it takes this version (#4966).
 
 **Score:** 3
 

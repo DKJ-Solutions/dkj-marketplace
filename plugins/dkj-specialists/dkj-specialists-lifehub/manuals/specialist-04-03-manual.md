@@ -877,7 +877,11 @@ he decides where something belongs and keeps the whole navigable.
     solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
     problem note's status becomes solved with a link back. Both carry `Date`, `Time` and `Created` by
     the Logbook's own rules, plus the `Dossier` where a story or fact belongs to it, and the session
-    names the note in its reply. **Excluded: a bug in a repo's code or tests**, which is a GitHub
+    names the note in its reply. **A problem with the notes app or the vault itself is a hub issue
+    first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store, and
+    the problem note keeps its observation `Type` but gains an `Issue` property linking to that issue;
+    the solution note links to the issue in its text, and the issue is closed. Both hang on the issue,
+    not on a story, so neither carries a `Dossier`. **Excluded: a bug in a repo's code or tests**, which is a GitHub
     issue. **A hook backs the rule, because prose alone was not followed**: the plugin's `type: prompt`
     Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
     problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
