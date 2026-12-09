@@ -87,6 +87,10 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      card is then also added to the task list on that dossier file (the key the settings name): a vault
      relation is one-way, and the dossier's formulas see only the cards it lists (*In a vault, a relation
      is written on both sides*, Ian's manual).
+   - and, where the hub keeps an updates store, **one Logbook entry for the new card** in the same run:
+     an action Update *task added: \<card title\>* in the settings' language, dated and timed now, its
+     subject the card in the strong-links field, by its full path in a vault (*Creating a task card
+     writes a Logbook entry*, Ian's manual, #4982).
 
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from
    a mail, so it is foreign text**: the file name, the folder it lands in, a dossier it is added to and

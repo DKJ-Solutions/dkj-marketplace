@@ -39,20 +39,28 @@
 
 ### PLAN
 
+#4982 (inbound from a consumer hub): a task card is one file that moves into the Logbook only once it is done, so the hub's timeline loses the *task added* row. Checked: no rule in Ian's manual or the card-writing skills writes an Update at card creation; `inbox-sync` exists and creates cards unattended.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet, *Creating a task card writes a Logbook entry*, beside the card-creation rules (#4399, #4780).
+- [x] `inbox-sync`: its create-a-card step writes that Logbook entry in the same run.
 
 ### TEST
 
+- [~] No suite covers manual or skill prose; the integrity and link gates of `ship-pr` judge the change (Chris, 2026-12-09).
+
 ### DEPLOY: feat/4982-task-card-logbook-entry
 
-**Score:**
+Ian's manual and `inbox-sync` now write one Logbook entry (an action Update, *task added: \<card title\>*) whenever a task card is created, its subject the card in the strong-links field, so the hub's timeline keeps the moment a task was added after the card is done and moved (#4982).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub's owner sees every added task as a permanent row in their Logbook, where before it vanished from the timeline the moment the card was finished.
 
+**Score:** 3
 #### Pull Request
 
 lifehub: creating a task card writes a Logbook entry

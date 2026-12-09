@@ -746,6 +746,15 @@ he decides where something belongs and keeps the whole navigable.
   the original's deadline one year on: the owner set that occurrence by ticking the yearly box.) Where none does, the field stays
   empty: a derived deadline puts a card in the overdue column the owner never set, and a generic answer
   ("Yes.") reads as filled while it says nothing. A later step that wants them filled asks the owner.
+- **Creating a task card writes a Logbook entry** (#4982). Where the hub keeps an updates store, whoever
+  creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, any skill that
+  turns a finding into a card) also writes one action Update for that event in the same step: titled
+  *task added: \<card title\>* in the hub's own language, dated and timed when the card was created,
+  with its created property filled (the Update rules below), and its subject the card itself in the
+  strong-links field, by its full path in a vault. When `tasks-to-dossier` later moves the card, it moves
+  through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
+  only once it is done, so a view over the task store by creation date loses the *added* row the
+  moment the card is finished, while a separate Update keeps it on the timeline.
 - **A task card is ready once all five SMART answers are filled, and its deadline outweighs that in the
   order** (#4683). The rule above says who fills the fields; this says what the filled state means. The
   four answers are S (what exactly), M (when is it done), A (does the owner want it, and is it theirs)
