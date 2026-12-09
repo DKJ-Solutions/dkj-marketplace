@@ -2,7 +2,59 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4967-logbook-time-never-empty · 20261209-094742Z
+
+In a life hub, a new Logbook (Update) entry now always carries its time: the event's own time, or
+for an untimed or whole-day event the moment it was observed, and only where nothing earlier shows, the
+moment of writing ([#4967](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4967), revising
+#4962's empty-when-untimed rule). `Created` still records when the entry was written.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner sees a time on every new log entry instead of a blank one for whole-day or untimed
+events.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a new Logbook note's Time is never empty
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4970](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4970)
+
+---
+
+### DEPLOY: feat/4962-logbook-created · 20261209-092503Z
+
+Ian's manual and `inbox-sweep` now keep when a logbook entry happened apart from when it was written,
+revising #4952.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's logbook no longer shows a moment that never existed: the time property holds only the
+event's own time (or stays empty), and a new created property (`Created` by default) holds when a
+session or skill wrote the entry, as `"YYYY-MM-DD HH:mm:ss"`. Add the property to your updates store's
+schema to have it filled; entries from before stay empty.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a logbook entry keeps when it happened apart from when it was written
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4965](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4965)
+
+---
 
 ### DEPLOY: fix/asana-closed-message-template · 20261209-090821Z
 

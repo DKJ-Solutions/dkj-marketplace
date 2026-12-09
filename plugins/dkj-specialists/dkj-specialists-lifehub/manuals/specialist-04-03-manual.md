@@ -830,19 +830,23 @@ he decides where something belongs and keeps the whole navigable.
     time property), every writer fills it whenever the source carries a time: a mail's sent time, a
     calendar event's start, or the moment the owner names. It is written as local `"HH:MM"` in the
     hub's time zone, beside the date-only date property, never folded into it. A source without a time
-    leaves the property out, never guessed and never the time the row was written. Measured in a
+    takes the moment the event was observed (the next bullet, #4967), never a guessed one. Measured in a
     consumer hub: the logbook schema had the field, yet 6 of 462 rows filled it, because the writers
     left it empty even where the source carried a timestamp, while the owner reads the exact time of an
     event as part of it.
-  - **An Update a session or skill writes about what happens now carries the time of writing** (#4952).
-    Where the event is the writing itself, or happens in the same session (a decision taken in the
-    conversation, an action the session performs, a note the owner dictates), the session is the
-    source and the moment of writing is its time, so the time property is filled with it, never left
-    empty. *Never the time the row was written* above still holds for an event that happened earlier
-    (a mail from yesterday, a task finished on another day). Empty stays only for an entry without a
-    time, or a whole-day one the owner fills in by hand. Measured in a consumer hub: the schema's
-    "empty for something without a time" was read as permission, so an entry a session wrote showed
-    only its date, and the owner asked why the log showed no time.
+  - **When it happened and when it was written are two properties, never one** (#4962, revising
+    #4952). The date and time properties say when the event **happened**: the time is the event's own
+    local `"HH:MM"`. **A new Update's time is never empty** (#4967, the owner's decision of
+    2026-12-09): where the event has no time of its own, or lasted the whole day, it takes the moment
+    the event was observed, the earliest moment the source shows it was known (a mail's arrival, the
+    owner mentioning it), and only where nothing earlier shows, the moment of writing. Where the updates store has a **created** property (text, `Created` by
+    default; the name is the hub's, from its schema file or settings), every session and skill that
+    writes an Update fills it **itself**, with the local time of writing as `"YYYY-MM-DD HH:mm:ss"`,
+    also when the event was earlier. An entry from before the rule keeps it empty, because that moment
+    is unknown, and the file's own creation time is no stand-in: it moves when notes are imported,
+    copied or synced. Why: #4952 had a session fill the time property with the time of writing, so an
+    event at 19:52 logged at 22:26 showed 22:26, and an event from last week logged today showed today's
+    writing time beside last week's date, a moment that never existed.
   - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
     `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
     sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
