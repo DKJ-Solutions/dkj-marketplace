@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DKJ-Solutions/dkj-marketplace
-          ref: c9fa02217376ae20c6333f46fdbde1681b4ddad6 # #4665 public-repo guard, ahead of v8.0.0; move to the next release
+          ref: 9b2fc79d2f58f7d8d58f5b8d7f94710009c99bee # v8.10.0
           path: .workflow-scripts
           sparse-checkout: |
             plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/ci
@@ -100,6 +100,8 @@ jobs:
           # The label names as a JSON array (a name may hold a comma); the script reads them from the
           # environment (#2902).
           ISSUE_LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+          # The assignee logins as a JSON array: the comment's header names who did the work (#4664).
+          ISSUE_ASSIGNEES: ${{ toJSON(github.event.issue.assignees.*.login) }}
           GH_TOKEN: ${{ github.token }}
         run: |
           # The body is read from ISSUE_BODY by the script itself, not passed as an argument.
