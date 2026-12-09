@@ -203,6 +203,9 @@ Why each rule reads this way is in
   repo's tracker, and a hub whose settings name no Issues database has only that one.
 - **Closing a row:** its status Closed, with a reason (Fixed, Not planned or Duplicate) and the date it
   closed. The property names are the hub's; its settings name them.
+- **Opening or closing a row also writes a Logbook note** (#4975), where the hub keeps an updates
+  store: an observation linking the issue on open, an action linking the same issue on close, neither
+  with a Dossier. The rule in full is in the hub keeper's manual (specialist 04-03).
 <!-- END shared:hub-issues-tracker -->
 <!-- BEGIN shared:no-conversation-history -- GENERATED, do not edit here -->
 - You do not receive the conversation history; work only with what is in your assignment. If you

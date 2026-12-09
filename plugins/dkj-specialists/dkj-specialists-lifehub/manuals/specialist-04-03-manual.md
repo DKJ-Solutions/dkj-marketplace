@@ -850,6 +850,19 @@ he decides where something belongs and keeps the whole navigable.
     copied or synced. Why: #4952 had a session fill the time property with the time of writing, so an
     event at 19:52 logged at 22:26 showed 22:26, and an event from last week logged today showed today's
     writing time beside last week's date, a moment that never existed.
+  - **Opening a hub issue writes a Logbook note, and closing it writes another** (#4975, the owner's
+    decisions of 2026-12-09 on #4966). Where the hub keeps both an Issues store and an updates store,
+    whoever **opens** an issue (a session, `obsidian-issues-sweep`, an unattended routine filing a
+    finding) writes a new Update in the same step: its type stays an observation, and its **issue**
+    property (`Issue` by default; the name is the hub's, from its schema file or settings) links the
+    issue's own note or row. Whoever **closes** the issue writes an action Update in the same step, which
+    links the **same** issue in that property (never the Issues store's view or `.base` file) and names
+    it in its text with what was done. **Neither carries a Dossier**: the note hangs on the issue, so it
+    stays out of every dossier's Logbook table. A hub's Logbook view may derive its kind column from the
+    issue property (in a consumer hub it reads *Obsidian issue*). Both notes follow the Update rules
+    above (date, time, created, file name). Why: a hub issue was the one change to the hub that left no
+    line in its Logbook, so the owner's timeline showed neither when a problem was seen nor when it was
+    solved.
   - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
     `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
     sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
