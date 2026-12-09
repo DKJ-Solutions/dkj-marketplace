@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4975-hub-issue-logbook-notes · 20261209-105421Z
+
+In a life hub, opening a hub issue now writes an observation note in the Logbook that links the issue,
+and closing it writes an action note linking the same issue; neither carries a Dossier, so they stay
+out of every dossier's Logbook table
+([#4975](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4975)). Ian's manual holds the
+rule, the shared hub-tracker block points at it in every lifehub subagent, and `obsidian-issues-sweep`
+and the unattended routines' finding page write the notes.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner's Logbook now shows when a problem with the hub was seen and when it was solved,
+instead of hub repairs leaving no line in the timeline.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: opening a hub issue writes a Logbook note with an Issue link, closing it writes an action note
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4978](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4978)
+
+---
 
 ### DEPLOY: feat/4974-logbook-time-seconds · 20261209-103329Z
 
