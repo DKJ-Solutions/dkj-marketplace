@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4969-dossier-logbook-base-block · 20261209-100440Z
+
+In a markdown-vault life hub, a story page now shows its Logbook as a table in a `base` code block,
+listing every log note that links to it with when, name and kind, newest first. It no longer keeps a
+`Logbook` list property beside it. Every table view a specialist creates carries `limit: 100`
+([#4969](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4969)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner sees each story's log as a dated, sortable table that fills itself, instead of a bare
+list of names someone has to keep in sync.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a dossier shows its Logbook as an embedded base table, and every table view carries limit: 100
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4972](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4972)
+
+---
 
 ### DEPLOY: fix/4968-closed-message-edit-trigger · 20261209-100012Z
 
