@@ -469,6 +469,35 @@ try {
     $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -RepoRootOverride $ssh `
         -TemplateRootOverride $Templates -SecretNamesOverride 'ASANA_PAT' -PullDataOverride $script:NoPulls -PrepWaitSeconds 0 2>&1 | ForEach-Object { "$_" }
     Assert-True (($out -join "`n") -match 'BWJ-Development/smartwatchbanden has no \.github/workflows') 'an ssh origin is read as owner/name and checked as a store'
+
+    # THE SOURCE REPO READS ITS OWN TREE'S TEMPLATES (#4979). The measured case: a template fix merged after
+    # the last release, so the workflow and the tree's template agree and the installed template is older.
+    $installed = Join-Path $Fixture 'installed'
+    New-Item -ItemType Directory -Force -Path (Join-Path $installed 'templates') | Out-Null
+    Copy-Item -Path (Join-Path $Templates '*.yml') -Destination (Join-Path $installed 'templates')
+    $fix = "`n# fixed since the last release`n"
+    $source = New-Store -Label 'source'
+    $treeTemplates = Join-Path $source 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\templates'
+    New-Item -ItemType Directory -Force -Path $treeTemplates | Out-Null
+    $tpl = ([System.IO.File]::ReadAllText((Join-Path $Templates 'asana-closed-message.yml')) -replace "`r`n", "`n") + $fix
+    [System.IO.File]::WriteAllText((Join-Path $treeTemplates 'asana-closed-message.yml'), $tpl)
+    [System.IO.File]::WriteAllText((Join-Path $source '.github\workflows\asana-closed-message.yml'),
+        $tpl.Replace('@@SCRIPTS_REF@@', '0123456789abcdef0123456789abcdef01234567 # v7.3.0'))
+    $consumer = New-Store -Label 'consumer-ahead'
+    [System.IO.File]::WriteAllText((Join-Path $consumer '.github\workflows\asana-closed-message.yml'),
+        $tpl.Replace('@@SCRIPTS_REF@@', '0123456789abcdef0123456789abcdef01234567 # v7.3.0'))
+    $savedRoot = $env:CLAUDE_PLUGIN_ROOT
+    try {
+        $env:CLAUDE_PLUGIN_ROOT = $installed
+        $src = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -RepoRootOverride $source `
+            -RepoSlugOverride 'DKJ-Solutions/dkj-marketplace' -SecretNamesOverride 'ASANA_PAT' -PullDataOverride $script:NoPulls `
+            -PrepWaitSeconds 0 -PluginVersionOverride '7.0.0' 2>&1 | ForEach-Object { "$_" }) -join "`n"
+        $con = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -RepoRootOverride $consumer `
+            -RepoSlugOverride 'DKJ-Solutions/dkj-marketplace' -SecretNamesOverride 'ASANA_PAT' -PullDataOverride $script:NoPulls `
+            -PrepWaitSeconds 0 -PluginVersionOverride '7.0.0' 2>&1 | ForEach-Object { "$_" }) -join "`n"
+    } finally { $env:CLAUDE_PLUGIN_ROOT = $savedRoot }
+    Assert-True ($src -notmatch 'differs from the template') 'the measured case (#4979): in the source repo a template fix since the release is no drift'
+    Assert-True ($con -match 'asana-closed-message\.yml in DKJ-Solutions/dkj-marketplace differs from the template') 'and a checkout without the tree''s templates still compares against the installed ones'
 } finally {
     if (Test-Path -LiteralPath $Fixture) { Remove-Item -Recurse -Force -LiteralPath $Fixture -ErrorAction SilentlyContinue }
 }

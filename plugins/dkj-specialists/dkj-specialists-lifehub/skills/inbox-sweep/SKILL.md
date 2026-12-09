@@ -130,6 +130,9 @@ delivery is over. After that it is *nothing lasting*.
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
    An Update's Dossier names the **story** it belongs to, never a ledger row or a folder where the
    thing itself is kept (a payslip, a contract), so it shows on that story's Logbook (#4920).
+   **Every Update names its subject in a relation field** (#4980, *Every Update names its subject in a
+   relation field*, Ian's manual): the story's Dossier, or the Person, Supplier or other relation field
+   where that is what the item is about; a weak link or a link in the body alone is no subject.
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
    #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).

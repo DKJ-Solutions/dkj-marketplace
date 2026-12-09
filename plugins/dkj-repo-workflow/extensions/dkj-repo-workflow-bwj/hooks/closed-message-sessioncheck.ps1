@@ -117,7 +117,8 @@
     (For tests) The repo root to check instead of CLAUDE_PROJECT_DIR or the working directory.
 
 .PARAMETER TemplateRootOverride
-    (For tests) The folder holding the workflow templates instead of ${CLAUDE_PLUGIN_ROOT}/templates.
+    (For tests) The folder holding the workflow templates instead of ${CLAUDE_PLUGIN_ROOT}/templates, or, in
+    the plugin's own source repo, instead of the tree's templates folder (#4979).
 
 .PARAMETER RepoSlugOverride
     (For tests) 'owner/name' instead of the one read from the origin URL.
@@ -382,7 +383,11 @@ try {
     $root = if ($RepoRootOverride) { $RepoRootOverride }
             elseif ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR }
             else { (Get-Location).Path }
+    # In the plugin's own source repo the tree's templates are the truth (#4979): the installed copy is the
+    # last release, so a template fixed since then would read as drift, and the remedy would revert the fix.
+    $treeTemplates = Join-Path $root 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\templates'
     $templates = if ($TemplateRootOverride) { $TemplateRootOverride }
+                 elseif (Test-Path -LiteralPath $treeTemplates -PathType Container) { $treeTemplates }
                  elseif ($env:CLAUDE_PLUGIN_ROOT) { Join-Path $env:CLAUDE_PLUGIN_ROOT 'templates' }
                  else { Join-Path $PSScriptRoot '..\templates' }
 

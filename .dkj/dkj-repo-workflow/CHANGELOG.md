@@ -2,7 +2,58 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4980-logbook-subject-field · 20261209-113343Z
+
+Ian's manual now states that every Logbook note (Update) names its subject in a relation field
+(Dossier, Person, Issue, Story, Supplier, the strong links or Folder), and the three skills that write
+Logbook notes (`tasks-to-dossier`, `log-mental-block`, `inbox-sweep`) say which one they set (#4980).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's owner can now run `vault-check` with `-LogbookFolder` to list every Logbook note without a
+subject, which drops out of every story's Logbook table, plus an `Issue` link that does not land on an
+issue note and a subject-less note that links an issue only in its body.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: every Logbook writer sets its subject field, and vault-check reports one without
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4983](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4983)
+
+---
+
+### DEPLOY: fix/4979-closed-message-source-templates · 20261209-111209Z
+
+In this repo, `closed-message-sessioncheck` now compares the workflows against the tree's own templates
+instead of the installed release's, so a template fix merged since the last cut no longer raises an
+`[ERROR]` on every session start whose remedy would revert it (#4979). It reaches sessions here from
+the next release on.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- a consumer holds no plugin tree, so it reads the installed templates exactly as before.
+
+**Score:** N/A
+
+#### Pull Request
+
+closed-message-sessioncheck: compare against the tree's templates in the source repo
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4981](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4981)
+
+---
 
 ### DEPLOY: feat/4975-hub-issue-logbook-notes · 20261209-105421Z
 
