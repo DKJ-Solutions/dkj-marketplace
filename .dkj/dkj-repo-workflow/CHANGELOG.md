@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**11 / 13 minor entries** <!-- pending-tally -->
+**12 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4986-logbook-about-property · 20261209-132405Z
+
+The lifehub team now writes a Logbook entry's subject in one property, `About`, instead of `Dossier`,
+`Issue` or `Person`: Ian's manual, every skill that writes or moves a Logbook entry, the shared
+hub-issue rule in the lifehub subagents and the Logbook Stop hook. `About` is required, never empty, and
+links only a note (never a folder-note, `.base` or `_rules.md`); a hub issue is linked there too. Tasks
+and other databases keep their own `Dossier`. `vault-check` still reads the older fields until #4989.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A life-hub owner whose vault moved to `About` stops getting new entries in the old properties, which
+their own vault check then had to convert. A hub that has not migrated gets `About` on new entries and
+should add it to its Logbook schema.
+
+**Score:** 4
+
+#### Pull Request
+
+lifehub: a Logbook entry links its subject in one property, About
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4991](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4991)
+
+---
 
 ### DEPLOY: feat/4985-logbook-origin · 20261209-125333Z
 
