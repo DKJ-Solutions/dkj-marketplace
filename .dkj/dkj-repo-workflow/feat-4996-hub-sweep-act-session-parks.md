@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Inbound #4996: the hub sweep knew two parking labels (#4808); a hub issue can also wait on the owner's
+act or on a dedicated session. Add both as optional settings, skip them in step 2, set the act label in
+step 4 where a decided next step is the owner's, and name both in the report.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-issues-sweep/SKILL.md`: two optional label settings (step 0), the skip and who takes
+  the labels off (step 2), the act label set with the status line (step 4), two report forms (step 5).
 
 ### TEST
 
+- [x] Docs-only change to one skill page; no script reads these labels. `ship-pr`'s gate runs the
+  integrity checks.
+
 ### DEPLOY: feat/4996-hub-sweep-act-session-parks
 
-**Score:**
+`obsidian-issues-sweep` now knows two more parking labels for a hub issue: *waiting on the owner's act*
+(`awaiting-action-dev` by default) and *waiting on a dedicated session* (`awaiting-session-dev`). The
+sweep skips an issue carrying either and lists it once in the report; it sets the act label itself when
+it leaves a decided issue open because the next step is the owner's, and never takes either label off.
+Both names come from the hub's settings; a hub without a labels property is unchanged
+([#4996](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4996)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner whose hub issues wait on their own act or on a session with them sees that as a label,
+as on GitHub, instead of a dated status line the sweep cannot read back.
+
+**Score:** 2
 
 #### Pull Request
 
