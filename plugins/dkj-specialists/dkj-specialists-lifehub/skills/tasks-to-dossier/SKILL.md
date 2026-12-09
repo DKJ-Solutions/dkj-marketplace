@@ -55,7 +55,8 @@ in its deliverable) to `<log folder>/<year>/<Completed on> <title>.md` (for exam
 completion date. In the moved file `Date` is renamed `Completed on`
 (carrying the completion date), and every other field and the dossier link are kept. **The log note always
 names its subject in a relation field**, here the card's Dossier, so it never lands subject-less (#4980,
-*Every Update names its subject in a relation field*, Ian's manual). **No line is written
+*Every Update names its subject in a relation field*, Ian's manual). **Where the store has an origin
+property, the moved note's origin is its own skill name, `tasks-to-dossier`** (#4985, Ian's manual). **No line is written
 on the story or dossier**: steps 3.1 to 3.3 and 3.5 and the container rule do not run, there is no
 processed-box bookkeeping on a dossier, and the book, `Order` and archive-folder moves of step 3.4 do not
 apply. A destination that exists is reported and the card stays. The hard limits below hold, the move
