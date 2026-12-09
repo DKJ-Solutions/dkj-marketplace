@@ -160,42 +160,57 @@ try {
     $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine', '-EndpointSnippet', '.obsidian/snippets/none.css')
     Assert-Equal 1 $r.Code 'a snippet that is not a file in the vault is refused'
 
-    # The Logbook (#4980): every note names its subject in a relation property.
+    # The Logbook (#4980, #4989): every note names its subject in About (#4986), and only there.
     $v = New-Vault; $made += $v
     Write-Note $v 'Log/Log.md' "# the Logbook page, never a note`n"
     Write-Note $v 'Log/_rules.md' "# schema`n"
-    Write-Note $v 'Log/2026/a-dossier.md' "---`nDossier: `"[[Dossiers/Story]]`"`n---`n# ok`n"
+    Write-Note $v 'Log/2026/a-about.md' "---`nAbout: `"[[Dossiers/Story]]`"`n---`n# ok`n"
     Write-Note $v 'Log/2026/b-weak.md' "---`nZwakke links: `"[[Dossiers/Story]]`"`n---`n# weak only`n"
-    Write-Note $v 'Log/2026/c-body.md' "---`nDossier:`n---`n# body only [[Dossiers/Story]]`n"
+    Write-Note $v 'Log/2026/c-body.md' "---`nAbout:`n---`n# body only [[Dossiers/Story]]`n"
     Write-Note $v 'Log/2026/d-folder.md' "---`nFolder: [`"[[Dossiers]]`"]`n---`n"
     Write-Note $v 'Log/2026/e-strong.md' "---`nSterke links:`n  - `"[[Dossiers/Story]]`"`n---`n"
-    Write-Note $v 'Log/2026/f-issue.md' "---`nIssue: `"[[Issues/I1]]`"`n---`n"
-    Write-Note $v 'Log/2026/g-base.md' "---`nIssue: `"[[Issues/Issues.base]]`"`n---`n"
+    Write-Note $v 'Log/2026/f-issue.md' "---`nAbout: `"[[Issues/I1]]`"`n---`n"
+    Write-Note $v 'Log/2026/g-base.md' "---`nAbout: `"[[Issues/Issues.base]]`"`n---`n"
     Write-Note $v 'Log/2026/h-inbody.md' "---`ntitle: h`n---`nwas seen in [[Issues/I1]]`n"
+    Write-Note $v 'Log/2026/j-retired.md' "---`nAbout: `"[[Dossiers/Story]]`"`nDossier: `"[[Dossiers/Story]]`"`n---`n"
+    Write-Note $v 'Log/2026/k-retired.md' "---`nAbout:`n  - `"[[Dossiers/Story]]`"`nIssue:`nPerson: x`n---`n"
+    Write-Note $v 'Log/2026/l-foldernote.md' "---`nAbout: [`"[[Dossiers/Dossiers]]`"]`n---`n"
+    Write-Note $v 'Log/2026/m-rules.md' "---`nAbout: `"[[Dossiers/_rules]]`"`n---`n"
+    Write-Note $v 'Log/2026/n-dead.md' "---`nAbout: `"[[Issues/Gone]]`"`n---`n"
+    Write-Note $v 'Log/2026/o-store.md' "---`nAbout: `"[[Issues/Issues]]`"`n---`n"
     Write-Note $v 'Log/.hidden/i.md' "# not walked`n"
     Write-Note $v 'Dossiers/Story.md' "# Story`n"
     Write-Note $v 'Dossiers/Dossiers.md' "# Dossiers`n"
+    Write-Note $v 'Dossiers/_rules.md' "# schema`n"
     Write-Note $v 'Issues/I1.md' "# Issue one`n"
+    Write-Note $v 'Issues/Issues.md' "# Issues`n"
     Write-Note $v 'Issues/Issues.base' "views: []`n"
     $before = Get-Snapshot $v
 
     $r = Invoke-Checker @('-VaultRoot', $v)
     Assert-Equal '' (Get-Found $r 'logbook-no-subject') 'without -LogbookFolder no logbook check runs'
-    Assert-Equal 'summary: 0 dead link(s), 10 orphan(s)' (@($r.Lines)[-1]) 'without -LogbookFolder the summary is unchanged'
+    Assert-Equal '' (Get-Found $r 'logbook-retired') 'without -LogbookFolder no retired-property check runs'
+    Assert-Equal 'summary: 0 dead link(s), 17 orphan(s)' (@($r.Lines)[-1]) 'without -LogbookFolder the summary is unchanged'
 
     $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', 'Log')
     Assert-Equal 0 $r.Code 'the logbook check exits 0 with findings'
-    Assert-Equal 'logbook-no-subject: Log/2026/b-weak | logbook-no-subject: Log/2026/c-body | logbook-no-subject: Log/2026/h-inbody' (Get-Found $r 'logbook-no-subject') 'a Dossier, Folder, strong-link or Issue subject is silent; a weak link, a body link and an empty field are reported; the folder note, _rules.md and dot-folders are no notes'
+    Assert-Equal 'logbook-no-subject: Log/2026/b-weak | logbook-no-subject: Log/2026/c-body | logbook-no-subject: Log/2026/d-folder | logbook-no-subject: Log/2026/e-strong | logbook-no-subject: Log/2026/h-inbody' (Get-Found $r 'logbook-no-subject') 'only About is a subject: Folder, a strong link, a weak link, a body link and an empty About are reported; the folder note, _rules.md and dot-folders are no notes'
+    Assert-Equal 'logbook-about-not-note: Log/2026/g-base -> [[Issues/Issues.base]] (.base) | logbook-about-not-note: Log/2026/l-foldernote -> [[Dossiers/Dossiers]] (folder note) | logbook-about-not-note: Log/2026/m-rules -> [[Dossiers/_rules]] (_rules.md) | logbook-about-not-note: Log/2026/n-dead -> [[Issues/Gone]] (dead) | logbook-about-not-note: Log/2026/o-store -> [[Issues/Issues]] (folder note)' (Get-Found $r 'logbook-about-not-note') 'an About link to a .base, a folder note, a _rules.md or nothing is no note; one to a story or an issue note is silent'
+    Assert-Equal 'logbook-retired: Log/2026/j-retired (Dossier) | logbook-retired: Log/2026/k-retired (Issue, Person)' (Get-Found $r 'logbook-retired') 'a retired Dossier, Issue or Person is reported, an empty one too'
     Assert-Equal '' (Get-Found $r 'logbook-issue-outside') 'without -IssuesFolder no issue-outside check runs'
     Assert-Equal '' (Get-Found $r 'logbook-issue-in-body') 'without -IssuesFolder no issue-in-body check runs'
-    Assert-Equal 'summary: 0 dead link(s), 10 orphan(s), 8 logbook note(s), 3 without a subject' (@($r.Lines)[-1]) 'the summary counts logbook notes and the ones without a subject'
+    Assert-Equal 'summary: 0 dead link(s), 17 orphan(s), 14 logbook note(s), 5 without a subject' (@($r.Lines)[-1]) 'the summary counts logbook notes and the ones without a subject'
 
     $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', 'Log', '-IssuesFolder', 'Issues')
-    Assert-Equal 'logbook-issue-outside: Log/2026/g-base -> [[Issues/Issues.base]] (Issue)' (Get-Found $r 'logbook-issue-outside') 'an Issue link into the issues folder is silent; one at the .base is outside'
-    Assert-Equal 'logbook-issue-in-body: Log/2026/h-inbody -> [[Issues/I1]]' (Get-Found $r 'logbook-issue-in-body') 'a subject-less note linking an issue in its body is named; one with a Dossier is not'
+    Assert-Equal 'logbook-issue-outside: Log/2026/g-base -> [[Issues/Issues.base]] (About) | logbook-issue-outside: Log/2026/n-dead -> [[Issues/Gone]] (About) | logbook-issue-outside: Log/2026/o-store -> [[Issues/Issues]] (About)' (Get-Found $r 'logbook-issue-outside') 'an About link into the issues folder must be an issue note: the .base, the store page and a dead one are outside; a link to a story is no issue link'
+    Assert-Equal 'logbook-issue-in-body: Log/2026/h-inbody -> [[Issues/I1]]' (Get-Found $r 'logbook-issue-in-body') 'a subject-less note linking an issue in its body is named; one with an About is not'
 
-    $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', 'Log', '-SubjectProperty', 'Dossier')
-    Assert-Equal 'logbook-no-subject: Log/2026/b-weak | logbook-no-subject: Log/2026/c-body | logbook-no-subject: Log/2026/d-folder | logbook-no-subject: Log/2026/e-strong | logbook-no-subject: Log/2026/f-issue | logbook-no-subject: Log/2026/g-base | logbook-no-subject: Log/2026/h-inbody' (Get-Found $r 'logbook-no-subject') '-SubjectProperty replaces the default list'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', 'Log', '-AboutProperty', 'Subject')
+    Assert-Equal 'summary: 0 dead link(s), 17 orphan(s), 14 logbook note(s), 14 without a subject' (@($r.Lines)[-1]) '-AboutProperty names the subject property; About itself then counts for nothing'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', 'Log', '-RetiredProperty', 'Person')
+    Assert-Equal 'logbook-retired: Log/2026/k-retired (Person)' (Get-Found $r 'logbook-retired') '-RetiredProperty replaces the default list'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', 'Log', '-AboutProperty', ' ')
+    Assert-Equal 1 $r.Code 'an empty -AboutProperty is refused'
     Assert-Equal $before (Get-Snapshot $v) 'the logbook check changes nothing'
 
     $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', '../outside')

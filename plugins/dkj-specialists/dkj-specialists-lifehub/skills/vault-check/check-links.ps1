@@ -40,16 +40,21 @@
         endpoint-snippet-stale a listed path that is no endpoint folder (any more). Paths compare
         exactly, case included, as a CSS attribute selector does.
 
-      - logbook-no-subject / logbook-issue-outside / logbook-issue-in-body (#4980), only with
-        -LogbookFolder. Every .md under a logbook folder (recursively, never a dot-folder, a
-        _rules.md or the folder's own folder note) is a Logbook note, and it names its subject in a
-        relation field: one of the -SubjectProperty names (Dossier, Person, Issue, Story, Supplier,
-        Folder and the strong-link property by default) holds a wikilink. A weak link or a link in
-        the body is no subject. logbook-no-subject: no subject property holds a link.
-        With -IssuesFolder: logbook-issue-outside: the Issue link does not resolve to a note under
-        the issues folder (a .base there is outside, it must be a note); logbook-issue-in-body: a
-        note reported as no-subject links a note under the issues folder in its body (outside
-        fenced code), so the link is there but in the wrong place.
+      - logbook-no-subject / logbook-about-not-note / logbook-retired / logbook-issue-outside /
+        logbook-issue-in-body (#4980, #4989), only with -LogbookFolder. Every .md under a logbook
+        folder (recursively, never a dot-folder, a _rules.md or the folder's own folder note) is a
+        Logbook note, and it names its subject in ONE property, -AboutProperty ('About', #4986). Any
+        other property, a weak link or a link in the body is no subject.
+        logbook-no-subject: About is missing or holds no wikilink.
+        logbook-about-not-note: an About link that is no note: dead, a folder note
+        (<folder>/<folder>.md), a .base, a _rules.md, or any other non-.md file.
+        logbook-retired: the note still carries a retired subject property (-RetiredProperty,
+        'Dossier,Issue,Person' by default) as a frontmatter key, empty or not.
+        With -IssuesFolder: logbook-issue-outside: an About link that points into the issues folder
+        (by its resolved path, or by its own text where it is dead) is not a note there (a .base or
+        the store's folder note is outside, it must be an issue note); logbook-issue-in-body: a note
+        reported as no-subject links a note under the issues folder in its body (outside fenced
+        code), so the link is there but in the wrong place.
 
     Writes nothing. Exit 0 when the vault was read, whatever it found; exit 1 on a refusal (a vault
     root that is not an absolute folder, a node, flat-root, logbook or issues folder that is not in
@@ -83,16 +88,17 @@
     Vault-relative folder(s) of the Logbook (the updates store), comma-separated. Turns on the
     logbook checks; without it none of them runs.
 
-.PARAMETER SubjectProperty
-    The relation properties that can hold a Logbook note's subject, comma-separated. Default
-    'Dossier,Person,Issue,Story,Supplier,Folder' plus the -StrongProperty name.
+.PARAMETER AboutProperty
+    The one property that holds a Logbook note's subject (#4986). Default 'About'; a hub whose schema
+    names it otherwise passes that name.
 
-.PARAMETER IssueProperty
-    The property that links a hub issue's note. Default 'Issue'.
+.PARAMETER RetiredProperty
+    The subject properties About replaced on a Logbook note, comma-separated; each one still present
+    is reported. Default 'Dossier,Issue,Person'.
 
 .PARAMETER IssuesFolder
-    Vault-relative folder of the Issues store. With -LogbookFolder, an Issue link must resolve to a
-    note in it, and a subject-less note linking one in its body is named.
+    Vault-relative folder of the Issues store. With -LogbookFolder, an About link into it must resolve
+    to a note there, and a subject-less note linking one in its body is named.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File check-links.ps1 -VaultRoot 'D:\Vault' -NodeFolder 'Brein/Dossiers,Brein/Notities'
@@ -107,8 +113,8 @@ param(
     [string]$FlatRoot = '',
     [string]$EndpointSnippet = '',
     [string]$LogbookFolder = '',
-    [string]$SubjectProperty = 'Dossier,Person,Issue,Story,Supplier,Folder',
-    [string]$IssueProperty = 'Issue',
+    [string]$AboutProperty = 'About',
+    [string]$RetiredProperty = 'Dossier,Issue,Person',
     [string]$IssuesFolder = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -149,10 +155,9 @@ if ($issuesRel -ne '') {
     if ([System.IO.Path]::IsPathRooted($issuesRel) -or ($issuesRel -split '/') -contains '..') { Stop-Refused "issues folder is not vault-relative: $issuesRel" }
     if (-not (Test-Path -LiteralPath (Join-Path $root $issuesRel) -PathType Container)) { Stop-Refused "issues folder does not exist in the vault: $issuesRel" }
 }
-$subjectProps = @((@($SubjectProperty -split ',') + @($StrongProperty)) | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' } | Select-Object -Unique)
-if ($PSBoundParameters.ContainsKey('SubjectProperty')) {
-    $subjectProps = @($SubjectProperty -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
-}
+$aboutKey = $AboutProperty.Trim()
+if ($aboutKey -eq '') { Stop-Refused '-AboutProperty is empty: a Logbook note names its subject in one property' }
+$retiredProps = @($RetiredProperty -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' -and $_ -ne $aboutKey })
 $snippetRel = ConvertTo-VaultRel $EndpointSnippet
 if ($snippetRel -ne '') {
     if ($flatRoots.Count -eq 0) { Stop-Refused "-EndpointSnippet needs -FlatRoot: the snippet is checked against the flat root's endpoint folders" }
@@ -357,14 +362,41 @@ if ($flatRoots.Count -gt 0) {
     }
 }
 
-# The Logbook (#4980): every note under a logbook folder names its subject in a relation property.
+# The Logbook (#4980, #4989): every note under a logbook folder names its subject in About (#4986).
+function Test-HasProperty {
+    # Whether a top-level frontmatter key is present, whatever its value (an empty one included).
+    param([string[]]$Lines, [string]$Key)
+    $keyRx = '^["'']?' + [regex]::Escape($Key) + '["'']?\s*:'
+    foreach ($l in $Lines) { if ($l -match $keyRx) { return $true } }
+    return $false
+}
+function Test-IsFolderNote {
+    # <folder>/<folder>.md: a folder's page, never a row of it.
+    param([string]$Rel)
+    $parent = Split-Path -Parent $Rel
+    if ([string]::IsNullOrEmpty($parent)) { return $false }
+    return ([System.IO.Path]::GetFileNameWithoutExtension($Rel) -ieq (Split-Path -Leaf $parent))
+}
+function Get-NotNoteReason {
+    # Why a resolved About target is no note, or $null when it is one.
+    param([string]$Hit)
+    if ($null -eq $Hit -or $Hit -eq '') { return 'dead' }
+    $lower = $Hit.ToLowerInvariant()
+    if ($lower.EndsWith('.base')) { return '.base' }
+    if (-not $lower.EndsWith('.md')) { return 'no note' }
+    if ((Split-Path -Leaf $lower) -eq '_rules.md') { return '_rules.md' }
+    if (Test-IsFolderNote $Hit) { return 'folder note' }
+    return $null
+}
 $logNoSubject = @()
+$logAboutNotNote = New-Object System.Collections.Generic.List[object]
+$logRetired = New-Object System.Collections.Generic.List[object]
 $logIssueOutside = New-Object System.Collections.Generic.List[object]
 $logIssueInBody = New-Object System.Collections.Generic.List[object]
 $logCount = 0
 if ($logbookFolders.Count -gt 0) {
     $issuesLower = $issuesRel.ToLowerInvariant()
-    $isIssueNote = { param($Hit) ($null -ne $Hit) -and $Hit.ToLowerInvariant().StartsWith($issuesLower + '/') -and $Hit.ToLowerInvariant().EndsWith('.md') }
+    $isIssueNote = { param($Hit) ($null -ne $Hit) -and $Hit.ToLowerInvariant().StartsWith($issuesLower + '/') -and $Hit.ToLowerInvariant().EndsWith('.md') -and -not (Test-IsFolderNote $Hit) }
     $logNotes = @($notes | Where-Object {
             $f = $_
             if ((Split-Path -Leaf $f.Rel) -ieq '_rules.md') { return $false }
@@ -379,10 +411,14 @@ if ($logbookFolders.Count -gt 0) {
     $noSubject = New-Object System.Collections.Generic.List[string]
     foreach ($n in $logNotes) {
         $note = Split-Note ([System.IO.File]::ReadAllText($n.Full))
-        $hasSubject = $false
-        foreach ($prop in $subjectProps) {
-            foreach ($t in (Get-PropertyLinks $note.Front $prop)) { if ($t.Trim() -ne '') { $hasSubject = $true } }
+        $aboutLinks = @(foreach ($t in (Get-PropertyLinks $note.Front $aboutKey)) { if ($t.Trim() -ne '') { $t } })
+        $hasSubject = $aboutLinks.Count -gt 0
+        foreach ($t in $aboutLinks) {
+            $why = Get-NotNoteReason (Get-Resolved $t)
+            if ($null -ne $why) { $logAboutNotNote.Add([pscustomobject]@{ From = $n.Rel; Target = $t; Why = $why }) }
         }
+        $carried = @($retiredProps | Where-Object { Test-HasProperty $note.Front $_ })
+        if ($carried.Count -gt 0) { $logRetired.Add([pscustomobject]@{ From = $n.Rel; Props = ($carried -join ', ') }) }
         if (-not $hasSubject) {
             $noSubject.Add($n.Rel)
             if ($issuesRel -ne '') {
@@ -396,9 +432,12 @@ if ($logbookFolders.Count -gt 0) {
             }
         }
         if ($issuesRel -ne '') {
-            foreach ($t in (Get-PropertyLinks $note.Front $IssueProperty)) {
-                if ($t.Trim() -eq '') { continue }
-                if (-not (& $isIssueNote (Get-Resolved $t))) { $logIssueOutside.Add([pscustomobject]@{ From = $n.Rel; Target = $t }) }
+            # An About link counts as pointing into the Issues store by where it resolves, or, where it
+            # is dead, by its own text; a link to a story elsewhere is no issue link and is never named.
+            foreach ($t in $aboutLinks) {
+                $hit = Get-Resolved $t
+                $into = if ($null -ne $hit) { $hit.ToLowerInvariant().StartsWith($issuesLower + '/') } else { (ConvertTo-VaultRel $t).ToLowerInvariant().StartsWith($issuesLower + '/') }
+                if ($into -and -not (& $isIssueNote $hit)) { $logIssueOutside.Add([pscustomobject]@{ From = $n.Rel; Target = $t }) }
             }
         }
     }
@@ -416,8 +455,14 @@ foreach ($e in $endpointNoView) { Write-Host "endpoint-view: $(Format-Safe $e)" 
 foreach ($e in $snippetMissing) { Write-Host "endpoint-snippet-missing: $(Format-Safe $e)" }
 foreach ($e in $snippetStale) { Write-Host "endpoint-snippet-stale: $(Format-Safe $e)" }
 foreach ($e in $logNoSubject) { Write-Host "logbook-no-subject: $(Format-Safe (Format-Node $e))" }
+foreach ($e in ($logAboutNotNote | Sort-Object From, Target)) {
+    Write-Host "logbook-about-not-note: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]] ($($e.Why))"
+}
+foreach ($e in ($logRetired | Sort-Object From)) {
+    Write-Host "logbook-retired: $(Format-Safe (Format-Node $e.From)) ($(Format-Safe $e.Props))"
+}
 foreach ($e in ($logIssueOutside | Sort-Object From, Target)) {
-    Write-Host "logbook-issue-outside: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]] ($(Format-Safe $IssueProperty))"
+    Write-Host "logbook-issue-outside: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]] ($(Format-Safe $aboutKey))"
 }
 foreach ($e in ($logIssueInBody | Sort-Object From, Target)) {
     Write-Host "logbook-issue-in-body: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]]"

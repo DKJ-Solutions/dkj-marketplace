@@ -39,19 +39,43 @@
 
 ### PLAN
 
+#4989: #4986 moved a Logbook entry's subject into one property, `About`, but `vault-check`'s
+`check-links.ps1` still read the retired shape (`Dossier`/`Person`/`Issue`/`Story`/`Supplier`/`Folder`
+plus strong links as subjects, a separate `Issue` property for the issue check).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-links.ps1`: `-SubjectProperty` and `-IssueProperty` replaced by `-AboutProperty` (default
+  `About`) and `-RetiredProperty` (default `Dossier,Issue,Person`); `logbook-no-subject` reads `About`
+  alone; new `logbook-about-not-note` (dead, folder note, `.base`, `_rules.md`, other file) and
+  `logbook-retired`; `logbook-issue-outside` now reads `About` links that point into the issues folder.
+- [x] `vault-check/SKILL.md` documents the new parameters and findings.
+- [x] `scripts/tests/vault-check.tests.ps1`: the Logbook fixture rewritten to the `About` shape, with
+  cases for each new finding.
 
 ### TEST
 
+- [x] `vault-check.tests.ps1` standalone: 50 passed, 0 failed.
+
 ### DEPLOY: feat/4989-vault-check-about-aware
 
-**Score:**
+`vault-check` now checks Logbook notes in the `About` shape from
+[#4986](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4986): only `About` counts as the
+subject, an `About` link to a folder note, a `.base`, a `_rules.md` or nothing is reported
+(`logbook-about-not-note`), a leftover `Dossier`, `Issue` or `Person` is reported (`logbook-retired`),
+and the issue check reads `About` links into the Issues folder. `-SubjectProperty` and `-IssueProperty`
+are gone; `-AboutProperty` and `-RetiredProperty` replace them (#4989).
+
+A hub that runs `vault-check` on its Logbook sees findings on entries still in the old shape, which is
+what the manual already asks for since #4986. A call passing the removed parameters now fails.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
