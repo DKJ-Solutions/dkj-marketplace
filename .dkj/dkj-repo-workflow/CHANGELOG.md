@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**13 / 15 minor entries** <!-- pending-tally -->
+**13 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4989-vault-check-about-aware · 20261209-140149Z
+
+`vault-check` now checks Logbook notes in the `About` shape from
+[#4986](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4986): only `About` counts as the
+subject, an `About` link to a folder note, a `.base`, a `_rules.md` or nothing is reported
+(`logbook-about-not-note`), a leftover `Dossier`, `Issue` or `Person` is reported (`logbook-retired`),
+and the issue check reads `About` links into the Issues folder. `-SubjectProperty` and `-IssueProperty`
+are gone; `-AboutProperty` and `-RetiredProperty` replace them (#4989).
+
+A hub that runs `vault-check` on its Logbook sees findings on entries still in the old shape, which is
+what the manual already asks for since #4986. A call passing the removed parameters now fails.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+lifehub vault-check: make the Logbook checks About-aware
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4993](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4993)
+
+---
 
 ### DEPLOY: feat/4992-hub-issue-logbook-table · 20261209-134826Z
 
