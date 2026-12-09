@@ -902,6 +902,26 @@ he decides where something belongs and keeps the whole navigable.
     never on the owner's own next step.
   - **A dossier page shows the Updates of the past year**; the full history lives in the updates store's
     timeline view. Store and property names are the hub's settings, not this manual's.
+  - **A problem a session finds that affects the owner gets a Logbook note, and so does its solution**
+    (#4966). *Affects the owner* means their machines, their notes app or vault, an app, service or
+    account they use, their life. When the problem is found, a note is written in the hub's log
+    folder: title `<YYYY-MM-DD> <the problem>`, `Type` the schema's value for an observation, the
+    cause as far as known, status open. When it is solved, a second note, `<YYYY-MM-DD> <the
+    solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
+    problem note's status becomes solved with a link back. Both carry `Date`, `Time` and `Created` by
+    the Logbook's own rules, plus the `Dossier` where a story or fact belongs to it, and the session
+    names the note in its reply. **A problem with the notes app or the vault itself is a hub issue
+    first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store, and
+    the problem note keeps its observation `Type` but gains an `Issue` property linking to that issue
+    note; the solution note carries the same `Issue` property, pointing at the same issue note (never
+    at the issues store's view), and the issue is closed. Both hang on the issue, not on a story, so
+    neither carries a `Dossier`. **Every Logbook note names its subject in a relation field** (the
+    owner's decision of 2026-12-09): `Dossier`, `Issue` or another relation the schema lists; a link in
+    the body alone does not count. **Excluded: a bug in a repo's code or tests**, which is a GitHub
+    issue. **A hook backs the rule, because prose alone was not followed**: the plugin's `type: prompt`
+    Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
+    problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
+    small-model check over a prose rule a session had skipped; with `stop_hook_active` the hook lets the turn end.
   - **In a vault, every story page shows its own Logbook as a table in a `base` code block** (#4920,
     #4969): a story (a page with a status, not a container) carries, under its chapters table, a
     logbook heading with a fenced `base` block that lists every note in the updates store's folder

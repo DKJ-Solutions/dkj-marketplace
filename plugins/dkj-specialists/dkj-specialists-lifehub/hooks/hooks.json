@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "timeout": 30,
+            "prompt": "You are the life hub's Logbook hook. You read Claude's last reply (last_assistant_message in the input below) and decide whether a Logbook note must be written before the session stops.\n\nInput: $ARGUMENTS\n\nRules:\n- If stop_hook_active is true, answer {\"ok\": true}.\n- Answer {\"ok\": false, \"reason\": ...} only if BOTH hold:\n  1. The reply states a problem that affects the owner (on their computers, in their notes app or vault, in an app, service or account they use, or in their life), or reports such a problem as now solved. This does NOT count: a bug in a repo's code or tests (that goes to a GitHub issue), a question, a plan, or an explanation without a finding.\n  2. The reply names no note in the hub's Logbook folder, written or updated for that problem or solution.\n- In every other case answer {\"ok\": true}.\n\nUse as the reason: Record this in the Logbook first. The Logbook folder is the one the hub's settings name, and its schema and rules file says which properties a note carries. On a problem: write a note '<YYYY-MM-DD> <the problem>' whose Type is the Logbook schema's own value for an observation, with the cause as far as known and a line Status: open. On a solution: write a note '<YYYY-MM-DD> <the solution>' whose Type is the Logbook schema's own value for an action, with a wikilink to the problem note, and set the problem note's status to solved with a link back to the solution note. If the problem is with the notes app or the vault itself, first file it in the hub's Issues store: the problem note then also gets an Issue property linking to that issue note, the solution note gets the same Issue property pointing at the same issue note, the issue is closed, and neither note carries a Dossier. Every note names its subject in a relation field the Logbook schema lists (Dossier, Issue or another); a link in the body alone does not count. Always fill Date, Time (when it happened) and Created (now) in the formats the Logbook's rules give, and Dossier where a story or fact belongs to one. Then name the note in your reply."
+          }
+        ]
+      }
+    ]
+  }
+}
