@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**14 / 18 minor entries** <!-- pending-tally -->
+**15 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4997-summary-no-structure · 20261209-144912Z
+
+Ian's manual no longer contradicts itself on a folder note's `Summary`: the folder-note passage used to
+ask it to say how the folder is organised, while the logbook section forbids any inventory. It now says
+the `Summary` names what the reader finds there, and that structure belongs in the folder's `_rules.md`
+([#4997](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4997)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner whose Ian writes folder summaries gets one rule instead of two that disagree, so a
+summary stops listing "one note per item" or "a folder per year" once they take this version.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a folder note's Summary names what the reader finds, not how the folder is organised
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4999](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4999)
+
+---
 
 ### DEPLOY: feat/4996-hub-sweep-act-session-parks · 20261209-144324Z
 
