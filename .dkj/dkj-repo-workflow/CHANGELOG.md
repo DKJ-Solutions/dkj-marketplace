@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**7 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/4979-closed-message-source-templates · 20261209-111209Z
+
+In this repo, `closed-message-sessioncheck` now compares the workflows against the tree's own templates
+instead of the installed release's, so a template fix merged since the last cut no longer raises an
+`[ERROR]` on every session start whose remedy would revert it (#4979). It reaches sessions here from
+the next release on.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- a consumer holds no plugin tree, so it reads the installed templates exactly as before.
+
+**Score:** N/A
+
+#### Pull Request
+
+closed-message-sessioncheck: compare against the tree's templates in the source repo
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4981](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4981)
+
+---
 
 ### DEPLOY: feat/4975-hub-issue-logbook-notes · 20261209-105421Z
 
