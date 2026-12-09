@@ -39,19 +39,38 @@
 
 ### PLAN
 
+Inbound #4962, revising #4952 by the owner's decision of 2026-12-08: an Update's date and time say when
+the event happened; a new created property says when the entry was written. Verified on pickup: #4952's
+rule is the bullet in Ian's manual (`specialist-04-03-manual.md`), and `inbox-sweep` is the only lifehub
+skill that writes Updates.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: #4952's "time of writing" bullet replaced by the two-property rule -- time is the
+  event's own or empty, `Created` (hub-named) is filled by the writer with `"YYYY-MM-DD HH:mm:ss"`, older
+  entries stay empty, `file.ctime` is no stand-in.
+- [x] `inbox-sweep`: an Update it writes fills the created property itself.
 
 ### TEST
 
+- [~] No suite reads this prose; ship-pr's gate covers the docs checks. Dropped as an own step
+  (davekokbwj session, 2026-12-09).
+
 ### DEPLOY: feat/4962-logbook-created
 
-**Score:**
+Ian's manual and `inbox-sweep` now keep when a logbook entry happened apart from when it was written,
+revising #4952.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub's logbook no longer shows a moment that never existed: the time property holds only the
+event's own time (or stays empty), and a new created property (`Created` by default) holds when a
+session or skill wrote the entry, as `"YYYY-MM-DD HH:mm:ss"`. Add the property to your updates store's
+schema to have it filled; entries from before stay empty.
+
+**Score:** 3
 
 #### Pull Request
 
