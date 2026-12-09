@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**15 / 19 minor entries** <!-- pending-tally -->
+**15 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4990-log-note-location · 20261209-150640Z
+
+Every lifehub writer of a log note now fills a `Location` property with the log subfolder the note
+lands in (`Logbook` for a Logbook entry, `Transactions` for a bank-import transaction), where the hub's
+log folder has that property. A note moved into the log folder or between its subfolders takes its new
+folder's value in the same step. A hub without the property is untouched.
+
+A life hub whose log table shows `Location` as a real property gets it written by every skill and by the Stop hook, instead of a session filling it in afterwards.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: every log note carries a Location property naming its folder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5000](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5000)
+
+---
 
 ### DEPLOY: fix/4997-summary-no-structure · 20261209-144912Z
 
