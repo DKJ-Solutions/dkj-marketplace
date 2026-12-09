@@ -825,6 +825,14 @@ he decides where something belongs and keeps the whole navigable.
     payslip in a ledger, a contract in a property folder): Dossier targets the story database, and a
     story only shows the rows that point at it. Measured in a consumer hub: payslip rows pointed
     Dossier at the ledger folder, so the story they belonged to never showed them.
+  - **Every Update names its subject in a relation field** (#4980, the owner's decision of 2026-12-09
+    on #4966). The relation fields are Dossier, Person, Issue, Story, Supplier, the strong links and
+    Folder (the names are the hub's, from its schema file or settings), and at least one of them holds a
+    link. A weak link, or a link in the body alone, is no subject. Every writer of the updates store sets
+    one; a hub-issue note carries Issue (the bullet on opening and closing a hub issue, #4975) and so
+    has its subject. [`vault-check`](../skills/vault-check/SKILL.md) reports a note without one. Why: a
+    note without a subject shows on no Logbook table, so it drops out of the owner's timeline for every
+    story.
   - **An Update carries the time of day whenever its source has one** (#4919). Where the updates store
     has a time property (the name is the hub's, from its schema file or settings, like the agenda's
     time property), every writer fills it whenever the source carries a time: a mail's sent time, a

@@ -40,9 +40,20 @@
         endpoint-snippet-stale a listed path that is no endpoint folder (any more). Paths compare
         exactly, case included, as a CSS attribute selector does.
 
+      - logbook-no-subject / logbook-issue-outside / logbook-issue-in-body (#4980), only with
+        -LogbookFolder. Every .md under a logbook folder (recursively, never a dot-folder, a
+        _rules.md or the folder's own folder note) is a Logbook note, and it names its subject in a
+        relation field: one of the -SubjectProperty names (Dossier, Person, Issue, Story, Supplier,
+        Folder and the strong-link property by default) holds a wikilink. A weak link or a link in
+        the body is no subject. logbook-no-subject: no subject property holds a link.
+        With -IssuesFolder: logbook-issue-outside: the Issue link does not resolve to a note under
+        the issues folder (a .base there is outside, it must be a note); logbook-issue-in-body: a
+        note reported as no-subject links a note under the issues folder in its body (outside
+        fenced code), so the link is there but in the wrong place.
+
     Writes nothing. Exit 0 when the vault was read, whatever it found; exit 1 on a refusal (a vault
-    root that is not an absolute folder, a node or flat-root folder that is not in it, a snippet that
-    is not a file in it, or a snippet without a flat root).
+    root that is not an absolute folder, a node, flat-root, logbook or issues folder that is not in
+    it, a snippet that is not a file in it, or a snippet without a flat root).
 
 .PARAMETER VaultRoot
     The vault's absolute folder.
@@ -68,6 +79,21 @@
     Vault-relative path of the CSS snippet that collapses the endpoint folders (the hub's settings
     name it as 'endpoint snippet', for example .obsidian/snippets/endpoints.css). Needs -FlatRoot.
 
+.PARAMETER LogbookFolder
+    Vault-relative folder(s) of the Logbook (the updates store), comma-separated. Turns on the
+    logbook checks; without it none of them runs.
+
+.PARAMETER SubjectProperty
+    The relation properties that can hold a Logbook note's subject, comma-separated. Default
+    'Dossier,Person,Issue,Story,Supplier,Folder' plus the -StrongProperty name.
+
+.PARAMETER IssueProperty
+    The property that links a hub issue's note. Default 'Issue'.
+
+.PARAMETER IssuesFolder
+    Vault-relative folder of the Issues store. With -LogbookFolder, an Issue link must resolve to a
+    note in it, and a subject-less note linking one in its body is named.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File check-links.ps1 -VaultRoot 'D:\Vault' -NodeFolder 'Brein/Dossiers,Brein/Notities'
 #>
@@ -79,7 +105,11 @@ param(
     [string]$WeakProperty = 'Zwakke links',
     [switch]$AllLinks,
     [string]$FlatRoot = '',
-    [string]$EndpointSnippet = ''
+    [string]$EndpointSnippet = '',
+    [string]$LogbookFolder = '',
+    [string]$SubjectProperty = 'Dossier,Person,Issue,Story,Supplier,Folder',
+    [string]$IssueProperty = 'Issue',
+    [string]$IssuesFolder = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -108,6 +138,20 @@ $flatRoots = @($FlatRoot -split ',' | ForEach-Object { ConvertTo-VaultRel $_ } |
 foreach ($fr in $flatRoots) {
     if ([System.IO.Path]::IsPathRooted($fr) -or ($fr -split '/') -contains '..') { Stop-Refused "flat root is not vault-relative: $fr" }
     if (-not (Test-Path -LiteralPath (Join-Path $root $fr) -PathType Container)) { Stop-Refused "flat root does not exist in the vault: $fr" }
+}
+$logbookFolders = @($LogbookFolder -split ',' | ForEach-Object { ConvertTo-VaultRel $_ } | Where-Object { $_ -ne '' })
+foreach ($lf in $logbookFolders) {
+    if ([System.IO.Path]::IsPathRooted($lf) -or ($lf -split '/') -contains '..') { Stop-Refused "logbook folder is not vault-relative: $lf" }
+    if (-not (Test-Path -LiteralPath (Join-Path $root $lf) -PathType Container)) { Stop-Refused "logbook folder does not exist in the vault: $lf" }
+}
+$issuesRel = ConvertTo-VaultRel $IssuesFolder
+if ($issuesRel -ne '') {
+    if ([System.IO.Path]::IsPathRooted($issuesRel) -or ($issuesRel -split '/') -contains '..') { Stop-Refused "issues folder is not vault-relative: $issuesRel" }
+    if (-not (Test-Path -LiteralPath (Join-Path $root $issuesRel) -PathType Container)) { Stop-Refused "issues folder does not exist in the vault: $issuesRel" }
+}
+$subjectProps = @((@($SubjectProperty -split ',') + @($StrongProperty)) | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' } | Select-Object -Unique)
+if ($PSBoundParameters.ContainsKey('SubjectProperty')) {
+    $subjectProps = @($SubjectProperty -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
 }
 $snippetRel = ConvertTo-VaultRel $EndpointSnippet
 if ($snippetRel -ne '') {
@@ -313,6 +357,54 @@ if ($flatRoots.Count -gt 0) {
     }
 }
 
+# The Logbook (#4980): every note under a logbook folder names its subject in a relation property.
+$logNoSubject = @()
+$logIssueOutside = New-Object System.Collections.Generic.List[object]
+$logIssueInBody = New-Object System.Collections.Generic.List[object]
+$logCount = 0
+if ($logbookFolders.Count -gt 0) {
+    $issuesLower = $issuesRel.ToLowerInvariant()
+    $isIssueNote = { param($Hit) ($null -ne $Hit) -and $Hit.ToLowerInvariant().StartsWith($issuesLower + '/') -and $Hit.ToLowerInvariant().EndsWith('.md') }
+    $logNotes = @($notes | Where-Object {
+            $f = $_
+            if ((Split-Path -Leaf $f.Rel) -ieq '_rules.md') { return $false }
+            foreach ($lf in $logbookFolders) {
+                $l = $lf.ToLowerInvariant()
+                if ($f.Lower -eq ($l + '/' + (Split-Path -Leaf $l) + '.md')) { return $false }
+            }
+            foreach ($lf in $logbookFolders) { if ($f.Lower.StartsWith($lf.ToLowerInvariant() + '/')) { return $true } }
+            return $false
+        })
+    $logCount = $logNotes.Count
+    $noSubject = New-Object System.Collections.Generic.List[string]
+    foreach ($n in $logNotes) {
+        $note = Split-Note ([System.IO.File]::ReadAllText($n.Full))
+        $hasSubject = $false
+        foreach ($prop in $subjectProps) {
+            foreach ($t in (Get-PropertyLinks $note.Front $prop)) { if ($t.Trim() -ne '') { $hasSubject = $true } }
+        }
+        if (-not $hasSubject) {
+            $noSubject.Add($n.Rel)
+            if ($issuesRel -ne '') {
+                $seen = @{}
+                foreach ($m in $linkRx.Matches($fenceRx.Replace($note.Body, ''))) {
+                    $t = Get-LinkTarget $m
+                    if ($seen.ContainsKey($t) -or $t.Trim() -eq '') { continue }
+                    $seen[$t] = $true
+                    if (& $isIssueNote (Get-Resolved $t)) { $logIssueInBody.Add([pscustomobject]@{ From = $n.Rel; Target = $t }) }
+                }
+            }
+        }
+        if ($issuesRel -ne '') {
+            foreach ($t in (Get-PropertyLinks $note.Front $IssueProperty)) {
+                if ($t.Trim() -eq '') { continue }
+                if (-not (& $isIssueNote (Get-Resolved $t))) { $logIssueOutside.Add([pscustomobject]@{ From = $n.Rel; Target = $t }) }
+            }
+        }
+    }
+    $logNoSubject = @($noSubject | Sort-Object)
+}
+
 $scope = if ($nodeFolders.Count -gt 0) { $nodeFolders -join ', ' } else { 'the whole vault' }
 Write-Host 'vault-check: read-only (nothing is changed)'
 Write-Host "  $($notes.Count) note(s) read, $($nodes.Count) node(s) under $scope, $strongCount strong and $weakCount weak link(s)"
@@ -323,10 +415,18 @@ foreach ($o in $orphans) { Write-Host "orphan: $(Format-Safe (Format-Node $o))" 
 foreach ($e in $endpointNoView) { Write-Host "endpoint-view: $(Format-Safe $e)" }
 foreach ($e in $snippetMissing) { Write-Host "endpoint-snippet-missing: $(Format-Safe $e)" }
 foreach ($e in $snippetStale) { Write-Host "endpoint-snippet-stale: $(Format-Safe $e)" }
+foreach ($e in $logNoSubject) { Write-Host "logbook-no-subject: $(Format-Safe (Format-Node $e))" }
+foreach ($e in ($logIssueOutside | Sort-Object From, Target)) {
+    Write-Host "logbook-issue-outside: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]] ($(Format-Safe $IssueProperty))"
+}
+foreach ($e in ($logIssueInBody | Sort-Object From, Target)) {
+    Write-Host "logbook-issue-in-body: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]]"
+}
 $summary = "summary: $($dead.Count) dead link(s), $($orphans.Count) orphan(s)"
 if ($flatRoots.Count -gt 0) {
     $summary += ", $($endpoints.Count) endpoint folder(s), $($endpointNoView.Count) without a view"
     if ($snippetRel -ne '') { $summary += ", $($snippetMissing.Count) missing from and $($snippetStale.Count) stale in the snippet" }
 }
+if ($logbookFolders.Count -gt 0) { $summary += ", $logCount logbook note(s), $($logNoSubject.Count) without a subject" }
 Write-Host $summary
 exit 0
