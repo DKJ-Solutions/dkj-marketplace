@@ -828,15 +828,18 @@ he decides where something belongs and keeps the whole navigable.
   - **An Update carries the time of day whenever its source has one** (#4919). Where the updates store
     has a time property (the name is the hub's, from its schema file or settings, like the agenda's
     time property), every writer fills it whenever the source carries a time: a mail's sent time, a
-    calendar event's start, or the moment the owner names. It is written as local `"HH:MM"` in the
-    hub's time zone, beside the date-only date property, never folded into it. A source without a time
+    calendar event's start, or the moment the owner names. It is written as local `"HH:MM:SS"` in the
+    hub's time zone (#4974, the owner's decision of 2026-12-09), so the date and time read together as
+    a full timestamp; seconds the source does not give are `00`. An older `"HH:MM"` value stays valid
+    and is never rewritten: a view pads it with `:00`. It sits beside the date-only date property,
+    never folded into it. A source without a time
     takes the moment the event was observed (the next bullet, #4967), never a guessed one. Measured in a
     consumer hub: the logbook schema had the field, yet 6 of 462 rows filled it, because the writers
     left it empty even where the source carried a timestamp, while the owner reads the exact time of an
     event as part of it.
   - **When it happened and when it was written are two properties, never one** (#4962, revising
     #4952). The date and time properties say when the event **happened**: the time is the event's own
-    local `"HH:MM"`. **A new Update's time is never empty** (#4967, the owner's decision of
+    local `"HH:MM:SS"`. **A new Update's time is never empty** (#4967, the owner's decision of
     2026-12-09): where the event has no time of its own, or lasted the whole day, it takes the moment
     the event was observed, the earliest moment the source shows it was known (a mail's arrival, the
     owner mentioning it), and only where nothing earlier shows, the moment of writing. Where the updates store has a **created** property (text, `Created` by
@@ -886,27 +889,44 @@ he decides where something belongs and keeps the whole navigable.
     Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
     problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
     small-model check over a prose rule a session had skipped; with `stop_hook_active` the hook lets the turn end.
-  - **In a vault, every story page embeds its own Logbook** (#4920): a story (a page with a status, not
-    a container) carries, under its chapters table, a logbook heading with an embedded view of the
-    updates store that lists the rows whose Dossier points at the embedding page, newest first. Like a
-    chapters view, the view filters on the page it is embedded in, so Ian adds the section when he
-    places a story and no row is ever listed by hand:
+  - **In a vault, every story page shows its own Logbook as a table in a `base` code block** (#4920,
+    #4969): a story (a page with a status, not a container) carries, under its chapters table, a
+    logbook heading with a fenced `base` block that lists every note in the updates store's folder
+    linking to the page, newest first, with when (date and time), name and kind. The block filters on
+    the page it sits in, so Ian adds the section when he places a story, and **no `Logbook` list
+    property is kept on the page**: a row's own Dossier field is the relation, and a list beside it was
+    a second copy that had to be kept in sync and left a note unreachable where a link was missed.
+    A new story gets the heading and the block, never an empty list property:
 
     ```yaml
-    - type: table
-      name: <view>
-      filters:
-        and:
-          - note["<Dossier>"].map(value.asFile().path).contains(this.file.path)
-      sort:
-        - property: <date>
-          direction: DESC
+    filters:
+      and:
+        - file.inFolder("<updates folder>")
+        - file.hasLink(this.file)
+    formulas:
+      When: date(note.<date>).format("YYYY-MM-DD") + if(note.<time>, " " + list(note.<time>)[0], "")
+    views:
+      - type: table
+        name: <view>
+        limit: 100
+        order: [formula.When, file.name, <type>]
+        sort:
+          - property: formula.When
+            direction: DESC
     ```
 
-    embedded as `![[<updates store>.base#<view>]]`; the heading, view and field names are the hub's,
-    read from its schema file. Measured in a consumer hub: the owner expected a new payslip at the top
-    of its story, but no page embedded its own log (the base had only all-rows and per-year views), so
-    the log kept filling nowhere the owner works.
+    The heading, view, folder and field names are the hub's, read from its schema file. It is a code
+    block, not an embed of the store's `.base`, because a `file.hasLink(this.file)` view in an embedded
+    `.base` renders empty on another page (above). **A vault check that compares a page's text
+    leaves a `base` block out**: it is a view, so adding or changing one is no content change that owes
+    a logbook entry (a consumer hub's check counted it, and reported pages "changed without a logbook
+    entry" until it stopped). Measured in a consumer hub: a list property beside the table was a bare
+    list of names with no time or kind, and the owner found the table much clearer (#4969). Earlier,
+    the owner expected a new payslip at the top of its story, but no page embedded its own log (the
+    base had only all-rows and per-year views), so the log kept filling nowhere the owner works.
+  - **Every table view a specialist creates in a vault carries `limit: 100`** (#4969, the owner's
+    standing rule of 2026-12-09), in a `.base` file and in a `base` code block alike, set under
+    `- type: table`.
 - **A dossier is a record of moments in time** (#4394). It reads as an event list: under the status
   line, dated entries, each one what happened or what was decided, in the order #4379 sets. Every entry
   is written super compact and to the point: the fact, the date, the consequence, and no background

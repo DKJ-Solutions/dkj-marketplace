@@ -134,7 +134,7 @@ delivery is over. After that it is *nothing lasting*.
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
    #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
    **An Update carries the mail's time** where the updates store has a time property (#4919, Ian's
-   manual): the sent time of the mail it records, as local `"HH:MM"` in the hub's time zone, beside the
+   manual): the sent time of the mail it records, as local `"HH:MM:SS"` in the hub's time zone (#4974), beside the
    date-only date; an Update for an event the mail announces takes that event's start instead, where
    the mail states one. **And it carries when it was written** where the updates store has a created
    property (#4962, Ian's manual): the local time of writing as `"YYYY-MM-DD HH:mm:ss"`, filled by the

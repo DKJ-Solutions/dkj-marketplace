@@ -1902,8 +1902,23 @@ Assert-True ($cmYml -match 'types:\s*\[closed,\s*reopened,\s*edited\]') 'the wor
 # pending close.
 Assert-True ($cmYml -match "github\.event\.action != 'edited'") 'a close and a reopen pass the job''s if: unchanged'
 Assert-True ($cmYml -match "github\.event\.issue\.state == 'closed'") 'an edit runs only on a closed issue'
-Assert-True ($cmYml -match "!contains\(github\.event\.changes\.body\.from, 'asana-task:'\)" -and $cmYml -match "contains\(github\.event\.issue\.body, 'asana-task:'\)") 'and only where the edit added the asana-task marker'
-Assert-True ($cmYml -match 'github\.event\.changes\.body &&') 'and only where the edit touched the body at all -- a title edit has no from to read'
+# THE EDIT IS JUDGED BY THE SAME RESOLVER THE SCRIPT USES (#4968): a substring test could not tell the real
+# marker from prose that mentions it, or from an empty one, and either in the OLD body blocked a later real
+# marker for good. A gate job with no secret and no group decides, and the message job needs it.
+$cmGate = [regex]::Match($cmYml, '(?ms)^  edit-gate:\r?\n(.*?)^  closed-message:').Groups[1].Value
+$cmMsg = $cmYml.Substring($cmYml.IndexOf('  closed-message:'))
+Assert-True ($cmGate.Length -gt 0) 'the workflow has an edit-gate job ahead of the message job'
+Assert-True ($cmGate -notmatch 'secrets\.' -and $cmGate -notmatch 'concurrency:') 'the gate holds no secret and enters no concurrency group'
+Assert-True ($cmGate -match 'Resolve-AsanaTaskRef -IssueBody' -and $cmGate -match 'OLD_BODY:\s*\$\{\{\s*github\.event\.changes\.body\.from\s*\}\}' -and $cmGate -match 'NEW_BODY:\s*\$\{\{\s*github\.event\.issue\.body\s*\}\}') 'it resolves both bodies with Resolve-AsanaTaskRef, read from the environment'
+Assert-True ([regex]::Match($cmGate, '(?s)run: \|.*').Value -notmatch '\$\{\{') 'and no body is interpolated into the script text'
+Assert-True ($cmGate -match 'ref:\s*@@SCRIPTS_REF@@' -and $cmGate -match 'scripts/lib\s*\r?\n\s+persist-credentials: false' -and $cmGate -notmatch 'scripts/ci') 'the gate fetches only scripts/lib, at the same pin'
+Assert-True ($cmMsg -match '(?m)^    needs:\s*edit-gate' -and $cmMsg -match '!cancelled\(\)' -and $cmMsg -match "needs\.edit-gate\.outputs\.adds-task == 'true'") 'the message job needs the gate, survives its skip on a close (!cancelled()), and runs an edit only on adds-task'
+Assert-True ($cmYml -notmatch "contains\(github\.event\.changes\.body\.from, 'asana-task:'\)") 'the substring test is gone'
+function Test-AddsTask { param([string]$Old, [string]$New) $o = Resolve-AsanaTaskRef -IssueBody $Old; $n = Resolve-AsanaTaskRef -IssueBody $New; return (($null -ne $n.Gid) -and ($n.Gid -ne $o.Gid)) }
+Assert-True (Test-AddsTask 'we mention asana-task: in prose' "x`n<!-- asana-task: 123 -->") 'prose mentioning asana-task: in the old body does not block a real marker'
+Assert-True (Test-AddsTask '<!-- asana-task:  -->' '<!-- asana-task: 123 -->') 'an empty marker in the old body does not block a real marker'
+Assert-True (-not (Test-AddsTask '<!-- asana-task: 123 -->' "<!-- asana-task: 123 -->`nmore")) 'the same marker in both bodies adds nothing'
+Assert-True (-not (Test-AddsTask 'plain' 'asana-task: prose only')) 'a new body with prose only adds nothing'
 Assert-True ($cmYml -match "ISSUE_EVENT:\s*\$\{\{\s*github\.event\.action == 'edited' && 'closed' \|\| github\.event\.action\s*\}\}") 'that edit reaches the script as the close it missed'
 Assert-True ($cmYml -notmatch '(?m)^concurrency:' -and $cmYml -match '(?m)^\s{4}concurrency:\s*\r?\n\s+group:\s*asana-closed-message-') 'the concurrency group is the job''s, not the workflow''s'
 Assert-True ($cmYml -notmatch '(?m)^\s*(schedule|workflow_dispatch|pull_request|push):') 'with no schedule, manual or other trigger -- and the types line above names no label event'
@@ -1914,7 +1929,7 @@ Assert-True ($cmYml -match 'state_reason') 'it hands the close reason to the scr
 Assert-True ($cmYml -match 'ISSUE_LABELS:\s*\$\{\{\s*toJSON\(github\.event\.issue\.labels\.\*\.name\)\s*\}\}') 'and the labels as JSON, which make a not-planned close the on-hold message (#2902)'
 Assert-True ($cmYml -match 'ISSUE_ASSIGNEES:\s*\$\{\{\s*toJSON\(github\.event\.issue\.assignees\.\*\.login\)\s*\}\}') 'and the assignees, not the event sender, which name who did the work (#4664)'
 Assert-True ($cmYml -match 'persist-credentials:\s*false') 'the checkout leaves no token behind'
-Assert-True ($cmYml -notmatch '-IssueBody') 'and the body reaches the script through the environment, not the command line'
+Assert-True ($cmMsg -notmatch '-IssueBody') 'and the body reaches the script through the environment, not the command line'
 
 # THE SCRIPTS ARE FETCHED, NOT COPIED (#4351): each workflow runs its script from a pinned checkout of the
 # plugin's source repo, which the store fills in at placement, and nothing runs from .github/scripts/.
@@ -1925,7 +1940,7 @@ foreach ($n in @('asana-closed-message', 'asana-prio-label', 'asana-open-section
     Assert-True ($y -match "\.workflow-scripts/plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/ci/$n\.ps1") "$n.yml runs scripts/ci/$n.ps1 from that checkout"
     Assert-True (Test-Path -LiteralPath (Join-Path $PluginRoot "scripts\ci\$n.ps1")) "and that script ships"
     # The block's entries are the lines indented deeper than the key itself; the next key ends it.
-    $sparse = [regex]::Match($y, '(?m)^([ \t]*)sparse-checkout:[ \t]*\|[ \t]*\r?\n((?:\1[ \t]+\S[^\r\n]*\r?\n)+)').Groups[2].Value
+    $sparse = @([regex]::Matches($y, '(?m)^([ \t]*)sparse-checkout:[ \t]*\|[ \t]*\r?\n((?:\1[ \t]+\S[^\r\n]*\r?\n)+)'))[-1].Groups[2].Value
     $sparseDirs = @($sparse -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Sort-Object)
     Assert-Equal 'plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/ci,plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/lib' ($sparseDirs -join ',') `
         "$n.yml fetches scripts/lib beside scripts/ci, and nothing else (#4366: the script loads its lib)"

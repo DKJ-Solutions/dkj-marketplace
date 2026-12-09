@@ -2,7 +2,86 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4974-logbook-time-seconds · 20261209-103329Z
+
+A life hub's Logbook Update now carries its time of day as local `HH:MM:SS`, so the date and time
+columns read together as a full timestamp; an older `HH:MM` value stays valid and a view pads it with
+`:00` ([#4974](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4974)). Ian's manual and the
+`inbox-sweep` skill prescribe the new format; the agenda's own time property is unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner reads each Logbook event at the second it happened, and nothing they logged before
+has to change.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a Logbook note's Time is HH:MM:SS (local), older HH:MM stays valid
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4976](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4976)
+
+---
+
+### DEPLOY: feat/4969-dossier-logbook-base-block · 20261209-100440Z
+
+In a markdown-vault life hub, a story page now shows its Logbook as a table in a `base` code block,
+listing every log note that links to it with when, name and kind, newest first. It no longer keeps a
+`Logbook` list property beside it. Every table view a specialist creates carries `limit: 100`
+([#4969](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4969)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner sees each story's log as a dated, sortable table that fills itself, instead of a bare
+list of names someone has to keep in sync.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a dossier shows its Logbook as an embedded base table, and every table view carries limit: 100
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4972](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4972)
+
+---
+
+### DEPLOY: fix/4968-closed-message-edit-trigger · 20261209-100012Z
+
+The Asana closed message now goes out when an Asana task is linked to an already closed issue, even
+where the issue's text mentioned `asana-task:` before, or an earlier edit added an empty marker. Until
+now either case left the message silent with no signal
+([#4968](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4968)). The edit is judged by
+the same marker parser the script uses, in a job that holds no secret.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a store repo that takes the new template, a requester whose task was linked to a closed issue
+after the fact now hears that it closed, instead of hearing nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-closed-message: an edit passes only when a real Asana marker newly resolves
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #4971](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4971)
+
+---
 
 ### DEPLOY: feat/4967-logbook-time-never-empty · 20261209-094742Z
 

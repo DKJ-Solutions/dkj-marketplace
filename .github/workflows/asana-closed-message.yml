@@ -22,9 +22,11 @@ on:
     # closed and reopened, plus ONE kind of edit: no labeled, no schedule. The script decides on the close
     # reason, and on a close as not planned on the labels the issue carries at that moment too.
     # 'edited' is there for a task linked AFTER the close (#4480): the close's own run found no
-    # asana-task marker and told nobody, and nothing ran again. The job's if: below lets an edit through
-    # only when it ADDS the marker to an issue that is closed, and the run is then handed to the script as
-    # the close it missed. Every other edit is skipped before it holds ASANA_PAT.
+    # asana-task marker and told nobody, and nothing ran again. The edit-gate job below lets an edit
+    # through only when it ADDS a real marker to an issue that is closed, judged by the same
+    # Resolve-AsanaTaskRef the script uses (#4968: a substring test could not tell the marker from prose
+    # that mentions it, or from an empty one). The run is then handed to the script as the close it
+    # missed. Every other edit is skipped before it holds ASANA_PAT.
     types: [closed, reopened, edited]
 
 permissions:
@@ -51,15 +53,50 @@ permissions:
 # current state and posts nothing for an event that state has superseded (#3995).
 # The group sits on the JOB, not the workflow (#4480): with 'edited' among the types, a workflow-level
 # group would let a burst of ordinary edits -- each one a run that skips -- drop a close that was still
-# pending. A job its if: skips never enters the group, so only runs that post can displace each other.
+# pending. A job that is skipped never enters the group, so only runs that post can displace each other.
+# The edit is judged in a job of its own (#4968) that holds no secret and sits in no group, so an
+# ordinary edit that runs the gate cannot displace a pending close either.
 jobs:
-  closed-message:
+  edit-gate:
     if: >-
-      github.event.action != 'edited' ||
-      (github.event.issue.state == 'closed' &&
-       github.event.changes.body &&
-       !contains(github.event.changes.body.from, 'asana-task:') &&
-       contains(github.event.issue.body, 'asana-task:'))
+      github.event.action == 'edited' &&
+      github.event.issue.state == 'closed' &&
+      github.event.changes.body
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      adds-task: ${{ steps.judge.outputs.adds-task }}
+    steps:
+      # Only the libs, at the same pin as the script fetch below: Resolve-AsanaTaskRef is the one place
+      # that knows what a task marker is.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: DKJ-Solutions/dkj-marketplace
+          ref: 9b2fc79d2f58f7d8d58f5b8d7f94710009c99bee # v8.10.0
+          path: .workflow-scripts
+          sparse-checkout: |
+            plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/lib
+          persist-credentials: false
+
+      - name: Does the edit add a task to the issue
+        id: judge
+        shell: pwsh
+        env:
+          OLD_BODY: ${{ github.event.changes.body.from }}
+          NEW_BODY: ${{ github.event.issue.body }}
+        run: |
+          . "$env:GITHUB_WORKSPACE/.workflow-scripts/plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/lib/asana-task-lib.ps1"
+          $old = Resolve-AsanaTaskRef -IssueBody ([string]$env:OLD_BODY)
+          $new = Resolve-AsanaTaskRef -IssueBody ([string]$env:NEW_BODY)
+          $adds = ($null -ne $new.Gid) -and ($new.Gid -ne $old.Gid)
+          "adds-task=$($adds.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+  closed-message:
+    # !cancelled() because a close or reopen skips the gate, and a job that needs a skipped job is skipped too.
+    needs: edit-gate
+    if: >-
+      !cancelled() &&
+      (github.event.action != 'edited' || needs.edit-gate.outputs.adds-task == 'true')
     concurrency:
       group: asana-closed-message-${{ github.event.issue.number }}
       cancel-in-progress: false
