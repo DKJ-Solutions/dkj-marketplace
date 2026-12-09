@@ -39,19 +39,41 @@
 
 ### PLAN
 
+Issue #4986 plus its two same-day comments: a Logbook entry names its subject in one property,
+`About`, which replaces `Dossier`, `Issue` and `Person` on Logbook entries only, is required, and links
+only a note. Scope is the writers (Ian's manual, the lifehub skills, the shared hub-issues block, the
+Stop hook). `vault-check`'s script is split off to #4989; `Date`/`Time`/`Created` is #4988.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the subject rule rewritten to `About`, and every Logbook bullet that named `Dossier`, `Issue` or a person field (finished task, task-added entry, contact moment, story link, hub-issue pair, problem/solution pair, story-page table)
+- [x] Skills: inbox-sweep, inbox-sync, tasks-to-dossier, someday-round, log-mental-block, obsidian-issues-sweep, agenda-sync's hub-findings; vault-check's SKILL.md cites the renamed rule and #4989
+- [x] Shared source `hub-issues-tracker.md` rewritten and regenerated into the seven lifehub subagents
+- [x] Stop hook prompt (`hooks/hooks.json`) asks for `About` instead of `Issue`/`Dossier`
 
 ### TEST
 
+- [x] `build-agent-defs.ps1 -Check`: all shared blocks in sync
+- [x] `hooks.json` parses as JSON
+- [x] No reference to the old rule title *subject in a relation field* is left outside the changelog history
+
 ### DEPLOY: feat/4986-logbook-about-property
 
-**Score:**
+The lifehub team now writes a Logbook entry's subject in one property, `About`, instead of `Dossier`,
+`Issue` or `Person`: Ian's manual, every skill that writes or moves a Logbook entry, the shared
+hub-issue rule in the lifehub subagents and the Logbook Stop hook. `About` is required, never empty, and
+links only a note (never a folder-note, `.base` or `_rules.md`); a hub issue is linked there too. Tasks
+and other databases keep their own `Dossier`. `vault-check` still reads the older fields until #4989.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner whose vault moved to `About` stops getting new entries in the old properties, which
+their own vault check then had to convert. A hub that has not migrated gets `About` on new entries and
+should add it to its Logbook schema.
+
+**Score:** 4
 
 #### Pull Request
 

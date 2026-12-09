@@ -99,7 +99,9 @@ what this page allows (keep, plan, to the dossier), and name the rest in the rep
    is no archive folder: the card is closed by moving it, through the same script, to the **close folder**
    the settings name. **Where the shape is declared and no close folder is named, the card is not moved**:
    the dossier line stands, the card stays in place, and the report names it as *to close, no close folder
-   set*. The hub decides the target in its own settings later; this run never picks one.
+   set*. The hub decides the target in its own settings later; this run never picks one. **The card
+   that lands in the log folder this way has its `Dossier` moved into `About`** (required, never empty;
+   #4986, *Every Update names its subject in `About`*, Ian's manual).
 6. **Recount the dossier** with [`dossier-wordcount`](../dossier-wordcount/SKILL.md) (Mode 1), once per
    dossier after its last write in the round.
 

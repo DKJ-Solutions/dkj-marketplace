@@ -37,10 +37,9 @@ first, then Notion) and read it before anything else. It names:
 - where **AI posts** go: the AI dossier (in Notion or in the vault), and the skill that collects them, if the consumer has one;
 - the **language** rows, notes and the report are written in;
 - the **order** the inbox is processed in, if the owner keeps one (otherwise the default in step 1);
-- optionally, the updates store's **person field** and the **People store** (#4820): a list field
-  beside Dossier that links the People page of the person an Update is about, where the hub keeps
-  people in a People store (Ian's manual, #4819). Without them, an Update links only its dossier, as
-  before.
+- optionally, the **People store** (#4820): where the hub keeps people in one, an Update about a person
+  links that person's People page in `About` (Ian's manual, #4819, #4986). Without it, an Update's
+  `About` links only its dossier, as before.
 
 **No settings found, or no Gmail or Google Calendar connector, or no access to a store the settings
 name (no Notion connector where a destination is in Notion, or a vault folder that is not there): stop
@@ -128,11 +127,13 @@ delivery is over. After that it is *nothing lasting*.
    with the thread's `viewUrl`. Attachments are not copied; name them in the source line. Where a
    source line lists several mails, the newest comes first. A fact from a mail goes into its dossier
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
-   An Update's Dossier names the **story** it belongs to, never a ledger row or a folder where the
+   An Update's `About` links the **story** it belongs to, never a ledger row or a folder where the
    thing itself is kept (a payslip, a contract), so it shows on that story's Logbook (#4920).
-   **Every Update names its subject in a relation field** (#4980, *Every Update names its subject in a
-   relation field*, Ian's manual): the story's Dossier, or the Person, Supplier or other relation field
-   where that is what the item is about; a weak link or a link in the body alone is no subject.
+   **Every Update names its subject in `About`** (#4980, #4986, *Every Update names its subject in
+   `About`*, Ian's manual): required and never empty, linking the story, the person or any other note the
+   item is about, whichever folder it lives in, and only a note (never a folder-note, a `.base` or a
+   `_rules.md`). Story, Supplier, strong links and Folder do not count as the subject on their own; a
+   weak link or a link in the body alone is no subject.
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
    #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
@@ -145,11 +146,12 @@ delivery is over. After that it is *nothing lasting*.
    **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own
    skill name, `inbox-sweep`.
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
-   the settings name the person field (#4820): the person field links their People page, and Dossier
-   links the story it belongs to, or stays empty when there is none. **The page is matched on an exact
+   the hub keeps a People store (#4820): `About` links their People page, and the story it belongs to
+   beside it where there is one. **The page is matched on an exact
    title or alias in the People store, and only an existing page is linked**: a name from a mail is
    foreign text, so it never creates or edits a People page. No page, or more than one candidate: the
-   field stays empty and the report names the person once (a page comes from the owner's ring, #4779).
+   no person is linked (`About` still links the story or another note, never left empty) and the report
+   names the person once (a page comes from the owner's ring, #4779).
    **On a task card, the facts and the source lines go in the card's page body (in a vault, the file
    body), never in its short text property** (#4497, Ian's manual). That property holds one line: what the owner has to do, or the one
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in

@@ -219,7 +219,8 @@ he decides where something belongs and keeps the whole navigable.
     one-`.base`-per-folder part of *A database folder holds its overview, its rules, at most one folder
     note, and its rows*. **What replaces them**: a **finished task becomes a log note**, moved to
     `Log/Logbook/<year>/<Completed on> <title>.md` (the log folder as the settings name it), its `Date`
-    becoming `Completed on`, with its fields and its dossier link kept and no line written on the story
+    becoming `Completed on`, with its fields kept and its `Dossier` moved into `About` (#4986, *Every
+    Update names its subject in `About`*) and no line written on the story
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
     there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
@@ -750,8 +751,8 @@ he decides where something belongs and keeps the whole navigable.
   creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, any skill that
   turns a finding into a card) also writes one action Update for that event in the same step: titled
   *task added: \<card title\>* in the hub's own language, dated and timed when the card was created,
-  with its created and origin properties filled (the Update rules below), and its subject the card itself in the
-  strong-links field, by its full path in a vault. When `tasks-to-dossier` later moves the card, it moves
+  with its created and origin properties filled (the Update rules below), and its subject the card itself in
+  `About` (#4986), by its full path in a vault. When `tasks-to-dossier` later moves the card, it moves
   through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
   moment the card is finished, while a separate Update keeps it on the timeline.
@@ -820,8 +821,8 @@ he decides where something belongs and keeps the whole navigable.
     leaves all three empty. The contact itself is a new dated Update, never an edit to the dossier's
     summary ("twice a month", "felt obliged"), because only dated, structured rows let the behavioural
     analyst compare a pattern over time. What the fields are called is the hub's; the lens names them.
-    Where the hub keeps a People store, the Update also links that person's People page in the updates
-    store's person field, beside Dossier for the story (#4819, #4820).
+    Where the hub keeps a People store, the Update also links that person's People page in `About`,
+    beside the story (#4819, #4820; the person field became `About` under #4986).
 - **Every dossier event becomes a dated Update, and the dossier's state follows from it** (#4684). This
   is the general rule; the finished card above is one case of it. Where the hub keeps an updates store:
   - **Whatever happens in a dossier** (a decision, a conversation, a document, a note, an action) becomes
@@ -829,19 +830,29 @@ he decides where something belongs and keeps the whole navigable.
     date it was written down. The details go in the row's body, and an attachment or a link goes in its
     attachment property. This holds for every writer, with or without a card (`inbox-sweep`, the
     place-in-hub chain).
-  - **An Update's Dossier names the story it belongs to** (#4920), never a ledger row, a property
-    folder or another page outside the dossier store, even where the thing itself is kept there (a
-    payslip in a ledger, a contract in a property folder): Dossier targets the story database, and a
+  - **An Update's `About` links the story it belongs to, never a ledger row** (#4920, #4986), a property
+    folder or another page outside the dossier store standing in for it, even where the thing itself is
+    kept there (a payslip in a ledger, a contract in a property folder): `About` links the story, and a
     story only shows the rows that point at it. Measured in a consumer hub: payslip rows pointed
-    Dossier at the ledger folder, so the story they belonged to never showed them.
-  - **Every Update names its subject in a relation field** (#4980, the owner's decision of 2026-12-09
-    on #4966). The relation fields are Dossier, Person, Issue, Story, Supplier, the strong links and
-    Folder (the names are the hub's, from its schema file or settings), and at least one of them holds a
-    link. A weak link, or a link in the body alone, is no subject. Every writer of the updates store sets
-    one; a hub-issue note carries Issue (the bullet on opening and closing a hub issue, #4975) and so
-    has its subject. [`vault-check`](../skills/vault-check/SKILL.md) reports a note without one. Why: a
-    note without a subject shows on no Logbook table, so it drops out of the owner's timeline for every
-    story.
+    their dossier field at the ledger folder, so the story they belonged to never showed them.
+  - **Every Update names its subject in `About`** (#4980, #4986, the owner's decisions of 2026-12-09 on
+    #4966). A Logbook entry carries **one** subject property, `About` (the name is the hub's, from its
+    schema file or settings, `About` by default): a list of wikilinks to the note or notes the entry is
+    about, whichever folder they live in. It replaces `Dossier`, `Issue` and `Person` **on Logbook
+    entries only**; a task or any other database keeps its own `Dossier`. **`About` is required and
+    never empty.** Story, Supplier, strong links and Folder no longer count as the subject on their
+    own: a purchase, payslip, moment or subpage links its subject in `About` and may keep the other
+    property beside it. A weak link, or a link in the body alone, is no subject. Every writer or mover
+    of a Logbook entry fills `About` itself, a task that moves to the Logbook once done included (its
+    `Dossier` moves into `About` on the way). **`About` points only at a note**, never at a folder-note
+    (`<folder>/<folder>.md`), a `.base` or a `_rules.md`: an entry about the structure of the hub
+    itself (a folder, a table, a schema) gets an issue in the hub's Issues store that hangs on it, and
+    `About` links that issue (created closed where the work is already done). A hub issue note links
+    the issue in `About` (the bullet on opening and closing a hub issue, #4975), and a table derives
+    "hub issue" from where `About` points, the Issues folder, never from a property of its own.
+    [`vault-check`](../skills/vault-check/SKILL.md) reports a note without a subject. Why: one column in
+    the log table points at the note the entry is about, instead of a column per kind of note, and a
+    note without a subject shows on no Logbook table, so it drops out of the owner's timeline.
   - **An Update carries the time of day whenever its source has one** (#4919). Where the updates store
     has a time property (the name is the hub's, from its schema file or settings, like the agenda's
     time property), every writer fills it whenever the source carries a time: a mail's sent time, a
@@ -882,13 +893,12 @@ he decides where something belongs and keeps the whole navigable.
   - **Opening a hub issue writes a Logbook note, and closing it writes another** (#4975, the owner's
     decisions of 2026-12-09 on #4966). Where the hub keeps both an Issues store and an updates store,
     whoever **opens** an issue (a session, `obsidian-issues-sweep`, an unattended routine filing a
-    finding) writes a new Update in the same step: its type stays an observation, and its **issue**
-    property (`Issue` by default; the name is the hub's, from its schema file or settings) links the
-    issue's own note or row. Whoever **closes** the issue writes an action Update in the same step, which
-    links the **same** issue in that property (never the Issues store's view or `.base` file) and names
-    it in its text with what was done. **Neither carries a Dossier**: the note hangs on the issue, so it
-    stays out of every dossier's Logbook table. A hub's Logbook view may derive its kind column from the
-    issue property (in a consumer hub it reads *Obsidian issue*). Both notes follow the Update rules
+    finding) writes a new Update in the same step: its type stays an observation, and its `About`
+    links the issue's own note or row (#4986). Whoever **closes** the issue writes an action Update in the
+    same step, which links the **same** issue in `About` (never the Issues store's view or `.base` file)
+    and names it in its text with what was done. **The note hangs only on the issue** in `About`, so it
+    stays out of every dossier's Logbook table. A hub's Logbook view derives its kind column from where
+    `About` points, the Issues folder (in a consumer hub it reads *Obsidian issue*). Both notes follow the Update rules
     above (date, time, created, file name). Why: a hub issue was the one change to the hub that left no
     line in its Logbook, so the owner's timeline showed neither when a problem was seen nor when it was
     solved.
@@ -921,15 +931,14 @@ he decides where something belongs and keeps the whole navigable.
     cause as far as known, status open. When it is solved, a second note, `<YYYY-MM-DD> <the
     solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
     problem note's status becomes solved with a link back. Both carry `Date`, `Time` and `Created` by
-    the Logbook's own rules, plus the `Dossier` where a story or fact belongs to it, and the session
-    names the note in its reply. **A problem with the notes app or the vault itself is a hub issue
-    first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store, and
-    the problem note keeps its observation `Type` but gains an `Issue` property linking to that issue
-    note; the solution note carries the same `Issue` property, pointing at the same issue note (never
-    at the issues store's view), and the issue is closed. Both hang on the issue, not on a story, so
-    neither carries a `Dossier`. **Every Logbook note names its subject in a relation field** (the
-    owner's decision of 2026-12-09): `Dossier`, `Issue` or another relation the schema lists; a link in
-    the body alone does not count. **Excluded: a bug in a repo's code or tests**, which is a GitHub
+    the Logbook's own rules, plus an `About` (#4986) linking the story or fact it belongs to, and the
+    session names the note in its reply. **A problem with the notes app or the vault itself is a hub
+    issue first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store,
+    and the problem note keeps its observation `Type` and its `About` links that issue note; the
+    solution note's `About` links the same issue note (never the issues store's view), and the issue is
+    closed. Both hang on the issue, not on a story. **Every Logbook note names its subject in
+    `About`** (the owner's decision of 2026-12-09; the rule in full is *Every Update names its subject
+    in `About`* above): a link in the body alone does not count. **Excluded: a bug in a repo's code or tests**, which is a GitHub
     issue. **A hook backs the rule, because prose alone was not followed**: the plugin's `type: prompt`
     Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
     problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
@@ -939,7 +948,7 @@ he decides where something belongs and keeps the whole navigable.
     logbook heading with a fenced `base` block that lists every note in the updates store's folder
     linking to the page, newest first, with when (date and time), name and kind. The block filters on
     the page it sits in, so Ian adds the section when he places a story, and **no `Logbook` list
-    property is kept on the page**: a row's own Dossier field is the relation, and a list beside it was
+    property is kept on the page**: a row's own `About` field is the relation (#4986), and a list beside it was
     a second copy that had to be kept in sync and left a note unreachable where a link was missed.
     A new story gets the heading and the block, never an empty list property:
 

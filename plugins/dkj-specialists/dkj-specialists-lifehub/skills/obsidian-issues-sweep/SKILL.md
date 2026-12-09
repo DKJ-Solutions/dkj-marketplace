@@ -130,8 +130,8 @@ Name the specialist per issue.
    these are the row's properties and page body; **in the vault it is one edit of the file**: the three
    frontmatter keys, and the line appended below the body. A vault write, this edit or a new issue file, is made under the Issues database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 4. **Write the closing Logbook note** in the same step, where the hub keeps an updates store (#4975,
-   *Opening a hub issue writes a Logbook note*, Ian's manual): an action Update dated today whose issue
-   property links this issue and whose text names it with what was done, with no Dossier. An issue
+   *Opening a hub issue writes a Logbook note*, Ian's manual): an action Update dated today whose `About`
+   links this issue (#4986) and whose text names it with what was done. An issue
    closed as *not planned* or *duplicate* gets one too, saying why. Every Logbook note this sweep
    writes fills the origin property, where the store has one, with its own skill name,
    `obsidian-issues-sweep` (#4985, Ian's manual).
@@ -147,7 +147,7 @@ and otherwise flat in the Issues folder (*A store may declare a grouping*, Ian's
 The expected grouping is **the year of the opened date**: it never changes, so closing an issue never
 moves its file. A close moves a file only when it changes the declared grouping field itself, and then
 by the manual's move rule. **A new issue gets its opening Logbook note in the same step** (#4975): an
-observation Update whose issue property links the new issue, with no Dossier.
+observation Update whose `About` links the new issue (#4986).
 
 ## 4. What needs the owner stays open, with one question
 
