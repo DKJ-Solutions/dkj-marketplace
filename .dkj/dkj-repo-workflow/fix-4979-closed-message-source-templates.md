@@ -39,19 +39,33 @@
 
 ### PLAN
 
+#4979: in the source repo, `closed-message-sessioncheck` compared the repo's workflows against the
+installed release's templates, so a template fix merged since the last cut read as drift on every
+session start, and the remedy it named would have reverted the fix. Verified at line 386 of the hook.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The hook prefers the tree's own `templates/` folder where the checkout holds one (the source repo); `-TemplateRootOverride` still wins, and a consumer still reads `${CLAUDE_PLUGIN_ROOT}/templates`.
+- [x] Two cases in `closed-message-sessioncheck.tests.ps1`: the measured case is silent, and a checkout without the tree's templates still reports the drift against the installed copy.
 
 ### TEST
 
+- [x] `closed-message-sessioncheck.tests.ps1` standalone: 108 passed, 0 failed.
+
 ### DEPLOY: fix/4979-closed-message-source-templates
 
-**Score:**
+In this repo, `closed-message-sessioncheck` now compares the workflows against the tree's own templates
+instead of the installed release's, so a template fix merged since the last cut no longer raises an
+`[ERROR]` on every session start whose remedy would revert it (#4979). It reaches sessions here from
+the next release on.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- a consumer holds no plugin tree, so it reads the installed templates exactly as before.
+
+**Score:** N/A
 
 #### Pull Request
 
