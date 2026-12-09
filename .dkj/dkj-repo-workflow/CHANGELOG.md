@@ -2,7 +2,27 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**1 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/asana-closed-message-template · 20261209-090821Z
+
+This repo's own `asana-closed-message` workflow was still pinned to `c9fa022`, the pre-v8.0.0 commit #4665 took ahead of a release, and it lacked the `ISSUE_ASSIGNEES` line from #4664. So the Asana task of a closed `bwj` issue got the older message, which credits only the token owner, and the session check reported an `[ERROR]` at every start. It now matches the v8.10.0 template, pinned to that release's commit.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: this is the workflow file of this repo alone, and no consumer takes it.
+
+**Score:** N/A
+
+#### Pull Request
+
+Bring asana-closed-message.yml back to the v8.10.0 template
+
+[PR #4964](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4964)
+
+---
 
 ### DEPLOY: fix/4961-identity-per-folder-fix · 20261209-085413Z
 
