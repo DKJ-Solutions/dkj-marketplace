@@ -219,7 +219,10 @@ he decides where something belongs and keeps the whole navigable.
     one-`.base`-per-folder part of *A database folder holds its overview, its rules, at most one folder
     note, and its rows*. **What replaces them**: a **finished task becomes a log note**, moved to
     `Log/Logbook/<year>/<Completed on> <title>.md` (the log folder as the settings name it), its `Date`
-    becoming `Completed on`, with its fields kept and its `Dossier` moved into `About` (#4986, *Every
+    becoming `Completed on` in the file name, and in the note the card's event-datetime property
+    (`Event date`: the completion day, with the task's time where it has one, #4988) replacing
+    its date, time and created properties, its received property (`Received at`) the moment of
+    the move, with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
     Update names its subject in `About`*) and no line written on the story
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
@@ -750,8 +753,8 @@ he decides where something belongs and keeps the whole navigable.
 - **Creating a task card writes a Logbook entry** (#4982). Where the hub keeps an updates store, whoever
   creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, any skill that
   turns a finding into a card) also writes one action Update for that event in the same step: titled
-  *task added: \<card title\>* in the hub's own language, dated and timed when the card was created,
-  with its created and origin properties filled (the Update rules below), and its subject the card itself in
+  *task added: \<card title\>* in the hub's own language, its event datetime the moment the card was created,
+  with its received and origin properties filled (the Update rules below), and its subject the card itself in
   `About` (#4986), by its full path in a vault. When `tasks-to-dossier` later moves the card, it moves
   through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
@@ -853,35 +856,41 @@ he decides where something belongs and keeps the whole navigable.
     [`vault-check`](../skills/vault-check/SKILL.md) reports a note without a subject. Why: one column in
     the log table points at the note the entry is about, instead of a column per kind of note, and a
     note without a subject shows on no Logbook table, so it drops out of the owner's timeline.
-  - **An Update carries the time of day whenever its source has one** (#4919). Where the updates store
-    has a time property (the name is the hub's, from its schema file or settings, like the agenda's
-    time property), every writer fills it whenever the source carries a time: a mail's sent time, a
-    calendar event's start, or the moment the owner names. It is written as local `"HH:MM:SS"` in the
-    hub's time zone (#4974, the owner's decision of 2026-12-09), so the date and time read together as
-    a full timestamp; seconds the source does not give are `00`. An older `"HH:MM"` value stays valid
-    and is never rewritten: a view pads it with `:00`. It sits beside the date-only date property,
-    never folded into it. A source without a time
-    takes the moment the event was observed (the next bullet, #4967), never a guessed one. Measured in a
-    consumer hub: the logbook schema had the field, yet 6 of 462 rows filled it, because the writers
-    left it empty even where the source carried a timestamp, while the owner reads the exact time of an
-    event as part of it.
+  - **An Update carries the time of day whenever its source has one, inside its event-datetime
+    property** (#4919, #4974, #4988, the owner's decision of 2026-12-09). The updates store has one
+    **event-datetime** property (type `datetime` in a vault, `Event date` by default; the name is the
+    hub's, from its schema file or settings), not a date property and a time property side by side.
+    Every writer fills it with the time whenever the source carries one: a mail's sent time, a
+    calendar event's start, or the moment the owner names. It is written as local
+    `"YYYY-MM-DDTHH:mm:ss"` in the hub's time zone; seconds the source does not give are `00`. Where
+    the time genuinely cannot be known (an older or migrated entry), the value is the day alone,
+    `"YYYY-MM-DD"`, and **a time is never invented**. An older split date and time pair is merged into
+    this one property when it is touched, never guessed. A source without a time takes the moment the
+    event was observed (the next bullet, #4967). Why: measured in a consumer hub, the old separate time
+    field was filled in 6 of 462 rows, because the writers left it empty even where the source carried
+    a timestamp, while the owner reads the exact time of an event as part of it; one datetime property
+    cannot be half filled the way a date and a time field could.
   - **When it happened and when it was written are two properties, never one** (#4962, revising
-    #4952). The date and time properties say when the event **happened**: the time is the event's own
-    local `"HH:MM:SS"`. **A new Update's time is never empty** (#4967, the owner's decision of
-    2026-12-09): where the event has no time of its own, or lasted the whole day, it takes the moment
-    the event was observed, the earliest moment the source shows it was known (a mail's arrival, the
-    owner mentioning it), and only where nothing earlier shows, the moment of writing. Where the updates store has a **created** property (text, `Created` by
-    default; the name is the hub's, from its schema file or settings), every session and skill that
-    writes an Update fills it **itself**, with the local time of writing as `"YYYY-MM-DD HH:mm:ss"`,
-    also when the event was earlier. An entry from before the rule keeps it empty, because that moment
-    is unknown, and the file's own creation time is no stand-in: it moves when notes are imported,
-    copied or synced. Why: #4952 had a session fill the time property with the time of writing, so an
-    event at 19:52 logged at 22:26 showed 22:26, and an event from last week logged today showed today's
-    writing time beside last week's date, a moment that never existed.
+    #4952; the pair became two datetime properties in #4988, the owner's decision of 2026-12-09). The
+    event-datetime property says when the event **happened**. **A new Update's time is never empty**
+    (#4967, the owner's decision of 2026-12-09): where the event has no time of its own, or lasted the
+    whole day, it takes the moment the event was observed, the earliest moment the source shows it was
+    known (a mail's arrival, the owner mentioning it), and only where nothing earlier shows, the moment
+    of writing. The date-only form is for an entry whose time cannot be known, never a shortcut for a
+    new one. The updates store also has a **received** property (type `datetime`, `Received at` by
+    default; the name is the hub's, from its schema file or settings): when the entry **reached the
+    vault**. Every session and skill that writes an Update fills it **itself**, with the local time of
+    writing as `"YYYY-MM-DDTHH:mm:ss"`, also when the event was earlier. **It is always filled, never
+    empty**: where the moment an entry entered the vault cannot be recovered (an older entry, an import,
+    a task card without a created value), the writer fills it with the same value as the event
+    datetime, automatically and without asking. The file's own creation time is no stand-in: it moves
+    when notes are imported, copied or synced. Why: #4952 had a session fill the time with the time of
+    writing, so an event at 19:52 logged at 22:26 showed 22:26, and an event from last week logged
+    today showed today's writing time beside last week's date, a moment that never existed.
   - **An Update records who wrote it, in an origin property** (#4985, the owner's decision of
-    2026-12-09; the companion of the created property above). Where the updates store has an **origin**
+    2026-12-09; the companion of the received property above). Where the updates store has an **origin**
     property (text, one value, `Origin` by default; the name and the choice list are the hub's, from its
-    schema file or settings), every writer fills it **at write time**, like the created property: a skill
+    schema file or settings), every writer fills it **at write time**, like the received property: a skill
     writes its own skill name, a session outside any skill writes the hub's value for a Claude session
     (in a consumer hub, `Claude-sessie`), and an import or a hand-made entry takes its own value from
     the hub's choice list. **A new kind of writer adds its value to the schema's choice list first.** An
@@ -899,16 +908,21 @@ he decides where something belongs and keeps the whole navigable.
     and names it in its text with what was done. **The note hangs only on the issue** in `About`, so it
     stays out of every dossier's Logbook table. A hub's Logbook view derives its kind column from where
     `About` points, the Issues folder (in a consumer hub it reads *Obsidian issue*). Both notes follow the Update rules
-    above (date, time, created, file name). Why: a hub issue was the one change to the hub that left no
+    above (event date, received at, file name). Why: a hub issue was the one change to the hub that left no
     line in its Logbook, so the owner's timeline showed neither when a problem was seen nor when it was
     solved.
-  - **In a vault, an Update's file name begins with the date from its own date property** (#4782):
+  - **In a vault, an Update's file name begins with the day of its event-datetime property** (#4782, #4988):
     `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
     sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
     measured in a consumer hub, 31 Updates did. Every writer of the updates store names a new Update
     this way, and an existing one found without the date is renamed with
     [`vault-move`](../skills/vault-move/SKILL.md), so its links follow (#4670), taking the date from its
-    date property, never from the file's time on disk.
+    event-datetime property, never from the file's time on disk.
+  - **A transaction note in the log folder uses the same event-datetime property** (#4988, the owner's
+    decision of 2026-12-09): a note written there by a bank import carries `Event date` (the day only,
+    `"YYYY-MM-DD"`, as a bank gives no time) instead of a `Date` property of its own. Why: one table over
+    the whole log folder then shows one property for when each row happened, instead of two columns that
+    are each half empty.
   - **Then the dossier's summary is refreshed** in the same step, and **a `Summary` is the back cover of
     a book, never a change log** (#4867): 2 to 5 sentences on what the content is about, so a reader
     knows at a glance what they are opening (a container at most three lines). It carries **no history**
@@ -930,8 +944,8 @@ he decides where something belongs and keeps the whole navigable.
     folder: title `<YYYY-MM-DD> <the problem>`, `Type` the schema's value for an observation, the
     cause as far as known, status open. When it is solved, a second note, `<YYYY-MM-DD> <the
     solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
-    problem note's status becomes solved with a link back. Both carry `Date`, `Time` and `Created` by
-    the Logbook's own rules, plus an `About` (#4986) linking the story or fact it belongs to, and the
+    problem note's status becomes solved with a link back. Both carry `Event date` and `Received at` by
+    default, by the Logbook's own rules, plus an `About` (#4986) linking the story or fact it belongs to, and the
     session names the note in its reply. **A problem with the notes app or the vault itself is a hub
     issue first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store,
     and the problem note keeps its observation `Type` and its `About` links that issue note; the
