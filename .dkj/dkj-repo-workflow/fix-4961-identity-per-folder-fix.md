@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Inbound #4961: the split-identity `[ERROR]` offered only machine-wide fixes, so a machine working in two
+GitHub accounts at once could never end it. Verified on pickup: proposal 1 (claim by the commit identity)
+already holds since #1315, in `claim-issue` and `open-pr`, so the report's "the claim writes the wrong
+account" was stale. The error itself still stands: PRs, marker comments and filed issues go out under the
+active `gh` account. So the severity stays and the fixes become per folder.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-git-identity.ps1` (and its byte-equal plugin mirror): the stale claim reasoning replaced by
+  what still breaks, and the two ways out made per folder -- a repo-own `GH_CONFIG_DIR` in
+  `.claude/settings.local.json` for `gh`, a repo-local `user.name` or an `includeIf "gitdir:"` block for
+  git.
 
 ### TEST
 
+- [x] `git-identity-gate.tests.ps1`: two asserts -- both ways out are per folder, and the stale claim
+  sentence is gone. 52/52 locally.
+
 ### DEPLOY: fix/4961-identity-per-folder-fix
 
-**Score:**
+The split-identity session check no longer says the claim step writes the wrong account (it has claimed by
+the commit identity since #1315), and it no longer offers only machine-wide fixes.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A machine working in two GitHub accounts at once can now end the `git-identity-sessioncheck` error
+without breaking the other account's sessions: the report prints a per-repo `GH_CONFIG_DIR` (set in
+`.claude/settings.local.json`) for `gh`, and a repo-local `user.name` or a global
+`[includeIf "gitdir:<folder>/"]` block for git, instead of `gh auth login` and a global `user.name`.
+
+**Score:** 3
 
 #### Pull Request
 

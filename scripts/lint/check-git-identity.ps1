@@ -237,15 +237,21 @@ if ($ghAccount -ieq $gitUserName) {
 Write-Host '[ERROR] this checkout acts as one GitHub account and commits as another:' -ForegroundColor Red
 Write-Host "          gh acts as           '$ghAccount'   (gh auth status -- what '@me' resolves to)" -ForegroundColor Red
 Write-Host "          git commits as       '$gitUserName'   (git config user.name)" -ForegroundColor Red
-Write-Host '        Two things follow, and both are silent today. The claim rule writes the WRONG account:' -ForegroundColor Red
-Write-Host "        'gh issue edit <n> --add-assignee @me' puts '$ghAccount' on an issue whose every commit" -ForegroundColor Red
-Write-Host "        will read '$gitUserName', so the tracker and the branch disagree about who is working. And" -ForegroundColor Red
+Write-Host "        claim-issue claims by the commit identity, never '@me' (#1315), so its assignee is right." -ForegroundColor Red
+Write-Host "        Everything else gh writes is not: pull requests, marker comments and filed issues go out" -ForegroundColor Red
+Write-Host "        as '$ghAccount' while every commit reads '$gitUserName', so the tracker and the branch" -ForegroundColor Red
+Write-Host "        disagree about who is working, and '$ghAccount' may lack access to this repo at all. And" -ForegroundColor Red
 Write-Host '        the cross-device tell in the branch-hygiene lens -- a branch whose commits name a different' -ForegroundColor Red
 Write-Host '        account than this checkout -- fires here by construction, so it is NOT diagnostic on this' -ForegroundColor Red
 Write-Host '        machine until the two agree.' -ForegroundColor Red
-Write-Host '        Either way out is fine, and both end the report:' -ForegroundColor Red
-Write-Host "          1. commit as the account you act as:   git config user.name '$ghAccount'" -ForegroundColor Red
-Write-Host "             (and set user.email to that account's address in the same move)" -ForegroundColor Red
-Write-Host "          2. or act as the account you commit as: gh auth login   (as '$gitUserName')" -ForegroundColor Red
+Write-Host '        Fix it for THIS folder, not the machine (#4961): a machine-wide `gh auth switch` or a global' -ForegroundColor Red
+Write-Host '        user.name breaks every session running in another account at the same time. Pick one:' -ForegroundColor Red
+Write-Host "          1. act as '$gitUserName' here only: give this repo its own gh config folder, logged in" -ForegroundColor Red
+Write-Host "             as '$gitUserName' -- in .claude/settings.local.json:" -ForegroundColor Red
+Write-Host '               "env": { "GH_CONFIG_DIR": "<a folder for this account>" }' -ForegroundColor Red
+Write-Host "             then, in a new session: gh auth login   (as '$gitUserName')" -ForegroundColor Red
+Write-Host "          2. or commit as '$ghAccount' here only: git config user.name '$ghAccount' (no --global)," -ForegroundColor Red
+Write-Host "             with user.email set to that account's address in the same move -- or, for a whole" -ForegroundColor Red
+Write-Host '             folder of repos, an [includeIf "gitdir:<folder>/"] block in your global git config.' -ForegroundColor Red
 Write-Host "        Until then, claim by NAME rather than with @me:  --add-assignee $gitUserName" -ForegroundColor Red
 exit 1
