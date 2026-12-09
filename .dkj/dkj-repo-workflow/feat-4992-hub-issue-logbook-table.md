@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Inbound #4992: a hub issue note ends with the same logbook heading and `base` block a story carries
+(#4969), and every later write to the issue goes above it. Writers of a hub issue: Ian's manual,
+`obsidian-issues-sweep` (new issue, closing line, owner's question), `agenda-sync/hub-findings.md`
+(routines filing a finding), and `obsidian-issues-sweep-decisions` (where it finds the question).
+#4990 (Location on log notes) is parked on #4988, which rewrites the same writers; this branch touches
+no logbook property, only the issue note's layout.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new bullet *a hub issue shows its own Logbook notes the same way, as its last section*
+- [x] `obsidian-issues-sweep`: a new issue file ends with the logbook section; the closing line and the owner's question go above it
+- [x] `hub-findings.md`: a routine's new issue ends with the section; a later observation line goes above it
+- [x] `obsidian-issues-sweep-decisions`: the question it looks for sits above the logbook heading
 
 ### TEST
 
+- [x] Prose only, no script changed: the plugin-integrity and suite gates run in `ship-pr`.
+
 ### DEPLOY: feat/4992-hub-issue-logbook-table
 
-**Score:**
+In a markdown-vault life hub, a hub issue note now ends with the same Logbook `base` table a story
+carries, listing every log note whose `About` links the issue. Whoever later adds a line to the issue
+(a status, a question, a decision, the closing line) writes it above that table, so it stays last
+([#4992](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4992)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner opening a hub issue sees when it was found and when it was solved right on the issue,
+instead of hunting the log for notes that point at it.
+
+**Score:** 2
 
 #### Pull Request
 

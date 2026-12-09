@@ -24,7 +24,8 @@ the next `obsidian-issues-sweep` does the work.
 and reason values, the language), found as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says.
 It has no settings note of its own. The one value it leans on most is the optional **question marker**
 those settings name: the words that open an owner's question in an issue body. Without it, the question
-is the paragraph `obsidian-issues-sweep` step 4 appended last, below the issue's own text.
+is the paragraph `obsidian-issues-sweep` step 4 appended last to the issue's own text, above its logbook
+heading where it has one (#4992).
 
 No settings found, or no access to the store they name: **stop and say so in one line.**
 
