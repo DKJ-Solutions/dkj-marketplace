@@ -39,21 +39,37 @@
 
 ### PLAN
 
+A Logbook entry's two moments move from three fields (`Date`, `Time`, `Created`) into two datetime
+properties, `Event date` and `Received at` (#4988, refining #4962). Docs and prompt only: Ian's
+manual, the five lifehub skills that write a Logbook entry, and the Stop-hook prompt.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the time and created bullets rewritten as one event-datetime property and one received property; Received at always filled, falling back to the Event date value; file names take the day from Event date; transaction notes carry Event date too
+- [x] `tasks-to-dossier`, `inbox-sweep`, `inbox-sync`, `obsidian-issues-sweep`, `log-mental-block` write Event date and Received at instead of Date, Time and Created
+- [x] the lifehub Stop-hook prompt (`hooks/hooks.json`) asks for Event date and Received at
 
 ### TEST
 
+- [x] `hooks/hooks.json` parses as JSON after the edit
+- [x] no `Date, Time` / `Created` wording for a Logbook entry is left in the lifehub plugin; the agenda, task and issue stores keep their own properties
+
 ### DEPLOY: feat/4988-logbook-event-date
 
-**Score:**
+Every lifehub writer of a Logbook entry now fills `Event date` (when it happened, `YYYY-MM-DDTHH:mm:ss`,
+or the day alone when the time cannot be known) and `Received at` (when it reached the vault, never
+empty: it falls back to the Event date value) instead of `Date`, `Time` and `Created`. A hub on
+the old shape keeps working through its own schema names until it migrates, and the other stores keep
+their own properties.
+
+A life hub that has migrated its Logbook to the two datetime properties gets entries written in that shape by every skill and by the Stop hook, instead of a session converting them afterwards.
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+**Score:** N/A
 
 #### Pull Request
 
 lifehub: a logbook entry carries Event date and Received at instead of Date, Time and Created
-

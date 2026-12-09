@@ -88,7 +88,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      relation is one-way, and the dossier's formulas see only the cards it lists (*In a vault, a relation
      is written on both sides*, Ian's manual).
    - and, where the hub keeps an updates store, **one Logbook entry for the new card** in the same run:
-     an action Update *task added: \<card title\>* in the settings' language, dated and timed now, its
+     an action Update *task added: \<card title\>* in the settings' language, its event datetime and received property both now (#4988), its
      subject the card in `About`, by its full path in a vault (*Creating a task card
      writes a Logbook entry*, Ian's manual, #4982, #4986). It fills the origin property, where the store has
      one, with its own skill name, `inbox-sync` (#4985, Ian's manual).

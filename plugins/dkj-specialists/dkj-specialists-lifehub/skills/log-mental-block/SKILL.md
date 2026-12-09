@@ -117,6 +117,10 @@ Send every message below in the language the settings page names.
    - a **subject**, where the row sits in a Logbook (an updates store): the `About` field (required, never empty) links the main
      dossier, so the note shows on a Logbook table and is never subject-less (#4980, #4986, *Every Update
      names its subject in `About`*, Ian's manual);
+   - **its two moments**, where the row sits in a Logbook: the event-datetime property (`Event date` by
+     default) is the stuck moment's own local `"YYYY-MM-DDTHH:mm:ss"`, and the received property
+     (`Received at` by default) the moment of writing in the same form, both filled by the skill
+     itself (#4988, Ian's manual); the file name begins with the day of the event;
    - an **origin**, where the row sits in a Logbook whose store has an origin property: its own skill
      name, `log-mental-block` (#4985, Ian's manual);
    - the row's page body, the chapter, with these headings:

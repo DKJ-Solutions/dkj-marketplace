@@ -136,13 +136,13 @@ delivery is over. After that it is *nothing lasting*.
    weak link or a link in the body alone is no subject.
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
-   #4670), and its file name begins with its own date, `YYYY-MM-DD <what happened>` (#4782).
-   **An Update carries the mail's time** where the updates store has a time property (#4919, Ian's
-   manual): the sent time of the mail it records, as local `"HH:MM:SS"` in the hub's time zone (#4974), beside the
-   date-only date; an Update for an event the mail announces takes that event's start instead, where
-   the mail states one. **And it carries when it was written** where the updates store has a created
-   property (#4962, Ian's manual): the local time of writing as `"YYYY-MM-DD HH:mm:ss"`, filled by the
-   sweep itself, never in the time property and never left to the file's own creation time.
+   #4670), and its file name begins with the day of its event datetime, `YYYY-MM-DD <what happened>` (#4782).
+   **An Update carries the mail's time in its event-datetime property** (`Event date` by default; #4919,
+   #4988, Ian's manual): the sent time of the mail it records, as local `"YYYY-MM-DDTHH:mm:ss"` in the
+   hub's time zone; an Update for an event the mail announces takes that event's start instead, where
+   the mail states one. **And it carries when it was written** in the received property (`Received at`
+   by default; #4962, #4988, Ian's manual): the local time of writing in the same form, filled by the
+   sweep itself, always filled, never in the event datetime and never left to the file's own creation time.
    **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own
    skill name, `inbox-sweep`.
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
