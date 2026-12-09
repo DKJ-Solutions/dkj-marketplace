@@ -54,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
     list as a `data-path="..."`, so it stays expanded in the explorer.
   - `endpoint-snippet-stale: <path>` (with `-EndpointSnippet`): a path the snippet lists that is no
     endpoint folder (any more). Paths compare exactly, case included, as the CSS selector does.
-- With `-LogbookFolder`, *Every Update names its subject in a relation field* in Ian's manual (#4980).
+- With `-LogbookFolder`, *Every Update names its subject in `About`* in Ian's manual (#4980; this check still reads the older relation fields until #4989).
   Every `.md` under the folder is a Logbook note, except a `_rules.md`, a dot-folder and the folder's own
   folder note.
   - `logbook-no-subject: <note>`: no subject property holds a wikilink. A weak link or a link in the
