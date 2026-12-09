@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/4962-logbook-created · 20261209-092503Z
+
+Ian's manual and `inbox-sweep` now keep when a logbook entry happened apart from when it was written,
+revising #4952.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's logbook no longer shows a moment that never existed: the time property holds only the
+event's own time (or stays empty), and a new created property (`Created` by default) holds when a
+session or skill wrote the entry, as `"YYYY-MM-DD HH:mm:ss"`. Add the property to your updates store's
+schema to have it filled; entries from before stay empty.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a logbook entry keeps when it happened apart from when it was written
+
+Plugins: dkj-specialists-lifehub
+
+[PR #4965](https://github.com/DKJ-Solutions/dkj-marketplace/pull/4965)
+
+---
 
 ### DEPLOY: fix/asana-closed-message-template · 20261209-090821Z
 
