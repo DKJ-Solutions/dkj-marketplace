@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**11 / 12 minor entries** <!-- pending-tally -->
+**12 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5023-skip-run-after-wake · 20261210-144410Z
+
+A life hub's scheduled routines (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`,
+`ai-radar`) now skip their turn when the computer booted or woke less than 15 minutes ago, writing
+nothing, so a run can no longer act on a vault the sync service has not brought up to date
+([`fresh-wake.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/fresh-wake.md),
+[#5023](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5023)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub owner with more than one computer stops getting duplicate cards and merged state pages after a
+machine wakes from a long sleep; a hub on one computer sees its first run after a wake move to the next
+turn.
+
+**Score:** 3
+
+#### Pull Request
+
+dkj-specialists-lifehub: a scheduled hub run skips its turn when the computer woke less than 15 minutes ago
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5026](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5026)
+
+---
 
 ### DEPLOY: fix/5021-dossier-event-list-rule · 20261210-143534Z
 
