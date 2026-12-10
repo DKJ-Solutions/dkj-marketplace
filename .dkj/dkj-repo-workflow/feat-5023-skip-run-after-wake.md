@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Resolves #5023 (feature-inbound). The plugin had no shared "who runs today" step, so the wake check
+becomes a shared page beside `hub-findings.md`, linked from every unattended lifehub routine.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] New shared page `skills/agenda-sync/fresh-wake.md`: the check (later of last boot and last wake,
+  15 minutes), first step of a scheduled run only, a skip writes nothing, an unreadable check goes on.
+- [x] One bullet linking it in `agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier` (hard
+  limits) and `ai-radar` (beside its hub-findings link); `hub-findings.md` Boundaries points to it.
 
 ### TEST
 
+- [x] Diff read: every new relative link resolves (`fresh-wake.md` in agenda-sync,
+  `../agenda-sync/fresh-wake.md` elsewhere); no personal name, path or em dash in the new text. The
+  link and integrity checks run in `ship-pr`'s gate.
+
 ### DEPLOY: feat/5023-skip-run-after-wake
 
-**Score:**
+A life hub's scheduled routines (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`,
+`ai-radar`) now skip their turn when the computer booted or woke less than 15 minutes ago, writing
+nothing, so a run can no longer act on a vault the sync service has not brought up to date
+([`fresh-wake.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/fresh-wake.md),
+[#5023](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5023)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner with more than one computer stops getting duplicate cards and merged state pages after a
+machine wakes from a long sleep; a hub on one computer sees its first run after a wake move to the next
+turn.
+
+**Score:** 3
 
 #### Pull Request
 

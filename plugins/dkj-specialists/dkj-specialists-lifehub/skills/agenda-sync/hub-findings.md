@@ -57,5 +57,6 @@ never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #46
 - **The vault lives outside git.** Nothing from an issue is copied into a repo file, a GitHub issue or a
   pull request.
 - **This page is about filing a finding only.** Where settings come from is `settings-lookup.md`; a vault
-  write's properties are `vault-schema.md`; what each skill reads and writes otherwise stays its own
+  write's properties are `vault-schema.md`; when a scheduled run skips its turn after a wake is
+  [`fresh-wake.md`](fresh-wake.md); what each skill reads and writes otherwise stays its own
   step.
