@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5009-hub-issue-name-no-number · 20261210-101948Z
+
+In a vault hub, a new issue's file name no longer starts with its number: the default pattern is
+`<title>.md`, and the number lives in the `Number` and `id` properties (#5009). `obsidian-issues-sweep`
+takes the next number from the number property, never from a file name, and appends the id where a
+title is already taken in its year folder.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner reads issue titles without a number in front in the Issues base, which already shows
+the id and sorts on the number. A hub that keeps the old pattern in its settings keeps working.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a vault hub issue's file name drops its number in front
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5011](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5011)
+
+---
 
 ### DEPLOY: feat/5008-logbook-name-no-date · 20261210-095843Z
 
