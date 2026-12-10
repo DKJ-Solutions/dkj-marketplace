@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Inbound #5016: a consumer hub's owner asked that the dossier body follow the timeline. Add the rule to
+Ian's manual (specialist 04-03), in the Logbook section beside the Summary rule (#4867) and the trail
+line (#5006). Doc-only, so the small-change lane: no research or reviewer fan-out.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Added *And the dossier body's narrative is rewritten as a running story* to the Logbook section of
+  `plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md`, right after the
+  Summary rule: prose retold to the current state, each event linking its Update, lasting facts and the
+  Summary untouched, recount with `dossier-wordcount`.
 
 ### TEST
 
+- [x] Doc-only change; the plugin-integrity gate and the suites run in `ship-pr`.
+
 ### DEPLOY: feat/5016-dossier-running-narrative
 
-**Score:**
+Ian's manual (lifehub team, specialist 04-03) now asks that after a Logbook Update the dossier body's
+narrative section is rewritten as a running story: how it started, what changed and why, where it
+stands now, with each event linking the Update it comes from. The Summary stays the back cover (#4867)
+and lasting facts keep their own sections; the page is recounted with `dossier-wordcount` afterwards.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner who writes Updates sees their dossier pages read as a story that keeps pace with the
+timeline, instead of a static description with a list underneath. The consumer's local bridge in its
+`Logbook/_rules.md` can go once this release lands.
+
+**Score:** 3
 
 #### Pull Request
 

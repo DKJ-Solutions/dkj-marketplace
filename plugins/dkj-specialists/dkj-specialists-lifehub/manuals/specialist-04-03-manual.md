@@ -948,6 +948,18 @@ he decides where something belongs and keeps the whole navigable.
     Logbook) and **no inventory** of children or links (`Children`, the tables and the strong links
     show those). Refreshed with every logbook line as "the current state", it had turned into a list of
     renames and moves.
+  - **And the dossier body's narrative is rewritten as a running story** (#5016), in the same step as
+    the trail line and the Summary. The body's narrative section (a heading such as *The story so far*;
+    the hub's own wording) is retold as prose: how it started, what changed and why, and where it
+    stands now, ending on the current state. **Each event in it links the Update it comes from**, a
+    wikilink with readable text, so the story and the timeline stay connected: the Update keeps the
+    detail, the narrative keeps the thread. The Summary stays the back cover; the history it may not
+    carry is exactly what the narrative carries. Lasting facts keep their own sections, unchanged, and
+    the narrative is no change log either: it retells, it does not list. The page is recounted
+    afterwards with [`dossier-wordcount`](../skills/dossier-wordcount/SKILL.md). Why: the Summary rule
+    moved history out of the Summary and the trail lines show it as a list, but neither gives the
+    reader a story; without a rule the body was left alone and drifted further from the timeline with
+    every Update.
   - **"Last updated" derives from the newest Update** (a rollup or formula), never typed by hand, so it
     cannot drift from the timeline.
   - **Lasting facts stay in the dossier body**, not in Updates: contract clauses, rates, reference
