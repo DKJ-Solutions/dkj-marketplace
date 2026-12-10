@@ -70,7 +70,7 @@ no longer waits on the owner.
 
 For **Drop it**, write the same line with *dropped* (in the settings' issue language) as the answer, and close the issue the way
 `obsidian-issues-sweep` step 3 closes one: the status to its closed value, the reason *not planned*, the
-closed date today. For **Not now**, write nothing.
+closed date today (without a reason property, the status takes the *not planned* closed value, #5014). For **Not now**, write nothing.
 
 ## Hard limits
 

@@ -35,7 +35,13 @@ and the Notion title, and the report says once that the settings should be renam
   every issue file carries;
 - the properties an issue is closed with: the **status** (and its open and closed values), the
   **reason** (with its values for *fixed*, *not planned* and *duplicate*) and the **closed date**, plus,
-  for a new issue, the **opened date**;
+  for a new issue, the **opened date**. **The reason property is optional** (#5014): a hub that lets
+  the status itself carry the outcome, the way GitHub shows `Open`, `Done` and `Not planned`, names no
+  reason property and instead **one closed value per outcome**, `Closed value fixed`, `Closed value not
+  planned` and `Closed value duplicate` (two of them may be the same value). Then step 3 writes only the
+  status, and a missing per-outcome value falls back to the single `Closed value`. **Whether an issue is
+  open is always read as *status equals the open value*, never as *status equals a closed value***, so
+  any number of closed values works;
 - the page with the hub's **conventions**, read before anything is written;
 - two languages (#5012): the **issue language**, for everything written *into* an issue (closing lines,
   questions, decision lines), and the **report language**, for the report in the chat and the decision
@@ -142,9 +148,12 @@ Name the specialist per issue.
    that leaves one stale mention behind is a new issue waiting to be filed.
 3. **Close the issue**: the status to its closed value, the reason (*fixed*, *not planned* or
    *duplicate*), the closed date (today), and **one closing line** at the bottom of its body saying what
-   was changed, or for *not planned* and *duplicate*, why (and which issue it duplicates). In Notion
-   these are the row's properties and page body; **in the vault it is one edit of the file**: the three
-   frontmatter keys, and the line appended at the end of the issue's own text, **above** its logbook
+   was changed, or for *not planned* and *duplicate*, why (and which issue it duplicates). **Where the
+   settings name no reason property** (step 0, #5014), the status takes the closed value for that
+   outcome and no reason is written; the closing line and the Logbook note (step 4) still say why, since
+   a shared value such as `Not planned` no longer tells *not planned* from *duplicate*. In Notion
+   these are the row's properties and page body; **in the vault it is one edit of the file**: the
+   frontmatter keys (two without a reason property), and the line appended at the end of the issue's own text, **above** its logbook
    heading where it has one, so the Logbook section stays last (#4992, Ian's manual). A vault write, this edit or a new issue file, is made under the Issues database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 4. **Write the closing Logbook note** in the same step, where the hub keeps an updates store (#4975,
    *Opening a hub issue writes a Logbook note*, Ian's manual): an action Update whose event datetime (`Event date` by default) and received property (`Received at` by default) are both now, in the form Ian's manual gives (#4988), whose `About`

@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Inbound #5014: a consumer hub bridged a status-only close by pointing `Reason property` at the status
+key, which works only because the skill writes the status first. Make the reason property optional, with
+one closed value per outcome, and confirm the open check reads the open value.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-issues-sweep` step 0: the reason property is optional; `Closed value fixed`, `Closed
+  value not planned`, `Closed value duplicate`, falling back to `Closed value`; open is read as status
+  equals the open value (steps 1 and 2 already read it that way, confirmed).
+- [x] Step 3: without a reason property only the status is written, and the closing line and Logbook
+  note still say why.
+- [x] `obsidian-issues-sweep-decisions`: *Drop it* takes the *not planned* closed value without a reason
+  property.
 
 ### TEST
 
+- [x] Doc-only change to two skill pages; the gates in `ship-pr` cover integrity and links.
+
 ### DEPLOY: feat/5014-status-carries-outcome
 
-**Score:**
+`obsidian-issues-sweep` can close an issue with a status that carries the outcome and no reason
+property (#5014): the settings name one closed value per outcome (`Closed value fixed`, `Closed value
+not planned`, `Closed value duplicate`), and the sweep writes only the status. Whether an issue is open
+is read as its status equalling the open value, so any number of closed values works.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner who wants the status to read `Open`, `Done` or `Not planned`, the way GitHub shows it,
+drops the reason property from the sweep's settings and names a closed value per outcome instead.
+
+**Score:** 2
 
 #### Pull Request
 
