@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5012-issue-and-report-language · 20261210-104329Z
+
+`obsidian-issues-sweep` and `obsidian-issues-sweep-decisions` now read two languages from their
+settings: an issue language for everything written into an issue (closing lines, questions, decision
+lines) and a report language for the chat report and the decision menu. A settings note that names
+only `Language` keeps working, since it stands in for whichever of the two is missing (#5012).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner who keeps the hub's issues in English while working in another language adds
+`Issue language` and `Report language` to the sweep's settings note, and the report comes out in their
+own language again.
+
+**Score:** 2
+
+#### Pull Request
+
+obsidian-issues-sweep: separate the language of the issues from the language of the report
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5013](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5013)
+
+---
 
 ### DEPLOY: feat/5009-hub-issue-name-no-number · 20261210-101948Z
 
