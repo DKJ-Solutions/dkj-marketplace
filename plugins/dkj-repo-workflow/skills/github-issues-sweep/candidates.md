@@ -102,7 +102,8 @@ build. **No other parking label is read**: each waits on a person, or on somethi
 "not planned"` line it prints. The issue closes as not planned and **keeps its label**, so it still waits.
 It just stops filling the open list with work nobody can do (#3494 already names this close as the sanctioned
 way to do that). The six days count from the moment the label was last added, read from the issue's events,
-not from when the issue was filed. An issue whose date cannot be read stays `skipped`.
+not from when the issue was filed, and a reopen by hand starts the count again. An issue whose date or
+wait cannot be read stays `skipped`.
 
 **Only a wait on somebody or something else is shelved**: `awaiting-action-external`,
 `awaiting-decision-client`, `awaiting-review-client`, `awaiting-info-client`, `awaiting-pull`,
@@ -110,8 +111,8 @@ not from when the issue was filed. An issue whose date cannot be read stays `ski
 The `-dev` waits stay open, because they are the owner's own queue and the decisions and reviews sweeps
 read only open issues. `awaiting-release` stays open too, because the cut lists the open issues under it.
 
-**`reopen` means a shelved issue whose wait has cleared.** Step 1 also reads the issues closed as not
-planned that still carry a wait a tracker can answer for (`awaiting-pull`, `awaiting-pull-external`,
+**`reopen` means a shelved issue whose wait has cleared.** Step 1 also reads the issues a sweep shelved
+(closed as not planned, with a comment opening `Shelved:`) that still carry a wait a tracker can answer for (`awaiting-pull`, `awaiting-pull-external`,
 `awaiting-release-external`, `awaiting-decision-client`), and judges each exactly as `stale-park` judges an
 open one. Run the two lines it prints (reopen, then lift the label), and the issue is free. A shelved
 external, review or recurrence wait is reopened by a person, the way it is unparked when open.

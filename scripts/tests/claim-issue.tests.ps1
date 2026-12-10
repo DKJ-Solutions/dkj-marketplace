@@ -2292,9 +2292,14 @@ $evs = @(
     [pscustomobject]@{ event = 'labeled'; created_at = '2026-11-20T10:00:00Z'; label = [pscustomobject]@{ name = 'Awaiting-Action-External' } },
     [pscustomobject]@{ event = 'labeled'; created_at = '2026-11-25T10:00:00Z'; label = [pscustomobject]@{ name = 'prio-2' } },
     [pscustomobject]@{ event = 'commented'; created_at = '2026-11-26T10:00:00Z' })
-Assert-True ((Get-LabelAddedAt -Events $evs -Label 'awaiting-action-external') -eq '2026-11-20T10:00:00Z') 'the LAST labeled event of that label dates the park, case-insensitively'
-Assert-True ((Get-LabelAddedAt -Events $evs -Label 'awaiting-pull') -eq '') 'a label never added reads empty'
-Assert-True ((Get-LabelAddedAt -Events @() -Label 'x') -eq '') 'no events read empty'
+Assert-True ((Get-ParkStartedAt -Events $evs -Label 'awaiting-action-external') -eq '2026-11-20T10:00:00Z') 'the LAST labeled event of that label dates the park, case-insensitively'
+Assert-True ((Get-ParkStartedAt -Events $evs -Label 'awaiting-pull') -eq '') 'a label never added reads empty'
+Assert-True ((Get-ParkStartedAt -Events @() -Label 'x') -eq '') 'no events read empty'
+$evR = @($evs) + @([pscustomobject]@{ event = 'reopened'; created_at = '2026-11-28T10:00:00Z' })
+Assert-True ((Get-ParkStartedAt -Events $evR -Label 'awaiting-action-external') -eq '2026-11-28T10:00:00Z') 'a reopen by hand restarts the clock, so the next sweep does not shelve it straight back'
+Assert-True (Test-ShelvedBySweep -Comments @([pscustomobject]@{ body = 'x' }, [pscustomobject]@{ body = (Format-ShelveComment -Label 'awaiting-pull' -Days 7) })) 'a shelve comment marks an issue a sweep shelved'
+Assert-True (-not (Test-ShelvedBySweep -Comments @([pscustomobject]@{ body = 'Closed: will not fix. Shelved: no' })) -and -not (Test-ShelvedBySweep -Comments @())) 'an issue a person closed as not planned is never named reopen'
+Assert-True ($body -match "shelvedBySweep\.ContainsKey" -and $body -match "-notmatch 'is not read'") 'the script reopens only what a sweep shelved, and never shelves an unread wait'
 $now = [DateTimeOffset]::Parse('2026-11-27T09:00:00Z', [Globalization.CultureInfo]::InvariantCulture)
 Assert-True ((Get-ParkAgeDays -Since '2026-11-20T10:00:00Z' -Now $now) -eq 6) 'six days and 23 hours is six whole days: not yet longer than six'
 Assert-True ((Get-ParkAgeDays -Since '2026-11-20T08:00:00Z' -Now $now) -eq 7) 'seven whole days is longer than six'

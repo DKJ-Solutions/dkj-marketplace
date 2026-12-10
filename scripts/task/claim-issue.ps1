@@ -898,13 +898,20 @@ if ($Candidates) {
     $closedRead = Invoke-NativeCapture -FilePath 'gh' -Arguments $closedArgs -Utf8 -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
     if ($closedRead -and (Test-NativeExitMeasured -Capture $closedRead) -and $closedRead.ExitCode -eq 0 -and -not $closedRead.ShortRead) {
         $shelvedJson = (@($closedRead.Output) -join "`n")
+        # ONLY WHAT A SWEEP SHELVED (Victor, Sebastian, #5029): a 'Shelved: ' comment on it, or it is not ours to reopen.
+        $shelvedBySweep = @{}
+        try {
+            $parsedShelved = ConvertFrom-Json -InputObject $shelvedJson
+            foreach ($i in $parsedShelved) {
+                if ($i -and (Test-ShelvedBySweep -Comments @($(if ($i.PSObject.Properties['comments']) { $i.comments } else { @() })))) { $shelvedBySweep[[int]$i.number] = $true }
+            }
+        } catch { }
         $shelvedList = @(Get-SweepCandidates -Json $shelvedJson -Tag $claimTag.Tag -Marker $Marker -SkipLabel $SkipLabel `
                                              -SkipIssue $skipIssueNumbers -Author $authorLogin -Branches @() -GoalLabel '' |
-                         Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label '([^']+)'" -and $readableShelve -contains $Matches[1] })
+                         Where-Object { $shelvedBySweep.ContainsKey([int]$_.Number) -and $_.Verdict -eq 'skipped' -and $_.Reason -match "^label '([^']+)'" -and $readableShelve -contains $Matches[1] })
     } else {
         $shelveNote = 'the shelved issues (closed as not planned, still parked) could not be read, so none is named for reopening.'
     }
-    $shelvedNumbers = @($shelvedList | ForEach-Object { [int]$_.Number })
     # A PARK WHOSE WAIT HAS CLEARED (#3136). Nothing lifts 'awaiting-pull' when its blocker merges, so an
     # issue parked on work that has since landed stayed 'skipped' by every sweep until a person noticed.
     # This reads what the parking comment names and asks the tracker whether each has landed: a number
@@ -1102,7 +1109,9 @@ if ($Candidates) {
     $shelveDays = Get-ShelveAfterDays
     $shelveLabels = @(Get-ShelveLabels)
     $eventsSlug = if ($repoName) { $repoName } else { '{owner}/{repo}' }
-    foreach ($c in @($sweepList | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label '([^']+)'" -and $shelveLabels -contains $Matches[1] })) {
+    # A WAIT THE READS ABOVE COULD NOT READ IS NOT SHELVED (Victor, #5029): its reason says 'not read', and a
+    # wait that may have cleared unseen would be hidden where the reopen half cannot read it either.
+    foreach ($c in @($sweepList | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label '([^']+)'" -and $shelveLabels -contains $Matches[1] -and $_.Reason -notmatch 'is not read' })) {
         $sLabel = ([regex]::Match($c.Reason, "^label '([^']+)'")).Groups[1].Value
         $ev = Invoke-NativeCapture -FilePath 'gh' -Utf8 -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds `
             -Arguments @('api', "repos/$eventsSlug/issues/$($c.Number)/events", '--paginate')
@@ -1111,7 +1120,7 @@ if ($Candidates) {
         $evText = ((@($ev.Output) -join "`n") -replace '\]\s*\[', ',')
         $events = @()
         try { $events = @(ConvertFrom-Json -InputObject $evText | ForEach-Object { $_ }) } catch { continue }
-        $age = Get-ParkAgeDays -Since (Get-LabelAddedAt -Events $events -Label $sLabel)
+        $age = Get-ParkAgeDays -Since (Get-ParkStartedAt -Events $events -Label $sLabel)
         if ($age -gt $shelveDays) {
             $c.Verdict = 'shelve'
             $c.Reason = "label '$sLabel', parked $age days ago -- longer than $shelveDays, so it is shelved: closed as not planned, the label kept"

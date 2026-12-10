@@ -51,7 +51,8 @@
 
 ### TEST
 
-- [x] `claim-issue.tests.ps1`: 12 new asserts, 812 passed
+- [x] `claim-issue.tests.ps1`: 16 new asserts, 816 passed
+- [x] Victor + Sebastian review: a hand reopen restarts the clock, `reopen` only for a `Shelved:` issue, an unread wait is not shelved
 - [x] live `-Candidates` run on this tracker: #4799, parked exactly 6 days, stays `skipped`
 
 ### DEPLOY: feat/5029-shelve-long-parks
