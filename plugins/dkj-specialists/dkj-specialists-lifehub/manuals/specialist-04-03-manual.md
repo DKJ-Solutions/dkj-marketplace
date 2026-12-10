@@ -1067,6 +1067,18 @@ he decides where something belongs and keeps the whole navigable.
   rather than being paraphrased. Section names are the hub's language, not this manual's. Why: without
   a layout rule each writer structured a dossier differently, and a timeline, a connections block and
   history prose ended up repeating each other.
+- **A note that cannot be an encyclopedia article does not stay among the subjects as it is**
+  (#5031). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
+  written as an encyclopedia article in the layout above?* A no is one of two problems, never a
+  dossier to keep: **the note must change** (a name that stands on its own, a lead that says what the
+  subject is, body sections about it), or **the note does not belong among the subjects** and moves to
+  where its form fits (a log, a collection list, an idea store; *A source goes to the library* and *An
+  analysis goes beside the dossiers* name two such places). A renamed note keeps its old name as an
+  alias (*findable under every name it goes by*). Why: two failures surfaced in a consumer's
+  placement round. Chapters lifted out of a nested book layout into a flat folder kept titles such as
+  *The advice*, which said nothing without their book; and a script's note was one sentence and a code
+  block, while everything an article about the script would say lived in its problem's dossier, so
+  the fix split by subject.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
   its lead (#5020; under the h1 where a dossier has no lead yet): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),

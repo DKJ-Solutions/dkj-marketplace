@@ -39,19 +39,36 @@
 
 ### PLAN
 
+Inbound #5031: the consumer's placement test, verified against the tree. Ian's manual carries the
+encyclopedia layout (#5020) but no test that a note which cannot take it is a writing or a placement
+problem.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): a new hard rule right after the encyclopedia layout,
+      naming the test, its two outcomes, and the two failures that produced it.
 
 ### TEST
 
+- [x] Docs only; no script or check reads this rule. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/5031-encyclopedia-test
 
-**Score:**
+Ian now asks, before placing or keeping a note among a hub's dossiers, whether it can be written as an
+encyclopedia article in the #5020 layout. A no means the note is rewritten until it can, or moves to
+where its form fits (a log, a collection list, an idea store); a subject note that fails the test is
+never kept as it is
+([manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md),
+[#5031](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5031)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner sees fewer dossiers that are only a title and a code block, or a chapter title that
+means nothing outside its book: Ian rewrites them or moves them out of the subjects.
+
+**Score:** 2
 
 #### Pull Request
 
