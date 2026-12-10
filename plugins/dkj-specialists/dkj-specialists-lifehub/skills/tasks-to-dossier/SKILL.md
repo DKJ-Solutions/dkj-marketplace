@@ -50,11 +50,12 @@ Ian's manual, #4947), a finished task is not logged as a line on a dossier. It *
 reads only files that carry the done-property (any other file in the Tasks folder is not a card), step 2
 sets the completion date as written, and then the file is moved through the
 [`vault-move`](../vault-move/SKILL.md) skill's script (an agent without a shell names `move <from> -> <to>`
-in its deliverable) to `<log folder>/<year>/<Completed on> <title>.md` (for example
+in its deliverable) to `<log folder>/<year>/<title>.md` (for example
 `Log/Logbook/<year>/...`), with the log folder as the settings name it and the year taken from the
-completion date. In the moved file the card's `Date` becomes the
+completion date. The file name carries no date (#5008); where `<title>.md` already exists in that year
+folder, the completion day goes at the end, `<title> YYYY-MM-DD.md`. In the moved file the card's `Date` becomes the
 event-datetime property (`Event date` by default): the completion date, with the task's time where it has one
-and the day alone where it has none, and the file name's `Completed on` is the same day. The received property (`Received at` by
+and the day alone where it has none. The received property (`Received at` by
 default) is set to the moment of the move, the location property (`Location` by default, where the log folder's notes have one) to the Logbook subfolder's value (#4990), and the card's own `Date`, `Time` and `Created` are dropped (#4988, Ian's manual).
 Every other field is kept, while the card's `Dossier` is moved into `About`. **The log note always
 names its subject in `About`** (required, never empty), here the card's dossier, so it never lands

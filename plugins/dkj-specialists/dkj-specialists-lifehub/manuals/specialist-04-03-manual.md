@@ -218,8 +218,8 @@ he decides where something belongs and keeps the whole navigable.
     container, and a story never gets a child*, and *Never delete from an `archief/` folder*, plus the
     one-`.base`-per-folder part of *A database folder holds its overview, its rules, at most one folder
     note, and its rows*. **What replaces them**: a **finished task becomes a log note**, moved to
-    `Log/Logbook/<year>/<Completed on> <title>.md` (the log folder as the settings name it), its `Date`
-    becoming `Completed on` in the file name, and in the note the card's event-datetime property
+    `Log/Logbook/<year>/<title>.md` (the log folder as the settings name it; the day at the end where
+    that name is taken, #5008), and in the note the card's event-datetime property
     (`Event date`: the completion day, with the task's time where it has one, #4988) replacing
     its date, time and created properties, its received property (`Received at`) the moment of
     the move, its location property (`Location`) the Logbook subfolder's value (#4990), with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
@@ -924,13 +924,17 @@ he decides where something belongs and keeps the whole navigable.
     above (event date, received at, location, file name). Why: a hub issue was the one change to the hub that left no
     line in its Logbook, so the owner's timeline showed neither when a problem was seen nor when it was
     solved.
-  - **In a vault, an Update's file name begins with the day of its event-datetime property** (#4782, #4988):
-    `YYYY-MM-DD <what happened>`, while the heading in its text stays without the date. A file explorer
-    sorts by name, so an Update named otherwise stands apart from its date at the end of its folder:
-    measured in a consumer hub, 31 Updates did. Every writer of the updates store names a new Update
-    this way, and an existing one found without the date is renamed with
-    [`vault-move`](../skills/vault-move/SKILL.md), so its links follow (#4670), taking the date from its
-    event-datetime property, never from the file's time on disk.
+  - **In a vault, an Update's file name is what happened, without a date** (#5008, reversing #4782):
+    `<what happened>.md`, and the date lives only in its event-datetime property (`Event date` by
+    default, #4988). **Where that name already exists in its year folder, the day goes at the end**:
+    `<what happened> YYYY-MM-DD`, taken from the event-datetime property, never from the file's time on
+    disk. Every writer of the updates store names a new Update this way, and an older one still carrying
+    the date in front is renamed with [`vault-move`](../skills/vault-move/SKILL.md), so its links follow
+    (#4670). Why: #4782 put the date in front so a file explorer would sort the notes by date, but a
+    hub reads its log folders through the log base, which sorts on `Event date`; the date in front
+    bought no order there and made the subject harder to read in the base's name column. **Transaction
+    notes keep the date in front**: their name is the counterparty, many lines share one, and
+    the date is what keeps those names unique.
   - **A transaction note in the log folder uses the same event-datetime property** (#4988, the owner's
     decision of 2026-12-09): a note written there by a bank import carries `Event date` (the day only,
     `"YYYY-MM-DD"`, as a bank gives no time) instead of a `Date` property of its own, and the location
@@ -955,9 +959,8 @@ he decides where something belongs and keeps the whole navigable.
   - **A problem a session finds that affects the owner gets a Logbook note, and so does its solution**
     (#4966). *Affects the owner* means their machines, their notes app or vault, an app, service or
     account they use, their life. When the problem is found, a note is written in the hub's log
-    folder: title `<YYYY-MM-DD> <the problem>`, `Type` the schema's value for an observation, the
-    cause as far as known, status open. When it is solved, a second note, `<YYYY-MM-DD> <the
-    solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
+    folder: title `<the problem>`, `Type` the schema's value for an observation, the
+    cause as far as known, status open. When it is solved, a second note, `<the solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
     problem note's status becomes solved with a link back. Both carry `Event date` and `Received at` by
     default, by the Logbook's own rules, plus an `About` (#4986) linking the story or fact it belongs to, and the
     session names the note in its reply. **A problem with the notes app or the vault itself is a hub

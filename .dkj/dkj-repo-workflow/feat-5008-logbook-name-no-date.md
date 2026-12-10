@@ -41,17 +41,36 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): the Update file-name rule now names the note
+  `<what happened>.md` without a date, the day going at the end only where the name is taken in its
+  year folder, with why #4782 is reversed and why transaction notes keep the date in front. The
+  problem/solution pair is titled `<the problem>` / `<the solution>`, and a finished task moves to
+  `Log/Logbook/<year>/<title>.md`.
+- [x] `tasks-to-dossier`, `inbox-sweep` and `log-mental-block` name the log note the same way.
+- [x] The Logbook Stop hook's reason text (`hooks/hooks.json`) names the notes `<the problem>` /
+  `<the solution>`; the JSON still parses.
 
 ### TEST
 
+- [x] Docs and a prompt text only: the diff was read against the issue's ask line by line, a search
+  finds no `<YYYY-MM-DD> <` or `<Completed on>` left in the lifehub plugin, and no test pins the old
+  hook text. `ship-pr` runs the integrity gate and the suites.
+
 ### DEPLOY: feat/5008-logbook-name-no-date
 
-**Score:**
+A Logbook note's file name no longer begins with its date: it is what happened, and the date lives only
+in `Event date`; where the name is already taken in its year folder, the day goes at the end (#5008,
+reversing #4782). Ian, `tasks-to-dossier`, `inbox-sweep`, `log-mental-block` and the Logbook Stop hook
+name new notes this way. Transaction notes keep the date in front.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner reads the subject first in the log base's name column, which already sorts on
+`Event date`. A hub with dated names renames them with `vault-move` so the links follow.
+
+**Score:** 2
 
 #### Pull Request
 
