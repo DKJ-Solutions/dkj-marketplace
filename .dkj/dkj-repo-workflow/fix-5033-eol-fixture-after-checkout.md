@@ -39,21 +39,39 @@
 
 ### PLAN
 
+#5033: the assert `the CRLF-index file is EOL-only, even after git checkout --` in
+`scripts/tests/git-porcelain-lib.tests.ps1` went red on CI again (`got: ''`) after #4176's fix.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Reproduced the red state in a scratch repo: after the fixture's `git checkout -- crlf.txt`,
+      stamping `.git/index` 2 s after the checkout's file write gives an empty `git status`, the
+      red run's `got: ''`. #4176's forward mtime move only makes the checkout rewrite the file;
+      the rewrite records a real mtime, so the racily-clean race returns one step later.
+- [x] Moved `crlf.txt`'s mtime forward a second time, after the checkout: a stat mismatch makes git
+      compare content whatever the runner's speed. Measured in the same scratch repo: ' M crlf.txt'.
+      The fixture comment says why.
 
 ### TEST
 
+- [x] `git-porcelain-lib.tests.ps1` alone: 60 pass, 0 fail.
+- [x] The full gate and the required CI check run through ship-pr.
+
 ### DEPLOY: fix/5033-eol-fixture-after-checkout
 
-**Score:**
+This fixes a flaky test that turned the required CI check red on pull requests unrelated to it: the EOL-only
+fixture in the `git-porcelain-lib` suite now keeps a modified `crlf.txt` after `git checkout --`, however
+slow the runner is (#5033, after #4176's fix fell short). It changes only the fixture and no shipped script,
+so it matters inside this repo only.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: it reaches no user of what this repo ships.
+
+**Score:** N/A
 
 #### Pull Request
 
 Make the EOL-only fixture deterministic after git checkout
-

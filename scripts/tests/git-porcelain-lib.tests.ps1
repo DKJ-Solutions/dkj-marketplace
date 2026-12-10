@@ -239,7 +239,14 @@ try {
     # stores trusted stat data, and the same file reads as CLEAN. Measured: a 2 s pause before the first
     # `git add` turned ' M crlf.txt' into an empty status, which is the red run's `got: ''`. So this file's
     # mtime is set into the PAST before the add, giving every run the slow runner's state, and moved
-    # FORWARD before the checkout, so git compares content and the file reads modified on every run.
+    # FORWARD before the checkout, so the checkout sees a stat mismatch and rewrites the file.
+    # AND MOVED FORWARD A SECOND TIME, AFTER THE CHECKOUT (#5033). The first forward move only makes the
+    # checkout rewrite crlf.txt; the rewrite gives the file a REAL mtime and records it in the index, so
+    # the same race is back one step later: file and index written in one second -> racy -> modified,
+    # a second boundary crossed between them -> trusted stat data -> clean, the red run's `got: ''` again
+    # (#5033, after #4176's fix). Measured: stamping .git/index 2 s after the checkout's file write gave
+    # an empty status, and moving crlf.txt's mtime forward afterwards gave ' M crlf.txt'. A stat mismatch
+    # makes git compare content whatever the clock did, so the state no longer depends on runner speed.
     (Get-Item -LiteralPath (Join-Path $eolRepo 'crlf.txt')).LastWriteTimeUtc = [DateTime]::UtcNow.AddSeconds(-10)
     & git -C $eolRepo add . 2>$null
     & git -C $eolRepo commit -qm init 2>$null
@@ -250,6 +257,7 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $eolRepo 'new.txt'), "n`n")
     (Get-Item -LiteralPath (Join-Path $eolRepo 'crlf.txt')).LastWriteTimeUtc = [DateTime]::UtcNow.AddSeconds(5)
     & git -C $eolRepo checkout -- crlf.txt 2>$null
+    (Get-Item -LiteralPath (Join-Path $eolRepo 'crlf.txt')).LastWriteTimeUtc = [DateTime]::UtcNow.AddSeconds(5)
     $ErrorActionPreference = $prevEap
 
     $split = Get-GitEolOnlySplit -RepoRoot $eolRepo
