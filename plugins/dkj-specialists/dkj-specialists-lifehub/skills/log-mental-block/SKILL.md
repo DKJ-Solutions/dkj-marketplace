@@ -115,8 +115,9 @@ Send every message below in the language the settings page names.
      page in Motivation. Never guessed from the context, and left absent otherwise, because a stuck moment
      does not always belong to one story;
    - a **subject**, where the row sits in a Logbook (an updates store): the `About` field (required, never empty) links the main
-     dossier, so the note shows on a Logbook table and is never subject-less (#4980, #4986, *Every Update
-     names its subject in `About`*, Ian's manual);
+     dossier, so the note is never subject-less (#4980, #4986, *Every Update
+     names its subject in `About`*, Ian's manual), and the skill adds one trail line under `## Logbook` in
+     that dossier in the same turn (*A log leaves a trail line in its subject*, Ian's manual, #5006);
    - **its two moments**, where the row sits in a Logbook: the event-datetime property (`Event date` by
      default) is the stuck moment's own local `"YYYY-MM-DDTHH:mm:ss"`, and the received property
      (`Received at` by default) the moment of writing in the same form, both filled by the skill

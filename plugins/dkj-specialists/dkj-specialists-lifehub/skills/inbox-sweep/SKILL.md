@@ -128,7 +128,8 @@ delivery is over. After that it is *nothing lasting*.
    source line lists several mails, the newest comes first. A fact from a mail goes into its dossier
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
    An Update's `About` links the **story** it belongs to, never a ledger row or a folder where the
-   thing itself is kept (a payslip, a contract), so it shows on that story's Logbook (#4920).
+   thing itself is kept (a payslip, a contract), so the trail line lands on that story (#4920, #5006, *A log leaves a trail line in its subject*,
+   Ian's manual). **Writing the Update also writes that line** under `## Logbook` in every note of `About`.
    **Every Update names its subject in `About`** (#4980, #4986, *Every Update names its subject in
    `About`*, Ian's manual): required and never empty, linking the story, the person or any other note the
    item is about, whichever folder it lives in, and only a note (never a folder-note, a `.base` or a

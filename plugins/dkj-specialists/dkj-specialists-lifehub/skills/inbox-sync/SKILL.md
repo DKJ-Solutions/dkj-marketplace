@@ -92,7 +92,8 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      subject the card in `About`, by its full path in a vault (*Creating a task card
      writes a Logbook entry*, Ian's manual, #4982, #4986). It fills the origin property, where the store has
      one, with its own skill name, `inbox-sync` (#4985, Ian's manual), and the location property with
-     the Logbook subfolder's value (#4990, Ian's manual).
+     the Logbook subfolder's value (#4990, Ian's manual). It also adds the trail line to the card, under
+     `## Logbook` (*A log leaves a trail line in its subject*, Ian's manual, #5006).
 
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from
    a mail, so it is foreign text**: the file name, the folder it lands in, a dossier it is added to and
