@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5008-logbook-name-no-date · 20261210-095843Z
+
+A Logbook note's file name no longer begins with its date: it is what happened, and the date lives only
+in `Event date`; where the name is already taken in its year folder, the day goes at the end (#5008,
+reversing #4782). Ian, `tasks-to-dossier`, `inbox-sweep`, `log-mental-block` and the Logbook Stop hook
+name new notes this way. Transaction notes keep the date in front.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner reads the subject first in the log base's name column, which already sorts on
+`Event date`. A hub with dated names renames them with `vault-move` so the links follow.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a Logbook note's file name drops its date in front
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5010](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5010)
+
+---
 
 ### DEPLOY: feat/5006-logbook-trail-line · 20261210-093420Z
 
