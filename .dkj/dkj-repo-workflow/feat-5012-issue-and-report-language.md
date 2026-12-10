@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Inbound #5012: the sweep settings carry one `Language`, used both for text written into an issue and
+for the chat report, so a hub with English issues and an owner working in another language gets one of
+the two wrong. Split it into an issue language and a report language, with `Language` as the fallback
+for both.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-issues-sweep` step 0 names the issue language and the report language, with `Language`
+  as the fallback; step 5's report follows the report language.
+- [x] `obsidian-issues-sweep-decisions` reads both: decision lines and *dropped* in the issue language,
+  its report in the report language.
 
 ### TEST
 
+- [x] Doc-only change in two skill pages; no script or test reads this wording (searched the suites).
+  The gates run under `ship-pr`.
+
 ### DEPLOY: feat/5012-issue-and-report-language
 
-**Score:**
+`obsidian-issues-sweep` and `obsidian-issues-sweep-decisions` now read two languages from their
+settings: an issue language for everything written into an issue (closing lines, questions, decision
+lines) and a report language for the chat report and the decision menu. A settings note that names
+only `Language` keeps working, since it stands in for whichever of the two is missing (#5012).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner who keeps the hub's issues in English while working in another language adds
+`Issue language` and `Report language` to the sweep's settings note, and the report comes out in their
+own language again.
+
+**Score:** 2
 
 #### Pull Request
 

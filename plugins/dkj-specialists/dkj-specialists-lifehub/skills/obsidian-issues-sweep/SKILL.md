@@ -35,7 +35,11 @@ and the Notion title, and the report says once that the settings should be renam
   **reason** (with its values for *fixed*, *not planned* and *duplicate*) and the **closed date**, plus,
   for a new issue, the **opened date**;
 - the page with the hub's **conventions**, read before anything is written;
-- the **language** closing lines, questions and the report are written in;
+- two languages (#5012): the **issue language**, for everything written *into* an issue (closing lines,
+  questions, decision lines), and the **report language**, for the report in the chat and the decision
+  menu. A hub that keeps its issues in English while its owner works in another language sets the two
+  apart. Where either is missing, the single **language** setting stands in for it, so a settings note
+  that names only `Language` reads as before;
 - optionally, the **question marker** that opens an owner's question in step 4 (for example
   `**Vraag aan <owner>:**`), read by `obsidian-issues-sweep-decisions` too;
 - optionally, the **waits-on property** (step 2): in a vault a list of wikilinks to other issues, in
@@ -197,7 +201,7 @@ shows.
 
 ## 5. Report
 
-Short, in this shape, in the language the settings name:
+Short, in this shape, in the settings' report language:
 
 - a vault file named anywhere in it is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 - a table with per issue: its number, title, specialist, and `closed: <reason>` or
