@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5006-logbook-trail-line · 20261210-093420Z
+
+A Logbook entry now leaves a dated trail line in every note of its `About`, under `## Logbook`, newest
+first (`- <date> · <Type> · <what happened> ([[<log>|log]])`). This replaces the embedded `base` table
+on story pages and hub issues (#5006). Ian and every skill that writes a log write the line in the same
+turn. A note with no logs carries no `## Logbook` heading, and the line stays when its log is removed.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life-hub owner's notes keep their own record of what changed them and when, even after a log is moved
+or deleted. Hubs that still carry the `base` block keep it until they backfill the lines.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a log leaves a dated trail line in its dossier, replacing the embedded Logbook table
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5007](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5007)
+
+---
 
 ### DEPLOY: fix/5001-pin-branch-without-pr · 20261210-091109Z
 
