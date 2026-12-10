@@ -118,6 +118,17 @@ try {
     Assert-Line $e "dated: Typo -- status 'Waiting' unchanged for 39 days (newest trail line 2026-11-01)" 'an impossible trail date is skipped, the valid one ages the status'
     Assert-NoLine $e '^dated: Typo -- Summary' 'a version number in the Summary is no date'
     Assert-Line $e "dossier-audit: 1 dossier(s) read under '$edge'." 'a file under a junction is not read'
+    $fence = Join-Path $tmp 'fence'
+    Write-Fixture $fence 'Fenced.md' "``````text
+~~~
+## Inside
+~~~
+```````n## Real
+x
+"
+    $fr = Invoke-Audit @('-Folder', $fence, '-RequiredSection', 'Inside,Real')
+    Assert-Line $fr 'missing: Fenced (Inside)' 'a heading inside a fence is no section, and a ~~~ line inside a backtick fence does not close it'
+    Remove-Item -LiteralPath $fence -Recurse -Force
     & cmd /c rmdir "$(Join-Path $edge 'linked')" | Out-Null
     Remove-Item -LiteralPath $edge, $outside -Recurse -Force
     # Refusals.

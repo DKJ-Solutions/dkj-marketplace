@@ -167,10 +167,16 @@ function Get-Sections {
     $sections = [ordered]@{}
     $current = ''
     $sections[$current] = New-Object System.Collections.Generic.List[string]
-    $fence = $false
+    # The open fence's marker: a fence closes only on the marker that opened it, so a '~~~' line
+    # inside a backtick fence is content (the rule vault-check's fence regex keeps with its \1).
+    $openMarker = ''
     foreach ($line in ($Body -split '\r?\n')) {
-        if ($line -match '^\s*(```|~~~)') { $fence = -not $fence }
-        if (-not $fence -and $line -match '^##\s+(.+?)\s*#*\s*$') {
+        if ($line -match '^\s*(```|~~~)') {
+            if (-not $openMarker) { $openMarker = $Matches[1] }
+            elseif ($Matches[1] -eq $openMarker) { $openMarker = '' }
+            continue
+        }
+        if (-not $openMarker -and $line -match '^##\s+(.+?)\s*#*\s*$') {
             $current = ($Matches[1] -replace '[*_`]', '').Trim()
             if (-not $sections.Contains($current)) { $sections[$current] = New-Object System.Collections.Generic.List[string] }
             continue
