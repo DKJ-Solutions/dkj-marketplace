@@ -2281,6 +2281,34 @@ $c3 = @(Get-SweepCandidates -Json $tree3 -Tag 'HOST-A/dave' -GoalSkips $gh1)
 Assert-True (($c3 | Where-Object Number -eq 42).Verdict -eq 'held' -and ($c3 | Where-Object Number -eq 43).Verdict -eq 'free' -and ($c3 | Where-Object Number -eq 44).Verdict -eq 'skipped') 'sweep: the held Now reads held, the next task is free, the one after waits'
 Assert-True ($body -match "-InFlightNumbers \`$inFlightNumbers" -and $body -match "Verdict -eq 'held' -or \`$_\.Verdict -eq 'branch'") 'the script hands the tree the held and branch numbers, never mine'
 
+Write-Host 'shelve -- a long wait on another party closes as not planned, and reopens when it clears (#5029)' -ForegroundColor Cyan
+$sl = @(Get-ShelveLabels)
+Assert-True ($sl -contains 'awaiting-action-external' -and $sl -contains 'awaiting-decision-client' -and $sl -contains 'awaiting-pull') 'the waits on another party are shelvable'
+Assert-True (@($sl | Where-Object { $_ -like '*-dev' }).Count -eq 0 -and $sl -notcontains 'awaiting-release') 'no -dev wait and no awaiting-release is shelvable: the decisions sweep and the cut read open issues only'
+Assert-True ((Get-ShelveAfterDays) -eq 6) 'the threshold is six days'
+$evs = @(
+    [pscustomobject]@{ event = 'labeled'; created_at = '2026-11-01T10:00:00Z'; label = [pscustomobject]@{ name = 'awaiting-action-external' } },
+    [pscustomobject]@{ event = 'unlabeled'; created_at = '2026-11-02T10:00:00Z'; label = [pscustomobject]@{ name = 'awaiting-action-external' } },
+    [pscustomobject]@{ event = 'labeled'; created_at = '2026-11-20T10:00:00Z'; label = [pscustomobject]@{ name = 'Awaiting-Action-External' } },
+    [pscustomobject]@{ event = 'labeled'; created_at = '2026-11-25T10:00:00Z'; label = [pscustomobject]@{ name = 'prio-2' } },
+    [pscustomobject]@{ event = 'commented'; created_at = '2026-11-26T10:00:00Z' })
+Assert-True ((Get-ParkStartedAt -Events $evs -Label 'awaiting-action-external') -eq '2026-11-20T10:00:00Z') 'the LAST labeled event of that label dates the park, case-insensitively'
+Assert-True ((Get-ParkStartedAt -Events $evs -Label 'awaiting-pull') -eq '') 'a label never added reads empty'
+Assert-True ((Get-ParkStartedAt -Events @() -Label 'x') -eq '') 'no events read empty'
+$evR = @($evs) + @([pscustomobject]@{ event = 'reopened'; created_at = '2026-11-28T10:00:00Z' })
+Assert-True ((Get-ParkStartedAt -Events $evR -Label 'awaiting-action-external') -eq '2026-11-28T10:00:00Z') 'a reopen by hand restarts the clock, so the next sweep does not shelve it straight back'
+Assert-True (Test-ShelvedBySweep -Comments @([pscustomobject]@{ body = 'x' }, [pscustomobject]@{ body = (Format-ShelveComment -Label 'awaiting-pull' -Days 7) })) 'a shelve comment marks an issue a sweep shelved'
+Assert-True (-not (Test-ShelvedBySweep -Comments @([pscustomobject]@{ body = 'Closed: will not fix. Shelved: no' })) -and -not (Test-ShelvedBySweep -Comments @())) 'an issue a person closed as not planned is never named reopen'
+Assert-True ($body -match "shelvedBySweep\.ContainsKey" -and $body -match "-notmatch 'is not read'") 'the script reopens only what a sweep shelved, and never shelves an unread wait'
+$now = [DateTimeOffset]::Parse('2026-11-27T09:00:00Z', [Globalization.CultureInfo]::InvariantCulture)
+Assert-True ((Get-ParkAgeDays -Since '2026-11-20T10:00:00Z' -Now $now) -eq 6) 'six days and 23 hours is six whole days: not yet longer than six'
+Assert-True ((Get-ParkAgeDays -Since '2026-11-20T08:00:00Z' -Now $now) -eq 7) 'seven whole days is longer than six'
+Assert-True ((Get-ParkAgeDays -Since '' -Now $now) -eq -1 -and (Get-ParkAgeDays -Since 'nonsense' -Now $now) -eq -1) 'an unread date is -1, so an undated park is never shelved'
+$sc = Format-ShelveComment -Label 'awaiting-action-external' -Days 9
+Assert-True ($sc -match '^Shelved: ' -and $sc -match "'awaiting-action-external' after 9 days" -and $sc -notmatch '"') 'the shelve comment names the label and the days, and carries no double quote to break the printed gh line'
+Assert-True ($body -match "'--state', 'closed', '--search', \('reason:`"not planned`" label:'" -and $body -match "\`$r\.Verdict = 'reopen'") 'the script reads shelved issues and names a cleared one reopen'
+Assert-True ($body -match "\`$c\.Verdict = 'shelve'" -and $body -match 'gh issue close \$\(\$s\.Number\) --reason') 'the script names a long park shelve and prints the close, never runs it'
+
 if ($script:fail -gt 0) {
     Write-Host "claim-issue.tests: $($script:pass) passed, $($script:fail) FAILED" -ForegroundColor Red
     exit 1

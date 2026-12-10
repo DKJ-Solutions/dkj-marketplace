@@ -19,7 +19,7 @@ every turn needs ([#4233](https://github.com/DKJ-Solutions/dkj-marketplace/issue
 
 | page | read it when |
 |---|---|
-| [`candidates.md`](candidates.md) | step 1 prints `branch`, `stale-park`, `relabel`, a goal tree, or a `free` issue that may mirror a ticket from somewhere else |
+| [`candidates.md`](candidates.md) | step 1 prints `branch`, `stale-park`, `relabel`, `shelve`, `reopen`, a goal tree, or a `free` issue that may mirror a ticket from somewhere else |
 | [`parking.md`](parking.md) | a `free` issue turns out to WAIT, or is too large for one sweep turn |
 | [`claiming.md`](claiming.md) | a claim refuses, you resume your own issue from another machine (`-TakeOver`), or you leave a machine (`-ReleaseAll`) |
 | [`lane-mode.md`](lane-mode.md) | this sweep runs in a worktree beside another sweep on the same machine |
@@ -65,8 +65,8 @@ quiet; `[STRANDED]` names one the runner never takes. Each comes with its `git c
 lines. One this sweep shipped is repaired before a new issue is taken; another session's is named in the
 close-out, not taken over.
 
-The second prints every open issue as `free`, `mine`, `held`, `branch`, `stale-park`, `relabel` or `skipped` with
-the reason, and names the lowest free number. `-SkipLabel` defaults to every label that parks an issue with
+The second prints every open issue as `free`, `mine`, `held`, `branch`, `stale-park`, `relabel`, `shelve` or `skipped` with
+the reason, a shelved one whose wait has cleared as `reopen`, and names the lowest free number. `-SkipLabel` defaults to every label that parks an issue with
 somebody else, former names included, so pass none; `-SkipIssue` holds numbers out by hand.
 `-Author @me` judges only issues your own sessions filed, the rest read `skipped` (#4337): in a tracker two people share, each sweeps what their own sessions opened.
 
@@ -74,6 +74,8 @@ somebody else, former names included, so pass none; `-SkipIssue` holds numbers o
 - **`stale-park` and `relabel` are waits that have cleared**: run the lines the output prints. **Never swap
   a parking label by hand.**
 - **A decision wait reading `stale-park`** has its `Decision (` comment: read it before you build.
+- **`shelve` is a park older than six days that waits on another party**: run the close line it prints. It
+  closes as not planned with the label kept, and a later sweep names it `reopen` when its wait clears (#5029).
 - What each state means, and how a goal tree reads: [`candidates.md`](candidates.md).
 
 **Choosing and claiming are two steps on purpose**: between them, ask whether the issue is this repo's
