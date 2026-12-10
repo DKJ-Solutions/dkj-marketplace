@@ -7,8 +7,9 @@
 
 ## The states
 
-`-Candidates` prints every open issue as `free`, `mine`, `held`, `branch`, `stale-park`, `relabel` or
-`skipped` with the reason, and names the lowest free number.
+`-Candidates` prints every open issue as `free`, `mine`, `held`, `branch`, `stale-park`, `relabel`,
+`shelve` or `skipped` with the reason, names a shelved issue whose wait has cleared as `reopen`, and names
+the lowest free number.
 
 **`-SkipLabel` defaults to the labels that park an issue with somebody else**, so a sweep passes none
 (the list is the default in `claim-issue.ps1`, and `claim-issue.tests.ps1` pins it). `-SkipIssue` holds
@@ -93,6 +94,27 @@ somebody with a hand on the repo. Measured November 16, 2026: two issues got the
 from a session without this plugin, and stayed skipped until the owner asked why. Read that decision before you
 build. **No other parking label is read**: each waits on a person, or on something no tracker records, and
 `awaiting-release` already surfaces at this repo's own cut.
+
+## A long wait -- `shelve` and `reopen`
+
+**`shelve` means a park that has waited on another party for more than six days**
+([#5029](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5029)). Run the `gh issue close ... --reason
+"not planned"` line it prints. The issue closes as not planned and **keeps its label**, so it still waits.
+It just stops filling the open list with work nobody can do (#3494 already names this close as the sanctioned
+way to do that). The six days count from the moment the label was last added, read from the issue's events,
+not from when the issue was filed. An issue whose date cannot be read stays `skipped`.
+
+**Only a wait on somebody or something else is shelved**: `awaiting-action-external`,
+`awaiting-decision-client`, `awaiting-review-client`, `awaiting-info-client`, `awaiting-pull`,
+`awaiting-pull-external`, `awaiting-release-external` and the two recurrence waits (`Get-ShelveLabels`).
+The `-dev` waits stay open, because they are the owner's own queue and the decisions and reviews sweeps
+read only open issues. `awaiting-release` stays open too, because the cut lists the open issues under it.
+
+**`reopen` means a shelved issue whose wait has cleared.** Step 1 also reads the issues closed as not
+planned that still carry a wait a tracker can answer for (`awaiting-pull`, `awaiting-pull-external`,
+`awaiting-release-external`, `awaiting-decision-client`), and judges each exactly as `stale-park` judges an
+open one. Run the two lines it prints (reopen, then lift the label), and the issue is free. A shelved
+external, review or recurrence wait is reopened by a person, the way it is unparked when open.
 
 ## Is it this repo's work at all
 

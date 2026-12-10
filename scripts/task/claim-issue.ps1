@@ -886,6 +886,25 @@ if ($Candidates) {
     $sweepList = @(Get-SweepCandidates -Json (@($list.Output) -join "`n") -Tag $claimTag.Tag `
                                        -Marker $Marker -SkipLabel $SkipLabel -SkipIssue $skipIssueNumbers -Author $authorLogin -Branches $remoteBranches `
                                        -GoalSkips $goalSkips -GoalLabel $goalLabel)
+    # A SHELVED PARK STILL WAITS (#5029): closed as not planned with its label kept, so the wait reads below
+    # judge it the same way, and one whose wait has cleared reads 'reopen'. Only the labels a tracker can
+    # answer for are listed -- one search, best-effort: an unread list leaves shelved issues shelved, and says so.
+    $shelvedList = @()
+    $shelvedJson = ''
+    $shelveNote = ''
+    $readableShelve = @('awaiting-pull', 'awaiting-pull-external', 'awaiting-release-external', 'awaiting-decision-client')
+    $closedArgs = @('issue', 'list') + $repoArgs + @('--state', 'closed', '--search', ('reason:"not planned" label:' + ($readableShelve -join ',')),
+                                                     '--limit', "$Limit", '--json', 'number,title,labels,comments,author')
+    $closedRead = Invoke-NativeCapture -FilePath 'gh' -Arguments $closedArgs -Utf8 -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+    if ($closedRead -and (Test-NativeExitMeasured -Capture $closedRead) -and $closedRead.ExitCode -eq 0 -and -not $closedRead.ShortRead) {
+        $shelvedJson = (@($closedRead.Output) -join "`n")
+        $shelvedList = @(Get-SweepCandidates -Json $shelvedJson -Tag $claimTag.Tag -Marker $Marker -SkipLabel $SkipLabel `
+                                             -SkipIssue $skipIssueNumbers -Author $authorLogin -Branches @() -GoalLabel '' |
+                         Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label '([^']+)'" -and $readableShelve -contains $Matches[1] })
+    } else {
+        $shelveNote = 'the shelved issues (closed as not planned, still parked) could not be read, so none is named for reopening.'
+    }
+    $shelvedNumbers = @($shelvedList | ForEach-Object { [int]$_.Number })
     # A PARK WHOSE WAIT HAS CLEARED (#3136). Nothing lifts 'awaiting-pull' when its blocker merges, so an
     # issue parked on work that has since landed stayed 'skipped' by every sweep until a person noticed.
     # This reads what the parking comment names and asks the tracker whether each has landed: a number
@@ -900,15 +919,18 @@ if ($Candidates) {
     # landed AND this repo has published a release after the latest landing -- or, naming none, after the
     # parking comment. Measured November 18, 2026: #4274 stayed skipped by the sweep run right after v7.1.0.
     # The other parking labels wait on a person or on something no tracker records, and are not read.
-    $parkedPull = @($sweepList | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label 'awaiting-(pull|pull-external|release|release-external)'" })
+    $parkedPull = @(@($sweepList) + @($shelvedList) | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label 'awaiting-(pull|pull-external|release|release-external)'" })
     if ($parkedPull.Count -gt 0) {
         $issuesByNumber = @{}
         # Assigned before the loop: Windows PowerShell's ConvertFrom-Json emits a JSON array as ONE object,
-        # and only a variable holding it enumerates it.
-        try {
-            $parsedIssues = ConvertFrom-Json -InputObject (@($list.Output) -join "`n")
-            foreach ($i in $parsedIssues) { if ($i) { $issuesByNumber[[int]$i.number] = $i } }
-        } catch { }
+        # and only a variable holding it enumerates it. The shelved list joins it (#5029).
+        foreach ($payload in @((@($list.Output) -join "`n"), $shelvedJson)) {
+            if (-not $payload) { continue }
+            try {
+                $parsedIssues = ConvertFrom-Json -InputObject $payload
+                foreach ($i in $parsedIssues) { if ($i) { $issuesByNumber[[int]$i.number] = $i } }
+            } catch { }
+        }
         $landedCache = @{}
         # Kind 'issue' takes a bare number (this repo) or `owner/repo#n`, and answers the time it landed
         # (merged_at, else closed_at, else $true) for a landed one, $false for one that has not, $null for an unread
@@ -1047,13 +1069,16 @@ if ($Candidates) {
     # issue stayed skipped by every sweep. A 'Decision (' comment after the last parking comment reads
     # 'stale-park'; the sweep lifts the label in its own step, and reads the decision before it builds.
     # 'awaiting-decision-dev' is read the same way, for an answer posted outside github-issues-sweep-decisions.
-    $parkedDecision = @($sweepList | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label 'awaiting-decision-(dev|client)'" })
+    $parkedDecision = @(@($sweepList) + @($shelvedList) | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label 'awaiting-decision-(dev|client)'" })
     if ($parkedDecision.Count -gt 0) {
         $decisionIssues = @{}
-        try {
-            $parsedForDecision = ConvertFrom-Json -InputObject (@($list.Output) -join "`n")
-            foreach ($i in $parsedForDecision) { if ($i) { $decisionIssues[[int]$i.number] = $i } }
-        } catch { }
+        foreach ($payload in @((@($list.Output) -join "`n"), $shelvedJson)) {
+            if (-not $payload) { continue }
+            try {
+                $parsedForDecision = ConvertFrom-Json -InputObject $payload
+                foreach ($i in $parsedForDecision) { if ($i) { $decisionIssues[[int]$i.number] = $i } }
+            } catch { }
+        }
         foreach ($c in $parkedDecision) {
             $issueObj = $decisionIssues[[int]$c.Number]
             $comments = if ($issueObj -and $issueObj.PSObject.Properties['comments']) { @($issueObj.comments) } else { @() }
@@ -1067,8 +1092,40 @@ if ($Candidates) {
         }
     }
 
+    # A SHELVED PARK WHOSE WAIT HAS CLEARED READS 'reopen' (#5029); the rest stay shelved and are not listed.
+    $reopenList = @($shelvedList | Where-Object { $_.Verdict -eq 'stale-park' })
+    foreach ($r in $reopenList) { $r.Verdict = 'reopen' }
+
+    # A LONG WAIT ON ANOTHER PARTY READS 'shelve' (#5029): still skipped, parked under one of Get-ShelveLabels
+    # for more than Get-ShelveAfterDays days, dated by the label's own event. One events read per such issue,
+    # and an unread date keeps it skipped -- a wrong 'shelve' closes an issue somebody may still be reading.
+    $shelveDays = Get-ShelveAfterDays
+    $shelveLabels = @(Get-ShelveLabels)
+    $eventsSlug = if ($repoName) { $repoName } else { '{owner}/{repo}' }
+    foreach ($c in @($sweepList | Where-Object { $_.Verdict -eq 'skipped' -and $_.Reason -match "^label '([^']+)'" -and $shelveLabels -contains $Matches[1] })) {
+        $sLabel = ([regex]::Match($c.Reason, "^label '([^']+)'")).Groups[1].Value
+        $ev = Invoke-NativeCapture -FilePath 'gh' -Utf8 -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds `
+            -Arguments @('api', "repos/$eventsSlug/issues/$($c.Number)/events", '--paginate')
+        if (-not $ev -or -not (Test-NativeExitMeasured -Capture $ev) -or $ev.ExitCode -ne 0 -or $ev.ShortRead) { continue }
+        # --paginate writes one JSON array per page, back to back: join them into one array before parsing.
+        $evText = ((@($ev.Output) -join "`n") -replace '\]\s*\[', ',')
+        $events = @()
+        try { $events = @(ConvertFrom-Json -InputObject $evText | ForEach-Object { $_ }) } catch { continue }
+        $age = Get-ParkAgeDays -Since (Get-LabelAddedAt -Events $events -Label $sLabel)
+        if ($age -gt $shelveDays) {
+            $c.Verdict = 'shelve'
+            $c.Reason = "label '$sLabel', parked $age days ago -- longer than $shelveDays, so it is shelved: closed as not planned, the label kept"
+            $c | Add-Member -NotePropertyName ShelveDays -NotePropertyValue $age -Force
+        }
+    }
+
     if ($branchNote) { Write-Host "  [branch scan] $(Format-ForConsole -Text $branchNote)" -ForegroundColor Yellow }
-    if ($sweepList.Count -eq 0) {
+    if ($shelveNote) { Write-Host "  [shelf scan] $(Format-ForConsole -Text $shelveNote)" -ForegroundColor Yellow }
+    foreach ($r in $reopenList) {
+        Write-Host ("  #{0,-6} {1,-8} {2}" -f $r.Number, $r.Verdict, (Format-ForConsole -Text $r.Title)) -ForegroundColor Yellow
+        Write-Host "          $(Format-ForConsole -Text $r.Reason) (shelved: closed as not planned)" -ForegroundColor DarkGray
+    }
+    if ($sweepList.Count -eq 0 -and $reopenList.Count -eq 0) {
         Write-Host '[OK] no open issues on this tracker.' -ForegroundColor Green
         exit 0
     }
@@ -1082,6 +1139,7 @@ if ($Candidates) {
             'branch'  { 'Yellow' }
             'stale-park' { 'Yellow' }
             'relabel' { 'Yellow' }
+            'shelve'  { 'Yellow' }
             default   { 'DarkGray' }
         }
         Write-Host $line -ForegroundColor $colour
@@ -1117,6 +1175,20 @@ if ($Candidates) {
         $mRepos = ([regex]::Match($m.Reason, 'waits on a release now: (.+)$')).Groups[1].Value
         Write-Host "     #$($m.Number) has merged upstream and waits on a release now -- move it, in one step:" -ForegroundColor Yellow
         Write-Host "       claim-issue.ps1 $($m.Number) -Tag -Park awaiting-release-external -Reason `"$(Format-ForConsole -Text $mRepos)'s next release`"" -ForegroundColor Yellow
+    }
+    foreach ($s in @($sweepList | Where-Object { $_.Verdict -eq 'shelve' })) {
+        # NAMED, NOT CLOSED (#5029): this mode writes nothing. One gh call closes and comments, and a second
+        # sweep running it finds the issue closed and writes nothing more.
+        $sLabel = ([regex]::Match($s.Reason, "^label '([^']+)'")).Groups[1].Value
+        $sBody = Format-ShelveComment -Label $sLabel -Days ([int]$s.ShelveDays)
+        Write-Host "     #$($s.Number) has waited longer than $shelveDays days -- shelve it, the label stays:" -ForegroundColor Yellow
+        Write-Host "       gh issue close $($s.Number) --reason `"not planned`" --comment `"$sBody`"" -ForegroundColor Yellow
+    }
+    foreach ($r in $reopenList) {
+        $rLabel = ([regex]::Match($r.Reason, "^label '([^']+)'")).Groups[1].Value
+        Write-Host "     #$($r.Number) is shelved and waits on nothing any more -- reopen and unpark it, and it is free:" -ForegroundColor Yellow
+        Write-Host "       gh issue reopen $($r.Number) --comment `"Unshelved: what it waited on has cleared.`"" -ForegroundColor Yellow
+        Write-Host "       gh issue edit $($r.Number) --remove-label $rLabel" -ForegroundColor Yellow
     }
     if ($free.Count -gt 0) {
         # THE LOWEST NUMBER, NAMED RATHER THAN TAKEN. Oldest first is the only order six machines agree

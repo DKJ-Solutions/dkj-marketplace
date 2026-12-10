@@ -3320,6 +3320,82 @@ function Test-PublishedSince {
     return ($p -gt $s)
 }
 
+function Get-ShelveAfterDays {
+    <#
+        .SYNOPSIS
+            How many days a park waits on another party before -Candidates names it 'shelve' (#5029).
+    #>
+    return 6
+}
+
+function Get-ShelveLabels {
+    <#
+        .SYNOPSIS
+            The parking labels a long wait is shelved under: closed as not planned, the label kept (#5029).
+
+        .DESCRIPTION
+            ONLY A WAIT ON ANOTHER PARTY. An external event, a client or requester, another issue's or
+            repo's pull request, another repo's release, a recurrence. Such a wait can run for weeks, and
+            while it does the issue fills the open list with work nobody can do. Closed as not planned
+            with its label kept, it still waits, and #3494 already names that close as the sanctioned way
+            to stop a park cluttering the list.
+
+            THE -dev WAITS STAY OPEN: they are the owner's own queue, and github-issues-sweep-decisions
+            and -reviews read only open issues, so a shelved one would never be put to the owner again.
+            'awaiting-session-dev' is workable work. 'awaiting-release' stays open because cut-release
+            lists the OPEN issues under it as the work the cut unblocks.
+    #>
+    return @('awaiting-action-external', 'awaiting-decision-client', 'awaiting-review-client', 'awaiting-info-client',
+             'awaiting-pull', 'awaiting-pull-external', 'awaiting-release-external',
+             'awaiting-recurrences-first', 'awaiting-recurrences')
+}
+
+function Get-LabelAddedAt {
+    <#
+        .SYNOPSIS
+            When -Label was last added to an issue, out of its events (`gh api repos/<r>/issues/<n>/events`),
+            as the event's created_at; '' when no 'labeled' event names it.
+
+        .DESCRIPTION
+            THE LABEL EVENT, NOT THE PARKING COMMENT, dates a park for shelving (#5029): a park set at
+            filing or by hand has no comment, and an issue's own createdAt would shelve one filed a month ago
+            and parked yesterday. The LAST such event wins, since a label lifted and set again starts a new wait.
+    #>
+    param([AllowNull()][object[]]$Events = @(), [string]$Label = '')
+
+    $at = ''
+    foreach ($e in @($Events)) {
+        if (-not $e -or -not $e.PSObject.Properties['event'] -or "$($e.event)" -ne 'labeled') { continue }
+        $name = if ($e.PSObject.Properties['label'] -and $e.label -and $e.label.PSObject.Properties['name']) { "$($e.label.name)" } else { '' }
+        if ($name -ine $Label) { continue }
+        $c = $e.created_at
+        $at = if ($c -is [datetime]) { ([DateTimeOffset]$c).ToString('o') } elseif ($c) { [string]$c } else { $at }
+    }
+    return $at
+}
+
+function Get-ParkAgeDays {
+    <#
+        .SYNOPSIS
+            Whole days from -Since to -Now; -1 when -Since is unread, so an undated park is never shelved.
+    #>
+    param([string]$Since = '', [DateTimeOffset]$Now = [DateTimeOffset]::UtcNow)
+
+    $s = [DateTimeOffset]::MinValue
+    if (-not [DateTimeOffset]::TryParse($Since, [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$s)) { return -1 }
+    return [int][Math]::Floor(($Now - $s).TotalDays)
+}
+
+function Format-ShelveComment {
+    <#
+        .SYNOPSIS
+            The comment a shelve closes an issue with (#5029). Its first word is what the reopen half reads by eye.
+    #>
+    param([string]$Label = '', [int]$Days = 0)
+    return "Shelved: still parked as '$Label' after $Days days, so it is closed as not planned to keep the open list readable. The label stays, and it waits on as before: a sweep reopens it when what it waits on clears, or reopen it by hand."
+}
+
 function Get-OwnTagClaims {
     <#
         .SYNOPSIS

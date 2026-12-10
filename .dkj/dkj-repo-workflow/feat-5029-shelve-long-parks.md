@@ -39,21 +39,39 @@
 
 ### PLAN
 
+- Owner's request (December 10, 2026): a park waiting more than 6 days is closed as not planned, label kept, to keep the open list readable.
+- Defaults taken and reported: the age counts from the label event; only waits on another party shelve; a cleared wait reopens.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `claim-issue-lib.ps1`: `Get-ShelveLabels`, `Get-ShelveAfterDays`, `Get-LabelAddedAt`, `Get-ParkAgeDays`, `Format-ShelveComment`
+- [x] `claim-issue.ps1 -Candidates`: the `shelve` verdict, and `reopen` for a shelved issue whose wait cleared
+- [x] `github-issues-sweep` SKILL.md and candidates.md document both
+- [x] mirrors rebuilt with `build-shared-scripts.ps1`
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: 12 new asserts, 812 passed
+- [x] live `-Candidates` run on this tracker: #4799, parked exactly 6 days, stays `skipped`
+
 ### DEPLOY: feat/5029-shelve-long-parks
 
-**Score:**
+A sweep's step 1 (`claim-issue.ps1 -Candidates`) now names a park that has waited on another party for
+more than six days as `shelve`, with the line that closes it as not planned while keeping its
+`awaiting-*` label, so a long wait no longer fills the open list. A shelved issue whose wait has cleared
+reads `reopen`, judged exactly as an open park's `stale-park`
+([`candidates.md`](../../plugins/dkj-repo-workflow/skills/github-issues-sweep/candidates.md#a-long-wait----shelve-and-reopen),
+[#5029](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5029)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo owner running `github-issues-sweep` sees issues stuck on a client, an external event or another
+repo leave the open list after six days, and come back by themselves when an answerable wait clears.
+
+**Score:** 2
 
 #### Pull Request
 
-github-issues-sweep: shelve a park older than 6 days as not planned
-
+github-issues-sweep: shelve a park older than 6 days as not planned, and reopen it when the wait clears
