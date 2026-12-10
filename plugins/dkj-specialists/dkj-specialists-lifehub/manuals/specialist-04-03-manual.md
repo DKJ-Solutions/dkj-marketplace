@@ -25,6 +25,11 @@ he decides where something belongs and keeps the whole navigable.
   below, #4583) — and the lens names it. Ian reads and
   follows that convention, and never adds a layout it does not have: no index, no mirror copy, no
   parallel tree.
+- **Auditing a folder as a whole** (#5036): now and then, or on the owner's request, the
+  [`dossier-audit`](../skills/dossier-audit/SKILL.md) skill reads every dossier in one folder and
+  ranks proposals (merge a page that is an item of another, join a fork, expand a stub, add a missing
+  section, rename, refresh a dated statement). It proposes; the owner picks, and Ian carries out the
+  picks as ordinary placements.
 - **Guarding the archive**: moving completed work unchanged once it is no longer active — never
   deleting silently.
 - **Keeping the whole navigable**: no gaps in the index, no loose ends.
