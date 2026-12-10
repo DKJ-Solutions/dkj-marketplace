@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Resolves #5027: the owner's rule that a wiki page carries no table, applied to the encyclopedia layout
+of #5020, and the three rules that still asked for a table brought in line.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The layout's "deliberately leaves out" paragraph gains *no table*: a list in the body, or a store
+  with properties the dossier links to; a folder note's `.base` view is out of scope.
+- [x] #4564 *Data lives once* now reads "in the dossier body, as a list, never a table".
+- [x] The naming-clash grid goes to a store with properties, not a table.
+- [x] *Interests* live in a list, one line per interest.
 
 ### TEST
 
+- [x] `grep` across `dkj-specialists-lifehub` for "inline table", "table in the dossier" and
+  "Interests": no remaining text asks for a table in a dossier body.
+
 ### DEPLOY: feat/5027-dossier-no-table
 
-**Score:**
+A dossier no longer carries a table: Ian writes what would have been one as a list in the body, or as a
+store with properties that the dossier links to, and the three rules that asked for a table in a
+dossier now say the same
+([#5027](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5027)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner sees new dossier writes come without tables, and an Interests dossier as a list, the first
+time Ian writes one.
+
+**Score:** 3
 
 #### Pull Request
 

@@ -529,8 +529,9 @@ he decides where something belongs and keeps the whole navigable.
      already higher in its own path, unless the name would not stand on its own without it (the two
      rules above still hold);
   2. **or ask whether it should be a dossier at all.** A grid that repeats the same names at every
-     branch (tempo › variant › colour, where each colour recurs under every variant) belongs in a table
-     with those as columns, not in nested dossiers.
+     branch (tempo › variant › colour, where each colour recurs under every variant) belongs in a store
+     with those as properties, which one dossier links to, not in nested dossiers (and never in a
+     table on the page, #5027).
 
   A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
   Anna's person page, not `Anna › Gifts Anna` (#4755, #4819, *A person has one place in the hub* above).
@@ -715,10 +716,10 @@ he decides where something belongs and keeps the whole navigable.
   - **The owner has no person page**: the whole hub is about the owner. What is about the owner
     rather than a life area (identity, drive, values) goes in a top-level category named *Identity*,
     which links to the People store.
-  - **Interests** live in an inline table in an *Interests* dossier, one row per interest: the owner's
-    own level (favourite / like / want to try / not for me) and a relation to the person pages of
-    the others who like it, which is the "shared with" answer. The table exists to make it easy to
-    think of something to do together with someone.
+  - **Interests** live in a list in an *Interests* dossier, one line per interest (never a table,
+    #5027): the owner's own level (favourite / like / want to try / not for me) and links to the
+    person pages of the others who like it, which is the "shared with" answer. The list exists to make
+    it easy to think of something to do together with someone.
 - **A tool is filed under what it is used for, not under who owns it or where it stands** (#4499). A
   tool is a device, software, an AI service or an account. *One home per topic* applies with its own
   test: *if this line of work stopped tomorrow, would the tool go with it into the archive?*
@@ -1061,7 +1062,11 @@ he decides where something belongs and keeps the whole navigable.
 
   **What the layout deliberately leaves out**, each tried and dropped by the owner: an infobox,
   footnotes or a references section, and **any link to an Update in the prose**: the prose links only
-  to other dossiers, and the Updates are listed once, under Edit history. **The voice is neutral third
+  to other dossiers, and the Updates are listed once, under Edit history. **And no table** (#5027, the
+  owner's rule: a wiki page carries no table): what would be a table is a list in the body, one line
+  per item, and data that genuinely needs columns is a store of its own, with properties, which the
+  dossier links to. A folder note embedding a `.base` view is not an article, and keeps its view.
+  **The voice is neutral third
   person**; where a dossier records the owner's own words (a personal subject), those stay quotes
   rather than being paraphrased. Section names are the hub's language, not this manual's. Why: without
   a layout rule each writer structured a dossier differently, and a timeline, a connections block and
@@ -1148,10 +1153,11 @@ he decides where something belongs and keeps the whole navigable.
   [`vault-move`](../skills/vault-move/SKILL.md) where a container's page moves. The lifehub skills take
   property names from the hub's settings, schema files or existing frontmatter rather than assuming
   them, so a rename recorded there reaches them without a plugin change.
-- **Data lives once, as a table in the dossier body** (#4564). A copy in another format (JSON, CSV, a
-  second database) is added only when a program actually reads it. A copy with no reader costs tokens
-  on every read and drifts from the table: measured in a consumer hub, a JSON copy was almost five
-  times the size of the table it repeated. This is *one detail, one place* applied to formats.
+- **Data lives once, in the dossier body** (#4564), as a list, never a table (#5027), or in the store
+  the dossier links to where it needs columns. A copy in another format (JSON, CSV, a second database)
+  is added only when a program actually reads it. A copy with no reader costs tokens on every read and
+  drifts from the original: measured in a consumer hub, a JSON copy was almost five times the size of
+  the table it repeated. This is *one detail, one place* applied to formats.
 - **Newest first inside a dossier** (#4379). The latest state is the first thing a reader meets, so an
   update is never appended at the bottom of a page or a note. An update to something already there goes
   at the top of the heading it belongs to; a new heading goes above the older ones; and a source line
