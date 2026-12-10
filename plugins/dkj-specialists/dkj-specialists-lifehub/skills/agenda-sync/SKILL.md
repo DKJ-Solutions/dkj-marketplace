@@ -201,6 +201,8 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
   GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
   too**: [`hub-findings.md`](hub-findings.md) (#4724).
+- **A scheduled run skips its turn when the computer woke less than 15 minutes ago**, before it reads or
+  writes anything: [`fresh-wake.md`](fresh-wake.md) (#5023).
 - **Check Google before creating anything there**, birthdays from contacts included.
 - **Never resolve a signal yourself**: no moving, renaming or marking Vervallen because of step 4.
 
