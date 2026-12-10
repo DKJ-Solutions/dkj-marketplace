@@ -21,7 +21,7 @@ the next `obsidian-issues-sweep` does the work.
 ## 0. Read the settings first
 
 **It reads the same settings as `obsidian-issues-sweep`** (its step 0: where the Issues live, the status
-and reason values, the language), found as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says.
+and reason values, the issue language and the report language), found as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says.
 It has no settings note of its own. The one value it leans on most is the optional **question marker**
 those settings name: the words that open an owner's question in an issue body. Without it, the question
 is the paragraph `obsidian-issues-sweep` step 4 appended last to the issue's own text, above its logbook
@@ -59,7 +59,7 @@ sweep reads it as a choice, inside its hard limits.
 
 ## 3. Record each answer -- on the issue itself
 
-One line directly below the question, in the settings' language, opened by a **decision label** with
+One line directly below the question, in the settings' issue language, opened by a **decision label** with
 today's date (for example `**Besluit (<date>):**` in a Dutch hub, `**Decision (<date>):**` in an English
 one), then the answer. That line is what the next `obsidian-issues-sweep` reads as the owner's answer and
 carries out. In the vault it is one edit of the file, under the Issues schema where there is one
@@ -68,7 +68,7 @@ carries out. In the vault it is one edit of the file, under the Issues schema wh
 label off** (#4808): `obsidian-issues-sweep` step 4 added it with the question, and an answered question
 no longer waits on the owner.
 
-For **Drop it**, write the same line with *dropped* (in the settings' language) as the answer, and close the issue the way
+For **Drop it**, write the same line with *dropped* (in the settings' issue language) as the answer, and close the issue the way
 `obsidian-issues-sweep` step 3 closes one: the status to its closed value, the reason *not planned*, the
 closed date today. For **Not now**, write nothing.
 
@@ -80,6 +80,6 @@ closed date today. For **Not now**, write nothing.
 
 ## 4. Report
 
-Short, in the settings' language: the issues answered, dropped and left, with a clause for each one left
+Short, in the settings' report language: the issues answered, dropped and left, with a clause for each one left
 and why. Vault files are named by their readable path, never by their raw URI. An answered issue is
 picked up by the next `/obsidian-issues-sweep`, which is the natural next run.
