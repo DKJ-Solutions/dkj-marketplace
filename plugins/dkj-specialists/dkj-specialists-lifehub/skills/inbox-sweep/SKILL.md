@@ -137,7 +137,7 @@ delivery is over. After that it is *nothing lasting*.
    weak link or a link in the body alone is no subject.
    In a vault, a new row goes in its store's grouping subfolder where the settings name one; a new
    Update goes in `<folder>/<year>/` by default (*A store may declare a grouping*, Ian's manual, #4663,
-   #4670), and its file name begins with the day of its event datetime, `YYYY-MM-DD <what happened>` (#4782).
+   #4670), and its file name is what happened, without a date, `<what happened>.md`, the day going at the end only where that name is taken (#5008).
    **An Update carries the mail's time in its event-datetime property** (`Event date` by default; #4919,
    #4988, Ian's manual): the sent time of the mail it records, as local `"YYYY-MM-DDTHH:mm:ss"` in the
    hub's time zone; an Update for an event the mail announces takes that event's start instead, where
