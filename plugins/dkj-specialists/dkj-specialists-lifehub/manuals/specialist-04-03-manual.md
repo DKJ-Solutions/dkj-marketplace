@@ -1044,6 +1044,16 @@ he decides where something belongs and keeps the whole navigable.
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
   the writer holds it.
+- **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
+  its h1: a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
+  marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
+  `###` headings indented under their parent, in page order. The label is the hub's language, not
+  this manual's. A dossier with zero or one heading has none: a one-line contents list is noise.
+  **Whoever adds, renames or removes a heading updates the table of contents in the same turn.** The
+  heading text in a link drops markup and the characters a heading link cannot carry (`#`, `|`, `^`,
+  `[`, `]`). Why: in the consumer that asked for it, most dossiers have two or more headings, and the
+  long ones scrolled a lot before the reader knew what was in them; expanded, the reader sees at a
+  glance what the dossier holds, and the fold marker lets them close it.
 - **A dossier name is at most two words** (#4564). A hyphenated word or a closed compound counts as
   one (#4757). No subtitle after
   a dash: what the dossier is goes in its first sentence. It holds for child dossiers too. The name
