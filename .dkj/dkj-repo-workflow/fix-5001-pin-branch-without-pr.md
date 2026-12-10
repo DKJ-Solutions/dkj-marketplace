@@ -39,19 +39,42 @@
 
 ### PLAN
 
+Issue #5001: step 2b of `update-plugins.ps1` (#4941) skipped any existing `fix/asana-scripts-pin-X-Y-Z`
+branch with "an earlier run's PR for this pin is likely still open". Measured on December 9, 2026, that
+branch had no PR at all: an earlier run committed the pin move and stopped before `ship-pr`, and every
+later run skipped it under a `0 failed` receipt. The repair asks GitHub before choosing the line, as
+the issue proposes. Why the first run stopped is still inferred, so it is not part of this branch.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/task/update-plugins.ps1` and its plugin mirror: an existing pin branch is checked with
+  `gh pr list --head <branch> --state all`. An open PR keeps the skip and names the PR. No PR, or one
+  closed unmerged, is a `failed` outcome that names how to finish the branch. A merged PR whose pin
+  still reads behind is also `failed`. When GitHub cannot be asked, the step skips with the reason.
+- [x] `scripts/tests/update-plugins.tests.ps1`: a `gh.cmd` double, with cases 35 (open PR), 35b (no PR),
+  35c (closed PR) and 35d (gh unreadable).
+- [x] `scripts/tests/native-capture.tests.ps1`: the bounded-capture count moved 141 -> 142 for the new
+  `$prRead`, audited in its comment.
 
 ### TEST
 
+- [x] `update-plugins.tests.ps1`: 237 pass, 0 fail. `native-capture.tests.ps1`: 360 pass, 0 fail.
+
 ### DEPLOY: fix/5001-pin-branch-without-pr
 
-**Score:**
+`update-plugins` step 2b no longer assumes that an existing Asana scripts-pin branch has an open PR. It
+asks GitHub first (#5001). An open PR is still skipped, now by number. A branch with no PR, or with a
+PR closed unmerged, now fails the run and names how to finish it, where it used to be skipped as
+"likely still open" while the pin stayed behind under a clean receipt.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store maintainer whose earlier `update-plugins` run stopped halfway is now told to finish the pin
+branch, rather than having the pin silently stay a release behind.
+
+**Score:** 2
 
 #### Pull Request
 
