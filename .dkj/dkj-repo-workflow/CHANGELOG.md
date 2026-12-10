@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**10 / 11 minor entries** <!-- pending-tally -->
+**11 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5021-dossier-event-list-rule · 20261210-143534Z
+
+Ian's manual no longer contradicts itself on a dossier's shape: the old rule that a dossier body is a
+dated event list (#4394) is retired in favour of the encyclopedia layout (#5020), and what still stood
+of it is kept, so extensive material still goes to the long-form folder with a one-sentence conclusion
+and a link, and the History prose is still written super compact
+([#5021](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5021)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner whose Ian wrote dossiers as dated lists sees new writes follow the article layout instead,
+which they only notice once somebody points it out.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: narrow the #4394 event-list rule to the encyclopedia layout
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5025](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5025)
+
+---
 
 ### DEPLOY: feat/5020-dossier-encyclopedia-layout · 20261210-135516Z
 
