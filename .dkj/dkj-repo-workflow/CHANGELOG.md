@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5017-dossier-table-of-contents · 20261210-114209Z
+
+Ian's manual (lifehub team, specialist 04-03) now asks that a dossier with two or more `##` headings
+carries a table of contents directly under its h1: an `[!abstract]+` callout (expanded, foldable) with
+a same-note heading link per heading, `###` indented, updated whenever a heading changes. A dossier
+with zero or one heading carries none.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner opening a long dossier sees what it holds at the top of the page instead of scrolling
+first. The consumer's local bridge in its dossier schema can go once this release lands.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian's manual: a dossier with two or more headings carries a table of contents
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5019](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5019)
+
+---
 
 ### DEPLOY: feat/5016-dossier-running-narrative · 20261210-112823Z
 
