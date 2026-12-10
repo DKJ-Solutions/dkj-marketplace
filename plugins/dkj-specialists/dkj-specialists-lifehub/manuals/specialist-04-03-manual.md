@@ -951,9 +951,10 @@ he decides where something belongs and keeps the whole navigable.
   - **And the dossier body's narrative is rewritten as a running story** (#5016), in the same step as
     the trail line and the Summary. The body's narrative section (a heading such as *The story so far*;
     the hub's own wording) is retold as prose: how it started, what changed and why, and where it
-    stands now, ending on the current state. **Each event in it links the Update it comes from**, a
-    wikilink with readable text, so the story and the timeline stay connected: the Update keeps the
-    detail, the narrative keeps the thread. The Summary stays the back cover; the history it may not
+    stands now, ending on the current state. **The prose links no Update** (#5020, replacing the
+    Update link per event this rule first asked for): the Updates are listed once, in the edit-history
+    section at the end of the page, so the Update keeps the detail and the narrative keeps the thread
+    without the two repeating each other. The Summary stays the back cover; the history it may not
     carry is exactly what the narrative carries. Lasting facts keep their own sections, unchanged, and
     the narrative is no change log either: it retells, it does not list. The page is recounted
     afterwards with [`dossier-wordcount`](../skills/dossier-wordcount/SKILL.md). Why: the Summary rule
@@ -1044,8 +1045,29 @@ he decides where something belongs and keeps the whole navigable.
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
   the writer holds it.
+- **A dossier is laid out like an encyclopedia article** (#5020, the owner's decision after two
+  example dossiers were iterated until the form was fixed), in this order:
+  1. **The h1** is the dossier's name.
+  2. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is, in
+     neutral third person. It opens the article and is no copy of the `Summary` property, which stays
+     the back cover.
+  3. **The table of contents**, right after the lead (the rule below).
+  4. **The body sections** (`##`, with `###` sub-sections where useful), chosen per subject. A story or
+     a thing with a past gets a **History** section: the running narrative of #5016.
+  5. **See also** (`##`): links to related dossiers or notes, each with a short clause on why it is
+     related. It replaces any free-form "connections" block.
+  6. **Edit history** (`##`): the trail lines of #5006 (*A log leaves a trail line in its subject*),
+     always last; its heading is the hub's word for *edit history*.
+
+  **What the layout deliberately leaves out**, each tried and dropped by the owner: an infobox,
+  footnotes or a references section, and **any link to an Update in the prose**: the prose links only
+  to other dossiers, and the Updates are listed once, under Edit history. **The voice is neutral third
+  person**; where a dossier records the owner's own words (a personal subject), those stay quotes
+  rather than being paraphrased. Section names are the hub's language, not this manual's. Why: without
+  a layout rule each writer structured a dossier differently, and a timeline, a connections block and
+  history prose ended up repeating each other.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
-  its h1: a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
+  its lead (#5020; under the h1 where a dossier has no lead yet): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
   `###` headings indented under their parent, in page order. The label is the hub's language, not
   this manual's. A dossier with zero or one heading has none: a one-line contents list is noise.
