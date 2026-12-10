@@ -41,17 +41,33 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-issues-sweep`: the settings list names `<title>.md` as the default file-name pattern
+  plus the number and id properties; the new-issue step reads the next number from the number
+  property, never from a file name, sets both properties, and on a name collision in the year folder
+  appends the id, `<title> (<prefix>-<n>).md`, with why the number left the name.
+- [~] Ian's manual: dropped, a search finds no passage there that names a new hub issue file after its
+  number; the naming rule lives in the sweep skill alone.
 
 ### TEST
 
+- [x] Docs only: the diff was read against the issue's ask line by line; no script or test parses a hub
+  issue's number from its file name. `ship-pr` runs the integrity gate and the suites.
+
 ### DEPLOY: feat/5009-hub-issue-name-no-number
 
-**Score:**
+In a vault hub, a new issue's file name no longer starts with its number: the default pattern is
+`<title>.md`, and the number lives in the `Number` and `id` properties (#5009). `obsidian-issues-sweep`
+takes the next number from the number property, never from a file name, and appends the id where a
+title is already taken in its year folder.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner reads issue titles without a number in front in the Issues base, which already shows
+the id and sorts on the number. A hub that keeps the old pattern in its settings keeps working.
+
+**Score:** 2
 
 #### Pull Request
 

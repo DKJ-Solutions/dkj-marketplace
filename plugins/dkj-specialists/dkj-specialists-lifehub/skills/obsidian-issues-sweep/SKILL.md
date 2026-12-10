@@ -29,8 +29,10 @@ instead**: `notion-issues-sweep` in place of `obsidian-issues-sweep`, under the 
 and the Notion title, and the report says once that the settings should be renamed (#4697). It names:
 
 - **where the Issues live**: the Notion **Issues** database and the **view** that shows its open rows,
-  *or* the vault **folder** that holds one file per issue, and the file-name pattern
-  (`<prefix>-<n> <title>.md`, say);
+  *or* the vault **folder** that holds one file per issue, the file-name pattern (`<title>.md` by
+  default, #5009; an older hub may still say `<prefix>-<n> <title>.md`), and in the vault the
+  **number property** (`Number` by default) and the **id property** (`id` by default, `<prefix>-<n>`)
+  every issue file carries;
 - the properties an issue is closed with: the **status** (and its open and closed values), the
   **reason** (with its values for *fixed*, *not planned* and *duplicate*) and the **closed date**, plus,
   for a new issue, the **opened date**;
@@ -152,10 +154,18 @@ Name the specialist per issue.
 
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the
-vault a new issue is **a new file with the next number**: one higher than the highest number in the
-Issues folder and its subfolders as deep as the store's grouping goes, closed files counted, so a grouped store never hands out a
-number twice. It is named by the settings' pattern from the number and the title alone (no `/`, `\` or
-`..` in the name), with the same frontmatter keys, the status open and the opened date today. **Where
+vault a new issue is **a new file with the next number**: one higher than the highest value of the
+**number property** across the Issues folder and its subfolders as deep as the store's grouping goes,
+closed files counted, so a grouped store never hands out a number twice. **The number is read from that
+property, never parsed out of a file name** (#5009): with the default pattern `<title>.md` there is no
+number in the name, and the number lives only in the number and id properties, both set on the new file.
+It is named by the settings' pattern from the title (and the number, where an older pattern still
+carries it) alone, with no `/`, `\` or `..` in the name; **where that name already exists in its year
+folder, the id goes at the end**, `<title> (<prefix>-<n>).md`. It carries the same frontmatter keys, the
+status open and the opened date today. Why the number left the name: it was there so a file explorer
+would list issues from old to new, but a hub reads its Issues store through its base, which shows the id
+as a column and sorts on the number property; the prefix bought no order and made the title harder to
+read. **Where
 the settings declare a grouping for the Issues store it goes in that subfolder**, made when missing,
 and otherwise flat in the Issues folder (*A store may declare a grouping*, Ian's manual, #4670, #4695).
 The expected grouping is **the year of the opened date**: it never changes, so closing an issue never
