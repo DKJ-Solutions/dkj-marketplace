@@ -132,6 +132,8 @@ try {
         'both ways out are printed -- the check does not pick one of the two accounts for the reader'
     Assert-True ($r.Out -match 'GH_CONFIG_DIR' -and $r.Out -match 'includeIf' -and $r.Out -match 'no --global') `
         'both ways out are PER FOLDER (#4961) -- a machine working in two accounts at once can end the report'
+    Assert-True ($r.Out -match 'gh auth login --insecure-storage' -and $r.Out -match 'keyring') `
+        'option 1 logs in with --insecure-storage and says why (#5003) -- a keyring login switches the whole machine'
     Assert-True ($r.Out -notmatch 'gh auth switch\s*$' -and $r.Out -notmatch "The claim rule writes the WRONG account") `
         'the stale reasoning is gone: claim-issue already claims by name (#1315), so the report no longer says it does not'
     Assert-True ($r.Out -match 'construction') `
