@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**0 / 3 patch entries** <!-- pending-tally -->
+**1 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5036-dossier-audit-skill · 20261210-213801Z
+
+A life hub's dossiers get a periodic editorial review: the new `dossier-audit` skill reads a vault folder
+of dossiers as a whole and lists stubs that are really an item of another page, year-split forks,
+oversized pages, missing required sections, mixed title patterns and dated or stale statements. Ian
+ranks them as proposals; nothing is written until the owner picks.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A lifehub owner can now ask for one pass over a whole folder and get the clean-up list a manual
+editorial round took a session to produce.
+
+**Score:** 3
+
+#### Pull Request
+
+A lifehub dossier-audit skill reviews a folder of dossiers as a whole
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5039](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5039)
+
+---
 
 ### DEPLOY: feat/5034-retire-business-target · 20261210-200847Z
 
