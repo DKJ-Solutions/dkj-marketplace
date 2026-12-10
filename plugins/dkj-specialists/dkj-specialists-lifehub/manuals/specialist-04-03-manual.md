@@ -1019,13 +1019,14 @@ he decides where something belongs and keeps the whole navigable.
   - **Every table view a specialist creates in a vault carries `limit: 100`** (#4969, the owner's
     standing rule of 2026-12-09), in a `.base` file and in a `base` code block alike, set under
     `- type: table`.
-- **A dossier is a record of moments in time** (#4394). It reads as an event list: under the status
-  line, dated entries, each one what happened or what was decided, in the order #4379 sets. Every entry
-  is written super compact and to the point: the fact, the date, the consequence, and no background
-  essay. **Extensive material does not go into the hub**: research, test rounds, comparisons, or
-  anything else that needs a detailed approach is stored as a document in the owner's long-form folder
-  (the hub's settings page or lens names it, typically in a synced cloud store, never this public plugin). The
-  dossier then gets one dated entry with its conclusion in a sentence and a link to that document.
+- **Extensive material does not go into the hub** (#4394, narrowed by #5021): research, test rounds,
+  comparisons, or anything else that needs a detailed approach is stored as a document in the owner's
+  long-form folder (the hub's settings page or lens names it, typically in a synced cloud store, never
+  this public plugin). The dossier then states its conclusion in one sentence, in the section of the
+  encyclopedia layout below where it belongs, with a link to that document. **The History prose is
+  written super compact and to the point**: the fact, the date, the consequence, and no background
+  essay. The event-list shape #4394 first gave the body (dated entries under the status line) is
+  retired: the layout below is the dossier's shape, and its dated list is the Edit history (#5021).
 - **A write into a dossier ends with its word count** (#4371). After the last change to a dossier's
   page body, recount it and update its word-count property in the same step, through the
   [`dossier-wordcount`](../skills/dossier-wordcount/SKILL.md) skill. Without a shell the count is named
