@@ -39,19 +39,37 @@
 
 ### PLAN
 
+Inbound #5017: a consumer hub's owner asked for a table of contents in every dossier. Add the rule to
+Ian's manual (specialist 04-03), in the dossier layout rules. The issue's last comment supersedes the
+proposal's fold state: expanded by default but foldable (`[!abstract]+`), so the rule takes that form.
+Doc-only, so the small-change lane.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Added *A dossier with two or more `##` headings carries a table of contents* to
+  `plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md`, after the
+  em-dash rule: the `[!abstract]+` callout under the h1, one same-note heading link per `##`, `###`
+  indented, none for zero or one heading, kept current in the same turn as a heading change.
 
 ### TEST
 
+- [x] Doc-only change; the plugin-integrity gate and the suites run in `ship-pr`.
+
 ### DEPLOY: feat/5017-dossier-table-of-contents
 
-**Score:**
+Ian's manual (lifehub team, specialist 04-03) now asks that a dossier with two or more `##` headings
+carries a table of contents directly under its h1: an `[!abstract]+` callout (expanded, foldable) with
+a same-note heading link per heading, `###` indented, updated whenever a heading changes. A dossier
+with zero or one heading carries none.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner opening a long dossier sees what it holds at the top of the page instead of scrolling
+first. The consumer's local bridge in its dossier schema can go once this release lands.
+
+**Score:** 3
 
 #### Pull Request
 
