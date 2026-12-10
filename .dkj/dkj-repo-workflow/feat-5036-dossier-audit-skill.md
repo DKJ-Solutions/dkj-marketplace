@@ -58,7 +58,9 @@ by its syntax tree, so there is no second counting rule (#4481).
 
 ### TEST
 
-- [x] `scripts/tests/dossier-audit.tests.ps1` (24 asserts, green), registered in `suite-groups.json`
+- [x] `scripts/tests/dossier-audit.tests.ps1` (28 asserts, green), registered in `suite-groups.json`
+- [x] Review (code, security, copy edit): an impossible trail date no longer stops the audit, a version
+      number is no date, a file under a junction is not read; each has an assert
 - [x] `check-plugin-integrity.ps1`: 0 errors
 
 ### DEPLOY: feat/5036-dossier-audit-skill

@@ -107,6 +107,19 @@ try {
     $d0 = Invoke-Audit @('-Folder', $tmp, '-Depth', '0', '-SkipProperty', 'Task')
     Assert-Line $d0 "dossier-audit: 7 dossier(s) read under '$($tmp.TrimEnd('\'))'." '-Depth 0 leaves subfolders out'
 
+    # Review fixes: an impossible trail date, a version number, a junction out of the folder.
+    $edge = Join-Path $tmp 'edge'
+    $outside = Join-Path $tmp 'outside'
+    Write-Fixture $edge 'Typo.md' "---`nSummary: version 1.2.10 shipped`nStatus: Waiting`n---`n## Logbook`n- 2026-13-45 broken line`n- 2026-11-01 fine line`n"
+    Write-Fixture $outside 'Elsewhere.md' "x"
+    & cmd /c mklink /J "$(Join-Path $edge 'linked')" "$outside" | Out-Null
+    $e = Invoke-Audit @('-Folder', $edge, '-WaitingStatus', 'Waiting', '-StaleDays', '1', '-Today', '2026-12-10')
+    Assert-True ($e.Code -eq 0) 'an impossible trail date does not stop the audit' ($e.Lines -join ' | ')
+    Assert-Line $e "dated: Typo -- status 'Waiting' unchanged for 39 days (newest trail line 2026-11-01)" 'an impossible trail date is skipped, the valid one ages the status'
+    Assert-NoLine $e '^dated: Typo -- Summary' 'a version number in the Summary is no date'
+    Assert-Line $e "dossier-audit: 1 dossier(s) read under '$edge'." 'a file under a junction is not read'
+    & cmd /c rmdir "$(Join-Path $edge 'linked')" | Out-Null
+    Remove-Item -LiteralPath $edge, $outside -Recurse -Force
     # Refusals.
     $rel = Invoke-Audit @('-Folder', 'relative\path')
     Assert-True ($rel.Code -eq 1 -and ($rel.Lines -join ' ') -match 'REFUSED.*absolute') 'a relative folder is refused' ($rel.Lines -join ' | ')

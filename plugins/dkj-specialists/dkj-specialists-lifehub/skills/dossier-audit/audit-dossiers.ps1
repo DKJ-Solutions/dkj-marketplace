@@ -189,13 +189,26 @@ function Get-PhraseCount {
     return [regex]::Matches($Text, '(?<![\p{L}\p{N}])' + [regex]::Escape($Phrase) + '(?![\p{L}\p{N}])', 'IgnoreCase').Count
 }
 
+function Test-UnderReparsePoint {
+    param([string]$Path)
+    $item = Get-Item -LiteralPath $Path -Force
+    while ($item -and $item.FullName.TrimEnd('\', '/') -ne $Folder) {
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $true }
+        $item = if ($item -is [IO.FileInfo]) { $item.Directory } else { $item.Parent }
+    }
+    return $false
+}
+
 # --- read the folder -----------------------------------------------------------------------------
+# Get-ChildItem -Recurse follows a junction or a symlinked folder on 5.1, so a file under one is left out:
+# the audit reads this folder and nothing a link inside it points at.
 $files = Get-ChildItem -LiteralPath $Folder -Filter '*.md' -File -Recurse | Where-Object {
     $rel = $_.FullName.Substring($Folder.Length + 1)
     $parts = $rel -split '[\\/]'
     $_.Name -ne '_rules.md' -and
     -not ($parts | Where-Object { $_.StartsWith('.') }) -and
-    ($Depth -lt 0 -or ($parts.Count - 1) -le $Depth)
+    ($Depth -lt 0 -or ($parts.Count - 1) -le $Depth) -and
+    -not (Test-UnderReparsePoint -Path $_.FullName)
 } | Sort-Object FullName
 
 $dossiers = New-Object System.Collections.Generic.List[object]
@@ -209,8 +222,9 @@ foreach ($f in $files) {
     $logKey = $headings | Where-Object { $_ -ieq $LogbookHeading } | Select-Object -First 1
     if ($logKey) {
         foreach ($l in $sections[$logKey]) {
-            if ($l -match '^\s*[-*+]\s+(\d{4}-\d{2}-\d{2})') {
-                $d = [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+            $d = [datetime]::MinValue
+            # An impossible date (a typo such as 2026-13-45) is skipped, never a crash of the whole audit.
+            if ($l -match '^\s*[-*+]\s+(\d{4}-\d{2}-\d{2})' -and [datetime]::TryParseExact($Matches[1], 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$d)) {
                 if (-not $newest -or $d -gt $newest) { $newest = $d }
             }
         }
@@ -318,7 +332,8 @@ if ($dossiers.Count) {
 }
 
 # --- 6. dated statements ------------------------------------------------------------------------
-$dateRx = '(?<!\d)(?:\d{4}-\d{2}-\d{2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})(?!\d)'
+# The day-first form needs a four-digit year, so a version number such as 1.2.10 is no date.
+$dateRx = '(?<!\d|\d\.)(?:\d{4}-\d{2}-\d{2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})(?!\d|\.\d)'
 foreach ($d in $dossiers) {
     $summaryKey = $d.Props.Keys | Where-Object { $_ -ieq $SummaryProperty } | Select-Object -First 1
     if ($summaryKey) {
