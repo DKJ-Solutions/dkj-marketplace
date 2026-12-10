@@ -82,5 +82,3 @@ editorial round took a session to produce.
 #### Pull Request
 
 A lifehub dossier-audit skill reviews a folder of dossiers as a whole
-
-Plugins: dkj-specialists-lifehub
