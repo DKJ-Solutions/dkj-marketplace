@@ -39,19 +39,43 @@
 
 ### PLAN
 
+Inbound #5020: a consumer hub's owner fixed the dossier layout as an encyclopedia article. Add the
+layout rule to Ian's manual (specialist 04-03) and bring the two rules it touches into line: the
+table of contents (#5017) now sits under the lead, not the h1, and the running narrative (#5016) no
+longer links an Update per event, because the new layout lists Updates once, under Edit history.
+Doc-only, so the small-change lane.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Added *A dossier is laid out like an encyclopedia article* to
+  `plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md`, before the
+  table-of-contents rule: h1, lead, contents, body sections (History for a story), See also, Edit
+  history last; no infobox, no footnotes or references, no Update link in the prose; neutral third
+  person, the owner's own words kept as quotes.
+- [x] The table-of-contents rule (#5017) now places the callout under the lead.
+- [x] The running-narrative rule (#5016) drops its Update link per event, naming #5020 as the reason.
 
 ### TEST
 
+- [x] Doc-only change; the plugin-integrity gate and the suites run in `ship-pr`.
+
 ### DEPLOY: feat/5020-dossier-encyclopedia-layout
 
-**Score:**
+Ian's manual (lifehub team, specialist 04-03) now lays a dossier out like an encyclopedia article:
+the name as h1, a one-paragraph lead in neutral third person, the table of contents, the body sections
+(a History section for a story), See also with a clause per link, and the edit history (the trail
+lines) last. It has no infobox, no footnotes and no Update links in the prose. The table of contents
+moves to just under the lead, and the running narrative no longer links an Update per event.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner gets every dossier in one recognisable shape, and the timeline, connections block and
+history prose stop repeating each other. A writer who linked Updates in the narrative stops doing so.
+The consumer's local bridge in its dossier schema can go once this release lands.
+
+**Score:** 3
 
 #### Pull Request
 
