@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5014-status-carries-outcome · 20261210-110304Z
+
+`obsidian-issues-sweep` can close an issue with a status that carries the outcome and no reason
+property (#5014): the settings name one closed value per outcome (`Closed value fixed`, `Closed value
+not planned`, `Closed value duplicate`), and the sweep writes only the status. Whether an issue is open
+is read as its status equalling the open value, so any number of closed values works.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner who wants the status to read `Open`, `Done` or `Not planned`, the way GitHub shows it,
+drops the reason property from the sweep's settings and names a closed value per outcome instead.
+
+**Score:** 2
+
+#### Pull Request
+
+obsidian-issues-sweep: close with a status that carries the outcome
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5015](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5015)
+
+---
 
 ### DEPLOY: feat/5012-issue-and-report-language · 20261210-104329Z
 
