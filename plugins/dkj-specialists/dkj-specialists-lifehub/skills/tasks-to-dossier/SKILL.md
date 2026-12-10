@@ -59,7 +59,7 @@ default) is set to the moment of the move, the location property (`Location` by 
 Every other field is kept, while the card's `Dossier` is moved into `About`. **The log note always
 names its subject in `About`** (required, never empty), here the card's dossier, so it never lands
 subject-less (#4980, #4986, *Every Update names its subject in `About`*, Ian's manual). **Where the store has an origin
-property, the moved note's origin is its own skill name, `tasks-to-dossier`** (#4985, Ian's manual). **No line is written
+property, the moved note's origin is its own skill name, `tasks-to-dossier`** (#4985, Ian's manual). **The moved note also leaves one trail line under `## Logbook` in every note of its `About`** (*A log leaves a trail line in its subject*, Ian's manual, #5006). **No other line is written
 on the story or dossier**: steps 3.1 to 3.3 and 3.5 and the container rule do not run, there is no
 processed-box bookkeeping on a dossier, and the book, `Order` and archive-folder moves of step 3.4 do not
 apply. A destination that exists is reported and the card stays. The hard limits below hold, the move

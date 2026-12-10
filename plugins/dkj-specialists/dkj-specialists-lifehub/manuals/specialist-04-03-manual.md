@@ -756,7 +756,8 @@ he decides where something belongs and keeps the whole navigable.
   turns a finding into a card) also writes one action Update for that event in the same step: titled
   *task added: \<card title\>* in the hub's own language, its event datetime the moment the card was created,
   with its received and origin properties filled (the Update rules below), and its subject the card itself in
-  `About` (#4986), by its full path in a vault. When `tasks-to-dossier` later moves the card, it moves
+  `About` (#4986), by its full path in a vault, and a trail line in the card (*A log leaves a trail line
+  in its subject*, #5006). When `tasks-to-dossier` later moves the card, it moves
   through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
   moment the card is finished, while a separate Update keeps it on the timeline.
@@ -856,7 +857,8 @@ he decides where something belongs and keeps the whole navigable.
     "hub issue" from where `About` points, the Issues folder, never from a property of its own.
     [`vault-check`](../skills/vault-check/SKILL.md) reports a note without a subject. Why: one column in
     the log table points at the note the entry is about, instead of a column per kind of note, and a
-    note without a subject shows on no Logbook table, so it drops out of the owner's timeline.
+    note without a subject gets no trail line (*A log leaves a trail line in its subject*), so it drops out
+    of the owner's timeline.
   - **An Update carries the time of day whenever its source has one, inside its event-datetime
     property** (#4919, #4974, #4988, the owner's decision of 2026-12-09). The updates store has one
     **event-datetime** property (type `datetime` in a vault, `Event date` by default; the name is the
@@ -916,7 +918,8 @@ he decides where something belongs and keeps the whole navigable.
     links the issue's own note or row (#4986). Whoever **closes** the issue writes an action Update in the
     same step, which links the **same** issue in `About` (never the Issues store's view or `.base` file)
     and names it in its text with what was done. **The note hangs only on the issue** in `About`, so it
-    stays out of every dossier's Logbook table. A hub's Logbook view derives its kind column from where
+    stays out of every dossier's trail lines. Each note also leaves a trail line in the issue (*A log
+    leaves a trail line in its subject*). A hub's Logbook view derives its kind column from where
     `About` points, the Issues folder (in a consumer hub it reads *Obsidian issue*). Both notes follow the Update rules
     above (event date, received at, location, file name). Why: a hub issue was the one change to the hub that left no
     line in its Logbook, so the owner's timeline showed neither when a problem was seen nor when it was
@@ -968,51 +971,35 @@ he decides where something belongs and keeps the whole navigable.
     Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
     problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
     small-model check over a prose rule a session had skipped; with `stop_hook_active` the hook lets the turn end.
-  - **In a vault, every story page shows its own Logbook as a table in a `base` code block** (#4920,
-    #4969): a story (a page with a status, not a container) carries, under its chapters table, a
-    logbook heading with a fenced `base` block that lists every note in the updates store's folder
-    linking to the page, newest first, with when (date and time), name and kind. The block filters on
-    the page it sits in, so Ian adds the section when he places a story, and **no `Logbook` list
-    property is kept on the page**: a row's own `About` field is the relation (#4986), and a list beside it was
-    a second copy that had to be kept in sync and left a note unreachable where a link was missed.
-    A new story gets the heading and the block, never an empty list property:
+  - **A log leaves a trail line in its subject** (#5006, replacing the embedded `base` table of #4920,
+    #4969): whoever writes a Logbook entry also adds **one fixed line**, in the same turn, to **every
+    note in its `About`**, under the heading `## Logbook`, newest first:
 
-    ```yaml
-    filters:
-      and:
-        - file.inFolder("<updates folder>")
-        - file.hasLink(this.file)
-    formulas:
-      When: date(note.<date>).format("YYYY-MM-DD") + if(note.<time>, " " + list(note.<time>)[0], "")
-    views:
-      - type: table
-        name: <view>
-        limit: 100
-        order: [formula.When, file.name, <type>]
-        sort:
-          - property: formula.When
-            direction: DESC
+    ```
+    - <YYYY-MM-DD> · <Type> · <what happened> ([[<path of the log>|log]])
     ```
 
-    The heading, view, folder and field names are the hub's, read from its schema file. It is a code
-    block, not an embed of the store's `.base`, because a `file.hasLink(this.file)` view in an embedded
-    `.base` renders empty on another page (above). **A vault check that compares a page's text
-    leaves a `base` block out**: it is a view, so adding or changing one is no content change that owes
-    a logbook entry (a consumer hub's check counted it, and reported pages "changed without a logbook
-    entry" until it stopped). Measured in a consumer hub: a list property beside the table was a bare
-    list of names with no time or kind, and the owner found the table much clearer (#4969). Earlier,
-    the owner expected a new payslip at the top of its story, but no page embedded its own log (the
-    base had only all-rows and per-year views), so the log kept filling nowhere the owner works.
-  - **In a vault, a hub issue shows its own Logbook notes the same way, as its last section** (#4992,
-    the owner's decision of 2026-12-09). Whoever **creates** a hub issue note (a session,
-    `obsidian-issues-sweep`, an unattended routine filing a finding) ends it with the same logbook
-    heading and `base` block a story carries (above), so every Logbook note whose `About` links the
-    issue (*Opening a hub issue writes a Logbook note*) shows on the issue itself. **That section stays
-    last**: whoever adds text to the issue later (a status or observation line, an owner's question, a
-    decision line, the closing line) writes it **above** the logbook heading, never below the block.
-    **No hand-written list of logs is kept in an issue**: the block is the list. Why: several Logbook
-    notes can point at one hub issue (#4975, #4986), yet opening the issue showed none of them, while a
-    story page already solved that with this block.
+    The date is the entry's event datetime (`Event date` by default), date only; the kind is its `Type`,
+    or the kind its fields reveal (task, purchase, payslip, moment). The heading and field names are the
+    hub's, read from its schema file. **The heading is created with the first line**: a note with no
+    logs carries no `## Logbook` heading and no empty table or block. Every writer of Logbook entries
+    does this (Ian and the skills that write them), and a story, a dossier and a hub issue alike get it.
+    **A written line stays when the log is gone**: only its `log` link then goes dead, so a dead
+    `|log]]` link in a `## Logbook` section is expected, never a defect to repair by deleting the line.
+    A move through `vault-move`, which rewrites wikilinks, still updates the path. **A vault check that
+    compares a page's text leaves the `## Logbook` section out**: a trail line is no content change
+    that owes a logbook entry. Why: the owner wants a note to keep its own record that something
+    changed it, and on what date, independent of the log. The embedded `base` table queried the logs
+    that still existed, so removing or moving a log made the trace vanish from the note (a list
+    property beside it, before that, was a second copy that fell out of sync, #4986).
+  - **In a vault, a hub issue keeps its trail lines as its last section** (#4992, #5006, the owner's
+    decision of 2026-12-09). The `## Logbook` section of a hub issue (*A log leaves a trail line in its
+    subject*) holds a line for every Logbook note whose `About` links the issue (*Opening a hub issue
+    writes a Logbook note*). **That section stays last**: whoever adds text to the issue later (a
+    status or observation line, an owner's question, a decision line, the closing line) writes it
+    **above** the `## Logbook` heading, never below it. **No hand-written list besides the trail
+    lines is kept in an issue.** Why: several Logbook notes can point at one hub issue (#4975, #4986),
+    and the issue itself has to show them.
   - **Every table view a specialist creates in a vault carries `limit: 100`** (#4969, the owner's
     standing rule of 2026-12-09), in a `.base` file and in a `base` code block alike, set under
     `- type: table`.

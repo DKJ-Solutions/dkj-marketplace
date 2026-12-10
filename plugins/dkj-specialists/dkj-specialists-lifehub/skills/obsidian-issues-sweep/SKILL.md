@@ -139,14 +139,16 @@ Name the specialist per issue.
    was changed, or for *not planned* and *duplicate*, why (and which issue it duplicates). In Notion
    these are the row's properties and page body; **in the vault it is one edit of the file**: the three
    frontmatter keys, and the line appended at the end of the issue's own text, **above** its logbook
-   heading where it has one, so the Logbook table stays the last section (#4992, Ian's manual). A vault write, this edit or a new issue file, is made under the Issues database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
+   heading where it has one, so the Logbook section stays last (#4992, Ian's manual). A vault write, this edit or a new issue file, is made under the Issues database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 4. **Write the closing Logbook note** in the same step, where the hub keeps an updates store (#4975,
    *Opening a hub issue writes a Logbook note*, Ian's manual): an action Update whose event datetime (`Event date` by default) and received property (`Received at` by default) are both now, in the form Ian's manual gives (#4988), whose `About`
    links this issue (#4986) and whose text names it with what was done. An issue
    closed as *not planned* or *duplicate* gets one too, saying why. Every Logbook note this sweep
    writes fills the origin property, where the store has one, with its own skill name,
    `obsidian-issues-sweep` (#4985, Ian's manual), and the location property, where the log folder's notes
-   have one, with the Logbook subfolder's value (#4990, Ian's manual).
+   have one, with the Logbook subfolder's value (#4990, Ian's manual). **It also adds the trail line
+   under `## Logbook` at the end of this issue's note**, in the same step (*A log leaves a trail line in
+   its subject*, Ian's manual, #5006).
 
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the
@@ -160,9 +162,8 @@ The expected grouping is **the year of the opened date**: it never changes, so c
 moves its file. A close moves a file only when it changes the declared grouping field itself, and then
 by the manual's move rule. **A new issue gets its opening Logbook note in the same step** (#4975): an
 observation Update whose `About` links the new issue (#4986), its event datetime and received property
-filled as above (#4988), and its location property too (#4990). **In the vault, a new issue file ends with the logbook heading and its `base`
-block** (#4992, *a hub issue shows its own Logbook notes*, Ian's manual), so those notes show on the
-issue itself.
+filled as above (#4988), and its location property too (#4990). **In the vault, the opening note's trail line goes in the new issue file under a `## Logbook` heading, its last
+section** (#4992, #5006, *A log leaves a trail line in its subject*, Ian's manual), so the issue keeps its own record.
 
 ## 4. What needs the owner stays open, with one question
 

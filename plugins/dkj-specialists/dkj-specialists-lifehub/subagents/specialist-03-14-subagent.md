@@ -161,7 +161,7 @@ Why each rule reads this way is in
   closed. The property names are the hub's; its settings name them.
 - **Opening or closing a row also writes a Logbook note** (#4975), where the hub keeps an updates
   store: an observation on open and an action on close, both linking the same issue in `About`
-  (#4986). The rule in full is in the hub keeper's manual (specialist 04-03).
+  (#4986), and each leaves one trail line under `## Logbook` in that issue (#5006). The rule in full is in the hub keeper's manual (specialist 04-03).
 <!-- END shared:hub-issues-tracker -->
 <!-- BEGIN shared:no-conversation-history -- GENERATED, do not edit here -->
 - You do not receive the conversation history; work only with what is in your assignment. If you

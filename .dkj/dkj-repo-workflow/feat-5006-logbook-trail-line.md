@@ -39,19 +39,45 @@
 
 ### PLAN
 
+Inbound #5006 from a consumer life hub: a page's Logbook was a `base` code block (#4920, #4969; the
+hub-issue copy #4992) that queries the logs that still exist, so a log removed or moved took its trace
+off the note. The ask: every writer of a Logbook entry writes one fixed trail line under `## Logbook`
+in every note of its `About`, instead of the block. Verified on pickup: the rule still stood in Ian's
+manual and in six writer skills. The consumer side (its own check, the backfill) is already done.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): the `base`-block rule is replaced by *A log leaves a
+  trail line in its subject*, with the line's form, the heading made with the first line, the dead
+  `|log]]` link as expected, and a text check leaving the `## Logbook` section out. The hub-issue rule
+  (#4992) keeps "last section" over trail lines. The task-card, `About` and hub-issue Update rules
+  now point at the trail line, not a table.
+- [x] The writer skills `tasks-to-dossier`, `inbox-sync`, `inbox-sweep`, `log-mental-block`,
+  `obsidian-issues-sweep` and `agenda-sync/hub-findings.md` write the trail line at the step that writes
+  the entry.
+- [x] The shared `hub-issues-tracker` block names the trail line, and `build-agent-defs.ps1` regenerated
+  its seven lifehub subagent copies.
 
 ### TEST
 
+- [x] Docs only: the diff was read against the issue's ask line by line. `ship-pr` runs the integrity
+  gate and the suites.
+
 ### DEPLOY: feat/5006-logbook-trail-line
 
-**Score:**
+A Logbook entry now leaves a dated trail line in every note of its `About`, under `## Logbook`, newest
+first (`- <date> · <Type> · <what happened> ([[<log>|log]])`). This replaces the embedded `base` table
+on story pages and hub issues (#5006). Ian and every skill that writes a log write the line in the same
+turn. A note with no logs carries no `## Logbook` heading, and the line stays when its log is removed.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub owner's notes keep their own record of what changed them and when, even after a log is moved
+or deleted. Hubs that still carry the `base` block keep it until they backfill the lines.
+
+**Score:** 3
 
 #### Pull Request
 
