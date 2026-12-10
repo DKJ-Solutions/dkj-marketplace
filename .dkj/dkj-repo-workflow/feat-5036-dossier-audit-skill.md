@@ -39,19 +39,46 @@
 
 ### PLAN
 
+[#5036](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5036): nobody periodically reviews the
+dossiers already in a life hub; every check looks at the page being written now. A new lifehub skill for
+Ian, `dossier-audit`, measures a folder as a whole and ranks proposals; it changes nothing.
+
+#### Scope
+
+Vault only, as the parking comment left open: on a Notion store the skill stops with one line, and
+Notion is a second step. The measuring script reuses `count-words.ps1`'s `Get-DossierWordCount`, lifted
+by its syntax tree, so there is no second counting rule (#4481).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/dossier-audit/audit-dossiers.ps1`: read-only; six checks (sub-item, fork, stub/oversized,
+      missing sections, naming patterns, dated statements incl. stale waiting status from the Logbook)
+- [x] `skills/dossier-audit/SKILL.md`: settings, the run, and how Ian ranks the proposals
+- [x] Ian's manual points at the skill; `settings-lookup.md` lists it
 
 ### TEST
 
+- [x] `scripts/tests/dossier-audit.tests.ps1` (24 asserts, green), registered in `suite-groups.json`
+- [x] `check-plugin-integrity.ps1`: 0 errors
+
 ### DEPLOY: feat/5036-dossier-audit-skill
 
-**Score:**
+A life hub's dossiers get a periodic editorial review: the new `dossier-audit` skill reads a vault folder
+of dossiers as a whole and lists stubs that are really an item of another page, year-split forks,
+oversized pages, missing required sections, mixed title patterns and dated or stale statements. Ian
+ranks them as proposals; nothing is written until the owner picks.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A lifehub owner can now ask for one pass over a whole folder and get the clean-up list a manual
+editorial round took a session to produce.
+
+**Score:** 3
 
 #### Pull Request
 
+A lifehub dossier-audit skill reviews a folder of dossiers as a whole
+
+Plugins: dkj-specialists-lifehub

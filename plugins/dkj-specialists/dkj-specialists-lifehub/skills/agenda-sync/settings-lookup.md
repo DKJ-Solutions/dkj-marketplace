@@ -1,6 +1,6 @@
 # Where a lifehub skill finds its settings
 
-**One mechanism for every lifehub skill** (`agenda`, `agenda-sync`, `ai-radar`, `dossier-wordcount`,
+**One mechanism for every lifehub skill** (`agenda`, `agenda-sync`, `ai-radar`, `dossier-audit`, `dossier-wordcount`,
 `inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `someday-round`, `task-phases`,
 `tasks-to-dossier`, and `obsidian-issues-sweep-decisions`, which reads `obsidian-issues-sweep`'s
 settings), written once here (#4582). Each skill's step 0
