@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5016-dossier-running-narrative · 20261210-112823Z
+
+Ian's manual (lifehub team, specialist 04-03) now asks that after a Logbook Update the dossier body's
+narrative section is rewritten as a running story: how it started, what changed and why, where it
+stands now, with each event linking the Update it comes from. The Summary stays the back cover (#4867)
+and lasting facts keep their own sections; the page is recounted with `dossier-wordcount` afterwards.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who writes Updates sees their dossier pages read as a story that keeps pace with the
+timeline, instead of a static description with a list underneath. The consumer's local bridge in its
+`Logbook/_rules.md` can go once this release lands.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian's manual: after an Update, rewrite the dossier body as a running narrative
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5018](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5018)
+
+---
 
 ### DEPLOY: feat/5014-status-carries-outcome · 20261210-110304Z
 
