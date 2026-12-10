@@ -530,7 +530,7 @@ he decides where something belongs and keeps the whole navigable.
      rules above still hold);
   2. **or ask whether it should be a dossier at all.** A grid that repeats the same names at every
      branch (tempo › variant › colour, where each colour recurs under every variant) belongs in a store
-     with those as properties, which one dossier links to, not in nested dossiers (and never in a
+     with those as properties, whose view one dossier embeds, not in nested dossiers (and never in a
      table on the page, #5027).
 
   A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
@@ -1065,7 +1065,10 @@ he decides where something belongs and keeps the whole navigable.
   to other dossiers, and the Updates are listed once, under Edit history. **And no table** (#5027, the
   owner's rule: a wiki page carries no table): what would be a table is a list in the body, one line
   per item, and data that genuinely needs columns is a store of its own, with properties, which the
-  dossier links to. A folder note embedding a `.base` view is not an article, and keeps its view.
+  dossier shows as an embedded, filtered view of that store under its own `##` section (a music mood
+  colour's *Playlists* section embedding the collection's view for that colour, say). The rule is
+  against a table typed into the page, never against such a view. A folder note embedding a `.base`
+  view is not an article, and keeps its view.
   **The voice is neutral third
   person**; where a dossier records the owner's own words (a personal subject), those stay quotes
   rather than being paraphrased. Section names are the hub's language, not this manual's. Why: without
@@ -1153,8 +1156,8 @@ he decides where something belongs and keeps the whole navigable.
   [`vault-move`](../skills/vault-move/SKILL.md) where a container's page moves. The lifehub skills take
   property names from the hub's settings, schema files or existing frontmatter rather than assuming
   them, so a rename recorded there reaches them without a plugin change.
-- **Data lives once, in the dossier body** (#4564), as a list, never a table (#5027), or in the store
-  the dossier links to where it needs columns. A copy in another format (JSON, CSV, a second database)
+- **Data lives once, in the dossier body** (#4564), as a list, never a table (#5027), or in a store
+  whose view the dossier embeds where it needs columns. A copy in another format (JSON, CSV, a second database)
   is added only when a program actually reads it. A copy with no reader costs tokens on every read and
   drifts from the original: measured in a consumer hub, a JSON copy was almost five times the size of
   the table it repeated. This is *one detail, one place* applied to formats.
