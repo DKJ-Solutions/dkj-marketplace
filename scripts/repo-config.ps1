@@ -114,7 +114,14 @@ function Get-RepoBlobUrl {
 # the edit could only be made after the last chance to make it, and the flag day would have opened with
 # a gate deadlock at the least convenient moment. A sentence that has to be corrected by the act it
 # describes is a sentence to reword, not a step to schedule.
-$script:BusinessMarketplaceRepo = 'BWJ-ecommerce/claude-plugins-bwj'
+#
+# RETIRED December 10, 2026 (#5034) -- everything above is history, kept legible. At the v8.12.0 cut
+# the owner declined Block 3: nobody receives the plugins through 'BWJ-ecommerce/claude-plugins-bwj' any
+# more, and the session account could not even read it (a 404). So the seam answers '' -- the fallback
+# that already means "no publication target" -- and the cut-release skill's Block 3 no longer exists
+# here. publish-to-business.ps1, its suite and Get-BusinessMarketplacePlugins below stay as a dormant
+# capability: '-TargetRepo <owner/name>' still publishes the same subset to a target somebody names.
+$script:BusinessMarketplaceRepo = ''
 
 function Get-BusinessMarketplaceRepo {
     <# owner/name (or full git URL) of the business repo publish-to-business.ps1 publishes the
@@ -145,7 +152,9 @@ function Get-BusinessMarketplaceRepo {
 # travels; dkj-specialists-developers holds the specialists whose craft needs a repository, the three
 # PowerShell skills (specialists-init, specialists-teardown, sync-roster) and the roster hook, and is
 # left out here by not being named. Before that split those items travelled inside the core team, made
-# non-model-invocable (#672) so the model could not walk an App user into one.
+# non-model-invocable (#672) so the model could not walk an App user into one. Since #5034 (December 10,
+# 2026) that publication has no reader here, so this part of #4211's reasoning is dormant with it; the
+# split stands on its other grounds, and this list still governs a publish run with -TargetRepo.
 #
 # AN UNSTATED SEAM MEANS WHAT IT MEANT YESTERDAY. Absent, empty or $null answers "every plugin in the
 # manifest", which is what the script did before this function existed -- so a consumer that has never

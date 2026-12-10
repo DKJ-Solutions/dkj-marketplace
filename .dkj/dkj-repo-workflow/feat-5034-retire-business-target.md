@@ -39,21 +39,40 @@
 
 ### PLAN
 
+Issue #5034: at the v8.12.0 cut the owner declined Block 3, because nobody receives the plugins through
+`BWJ-ecommerce/claude-plugins-bwj` any more. The decision the issue leaves to this branch: the script,
+`Get-BusinessMarketplacePlugins` and their suites **stay as a dormant capability** (`-TargetRepo` still
+publishes the same subset to a named target); only this repo's default target goes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/repo-config.ps1`: `$script:BusinessMarketplaceRepo = ''` with a dated RETIRED paragraph;
+      the #4211 reasoning in the plugin-list block says that publication has no reader here any more.
+- [x] `scripts/tests/repo-config.tests.ps1`: the owner/name assert becomes a pin on `''`.
+- [x] `plugins/ADOPTION.md`: the Claude App package paragraph says the source repo's own target is retired.
 
 ### TEST
 
+- [x] `repo-config.tests.ps1` and `publish-to-business.tests.ps1` run in `ship-pr`'s gate; the latter
+      builds its own seam, so it is untouched by the empty default.
+
 ### DEPLOY: feat/5034-retire-business-target
 
-**Score:**
+**The business marketplace publication target is retired** (#5034). `Get-BusinessMarketplaceRepo` in
+`scripts/repo-config.ps1` now answers `''`, so a cut in this repo no longer offers the `cut-release`
+skill's Block 3. Nobody received the plugins through `BWJ-ecommerce/claude-plugins-bwj` any more, and the
+session account could not read it. `publish-to-business.ps1`, `Get-BusinessMarketplacePlugins` and their
+suites stay as a dormant capability for a target named with `-TargetRepo`; `repo-config.tests.ps1` pins
+the empty default so a target does not return by a stray edit.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: this repo's own release step only; consumers have no such target.
+
+**Score:** N/A
 
 #### Pull Request
 
 Retire the business marketplace publication target
-

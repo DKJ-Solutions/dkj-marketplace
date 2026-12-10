@@ -60,9 +60,11 @@ Assert-Equal "https://github.com/$name/blob/main/" $blob 'Get-RepoBlobUrl is der
 # The business publication target (Dave, August 14, 2026). owner/name form, because
 # publish-to-business.ps1 expands that to an https URL; a full git URL is also legal for the seam
 # in general, but THIS repo states owner/name, and a drift to something unresolvable should go red
-# here rather than at the moment somebody publishes.
+# here rather than at the moment somebody publishes. RETIRED December 10, 2026 (#5034): the seam answers
+# '' (no publication target), so the cut offers no Block 3. Pinned, so a target does not come back by
+# a stray edit; restoring one is a deliberate change to this assert too.
 $business = Get-BusinessMarketplaceRepo
-Assert-Match $business '^[\w.-]+/[\w.-]+$' 'Get-BusinessMarketplaceRepo has the form owner/name'
+Assert-Equal '' $business 'Get-BusinessMarketplaceRepo answers no publication target -- retired in #5034'
 Assert-True ($business -ne (Get-RepoName)) 'Get-BusinessMarketplaceRepo is not this repo itself -- publishing overwrites the target'
 
 # Which plugins travel to that target (issue #683). The target serves Claude App users, who have no
