@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**13 / 14 minor entries** <!-- pending-tally -->
+**14 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5031-encyclopedia-test · 20261210-163757Z
+
+Ian now asks, before placing or keeping a note among a hub's dossiers, whether it can be written as an
+encyclopedia article in the #5020 layout. A no means the note is rewritten until it can, or moves to
+where its form fits (a log, a collection list, an idea store); a subject note that fails the test is
+never kept as it is
+([manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md),
+[#5031](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5031)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub owner sees fewer dossiers that are only a title and a code block, or a chapter title that
+means nothing outside its book: Ian rewrites them or moves them out of the subjects.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: the encyclopedia-article test decides whether a note belongs among the subjects
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5032](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5032)
+
+---
 
 ### DEPLOY: feat/5029-shelve-long-parks · 20261210-160030Z
 
