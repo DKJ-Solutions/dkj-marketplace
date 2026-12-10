@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5001-pin-branch-without-pr · 20261210-091109Z
+
+`update-plugins` step 2b no longer assumes that an existing Asana scripts-pin branch has an open PR. It
+asks GitHub first (#5001). An open PR is still skipped, now by number. A branch with no PR, or with a
+PR closed unmerged, now fails the run and names how to finish it, where it used to be skipped as
+"likely still open" while the pin stayed behind under a clean receipt.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store maintainer whose earlier `update-plugins` run stopped halfway is now told to finish the pin
+branch, rather than having the pin silently stay a release behind.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins step 2b: a pin branch without a PR is reported as parked, not in flight
+
+Plugins: dkj-repo-workflow
+
+[PR #5005](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5005)
+
+---
 
 ### DEPLOY: fix/5003-gh-login-insecure-storage · 20261210-085420Z
 
