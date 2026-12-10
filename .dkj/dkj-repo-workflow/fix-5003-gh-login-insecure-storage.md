@@ -39,19 +39,39 @@
 
 ### PLAN
 
+Issue #5003: option 1 of `check-git-identity.ps1`'s fix advice (#4961) prescribed a plain
+`gh auth login` under a per-folder `GH_CONFIG_DIR`. On Windows that login writes the token to the OS
+keyring, whose active-account key every gh config folder shares, so it switched the whole machine.
+The measured working form is `gh auth login --insecure-storage`, which keeps the token in the folder's
+own `hosts.yml`. The issue's second idea (flag a per-folder config already on keyring storage) is a
+"could": left out, because the advice is the repair and a stored-config probe is a check of its own.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lint/check-git-identity.ps1` and its plugin mirror: option 1 prints
+  `gh auth login --insecure-storage` and three lines on why (the shared keyring key).
+- [x] `scripts/tests/git-identity-gate.tests.ps1`: an assert holds the flag and the keyring reason in
+  the report.
 
 ### TEST
 
+- [x] The suite and the gates run in `ship-pr`'s gate.
+
 ### DEPLOY: fix/5003-gh-login-insecure-storage
 
-**Score:**
+`git-identity-sessioncheck`'s first way out of a gh/git account mismatch now says
+`gh auth login --insecure-storage` under the per-folder `GH_CONFIG_DIR`, and why: a plain login put
+the token in the OS keyring, whose active-account key every gh config folder shares, so following the
+advice switched the whole machine to the other account (#5003), the failure #4961 set out to avoid.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A maintainer who works in two GitHub accounts on one machine and follows the session check's advice
+no longer logs every other session on that machine into the wrong account.
+
+**Score:** 3
 
 #### Pull Request
 

@@ -249,7 +249,10 @@ Write-Host '        user.name breaks every session running in another account at
 Write-Host "          1. act as '$gitUserName' here only: give this repo its own gh config folder, logged in" -ForegroundColor Red
 Write-Host "             as '$gitUserName' -- in .claude/settings.local.json:" -ForegroundColor Red
 Write-Host '               "env": { "GH_CONFIG_DIR": "<a folder for this account>" }' -ForegroundColor Red
-Write-Host "             then, in a new session: gh auth login   (as '$gitUserName')" -ForegroundColor Red
+Write-Host "             then, in a new session: gh auth login --insecure-storage   (as '$gitUserName')" -ForegroundColor Red
+Write-Host '             --insecure-storage keeps that token in the folder''s own hosts.yml (#5003): stored in the' -ForegroundColor Red
+Write-Host '             OS keyring instead, it overwrites the one key every gh config folder shares, and the whole' -ForegroundColor Red
+Write-Host '             machine starts acting as that account -- the failure this fix exists to avoid.' -ForegroundColor Red
 Write-Host "          2. or commit as '$ghAccount' here only: git config user.name '$ghAccount' (no --global)," -ForegroundColor Red
 Write-Host "             with user.email set to that account's address in the same move -- or, for a whole" -ForegroundColor Red
 Write-Host '             folder of repos, an [includeIf "gitdir:<folder>/"] block in your global git config.' -ForegroundColor Red
