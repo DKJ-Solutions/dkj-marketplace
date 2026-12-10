@@ -39,19 +39,30 @@
 
 ### PLAN
 
+Opened by update-plugins ([#4941](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4941)): the plugin update moved dkj-repo-workflow-bwj to v8.12.0, and the
+placed Asana workflows still checked the shared scripts out at an older release. A pin-only change:
+the wording it brings to Asana is that of a release already shipped, so it merges on green.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] move-scripts-pin moved the shared-scripts pin to v8.12.0 in `.github/workflows/asana-closed-message.yml`.
 
 ### TEST
 
+- [x] A pin line only: the gates in open-pr and the required CI check are its test.
+
 ### DEPLOY: fix/asana-scripts-pin-8-12-0
 
-**Score:**
+The Asana workflows check the shared scripts out at v8.12.0, the release this repo's plugins run, so
+the messages they post on an Asana task use that release's wording.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
