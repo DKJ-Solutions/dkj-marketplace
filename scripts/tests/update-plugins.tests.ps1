@@ -1138,12 +1138,45 @@ exit 0
     Assert-True ((Get-PinGit @('show', 'fix/asana-scripts-pin-9-1-0:.github/workflows/asana-prio-label.yml')) -match 'v9\.1\.0') '34: the moved pin is committed on the branch'
     Assert-Summary -Run $r -Needle 'the Asana scripts pin moved and shipped' -Label '34: the summary says it shipped'
 
-    Write-Host "35. a branch for that pin already there is not cut twice" -ForegroundColor Cyan
+    function Set-GhDouble {
+        # A gh.cmd on PATH answering 'gh pr list --json number,state' with $Json, exiting $Code (#5001).
+        # A .cmd for the reason New-ClaudeShim gives: Invoke-NativeCapture resolves 'gh' as an executable.
+        param([string]$Json = '[]', [int]$Code = 0)
+        $body = "@echo off`r`necho GH-DOUBLE %* 1>&2`r`necho $Json`r`nexit /b $Code`r`n"
+        [System.IO.File]::WriteAllText((Join-Path $pinBin 'gh.cmd'), $body, $Utf8Ascii)
+    }
+
+    Write-Host "35. a branch for that pin already there, with its PR open, is not cut twice" -ForegroundColor Cyan
+    Set-GhDouble -Json '[{"number":77,"state":"OPEN"}]'
     $r = Invoke-UPPin
     Assert-CleanExit -Run $r -Label '35: exit 0'
-    Assert-Has   $r "'fix/asana-scripts-pin-9-1-0' already exists" '35: the existing branch is named'
+    Assert-Has   $r "'fix/asana-scripts-pin-9-1-0' already exists, and its PR #77 is still open" '35: the existing branch and its open PR are named'
     Assert-Lacks $r 'NEWBRANCH-DOUBLE' '35: no branch is cut'
     Assert-Lacks $r 'SHIP-DOUBLE' '35: nothing is shipped'
+
+    Write-Host "35b. a branch for that pin with NO PR is a failure, not 'likely still open' (#5001)" -ForegroundColor Cyan
+    Set-GhDouble -Json '[]'
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '35b: exit 1 -- a parked move that never shipped counts against the run'
+    Assert-Has   $r "'fix/asana-scripts-pin-9-1-0' already exists, but it has no PR at all" '35b: it says there is no PR'
+    Assert-Has   $r 'git checkout fix/asana-scripts-pin-9-1-0, then ship-pr -HandOff -NoResolves' '35b: it names how to finish it'
+    Assert-Lacks $r 'likely still open' '35b: the old guess is gone'
+    Assert-Has   $r 'the Asana scripts pin move failed' '35b: the red summary counts it'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '35b: no branch is cut'
+
+    Write-Host "35c. a branch whose only PR was closed unmerged is a failure naming that PR" -ForegroundColor Cyan
+    Set-GhDouble -Json '[{"number":78,"state":"CLOSED"}]'
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '35c: exit 1'
+    Assert-Has   $r 'its PR #78 was closed unmerged' '35c: the closed PR is named'
+
+    Write-Host "35d. a GitHub that cannot be asked only skips" -ForegroundColor Cyan
+    Set-GhDouble -Json '' -Code 1
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '35d: exit 0 -- an unanswered question is not a failure'
+    Assert-Has   $r 'GitHub could not be asked whether it has a PR' '35d: the skip says why'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '35d: no branch is cut'
+    Set-GhDouble
 
     Write-Host "36. a checkout off its trunk is told the command and left alone" -ForegroundColor Cyan
     Set-PinDouble -Mode 'move' -Version '9.2.0'

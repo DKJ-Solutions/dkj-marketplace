@@ -893,8 +893,40 @@ function Invoke-ScriptsPinStep {
         return 'skipped'
     }
     if ($local.ExitCode -eq 0 -or @(@($remote.Output) | Where-Object { "$_".Trim() }).Count -gt 0) {
-        Write-Host "  not moved -- '$name' already exists, so an earlier run's PR for this pin is likely still open." -ForegroundColor Yellow
-        return 'skipped'
+        # A BRANCH IS NOT A PR (#5001). A run that parked the branch and stopped before ship-pr leaves the
+        # name behind with no PR at all, and 'likely still open' then sent every later run past it while
+        # the pin stayed behind under a clean receipt. So GitHub is asked which it is before a line is chosen.
+        $slug = [regex]::Match($origin, '(DKJ-Solutions|BWJ-Development)/([A-Za-z0-9._-]+?)(\.git)?/?$')
+        $repoSlug = "$($slug.Groups[1].Value)/$($slug.Groups[2].Value)"
+        $prRead = Invoke-NativeCapture -FilePath 'gh' -Arguments @('pr', 'list', '--repo', $repoSlug, '--head', $name, '--state', 'all', '--json', 'number,state', '--limit', '20') -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+        $prsRead = $false
+        $prs = @()
+        if ((Test-NativeExitMeasured -Capture $prRead) -and $prRead.ExitCode -eq 0) {
+            try {
+                $parsed = (@($prRead.Output) -join "`n") | ConvertFrom-Json
+                $prs = @(foreach ($p in $parsed) { $p })
+                $prsRead = $true
+            } catch { $prsRead = $false }
+        }
+        if (-not $prsRead) {
+            Write-Host "  not moved -- '$name' already exists, and GitHub could not be asked whether it has a PR ($(Get-NativeExitLabel -Capture $prRead)). Re-run when it answers." -ForegroundColor Yellow
+            return 'skipped'
+        }
+        $open = @($prs | Where-Object { $_.state -eq 'OPEN' })
+        if ($open.Count -gt 0) {
+            Write-Host "  not moved -- '$name' already exists, and its PR #$($open[0].number) is still open." -ForegroundColor Yellow
+            return 'skipped'
+        }
+        $merged = @($prs | Where-Object { $_.state -eq 'MERGED' })
+        if ($merged.Count -gt 0) {
+            Write-Host "  FAILED -- '$name' already exists and its PR #$($merged[0].number) merged, yet the pin still reads behind. Look at that branch before running this again." -ForegroundColor Red
+            return 'failed'
+        }
+        $closed = @($prs | Where-Object { $_.state -eq 'CLOSED' })
+        $why = if ($closed.Count -gt 0) { "its PR #$($closed[0].number) was closed unmerged" } else { 'it has no PR at all' }
+        Write-Host "  FAILED -- '$name' already exists, but $why (#5001): an earlier run parked it and never shipped, so the pin is still behind." -ForegroundColor Red
+        Write-Host "    Finish it: git checkout $name, then ship-pr -HandOff -NoResolves. If the branch holds no pin move, delete it on origin and run this again." -ForegroundColor Red
+        return 'failed'
     }
 
     $prevProj = $env:CLAUDE_PROJECT_DIR
