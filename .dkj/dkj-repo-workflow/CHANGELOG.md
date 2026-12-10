@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5020-dossier-encyclopedia-layout · 20261210-135516Z
+
+Ian's manual (lifehub team, specialist 04-03) now lays a dossier out like an encyclopedia article:
+the name as h1, a one-paragraph lead in neutral third person, the table of contents, the body sections
+(a History section for a story), See also with a clause per link, and the edit history (the trail
+lines) last. It has no infobox, no footnotes and no Update links in the prose. The table of contents
+moves to just under the lead, and the running narrative no longer links an Update per event.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner gets every dossier in one recognisable shape, and the timeline, connections block and
+history prose stop repeating each other. A writer who linked Updates in the narrative stops doing so.
+The consumer's local bridge in its dossier schema can go once this release lands.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian's manual: a dossier is laid out like an encyclopedia article
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5022](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5022)
+
+---
 
 ### DEPLOY: feat/5017-dossier-table-of-contents · 20261210-114209Z
 
