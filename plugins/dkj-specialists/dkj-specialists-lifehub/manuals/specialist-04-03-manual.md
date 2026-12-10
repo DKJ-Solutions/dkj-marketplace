@@ -530,7 +530,7 @@ he decides where something belongs and keeps the whole navigable.
      rules above still hold);
   2. **or ask whether it should be a dossier at all.** A grid that repeats the same names at every
      branch (tempo › variant › colour, where each colour recurs under every variant) belongs in a store
-     with those as properties, whose view one dossier embeds, not in nested dossiers (and never in a
+     with those as properties, whose `list` view one dossier embeds, not in nested dossiers (and never in a
      table on the page, #5027).
 
   A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
@@ -1064,11 +1064,12 @@ he decides where something belongs and keeps the whole navigable.
   footnotes or a references section, and **any link to an Update in the prose**: the prose links only
   to other dossiers, and the Updates are listed once, under Edit history. **And no table** (#5027, the
   owner's rule: a wiki page carries no table): what would be a table is a list in the body, one line
-  per item, and data that genuinely needs columns is a store of its own, with properties, which the
-  dossier shows as an embedded, filtered view of that store under its own `##` section (a music mood
-  colour's *Playlists* section embedding the collection's view for that colour, say). The rule is
-  against a table typed into the page, never against such a view. A folder note embedding a `.base`
-  view is not an article, and keeps its view.
+  per item, and data that genuinely needs columns is a store of its own, with properties. **The rule
+  counts what the page renders, not how it is written**: an embedded `.base` view of type `table` is a
+  table on the page too. Where a dossier shows a store's rows (a music mood colour's *Playlists*
+  section, say), it embeds a view of type `list`, which keeps the rows in one place without a table
+  across the page's width. A folder note embedding a `.base` table is not an article, and keeps its
+  view.
   **The voice is neutral third
   person**; where a dossier records the owner's own words (a personal subject), those stay quotes
   rather than being paraphrased. Section names are the hub's language, not this manual's. Why: without
@@ -1157,7 +1158,7 @@ he decides where something belongs and keeps the whole navigable.
   property names from the hub's settings, schema files or existing frontmatter rather than assuming
   them, so a rename recorded there reaches them without a plugin change.
 - **Data lives once, in the dossier body** (#4564), as a list, never a table (#5027), or in a store
-  whose view the dossier embeds where it needs columns. A copy in another format (JSON, CSV, a second database)
+  whose `list` view the dossier embeds where it needs columns. A copy in another format (JSON, CSV, a second database)
   is added only when a program actually reads it. A copy with no reader costs tokens on every read and
   drifts from the original: measured in a consumer hub, a JSON copy was almost five times the size of
   the table it repeated. This is *one detail, one place* applied to formats.

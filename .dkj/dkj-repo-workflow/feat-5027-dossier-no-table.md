@@ -49,9 +49,8 @@ of #5020, and the three rules that still asked for a table brought in line.
 - [x] #4564 *Data lives once* now reads "in the dossier body, as a list, never a table".
 - [x] The naming-clash grid goes to a store with properties, not a table.
 - [x] *Interests* live in a list, one line per interest.
-- [x] After the owner pointed at a hub dossier as the example: a store's data is shown as an embedded,
-  filtered view of that store under its own `##` section, not only linked; the rule is against a table
-  typed into the page.
+- [x] The owner's clarification: an embedded `.base` view of type `table` is a table on the page too,
+  since the rule counts what the page renders. A dossier showing a store's rows embeds a `list` view.
 
 ### TEST
 
@@ -60,8 +59,9 @@ of #5020, and the three rules that still asked for a table brought in line.
 
 ### DEPLOY: feat/5027-dossier-no-table
 
-A dossier no longer carries a table typed into the page: Ian writes what would have been one as a list
-in the body, or as a store with properties whose filtered view the dossier embeds, and the three rules that asked for a table in a
+A dossier no longer carries a table, typed or as an embedded `.base` table view: Ian writes what would
+have been one as a list in the body, or as a store with properties whose `list` view the dossier
+embeds, and the three rules that asked for a table in a
 dossier now say the same
 ([#5027](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5027)).
 
