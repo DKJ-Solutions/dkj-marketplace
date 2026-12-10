@@ -488,7 +488,10 @@ in only exists in a checkout.
 `Get-BusinessMarketplacePlugins` names — the four portable teams, so not the developers team — and rebuilds the
 manifest to match. The workflow is not offered there because it is not there. No per-entry hide flag was
 invented: the manifest format has none, and one would need Claude to honour it, while a plugin that did
-not travel cannot be offered by anything.
+not travel cannot be offered by anything. **The source repo's own target is retired** (#5034, December
+10, 2026): nobody received the plugins through it any more, so `Get-BusinessMarketplaceRepo` answers no
+target and the cut offers no publish step. The script stays as a dormant capability for a target named
+with `-TargetRepo`.
 
 **The marketplace keeps its name.** `dkj-marketplace` is the key in every consumer's
 `enabledPlugins` (`dkj-specialists-alpha@dkj-marketplace`), so the filtered marketplace is the *same*
