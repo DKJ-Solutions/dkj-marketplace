@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Issue #5040: the age sweep of `merge-batch/*` branches lived only in `build-merge-batch.ps1`, which the
+`batch` job runs only when the picker hands over a batch. Move the deleting to a job that runs on every
+merge-on-green run, and define "spent" once.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Test-MergeBatchExpired` (pure), `Get-MergeBatchTipEpoch` and a shared `Invoke-PushWithToken -Token` in `scripts/lib/merge-batch-lib.ps1` (and its plugin mirror)
+- [x] New `scripts/ci/sweep-merge-batches.ps1` -- the one deleter, fail-quiet, `-NoPush` for a local look
+- [x] `build-merge-batch.ps1` only skips a spent tip as not live; its help no longer claims it sweeps
+- [x] `merge-on-green.yml`: new `sweep-batches` job with no `needs:` and no `if:`, from `trusted-main`, PAT for the delete alone; and the comment line above `batch:` that carried literal `\n` sequences split into real lines
 
 ### TEST
 
+- [x] `merge-batch-lib.tests.ps1`: 8 expiry cases plus a real-git scenario (an old batch is deleted, a fresh one stays, `-NoPush` deletes nothing) -- 67 pass
+- [x] `merge-on-green-lib.tests.ps1`: asserts on the `sweep-batches` job's shape -- 453 pass
+- [x] `sweep-merge-batches.ps1 -NoPush` against the real origin: 0 standing (the two stale branches of the issue were already gone), exit 0
+
 ### DEPLOY: fix/5040-sweep-spent-merge-batches
 
-**Score:**
+Spent `merge-batch/*` branches are now deleted by a `sweep-batches` job that runs on every merge-on-green
+run, instead of only when a batch is being built; they no longer stand on the remote for days.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A -- the merge-batch lap runs only in this repo's own workflow; no consumer template carries it.
+
+**Score:** N/A
 
 #### Pull Request
 
