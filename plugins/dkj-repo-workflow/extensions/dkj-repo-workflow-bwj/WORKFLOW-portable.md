@@ -143,6 +143,11 @@ create on a repo it cannot name, and it lets them through with a warning. It doe
 the repair this page asks for. Nor does it judge an inbound issue on the plugin's source repo, which
 carries `feature-inbound` or `bug-inbound` instead.
 
+**The plugin's `guard-subject-label` hook holds the `bwj` label on a BWJ issue in the source repo** (#5068).
+A `gh issue create` there whose title names `dkj-repo-workflow-bwj` without `--label bwj` is refused, and
+one whose body only names it passes with a warning. File it through `report-issue`, which labels it and
+creates the card.
+
 **What slips past the guard is caught at the next session start** (#4219). `closed-message-sessioncheck`
 lists every open issue on a store repo that carries none, or more than one, of the three, with the
 `gh issue edit` line that repairs it, so the guard's fail-open direction costs a delay rather than a loss.
