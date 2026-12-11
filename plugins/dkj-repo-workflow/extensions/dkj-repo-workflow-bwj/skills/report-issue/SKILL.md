@@ -485,8 +485,9 @@ by re-running this skill's steps 2-3.
 
 **The only comment this procedure writes is step 2's `created:` comment**, on every task it files or
 moves, whether it created the task itself or it came from Asana (#3253). Any comment an agent writes **opens with a header line** that
-says it is an automated message and not the account holder's own words, and the content comes after
-it. Step 2's comment has its header fixed in place. The MCP posts as
+says it is not the account holder's own words, and the content comes after it. Step 2's comment has
+its scripted header fixed in place; a comment the owner asked for in chat names who posted it and for
+whom instead, never *automation* (#5046). The MCP posts as
 the person who connected it and cannot edit or delete a comment afterwards, so a comment without that
 line reads as that person's own words for good. The rule and its reason are in
 [`WORKFLOW-portable.md`](../../WORKFLOW-portable.md#a-comment-an-agent-writes-on-a-task-says-so-in-its-first-line)

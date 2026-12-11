@@ -193,7 +193,11 @@ he decides where something belongs and keeps the whole navigable.
     look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Parent`, `Children`,
-    `Book`, `Order` and `Previous` carry no meaning. **Every folder has a folder note, and every folder
+    `Book`, `Order` and `Previous` carry no meaning. **A subject page carries no lifecycle `Status`**
+    (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
+    no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
+    a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
+    something finished is written in the past tense rather than flagged. **Every folder has a folder note, and every folder
     that holds notes falls under exactly one `_rules.md`** (#4949): its own, or the nearest one above it
     when that file states it applies to all of its subfolders (the lookup is
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md#where-the-file-is)). A parent folder
@@ -860,6 +864,11 @@ he decides where something belongs and keeps the whole navigable.
     `About` links that issue (created closed where the work is already done). A hub issue note links
     the issue in `About` (the bullet on opening and closing a hub issue, #4975), and a table derives
     "hub issue" from where `About` points, the Issues folder, never from a property of its own.
+    **An issue in `About` shows its id as the link text** (#5052, the owner's decision of
+    2026-12-11): `[[<issues folder>/<year>/<file name>|<prefix>-<n>]]`, the value of the issue's id
+    property, so the About column reads the same on every row; a story, fact or person there keeps
+    showing its name, and in body prose an issue link may show its title. Measured in a consumer vault
+    before the rule: 193 Logbook issue links showed the id and 36 the title, five of those in `About`.
     [`vault-check`](../skills/vault-check/SKILL.md) reports a note without a subject. Why: one column in
     the log table points at the note the entry is about, instead of a column per kind of note, and a
     note without a subject gets no trail line (*A log leaves a trail line in its subject*), so it drops out
