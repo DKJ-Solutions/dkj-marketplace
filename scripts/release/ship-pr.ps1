@@ -4075,7 +4075,7 @@ CI has already passed, so a re-run picks up from here. There is no -Force for th
 # from (Get-MergeTimeResolvesVerdict).
 # NOT A FINDING, AND NEVER A REFUSAL ON NO EVIDENCE: a body or an issue that could not be read is said out
 # loud and the merge goes on, the posture of the DEPLOY lock above and of open-pr's gate.
-if (-not $prMergedElsewhere -and (Get-Command Get-IssueBodySet -ErrorAction SilentlyContinue) -and (Get-Command Get-MergeTimeResolvesVerdict -ErrorAction SilentlyContinue)) {
+if (-not $prMergedElsewhere -and (Test-FunctionDefined 'Get-IssueBodySet') -and (Test-FunctionDefined 'Get-MergeTimeResolvesVerdict')) {
     # -Utf8 for the reason the DEPLOY lock read above gives (#907): this is prose somebody typed.
     $rrView = Invoke-NativeCapture -Utf8 -FilePath 'gh' -Arguments @(
         'pr', 'view', "$pr", '--json', 'body', '--repo', $repo)
