@@ -63,6 +63,6 @@ try {
     }
     Write-Host "sweep-merge-batches: $($tips.Count) batch branch(es) standing, $expired spent, $(if ($NoPush) { 'none deleted (-NoPush)' } else { "$deleted deleted" })"
 } catch {
-    Write-Host "sweep-merge-batches: the sweep stopped -- $($_.Exception.Message); the next run tries again"
+    Write-Host "sweep-merge-batches: the sweep stopped -- $(Format-SafeProseToken -Value $_.Exception.Message); the next run tries again"
 }
 exit 0
