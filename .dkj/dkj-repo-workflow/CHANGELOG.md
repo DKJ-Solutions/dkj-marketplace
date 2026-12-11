@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**4 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5051-closeout-gate-suite-project-dir · 20261211-121015Z
+
+`closeout-gate.tests.ps1` no longer fails when `CLAUDE_PROJECT_DIR` is set, so `update-plugins
+-AllCheckouts` can ship its scripts pin in this repo again (#5051).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A test-only change in the source repo; nothing a consumer takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+closeout-gate suite isolates CLAUDE_PROJECT_DIR
+
+[PR #5055](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5055)
+
+---
 
 ### DEPLOY: docs/5052-logbook-about-issue-id · 20261211-115751Z
 
