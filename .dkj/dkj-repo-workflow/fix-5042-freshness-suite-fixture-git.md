@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Issue #5042: under the parallel gate, `release-freshness-sessioncheck.tests.ps1` died on a refused `git`
+launch with exit 1 and no fixture notice, and green standalone right after. Its local `Invoke-Git` ran
+under EAP=Stop and threw, so it never reached the shared `fixture-git-lib.ps1` verdict.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/tests/release-freshness-sessioncheck.tests.ps1`: dot-source `fixture-git-lib.ps1`,
+  route `Invoke-Git` through `Invoke-FixtureGitNative` (EAP lowered, retry on a launcher refusal,
+  `[FIXTURE GIT FAILED]` counted), and end on `Write-FixtureGitSummary` so a broken fixture fails the
+  run as a fixture failure, not as a verdict on the hook.
 
 ### TEST
 
+- [x] Standalone run of the suite: `OK: all 45 asserts passed.` The full gate runs in `ship-pr`.
+
 ### DEPLOY: fix/5042-freshness-suite-fixture-git
 
-**Score:**
+`release-freshness-sessioncheck.tests.ps1` now builds its fixtures through the shared
+`fixture-git-lib.ps1`. A refused `git` launch under the parallel gate now prints
+`[FIXTURE GIT FAILED]` and a fixture summary instead of ending the suite as a failure of the hook
+(#5042). Repo-internal: only this repo's test gate reads it.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: the change stays inside this repo's test directory, and no consumer takes it.
+
+**Score:** N/A
 
 #### Pull Request
 
