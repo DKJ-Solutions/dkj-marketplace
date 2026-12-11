@@ -26,7 +26,8 @@ on:
     # through only when it ADDS a real marker to an issue that is closed, judged by the same
     # Resolve-AsanaTaskRef the script uses (#4968: a substring test could not tell the marker from prose
     # that mentions it, or from an empty one). The run is then handed to the script as the close it
-    # missed. Every other edit is skipped before it holds ASANA_PAT.
+    # missed. Every other edit is skipped before it holds ASANA_PAT. The script posts nothing for a card
+    # created AFTER the close (#5058): nobody waits on a result from it, so no message and no result-owed.
     types: [closed, reopened, edited]
 
 permissions:
