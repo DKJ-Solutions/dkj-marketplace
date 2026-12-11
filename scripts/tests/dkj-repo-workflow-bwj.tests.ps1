@@ -1515,8 +1515,23 @@ Assert-Equal (Get-GoLiveBlockText).Header (Get-ClosedMessageHeader) 'it opens wi
 Assert-True (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Post 'a close as completed with a linked task posts'
 Assert-Equal '1234' (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Gid 'to the task the marker names'
 Assert-True (Get-ClosedMessageDecision -StateReason '' -IssueBody $cmSamples[0]).Post 'a close with no reason is a close as completed'
-Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[0]).Post) 'a close as not planned posts nothing (#2765)'
-Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[0] -Labels @('bug', 'prio-2')).Post) 'nor with labels that do not park it'
+$cmWithdrawn = Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[0]
+Assert-True ($cmWithdrawn.Post -and $cmWithdrawn.Kind -eq 'withdrawn' -and -not $cmWithdrawn.Parked) 'a close as not planned with no awaiting-* label posts the withdrawn message (#5080)'
+Assert-Equal '1234' $cmWithdrawn.Gid 'to the task the marker names'
+$cmWithdrawn2 = Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[0] -Labels @('bug', 'prio-2')
+Assert-True ($cmWithdrawn2.Post -and $cmWithdrawn2.Kind -eq 'withdrawn') 'and so does one with labels that do not park it'
+Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[4]).Post) 'withdrawn with no linked task posts nothing'
+Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[3]).Post) 'nor with several different tasks'
+Assert-Equal 'GitHub issue o/r#7 is closed as not planned: no development work will be done for this Asana task.' ((New-WithdrawnMessage -IssueRef 'o/r#7') -split "`n")[2] 'the withdrawn line is fixed (#5080)'
+Assert-True ((New-WithdrawnMessage -IssueRef 'o/r#7').StartsWith("$(Get-ClosedMessageHeader)`n`nGitHub issue ")) 'under the header and a blank line'
+$cmWdHtml = New-WithdrawnMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#1875'
+$cmWdXml = New-Object System.Xml.XmlDocument
+$cmWdXml.PreserveWhitespace = $true
+$cmWdXml.LoadXml($cmWdHtml)
+Assert-True ($cmWdXml.DocumentElement.InnerText -ceq (New-WithdrawnMessage -IssueRef 'BWJ-Development/smartwatchbanden#1875')) 'the withdrawn message is well-formed XML and reads as its plain form'
+Assert-True ($cmWdHtml.Contains('<a href="https://github.com/BWJ-Development/smartwatchbanden/issues/1875">BWJ-Development/smartwatchbanden#1875</a> is <strong>closed as not planned</strong>: no development work')) 'the issue is the link'
+Assert-Equal 'closed as not planned' ([regex]::Match($cmWdHtml, '<strong>(.*?)</strong>').Groups[1].Value) 'and only the state words are bold'
+Assert-True ($cmWdHtml -notmatch 'in progress|in review|see the issue') 'and it never says in progress or in review, nor points at the issue for why'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'duplicate' -IssueBody $cmSamples[0]).Post) 'and neither does a close as a duplicate'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'duplicate' -IssueBody $cmSamples[0] -Labels @('awaiting-info-client')).Post) 'not even one still carrying awaiting-info-client'
 Assert-Equal 'closed' (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Kind 'a close as completed is the closed message'
@@ -1580,7 +1595,7 @@ foreach ($l in @('awaiting-review-client', 'awaiting-decision-client', 'Awaiting
 }
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[0] -Labels @('awaiting-info-client', 'awaiting-action-external')).Parked) 'with the info label on as well, the info form wins: its ask is the one the requester answers'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'duplicate' -IssueBody $cmSamples[0] -Labels @('awaiting-action-external')).Post) 'a duplicate stays silent under any awaiting-* label'
-Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[0] -Labels @('needs-awaiting')).Post) 'a label merely containing the word is no parking label'
+Assert-Equal 'withdrawn' (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[0] -Labels @('needs-awaiting')).Kind 'a label merely containing the word is no parking label: the close is the withdrawn one (#5080)'
 $cmParkedHtml = New-OnHoldMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#813' -Parked
 $cmParkedXml = New-Object System.Xml.XmlDocument
 $cmParkedXml.PreserveWhitespace = $true
@@ -2078,6 +2093,8 @@ function gh {
     # The repo's visibility (#4665): a store is private unless a case says otherwise.
     if ($a[3] -eq '.private') { if ($null -ne $script:stPrivate) { $script:stPrivate } else { 'true' }; return }
     if ($a[1] -like '*/comments') { $script:stComments; return }
+    # The issue's closed_at (#5080): unset is a failed read, which suppresses nothing.
+    if ($a[3] -eq '.closed_at' -and $null -ne $script:stClosedAt) { $script:stClosedAt; return }
     if ($a[2] -eq 'POST' -and $a[3] -like '*/labels') {
         if ($script:stLabelFail) { Write-Error 'HTTP 403: Resource not accessible by integration'; $global:LASTEXITCODE = 1 }
         return
@@ -2094,7 +2111,7 @@ function Invoke-RestMethod {
     # The two board reads a research close makes for its done section (#3017).
     if ($Method -eq 'GET') {
         $script:stAsanaReads += ,$Uri
-        if ($Uri -like '*/tasks/*') { return @{ data = @{ completed = $script:stTaskCompleted; memberships = @(@{ project = @{ gid = $(if ($script:stBoardGid) { $script:stBoardGid } else { '55' }) }; section = @{ name = $script:stCardSection } }) } } }
+        if ($Uri -like '*/tasks/*') { return @{ data = @{ created_at = $script:stCreatedAt; completed = $script:stTaskCompleted; memberships = @(@{ project = @{ gid = $(if ($script:stBoardGid) { $script:stBoardGid } else { '55' }) }; section = @{ name = $script:stCardSection } }) } } }
         return @{ data = @(@{ gid = '501'; name = '1. Todo' }, @{ gid = '502'; name = '2. In Progress' }, @{ gid = '503'; name = '3. Waiting for review' }, @{ gid = '504'; name = '4. Done' }) }
     }
     # The card moves (#3248, #3562), kept apart from the message so neither overwrites the other.
@@ -2212,6 +2229,23 @@ $script:StateReason = 'not_planned'
 $script:IssueLabels = '["awaiting-info-client"]'; $script:stMoves = @()
 & { Invoke-Main } 6>&1 | Out-Null
 Assert-Equal 0 @($script:stMoves).Count 'a not-planned close moves nothing'
+# THE WITHDRAWN MESSAGE, END TO END (#5080): a not-planned close with no awaiting-* label.
+$script:IssueLabels = ''
+$script:stMoves = @(); $script:stPosted = ''; $script:stGhCalls = @()
+$script:stClosedAt = '2026-12-10T10:00:00Z'; $script:stCreatedAt = '2026-12-10T09:00:00.000Z'
+$stLog = (& { Invoke-Main } 6>&1 | Out-String)
+$stBody = if ($script:stPosted) { [string](ConvertFrom-Json -InputObject $script:stPosted).data.html_text } else { '' }
+Assert-True ($stBody.Contains('is <strong>closed as not planned</strong>: no development work will be done for this Asana task.</body>')) 'a not-planned close with no label posts the withdrawn message (#5080)'
+Assert-True (@($script:stMoves).Count -eq 0 -and -not @($script:stGhCalls | Where-Object { $_ -like '*/labels*' }).Count) 'and moves no card and writes no label'
+Assert-True ($stLog -match 'closed as not planned and no development work will be done') 'and the log says so'
+$script:stPosted = ''; $script:stCreatedAt = '2026-12-10T10:05:00.000Z'
+$stLog = (& { Invoke-Main } 6>&1 | Out-String)
+Assert-True ($script:stPosted -eq '' -and $stLog -match 'linked after the issue closed') 'a card created after the close posts nothing, and the log says it was linked after the close (#5080)'
+$script:stPosted = ''; $script:stClosedAt = $null
+$stLog = (& { Invoke-Main } 6>&1 | Out-String)
+Assert-True ($script:stPosted -ne '' -and $stLog -match 'could not be read, so the withdrawn message is posted as it stands') 'an unreadable closed_at suppresses nothing'
+$script:stClosedAt = $null; $script:stCreatedAt = $null; $script:stPosted = ''
+$script:IssueLabels = '["awaiting-info-client"]'
 $script:Event = 'reopened'; $script:stMoves = @()
 & { Invoke-Main } 6>&1 | Out-Null
 Assert-Equal 0 @($script:stMoves).Count 'nor does a reopen whose stage map states no InDevelopment code'

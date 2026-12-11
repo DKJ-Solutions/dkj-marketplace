@@ -20,21 +20,38 @@
 
 ### PLAN
 
+Issue #5080: a close as not planned with no `awaiting-*` label posted nothing on the linked Asana task, so
+report-issue's "now in progress" comment stood uncorrected (smartwatchbanden#1875). Verified at
+`Get-ClosedMessageDecision`, which returned silent for that case (#2765). The proposed "see the issue for
+why" tail is dropped: not every requester can open the repo (#3004). A duplicate close stays silent.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1`: Kind `withdrawn` in `Get-ClosedMessageDecision`, `New-WithdrawnMessage`/`-Html`, `Get-ClosedMessageIntroTail -Withdrawn`, and an `Invoke-Main` branch that stays silent for a card born after the close (`Test-CardBornAfterClose`, as #5058) and moves no card
+- [x] Header comment, `WORKFLOW-portable.md`, the extension `README.md` and both `asana-closed-message.yml` header comments name the new case
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: decision (withdrawn, duplicate silent, unlinked/ambiguous silent), exact plain line, html well-formed with only "closed as not planned" bold, and end to end: posts without a move or label, silent for a card born after the close, posts on an unreadable `closed_at` -- 1208 asserts green locally
+
 ### DEPLOY: feat/5080-not-planned-withdrawn-message
 
-**Score:**
+`asana-closed-message` now tells the linked Asana task when its GitHub issue is closed as not planned
+without an `awaiting-*` label: *"GitHub issue <ref> is **closed as not planned**: no development work will
+be done for this Asana task."* Until now that close posted nothing, so the task kept report-issue's "this
+Asana task is now in progress" comment for work that was withdrawn (#5080). The card is not moved, and a
+card linked only after the close stays silent, because it never got that comment. A duplicate close still
+posts nothing.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a BWJ store, a colleague whose ticket is withdrawn as not planned now reads that on the Asana task,
+instead of a card that still says the work is in progress.
+
+**Score:** 3
 
 #### Pull Request
 
 asana-closed-message: tell the task when its issue is closed as not planned
-

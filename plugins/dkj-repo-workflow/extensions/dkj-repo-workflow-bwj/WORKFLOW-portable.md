@@ -624,8 +624,14 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   ([#3494](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3494)). Every one of those labels
   means parked, not rejected, and *"not enough information"* would be false there. With
   `awaiting-info-client` on as well, the message above wins, because its ask is the one the requester answers.
-- **Closing as not planned without an `awaiting-*` label, or as a duplicate, posts nothing** (#2765):
-  nothing was built, so there is nothing to test, and a rejection is said by a person.
+- **Closing as not planned without an `awaiting-*` label** posts the header and the fixed line *"GitHub
+  issue <owner>/<repo>#<n> is **closed as not planned**: no development work will be done for this Asana
+  task."* ([#5080](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5080)). The task already read
+  the created comment, *"this Asana task is now in progress"*, and silence left that standing. It reads no
+  block and moves no card (#2765: nothing was built, so there is nothing to test), and it names no
+  reason, because not every requester can open the repo. A card created after the issue closed never
+  got the created comment and stays silent.
+- **Closing as a duplicate posts nothing** (#2765): nothing was built, and it is somebody else's ticket.
 - **Reopening an issue** posts one comment on the linked task, whatever it was closed as: the header
   and the reopened line, *"GitHub issue <owner>/<repo>#<n> is **reopened:** this Asana task is now back in
   development."* (#2854, in #2656's fixed form). **Only the state word is bold**, in every one of these
