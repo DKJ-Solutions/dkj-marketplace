@@ -20,19 +20,35 @@
 
 ### PLAN
 
+#5070, verified by reading: `ship-pr.ps1` runs under `$ErrorActionPreference = 'Stop'`, so each
+`Write-Error` ends the run in its trap. Every call written beneath one never runs. Victor's review of #5067
+found it. The issue named three sites, and a fourth turned up in the reading: GitHub's 4xx merge refusal,
+whose pin hint was dead as well.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `ship-pr.ps1` (both twins): the disarm, with its comment, moved ahead of the `Write-Error` at the stale-CI, step-list and DEPLOY-lock refusals
+- [x] The 4xx merge refusal: the pin hint and the disarm moved ahead of its `Write-Error`
 
 ### TEST
 
+- [x] `merge-on-green-lib.tests.ps1`: a parser walk asserts that no disarm follows a `Write-Error` in its own block, and that the walk finds the four calls. It fails on the old code at exactly lines 3435, 3921, 4023 and 4147, and the suite is green on the fix (455 asserts).
+
 ### DEPLOY: fix/5070-disarm-before-refusal
 
-**Score:**
+A pull request armed for merge-on-green is now actually disarmed when `ship-pr` refuses it on a
+judgement about the branch: the step-list gate, the DEPLOY lock, a required check with no Actions run
+behind it, or GitHub refusing the merge. Until now the disarm sat after the refusal's `Write-Error`, which
+`ship-pr`'s `'Stop'` makes terminating, so it never ran. The PR stayed armed and could starve the armed
+PRs above it. The pin hint on a refused merge now prints too (#5070).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A parser assert keeps a disarm from being written beneath a refusal again.
+
+**Score:** 1
 
 #### Pull Request
 
