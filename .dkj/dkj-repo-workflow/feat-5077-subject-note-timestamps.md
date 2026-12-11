@@ -20,19 +20,43 @@
 
 ### PLAN
 
+Inbound #5077: a life hub can declare a creation and a last-edit datetime property on its subject notes,
+kept current by an Obsidian plugin that sees only edits made inside Obsidian, so a session or skill
+writing on disk leaves them stale. The shared vault-writing guidance is
+`skills/agenda-sync/vault-schema.md`, which every writing lifehub skill already reads (twelve skills
+link it), so the rule goes there once, with one line in Ian's manual. The issue's side note (a line in
+the setup notes the plugin keeps for vault plugins) has no home: the lifehub plugin keeps no such notes,
+so nothing is added for it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `vault-schema.md`, "What a writer does with it": where the schema declares the two times, a new
+  note gets both at the real clock time, a changed note gets only its last-edit time, and the creation
+  time is never touched.
+- [x] Ian's manual (#04-03), beside the schema-reading rule: he sets them himself, by that page.
 
 ### TEST
 
+- [x] Read back: the rule is conditional on the schema declaring the fields, names them only as an
+  example, and carries no hub content.
+
 ### DEPLOY: feat/5077-subject-note-timestamps
 
-**Score:**
+A life hub whose schema declares a creation and a last-edit time on its notes now has them kept by
+every lifehub writer, not only by Obsidian. The shared vault-writing page
+([`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md))
+says a new note gets both at the real clock time and a changed note gets only its last-edit time, and
+Ian's manual points to it. An editor plugin never sees a write made on disk, so until now a note a skill
+wrote kept stale times (#5077).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub that tracks note times sees them stay correct after a skill or Ian writes a note, without a
+hub-local rule to say so.
+
+**Score:** 2
 
 #### Pull Request
 
