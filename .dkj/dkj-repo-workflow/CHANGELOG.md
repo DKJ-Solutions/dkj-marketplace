@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**13 / 16 minor entries** <!-- pending-tally -->
+**13 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5074-closed-message-copy-gate · 20261211-145132Z
+
+The `closed-message-sessioncheck` suite now holds this repo's own `asana-closed-message` workflow copy to
+the tree's template, using the session check's own comparison. Before this, the suite read fixtures only,
+so #5071 merged a template edit with the copy behind it and only the next session start reported it as
+an `[ERROR]`. A PR that changes one of the two files without the other now fails the test gate (#5074).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing reaches a consumer: the assert runs in this repo's own test gate and ships in no plugin.
+
+**Score:** N/A
+
+#### Pull Request
+
+Hold this repo's asana-closed-message workflow copy to its template in the suite
+
+[PR #5078](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5078)
+
+---
 
 ### DEPLOY: fix/5067-merge-time-resolves-recheck · 20261211-143957Z
 
