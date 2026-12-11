@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Issue #5051: `closeout-gate.tests.ps1`'s two repo-scope asserts fail whenever `CLAUDE_PROJECT_DIR` is
+set, because `Get-CloseOutGateScopeKey` rightly prefers it over `-Cwd` and the suite never isolated it.
+`update-plugins -AllCheckouts` exports it to each child, so its scripts-pin ship failed here. The lib
+keeps its precedence; the suite isolates the variable.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/tests/closeout-gate.tests.ps1`: save and clear `CLAUDE_PROJECT_DIR` before the first
+  assert (the hook children inherit the cleared value), restore it in the `finally`.
 
 ### TEST
 
+- [x] The issue's reproduction, with `$env:CLAUDE_PROJECT_DIR` set to the repo root: 47 pass, 0 fail
+  (was 45 pass, 2 fail).
+
 ### DEPLOY: fix/5051-closeout-gate-suite-project-dir
 
-**Score:**
+`closeout-gate.tests.ps1` no longer fails when `CLAUDE_PROJECT_DIR` is set, so `update-plugins
+-AllCheckouts` can ship its scripts pin in this repo again (#5051).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A test-only change in the source repo; nothing a consumer takes changes.
+
+**Score:** N/A
 
 #### Pull Request
 
