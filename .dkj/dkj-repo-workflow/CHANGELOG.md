@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**13 / 17 minor entries** <!-- pending-tally -->
+**14 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5077-subject-note-timestamps · 20261211-145616Z
+
+A life hub whose schema declares a creation and a last-edit time on its notes now has them kept by
+every lifehub writer, not only by Obsidian. The shared vault-writing page
+([`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md))
+says a new note gets both at the real clock time and a changed note gets only its last-edit time, and
+Ian's manual points to it. An editor plugin never sees a write made on disk, so until now a note a skill
+wrote kept stale times (#5077).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub that tracks note times sees them stay correct after a skill or Ian writes a note, without a
+hub-local rule to say so.
+
+**Score:** 2
+
+#### Pull Request
+
+A vault writer sets a subject note's creation and modification times itself
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5079](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5079)
+
+---
 
 ### DEPLOY: fix/5074-closed-message-copy-gate · 20261211-145132Z
 
