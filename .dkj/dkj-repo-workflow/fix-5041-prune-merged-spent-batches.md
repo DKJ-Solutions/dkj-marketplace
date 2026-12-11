@@ -39,19 +39,35 @@
 
 ### PLAN
 
+Issue #5041: `prune-merged -IncludeRemote` kept two spent `merge-batch/*` branches as "live work",
+because a batch is never an ancestor of the trunk and never has a PR of its own. Reuse the one
+spent-batch rule from `merge-batch-lib.ps1` (#5040) instead of a second age check.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/task/prune-merged.ps1` (and its plugin mirror): dot-source `merge-batch-lib.ps1`; in the
+  remote pass, a `merge-batch/*` head is dated with `Get-MergeBatchTipEpoch` and judged with
+  `Test-MergeBatchExpired` -- spent heads get the paste-ready delete line, young or undatable ones are
+  kept with a reason that names merge-on-green rather than "live work".
 
 ### TEST
 
+- [x] `scripts/tests/prune-merged.tests.ps1` case (h2): a batch committed two days ago is handed over,
+  a fresh one is kept; the suite ran 135 pass, 0 fail.
+
 ### DEPLOY: fix/5041-prune-merged-spent-batches
 
-**Score:**
+`prune-merged -IncludeRemote` now hands over the delete line for a spent `merge-batch/*` branch on
+the remote instead of keeping it as live work (#5041).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the fix: the CI batch sweep already deletes spent batches, so this only stops a manual
+remote triage from misreading the ones it has not reached yet.
+
+**Score:** 1
 
 #### Pull Request
 

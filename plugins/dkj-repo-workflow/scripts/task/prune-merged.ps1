@@ -250,6 +250,10 @@ if (Test-Path -LiteralPath $repoConfigPath -PathType Leaf) {
 # For step 4e (issue #4228): the sweep of branch documents a 'none' repo left behind. Same plugin-payload
 # sibling; it needs entry-scaffold-lib above, which is why it comes after it.
 . (Join-Path $PSScriptRoot '..\lib\changelog-mode-lib.ps1')
+# For the remote pass (issue #5041): THE ONE DEFINITION OF A SPENT BATCH. A merge-batch/* head is never an
+# ancestor of the trunk (its members land as their own PRs) and never has a PR of its own, so neither proof
+# below can ever call one spent; its age can. Same plugin-payload sibling; it needs native-capture-lib above.
+. (Join-Path $PSScriptRoot '..\lib\merge-batch-lib.ps1')
 $trunk = Get-BranchTrunkName
 
 function Invoke-Git {
@@ -795,6 +799,20 @@ foreach ($h in $heads) {
     # or a head pushed between the fetch and this read -- merge-base exits non-zero and the head is
     # KEPT. That is the safe direction, and the only one: this pass hands over a delete command, so an
     # unprovable head must never look provable.
+    # A MERGE BATCH IS JUDGED BY AGE, AND ONLY BY AGE (issue #5041). It is the merge-on-green runner's
+    # scratch branch: never an ancestor, never a PR, so the two proofs below would keep it as "live work"
+    # forever. The rule is merge-batch-lib's (Test-MergeBatchExpired), the same one the builder and
+    # scripts/ci/sweep-merge-batches.ps1 read; a tip this cannot date reads as not spent and is kept.
+    if ($h.Branch.StartsWith((Get-MergeBatchBranchPrefix), [System.StringComparison]::Ordinal)) {
+        $batchEpoch = Get-MergeBatchTipEpoch -Tip ([pscustomobject]@{ Ref = "refs/heads/$($h.Branch)"; Sha = $h.Sha }) -Remote $Remote
+        $batchHours = Get-MergeBatchMaxAgeHours
+        if (Test-MergeBatchExpired -CommitEpoch $batchEpoch -NowEpoch ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -MaxAgeHours $batchHours) {
+            $remoteReapable += [pscustomobject]@{ Branch = $h.Branch; Proof = "spent merge batch (older than $batchHours h)" }
+        } else {
+            $remoteKept += [pscustomobject]@{ Branch = $h.Branch; Why = "a merge batch not yet $batchHours h old (or undatable) -- merge-on-green's own; sweep-merge-batches deletes it once spent" }
+        }
+        continue
+    }
     $ancestor = (Invoke-Git -Arguments @('merge-base', '--is-ancestor', $h.Sha, $trunk)).ExitCode -eq 0
     # THE SAME name+tip PROOF, and this pass is the one place it costs nothing: ls-remote has already
     # reported the sha, so there is no rev-parse to do. It also matters MOST here -- the local pass
