@@ -2023,6 +2023,11 @@ Assert-True (Test-SupersededEvent -Event 'reopened' -State 'closed') 'a reopen o
 Assert-True (Test-SupersededEvent -Event 'closed' -State 'open') 'and so is a close of an issue that is open now'
 Assert-True (-not (Test-SupersededEvent -Event 'reopened' -State 'open') -and -not (Test-SupersededEvent -Event 'closed' -State 'closed')) 'an event that matches the current state is not'
 Assert-True (-not (Test-SupersededEvent -Event 'reopened' -State '') -and -not (Test-SupersededEvent -Event 'closed' -State '')) 'and an unknown state supersedes nothing, so a failed read posts as before'
+Assert-True (Test-CardBornAfterClose -TaskCreatedAt '2026-12-10T10:05:00.000Z' -IssueClosedAt '2026-12-10T10:00:00Z') 'a card created after the issue closed is born after the close (#5058)'
+Assert-True (-not (Test-CardBornAfterClose -TaskCreatedAt '2026-12-10T09:00:00.000Z' -IssueClosedAt '2026-12-10T10:00:00Z')) 'a card created before the close is not (the #4480 late-link case)'
+Assert-True (-not (Test-CardBornAfterClose -TaskCreatedAt '2026-12-10T10:00:00Z' -IssueClosedAt '2026-12-10T10:00:00Z')) 'created at the same instant is not born after'
+Assert-True (-not (Test-CardBornAfterClose -TaskCreatedAt '' -IssueClosedAt '2026-12-10T10:00:00Z') -and -not (Test-CardBornAfterClose -TaskCreatedAt '2026-12-10T10:05:00Z' -IssueClosedAt '')) 'an empty timestamp is never born after, so a failed read posts as before'
+Assert-True (-not (Test-CardBornAfterClose -TaskCreatedAt 'garbage' -IssueClosedAt '2026-12-10T10:00:00Z') -and -not (Test-CardBornAfterClose -TaskCreatedAt '2026-12-10T10:05:00Z' -IssueClosedAt 'null')) 'and neither is an unparsable one'
 $stPending = New-ClosedMessageHtml -IssueRef 'o/r#7'
 [void][xml]$stPending
 Assert-True ($stPending.Contains("is <strong>closed</strong>: the result message for this round follows.</body>")) 'the pending close is the closed line alone, saying the result message follows (#4267)'

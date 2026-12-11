@@ -20,19 +20,39 @@
 
 ### PLAN
 
+#5058: a session created a NEW Asana card for an already-closed issue (#5046) and added the marker; the
+#4480 edit gate handed it to `asana-closed-message` as the close it missed, which promised "the result
+follows" and labelled the issue `result-owed`. Of the issue's two proposed repairs, the script-side one
+is built: it holds on every route a late card can arrive by, and leaves the #4480 late-LINK case (a task
+that existed before the close) unchanged.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1`: on a completed close with no block, read the issue's `closed_at` and the
+  task's `created_at`; a card created after the close gets no message, no `result-owed` label and no move
+  (`Test-CardBornAfterClose`, pure). A failed read of either posts as before, logged.
+- [x] The template's `edited` comment and `report-issue`'s closed-issue list say so.
 
 ### TEST
 
+- [x] Five asserts on `Test-CardBornAfterClose` in `dkj-repo-workflow-bwj.tests.ps1` (after, before,
+  equal, empty, unparsable); the suite ran green standalone (1172 asserts). Diff read back by the sweep.
+
 ### DEPLOY: fix/5058-late-created-card-no-result-owed
 
-**Score:**
+An Asana card created for an issue that had already closed no longer gets "the result message follows"
+and no longer labels the issue `result-owed`: `asana-closed-message` compares the task's creation time
+with the issue's close and posts nothing for a card born after the work. A colleague's task linked after
+the close still gets the close's message (#5058).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+It stops a false `[ERROR]` from `closed-message-sessioncheck` that otherwise repeats at every session
+start until someone writes a result message nobody was waiting for.
+
+**Score:** 2
 
 #### Pull Request
 
