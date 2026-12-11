@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 8 minor entries** <!-- pending-tally -->
+**7 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5049-pin-only-test-gate-skip · 20261211-125218Z
+
+The local test gate in `open-pr` and `ship-pr` no longer runs every suite for a branch that only
+moves `ref:` pins in CI workflow files, plus its branch document (#5049). `update-plugins
+-AllCheckouts` makes exactly that branch when it moves the Asana scripts pin, and it paid the full pool
+for it (231 suites in the source repo). The lint gate still runs, and CI still runs every suite before
+the merge. Any other changed path or line brings the full gate back.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A maintainer running `update-plugins -AllCheckouts` after a release stops waiting minutes per checkout
+on a gate that could not fail, in repos where the gate selects suites.
+
+**Score:** 2
+
+#### Pull Request
+
+A ref-pin-only branch skips the local test gate
+
+Plugins: dkj-repo-workflow
+
+[PR #5062](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5062)
+
+---
 
 ### DEPLOY: fix/5058-late-created-card-no-result-owed · 20261211-123747Z
 
