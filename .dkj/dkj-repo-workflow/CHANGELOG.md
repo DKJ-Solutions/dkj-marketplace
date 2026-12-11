@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**4 / 6 minor entries** <!-- pending-tally -->
+**5 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5057-subject-page-lemma-name · 20261211-122405Z
+
+In a hub that declares the flat shape, Ian now names a subject page as a lemma (the subject itself, no
+sentence or verb), merges a story into the page when that lemma already exists, and splits a subject
+past the split threshold into a main page with sub-pages; Quinn's quest is a note of its own on the plans
+side, carrying the title-style name, the why, the how and its route in its own `Tasks` (#5057).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself.
+
+**Score:** 1
+
+#### Pull Request
+
+A page in Subjects is named as a lemma; a title-style name belongs in Plans
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5059](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5059)
+
+---
 
 ### DEPLOY: fix/5051-closeout-gate-suite-project-dir · 20261211-121015Z
 
