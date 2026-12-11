@@ -2,7 +2,126 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**6 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5058-late-created-card-no-result-owed · 20261211-123747Z
+
+An Asana card created for an issue that had already closed no longer gets "the result message follows"
+and no longer labels the issue `result-owed`: `asana-closed-message` compares the task's creation time
+with the issue's close and posts nothing for a card born after the work. A colleague's task linked after
+the close still gets the close's message (#5058).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+It stops a false `[ERROR]` from `closed-message-sessioncheck` that otherwise repeats at every session
+start until someone writes a result message nobody was waiting for.
+
+**Score:** 2
+
+#### Pull Request
+
+A card created after the issue closed gets no 'result follows' and no result-owed label
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5060](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5060)
+
+---
+
+### DEPLOY: docs/5057-subject-page-lemma-name · 20261211-122405Z
+
+In a hub that declares the flat shape, Ian now names a subject page as a lemma (the subject itself, no
+sentence or verb), merges a story into the page when that lemma already exists, and splits a subject
+past the split threshold into a main page with sub-pages; Quinn's quest is a note of its own on the plans
+side, carrying the title-style name, the why, the how and its route in its own `Tasks` (#5057).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself.
+
+**Score:** 1
+
+#### Pull Request
+
+A page in Subjects is named as a lemma; a title-style name belongs in Plans
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5059](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5059)
+
+---
+
+### DEPLOY: fix/5051-closeout-gate-suite-project-dir · 20261211-121015Z
+
+`closeout-gate.tests.ps1` no longer fails when `CLAUDE_PROJECT_DIR` is set, so `update-plugins
+-AllCheckouts` can ship its scripts pin in this repo again (#5051).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A test-only change in the source repo; nothing a consumer takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+closeout-gate suite isolates CLAUDE_PROJECT_DIR
+
+[PR #5055](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5055)
+
+---
+
+### DEPLOY: docs/5052-logbook-about-issue-id · 20261211-115751Z
+
+A Logbook note that links a hub issue in `About` now shows the issue's id as the link text, in Ian's
+manual and in the skills that write those notes; a story, fact or person there keeps its name (#5052).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself.
+
+**Score:** 1
+
+#### Pull Request
+
+An issue in a Logbook note's About shows its id as link text
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5056](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5056)
+
+---
+
+### DEPLOY: docs/5047-flat-subject-page-no-status · 20261211-114344Z
+
+In a hub that declares the flat shape, Ian no longer writes a lifecycle `Status` on a subject page,
+and Quinn's flat quest ends with the owner choosing the outcome: progress is read from the page's task
+cards and its outcome (#5047).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself.
+
+**Score:** 1
+
+#### Pull Request
+
+A subject page in a flat vault carries no Status; progress comes from its tasks
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5054](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5054)
+
+---
 
 ### DEPLOY: fix/asana-scripts-pin-8-13-0 · 20261211-113231Z
 

@@ -427,6 +427,9 @@ closed issue:
 - **say so in step 4**: the task was linked after the close, and the closed message follows from the
   workflow. A store whose placed workflow predates #4480 has no such run, and
   `closed-message-sessioncheck` reports its copy as differing from the template.
+- **a NEW card created for an already-closed issue gets no closed message from the workflow** (#5058): it
+  was born after the work, so nobody waits on it. The session writes that card's result itself, as done
+  or in review, in its first comment.
 
 On an open issue:
 

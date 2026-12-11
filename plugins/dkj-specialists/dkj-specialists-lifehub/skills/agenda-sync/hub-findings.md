@@ -42,7 +42,7 @@ filed as its own issue* in [`obsidian-issues-sweep`](../obsidian-issues-sweep/SK
 number, the name, the frontmatter and the grouping, and a vault write follows
 [`vault-schema.md`](vault-schema.md). In Notion it is a new row in the Issues database with the
 properties the settings name. **A new issue gets its opening Logbook note in the same step**, where the
-hub keeps an updates store (#4975, *Opening a hub issue writes a Logbook note*, Ian's manual), whose `About` links the new issue (#4986); an
+hub keeps an updates store (#4975, *Opening a hub issue writes a Logbook note*, Ian's manual), whose `About` links the new issue, its id as the link text (#4986, #5052); an
 observation line added to an existing issue does not. In a vault the note leaves one trail line under
 `## Logbook` in the new issue file (*A log leaves a trail line in its subject*, Ian's manual, #5006),
 that section stays last, and an observation line added later goes **above** it (#4992, Ian's manual).

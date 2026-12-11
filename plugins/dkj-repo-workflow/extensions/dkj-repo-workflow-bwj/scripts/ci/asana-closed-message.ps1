@@ -1075,6 +1075,58 @@ function Test-SupersededEvent {
     return $now -eq 'open'
 }
 
+function Test-CardBornAfterClose {
+    <#
+        Pure (#5058): was the Asana task created AFTER the issue closed? Only then is it a card nobody waits
+        on a result from: a session created it for an issue that was already done (#5046). True only where
+        both timestamps parse and the task is strictly later; an empty or unparsable one is $false, so a
+        failed read posts as before. Parsed culture-invariant, as UTC.
+    #>
+    param(
+        [AllowEmptyString()][string]$TaskCreatedAt = '',
+        [AllowEmptyString()][string]$IssueClosedAt = ''
+    )
+
+    $styles = [Globalization.DateTimeStyles]::AdjustToUniversal -bor [Globalization.DateTimeStyles]::AssumeUniversal
+    $created = [datetime]::MinValue
+    $closed = [datetime]::MinValue
+    if (-not [datetime]::TryParse(([string]$TaskCreatedAt).Trim(), [Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$created)) { return $false }
+    if (-not [datetime]::TryParse(([string]$IssueClosedAt).Trim(), [Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$closed)) { return $false }
+    return $created -gt $closed
+}
+
+function Read-IssueClosedAt {
+    <# The issue's closed_at through gh (REST, like Read-IssueState): Ok, ClosedAt, ExitCode, Error. #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
+    $run = Invoke-GhCapture -GhArgs @('api', "repos/$($Matches[1])/$($Matches[2])/issues/$($Matches[3])", '--jq', '.closed_at')
+    if ($run.ExitCode -ne 0) {
+        return [pscustomobject]@{ Ok = $false; ClosedAt = ''; ExitCode = $run.ExitCode; Error = $run.Error }
+    }
+    $at = (@($run.Out) -join '').Trim()
+    if (-not $at -or $at -eq 'null') {
+        return [pscustomobject]@{ Ok = $false; ClosedAt = ''; ExitCode = 0; Error = 'gh exited 0, but the issue has no closed_at.' }
+    }
+    return [pscustomobject]@{ Ok = $true; ClosedAt = $at; ExitCode = 0; Error = '' }
+}
+
+function Read-AsanaTaskCreatedAt {
+    <# The task's created_at (#5058): Ok, CreatedAt. Never throws; -Get is injectable as in Read-AsanaTaskBoard. #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Gid,
+        [string]$Pat = '',
+        [scriptblock]$Get = $null
+    )
+    if ($Gid -notmatch '\A[0-9]+\z') { return [pscustomobject]@{ Ok = $false; CreatedAt = '' } }
+    if (-not $Get) { $Get = { param($Uri) Invoke-RestMethod -Method GET -Uri $Uri -Headers @{ Authorization = "Bearer $Pat" } } }
+    try {
+        $task = & $Get "$script:AsanaApiBase/tasks/$($Gid)?opt_fields=created_at"
+    } catch { return [pscustomobject]@{ Ok = $false; CreatedAt = '' } }
+    $at = [string]$task.data.created_at
+    return [pscustomobject]@{ Ok = [bool]$at; CreatedAt = $at }
+}
+
 function Get-AddLabelApiArgs {
     <#
         Pure: the gh arguments that put one label on the issue (#4267) -- REST, 'POST
@@ -1613,6 +1665,23 @@ function Invoke-Main {
         if ($sections -and $chosen.Contains((Get-AsanaHandBlockMarker))) {
             Write-Host "$IssueRef -- closed as completed; this round's closed message was posted on Asana task $($decision.Gid) by hand (build-golive-block -ByHand), so nothing was posted."
             return
+        }
+        # A CARD BORN AFTER THE CLOSE OWES NO RESULT (#5058). #5046 closed with no task linked; minutes later a
+        # session CREATED a card for it and added the marker, which the edit gate lets through as a closed
+        # event. Nobody waits on that card, so 'the result follows' and the result-owed label would be false.
+        # Only a close with no block is judged; a block is a true result and posts. A FAILED READ OF EITHER
+        # TIMESTAMP POSTS AS BEFORE, logged: a message that never goes out is the costlier mistake.
+        if (-not $sections) {
+            $closedAt = Read-IssueClosedAt -IssueRef $IssueRef
+            $createdAt = Read-AsanaTaskCreatedAt -Gid $decision.Gid -Pat $AsanaPat
+            if (-not $closedAt.Ok) {
+                Write-Host "When $IssueRef was closed could not be read, so the close is posted as it stands: gh exited $($closedAt.ExitCode): $($closedAt.Error)"
+            } elseif (-not $createdAt.Ok) {
+                Write-Host "When Asana task $($decision.Gid) was created could not be read, so the close is posted as it stands."
+            } elseif (Test-CardBornAfterClose -TaskCreatedAt $createdAt.CreatedAt -IssueClosedAt $closedAt.ClosedAt) {
+                Write-Host "$IssueRef -- Asana task $($decision.Gid) was created after the issue closed, so no requester waits on a result from this close (#5058). Nothing was posted, the issue was NOT labelled and the card was NOT moved."
+                return
+            }
         }
         # NO SECTIONS IS NEVER THE CLOSED LINE ALONE (#3004): New-ClosedMessageHtml adds that the result
         # message follows, whichever of the reasons above left the block out.
