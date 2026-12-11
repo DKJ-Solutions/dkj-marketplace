@@ -2,7 +2,76 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5047-flat-subject-page-no-status · 20261211-114344Z
+
+In a hub that declares the flat shape, Ian no longer writes a lifecycle `Status` on a subject page,
+and Quinn's flat quest ends with the owner choosing the outcome: progress is read from the page's task
+cards and its outcome (#5047).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself.
+
+**Score:** 1
+
+#### Pull Request
+
+A subject page in a flat vault carries no Status; progress comes from its tasks
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5054](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5054)
+
+---
+
+### DEPLOY: fix/asana-scripts-pin-8-13-0 · 20261211-113231Z
+
+The Asana workflows check the shared scripts out at v8.13.0, the release this repo's plugins run, so
+the messages they post on an Asana task use that release's wording.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Asana workflows: shared scripts pin moved to v8.13.0
+
+[PR #5053](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5053)
+
+---
+
+### DEPLOY: docs/5046-requested-asana-comment-header · 20261211-111617Z
+
+An Asana comment a session composes because the owner asked for it no longer carries the scripted
+`— Claude Code automation 🤖` header: its first line names who posted it and for whom, in the
+colleague's language (#5046). Scripted comments keep the header.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Colleagues stop reading a hand-composed update as a scripted message.
+
+**Score:** 2
+
+#### Pull Request
+
+A requested Asana comment gets its own disclosure line, not the automation header
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5050](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5050)
+
+---
 
 ### DEPLOY: fix/5041-prune-merged-spent-batches · 20261211-103825Z
 
