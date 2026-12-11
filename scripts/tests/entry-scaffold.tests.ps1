@@ -3355,7 +3355,7 @@ Assert-True ($shapePrSrc -match '(?s)Test-DevelopmentEntryMissing.*?Get-EntrySca
 # WHAT THIS BLOCK GUARDS. open-pr's mention scan asks which issues THIS branch is about, and it read the
 # whole development document -- so the guidance block's own citations were mentions on every branch in
 # every repo. Measured on feat/1703-test-gate-cost: 'already-done check: issue #1650 is already CLOSED'
-# on a branch with no connection to #1650, from StepsGuidance's own 'refused since #1650'.
+# on a branch with no connection to #1650, from StepsGuidance's then-own 'refused since #1650'.
 #
 # THE LOAD-BEARING ASSERT IS THE ROUND TRIP, not the split. A split that is right about lines and wrong
 # about which numbers survive it fixes nothing -- and the guidance is written by the same scaffolder these
@@ -3364,7 +3364,11 @@ Assert-True ($shapePrSrc -match '(?s)Test-DevelopmentEntryMissing.*?Get-EntrySca
 Write-Host ''
 Write-Host 'Get-DevelopmentBranchText (#1718)'
 
+# A CITATION IS PLANTED IN THE GUIDANCE REGION, since the shipped block stopped citing issues when it
+# was trimmed (December 11, 2026). A consumer's translated or overridden block may still cite one, so the
+# round trip below keeps a citation to round-trip -- appended to the block's last line, inside the region.
 $ownWhole = (Format-Development -Branch 'feat/mentions') -join "`n"
+$ownWhole = $ownWhole -replace '(?m)^(>[^\n]*)\n\n(?=#)', ("`$1`n> (refused since #1650)`n`n")
 $ownText  = Get-DevelopmentBranchText -Text $ownWhole
 Assert-Equal $shapePhase (@($ownText -split '\r?\n')[0]) 'branch text: it begins AT the first phase heading, which is kept'
 Assert-True ($ownText -notmatch '(?m)^\s*>') 'branch text: and the guidance blockquote is gone -- that region is identical in every document'

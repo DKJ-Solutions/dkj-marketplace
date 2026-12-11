@@ -5921,13 +5921,16 @@ $script:BranchFileDefaults = [ordered]@{
     # nothing else, so none of this reaches CHANGELOG.md. Verified twice on August 23, 2026, when a filled
     # PLAN/CREATE/TEST reached neither entry.
     #
-    # THE POINTER NAMES THE PAGE AND NOT A PATH, deliberately. That page ships with the plugin and is NOT
-    # scaffolded into a consumer's tree, so a repo-relative link would resolve here and be dead in every
-    # consumer -- the 'right owner, wrong reach' failure inbound #731 already cost this workflow once.
+    # TRIMMED TO WHAT THE AUTHOR ACTS ON (Dave, December 11, 2026). The block is re-written into every
+    # branch document and read by the session that fills it in, so a line earns its place only where the
+    # author would otherwise get it wrong. Dates, provenance, the reasoning behind each rule and the
+    # pointer to DEVELOPMENT-portable.md went; the long reasoning is in this file's git history and the
+    # issues each comment below cites. What stayed is the marks, the four-heading shape, DEPLOY's timing
+    # and Score line, the link base and the audience reader -- all but the marks have a SILENT failure
+    # mode no gate catches.
     StepsGuidance  = @(
-        '> **How this file is read.** A step is `- [ ]` until it is resolved -- `- [x]` done, or',
-        '> `- [~]` dropped with the reason, which exists so nobody ticks a box for work they did not do.',
-        '> open-pr and ship-pr both refuse while one is still open, and there is no `-Force`.',
+        '> **Marks:** `- [ ]` open, `- [x]` done, `- [~]` dropped with the reason on the line. open-pr and',
+        '> ship-pr refuse while any step is still open, and there is no `-Force`.',
         '>',
         # THE LEVELS ARE COMPOSED FROM THE KNOBS, not typed (August 26, 2026). This guidance states the
         # document's own shape, so a literal '##' here is a second copy of BranchCycleSectionLevel that is
@@ -5945,79 +5948,27 @@ $script:BranchFileDefaults = [ordered]@{
         # markers as branch content in the generic region and refused every new branch document. It
         # fails into well-formed output rather than into an error, which is why it read as working code
         # and why the scaffold suite now asserts that no generated element is a bare marker.
-        ('> **FOUR `' + $script:BranchCyclePhaseHashes + '` HEADINGS, AND NEVER A FIFTH** -- PLAN, CREATE, TEST, DEPLOY are the whole top'),
-        ('> level. A section needing its own heading goes in as a `' + $script:BranchCycleSubHashes + '` UNDER whichever of the four owns'),
-        '> it. No gate in YOUR repo reads a heading, so this half is on you -- only the repo that authors',
-        '> this workflow refuses a fifth (Dave, August 26, 2026).',
+        ('> **FOUR `' + $script:BranchCyclePhaseHashes + '` HEADINGS, AND NEVER A FIFTH** -- PLAN, CREATE, TEST, DEPLOY. Anything else is a'),
+        ('> `' + $script:BranchCycleSubHashes + '` under one of them; a note about this branch goes under the first of the four, never above it.'),
         '>',
-        # THE FIRST PHASE IS NAMED BY POSITION, NOT QUOTED AS A HEADING (#1654, September 8, 2026). This
-        # line used to read '`### PLAN`', which put the exact heading string into every branch document
-        # TWICE -- once as the real heading, and once here in the blockquote ABOVE it. Any edit anchoring
-        # on that heading as a plain string therefore finds the wrong one first, and two documents shipped
-        # through that door: #1632 (reduced to nothing but its truncated guidance, DEPLOY gone) and #1644
-        # (cut mid-sentence at this very line, the body glued on below it).
-        #
-        # 'THE FIRST OF THOSE FOUR' IS NOT THE VAGUER HALF OF THAT TRADE, which is the objection worth
-        # answering because it is what kept the literal here. The bullet directly above names PLAN, CREATE,
-        # TEST and DEPLOY in order, so the antecedent is one line up -- a reader deciding where to put a
-        # paragraph has just read the list. And it is MORE correct than the literal, not merely safer:
-        # StepPhases is a seam, so a consumer who renamed their first phase was being told a rule about a
-        # heading their own documents do not contain.
-        #
-        # THE TWO REFUSAL MESSAGES KEEP THE LITERAL, deliberately (open-pr.ps1's entry gate and
-        # check-branch-entry.ps1's CI copy). There it is a DIAGNOSIS naming the string somebody's tool
-        # matched on, not guidance -- and every document scaffolded BEFORE this change still carries the
-        # collision, so it stays true for exactly the files that need it. Both say so in as many words.
-        '> **AND NOTHING BRANCH-SPECIFIC ABOVE THE FIRST OF THOSE FOUR HEADINGS** -- everything between the',
-        '> title and it is this guidance, which is identical in every branch document. A status line, a note about',
-        ('> THIS branch or an instruction to a session belongs under one of the four, normally as a `' + $script:BranchCycleSubHashes + '`'),
-        '> in PLAN. THIS half open-pr refuses, in every repo, before the push -- it reads the shape, so a',
-        '> guidance block in your own language passes and your own paragraph here does not (Dave,',
-        '> August 26, 2026; refused since #1650).',
+        # NO PHASE HEADING IS QUOTED HERE (#1654): a heading string standing in the guidance ABOVE the real one
+        # is what an edit anchoring on that heading finds first. The rule about the region above the first phase
+        # is one clause, because open-pr already refuses a violation (#1650); it stays to spare the author that refusal.
+        '> **DEPLOY takes no steps and is WRITTEN LAST**, once TEST says what the branch did: it travels verbatim',
+        '> into `CHANGELOG.md` at the merge. Only the PR title under it is written at creation. In each tier, write the reason',
+        '> for the score ABOVE the Score line -- anything below it is discarded.',
         '>',
-        '> **DEPLOY takes no steps of its own, and it is WRITTEN LAST** -- it is what the branch DID, once',
-        '> TEST says so. Written while steps above it are still open it states an INTENTION, and no gate',
-        '> holds it against what landed: the step gate splits this file at that heading and counts only',
-        '> above it. The PR title is the one exception -- new-branch -Title writes it at creation, because',
-        '> open-pr composes the PR title from it. It is the one part of this file that travels verbatim',
-        '> into `CHANGELOG.md` at the merge. In each tier, write the reason',
-        '> ABOVE the Score line -- anything below it is discarded.',
-        '>',
-        # '{1}' IS THE LINK SENTENCE, resolved per repo by Format-EntryLinkGuidance (inbound #967) -- the
-        # same shape as '{0}' below, and for the same reason: the base it names is a seam. It was two typed
-        # lines saying 'FROM THE REPO ROOT', which every consumer's changelog stopped being when #914 moved
-        # it into the workflow folder. One token, because the sentence is two lines wide in one case and the
-        # formatter repeats this line per fragment rather than the token spanning two of them.
+        # '{1}' IS THE LINK SENTENCE, resolved per repo by Format-EntryLinkGuidance (inbound #967): the base it
+        # names is a seam, and the formatter repeats this line once per fragment of the sentence.
         '> {1}',
         '>',
-        '> {0} That reader and nobody else -- what matters only',
-        '> inside this repo belongs under the first `**Score:**`. If the change reaches that reader',
-        # ONE HOP AND NO FURTHER (#1896, September 12, 2026). '{0}' names the tier's reader as a ROLE --
-        # 'the subscriber of a service' -- and a role does not say WHICH party fills it. Where that reader is
-        # itself a business the author has two candidates in view, and the wrong one is the more vivid,
-        # because it is a real customer somebody in the room can picture. Measured on v5.1.0: two entries
-        # about issue labels in the same two store repos scored the same question N/A and 4, and the N/A one
-        # named the right reader in its own first clause before scoring against the other. It cost a required
-        # migration its place on the audience note. The rule is stated in RELEASES-portable.md; this is the
-        # line the author meets while actually scoring, which is why it is repeated here rather than linked.
-        #
-        # IT CONTINUES THE SEAM PARAGRAPH AND MUST NOT BECOME ONE OF ITS OWN -- that is issue #928 exactly,
-        # one clause further down the same sentence. Remove-EntryAudienceGuidance drops the whole PARAGRAPH
-        # carrying '{0}' in a repo that states no audience tier, fenced by separator lines. A separate
-        # paragraph here would survive that removal and open with 'that reader' after the clause naming that
-        # reader had gone -- the mid-sentence paragraph #928 was filed for, reappearing in the consumers it
-        # was fixed for and invisible here, where repo-config states tier 2. Kept inside the paragraph, it is
-        # removed with it, which is also the right answer on the merits: a repo asked about every tier has no
-        # single 'that reader' for this clause to qualify.
-        # DELIBERATELY TIER-AGNOSTIC otherwise, so it is correct under '{0}' in a tier-1 repo too: a
-        # commissioner who resells has customers of their own, one hop past this repo just the same.
-        '> not at all, N/A is a complete answer and the common one. **One hop and no further:** where that',
-        '> reader is itself a business, ITS own customers sit one hop past this repo and are never the reader',
-        '> here -- they take nothing this repo ships. Name the party that runs the upgrade, and score',
-        '> against them.',
-        '>',
-        '> The phase arc, the marks and the whole form: `DEVELOPMENT-portable.md`, which ships',
-        '> with this workflow.'
+        # THE ONE-HOP CLAUSE STAYS INSIDE THE '{0}' PARAGRAPH (#1896, #928). Remove-EntryAudienceGuidance drops
+        # that whole paragraph in a repo that states no audience tier; a paragraph of its own would survive the
+        # drop and open with 'that reader' after the clause naming that reader had gone.
+        '> {0} That reader and nobody else -- what matters only inside this repo belongs under the first',
+        '> `**Score:**`; if the change does not reach that reader, N/A is a complete answer. **One hop and no',
+        '> further:** where that reader is itself a business, score against the party that runs the upgrade,',
+        '> never its own customers.'
     )
 
     # THE OPENING SENTENCE OF THE TRUNK WARNING, AND IT IS A SEAM BECAUSE IT WAS THE ONE FRAGMENT THAT WAS
@@ -7808,7 +7759,7 @@ function Test-DevelopmentEntryMissing {
         block is long and reads like content.
 
         #1654 CLOSED THAT DOOR FOR DOCUMENTS SCAFFOLDED SINCE, and this predicate is deliberately unchanged
-        by it. StepsGuidance names the first phase by position now ("the first of those four headings")
+        by it. StepsGuidance names the first phase by position now ("goes under the first of the four, never above it")
         rather than quoting the heading, so the string occurs once. That removes the CAUSE above from new
         documents and removes nothing from this gate's job: every branch already open still carries the old
         wording, an anchor can be wrong for reasons that have nothing to do with a collision, and a hand
@@ -8137,7 +8088,7 @@ function Get-DevelopmentBranchText {
 
         MEASURED SEPTEMBER 9, 2026 ON feat/1703-test-gate-cost (issue #1718): the already-done check
         warned that '#1650 is already CLOSED, and it is already resolved by PR #1661 (merged)' on a branch
-        that has nothing to do with #1650. The citation is StepsGuidance's own -- 'refused since #1650' --
+        that has nothing to do with #1650. The citation was StepsGuidance's own -- 'refused since #1650' (cut on December 11, 2026, so only older documents carry it) --
         so the warning fires unconditionally, and the same run also warned about #1464, which WAS a
         deliberate context citation. A check whose false positives are indistinguishable from its findings
         has stopped being read. And it grows: each new rule the guidance cites adds a permanent warning to
@@ -8148,7 +8099,7 @@ function Get-DevelopmentBranchText {
         file further along.
 
         THE SPLIT IS SAFE BECAUSE ANOTHER GATE ALREADY GUARANTEES IT. #899's preamble rule -- 'nothing
-        branch-specific above the first of those four headings' -- is refused by open-pr before the push,
+        branch-specific above the first phase heading' -- is refused by open-pr before the push,
         in every repo, so the region this function drops is generic by construction: nothing citable by the
         author can be lost in it. That is why the boundary is the first phase heading and not, say, the
         end of the blockquote.
