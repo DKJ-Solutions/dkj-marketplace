@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**8 / 10 minor entries** <!-- pending-tally -->
+**9 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5065-dossier-page-subtitle · 20261211-132846Z
+
+Ian now writes a one-line `Subtitle` directly above the `Summary` of every dossier page he creates, not
+only on folder notes, and keeps it in step when the page's name or subject changes; the `Summary` still
+never opens with it. The vault schema reference names the rule, so any writer that creates a page
+follows it (#5065).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself; a hub that carried this in its own schema can shrink it back to a reference.
+
+**Score:** 1
+
+#### Pull Request
+
+Ian gives every dossier page a one-line Subtitle, not only folder notes
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5069](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5069)
+
+---
 
 ### DEPLOY: docs/5063-single-subfolder-signal · 20261211-130426Z
 
