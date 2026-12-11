@@ -626,6 +626,11 @@ function Remove-ShipNoneBranchDocument {
 # certifies this head when the trunk is that batch's prefix. Same plugin-payload sibling, same unguarded
 # dot-source as the libs above.
 . (Join-Path $PSScriptRoot '..\lib\merge-batch-lib.ps1')
+# For the resolves re-check just before the merge in step 4 (#5067): Get-IssueBodySet reads the closing
+# issues' bodies and labels. Guarded, on closeout-lib's grounds: a consumer whose mirror predates this lib
+# must not crash on load, and the call site tests for the function and skips the re-check without it.
+$shipIssueStateLib = Join-Path $PSScriptRoot '..\lib\issue-state-lib.ps1'
+if (Test-Path -LiteralPath $shipIssueStateLib) { . $shipIssueStateLib }
 
 # THE CLOSE-OUT RECEIPT SHAPE (issue #1884), printed as this run's last line -- see closeout-lib.ps1
 # for why step 6 of the ritual got a mechanism after losing four times in prose. Guarded on
@@ -4062,6 +4067,83 @@ CI has already passed, so a re-run picks up from here. There is no -Force for th
         Write-Warning "DEPLOY lock: PR #$pr's body could not be read ($lockUnread) -- the section was NOT compared against what the PR published, and the merge is proceeding without that check. $lockRetry"
     } else {
         Write-Host "  DEPLOY lock: PR #$pr's body could not be read ($lockUnread) -- not checked (this is not a finding)." -ForegroundColor DarkGray
+    }
+}
+
+# THE RESOLVES GATE IS JUDGED AGAIN AT THE MERGE, BECAUSE ITS FIRST VERDICT GOES STALE WHILE THIS SCRIPT
+# WAITS (issue #5067). open-pr.ps1 refuses a PR that closes a record-labelled issue or one the repo's
+# Get-ResolvesExemptMatchers names (an Asana-mirrored issue, here), but it judges the PR body and the
+# issue bodies as they stand WHEN IT RUNS, and ship-pr waits for CI and forward laps (10+ minutes) before
+# it merges. Measured: merge-on-green run 48781955863 ran the gate at 12:26:40, an Asana card marker was
+# added to #5058 at 12:33, and the merge at 12:37:48 closed #5058 through `Closes #5058` with nothing
+# re-checking. GitHub reads the PR body it has AT the merge, so this reads the body as it is NOW, and the
+# closing issues' bodies and labels as they are now, through the same pure verdict open-pr's gate is built
+# from (Get-MergeTimeResolvesVerdict).
+# NOT A FINDING, AND NEVER A REFUSAL ON NO EVIDENCE: a body or an issue that could not be read is said out
+# loud and the merge goes on, the posture of the DEPLOY lock above and of open-pr's gate.
+if (-not $prMergedElsewhere -and (Test-FunctionDefined 'Get-IssueBodySet') -and (Test-FunctionDefined 'Get-MergeTimeResolvesVerdict')) {
+    # -Utf8 for the reason the DEPLOY lock read above gives (#907): this is prose somebody typed.
+    $rrView = Invoke-NativeCapture -Utf8 -FilePath 'gh' -Arguments @(
+        'pr', 'view', "$pr", '--json', 'body', '--repo', $repo)
+    $rrUnread = ''
+    if (-not (Test-NativeCommandStarted -Capture $rrView)) {
+        $rrUnread = 'gh is not installed here, or is not on PATH'
+    } elseif (-not (Test-NativeExitMeasured -Capture $rrView)) {
+        $rrUnread = 'gh ran and its exit code came back unmeasurable'
+    } elseif ($rrView.ExitCode -ne 0) {
+        $rrUnread = "gh exited $($rrView.ExitCode)"
+    } elseif ($rrView.ShortRead) {
+        $rrUnread = 'gh exited 0 but its capture was still being written when it was read'
+    }
+    $rrBody = ''
+    if (-not $rrUnread) {
+        try {
+            $rrBody = [string](($rrView.Output -join "`n") | ConvertFrom-Json).body
+        } catch {
+            $rrUnread = 'the answer was not JSON'
+        }
+    }
+    if ($rrUnread) {
+        Write-Warning "resolves re-check: PR #$pr's body could not be read ($rrUnread) -- the record and resolves-exempt checks were NOT repeated at the merge, and the merge is proceeding without them."
+    } else {
+        $rrClosing = @(Get-ClosedIssueNumbers -Text $rrBody | Where-Object { $_ -gt 0 } | Sort-Object -Unique)
+        if ($rrClosing.Count -gt 0) {
+            # The seam's answer is passed UNWRAPPED, as open-pr does (see the comment above its call).
+            $rrSeam = ConvertTo-ResolvesExemptMatchers -Matchers (Get-SeamValue -Name 'Get-ResolvesExemptMatchers' -Default @())
+            foreach ($bad in @($rrSeam.Rejected)) {
+                Write-Warning ("Get-ResolvesExemptMatchers: ignoring " + $bad.Name + " -- " + $bad.Reason + ". The other matchers still apply.")
+            }
+            $rrSet = Get-IssueBodySet -Repo $repo -Numbers $rrClosing
+            if (@($rrSet.Unreadable).Count -gt 0) {
+                Write-Warning ("resolves re-check: could not read issue(s) " + ((@($rrSet.Unreadable) | ForEach-Object { "#$_" }) -join ', ') + " -- they were not judged and do not block the merge.")
+            }
+            if ($rrSet.Truncated) {
+                Write-Warning "resolves re-check: this PR closes more issues than one run reads -- the oldest were not judged."
+            }
+            $rrVerdict = Get-MergeTimeResolvesVerdict -PrBody $rrBody -Labels $rrSet.Labels -Bodies $rrSet.Bodies -Matchers $rrSeam.Matchers
+            foreach ($u in @($rrVerdict.Unjudged)) {
+                Write-Warning ("resolves re-check: could not judge #$($u.Issue) against " + $u.Name + " -- " + $u.Reason + ", so it does not block on that matcher.")
+            }
+            if (@($rrVerdict.Lines).Count -gt 0) {
+                $rrLines = (@($rrVerdict.Lines) -join "`n")
+                # DISARMED BEFORE THE Write-Error, NOT AFTER IT: under the 'Stop' at the top that Write-Error ends
+                # the run in the trap, so a call written beneath it never runs (found in review of #5067).
+                Remove-ShipMergeOnGreenArmForJudgement -Gate 'resolves re-check'
+                Write-Error @"
+resolves re-check: PR #$pr would close an issue the resolves gate refuses to close - it is NOT merged.
+
+$rrLines
+
+The resolves gate judges these when open-pr.ps1 runs, and they (or the body) can change after it: ship-pr waits
+for CI, and GitHub closes whatever the PR body says AT THE MERGE.
+
+Strip the closing line from the PR body (gh pr edit $pr --body-file <file>), because GitHub reads the body
+it has at merge time; -NoResolves does not remove a keyword already published. For an Asana-linked issue
+the session closes it by hand after the go-live block. Then re-run ship-pr.
+"@
+                exit 1
+            }
+        }
     }
 }
 
