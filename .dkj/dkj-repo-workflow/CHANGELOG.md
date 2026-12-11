@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**7 / 9 minor entries** <!-- pending-tally -->
+**8 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5063-single-subfolder-signal · 20261211-130426Z
+
+Ian now treats a folder whose only content is one sub-folder as a signal: he brings it to the owner,
+who decides per case to move the content up with `vault-move` or keep the layer; nothing is flattened
+automatically (#5063).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself; a hub that carried this in its own rules file can shrink it back to a reference.
+
+**Score:** 1
+
+#### Pull Request
+
+Ian: a folder with a single sub-folder is a signal for the owner, not a ban
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5064](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5064)
+
+---
 
 ### DEPLOY: fix/5049-pin-only-test-gate-skip · 20261211-125218Z
 
