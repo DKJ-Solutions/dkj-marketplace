@@ -193,7 +193,11 @@ he decides where something belongs and keeps the whole navigable.
     look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Parent`, `Children`,
-    `Book`, `Order` and `Previous` carry no meaning. **Every folder has a folder note, and every folder
+    `Book`, `Order` and `Previous` carry no meaning. **A subject page carries no lifecycle `Status`**
+    (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
+    no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
+    a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
+    something finished is written in the past tense rather than flagged. **Every folder has a folder note, and every folder
     that holds notes falls under exactly one `_rules.md`** (#4949): its own, or the nearest one above it
     when that file states it applies to all of its subfolders (the lookup is
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md#where-the-file-is)). A parent folder
