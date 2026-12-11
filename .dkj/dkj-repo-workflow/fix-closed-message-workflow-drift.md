@@ -22,17 +22,23 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Copy the template's `types:` comment (#5066) into `.github/workflows/asana-closed-message.yml`, keeping the v8.13.0 scripts pin
 
 ### TEST
 
+- [x] `closed-message-sessioncheck.ps1` from the tree prints nothing: the copy matches its template, pin aside
+
 ### DEPLOY: fix/closed-message-workflow-drift
 
-**Score:**
+This repo's own `asana-closed-message` workflow matches its template again, so the session start no longer reports it as differing. PR #5071 had added a comment to the template's `types:` block without carrying it into the copy. The missing gate behind that is #5074.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: a comment in this repo's own workflow copy; nothing a consumer takes changes.
+
+**Score:** N/A
 
 #### Pull Request
 
