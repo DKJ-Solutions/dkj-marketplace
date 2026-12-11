@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/asana-scripts-pin-8-13-0 · 20261211-113231Z
+
+The Asana workflows check the shared scripts out at v8.13.0, the release this repo's plugins run, so
+the messages they post on an Asana task use that release's wording.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Asana workflows: shared scripts pin moved to v8.13.0
+
+[PR #5053](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5053)
+
+---
 
 ### DEPLOY: docs/5046-requested-asana-comment-header · 20261211-111617Z
 
