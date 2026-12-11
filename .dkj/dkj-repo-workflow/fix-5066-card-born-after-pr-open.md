@@ -20,6 +20,18 @@
 
 ### PLAN
 
+#5066: #5060's born-after-close check (#5058) compares the Asana card's `created_at` with the issue's
+`closed_at` only. #5058's own card was created four minutes BEFORE the merge closed the issue, but
+twenty minutes AFTER the closing PR #5060 opened, so it was still told "the result follows" and the
+issue was labelled `result-owed`. The boundary #5058 meant is "born after the work was done", and the
+opening of the merged pull request that closes the issue marks it.
+
+The repair reads that opening from the issue timeline's `cross-referenced` events (a merged same-repo
+pull request whose body carries a closing keyword against the issue). That endpoint sits under the
+`issues` scope the workflow already holds, so no permission widens. The `bwj`-label time the issue
+also proposed was declined, because a session that labels at filing creates its card right after, and
+that card would read as late. A failed read judges on `closed_at` alone, as before.
+
 ### CREATE
 
 - [ ] TODO: the first step of this branch
