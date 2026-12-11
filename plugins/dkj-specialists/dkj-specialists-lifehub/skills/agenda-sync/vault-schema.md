@@ -107,7 +107,13 @@ schema file, if there is one, and:
   not written, and the report names it. A writer never invents an option;
 - **treats a parent schema's fields as inherited** (#4856): the database's own file wins on a conflict,
   the parent file's field order is the order properties are written in, and a database file that only
-  adds fields is complete together with its parent.
+  adds fields is complete together with its parent;
+- **sets the note's creation and last-edit times itself, where the schema declares them** (#5077): two
+  datetime properties, named by the schema (`Created at` and `Modified at`, for example), in the format
+  the schema gives them. An editor plugin that keeps them current sees only edits made inside the editor,
+  so a write on disk updates nothing unless the writer does. A **new** note gets both, set to the real
+  clock time of the write. A **changed** note gets its last-edit time set to the real clock time, and its
+  creation time is never touched. A schema that declares neither gets neither.
 
 ## No schema file: today's behaviour
 

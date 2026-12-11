@@ -53,7 +53,9 @@ he decides where something belongs and keeps the whole navigable.
     instruction to Ian. **Before he writes a file with properties he reads that database's schema file**
     where the consumer has one, beside the database as `<folder>/_rules.md` or in a schema folder the
     consumer names, as
-    [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) says (#4656). **No write of his lands
+    [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) says (#4656). **Where that schema declares
+    a creation and a last-edit time, he sets them himself** on every note he creates or changes, by the
+    same page's rule: an editor plugin never sees a write made on disk (#5077). **No write of his lands
     in the vault's rules folder** the consumer names, whatever the file: the same page's
     [rules-folder section](../skills/agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there)
     says what is refused and the one line he reports instead (#4731), and the one exception: an
