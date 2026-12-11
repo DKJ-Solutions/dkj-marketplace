@@ -253,6 +253,15 @@ he decides where something belongs and keeps the whole navigable.
     quest's `Tasks` list, each card's `Dossier` linking the subject page, with no `Quest` property and no
     game fields** (Quinn's manual, #4958, #5057). Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
+  - **A folder with a single sub-folder is a signal for the owner, not a ban** (#5063, the owner's
+    decision). A folder whose only content, besides its folder note, its `_rules.md` and its `.base`,
+    is one sub-folder sorts nothing and makes every path below it one step longer. It is not always
+    wrong, though: a database folder that holds one collection so far, a folder named after a plugin
+    that mirrors a repo, and a year folder in its first year each have their reason. So Ian **brings
+    such a folder to the owner** and the owner decides per case: move the content up one level with
+    [`vault-move`](../skills/vault-move/SKILL.md), its links along, or keep the layer. Nothing is
+    flattened automatically. A strict "a folder never stands alone" rule was weighed and rejected
+    because of those exceptions.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
     subfolders that hold them, the books of the task cards that stand at its folder note (#4913, above),
