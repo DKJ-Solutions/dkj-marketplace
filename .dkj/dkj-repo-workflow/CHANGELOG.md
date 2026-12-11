@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**1 / 5 minor entries** <!-- pending-tally -->
+**1 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5042-freshness-suite-fixture-git · 20261211-093536Z
+
+`release-freshness-sessioncheck.tests.ps1` now builds its fixtures through the shared
+`fixture-git-lib.ps1`. A refused `git` launch under the parallel gate now prints
+`[FIXTURE GIT FAILED]` and a fixture summary instead of ending the suite as a failure of the hook
+(#5042). Repo-internal: only this repo's test gate reads it.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: the change stays inside this repo's test directory, and no consumer takes it.
+
+**Score:** N/A
+
+#### Pull Request
+
+release-freshness suite reports a refused git launch as a fixture failure
+
+[PR #5044](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5044)
+
+---
 
 ### DEPLOY: fix/5040-sweep-spent-merge-batches · 20261211-092334Z
 
