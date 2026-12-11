@@ -20,19 +20,31 @@
 
 ### PLAN
 
+Inbound #5052, the owner's decision: an issue linked in a Logbook note's `About` shows its id
+(`<prefix>-<n>`) as the link text, so the About column does not mix ids and long titles.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual, *Every Update names its subject in `About`*: the link-text rule, with the measurement.
+- [x] `obsidian-issues-sweep` (the closing and opening Logbook notes) and `agenda-sync/hub-findings.md`
+  (the opening note of a hub finding): each About link to the issue names the id as its text.
 
 ### TEST
 
+- [x] Docs only: ship-pr's integrity and link checks cover it.
+
 ### DEPLOY: docs/5052-logbook-about-issue-id
 
-**Score:**
+A Logbook note that links a hub issue in `About` now shows the issue's id as the link text, in Ian's
+manual and in the skills that write those notes; a story, fact or person there keeps its name (#5052).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the rule itself.
+
+**Score:** 1
 
 #### Pull Request
 

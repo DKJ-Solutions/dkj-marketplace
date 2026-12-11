@@ -860,6 +860,11 @@ he decides where something belongs and keeps the whole navigable.
     `About` links that issue (created closed where the work is already done). A hub issue note links
     the issue in `About` (the bullet on opening and closing a hub issue, #4975), and a table derives
     "hub issue" from where `About` points, the Issues folder, never from a property of its own.
+    **An issue in `About` shows its id as the link text** (#5052, the owner's decision of
+    2026-12-11): `[[<issues folder>/<year>/<file name>|<prefix>-<n>]]`, the value of the issue's id
+    property, so the About column reads the same on every row; a story, fact or person there keeps
+    showing its name, and in body prose an issue link may show its title. Measured in a consumer vault
+    before the rule: 193 Logbook issue links showed the id and 36 the title, five of those in `About`.
     [`vault-check`](../skills/vault-check/SKILL.md) reports a note without a subject. Why: one column in
     the log table points at the note the entry is about, instead of a column per kind of note, and a
     note without a subject gets no trail line (*A log leaves a trail line in its subject*), so it drops out
