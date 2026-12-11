@@ -3364,7 +3364,11 @@ Assert-True ($shapePrSrc -match '(?s)Test-DevelopmentEntryMissing.*?Get-EntrySca
 Write-Host ''
 Write-Host 'Get-DevelopmentBranchText (#1718)'
 
+# A CITATION IS PLANTED IN THE GUIDANCE REGION, since the shipped block stopped citing issues when it
+# was trimmed (December 11, 2026). A consumer's translated or overridden block may still cite one, so the
+# round trip below keeps a citation to round-trip -- appended to the block's last line, inside the region.
 $ownWhole = (Format-Development -Branch 'feat/mentions') -join "`n"
+$ownWhole = $ownWhole -replace '(?m)^(>[^\n]*)\n\n(?=#)', ("`$1`n> (refused since #1650)`n`n")
 $ownText  = Get-DevelopmentBranchText -Text $ownWhole
 Assert-Equal $shapePhase (@($ownText -split '\r?\n')[0]) 'branch text: it begins AT the first phase heading, which is kept'
 Assert-True ($ownText -notmatch '(?m)^\s*>') 'branch text: and the guidance blockquote is gone -- that region is identical in every document'
