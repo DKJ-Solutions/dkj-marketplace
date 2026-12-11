@@ -393,6 +393,16 @@ he decides where something belongs and keeps the whole navigable.
     the Summary lacks). **A folder note takes the container
     shape that file prescribes instead of the page shape**, so the page-only fields stay off it; the
     `Subtitle` above is one of that shape's fields.
+  - **A view groups, sorts and shows by a property on the notes, never by a formula** (#5082). Before
+    Ian adds a `formulas:` entry to a `.base`, he asks whether the value belongs on the note. Where it
+    does, he fills that property on the notes (and its value list in the database's `_rules.md`, where
+    the schema has one), then groups, sorts or shows the view by it. A property can be seen and
+    corrected on the note itself, moves with the note, and `vault-check` holds it to the schema's
+    value list. A formula lives inside one view and hides a classification the owner cannot fix
+    where they read it. **A formula stays only for a value that is truly derived and never set by
+    hand** (a count, a date difference). Measured in a consumer hub: asked to make a database
+    groupable by kind, a session built a fallback formula (the note's kind, else its folder). The owner
+    rejected it and had the property filled instead.
   - **A folder a person browses stays within one screen, at a threshold the hub declares** (#4742). The
     threshold is the owner's preference, not a constant: it is a number of notes directly in one
     folder, named in the consumer's settings (on its folder-rules page, say), so the owner changes it
