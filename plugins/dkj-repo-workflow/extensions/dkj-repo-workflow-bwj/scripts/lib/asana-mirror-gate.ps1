@@ -34,6 +34,13 @@ $script:AsanaMirrorAdmittedRepos = @('smartwatchbanden', 'xoxowildhearts', 'dkj-
 # session's own label.
 $script:AsanaMirrorFixedLabels = @{ 'dkj-marketplace' = 'bwj'; 'dkj-claude-plugins' = 'bwj' }
 
+# The subject token per repo, by NAME (#5068): a title naming it marks an issue that concerns that
+# subject, so it carries the repo's mirror label above. Measured over the 208 issues filed in the source
+# repo from 2026-12-01: 4 name 'dkj-repo-workflow-bwj' in the title and all 4 carry 'bwj' (both misses,
+# #5046 and #5058, included); 9 name it in the body only, 2 of them (#5049, #4821) not BWJ issues.
+# A repo absent here is never judged (hooks/guard-subject-label.ps1).
+$script:AsanaMirrorSubjectTokens = @{ 'dkj-marketplace' = 'dkj-repo-workflow-bwj'; 'dkj-claude-plugins' = 'dkj-repo-workflow-bwj' }
+
 function Get-RepoMirrorLabel {
     <#
         The label that admits an issue of repo -Repo (a NAME, or owner/name) to the Asana board: the fixed

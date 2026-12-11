@@ -2,7 +2,140 @@
 
 ## [Unreleased]
 
-**8 / 10 minor entries** <!-- pending-tally -->
+**12 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5068-guard-bwj-subject-label · 20261211-142714Z
+
+A new `dkj-repo-workflow-bwj` guard, `guard-subject-label`, refuses a `gh issue create` on
+`DKJ-Solutions/dkj-marketplace` whose title names `dkj-repo-workflow-bwj` while its labels lack `bwj`
+(#5068). It points at `report-issue`, which labels the issue and gives it its card on BWJ's Asana board
+at filing rather than after the work. Twice on one day (#5046, #5058) such an issue was filed with a
+plain create and its card was born late.
+
+Where only the body names the extension, the create passes with a warning: 2 of the 9 issues measured
+that way were not BWJ issues. A store session filing with `--repo` is held the same way. A title or
+labels the guard cannot read pass with a warning.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Prevents a failure measured twice in one day: an issue about the BWJ extension filed without its card,
+so BWJ colleagues saw the card start "in progress" for finished work.
+
+**Score:** 1
+
+#### Pull Request
+
+guard-subject-label: a gh issue create naming the BWJ extension without 'bwj' is refused at filing
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5075](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5075)
+
+---
+
+### DEPLOY: fix/closed-message-workflow-drift · 20261211-140802Z
+
+This repo's own `asana-closed-message` workflow matches its template again, so the session start no longer reports it as differing. PR #5071 had added a comment to the template's `types:` block without carrying it into the copy. The missing gate behind that is #5074.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a comment in this repo's own workflow copy; nothing a consumer takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+Bring the asana-closed-message workflow copy back in line with its template
+
+[PR #5076](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5076)
+
+---
+
+### DEPLOY: fix/5070-disarm-before-refusal · 20261211-135614Z
+
+A pull request armed for merge-on-green is now actually disarmed when `ship-pr` refuses it on a
+judgement about the branch: the step-list gate, the DEPLOY lock, a required check with no Actions run
+behind it, or GitHub refusing the merge. Until now the disarm sat after the refusal's `Write-Error`, which
+`ship-pr`'s `'Stop'` makes terminating, so it never ran. The PR stayed armed and could starve the armed
+PRs above it. The pin hint on a refused merge now prints too (#5070).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A parser assert keeps a disarm from being written beneath a refusal again.
+
+**Score:** 1
+
+#### Pull Request
+
+ship-pr disarms merge-on-green before a branch-judgement refusal, not after it
+
+Plugins: dkj-repo-workflow
+
+[PR #5073](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5073)
+
+---
+
+### DEPLOY: fix/5066-card-born-after-pr-open · 20261211-134045Z
+
+An Asana card created while the pull request that closes its issue was already open no longer gets
+"the result message follows" and the `result-owed` label when that pull request merges (#5066). #5058
+skipped only a card created after the close. The `bwj` backstop route makes a card made between PR open
+and merge the common case, and #5058's own card was one. `asana-closed-message` now also reads, from the
+issue timeline under the `issues` scope it already holds, when the earliest merged same-repo pull
+request with a closing keyword against the issue was opened. A card created after that counts as born
+after the work. A failed timeline read suppresses nothing.
+
+This changes nothing for a card filed before its work, which is the normal route.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Prevents a failure that has happened once (#5058's card): a BWJ colleague's card announced "in
+progress" and then promised a result for work that was already finished, and that promise never comes.
+
+**Score:** 1
+
+#### Pull Request
+
+asana-closed-message: a card created after the closing PR opened owes no result
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5071](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5071)
+
+---
+
+### DEPLOY: docs/5065-dossier-page-subtitle · 20261211-132846Z
+
+Ian now writes a one-line `Subtitle` directly above the `Summary` of every dossier page he creates, not
+only on folder notes, and keeps it in step when the page's name or subject changes; the `Summary` still
+never opens with it. The vault schema reference names the rule, so any writer that creates a page
+follows it (#5065).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself; a hub that carried this in its own schema can shrink it back to a reference.
+
+**Score:** 1
+
+#### Pull Request
+
+Ian gives every dossier page a one-line Subtitle, not only folder notes
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5069](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5069)
+
+---
 
 ### DEPLOY: docs/5063-single-subfolder-signal · 20261211-130426Z
 

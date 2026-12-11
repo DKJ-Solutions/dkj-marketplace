@@ -90,7 +90,9 @@ function Get-GhIssueLabelCall {
         an issue URL, else ''), BodySource ('inline' | 'file' | 'stdin' | 'elsewhere' -- a create's
         --template, --recover, --web or --editor -- | 'none'), Body (the inline text), BodyFile (the path)
         and BodyDynamic ($true where the inline text holds a '$' or opens with '(', so it is built at run
-        time and is not what gh receives). The one parser both guard-reach-reason and guard-kind-label
+        time and is not what gh receives). Title is the literal --title/-t value ('' where absent) and
+        TitleDynamic is $true where it holds a '$' or opens with '(' (built at run time), read for
+        guard-subject-label (#5068). The one parser both guard-reach-reason and guard-kind-label
         read the command with (#4197). RepoUnknown is $true where --repo/-R was given but is not a literal
         owner/name (a shell variable such as '$R', a backtick or a '%'): Repo is then '', and a caller must
         treat the target as unknown rather than fall back to the checkout's own repo (#4293).
@@ -129,6 +131,7 @@ function Get-GhIssueLabelCall {
         $source = 'none'
         $body = ''
         $bodyFile = ''
+        $title = ''
         $numbers = New-Object System.Collections.Generic.List[int]
         for ($k = $at + 3; $k -lt $tok.Count; $k++) {
             $t = $tok[$k].Text
@@ -150,6 +153,8 @@ function Get-GhIssueLabelCall {
                     foreach ($l in ([string]$value -split ',')) { if ($l.Trim()) { $labels.Add($l.Trim()) } }
                 } elseif ($flag -ceq '--repo' -or $flag -ceq '-R') {
                     $repo = ([string]$value).Trim()
+                } elseif ($flag -ceq '--title' -or $flag -ceq '-t') {
+                    $title = [string]$value
                 } elseif ($flag -ceq '--body' -or $flag -ceq '-b') {
                     $source = 'inline'; $body = [string]$value
                 } elseif ($flag -ceq '--body-file' -or $flag -ceq '-F') {
@@ -181,6 +186,7 @@ function Get-GhIssueLabelCall {
             Kind = $kind; Labels = @($labels.ToArray()); LabelsDynamic = $labelsDynamic
             Numbers = @($numbers.ToArray()); Repo = $repo; RepoUnknown = $repoUnknown
             BodySource = $source; Body = $body; BodyFile = $bodyFile; BodyDynamic = $dynamic
+            Title = $title; TitleDynamic = ($title.Contains('$') -or $title.TrimStart().StartsWith('('))
         })
     }
     # Unrolled on purpose: every caller wraps the result in @(), and a ',' here would hand it a list

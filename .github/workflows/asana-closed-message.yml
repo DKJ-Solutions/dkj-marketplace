@@ -26,7 +26,9 @@ on:
     # through only when it ADDS a real marker to an issue that is closed, judged by the same
     # Resolve-AsanaTaskRef the script uses (#4968: a substring test could not tell the marker from prose
     # that mentions it, or from an empty one). The run is then handed to the script as the close it
-    # missed. Every other edit is skipped before it holds ASANA_PAT.
+    # missed. Every other edit is skipped before it holds ASANA_PAT. The script posts nothing for a card
+    # created AFTER the close (#5058), or after the merged pull request that closes the issue was opened
+    # (#5066): nobody waits on a result from it, so no message and no result-owed.
     types: [closed, reopened, edited]
 
 permissions:
@@ -37,7 +39,8 @@ permissions:
   # reads them through REST (gh api .../issues/<n>/comments), which this scope covers; the GraphQL read
   # it replaced answered nothing on the runner (#2875). It reads the issue's events the same way, to
   # tell a block from before the last reopen from one for this round (#2968); the issue events endpoint
-  # is covered by this scope, like the comments. Where a block comment's author reads as an
+  # is covered by this scope, like the comments. It also reads the issue timeline (cross-referenced events)
+  # under this same scope, for the merged pull request that closes the issue (#5066). Where a block comment's author reads as an
   # untrusted association -- a PRIVATE org member does, to this token -- it also reads that author's repo
   # permission (gh api .../collaborators/<login>/permission, #2907). GitHub's docs name no scope for that
   # endpoint, so whether this token may read it is measured on the first such run, not assumed: a refused

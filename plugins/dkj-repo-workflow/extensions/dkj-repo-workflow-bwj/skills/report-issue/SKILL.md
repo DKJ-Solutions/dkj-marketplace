@@ -131,6 +131,10 @@ labels built at run time, or a repo it cannot name pass with a warning. An inbou
 source repo is not judged. What slips through is listed by `closed-message-sessioncheck` at the next
 session start, with its repair line (#4219).
 
+**`hooks/guard-subject-label.ps1` refuses** a `gh issue create` on the plugin's source repo whose title
+names `dkj-repo-workflow-bwj` while its labels lack `bwj`, and warns where only the body names it
+(#5068): an issue concerning BWJ is filed here, so its Asana card exists from the start.
+
 **The reach label comes with its reason, written into the body** (#4057). Wherever the label goes on,
 the body carries this section, named after `Get-ReachLabel`'s answer:
 
@@ -427,8 +431,8 @@ closed issue:
 - **say so in step 4**: the task was linked after the close, and the closed message follows from the
   workflow. A store whose placed workflow predates #4480 has no such run, and
   `closed-message-sessioncheck` reports its copy as differing from the template.
-- **a NEW card created for an already-closed issue gets no closed message from the workflow** (#5058): it
-  was born after the work, so nobody waits on it. The session writes that card's result itself, as done
+- **a NEW card created for an already-closed issue, or once the pull request that closes it is open, gets no
+  closed message from the workflow** (#5058, #5066): it was born after the work, so nobody waits on it. The session writes that card's result itself, as done
   or in review, in its first comment.
 
 On an open issue:
