@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**1 / 4 minor entries** <!-- pending-tally -->
+**1 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5040-sweep-spent-merge-batches · 20261211-092334Z
+
+Spent `merge-batch/*` branches are now deleted by a `sweep-batches` job that runs on every merge-on-green
+run, instead of only when a batch is being built; they no longer stand on the remote for days.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A -- the merge-batch lap runs only in this repo's own workflow; no consumer template carries it.
+
+**Score:** N/A
+
+#### Pull Request
+
+Sweep spent merge-batch branches on every merge-on-green run
+
+Plugins: dkj-repo-workflow
+
+[PR #5043](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5043)
+
+---
 
 ### DEPLOY: feat/5036-dossier-audit-skill · 20261210-213801Z
 
