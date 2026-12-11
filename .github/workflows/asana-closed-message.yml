@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DKJ-Solutions/dkj-marketplace
-          ref: f217b01c3cb1e9492df4b013d3025fdcd6789ebd # v8.12.0
+          ref: cc672b35810d3c5098d1d07825beae980ef2ed82 # v8.13.0
           path: .workflow-scripts
           sparse-checkout: |
             plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/lib
@@ -118,7 +118,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DKJ-Solutions/dkj-marketplace
-          ref: f217b01c3cb1e9492df4b013d3025fdcd6789ebd # v8.12.0
+          ref: cc672b35810d3c5098d1d07825beae980ef2ed82 # v8.13.0
           path: .workflow-scripts
           sparse-checkout: |
             plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/ci
