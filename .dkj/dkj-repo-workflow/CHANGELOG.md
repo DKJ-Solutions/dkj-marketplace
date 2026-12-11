@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**5 / 7 minor entries** <!-- pending-tally -->
+**6 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5058-late-created-card-no-result-owed · 20261211-123747Z
+
+An Asana card created for an issue that had already closed no longer gets "the result message follows"
+and no longer labels the issue `result-owed`: `asana-closed-message` compares the task's creation time
+with the issue's close and posts nothing for a card born after the work. A colleague's task linked after
+the close still gets the close's message (#5058).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+It stops a false `[ERROR]` from `closed-message-sessioncheck` that otherwise repeats at every session
+start until someone writes a result message nobody was waiting for.
+
+**Score:** 2
+
+#### Pull Request
+
+A card created after the issue closed gets no 'result follows' and no result-owed label
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5060](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5060)
+
+---
 
 ### DEPLOY: docs/5057-subject-page-lemma-name · 20261211-122405Z
 
