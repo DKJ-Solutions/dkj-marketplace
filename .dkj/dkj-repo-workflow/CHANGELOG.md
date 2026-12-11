@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**10 / 12 minor entries** <!-- pending-tally -->
+**11 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5070-disarm-before-refusal · 20261211-135614Z
+
+A pull request armed for merge-on-green is now actually disarmed when `ship-pr` refuses it on a
+judgement about the branch: the step-list gate, the DEPLOY lock, a required check with no Actions run
+behind it, or GitHub refusing the merge. Until now the disarm sat after the refusal's `Write-Error`, which
+`ship-pr`'s `'Stop'` makes terminating, so it never ran. The PR stayed armed and could starve the armed
+PRs above it. The pin hint on a refused merge now prints too (#5070).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A parser assert keeps a disarm from being written beneath a refusal again.
+
+**Score:** 1
+
+#### Pull Request
+
+ship-pr disarms merge-on-green before a branch-judgement refusal, not after it
+
+Plugins: dkj-repo-workflow
+
+[PR #5073](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5073)
+
+---
 
 ### DEPLOY: fix/5066-card-born-after-pr-open · 20261211-134045Z
 
