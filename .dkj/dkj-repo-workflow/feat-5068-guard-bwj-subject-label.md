@@ -33,17 +33,44 @@ names it. It sits beside the other create guards, so a store session filing with
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-GhIssueLabelCall` (the parser guard-reach-reason and guard-kind-label share) also returns
+  `Title` and `TitleDynamic`; existing fields unchanged.
+- [x] `asana-mirror-gate.ps1` gains `$script:AsanaMirrorSubjectTokens` beside the fixed-label table; the
+  new pure `subject-label-rules.ps1` (`Get-SubjectLabelVerdict`) takes the required label from
+  `Get-RepoMirrorLabel`, so there is no second repo list.
+- [x] New PreToolUse hook `guard-subject-label.ps1`, registered in `hooks.json` behind the
+  `gh issue create` pre-filter, modelled on `guard-kind-label.ps1` and failing open the same way.
+- [x] The extension's README (ten hooks), `WORKFLOW-portable.md` and `report-issue` name the guard.
 
 ### TEST
 
+- [x] New suite `guard-subject-label.tests.ps1` (50 asserts, registered in `suite-groups.json`): title
+  refuse, `bwj` passes, retired repo name refused too, store repo not judged, body-only warns, run-time
+  title unchecked, edit passes, heredoc-quoted create is no call, no title text on stderr. The sibling
+  guard suites, the hook-pinning suites and `check-plugin-integrity` pass.
+- [x] Live: the hook, fed a create shaped like #5058's filing, exits 2 with the refusal, and exits 0
+  once `bwj` is among the labels.
+
 ### DEPLOY: feat/5068-guard-bwj-subject-label
 
-**Score:**
+A new `dkj-repo-workflow-bwj` guard, `guard-subject-label`, refuses a `gh issue create` on
+`DKJ-Solutions/dkj-marketplace` whose title names `dkj-repo-workflow-bwj` while its labels lack `bwj`
+(#5068). It points at `report-issue`, which labels the issue and gives it its card on BWJ's Asana board
+at filing rather than after the work. Twice on one day (#5046, #5058) such an issue was filed with a
+plain create and its card was born late.
+
+Where only the body names the extension, the create passes with a warning: 2 of the 9 issues measured
+that way were not BWJ issues. A store session filing with `--repo` is held the same way. A title or
+labels the guard cannot read pass with a warning.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Prevents a failure measured twice in one day: an issue about the BWJ extension filed without its card,
+so BWJ colleagues saw the card start "in progress" for finished work.
+
+**Score:** 1
 
 #### Pull Request
 

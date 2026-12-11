@@ -131,6 +131,10 @@ labels built at run time, or a repo it cannot name pass with a warning. An inbou
 source repo is not judged. What slips through is listed by `closed-message-sessioncheck` at the next
 session start, with its repair line (#4219).
 
+**`hooks/guard-subject-label.ps1` refuses** a `gh issue create` on the plugin's source repo whose title
+names `dkj-repo-workflow-bwj` while its labels lack `bwj`, and warns where only the body names it
+(#5068): an issue concerning BWJ is filed here, so its Asana card exists from the start.
+
 **The reach label comes with its reason, written into the body** (#4057). Wherever the label goes on,
 the body carries this section, named after `Get-ReachLabel`'s answer:
 
