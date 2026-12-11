@@ -2,7 +2,38 @@
 
 ## [Unreleased]
 
-**11 / 14 minor entries** <!-- pending-tally -->
+**12 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5068-guard-bwj-subject-label · 20261211-142714Z
+
+A new `dkj-repo-workflow-bwj` guard, `guard-subject-label`, refuses a `gh issue create` on
+`DKJ-Solutions/dkj-marketplace` whose title names `dkj-repo-workflow-bwj` while its labels lack `bwj`
+(#5068). It points at `report-issue`, which labels the issue and gives it its card on BWJ's Asana board
+at filing rather than after the work. Twice on one day (#5046, #5058) such an issue was filed with a
+plain create and its card was born late.
+
+Where only the body names the extension, the create passes with a warning: 2 of the 9 issues measured
+that way were not BWJ issues. A store session filing with `--repo` is held the same way. A title or
+labels the guard cannot read pass with a warning.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Prevents a failure measured twice in one day: an issue about the BWJ extension filed without its card,
+so BWJ colleagues saw the card start "in progress" for finished work.
+
+**Score:** 1
+
+#### Pull Request
+
+guard-subject-label: a gh issue create naming the BWJ extension without 'bwj' is refused at filing
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5075](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5075)
+
+---
 
 ### DEPLOY: fix/closed-message-workflow-drift · 20261211-140802Z
 
