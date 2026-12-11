@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5046-requested-asana-comment-header · 20261211-111617Z
+
+An Asana comment a session composes because the owner asked for it no longer carries the scripted
+`— Claude Code automation 🤖` header: its first line names who posted it and for whom, in the
+colleague's language (#5046). Scripted comments keep the header.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Colleagues stop reading a hand-composed update as a scripted message.
+
+**Score:** 2
+
+#### Pull Request
+
+A requested Asana comment gets its own disclosure line, not the automation header
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5050](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5050)
+
+---
 
 ### DEPLOY: fix/5041-prune-merged-spent-batches · 20261211-103825Z
 
