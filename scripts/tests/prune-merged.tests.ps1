@@ -253,6 +253,8 @@ function New-Fixture {
     Copy-Item -LiteralPath $WorktreeLibSrc   -Destination (Join-Path $dir 'scripts\lib\worktree-lib.ps1')        -Force
     Copy-Item -LiteralPath $RefPrintLibSrc   -Destination (Join-Path $dir 'scripts\lib\ref-print-lib.ps1')       -Force
     Copy-Item -LiteralPath $MergedPrLibSrc   -Destination (Join-Path $dir 'scripts\lib\merged-pr-lib.ps1')       -Force
+    # merge-batch-lib.ps1 likewise (#5041): the remote pass dates merge-batch/* heads with its spent-batch rule.
+    Copy-Item -LiteralPath (Join-Path $RepoRoot 'scripts\lib\merge-batch-lib.ps1') -Destination (Join-Path $dir 'scripts\lib\merge-batch-lib.ps1') -Force
 
     $bareRemote = "$dir.git"
     if (Test-Path -LiteralPath $bareRemote) { Remove-Item -Recurse -Force -LiteralPath $bareRemote }
@@ -725,6 +727,33 @@ try {
     Assert-True ($rH2.Out -notmatch 'git push origin --delete') 'clean local: without the switch nothing about the remote is classified'
     Assert-True ($rH2.Out -match '-IncludeRemote') 'clean local: the closing line names the switch that would classify it, rather than only the raw command'
 
+    # --- (h2) A spent merge batch is handed over, a young one is kept (issue #5041) -----------------
+    #     A merge-batch/* head is never an ancestor of the trunk and never has a PR, so both proofs
+    #     above always miss it and the pass used to call two two-day-old batches "live work". The age
+    #     rule is merge-batch-lib's; the committer date is what Get-MergeBatchTipEpoch reads, so the
+    #     spent one is committed two days in the past.
+    Write-Host "prune-merged.ps1 -- -IncludeRemote dates merge-batch heads" -ForegroundColor Cyan
+    $dirH2 = New-Fixture -Label 'h2'
+    $prevCd = $env:GIT_COMMITTER_DATE
+    try {
+        $env:GIT_COMMITTER_DATE = [DateTimeOffset]::UtcNow.AddDays(-2).ToString('yyyy-MM-ddTHH:mm:ssZ')
+        New-UnmergedBranch -Dir $dirH2 -Name 'merge-batch/100-1'
+    } finally {
+        if ($null -eq $prevCd) { Remove-Item Env:\GIT_COMMITTER_DATE -ErrorAction SilentlyContinue } else { $env:GIT_COMMITTER_DATE = $prevCd }
+    }
+    New-UnmergedBranch -Dir $dirH2 -Name 'merge-batch/200-1'
+    foreach ($b in @('merge-batch/100-1', 'merge-batch/200-1')) {
+        Invoke-FixtureGit -Arguments @('-C', $dirH2, 'push', '-q', 'origin', $b)
+        Invoke-FixtureGit -Arguments @('-C', $dirH2, 'branch', '-q', '-D', $b)
+    }
+    $rH2b = Invoke-PruneMerged -Dir $dirH2 -IncludeRemote
+    Assert-Equal 0 $rH2b.Code 'merge batch: exit 0'
+    Assert-True ($rH2b.Out -match 'git push origin --delete merge-batch/100-1') 'merge batch: a spent batch is handed over as the paste-ready command'
+    Assert-True ($rH2b.Out -match 'spent merge batch') 'merge batch: with the age rule as its proof'
+    Assert-True ($rH2b.Out -notmatch 'Kept origin/merge-batch/100-1') 'merge batch: and it is no longer kept as live work'
+    Assert-True ($rH2b.Out -match 'Kept origin/merge-batch/200-1') 'merge batch: a batch younger than the bound is kept'
+    Assert-True ($rH2b.Out -notmatch 'git push origin --delete merge-batch/200-1') 'merge batch: and gets no delete command'
+    Assert-True ($rH2b.Out -match 'merge-on-green''s own') 'merge batch: its reason names whose it is, not "live work"'
     # --- (i) The checkout is never taken at all (issues #1071, #1147) -------------------------------
     #     Step 2 used to switch to the trunk to fast-forward it. #1071 made it hand the checkout back;
     #     #1147 removed the switch, because a borrow returned within the second is still a tree that
