@@ -80,6 +80,10 @@ a paragraph under the title, a writer fills the `Summary` property and adds that
 says more than the Summary does; the properties panel already shows the Summary, so a copy shows the
 same text twice.
 
+**A dossier page carries a one-line `Subtitle` directly above `Summary`** (#5065), as a folder note
+does (#4852), and its `Summary` never opens with it (#4868): written at creation, kept in step when the
+page's name or subject changes ([Ian's manual](../../manuals/specialist-04-03-manual.md)).
+
 **`Opportunities` is absent until a gap is noticed** (#4871). The one base field never written as an
 empty `[]`: a `multitext` list under `Summary` of what a reader found missing, one
 `"<finding> (<specialist>, <date>)"` per line, removed once resolved ([Ian's manual](../../manuals/specialist-04-03-manual.md)).

@@ -20,19 +20,34 @@
 
 ### PLAN
 
+Carry the owner's decision from #5065: the one-line `Subtitle` of a folder note (#4852) extends to
+every dossier page, with #4868's rule that the `Summary` never opens with it. Ian's manual carries the
+rule; `vault-schema.md`, which every writer of a vault page reads, gets a pointer so a skill that creates
+a page follows it too.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *Every dossier page carries a one-line `Subtitle` too*, directly after #4868's rule
+- [x] `agenda-sync/vault-schema.md`: one paragraph beside the other base-field rules, linking to the manual
 
 ### TEST
 
+- [x] Doc-only change; the plugin-integrity gate (links, check 47 provenance) runs in ship-pr
+
 ### DEPLOY: docs/5065-dossier-page-subtitle
 
-**Score:**
+Ian now writes a one-line `Subtitle` directly above the `Summary` of every dossier page he creates, not
+only on folder notes, and keeps it in step when the page's name or subject changes; the `Summary` still
+never opens with it. The vault schema reference names the rule, so any writer that creates a page
+follows it (#5065).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the rule itself; a hub that carried this in its own schema can shrink it back to a reference.
+
+**Score:** 1
 
 #### Pull Request
 
