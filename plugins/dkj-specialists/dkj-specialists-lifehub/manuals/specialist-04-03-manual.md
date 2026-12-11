@@ -192,12 +192,24 @@ he decides where something belongs and keeps the whole navigable.
     being the subfolders; one shared **test note** says how the question is asked (read only the note,
     look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
-    no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Parent`, `Children`,
-    `Book`, `Order` and `Previous` carry no meaning. **A subject page carries no lifecycle `Status`**
+    no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
+    `Previous` carry no meaning, nor do `Parent` and `Children` outside a main page and its sub-pages
+    (below). **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
     no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
     a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
-    something finished is written in the past tense rather than flagged. **Every folder has a folder note, and every folder
+    something finished is written in the past tense rather than flagged. **A subject page is named as a
+    lemma** (#5057): the subject itself, the name a reader would look it up under, so a noun or a proper
+    name with no article in front, no verb and no sentence ("Suit", "Own server", never "Looking for a
+    suit"). **A title-style name, saying what happens or what the owner wants, belongs only on the plans
+    side** (a quest, a task), which links to the page: the quest keeps "The bet on X" and points at the
+    page "X". Before Ian places a story, he looks the lemma up; **where it already exists, the pages
+    merge**: one page per subject, the story becomes that page's history section, and several quests may
+    point at the same page. Since no lemma names something the owner wants, **the wanting lives on the
+    quest** (its why, its how, its route and its agenda), never on the subject page. **A subject that
+    grows past the hub's split threshold becomes a main page with sub-pages**, as on Wikipedia: the main
+    page carries `Children`, each part carries `Parent`, and each part is named as a lemma of its own.
+    **Every folder has a folder note, and every folder
     that holds notes falls under exactly one `_rules.md`** (#4949): its own, or the nearest one above it
     when that file states it applies to all of its subfolders (the lookup is
     [`vault-schema.md`](../skills/agenda-sync/vault-schema.md#where-the-file-is)). A parent folder
@@ -236,9 +248,10 @@ he decides where something belongs and keeps the whole navigable.
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
     there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
-    phase change**: a phase run changes properties only. **A quest is placed as a story and its goals
-    as task cards linked through `Dossier`, in route order in the story's `Tasks` list, with no `Quest`
-    property and no game fields** (Quinn's manual, #4958). Each skill says what it does under the shape,
+    phase change**: a phase run changes properties only. **A quest is placed as a note of its own on the
+    plans side, linking its lemma-named subject page, and its goals as task cards in route order in the
+    quest's `Tasks` list, each card's `Dossier` linking the subject page, with no `Quest` property and no
+    game fields** (Quinn's manual, #4958, #5057). Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
   - **A database folder holds its overview, its rules, at most one folder note, and its rows** (#4818).
     The folder holds one `.base` (its overview), its `_rules.md` (above), its rows or the grouping
@@ -864,6 +877,11 @@ he decides where something belongs and keeps the whole navigable.
     `About` links that issue (created closed where the work is already done). A hub issue note links
     the issue in `About` (the bullet on opening and closing a hub issue, #4975), and a table derives
     "hub issue" from where `About` points, the Issues folder, never from a property of its own.
+    **An issue in `About` shows its id as the link text** (#5052, the owner's decision of
+    2026-12-11): `[[<issues folder>/<year>/<file name>|<prefix>-<n>]]`, the value of the issue's id
+    property, so the About column reads the same on every row; a story, fact or person there keeps
+    showing its name, and in body prose an issue link may show its title. Measured in a consumer vault
+    before the rule: 193 Logbook issue links showed the id and 36 the title, five of those in `About`.
     [`vault-check`](../skills/vault-check/SKILL.md) reports a note without a subject. Why: one column in
     the log table points at the note the entry is about, instead of a column per kind of note, and a
     note without a subject gets no trail line (*A log leaves a trail line in its subject*), so it drops out
@@ -1135,7 +1153,8 @@ he decides where something belongs and keeps the whole navigable.
     people in the story. **A person listed in People is not also in the strong or weak links**: those
     stay for the thing behind the story, so a glance at the page shows who takes part. **A chapter
     inherits its book's People and does not carry the field**, like the colour. **Every People page
-    embeds a view of the Motivation base** (`Stories`, filtered on `People` containing `this.file`), so a
+    embeds a view of the Motivation base** (the view the hub's settings name, filtered on `People`
+    containing `this.file`), so a
     person's page lists the stories they appear in. The owner named the field *People*, not
     *Characters*, because these are real people.
   - **A page with child dossiers is a container, and a story never gets a child** (#4845). Whatever

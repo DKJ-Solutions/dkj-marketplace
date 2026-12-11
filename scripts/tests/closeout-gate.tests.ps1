@@ -60,6 +60,13 @@ $fakeRepo  = Join-Path $sandbox 'repo'
 New-Item -ItemType Directory -Path $cacheRoot -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $fakeRepo 'scripts') -Force | Out-Null
 
+# CLAUDE_PROJECT_DIR OUTRANKS -Cwd in Get-CloseOutGateScopeKey (the writer/hook contract), so with it
+# set every -Cwd below collapses onto one key and the two-repo scope asserts fail. update-plugins
+# -AllCheckouts exports it to each child, and a session may too (#5051). Cleared for the whole suite --
+# the hook children inherit the cleared value -- and restored in the finally.
+$savedProjectDir = $env:CLAUDE_PROJECT_DIR
+$env:CLAUDE_PROJECT_DIR = $null
+
 function New-FakeRepoConfig {
     <# A consumer's scripts/repo-config.ps1 holding one answer -- or none, for the opted-out case. #>
     param([string]$Body)
@@ -252,6 +259,7 @@ Assert-True ((Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\lib\script-
 
 } finally {
     Remove-Item -LiteralPath $sandbox -Recurse -Force -ErrorAction SilentlyContinue
+    $env:CLAUDE_PROJECT_DIR = $savedProjectDir
 }
 
 Write-Host ''

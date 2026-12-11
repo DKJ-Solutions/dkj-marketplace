@@ -79,7 +79,7 @@
     The date ages are measured against, yyyy-MM-dd. Today by default; set by the tests.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File audit-dossiers.ps1 -Folder 'C:\Vault\Stories' -RequiredSection 'History,See also' -Threshold 1500
+    powershell -NoProfile -ExecutionPolicy Bypass -File audit-dossiers.ps1 -Folder 'C:\Vault\Subjects' -RequiredSection 'History,See also' -Threshold 1500
 #>
 [CmdletBinding()]
 param(
