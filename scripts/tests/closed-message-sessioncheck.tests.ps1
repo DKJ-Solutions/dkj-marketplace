@@ -498,6 +498,15 @@ try {
     } finally { $env:CLAUDE_PLUGIN_ROOT = $savedRoot }
     Assert-True ($src -notmatch 'differs from the template') 'the measured case (#4979): in the source repo a template fix since the release is no drift'
     Assert-True ($con -match 'asana-closed-message\.yml in DKJ-Solutions/dkj-marketplace differs from the template') 'and a checkout without the tree''s templates still compares against the installed ones'
+
+    # THIS REPO'S OWN COPY (#5074): every case above reads a fixture, so #5071 merged a template edit with
+    # .github/workflows/asana-closed-message.yml left behind, green, and only the next session start said so.
+    # The live copy is held to the tree's template by the comparison the session check itself runs, so the
+    # PR that changes one without the other fails here.
+    $liveCopy = Join-Path $RepoRoot '.github\workflows\asana-closed-message.yml'
+    $r = Invoke-Hook -Root $RepoRoot -Slug 'DKJ-Solutions/dkj-marketplace' -Secret 'ASANA_PAT'
+    Assert-True (Test-Path -LiteralPath $liveCopy -PathType Leaf) 'this repo carries its own asana-closed-message workflow copy (#5074)'
+    Assert-True ($r.Text -notmatch 'asana-closed-message\.yml in DKJ-Solutions/dkj-marketplace differs from the template') 'and that copy matches the tree''s template, pin and line endings aside (#5074)'
 } finally {
     if (Test-Path -LiteralPath $Fixture) { Remove-Item -Recurse -Force -LiteralPath $Fixture -ErrorAction SilentlyContinue }
 }
