@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Tests for scripts/lib/merge-batch-lib.ps1 and scripts/ci/build-merge-batch.ps1 -- issue #4789's batch
+    Tests for scripts/lib/merge-batch-lib.ps1 and scripts/ci/build-merge-batch.ps1 and scripts/ci/sweep-merge-batches.ps1 -- issue #4789's batch
     lap: one CI run certifying several armed pull requests, and the test that decides which merges it covers.
 
 .DESCRIPTION
@@ -104,6 +104,18 @@ Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $noApp -RequiredName
 Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson 'not json' -RequiredNames @('lint-en-tests')) 'unreadable JSON is red'
 Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $ok -RequiredNames @()) 'no required name is red'
 
+Write-Host ''
+Write-Host 'Which batch tips are spent (#5040)' -ForegroundColor Cyan
+$nowE = 1800000000L
+$maxS = (Get-MergeBatchMaxAgeHours) * 3600
+Assert-True (Test-MergeBatchExpired -CommitEpoch ($nowE - $maxS - 1) -NowEpoch $nowE) 'a tip one second past the bound is expired'
+Assert-True (Test-MergeBatchExpired -CommitEpoch ($nowE - 2 * 86400) -NowEpoch $nowE) 'a tip two days old is expired'
+Assert-True (-not (Test-MergeBatchExpired -CommitEpoch ($nowE - $maxS) -NowEpoch $nowE)) 'a tip exactly at the bound is not expired -- only strictly older is'
+Assert-True (-not (Test-MergeBatchExpired -CommitEpoch ($nowE - 60) -NowEpoch $nowE)) 'a fresh tip is not expired'
+Assert-True (-not (Test-MergeBatchExpired -CommitEpoch 0 -NowEpoch $nowE)) 'an unreadable commit date (epoch 0) is never expired -- no delete on a guess'
+Assert-True (-not (Test-MergeBatchExpired -CommitEpoch -5 -NowEpoch $nowE)) 'nor is a negative one'
+Assert-True (Test-MergeBatchExpired -CommitEpoch ($nowE - 7200) -NowEpoch $nowE -MaxAgeHours 1) 'the bound is a parameter, so a tighter one expires sooner'
+Assert-True (-not (Test-MergeBatchExpired -CommitEpoch ($nowE - 7200) -NowEpoch $nowE)) 'and the default is the 6 hour bound'
 Write-Host ''
 Write-Host 'Waking the next sweep after a batched merge' -ForegroundColor Cyan
 $w = Get-MergeBatchWakeVerdict -WorkflowRef 'DKJ-Solutions/dkj-marketplace/.github/workflows/merge-on-green.yml@refs/heads/main'
@@ -231,6 +243,23 @@ if (-not $gitOk) {
         $evilOnly = @(Get-MergeBatchTips -Remote 'origin' | Where-Object { $_.Ref -like '*evil' })
         $ce = Get-MergeBatchCover -HeadSha $h1 -MainRef 'origin/main' -RepoRoot $work -Tips $evilOnly
         Assert-True (-not $ce.Covered) 'a batch commit with content beyond its merge does not cover its member'
+
+        # THE SWEEP (#5040), against the same local origin: a batch two days old goes, a fresh one stays.
+        $oldDate = ([DateTimeOffset]::UtcNow.AddDays(-2)).ToString('yyyy-MM-ddTHH:mm:ssZ')
+        G checkout --quiet --detach $baseSha | Out-Null
+        $env:GIT_AUTHOR_DATE = $oldDate; $env:GIT_COMMITTER_DATE = $oldDate
+        G commit --quiet --allow-empty -m 'batch: #9' | Out-Null
+        Remove-Item Env:GIT_AUTHOR_DATE, Env:GIT_COMMITTER_DATE -ErrorAction SilentlyContinue
+        G push --quiet origin "HEAD:refs/heads/merge-batch/old" | Out-Null
+        G checkout --quiet main | Out-Null
+        $sweeper = Join-Path $RepoRoot 'scripts\ci\sweep-merge-batches.ps1'
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $sweeper -NoPush 2>&1 | Out-String
+        Assert-True ($out -match 'merge-batch/old: older than 6h -- would be deleted' -and $out -notmatch 'merge-batch/evil: older') "the sweep with -NoPush names the spent batch and not the fresh one ($($out.Trim() -replace '\s+', ' '))"
+        Assert-True (@(Get-MergeBatchTips -Remote 'origin' | Where-Object { $_.Ref -like '*/old' }).Count -eq 1) 'and -NoPush deletes nothing'
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $sweeper 2>&1 | Out-String
+        Assert-True ($out -match 'merge-batch/old: older than 6h -- deleted') "the sweep deletes the spent batch ($($out.Trim() -replace '\s+', ' '))"
+        $left = @(Get-MergeBatchTips -Remote 'origin' | ForEach-Object { $_.Ref })
+        Assert-True (($left -notcontains 'refs/heads/merge-batch/old') -and ($left -contains 'refs/heads/merge-batch/evil')) 'the spent batch is gone from the remote and the fresh one stands'
     } catch {
         $script:fail++
         Write-Host "  [FAIL] the git scenario threw: $_" -ForegroundColor Red

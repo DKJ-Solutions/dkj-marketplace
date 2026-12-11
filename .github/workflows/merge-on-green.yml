@@ -230,7 +230,10 @@ jobs:
   # IT BUILDS AND PUSHES, AND DOES NOT WAIT: the picked pull request may be fresh and merge at once, and a
   # stale one waits inside ship-pr, where the wait is already bounded and reported.
   #
-  # ITS OWN JOB, FOR THE RUNNER BOUNDARY #4440 DREW: it merges PR heads (as data -- merge-tree and commit-tree,\n  # no working tree) and holds the PAT for the push, so it shares no disk with the ship. Its scripts come from\n  # 'trusted-main'. The PAT is the push credential because a push made with the job token starts no CI run, and\n  # the CI run is the whole point; the builder lays it on for the push alone (Invoke-PushWithToken).
+  # ITS OWN JOB, FOR THE RUNNER BOUNDARY #4440 DREW: it merges PR heads (as data -- merge-tree and commit-tree,
+  # no working tree) and holds the PAT for the push, so it shares no disk with the ship. Its scripts come from
+  # 'trusted-main'. The PAT is the push credential because a push made with the job token starts no CI run, and
+  # the CI run is the whole point; the builder lays it on for the push alone (Invoke-PushWithToken).
   batch:
     needs: pick
     if: ${{ needs.pick.outputs.picked == 'true' && needs.pick.outputs.batch != '' }}
@@ -274,6 +277,51 @@ jobs:
           BATCH_CANDIDATES: ${{ needs.pick.outputs.batch }}
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File ../trusted-main/scripts/ci/build-merge-batch.ps1
+          exit $LASTEXITCODE
+
+  # THE SPENT BATCHES ARE DELETED BY A JOB THAT RUNS ON EVERY RUN, NOT BY THE BUILDER (issue #5040). The age
+  # rule used to sit inside the builder, which runs only when the picker hands over a batch to build, so a
+  # stretch with nothing to batch swept nothing: measured December 11, 2026, two merge-batch/* branches two days
+  # old were still on the remote. This job has no needs: and no picked/batch condition, so every trigger of this
+  # workflow -- the CI wake, the schedule, a dispatch -- sweeps, whatever the pick found. The rule itself
+  # (Test-MergeBatchExpired) is defined once, in merge-batch-lib.ps1, and the builder only skips a spent tip.
+  #
+  # A BATCH A RUNNING SHIP DEPENDS ON IS NEVER DELETED: the bound is 6 hours, and a batch that is waited on is
+  # minutes old. The merge-on-green concurrency group above also keeps two runs of this workflow from sweeping
+  # at once, and a delete that fails is only retried by the next run -- the script reports it and exits 0, so
+  # housekeeping never reddens the workflow.
+  #
+  # THE TRUSTED TRUNK ONLY, AND THE PAT FOR THE DELETE ALONE. It checks out 'main' and nothing from any pull
+  # request, so the script it runs is the trunk's own. A checkout of 'main' is also a git repo with its origin,
+  # which is all the sweep needs: it lists the batch branches with ls-remote, fetches each tip, and reads its
+  # commit date. FOLD_PUSH_TOKEN arrives as BATCH_PUSH_TOKEN and is read once by the script, removed from its
+  # environment and laid on for the delete alone, exactly as in the batch job. The job token reads, as in the
+  # file-wide block at the top.
+  sweep-batches:
+    runs-on: ubuntu-latest
+    # 5 MINUTES: one ls-remote, one fetch per standing batch and one delete per spent one -- a wedge detector.
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the trusted trunk for the sweep
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted-main
+          persist-credentials: false
+
+      - name: Make `powershell` resolve to pwsh
+        shell: bash
+        run: sudo ln -sf "$(command -v pwsh)" /usr/local/bin/powershell
+
+      - name: Delete the spent merge-batch branches
+        shell: pwsh
+        working-directory: trusted-main
+        env:
+          BATCH_PUSH_TOKEN: ${{ secrets.FOLD_PUSH_TOKEN }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci/sweep-merge-batches.ps1
           exit $LASTEXITCODE
 
   merge-on-green:

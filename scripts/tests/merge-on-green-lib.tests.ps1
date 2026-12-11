@@ -685,7 +685,7 @@ $shipJob = $shipJobMatch.Value
 $checkoutCount = @([regex]::Matches($shipJob, 'uses:\s*actions/checkout@')).Count
 Assert-True ($checkoutCount -eq 2) "exactly two actions/checkout steps in the ship job ($checkoutCount found)"
 $fileCheckoutCount = @([regex]::Matches($flowRaw, 'uses:\s*actions/checkout@')).Count
-Assert-True ($fileCheckoutCount -eq 6) "six actions/checkout steps in the file: pick, merged-result, the batch job's two (#4789) and the ship job's two ($fileCheckoutCount found)"
+Assert-True ($fileCheckoutCount -eq 7) "seven actions/checkout steps in the file: pick, merged-result, the batch job's two (#4789), the sweep-batches job's one (#5040) and the ship job's two ($fileCheckoutCount found)"
 Assert-True ($flowRaw -match "path:\s*trusted-main") 'the trunk is checked out into its own directory'
 Assert-True ($flowRaw -match "path:\s*pr-branch") 'the PR head is checked out into a SEPARATE directory'
 # NEITHER TREE PERSISTS A CREDENTIAL TO DISK -- both checkouts opt out, so a git config on either tree
@@ -804,6 +804,18 @@ Assert-True ($batchJob -match 'BATCH_CANDIDATES:\s*\$\{\{\s*needs\.pick\.outputs
 Assert-True ($batchJob -match 'BATCH_PUSH_TOKEN:\s*\$\{\{\s*secrets\.FOLD_PUSH_TOKEN\s*\}\}' -and $batchJob -notmatch 'GIT_CONFIG_') 'the PAT reaches the builder by env:, which lays it on for the push alone -- no job-wide credential'
 Assert-True ($shipJob -match 'batched:\s*\$\{\{\s*steps\.ship\.outputs\.batched\s*\}\}') 'the ship job exposes a batched merge'
 Assert-True ($flowRaw -match 'Get-MergeBatchWakeVerdict') 'and a batched merge wakes the next sweep through its own verdict'
+Write-Host ''
+Write-Host 'The sweep-batches job: deletes spent batches on every run, whatever the pick found (issue #5040)' -ForegroundColor Cyan
+
+$sweepJobMatch = [regex]::Match($flowRaw, '(?ms)^  sweep-batches:\s*\n.*?(?=^  [A-Za-z][\w-]*:\s*$|\z)')
+Assert-True $sweepJobMatch.Success 'the sweep-batches job is found as its own block'
+$sweepJob = $sweepJobMatch.Value
+Assert-True ($sweepJob -notmatch '(?m)^    needs:' -and $sweepJob -notmatch '(?m)^    if:') 'it has no needs: and no condition, so it runs on every run of the workflow'
+Assert-True ($sweepJob -match 'scripts/ci/sweep-merge-batches\.ps1' -and $sweepJob -match 'working-directory:\s*trusted-main') 'it runs the sweep out of the trusted trunk'
+Assert-True ($sweepJob -match 'BATCH_PUSH_TOKEN:\s*\$\{\{\s*secrets\.FOLD_PUSH_TOKEN\s*\}\}' -and $sweepJob -notmatch 'GIT_CONFIG_') 'the PAT reaches the sweep by env: alone, which lays it on for the delete only'
+Assert-True ($sweepJob -match '(?m)^    permissions:\s*\n\s+contents: read\s*\n') 'and its job token is narrowed to contents: read'
+Assert-True ($sweepJob -match '(?m)^\s+timeout-minutes:\s*\d+') 'with a cap of its own'
+Assert-True ($shipJob -notmatch 'sweep-batches') 'the ship job neither needs nor waits for it'
 
 Write-Host ''
 Write-Host 'Git actually honours the extracted triplet -- local-only, no network (Tycho #18, item 1)' -ForegroundColor Cyan

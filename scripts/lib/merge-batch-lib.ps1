@@ -81,10 +81,32 @@ function Get-MergeBatchMaxMembers {
 function Get-MergeBatchMaxAgeHours {
     <#
     .SYNOPSIS
-        How old a batch branch may get before the builder deletes it -- 6 hours. A batch is spent within
-        a few sweeps; one older than this certifies nothing a fresh batch would not.
+        How old a batch branch may get before it is spent -- 6 hours. A batch is spent within a few
+        sweeps; one older than this certifies nothing a fresh batch would not. The builder treats an older
+        tip as not live, and scripts/ci/sweep-merge-batches.ps1 is the one place that deletes it.
     #>
     return 6
+}
+
+function Test-MergeBatchExpired {
+    <#
+    .SYNOPSIS
+        Whether a batch tip is spent: its commit is older than the age bound. PURE.
+
+    .DESCRIPTION
+        THE ONE DEFINITION OF "SPENT", read by the builder (which skips such a tip as not live) and by the
+        sweep (which deletes it). An epoch that is zero or negative -- the commit date could not be read --
+        is NOT expired: a branch this cannot date is left standing rather than deleted on a guess. A tip
+        exactly at the bound is not expired either; only strictly older is.
+    #>
+    param(
+        [long]$CommitEpoch,
+        [long]$NowEpoch,
+        [int]$MaxAgeHours = (Get-MergeBatchMaxAgeHours)
+    )
+
+    if ($CommitEpoch -le 0) { return $false }
+    return (($NowEpoch - $CommitEpoch) -gt ($MaxAgeHours * 3600))
 }
 
 function ConvertTo-MergeBatchCandidateText {
@@ -325,6 +347,50 @@ function Get-MergeBatchTips {
         $tips += [pscustomobject]@{ Ref = $f[1]; Sha = $f[0] }
     }
     return $tips
+}
+
+function Get-MergeBatchTipEpoch {
+    <#
+    .SYNOPSIS
+        The commit time (unix seconds) of one batch tip, after fetching it. 0 when the fetch or the read
+        failed -- Test-MergeBatchExpired reads 0 as "cannot tell", never as expired.
+    #>
+    param([Parameter(Mandatory = $true)]$Tip, [string]$Remote = 'origin')
+
+    [void](Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('fetch', '--quiet', '--no-tags', $Remote, $Tip.Ref))
+    $ct = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('log', '-1', '--format=%ct', $Tip.Sha)
+    $epoch = 0L
+    [void][long]::TryParse("$(@($ct.Output) | Select-Object -First 1)".Trim(), [ref]$epoch)
+    return $epoch
+}
+
+function Invoke-PushWithToken {
+    <#
+    .SYNOPSIS
+        One git call that writes to the remote, with the PAT laid on as an environment-only extraheader for
+        that call alone -- never written to a .git/config. Returns the Invoke-NativeCapture result.
+
+    .DESCRIPTION
+        SHARED BY THE BUILDER (the push) AND THE SWEEP (the delete), so the credential handling is one
+        definition. The caller reads BATCH_PUSH_TOKEN once, removes it from its environment, and passes it
+        here as -Token; an empty token runs the call without a header (a local look). The three GIT_CONFIG_*
+        variables are put back exactly as they were found.
+    #>
+    param([string[]]$Arguments, [AllowEmptyString()][string]$Token = '')
+
+    $saved = @{}
+    foreach ($k in 'GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
+    try {
+        if ($Token) {
+            $basicAuth = [Convert]::ToBase64String([System.Text.Encoding]::ASCII.GetBytes("x-access-token:$Token"))
+            $env:GIT_CONFIG_COUNT = '1'
+            $env:GIT_CONFIG_KEY_0 = 'http.https://github.com/.extraheader'
+            $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: basic $basicAuth"
+        }
+        return (Invoke-NativeCapture -FilePath 'git' -Arguments $Arguments)
+    } finally {
+        foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
+    }
 }
 
 function Get-MergeBatchChain {
