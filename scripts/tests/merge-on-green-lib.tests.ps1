@@ -1252,6 +1252,32 @@ Assert-True (-not ($flowRaw -cmatch '[^\x00-\x7F]')) 'merge-on-green.yml is pure
 Assert-True ((Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\lib\shared-scripts-lib.ps1') -Raw) -match 'merge-on-green-lib') `
     'merge-on-green-lib is registered as a shared script -- ship-pr.ps1 dot-sources it'
 
+# THE DISARM RUNS BEFORE THE REFUSAL, NEVER AFTER IT (#5070). ship-pr.ps1 runs under
+# $ErrorActionPreference = 'Stop', so every Write-Error ends the run in its trap, and a
+# Remove-ShipMergeOnGreenArmForJudgement written later in the same block never runs: the PR stays
+# armed and starves every armed PR above it. Four refusals carried it that way until #5070. Read
+# through the parser: within one statement block, no disarm may follow a Write-Error.
+$shipAst = [System.Management.Automation.Language.Parser]::ParseFile($ShipPath, [ref]$null, [ref]$null)
+$deadDisarms = @()
+$blocks = $shipAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.StatementBlockAst] -or $n -is [System.Management.Automation.Language.NamedBlockAst] }, $true)
+foreach ($b in $blocks) {
+    $seenError = $false
+    foreach ($st in @($b.Statements)) {
+        $cmd = $null
+        if ($st -is [System.Management.Automation.Language.PipelineAst] -and $st.PipelineElements.Count -ge 1 -and
+            $st.PipelineElements[0] -is [System.Management.Automation.Language.CommandAst]) {
+            $cmd = $st.PipelineElements[0].GetCommandName()
+        }
+        if ($cmd -eq 'Write-Error') { $seenError = $true; continue }
+        if ($seenError -and $cmd -eq 'Remove-ShipMergeOnGreenArmForJudgement') {
+            $deadDisarms += "line $($st.Extent.StartLineNumber)"
+        }
+    }
+}
+Assert-Equal '' ($deadDisarms -join ', ') 'no Remove-ShipMergeOnGreenArmForJudgement follows a Write-Error in its own block of ship-pr.ps1 -- under Stop it would never run (#5070)'
+$disarmCalls = @($shipAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq 'Remove-ShipMergeOnGreenArmForJudgement' }, $true))
+Assert-True ($disarmCalls.Count -ge 4) "...and the walk found the disarm calls it guards ($($disarmCalls.Count)), so the assert above is not vacuous"
+
 Write-Host ''
 Write-Host "Result: $script:pass pass, $script:fail fail." -ForegroundColor $(if ($script:fail -eq 0) { 'Green' } else { 'Red' })
 if ($script:fail -gt 0) { exit 1 }

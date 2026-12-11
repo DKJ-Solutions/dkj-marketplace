@@ -3421,6 +3421,11 @@ if ($SkipStaleCheck) {
         while ($true) {
             $staleRunIds = @(Get-RequiredCheckRunIds -ChecksJson $checkFactsJson -Names $staleCheckNames)
             if ($staleRunIds.Count -eq 0) {
+                # DISARMED BEFORE THE Write-Error, NOT AFTER IT (#5070): under the 'Stop' at the top that Write-Error
+                # ends the run in the trap, so a line written beneath it never runs.
+                # A FACT ABOUT HOW THE CHECK IS WIRED, not a CI state: every retry finds the same link, and
+                # the sweep's verdict still reads the check as green, so it would re-pick this PR (#2393).
+                Remove-ShipMergeOnGreenArmForJudgement -Gate 'stale-CI check (no Actions run behind the required check)'
                 Write-Error @"
 stale-CI check: no GitHub Actions run could be found behind the required check(s)
 ($(Format-CheckNameList -Names $staleCheckNames)) -- NOT merged (issue #1292).
@@ -3430,9 +3435,6 @@ resolvable Actions run (an external CI service posting its own status has no run
 way). -SkipStaleCheck ships anyway once you have confirmed by hand that 'main' has not moved in a way
 that matters, or that the check in question is not subject to this staleness mechanism.
 "@
-                # A FACT ABOUT HOW THE CHECK IS WIRED, not a CI state: every retry finds the same link, and
-                # the sweep's verdict still reads the check as green, so it would re-pick this PR (#2393).
-                Remove-ShipMergeOnGreenArmForJudgement -Gate 'stale-CI check (no Actions run behind the required check)'
                 exit 1
             }
 
@@ -3908,6 +3910,9 @@ if ($null -ne $shipCycleText) {
         # still carries the scaffolder's text, so offering them to both labels sent an author round the
         # same refusal twice.
         $shipDetail = ($shipSteps | ForEach-Object { "  - $($_.Label): $($_.Line)`n      $($_.Remedy)" }) -join "`n"
+        # DISARMED BEFORE THE Write-Error, NOT AFTER IT (#5070): under the 'Stop' at the top that Write-Error
+        # ends the run in the trap, so a line written beneath it never runs.
+        Remove-ShipMergeOnGreenArmForJudgement -Gate 'step-list gate'
         Write-Error @"
 step-list gate: $shipProgressRelShown at $shipCycleRefShown still has unresolved steps - PR #$pr is NOT merged.
 
@@ -3918,7 +3923,6 @@ $step4CheckoutBlock
 Each finding above says what resolves it. Commit, and re-run. CI has already passed, so a re-run picks
 up from here. There is no -Force for this gate.
 "@
-        Remove-ShipMergeOnGreenArmForJudgement -Gate 'step-list gate'
         exit 1
     }
 }
@@ -4002,6 +4006,9 @@ if ($null -ne $shipCycleText) {
             } else {
                 "the first line the body does not have is:`n    $($lock.FirstDrift)"
             }
+            # DISARMED BEFORE THE Write-Error, NOT AFTER IT (#5070): under the 'Stop' at the top that Write-Error
+            # ends the run in the trap, so a line written beneath it never runs.
+            Remove-ShipMergeOnGreenArmForJudgement -Gate 'DEPLOY lock'
             Write-Error @"
 DEPLOY lock: $shipProgressRelShown at $shipCycleRefShown has changed since PR #$pr was opened - it is NOT merged.
 
@@ -4020,7 +4027,6 @@ Then choose one:
 
 CI has already passed, so a re-run picks up from here. There is no -Force for this gate.
 "@
-            Remove-ShipMergeOnGreenArmForJudgement -Gate 'DEPLOY lock'
             exit 1
         }
     } elseif ($lockShortRead) {
@@ -4138,13 +4144,15 @@ if ($merge.ExitCode -ne 0) {
         Write-Warning "Merge of PR #${pr}: GitHub answered 'Merge already in progress' -- a merge of this PR is already in flight, so this is not a failed merge (issue #3802). Polling PR #$pr's state before deciding."
         $mergeTransientRecovery = $true
     } elseif (-not (Test-GhMutationTransient -OutputLines $merge.Output)) {
-        Write-Error "Merge of PR #$pr failed."
+        # THE HINT AND THE DISARM COME BEFORE THE Write-Error (#5070): under the 'Stop' at the top it ends the run
+        # in the trap, so anything written beneath it never runs.
         if ($certifiedHeadSha) {
             Write-Host "  The merge was pinned to $($certifiedHeadSha.Substring(0, 8)); if the branch was pushed since step 3b, that is why -- re-run ship-pr to certify the new head (issue #4800)." -ForegroundColor Yellow
         }
         # A 4xx IS GITHUB REFUSING, not a CI state -- a review or protection rule the picker cannot see
-        # refuses the same way on every retry, so it disarms like the two gates above (#2393).
+        # refuses the same way on every retry, so it disarms like the gates above (#2393).
         Remove-ShipMergeOnGreenArmForJudgement -Gate 'merge refusal from GitHub'
+        Write-Error "Merge of PR #$pr failed."
         exit 1
     } else {
         Write-Warning "Merge of PR #${pr}: gh reported a 5xx/transport failure on the merge call itself -- this may have landed anyway (inbound #1916). Reading PR #$pr's own state back before deciding."
