@@ -20,19 +20,36 @@
 
 ### PLAN
 
+Inbound #5046: a session posting an update the owner asked for used the scripted
+`— Claude Code automation 🤖` header, because the disclosure rule called every agent comment
+"automated" and offered only that header. Split the rule by origin; keep #2476's concern.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `WORKFLOW-portable.md`, "A comment an agent writes on a task says so in its FIRST line": the line
+  says the comment is not the account holder's own words, and names its origin -- a comment composed on
+  the owner's request says who posted it and for whom, never *automation*; a scripted one keeps the
+  fixed header.
+- [x] `report-issue`'s summary of the rule says the same.
 
 ### TEST
 
+- [x] Docs only: the integrity and link checks in ship-pr's gate cover it; the section's anchor is
+  unchanged, so the skill's link still resolves.
+
 ### DEPLOY: docs/5046-requested-asana-comment-header
 
-**Score:**
+An Asana comment a session composes because the owner asked for it no longer carries the scripted
+`— Claude Code automation 🤖` header: its first line names who posted it and for whom, in the
+colleague's language (#5046). Scripted comments keep the header.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Colleagues stop reading a hand-composed update as a scripted message.
+
+**Score:** 2
 
 #### Pull Request
 
