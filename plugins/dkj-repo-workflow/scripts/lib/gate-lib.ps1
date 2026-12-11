@@ -2063,7 +2063,7 @@ function Get-GateChangedPaths {
     #>
     param([Parameter(Mandatory)][string]$RepoRoot)
 
-    $result = [pscustomobject]@{ Known = $false; Paths = @(); Base = ''; Reason = '' }
+    $result = [pscustomobject]@{ Known = $false; Paths = @(); Base = ''; MergeBase = ''; Reason = '' }
     $trunk = 'main'
     if (Test-FunctionDefined 'Get-TrunkBranchName') {
         try { $named = "$(Get-TrunkBranchName)".Trim(); if ($named) { $trunk = $named } } catch { }
@@ -2078,6 +2078,7 @@ function Get-GateChangedPaths {
     $mergeBase = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('merge-base', 'HEAD', $base)
     if (-not $mergeBase -or -not "$($mergeBase[0])".Trim()) { $result.Reason = "HEAD and $base share no merge-base"; return $result }
 
+    $result.MergeBase = "$($mergeBase[0])".Trim()
     $diffed = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'diff', '--name-only', '--no-renames', "$($mergeBase[0])".Trim())
     $untracked = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'ls-files', '--others', '--exclude-standard')
     if ($null -eq $diffed -or $null -eq $untracked) { $result.Reason = 'git could not list what this branch changes'; return $result }
@@ -2094,6 +2095,85 @@ function Get-GateBranchDocument {
     param([Parameter(Mandatory)][string]$RepoRoot)
     if (-not (Test-FunctionDefined 'Resolve-BranchFilePath')) { return '' }
     try { return "$(Resolve-BranchFilePath -Kind File -RepoRoot $RepoRoot)".Trim() } catch { return '' }
+}
+
+function Get-PinOnlyVerdict {
+    <#
+        Whether the whole change is nothing but `ref:` pin moves in CI workflow files, plus the branch's own
+        development document -- the question that decides whether the TEST gate can be skipped on the diff
+        update-plugins -AllCheckouts ships when it moves a workflow's pin (issue #5049). Returns
+        {Proven, Pins, Reason}; Proven is $true only when the answer was measured AND came back clean, so
+        every failure mode, a git failure included, lands on $false and the caller runs the gate it always ran.
+
+        WHY THE DEDUCTION IS SOUND. A `ref:` value names which release of a shared workflow or action a CI
+        job checks out. No suite executes a pinned ref -- the suites read the tree, not what a runner would
+        fetch -- so a diff that changes those lines and nothing else is reached by no suite, and the
+        required CI check still runs every suite before anything merges. Measured: 231 suites for a diff
+        of one line per workflow file.
+
+        IT PROVES, IT DOES NOT FILTER, on the model of Get-NoteTreeOnlyVerdict (#2102, whose docstring
+        argues the shape). The only affirmative answer is "every changed path is the branch document or a
+        top-level workflow file, and every changed line in those files is a `ref:` line, one removed for
+        each one added". A new or untracked workflow is not a pin move, so it must exist at the
+        merge-base; an empty merge-base cannot be diffed against; a path elsewhere, a changed line that
+        is not a pin, or unequal counts of added and removed lines all fail it.
+
+        WHAT IT TRUSTS: the line shape below is a pin's whole shape. A `ref:` line in a workflow can also
+        be a `workflow_dispatch` input default or a checkout of a branch, and moving those is a behaviour
+        change a suite could in principle see -- but the same line is moved by the same tool for the same
+        reason, CI reruns every suite, and no suite reads a workflow's text for such a value.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$RepoRoot,
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ChangedPaths,
+        [AllowEmptyString()][string]$MergeBase = '',
+        [AllowEmptyString()][string]$BranchDocument = ''
+    )
+    $verdict = [pscustomobject]@{ Proven = $false; Pins = @(); Reason = '' }
+    if (-not "$MergeBase".Trim()) { $verdict.Reason = 'there is no merge-base to read the pin moves against'; return $verdict }
+    $mb = "$MergeBase".Trim()
+    $branchDoc = "$BranchDocument".Trim().Replace('\', '/').ToLowerInvariant()
+
+    $changed = @($ChangedPaths | ForEach-Object { "$_".Trim().Replace('\', '/') } | Where-Object { $_ })
+    $workflows = @()
+    foreach ($p in $changed) {
+        if ($branchDoc -and $p.ToLowerInvariant() -eq $branchDoc) { continue }
+        if ($p -cmatch '^\.github/workflows/[^/]+\.ya?ml$') { $workflows += $p; continue }
+        $verdict.Reason = "a changed path is neither a CI workflow nor the branch document ($p)"
+        return $verdict
+    }
+    if ($workflows.Count -eq 0) { $verdict.Reason = 'no CI workflow file changed, so there is no pin move to prove'; return $verdict }
+
+    $pins = New-Object System.Collections.ArrayList
+    foreach ($wf in $workflows) {
+        $tracked = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'ls-tree', '--name-only', $mb, '--', $wf)
+        if ($null -eq $tracked -or @($tracked | Where-Object { "$_".Trim() }).Count -eq 0) {
+            $verdict.Reason = "$wf does not exist at the merge-base, and a new workflow is not a pin move"
+            return $verdict
+        }
+        $diff = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'diff', '-U0', '--no-renames', $mb, '--', $wf)
+        if ($null -eq $diff) { $verdict.Reason = "git could not diff $wf against the merge-base"; return $verdict }
+        $plus = 0; $minus = 0
+        foreach ($line in @($diff)) {
+            $text = "$line"
+            if ($text.StartsWith('+++') -or $text.StartsWith('---')) { continue }
+            if (-not ($text.StartsWith('+') -or $text.StartsWith('-'))) { continue }
+            if ($text -notmatch '^[+-]\s*(-\s+)?ref:\s*\S+\s*(#.*)?$') {
+                $verdict.Reason = "$wf changes a line that is not a ref: pin ($($text.Trim()))"
+                return $verdict
+            }
+            if ($text.StartsWith('+')) { $plus++ } else { $minus++ }
+            [void]$pins.Add("${wf}: $($text.Substring(1).Trim())")
+        }
+        if ($plus -eq 0 -or $plus -ne $minus) {
+            $verdict.Reason = "$wf changes $plus added and $minus removed ref: lines, which is not a pin move"
+            return $verdict
+        }
+    }
+    $verdict.Proven = $true
+    $verdict.Pins = @($pins)
+    $verdict.Reason = "every changed line is a ref: pin in $($workflows -join ', ')"
+    return $verdict
 }
 
 function Get-SuiteReferenceCachePath {
@@ -2179,6 +2259,11 @@ function Get-AffectedSuiteSelection {
             file, native-capture-lib.ps1, the libs this file loads, repo-config.ps1 or a workflow
             under .github/workflows/, in the source or a mirror -- since a selector must not judge its
             own change, and a change that could shrink CI must not shrink the local gate with it.
+            ONE BOUNDED EXCEPTION (#5049): where the caller passes -PinDiffBase (the local gate does, CI's
+            Get-StaticAssetSuiteSelection never does), a diff that changes only `ref:` pin lines in
+            workflow files, plus the branch document, is Proven with PinOnly and no suite -- as
+            Get-PinOnlyVerdict proves it. A workflow path alongside any lib name, any other path or any
+            other changed line is the refusal above, unchanged.
 
         WHAT IT COSTS. Parsing ~480 scripts takes about a minute on Windows PowerShell 5.1, so each
         file's references are cached in the git directory by BLOB ID: an unchanged file is never parsed
@@ -2190,11 +2275,14 @@ function Get-AffectedSuiteSelection {
         [Parameter(Mandatory)][string]$RepoRoot,
         [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ChangedPaths,
         [string]$TestsDir = 'scripts/tests',
-        [AllowEmptyString()][string]$BranchDocument = ''
+        [AllowEmptyString()][string]$BranchDocument = '',
+        # Opt-in (#5049): the merge-base a pin-only diff is read against. Empty keeps the refusal for any
+        # workflow path, which is what CI's caller relies on -- CI must keep running everything.
+        [AllowEmptyString()][string]$PinDiffBase = ''
     )
     $branchDoc = "$BranchDocument".Trim().Replace('\', '/').ToLowerInvariant()
     $testsPrefix = ($TestsDir.Replace('\', '/').Trim('/')).ToLowerInvariant() + '/'
-    $verdict = [pscustomobject]@{ Proven = $false; Suites = @(); Always = @(); Scoped = @(); Walkers = @(); Open = @(); Matched = @(); Why = @{}; PoolCount = 0; Reason = '' }
+    $verdict = [pscustomobject]@{ Proven = $false; PinOnly = $false; Pins = @(); Suites = @(); Always = @(); Scoped = @(); Walkers = @(); Open = @(); Matched = @(); Why = @{}; PoolCount = 0; Reason = '' }
 
     $changed = @($ChangedPaths | ForEach-Object { "$_".Trim().Replace('\', '/') } | Where-Object { $_ })
     $quoted = @($changed | Where-Object { $_.StartsWith('"') })
@@ -2207,7 +2295,23 @@ function Get-AffectedSuiteSelection {
         $_ -match '^\.github/workflows/'
     })
     if ($own.Count -gt 0) {
-        $verdict.Reason = "the change touches the selection, the gate that runs it or the CI behind it ($($own -join ', ')), and a selector does not judge its own change"
+        $pinRefusal = ''
+        if ("$PinDiffBase".Trim()) {
+            $onlyWorkflows = @($own | Where-Object { $_ -match '^\.github/workflows/' }).Count -eq $own.Count
+            if ($onlyWorkflows) {
+                $pin = Get-PinOnlyVerdict -RepoRoot $RepoRoot -ChangedPaths $changed -MergeBase $PinDiffBase -BranchDocument $BranchDocument
+                if ($pin.Proven) {
+                    $verdict.Proven = $true
+                    $verdict.PinOnly = $true
+                    $verdict.Pins = @($pin.Pins)
+                    $verdict.Reason = "every changed line is a ref: pin move in a CI workflow ($(@($pin.Pins) -join '; ')), which no suite runs (#5049)"
+                    $verdict.Why = @{}
+                    return $verdict
+                }
+                $pinRefusal = "; not a pin-only change either: $($pin.Reason)"
+            }
+        }
+        $verdict.Reason = "the change touches the selection, the gate that runs it or the CI behind it ($($own -join ', ')), and a selector does not judge its own change$pinRefusal"
         return $verdict
     }
     $changed = @($changed | ForEach-Object { $_.ToLowerInvariant() })
@@ -2721,7 +2825,7 @@ function Invoke-WorkflowGates {
             if ($SelectSuites -and -not $gateTestsProved -and -not $TestsProvedByCi -and -not ($gateNoteTree -and $gateNoteTree.Proven)) {
                 $ciCheck = ''
                 if (Test-FunctionDefined 'Get-CiTestCheckName') { try { $ciCheck = "$(Get-CiTestCheckName)".Trim() } catch { $ciCheck = '' } }
-                $gateSelection = [pscustomobject]@{ Proven = $false; Suites = @(); Always = @(); Scoped = @(); Walkers = @(); Open = @(); Matched = @(); PoolCount = 0; Reason = '' }
+                $gateSelection = [pscustomobject]@{ Proven = $false; PinOnly = $false; Suites = @(); Always = @(); Scoped = @(); Walkers = @(); Open = @(); Matched = @(); PoolCount = 0; Reason = '' }
                 if (-not $ciCheck) {
                     # NOTHING BEHIND A PARTIAL RUN, SO THERE IS NONE. The whole argument for selecting is that
                     # the required check runs every suite before anything merges; a repo that names no such
@@ -2737,9 +2841,9 @@ function Invoke-WorkflowGates {
                         # A THROW HERE IS NOT A RED GATE: the selection is an optimisation, so whatever breaks it
                         # (an unreadable file, a cache, git) costs the saving and runs every suite.
                         try {
-                            $gateSelection = Get-AffectedSuiteSelection -RepoRoot $RepoRoot -ChangedPaths $gateChanges.Paths -BranchDocument (Get-GateBranchDocument -RepoRoot $RepoRoot)
+                            $gateSelection = Get-AffectedSuiteSelection -RepoRoot $RepoRoot -ChangedPaths $gateChanges.Paths -BranchDocument (Get-GateBranchDocument -RepoRoot $RepoRoot) -PinDiffBase $gateChanges.MergeBase
                         } catch {
-                            $gateSelection = [pscustomobject]@{ Proven = $false; Suites = @(); Always = @(); Scoped = @(); Walkers = @(); Open = @(); Matched = @(); PoolCount = 0; Reason = "the selection failed: $($_.Exception.Message)" }
+                            $gateSelection = [pscustomobject]@{ Proven = $false; PinOnly = $false; Suites = @(); Always = @(); Scoped = @(); Walkers = @(); Open = @(); Matched = @(); PoolCount = 0; Reason = "the selection failed: $($_.Exception.Message)" }
                         }
                         $extraTestCommands = @()
                         if (Test-FunctionDefined 'Get-TestCommands') { $extraTestCommands = @(Get-TestCommands | Where-Object { "$_".Trim() }) }
@@ -2792,6 +2896,20 @@ function Invoke-WorkflowGates {
                 # suites, so filing evidence would make the NEXT run skip a gate this one never earned. The
                 # deduction is re-made in one git call whenever it is asked for again, so there is nothing
                 # worth caching and every reason not to blur what the record means.
+            } elseif ($gateSelection -and $gateSelection.Proven -and $gateSelection.PinOnly) {
+                # THE PIN-ONLY SKIP (issue #5049), ahead of the selected run because it selects nothing at all.
+                # What it prints is the argument, as the note-tree branch's does: the bound that was proved
+                # and what it was proved over.
+                Write-Host ("test gate: every changed path is a ref: pin move in a CI workflow, or the branch document -- no suite runs a pinned ref, and CI ({0}) runs all suites before the merge (#5049). Not run." -f $ciCheck) -ForegroundColor Cyan
+                $gatePins = @($gateSelection.Pins)
+                foreach ($p in ($gatePins | Select-Object -First 8)) {
+                    Write-Host ("           pin: " + $p) -ForegroundColor DarkGray
+                }
+                if ($gatePins.Count -gt 8) {
+                    Write-Host ("           ... and {0} more" -f ($gatePins.Count - 8)) -ForegroundColor DarkGray
+                }
+                # NOTHING IS RECORDED, on the note-tree branch's reasoning: this run measured no suite, so
+                # evidence filed here would make the next run skip a gate this one never earned.
             } elseif ($gateSelection -and $gateSelection.Proven -and $gateSelection.Suites.Count -lt $gateSelection.PoolCount) {
                 # THE SELECTED RUN (issue #3223). What it prints is the argument, as above: how many suites
                 # the changes reach, how many run regardless, and who runs the rest.
