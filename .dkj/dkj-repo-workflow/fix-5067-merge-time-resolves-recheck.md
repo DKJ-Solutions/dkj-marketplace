@@ -20,19 +20,39 @@
 
 ### PLAN
 
+#5067's reason, verified against merge-on-green run 48781955863: open-pr's resolves gate ran at 12:26:40,
+#5058 gained its Asana marker at 12:33 during a 10-minute forward lap, and the merge at 12:37:48 closed it
+through `Closes #5058` with nothing re-checking. The repair is not a check in `bwj-label-backstop` (a card
+linked on the issue fires no PR event, so it would not re-run either) but a re-check in `ship-pr` right
+before the merge, which every merge path runs: a session's ship, merge-on-green, and every consumer's.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `pr-issues-lib.ps1`: pure `Get-MergeTimeResolvesVerdict`, composing the gate's own record and resolves-exempt verdicts over one PR body (Sylvester)
+- [x] `ship-pr.ps1`: re-reads the PR body and the closing issues after the DEPLOY lock; a finding refuses the merge and disarms, an unreadable read warns and proceeds (Sylvester)
+- [x] Both twins (`scripts/` and the plugin mirror) byte-identical
 
 ### TEST
 
+- [x] `pr-issues.tests.ps1`: six asserts for the verdict (Asana marker, unmarked, backticked keyword, record label, no matchers, unread issue); suite green, 1252 asserts
+- [x] Code review (Victor) on the diff
+
 ### DEPLOY: fix/5067-merge-time-resolves-recheck
 
-**Score:**
+`ship-pr` now repeats the resolves gate's record and resolves-exempt checks against the PR body as it
+stands at the merge, not only when `open-pr` ran. An issue that gained an Asana task link (or the record
+label) while the ship waited for CI is no longer closed by a `Closes #<n>` already in the body: the merge
+is refused and disarmed, and the message says to strip the line and close the issue after the go-live
+block (#5067).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The check sits where every merge path passes, so the backstop route of `bwj-label-backstop` and a
+consumer store whose card is linked mid-ship are covered by one repair.
+
+**Score:** 1
 
 #### Pull Request
 
