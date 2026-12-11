@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Owner's decision on #5049: option (a), a path-bounded exception in `Get-AffectedSuiteSelection`. A diff
+that is only `ref:` pin lines in `.github/workflows/*.yml` plus the branch document skips the local
+test gate, and the lint gate still runs. Any other path or line brings back the full gate. Opt-in by
+parameter, so CI's own selection (`Get-StaticAssetSuiteSelection`) never takes it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-GateChangedPaths` returns `MergeBase`; new `Get-PinOnlyVerdict` proves a pin-only diff (both gate-lib copies, byte-identical)
+- [x] `Get-AffectedSuiteSelection -PinDiffBase` returns `PinOnly` with no suite when that verdict is proven; `Invoke-WorkflowGates` passes it and prints the skip, recording no gate evidence
+- [x] `affected-suites.tests.ps1` section 10: the proven case and each refusal (no `-PinDiffBase`, empty merge-base, another changed line, a stray path, a new workflow, unequal counts, a lib beside the pin), and CI's lib never passing `-PinDiffBase`
 
 ### TEST
 
+- [x] `affected-suites.tests.ps1` standalone: 211 pass, 0 fail; `check-plugin-integrity.ps1`: 0 errors. The full gate is ship-pr's.
+
 ### DEPLOY: fix/5049-pin-only-test-gate-skip
 
-**Score:**
+The local test gate in `open-pr` and `ship-pr` no longer runs every suite for a branch that only
+moves `ref:` pins in CI workflow files, plus its branch document (#5049). `update-plugins
+-AllCheckouts` makes exactly that branch when it moves the Asana scripts pin, and it paid the full pool
+for it (231 suites in the source repo). The lint gate still runs, and CI still runs every suite before
+the merge. Any other changed path or line brings the full gate back.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A maintainer running `update-plugins -AllCheckouts` after a release stops waiting minutes per checkout
+on a gate that could not fail, in repos where the gate selects suites.
+
+**Score:** 2
 
 #### Pull Request
 

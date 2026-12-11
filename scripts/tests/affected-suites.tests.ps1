@@ -455,6 +455,74 @@ if (`$ok) { exit 0 } else { exit 1 }
         [Environment]::SetEnvironmentVariable('DKJ_TEST_GATE_DEPTH', $depthHeld, 'Process')
     }
 
+    # --- 10. a pin-only diff skips the suites (#5049) ------------------------------------------------------
+    Write-Host "`n== 10. Get-PinOnlyVerdict and the pin-only exception ==" -ForegroundColor Cyan
+    function New-PinFixture {
+        # A trunk commit with a workflow carrying one ref: line and an unrelated line, then 'feature'.
+        $d = New-SelectionFixture
+        Invoke-FixtureGit -Dir $d 'checkout' '-q' 'main'
+        Set-FixtureFile $d '.github/workflows/x.yml' "name: x`njobs:`n  a:`n    steps:`n      - uses: actions/checkout@v4`n        with:`n          ref: v1`n"
+        Invoke-FixtureGit -Dir $d 'add' '-A'
+        Invoke-FixtureGit -Dir $d 'commit' '-qm' 'workflow'
+        Invoke-FixtureGit -Dir $d 'checkout' '-q' 'feature'
+        Invoke-FixtureGit -Dir $d 'merge' '-q' 'main'
+        return $d
+    }
+    $branchDocPath = '.dkj/dkj-repo-workflow/feature.md'
+    $p1 = New-PinFixture
+    Set-FixtureFile $p1 '.github/workflows/x.yml' "name: x`njobs:`n  a:`n    steps:`n      - uses: actions/checkout@v4`n        with:`n          ref: v2`n"
+    Set-FixtureFile $p1 $branchDocPath "# branch`n"
+    $c1 = Get-GateChangedPaths -RepoRoot $p1
+    Assert-True ($c1.Known -and $c1.MergeBase -match '^[0-9a-f]{40}$') 'Get-GateChangedPaths returns the merge-base sha'
+    $v1 = Get-PinOnlyVerdict -RepoRoot $p1 -ChangedPaths $c1.Paths -MergeBase $c1.MergeBase -BranchDocument $branchDocPath
+    Assert-True $v1.Proven 'a ref: v1 -> v2 move plus the branch document is a proven pin-only change'
+    Assert-Equal 2 @($v1.Pins).Count 'and names both pin lines'
+    $s1 = Get-AffectedSuiteSelection -RepoRoot $p1 -ChangedPaths $c1.Paths -BranchDocument $branchDocPath -PinDiffBase $c1.MergeBase
+    Assert-True ($s1.Proven -and $s1.PinOnly) 'the selection is Proven with PinOnly'
+    Assert-Equal 0 @($s1.Suites).Count 'and selects no suite'
+    $s1b = Get-AffectedSuiteSelection -RepoRoot $p1 -ChangedPaths $c1.Paths -BranchDocument $branchDocPath
+    Assert-True (-not $s1b.Proven -and -not $s1b.PinOnly) 'without -PinDiffBase the workflow path is refused as before'
+    Assert-True ($s1b.Reason -match 'does not judge its own change') 'with the old reason'
+    $v1e = Get-PinOnlyVerdict -RepoRoot $p1 -ChangedPaths $c1.Paths -MergeBase '' -BranchDocument $branchDocPath
+    Assert-True (-not $v1e.Proven) 'an empty merge-base is not proven'
+    $s1e = Get-AffectedSuiteSelection -RepoRoot $p1 -ChangedPaths $c1.Paths -BranchDocument $branchDocPath -PinDiffBase ''
+    Assert-True (-not $s1e.Proven) 'and an empty -PinDiffBase keeps the refusal'
+
+    $p2 = New-PinFixture
+    Set-FixtureFile $p2 '.github/workflows/x.yml' "name: y`njobs:`n  a:`n    steps:`n      - uses: actions/checkout@v4`n        with:`n          ref: v2`n"
+    $c2 = Get-GateChangedPaths -RepoRoot $p2
+    $s2 = Get-AffectedSuiteSelection -RepoRoot $p2 -ChangedPaths $c2.Paths -PinDiffBase $c2.MergeBase
+    Assert-True (-not $s2.Proven -and $s2.Reason -match 'not a ref: pin') 'a pin move plus another changed line is refused, with the pin reason'
+
+    $p3 = New-PinFixture
+    Set-FixtureFile $p3 '.github/workflows/x.yml' "name: x`njobs:`n  a:`n    steps:`n      - uses: actions/checkout@v4`n        with:`n          ref: v2`n"
+    Set-FixtureFile $p3 'docs/data.json' "{`"a`":1}`n"
+    $c3 = Get-GateChangedPaths -RepoRoot $p3
+    $s3 = Get-AffectedSuiteSelection -RepoRoot $p3 -ChangedPaths $c3.Paths -PinDiffBase $c3.MergeBase
+    Assert-True (-not $s3.Proven) 'a pin move plus one other path is refused'
+
+    $p4 = New-PinFixture
+    Set-FixtureFile $p4 '.github/workflows/new.yml' "name: n`njobs:`n  a:`n    steps:`n      - uses: x`n        with:`n          ref: v2`n"
+    $c4 = Get-GateChangedPaths -RepoRoot $p4
+    $v4 = Get-PinOnlyVerdict -RepoRoot $p4 -ChangedPaths $c4.Paths -MergeBase $c4.MergeBase
+    Assert-True (-not $v4.Proven -and $v4.Reason -match 'merge-base') 'an untracked new workflow is not a pin move'
+
+    $p5 = New-PinFixture
+    Set-FixtureFile $p5 '.github/workflows/x.yml' "name: x`njobs:`n  a:`n    steps:`n      - uses: actions/checkout@v4`n        with:`n          ref: v1`n          ref: v2`n"
+    $c5 = Get-GateChangedPaths -RepoRoot $p5
+    $v5 = Get-PinOnlyVerdict -RepoRoot $p5 -ChangedPaths $c5.Paths -MergeBase $c5.MergeBase
+    Assert-True (-not $v5.Proven) 'an added pin with no removed one (unequal counts) is not proven'
+
+    $p6 = New-PinFixture
+    Set-FixtureFile $p6 'scripts/lib/gate-lib.ps1' "# a lib`n"
+    Set-FixtureFile $p6 '.github/workflows/x.yml' "name: x`njobs:`n  a:`n    steps:`n      - uses: actions/checkout@v4`n        with:`n          ref: v2`n"
+    $c6 = Get-GateChangedPaths -RepoRoot $p6
+    $s6 = Get-AffectedSuiteSelection -RepoRoot $p6 -ChangedPaths $c6.Paths -PinDiffBase $c6.MergeBase
+    Assert-True (-not $s6.Proven) 'a pin move beside a selector lib is refused'
+
+    $ciLib = [System.IO.File]::ReadAllText((Join-Path $RepoRoot 'scripts\lib\ci-suite-selection-lib.ps1'))
+    Assert-True ($ciLib -notmatch 'PinDiffBase') 'CI''s selection never passes -PinDiffBase, so CI keeps running everything'
+
 } finally {
     if (Test-Path -LiteralPath $FixtureRoot) {
         Remove-Item -Recurse -Force -LiteralPath $FixtureRoot -ErrorAction SilentlyContinue
