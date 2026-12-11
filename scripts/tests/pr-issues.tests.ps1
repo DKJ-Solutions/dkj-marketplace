@@ -3526,6 +3526,31 @@ Assert-Equal '806' ((Get-DossierClosingFindings -Issues @(806) -Labels $dLabels)
 Assert-Equal '807' ((Get-DossierClosingFindings -Issues @(807) -Labels $dLabels) -join ',') 'and so is one still carrying the legacy record label (#2723)'
 Assert-Equal '808' ((Get-DossierClosingFindings -Issues @(808) -Labels $dLabels) -join ',') 'and so is one still carrying the former awaiting-more-recurrences label (#2904)'
 Assert-Equal 0 (@(Get-DossierClosingFindings -Issues @(806) -Labels $dLabels -Label @('awaiting-recurrences')).Count) 'and an explicit -Label narrows the match to the names it is given'
+
+# --- Get-MergeTimeResolvesVerdict (#5067) -- the resolves gate judged again over the body as it is at the merge ---
+Write-Host ""
+Write-Host "Get-MergeTimeResolvesVerdict -- ship-pr re-checks the resolves gate just before the merge (#5067)" -ForegroundColor Cyan
+$mtSeam = ConvertTo-ResolvesExemptMatchers -Matchers @(@{ Name = 'an Asana task marker'; Pattern = '<!--\s*asana-task:\s*[0-9]+\s*-->'; Why = 'closed by the session.' })
+$mtBodies = @{ 901 = "text`n<!-- asana-task: 12345 -->"; 902 = 'a plain issue body'; 903 = 'plain too' }
+$mtLabels = @{ 901 = @('bug'); 902 = @('bug'); 903 = @('awaiting-recurrences') }
+$mtAsana = Get-MergeTimeResolvesVerdict -PrBody 'Closes #901' -Labels $mtLabels -Bodies $mtBodies -Matchers $mtSeam.Matchers
+Assert-Equal '901' (@($mtAsana.Exempt | ForEach-Object { $_.Issue }) -join ',') 'a body closing an Asana-marked issue is a finding'
+Assert-Equal 1 @($mtAsana.Lines).Count 'and it prints one sentence naming the issue'
+Assert-True (@($mtAsana.Lines)[0] -like '*#901*an Asana task marker*') 'that sentence names the issue and the matcher'
+$mtPlain = Get-MergeTimeResolvesVerdict -PrBody 'Closes #902' -Labels $mtLabels -Bodies $mtBodies -Matchers $mtSeam.Matchers
+Assert-Equal 0 @($mtPlain.Lines).Count 'a body closing an unmarked issue is no finding'
+Assert-Equal '902' ($mtPlain.Closing -join ',') '...and it still reports what the body closes'
+$mtTick = Get-MergeTimeResolvesVerdict -PrBody 'see `Closes #901` in the docs' -Labels $mtLabels -Bodies $mtBodies -Matchers $mtSeam.Matchers
+Assert-Equal 0 @($mtTick.Closing).Count 'a closing keyword inside backticks closes nothing'
+Assert-Equal 0 @($mtTick.Lines).Count '...so it is no finding'
+$mtRecord = Get-MergeTimeResolvesVerdict -PrBody 'Closes #903' -Labels $mtLabels -Bodies $mtBodies -Matchers $mtSeam.Matchers
+Assert-Equal '903' ($mtRecord.Dossiers -join ',') 'a record-labelled issue is a finding'
+Assert-True (@($mtRecord.Lines)[0] -like "*#903*awaiting-recurrences*") 'and the sentence names the label'
+$mtNoSeam = Get-MergeTimeResolvesVerdict -PrBody 'Closes #901' -Labels $mtLabels -Bodies $mtBodies
+Assert-Equal 0 @($mtNoSeam.Lines).Count 'with no matchers declared an Asana-marked issue is not refused (the record rule alone is shared)'
+$mtUnread = Get-MergeTimeResolvesVerdict -PrBody 'Closes #901' -Labels @{} -Bodies @{} -Matchers $mtSeam.Matchers
+Assert-Equal 0 @($mtUnread.Lines).Count 'an issue that was not read contributes nothing'
+
 $former = Get-FormerTriageLabelNames
 Assert-Equal 'awaiting-more-recurrences,record,dossier' (@($former['awaiting-recurrences']) -join ',') 'the rename table hands adopt-triage-labels every former name of the record label, newest first (#2723, #2904)'
 Assert-Equal 'awaiting-first-recurrence,awaiting-recurrence' (@($former['awaiting-recurrences-first']) -join ',') 'and both former names of the first-recurrence parking label, newest first (#2723, #2904)'

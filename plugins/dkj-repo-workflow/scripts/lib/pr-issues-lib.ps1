@@ -1515,6 +1515,58 @@ function Get-DossierClosingFindings {
     return [int[]]@($hits)
 }
 
+function Get-MergeTimeResolvesVerdict {
+    <#
+    .SYNOPSIS
+        The resolves gate's two refusals (record label, resolves-exempt matcher) judged over the closing
+        lines of ONE PR body, for ship-pr's re-check just before the merge (#5067). Returns an object with
+        Closing (the issue numbers the body closes), Dossiers, Exempt (one record per finding: Issue,
+        Name, Why), Unjudged (matchers that could not be run) and Lines (one printable sentence per
+        finding, empty when there is none).
+
+    .DESCRIPTION
+        PURE: ship-pr reads the PR's CURRENT body and each closing issue's body and labels
+        (Get-IssueBodySet), and hands them in. It composes Get-ClosedIssueNumbers,
+        Get-DossierClosingFindings and Get-ResolvesExemptFindings, so "closes" and "carries the record
+        label" keep one definition each -- the same ones open-pr's gate judges with. An issue absent from
+        $Labels / $Bodies was not read and contributes nothing, as in those functions.
+    #>
+    param(
+        [string]$PrBody = '',
+        [hashtable]$Labels = @{},
+        [hashtable]$Bodies = @{},
+        [object[]]$Matchers = @()
+    )
+
+    $closing = @(Get-ClosedIssueNumbers -Text $PrBody | Where-Object { $_ -gt 0 } | Sort-Object -Unique)
+    $dossiers = @()
+    $exempt = @()
+    $unjudged = @()
+    $lines = @()
+    if ($closing.Count -gt 0) {
+        $dossiers = @(Get-DossierClosingFindings -Issues ([int[]]$closing) -Labels $Labels)
+        foreach ($d in $dossiers) {
+            $lines += "  #$d -- carries the '$(Get-DossierLabelName)' label: a record collects every instance of one recurring problem, and a repair of one instance does not close it."
+        }
+        if (@($Matchers).Count -gt 0) {
+            $verdict = Get-ResolvesExemptFindings -Issues ([int[]]$closing) -Bodies $Bodies -Matchers $Matchers
+            $unjudged = @($verdict.Unjudged)
+            $exempt = @($verdict.Findings)
+            foreach ($f in $exempt) {
+                $why = if ($f.Why) { $f.Why } else { 'this repo declares that such an issue is closed after the merge, by the session that shipped it, not by the merge itself.' }
+                $lines += "  #$($f.Issue) -- carries $($f.Name). $why"
+            }
+        }
+    }
+    return [pscustomobject]@{
+        Closing  = [int[]]@($closing)
+        Dossiers = [int[]]@($dossiers)
+        Exempt   = @($exempt)
+        Unjudged = @($unjudged)
+        Lines    = [string[]]@($lines)
+    }
+}
+
 function Get-TargetIssueWarnings {
     <#
     .SYNOPSIS

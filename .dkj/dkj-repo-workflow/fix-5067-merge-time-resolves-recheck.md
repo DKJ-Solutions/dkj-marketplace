@@ -35,7 +35,7 @@ before the merge, which every merge path runs: a session's ship, merge-on-green,
 ### TEST
 
 - [x] `pr-issues.tests.ps1`: six asserts for the verdict (Asana marker, unmarked, backticked keyword, record label, no matchers, unread issue); suite green, 1252 asserts
-- [x] Code review (Victor) on the diff
+- [x] Code review (Victor) on the diff: no correctness bug. One finding was taken: the disarm moved ahead of the `Write-Error`, which `'Stop'` makes terminating. The same pre-existing pattern at three older refusals is #5070.
 
 ### DEPLOY: fix/5067-merge-time-resolves-recheck
 
