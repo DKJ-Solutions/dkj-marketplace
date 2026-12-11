@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Inbound #5047: in a flat, encyclopedia-shaped vault a subject page carries no lifecycle `Status`;
+its state comes from its task cards and its outcome. Asks 1 and 2 (Ian's and Quinn's manuals) apply
+as written. Ask 3 names wording `tasks-to-dossier` does not carry: the skill never reports running
+dossiers without open cards, so there is nothing to reword there.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual, the flat-shape rule: a subject page carries no `Status`; running, waiting, over and
+  past are read from tasks, the outcome and the tense.
+- [x] Quinn's manual, the flat quest: the owner chooses the story's outcome, and the game fields add
+  nothing the outcome and the task list do not show.
+- [~] `tasks-to-dossier`: dropped -- the skill reports no running dossier without open cards, so no
+  "running" wording exists to reread.
 
 ### TEST
 
+- [x] Docs only: ship-pr's integrity and link checks cover it.
+
 ### DEPLOY: docs/5047-flat-subject-page-no-status
 
-**Score:**
+In a hub that declares the flat shape, Ian no longer writes a lifecycle `Status` on a subject page,
+and Quinn's flat quest ends with the owner choosing the outcome: progress is read from the page's task
+cards and its outcome (#5047).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the rule itself.
+
+**Score:** 1
 
 #### Pull Request
 
