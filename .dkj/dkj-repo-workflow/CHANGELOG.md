@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**12 / 15 minor entries** <!-- pending-tally -->
+**13 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5067-merge-time-resolves-recheck · 20261211-143957Z
+
+`ship-pr` now repeats the resolves gate's record and resolves-exempt checks against the PR body as it
+stands at the merge, not only when `open-pr` ran. An issue that gained an Asana task link (or the record
+label) while the ship waited for CI is no longer closed by a `Closes #<n>` already in the body: the merge
+is refused and disarmed, and the message says to strip the line and close the issue after the go-live
+block (#5067).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The check sits where every merge path passes, so the backstop route of `bwj-label-backstop` and a
+consumer store whose card is linked mid-ship are covered by one repair.
+
+**Score:** 1
+
+#### Pull Request
+
+ship-pr re-checks the resolves gate against the PR body right before the merge
+
+Plugins: dkj-repo-workflow
+
+[PR #5072](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5072)
+
+---
 
 ### DEPLOY: feat/5068-guard-bwj-subject-label · 20261211-142714Z
 
