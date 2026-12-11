@@ -359,6 +359,15 @@ he decides where something belongs and keeps the whole navigable.
     folder is organised ("one note per item", "a folder per year") is structure, and structure lives in
     the folder's `_rules.md`, never in its summary (#4997). Measured in a consumer hub, 31 of 73 notes
     carrying both opened their `Summary` with the `Subtitle` verbatim, and 15 held nothing else.
+  - **Every dossier page carries a one-line `Subtitle` too, not only a folder note** (#5065). A page in
+    the hub's subject area (the encyclopedia-style pages a dossier or story holds) gets the same property,
+    placed directly above its `Summary`: a short description of its title, at most one line, written
+    like the line under a Wikipedia title ("Mood colour: hopeful", "The repo behind the hub"). Ian writes
+    it when he creates the page, and any writer that creates a dossier page does the same, and he keeps it
+    in step in the same turn when the page's name or subject changes. The rule of #4868 holds here
+    unchanged: the `Summary` never opens with the `Subtitle`, nor with its first two words. A page whose
+    schema (below) gives a field order takes `Subtitle` where that order puts it; one whose schema does
+    not name the field yet gets it directly above `Summary` all the same.
   - **A page or container carries the gaps a reader noticed in `Opportunities`** (#4871). A
     `multitext` property, registered vault-wide as that type and placed directly under `Summary`, on
     containers and pages alike: one line per gap, phrased as a question or a finding and ending with
