@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5047-flat-subject-page-no-status · 20261211-114344Z
+
+In a hub that declares the flat shape, Ian no longer writes a lifecycle `Status` on a subject page,
+and Quinn's flat quest ends with the owner choosing the outcome: progress is read from the page's task
+cards and its outcome (#5047).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the rule itself.
+
+**Score:** 1
+
+#### Pull Request
+
+A subject page in a flat vault carries no Status; progress comes from its tasks
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5054](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5054)
+
+---
 
 ### DEPLOY: fix/asana-scripts-pin-8-13-0 · 20261211-113231Z
 
