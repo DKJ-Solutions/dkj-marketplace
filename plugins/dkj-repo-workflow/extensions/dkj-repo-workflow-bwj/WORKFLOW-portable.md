@@ -396,8 +396,8 @@ Maikel, September 28, 2026 (smartwatchbanden#787): rewriting the description on 
 
 #### A comment an agent writes on a task says so in its FIRST line
 
-**No agent writes a comment on an Asana task unless its very first line says it is an automated
-message** (Dave, September 25, 2026, inbound
+**No agent writes a comment on an Asana task unless its very first line says it is not the account
+holder's own words** (Dave, September 25, 2026, inbound
 [#2476](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2476)). Asana shows a comment as
 written by the account that posted it, and a session posts under no account of its own: it writes
 through the Asana MCP as the person who connected it. So a comment without that line reads to a
@@ -406,10 +406,19 @@ day the rule was written: a session running `report-issue` on an existing ticket
 colleague-facing comment, and the story's author read as the owner's own name with nothing in the
 text to say otherwise.
 
+**The line says where the comment comes from, and there are two origins**
+([#5046](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5046)). To the owner and to colleagues,
+*automation* means a scripted message, so the word belongs to scripted comments alone:
+
+- **A comment a session composed because the owner asked for it in chat** (*"post an update on the
+  Asana task"*) is not an automation. Its first line says who posted it and for whom, in the
+  colleague's language and without the word *automation*: *"Geplaatst door Claude namens <name>"*. The
+  constitution's rule on messages to a person still decides whether it may be posted at all.
+- **A scripted comment** carries the fixed header below.
+
 A session writes the line in the colleague's language, [as everything addressed to them
-is](#2-then-asana----a-translation-not-a-copy), and it names both facts: automated, and not written
-by the account holder personally. The comment `report-issue` posts on an Asana-origin ticket is the
-exception: its header is fixed as *"— Claude Code automation 🤖"* (#2656; it read *GitHub
+is](#2-then-asana----a-translation-not-a-copy). The comment `report-issue` posts on an Asana-origin
+ticket is the first scripted one: its header is fixed as *"— Claude Code automation 🤖"* (#2656; it read *GitHub
 automation* until December 2, 2026, renamed by the owner because Claude Code sessions write these
 comments). The content
 comes after the header and never before. The second writer is the `asana-closed-message` workflow, whose
