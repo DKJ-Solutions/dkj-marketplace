@@ -31,10 +31,14 @@ function Assert-True {
     else { $script:fail++; Write-Host "  [FAIL] $Message" -ForegroundColor Red }
 }
 
+# A fixture git call is judged by fixture-git-lib (#1635), never thrown from (#5042): under EAP=Stop a
+# refused launch ("error launching git: Access denied", the #1622 contention class) ended the suite with
+# exit 1 and no fixture notice, which the parallel gate read as a verdict on the hook.
+. (Join-Path $PSScriptRoot '..\lib\fixture-git-lib.ps1')
+
 function Invoke-Git {
     param([string[]]$GitArgs)
-    $null = & git @GitArgs 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "git $($GitArgs -join ' ') failed ($LASTEXITCODE)" }
+    Invoke-FixtureGitNative -Arguments $GitArgs
 }
 
 function New-Fixture {
@@ -301,8 +305,13 @@ foreach ($t in $script:trees) {
 }
 
 Write-Host ''
+$fixtureBroken = Write-FixtureGitSummary -Subject 'release-freshness-sessioncheck.ps1'
 if ($script:fail -gt 0) {
     Write-Host "FAIL: $($script:fail) failed, $($script:pass) passed." -ForegroundColor Red
+    exit 1
+}
+if ($fixtureBroken) {
+    Write-Host "FAIL: every assert passed, but $(Get-FixtureGitFailureCount) fixture git command(s) did not." -ForegroundColor Red
     exit 1
 }
 Write-Host "OK: all $($script:pass) asserts passed." -ForegroundColor Green
