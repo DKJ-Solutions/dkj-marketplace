@@ -2,7 +2,27 @@
 
 ## [Unreleased]
 
-**11 / 13 minor entries** <!-- pending-tally -->
+**11 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/closed-message-workflow-drift · 20261211-140802Z
+
+This repo's own `asana-closed-message` workflow matches its template again, so the session start no longer reports it as differing. PR #5071 had added a comment to the template's `types:` block without carrying it into the copy. The missing gate behind that is #5074.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a comment in this repo's own workflow copy; nothing a consumer takes changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+Bring the asana-closed-message workflow copy back in line with its template
+
+[PR #5076](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5076)
+
+---
 
 ### DEPLOY: fix/5070-disarm-before-refusal · 20261211-135614Z
 
