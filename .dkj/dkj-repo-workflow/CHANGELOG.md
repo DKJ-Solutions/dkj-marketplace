@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**1 / 6 minor entries** <!-- pending-tally -->
+**2 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/trim-branch-doc-guidance · 20261211-100607Z
+
+The guidance block new-branch writes above every branch document's phases is about half as long. It keeps
+only what the author acts on: the step marks, the four-heading shape, when DEPLOY is written and that its
+reason goes above the Score line, where relative links resolve from, and who the audience tier's reader is.
+The dates, the issue history behind each rule and the pointer to `DEVELOPMENT-portable.md` are gone; the
+reasoning stays in the scaffolder's git history and the issues it cites. The block also cites no issue numbers
+any more, which the issue-mention scan already read past (#1718).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A session opening a new branch reads a shorter block, so it spends less context on it after the next plugin update.
+Nothing changes in how a branch is created, gated or folded, and branch documents already open keep their old
+block.
+
+**Score:** 2
+
+#### Pull Request
+
+Trim the branch document's guidance block to the lines the author needs
+
+Plugins: dkj-repo-workflow
+
+[PR #5045](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5045)
+
+---
 
 ### DEPLOY: fix/5042-freshness-suite-fixture-git · 20261211-093536Z
 
