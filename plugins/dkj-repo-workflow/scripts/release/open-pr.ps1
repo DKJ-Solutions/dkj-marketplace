@@ -1159,7 +1159,7 @@ if (-not $NoResolves -or $resolveList.Count -gt 0) {
     # this workflow records why its shape rules exist, so every issue it cites was a mention on EVERY
     # branch in every repo. Measured on feat/1703-test-gate-cost: the already-done check reported '#1650 is
     # already CLOSED, and it is already resolved by PR #1661 (merged)' on a branch with no connection to
-    # #1650, from StepsGuidance's own 'refused since #1650'. The same run also warned about #1464, which
+    # #1650, from StepsGuidance's own 'refused since #1650' (cut on December 11, 2026). The same run also warned about #1464, which
     # was a real context citation, and nothing in the output separated the two.
     #
     # The guidance cites CLOSED issues today, so what it produced was noise in this advisory check; a

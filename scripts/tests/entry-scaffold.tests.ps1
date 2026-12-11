@@ -3355,7 +3355,7 @@ Assert-True ($shapePrSrc -match '(?s)Test-DevelopmentEntryMissing.*?Get-EntrySca
 # WHAT THIS BLOCK GUARDS. open-pr's mention scan asks which issues THIS branch is about, and it read the
 # whole development document -- so the guidance block's own citations were mentions on every branch in
 # every repo. Measured on feat/1703-test-gate-cost: 'already-done check: issue #1650 is already CLOSED'
-# on a branch with no connection to #1650, from StepsGuidance's own 'refused since #1650'.
+# on a branch with no connection to #1650, from StepsGuidance's then-own 'refused since #1650'.
 #
 # THE LOAD-BEARING ASSERT IS THE ROUND TRIP, not the split. A split that is right about lines and wrong
 # about which numbers survive it fixes nothing -- and the guidance is written by the same scaffolder these

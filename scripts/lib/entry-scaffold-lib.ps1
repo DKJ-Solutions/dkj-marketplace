@@ -5924,12 +5924,13 @@ $script:BranchFileDefaults = [ordered]@{
     # TRIMMED TO WHAT THE AUTHOR ACTS ON (Dave, December 11, 2026). The block is re-written into every
     # branch document and read by the session that fills it in, so a line earns its place only where the
     # author would otherwise get it wrong. Dates, provenance, the reasoning behind each rule and the
-    # pointer to DEVELOPMENT-portable.md went; that page and the comments here keep them. What stayed
-    # is the marks, the four-heading shape, DEPLOY's timing and Score line, the link base and the
-    # audience reader -- the last four have a SILENT failure mode no gate catches.
+    # pointer to DEVELOPMENT-portable.md went; the long reasoning is in this file's git history and the
+    # issues each comment below cites. What stayed is the marks, the four-heading shape, DEPLOY's timing
+    # and Score line, the link base and the audience reader -- all but the marks have a SILENT failure
+    # mode no gate catches.
     StepsGuidance  = @(
         '> **Marks:** `- [ ]` open, `- [x]` done, `- [~]` dropped with the reason on the line. open-pr and',
-        '> ship-pr refuse while one is still open, and there is no `-Force`.',
+        '> ship-pr refuse while any step is still open, and there is no `-Force`.',
         '>',
         # THE LEVELS ARE COMPOSED FROM THE KNOBS, not typed (August 26, 2026). This guidance states the
         # document's own shape, so a literal '##' here is a second copy of BranchCycleSectionLevel that is
@@ -5948,14 +5949,14 @@ $script:BranchFileDefaults = [ordered]@{
         # fails into well-formed output rather than into an error, which is why it read as working code
         # and why the scaffold suite now asserts that no generated element is a bare marker.
         ('> **FOUR `' + $script:BranchCyclePhaseHashes + '` HEADINGS, AND NEVER A FIFTH** -- PLAN, CREATE, TEST, DEPLOY. Anything else is a'),
-        ('> `' + $script:BranchCycleSubHashes + '` under one of them; a note about this branch goes under the first, never above it.'),
+        ('> `' + $script:BranchCycleSubHashes + '` under one of them; a note about this branch goes under the first of the four, never above it.'),
         '>',
         # NO PHASE HEADING IS QUOTED HERE (#1654): a heading string standing in the guidance ABOVE the real one
         # is what an edit anchoring on that heading finds first. The rule about the region above the first phase
-        # is half a clause now because open-pr refuses it anyway (#1650); it stays so the author is not refused.
+        # is one clause, because open-pr already refuses a violation (#1650); it stays to spare the author that refusal.
         '> **DEPLOY takes no steps and is WRITTEN LAST**, once TEST says what the branch did: it travels verbatim',
-        '> into `CHANGELOG.md` at the merge. Only its PR title is written at creation. In each tier, write the reason',
-        '> ABOVE the Score line -- anything below it is discarded.',
+        '> into `CHANGELOG.md` at the merge. Only the PR title under it is written at creation. In each tier, write the reason',
+        '> for the score ABOVE the Score line -- anything below it is discarded.',
         '>',
         # '{1}' IS THE LINK SENTENCE, resolved per repo by Format-EntryLinkGuidance (inbound #967): the base it
         # names is a seam, and the formatter repeats this line once per fragment of the sentence.
@@ -5965,8 +5966,9 @@ $script:BranchFileDefaults = [ordered]@{
         # that whole paragraph in a repo that states no audience tier; a paragraph of its own would survive the
         # drop and open with 'that reader' after the clause naming that reader had gone.
         '> {0} That reader and nobody else -- what matters only inside this repo belongs under the first',
-        '> `**Score:**`, and N/A is a complete answer. **One hop and no further:** where that reader is itself a',
-        '> business, score against the party that runs the upgrade, never its own customers.'
+        '> `**Score:**`; if the change does not reach that reader, N/A is a complete answer. **One hop and no',
+        '> further:** where that reader is itself a business, score against the party that runs the upgrade,',
+        '> never its own customers.'
     )
 
     # THE OPENING SENTENCE OF THE TRUNK WARNING, AND IT IS A SEAM BECAUSE IT WAS THE ONE FRAGMENT THAT WAS
@@ -7757,7 +7759,7 @@ function Test-DevelopmentEntryMissing {
         block is long and reads like content.
 
         #1654 CLOSED THAT DOOR FOR DOCUMENTS SCAFFOLDED SINCE, and this predicate is deliberately unchanged
-        by it. StepsGuidance names the first phase by position now ("the first of those four headings")
+        by it. StepsGuidance names the first phase by position now ("goes under the first of the four, never above it")
         rather than quoting the heading, so the string occurs once. That removes the CAUSE above from new
         documents and removes nothing from this gate's job: every branch already open still carries the old
         wording, an anchor can be wrong for reasons that have nothing to do with a collision, and a hand
@@ -8086,7 +8088,7 @@ function Get-DevelopmentBranchText {
 
         MEASURED SEPTEMBER 9, 2026 ON feat/1703-test-gate-cost (issue #1718): the already-done check
         warned that '#1650 is already CLOSED, and it is already resolved by PR #1661 (merged)' on a branch
-        that has nothing to do with #1650. The citation is StepsGuidance's own -- 'refused since #1650' --
+        that has nothing to do with #1650. The citation was StepsGuidance's own -- 'refused since #1650' (cut on December 11, 2026, so only older documents carry it) --
         so the warning fires unconditionally, and the same run also warned about #1464, which WAS a
         deliberate context citation. A check whose false positives are indistinguishable from its findings
         has stopped being read. And it grows: each new rule the guidance cites adds a permanent warning to
@@ -8097,7 +8099,7 @@ function Get-DevelopmentBranchText {
         file further along.
 
         THE SPLIT IS SAFE BECAUSE ANOTHER GATE ALREADY GUARANTEES IT. #899's preamble rule -- 'nothing
-        branch-specific above the first of those four headings' -- is refused by open-pr before the push,
+        branch-specific above the first phase heading' -- is refused by open-pr before the push,
         in every repo, so the region this function drops is generic by construction: nothing citable by the
         author can be lost in it. That is why the boundary is the first phase heading and not, say, the
         end of the blockquote.
