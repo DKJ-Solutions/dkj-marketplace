@@ -54,5 +54,5 @@ on a gate that could not fail, in repos where the gate selects suites.
 
 #### Pull Request
 
-fix: a ref-pin-only branch skips the local test gate
+A ref-pin-only branch skips the local test gate
 
