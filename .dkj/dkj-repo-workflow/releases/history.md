@@ -4,6 +4,7 @@
 
 | Version | Date | Type | Title |
 |---|---|---|---|
+| [8.13.0](audience/8.x/8.13.0.md) | 2026-12-11 | Minor | Minor release |
 | [8.12.0](audience/8.x/8.12.0.md) | 2026-12-10 | Minor | Shelved long parks, a skipped run after wake, and Ian's encyclopedia-article test |
 | [8.11.0](audience/8.x/8.11.0.md) | 2026-12-09 | Minor | Minor release |
 | [8.10.0](audience/8.x/8.10.0.md) | 2026-12-08 | Minor | Minor release |
