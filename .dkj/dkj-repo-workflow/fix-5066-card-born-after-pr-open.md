@@ -34,17 +34,45 @@ that card would read as late. A failed read judges on `closed_at` alone, as befo
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1`: `Test-CardBornAfterClose` takes an optional `-PullOpenedAt`; new
+  `Get-ClosingPullOpenedAt` (pure), `Get-IssueTimelineApiArgs`, `Read-ClosingPullOpenedAt`, and inlined
+  copies of the closing keyword set and the code-span stripping (the job's sparse checkout does not
+  fetch `pr-issues-lib.ps1`). `Invoke-Main` reads the closing PR's opening on a no-block close; a failed
+  read is logged and judged on the close alone. The skip log names the boundary passed.
+- [x] The template's #5058 sentence and both workflow copies' permissions comment name the timeline read
+  (no permission value or pin changed); `report-issue`'s #5058 bullet covers the PR boundary.
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: the pure parse (earliest closing PR; unmerged, keyword-less,
+  backticked, other-repo, plain-issue and other-number sources ignored; an issue URL counts; non-JSON
+  throws), the widened born-after test, the args builder, and parity of the inlined keyword set with
+  `Get-PrClosingKeywords`. The suite passes (1194 asserts).
+- [x] Measured live on #5058: the exact `--jq` through `gh` returns PR #5060, opened
+  2026-12-11T12:12:07Z, and a card created at 12:33 now judges as born after the work, while one
+  from 12:00 still owes its result. (Windows PowerShell 5.1 splits a native argument with embedded
+  quotes, so the read only runs under the runner's `pwsh`, like the existing reopen filter.)
+
 ### DEPLOY: fix/5066-card-born-after-pr-open
 
-**Score:**
+An Asana card created while the pull request that closes its issue was already open no longer gets
+"the result message follows" and the `result-owed` label when that pull request merges (#5066). #5058
+skipped only a card created after the close. The `bwj` backstop route makes a card made between PR open
+and merge the common case, and #5058's own card was one. `asana-closed-message` now also reads, from the
+issue timeline under the `issues` scope it already holds, when the earliest merged same-repo pull
+request with a closing keyword against the issue was opened. A card created after that counts as born
+after the work. A failed timeline read suppresses nothing.
+
+This changes nothing for a card filed before its work, which is the normal route.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Prevents a failure that has happened once (#5058's card): a BWJ colleague's card announced "in
+progress" and then promised a result for work that was already finished, and that promise never comes.
+
+**Score:** 1
 
 #### Pull Request
 

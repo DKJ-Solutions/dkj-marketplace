@@ -198,7 +198,9 @@
     comments for the block through REST ('gh api .../issues/<n>/comments', Get-IssueCommentsApiArgs),
     which 'issues: read' covers; the GraphQL read it replaced answered nothing on the runner (#2875).
     The issue's last reopen is read the same way ('gh api .../issues/<n>/events', Get-IssueReopenApiArgs),
-    and only when a block is there to judge (#2968).
+    and only when a block is there to judge (#2968). The issue timeline is read the same way
+    ('gh api .../issues/<n>/timeline', Get-IssueTimelineApiArgs) for the merged pull request that closes
+    the issue, only when no block is there, to tell a card born after that PR opened (#5066).
     There is no project, workspace or Projects token: a comment addresses its task by GID alone. The
     ASANA_PAT also makes the two reads a research close needs for its done section (#3017): the task's
     board memberships, then that board's sections -- and the same two the one move needs (#3248), with
@@ -1077,22 +1079,141 @@ function Test-SupersededEvent {
 
 function Test-CardBornAfterClose {
     <#
-        Pure (#5058): was the Asana task created AFTER the issue closed? Only then is it a card nobody waits
-        on a result from: a session created it for an issue that was already done (#5046). True only where
-        both timestamps parse and the task is strictly later; an empty or unparsable one is $false, so a
+        Pure (#5058, widened by #5066): was the Asana task created after the WORK was done? Only then is it
+        a card nobody waits on a result from: a session created it for an issue that was already done (#5046).
+        The work is done at the close (#5058) or, earlier, when the merged pull request that closes the issue
+        was opened (#5066: a card made while that PR was already open, before the merge closed the issue).
+        True where the task's created_at parses and is strictly later than the closed_at, or strictly later
+        than a parsed -PullOpenedAt. An empty or unparsable PullOpenedAt falls back to the closed_at
+        comparison alone; an empty or unparsable task created_at or closed_at never counts for itself, so a
         failed read posts as before. Parsed culture-invariant, as UTC.
     #>
     param(
         [AllowEmptyString()][string]$TaskCreatedAt = '',
-        [AllowEmptyString()][string]$IssueClosedAt = ''
+        [AllowEmptyString()][string]$IssueClosedAt = '',
+        [AllowEmptyString()][string]$PullOpenedAt = ''
     )
 
     $styles = [Globalization.DateTimeStyles]::AdjustToUniversal -bor [Globalization.DateTimeStyles]::AssumeUniversal
+    $inv = [Globalization.CultureInfo]::InvariantCulture
     $created = [datetime]::MinValue
+    if (-not [datetime]::TryParse(([string]$TaskCreatedAt).Trim(), $inv, $styles, [ref]$created)) { return $false }
     $closed = [datetime]::MinValue
-    if (-not [datetime]::TryParse(([string]$TaskCreatedAt).Trim(), [Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$created)) { return $false }
-    if (-not [datetime]::TryParse(([string]$IssueClosedAt).Trim(), [Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$closed)) { return $false }
-    return $created -gt $closed
+    if ([datetime]::TryParse(([string]$IssueClosedAt).Trim(), $inv, $styles, [ref]$closed) -and $created -gt $closed) { return $true }
+    $opened = [datetime]::MinValue
+    if ([datetime]::TryParse(([string]$PullOpenedAt).Trim(), $inv, $styles, [ref]$opened) -and $created -gt $opened) { return $true }
+    return $false
+}
+
+function Get-ClosingPullOpenedAt {
+    <#
+        Pure (#5066): when the EARLIEST merged pull request that closes this issue was opened. -Lines are
+        what Get-IssueTimelineApiArgs's --jq prints, one compact JSON object per line (number, created_at,
+        body, repo, merged_at) for each cross-referenced event whose source is a pull request. A source
+        counts only when it is in the same repo (-Repo, 'owner/name', compared case-insensitively), is
+        merged (merged_at not null), and its body carries a GitHub closing keyword against this issue
+        ('Closes #n' or 'Fixes https://.../issues/n') once markdown code spans are stripped -- a reference
+        inside backticks closes nothing on GitHub either. A mention without a keyword, an unmerged PR, a
+        PR in another repo or a plain issue does not count. Returns an object: OpenedAt (the created_at text,
+        '' where none counts) and Number (that PR's number, 0 where none counts). A line that is not JSON
+        throws, so a garbled read is a failed read and never "no closing PR".
+        The keyword set is a copy of $script:PrClosingKeywords in dkj-repo-workflow's
+        scripts/lib/pr-issues-lib.ps1 (Get-PrClosingKeywords), the canonical one, which this job's sparse
+        checkout does not fetch; the bwj suite asserts the two sets are equal.
+    #>
+    param(
+        [AllowEmptyCollection()][AllowEmptyString()][string[]]$Lines = @(),
+        [Parameter(Mandatory = $true)][int]$IssueNumber,
+        [Parameter(Mandatory = $true)][string]$Repo
+    )
+
+    $kw = (Get-ClosingKeywordSet) -join '|'
+    $best = $null
+    $bestText = ''
+    $bestNumber = 0
+    foreach ($line in @($Lines)) {
+        $text = ([string]$line).Trim()
+        if (-not $text) { continue }
+        $o = $text | ConvertFrom-Json
+        if ($null -eq $o) { throw 'a timeline line is not a JSON object.' }
+        $p = $o.PSObject.Properties
+        if (-not $p['created_at'] -or -not $p['merged_at'] -or -not $p['body'] -or -not $p['repo']) { continue }
+        if ($null -eq $o.merged_at -or -not ([string]$o.merged_at).Trim()) { continue }
+        if (([string]$o.repo) -ne $Repo) { continue }
+        $clean = Remove-InlineCodeSpans -Text ([string]$o.body)
+        $closes = $false
+        foreach ($m in [regex]::Matches($clean, "(?i)\b($kw)\s*:?\s+(?:#(\d+)\b|https?://\S+/issues/(\d+)\b)")) {
+            $n = 0
+            $digits = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { $m.Groups[3].Value }
+            if ([int]::TryParse($digits, [ref]$n) -and $n -eq $IssueNumber) { $closes = $true; break }
+        }
+        if (-not $closes) { continue }
+        # PowerShell 7 turns an ISO string into a [datetime] while parsing JSON and 5.1 does not, so the
+        # text is rebuilt culture-invariant from either.
+        $createdText = if ($o.created_at -is [datetime]) { $o.created_at.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) } else { ([string]$o.created_at).Trim() }
+        $at = ConvertTo-AsanaInstant -Value $createdText
+        if ($null -eq $at) { throw 'a timeline line has a created_at that is not a timestamp.' }
+        if ($null -eq $best -or $at -lt $best) {
+            $best = $at
+            $bestText = $createdText
+            $bestNumber = 0
+            if ($p['number']) { [void][int]::TryParse(([string]$o.number), [ref]$bestNumber) }
+        }
+    }
+    return [pscustomobject]@{ OpenedAt = $bestText; Number = $bestNumber }
+}
+
+function Get-ClosingKeywordSet {
+    <# GitHub's closing keywords, lowercase: a copy of Get-PrClosingKeywords in dkj-repo-workflow's scripts/lib/pr-issues-lib.ps1 (#5066). #>
+    return @('close', 'closes', 'closed', 'fix', 'fixes', 'fixed', 'resolve', 'resolves', 'resolved')
+}
+
+function Remove-InlineCodeSpans {
+    <#
+        Pure (#5066): blanks fenced blocks and inline code spans with '|' runs of the same length, as
+        Remove-MarkdownCodeSpans in dkj-repo-workflow's pr-issues-lib.ps1 does, so a reference inside
+        backticks closes nothing and a keyword cannot look adjacent to a reference across the gap.
+    #>
+    param([AllowEmptyString()][AllowNull()][string]$Text = '')
+
+    if (-not $Text) { return '' }
+    $out = [regex]::Replace($Text, '(?ms)^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$', { '|' * $args[0].Length })
+    return [regex]::Replace($out, '(`+)[^`]*?\1', { '|' * $args[0].Length })
+}
+
+function Get-IssueTimelineApiArgs {
+    <#
+        Pure (#5066): the gh arguments that read the pull requests that cross-reference the issue --
+        'gh api repos/<owner>/<repo>/issues/<n>/timeline', paginated, which 'issues: read' covers. The --jq
+        keeps the cross-referenced events whose source is a pull request and prints each as one compact JSON
+        object: number, created_at, body, repo (full name) and merged_at (null where not merged).
+    #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
+    return @('api', "repos/$($Matches[1])/$($Matches[2])/issues/$($Matches[3])/timeline", '--paginate',
+             '--jq', '.[] | select(.event == "cross-referenced") | select(.source.issue.pull_request != null) | .source.issue | {number: .number, created_at: .created_at, body: (.body // ""), repo: .repository.full_name, merged_at: .pull_request.merged_at} | tojson')
+}
+
+function Read-ClosingPullOpenedAt {
+    <#
+        When the merged pull request that closes the issue was opened (#5066), read through gh
+        (Get-IssueTimelineApiArgs): Ok, OpenedAt ('' where none counts), Number, ExitCode, Error. A non-zero
+        exit or output that does not parse is Ok = $false, and the caller judges on the close alone.
+    #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
+    $repo = "$($Matches[1])/$($Matches[2])"
+    $issueNumber = [int]$Matches[3]
+    $run = Invoke-GhCapture -GhArgs (Get-IssueTimelineApiArgs -IssueRef $IssueRef)
+    if ($run.ExitCode -ne 0) {
+        return [pscustomobject]@{ Ok = $false; OpenedAt = ''; Number = 0; ExitCode = $run.ExitCode; Error = $run.Error }
+    }
+    try { $pull = Get-ClosingPullOpenedAt -Lines @($run.Out) -IssueNumber $issueNumber -Repo $repo } catch {
+        return [pscustomobject]@{ Ok = $false; OpenedAt = ''; Number = 0; ExitCode = 0; Error = 'gh exited 0, but its output did not parse as one pull request per line.' }
+    }
+    return [pscustomobject]@{ Ok = $true; OpenedAt = $pull.OpenedAt; Number = $pull.Number; ExitCode = 0; Error = '' }
 }
 
 function Read-IssueClosedAt {
@@ -1669,17 +1790,27 @@ function Invoke-Main {
         # A CARD BORN AFTER THE CLOSE OWES NO RESULT (#5058). #5046 closed with no task linked; minutes later a
         # session CREATED a card for it and added the marker, which the edit gate lets through as a closed
         # event. Nobody waits on that card, so 'the result follows' and the result-owed label would be false.
-        # Only a close with no block is judged; a block is a true result and posts. A FAILED READ OF EITHER
-        # TIMESTAMP POSTS AS BEFORE, logged: a message that never goes out is the costlier mistake.
+        # THE BOUNDARY IS "BORN AFTER THE WORK WAS DONE", AND THE CLOSING PR'S OPENING MARKS IT TOO (#5066).
+        # #5058 was itself caught by this: its card was created 12:33, after PR #5060 opened (12:12) but before
+        # the merge closed the issue (12:37), so a close-only boundary missed it. The backstop route labels
+        # 'bwj' at PR open, so a session typically creates the card while the PR is already open. The merged
+        # PR that closes the issue is read from the issue timeline (cross-referenced events, the same issues
+        # scope). A FAILED READ OF IT SUPPRESSES NOTHING: it is logged and the judgement rests on the close.
         if (-not $sections) {
             $closedAt = Read-IssueClosedAt -IssueRef $IssueRef
             $createdAt = Read-AsanaTaskCreatedAt -Gid $decision.Gid -Pat $AsanaPat
+            $closingPull = Read-ClosingPullOpenedAt -IssueRef $IssueRef
+            if (-not $closingPull.Ok) {
+                Write-Host "The pull request that closed $IssueRef could not be read from its timeline, so the card is judged against the close alone (#5066): gh exited $($closingPull.ExitCode): $($closingPull.Error)"
+            }
+            $pullOpenedAt = if ($closingPull.Ok) { $closingPull.OpenedAt } else { '' }
             if (-not $closedAt.Ok) {
                 Write-Host "When $IssueRef was closed could not be read, so the close is posted as it stands: gh exited $($closedAt.ExitCode): $($closedAt.Error)"
             } elseif (-not $createdAt.Ok) {
                 Write-Host "When Asana task $($decision.Gid) was created could not be read, so the close is posted as it stands."
-            } elseif (Test-CardBornAfterClose -TaskCreatedAt $createdAt.CreatedAt -IssueClosedAt $closedAt.ClosedAt) {
-                Write-Host "$IssueRef -- Asana task $($decision.Gid) was created after the issue closed, so no requester waits on a result from this close (#5058). Nothing was posted, the issue was NOT labelled and the card was NOT moved."
+            } elseif (Test-CardBornAfterClose -TaskCreatedAt $createdAt.CreatedAt -IssueClosedAt $closedAt.ClosedAt -PullOpenedAt $pullOpenedAt) {
+                $boundary = if (Test-CardBornAfterClose -TaskCreatedAt $createdAt.CreatedAt -IssueClosedAt $closedAt.ClosedAt) { 'the issue closed (#5058)' } else { "pull request #$($closingPull.Number), which closes it, was opened (#5066)" }
+                Write-Host "$IssueRef -- Asana task $($decision.Gid) was created after $boundary, so no requester waits on a result from this close. Nothing was posted, the issue was NOT labelled and the card was NOT moved."
                 return
             }
         }
