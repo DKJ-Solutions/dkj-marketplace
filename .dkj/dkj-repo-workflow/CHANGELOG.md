@@ -2,7 +2,38 @@
 
 ## [Unreleased]
 
-**9 / 11 minor entries** <!-- pending-tally -->
+**10 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5066-card-born-after-pr-open · 20261211-134045Z
+
+An Asana card created while the pull request that closes its issue was already open no longer gets
+"the result message follows" and the `result-owed` label when that pull request merges (#5066). #5058
+skipped only a card created after the close. The `bwj` backstop route makes a card made between PR open
+and merge the common case, and #5058's own card was one. `asana-closed-message` now also reads, from the
+issue timeline under the `issues` scope it already holds, when the earliest merged same-repo pull
+request with a closing keyword against the issue was opened. A card created after that counts as born
+after the work. A failed timeline read suppresses nothing.
+
+This changes nothing for a card filed before its work, which is the normal route.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Prevents a failure that has happened once (#5058's card): a BWJ colleague's card announced "in
+progress" and then promised a result for work that was already finished, and that promise never comes.
+
+**Score:** 1
+
+#### Pull Request
+
+asana-closed-message: a card created after the closing PR opened owes no result
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5071](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5071)
+
+---
 
 ### DEPLOY: docs/5065-dossier-page-subtitle · 20261211-132846Z
 
