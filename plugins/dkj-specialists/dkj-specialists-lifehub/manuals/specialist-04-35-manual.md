@@ -49,22 +49,27 @@ role places it.
   one the card's work serves, the book's "now" assignment where the card names none). A card's `Order`
   only places it as a chapter and is **ignored when the last assignment is looked for**: a card standing
   after the final assignment must never make the book read as unfinished or as finished by a card.
-- **In a flat hub, a quest is a story whose goals are tasks linked through `Dossier`** (#4958). The
+- **In a flat hub, a quest is a plans-side note whose goals are the tasks on its route** (#4958, #5057). The
   three bullets above are the container tree's model. A hub that declares the flat shape (*A hub may
   declare the flat, question-driven shape*, Ian's manual, #4947) has no books and no chapters, and
   `Book`, `Order` and `Quest` carry no meaning there, so the quest hangs on what that shape does keep.
   **Which variant applies is read from the declared shape, never guessed from the folders.** In the
   flat variant:
-  - **A quest is a story with a route**, and nothing else marks it as one. Its **goals** (the
-    assignments above) are task cards whose `Dossier` links the story.
-  - **The route's order is the order of the story's `Tasks` list.** The first goal not yet done is the
+  - **A quest is a note of its own on the plans side, linking the subject page it is about** (#5057).
+    The subject page is named as a lemma (*A subject page is named as a lemma*, Ian's manual), so **the
+    quest takes the title-style name**, what happens or what the owner wants ("The bet on X", linking
+    the page "X"), and several quests may point at one page. **The wanting lives on the quest**: its why,
+    its how, its route (`Tasks`) and its agenda, never on the subject page. Its **goals** (the
+    assignments above) are task cards on that route; a card's `Dossier` still links the subject page.
+  - **The route's order is the order of the quest's `Tasks` list.** The first goal not yet done is the
     next one; no `Order`, no dates.
   - **A goal's note opens with "Done when:" and one measurable sentence**, and its 15-30 minute steps are
     a checklist under an `Objectives` heading in the card.
-  - **The story is done when every goal is done**, which in this shape means moved to the log as a
-    finished task; the owner then chooses the story's outcome (a flat story carries no `Status`, #5047).
+  - **The quest is done when every goal is done**, which in this shape means moved to the log as a
+    finished task; the owner then chooses the quest's outcome (a flat subject page carries no `Status`,
+    #5047).
   - **No game fields**: no XP, Difficulty, Quest status, Quest kind, Claimed, skills, stats or levels,
-    because none of them shows anything the story's outcome and its task list do not already show.
+    because none of them shows anything the quest's outcome and its task list do not already show.
     Whether a real-life reward is kept, and where, is the hub's own choice, read from its schema. The
     reward-design and progress-view bullets below then shrink to that reward, if any, and to the task
     list itself.
