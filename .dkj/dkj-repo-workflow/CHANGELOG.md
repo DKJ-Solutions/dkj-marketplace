@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**14 / 18 minor entries** <!-- pending-tally -->
+**15 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5082-base-property-not-formula · 20261211-155653Z
+
+Ian, the life hub's information architect, now fills a property on the notes when a vault view
+(`.base`) needs a value to group, sort or show by. He no longer computes that value with a formula
+inside the view. A property can be seen and corrected on the note, moves with it, and `vault-check`
+holds it to the schema's value list. A formula stays only for a value that is truly derived, such as a
+count or a date difference. The rule is in
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md)
+(#5082).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who asks for a groupable view gets a property they can correct on the note itself,
+not a classification hidden inside one view, and needs no hub-local rule to get it.
+
+**Score:** 2
+
+#### Pull Request
+
+dkj-specialists-lifehub: a .base view groups, sorts and shows by a note property, not a formula
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5083](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5083)
+
+---
 
 ### DEPLOY: feat/5077-subject-note-timestamps · 20261211-145616Z
 
