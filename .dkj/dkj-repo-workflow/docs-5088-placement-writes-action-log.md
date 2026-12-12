@@ -20,19 +20,41 @@
 
 ### PLAN
 
+Inbound #5088, verified as still standing: Ian's manual had no rule that a placement writes its own
+Logbook entry (only a new task card did, #4982), and none that an analysis of a log is also placed in
+the dossiers in its `About`. Both rules go into Ian's manual beside the task-card rule; the analysts'
+shared hand-off block (`lifehub-placement-boundary.md`) stays as it is, because placing is Ian's craft
+and the issue's acceptance allows the manual alone.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): two new rules after *Creating a task card writes a
+  Logbook entry* -- *A placement writes its own action log* (with one log per piece of work) and *An
+  analysis of a log also lands in its subject*.
 
 ### TEST
 
+- [x] Doc-only change; the rules cross-reference existing rule titles (*Every Update names its subject
+  in `About`*, *A log leaves a trail line in its subject*), checked to exist verbatim. The gates run in
+  `ship-pr`.
+
 ### DEPLOY: docs/5088-placement-writes-action-log
 
-**Score:**
+Ian's manual gains two Logbook rules for a life hub (#5088). **A placement writes its own action log**:
+every change a session makes in the hub (placing or extending an analysis, research or a brainstorm,
+or changing a skill setting) writes an action Logbook entry in the same turn, with the changed notes
+(or a closed hub issue) in `About` and a trail line in each, and later additions to the same work in
+the same session extend that one log. **An analysis of a log also lands in its subject**: the result
+is placed as its own section in each dossier in the analysed entry's `About`, not only in the entry.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner no longer has to ask whether a placement was logged, or ask for an analysis to be put in
+the dossier of the event it explains: both now happen as part of the placement.
+
+**Score:** 3
 
 #### Pull Request
 
