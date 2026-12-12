@@ -813,6 +813,21 @@ he decides where something belongs and keeps the whole navigable.
   through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
   moment the card is finished, while a separate Update keeps it on the timeline.
+- **A placement writes its own action log** (#5088). Where the hub keeps an updates store, every change
+  a session makes in the hub writes a Logbook entry in the same turn: when Ian places or extends content
+  (an analysis, research, a brainstorm), and when a session changes a skill setting. Its `Type` is the
+  schema's value for an action, its `About` names the notes that changed (or a closed hub issue, where
+  the change is about the hub's structure or a setting: *Every Update names its subject in `About`*),
+  and each of those notes gets its trail line (*A log leaves a trail line in its subject*). **One log
+  per piece of work**: a later addition to the same work in the same session extends that log, its
+  `About` and trail lines included, rather than writing a new one per edit. Why: measured in a consumer
+  hub, a chain analyst → Ian → Onyx placed an analysis in a log and in one dossier's history and wrote
+  no log of its own, and the owner had to ask whether the placement was logged at all.
+- **An analysis of a log also lands in its subject** (#5088). When a specialist analyses a Logbook entry
+  (why an event affected the owner, advice after it), Ian places the result as a section of its own in
+  **each dossier in that entry's `About`** that the analysis is about, not only in the entry itself. The
+  entry keeps the raw event; the dossier is where a reader looks for understanding. Why: in the same
+  session the event's own dossier was left without the insights, and the owner had to ask for it twice.
 - **A task card is ready once all five SMART answers are filled, and its deadline outweighs that in the
   order** (#4683). The rule above says who fills the fields; this says what the filled state means. The
   four answers are S (what exactly), M (when is it done), A (does the owner want it, and is it theirs)
