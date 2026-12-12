@@ -151,6 +151,8 @@
     -AllowPrivateLink says it has been shared. NOT a github.com URL either -- a pull request, release or
     commit is not a result the requester looks at (#3236): that change takes -NoStorefrontResult.
     Omitted, the block simply does not carry that sentence; it is never replaced by a placeholder.
+    -Post refuses a go-live or hotfix block without it unless -LiveSince says it is already live
+    (#5084): the requester would get only live URLs, which show nothing before the release.
 
 .PARAMETER NoStorefrontResult
     The go-live form for a change that shows nothing on the storefront (#3236): no link, a fixed
@@ -264,7 +266,7 @@
     Post even though a paste-ready block already appears to be on the issue FOR THIS ROUND (one from
     before the issue's last reopen does not count, #2968), a store-admin prerequisite
     on it is still unticked (#2885), its body links no single Asana task (#2918), another open issue links
-    the same task (#3182), or a check could not
+    the same task (#3182), a planned storefront block carries no -Link (#5084), or a check could not
     read the issue.
 
 .PARAMETER RootOverride
@@ -579,6 +581,22 @@ if ($ByHandArg) {
     exit 1
 }
 
+# A POSTED STOREFRONT BLOCK THAT IS NOT LIVE YET NEEDS -Link (#5084). Without one the requester gets the
+# live URLs, which show nothing until the release, and no preview to test in the meantime. Measured in
+# smartwatchbanden (#1860 round 2, PR #1876): the preview existed and was approved, and the closed message
+# carried no preview URL. The other forms, -NoStorefrontResult and an already-live -LiveSince have nothing
+# to preview, so they keep posting without one; a print or -OutFile run keeps the warning further down.
+# Refused here, from the arguments alone, before the issue is read. -Force is the deliberate valve.
+$needsPreviewLink = $PostArg -and -not $ForceArg -and -not $LinkArg -and -not $NoStorefrontArg -and
+    $null -eq $LiveSinceArg -and -not $ResearchArg -and -not $MeasureArg -and -not $ByHandArg -and -not $AlreadyFixedArg
+if ($needsPreviewLink) {
+    Write-Host "[ERROR] -Post with no -Link: the block names a planned go-live, and its live URLs show nothing until" -ForegroundColor Red
+    Write-Host "        then, so the requester has no page to test the change on. Pass the preview URL as -Link --" -ForegroundColor Red
+    Write-Host "        the theme id this branch remembers is 'git config branch.<name>.previewTheme', on the changed -Path." -ForegroundColor Red
+    Write-Host "        Nothing shows on the storefront: -NoStorefrontResult. Already live: -LiveSince. Nothing posted." -ForegroundColor Red
+    exit 1
+}
+
 Write-Host ""
 Write-Host "== build-golive-block $targetRef ==" -ForegroundColor Cyan
 
@@ -854,6 +872,7 @@ if ($resultForm -and -not $LinkArg -and -not $NoStorefrontArg) {
     Write-Host "[WARNING] No -Link given, so the block names no result to look at. It writes no" -ForegroundColor Yellow
     Write-Host "          placeholder on purpose -- pass -Link once you know where the result can be seen, or" -ForegroundColor Yellow
     Write-Host "          -NoStorefrontResult where nothing shows on the storefront. Never a pull request or release URL." -ForegroundColor Yellow
+    if ($null -eq $LiveSinceArg) { Write-Host "          -Post refuses it until then (#5084): the requester needs a preview to test before the release." -ForegroundColor Yellow }
 }
 if ($NoStorefrontArg -and @($prose.WhereToLook).Count -eq 0) {
     Write-Host "[WARNING] No [where] section, so the block says only that nothing changes for customers. Where it" -ForegroundColor Yellow
