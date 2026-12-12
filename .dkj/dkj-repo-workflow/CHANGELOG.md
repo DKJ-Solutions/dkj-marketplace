@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**17 / 21 minor entries** <!-- pending-tally -->
+**18 / 22 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5085-go-live-sweeps-previews · 20261212-205128Z
+
+`go-live` now ends by sweeping the store's spent preview themes, the step THEME-LIFECYCLE says a
+store owes after every live push. Before, no step of release day ran the sweep, so previews piled up
+release after release. A store that answers `Get-ShopifyThemeDeleteMarker` has them deleted. A store
+that does not answer it gets the delete commands printed for a person to run. A failed sweep stops
+with a `-ResumeFrom sweep` line, after the release is already live, cut and announced. The
+confirmation go-live asks for now names the sweep (#5085).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store owner no longer finds dozens of old preview themes eating into Shopify's theme limit. The
+release they approved now cleans up after itself.
+
+**Score:** 3
+
+#### Pull Request
+
+go-live sweeps the spent preview themes as its last step
+
+Plugins: dkj-repo-workflow-bwj, dkj-specialists-shopify
+
+[PR #5087](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5087)
+
+---
 
 ### DEPLOY: feat/5080-not-planned-withdrawn-message · 20261212-203609Z
 
