@@ -1,7 +1,7 @@
 ---
 name: go-live
 description: >-
-  Release day in one command for a Git-connected store: preflight, promotion PR, merge, live verify, cut, notify. Use when the owner says a release may go live ("take it live", "go live with v3.2.0").
+  Release day in one command for a Git-connected store: preflight, promotion PR, merge, live verify, cut, notify, sweep. Use when the owner says a release may go live ("take it live", "go live with v3.2.0").
 ---
 
 # go-live -- from the owner's word to a verified, cut release
@@ -42,9 +42,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 | 6 | **app** | `shopify app deploy --path <root> --allow-updates` under `-AppDeploy`, or the record's app lines to `hold` under `-SkipAppDeploy`. |
 | 7 | **cut** | `cut-release -Version <v> -LivePushRecord <record>` (dkj-repo-workflow), with `-Title` if given. |
 | 8 | **notify** | `notify-live -Version v<v> -LivePushRecord <record> -Post`. |
+| 9 | **sweep** | `sweep-preview-themes -Execute` (dkj-specialists-shopify): the previews this release made spent leave the estate, under standing approval 2 of `THEME-LIFECYCLE-portable.md` (#5085). The delete guard still holds: it deletes only where the repo answers `Get-ShopifyThemeDeleteMarker`, and otherwise prints the delete commands for a person. |
 
 **A stop after the merge is resumed, not re-run.** The promotion cannot be made twice, so every stop
-past step 4 prints the line to run the rest with `-ResumeFrom <verify|app|cut|notify> -LivePushRecord
+past step 4 prints the line to run the rest with `-ResumeFrom <verify|app|cut|notify|sweep> -LivePushRecord
 <path>`, without the marker. A resume first checks that the record's promoted commit is on the deploy
 branch.
 

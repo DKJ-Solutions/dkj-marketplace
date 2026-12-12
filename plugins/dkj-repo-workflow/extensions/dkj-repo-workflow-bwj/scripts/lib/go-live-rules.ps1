@@ -14,13 +14,13 @@
 #>
 
 function Get-GoLiveSteps {
-    <# The steps, in the order they run. -ResumeFrom names one of the last four. #>
-    return @('preflight', 'promote', 'checks', 'merge', 'verify', 'app', 'cut', 'notify')
+    <# The steps, in the order they run. -ResumeFrom names one of the last five. #>
+    return @('preflight', 'promote', 'checks', 'merge', 'verify', 'app', 'cut', 'notify', 'sweep')
 }
 
 function Get-GoLiveResumeSteps {
     <# The steps a run may resume from: each one after the merge, the point past which nothing re-runs. #>
-    return @('verify', 'app', 'cut', 'notify')
+    return @('verify', 'app', 'cut', 'notify', 'sweep')
 }
 
 function Test-GoLiveVersion {

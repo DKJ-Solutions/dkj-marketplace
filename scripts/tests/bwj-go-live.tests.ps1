@@ -43,8 +43,8 @@ function Assert-True {
 Write-Host '== bwj-go-live.tests: the go-live decisions (#4402) ==' -ForegroundColor Cyan
 
 Write-Host 'the steps' -ForegroundColor Cyan
-Assert-Equal 'preflight,promote,checks,merge,verify,app,cut,notify' ((Get-GoLiveSteps) -join ',') 'the eight steps, in the order they run'
-Assert-Equal 'verify,app,cut,notify' ((Get-GoLiveResumeSteps) -join ',') 'a resume starts only after the merge'
+Assert-Equal 'preflight,promote,checks,merge,verify,app,cut,notify,sweep' ((Get-GoLiveSteps) -join ',') 'the nine steps, in the order they run'
+Assert-Equal 'verify,app,cut,notify,sweep' ((Get-GoLiveResumeSteps) -join ',') 'a resume starts only after the merge'
 
 Write-Host 'the version' -ForegroundColor Cyan
 Assert-True (Test-GoLiveVersion '3.2.0') 'X.Y.Z is a version'
@@ -149,6 +149,8 @@ Assert-True ((Format-GoLiveResumeLine -From 'cut' -RecordPath 'C:\a$(calc).txt')
 Assert-True ((Format-GoLiveResumeLine -From 'cut' -RecordPath "C:\it's.txt") -match [regex]::Escape("'C:\it''s.txt'")) 'a quote in the path is doubled'
 Assert-True ((Format-GoLiveResumeLine -From 'cut' -RecordPath "C:\a`nb.txt") -notmatch 'LivePushRecord') 'a path with a control character is left out'
 
+Assert-True ((Format-GoLiveResumeLine -From 'sweep' -RecordPath 'C:\Temp\r.txt') -match '-ResumeFrom sweep') 'a resume from the sweep names it (#5085)'
+
 Write-Host 'the script' -ForegroundColor Cyan
 $src = [System.IO.File]::ReadAllText($Script)
 Assert-True ($src -notmatch '(?i)LIVE-PUSH-AUTHORIZED[''"]') 'go-live composes no marker string'
@@ -156,6 +158,12 @@ Assert-True ($src -notmatch 'Get-ShopifyLivePushMarker') 'go-live never reads th
 Assert-True ($src -notmatch 'gh pr merge[^\r\n]*--delete-branch') 'the promotion merge never deletes its head branch'
 Assert-True ($src -match 'gh pr merge \$pr --merge --admin --match-head-commit \$promotedSha') 'the promotion merges as a merge commit, only at the preflight''s commit'
 Assert-True ($src -match 'isCrossRepository == false') 'a fork''s PR is never reused'
+$iNotify = $src.IndexOf('# === 8 notify'); $iSweep = $src.IndexOf('# === 9 sweep')
+Assert-True ($iNotify -ge 0 -and $iSweep -gt $iNotify) 'the sweep step comes after the notify step (#5085)'
+$sweepBlock = if ($iSweep -ge 0) { $src.Substring($iSweep) } else { '' }
+Assert-True ($sweepBlock -match "-Plugin 'dkj-specialists-shopify' -RelativePath 'scripts\\task\\sweep-preview-themes\.ps1'") 'the sweep resolves sweep-preview-themes.ps1 from dkj-specialists-shopify'
+Assert-True ($sweepBlock -match '-File \$sweep -Execute') 'the sweep passes -Execute'
+Assert-True ($sweepBlock -notmatch '(?m)^[^#\r\n]*-BeforePush') 'the sweep does not pass -BeforePush (the after-push sweep)'
 foreach ($f in @($LibPath, $Script)) {
     $bytes = [System.IO.File]::ReadAllBytes($f)
     Assert-True (-not ($bytes | Where-Object { $_ -gt 127 })) "$(Split-Path -Leaf $f) is pure ASCII"

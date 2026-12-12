@@ -32,7 +32,7 @@
          Get-ShopifyLiveDeployBranch; rule 5's block below says what counts as aimed at that branch, and
          what stays ungated ('gh pr merge').
       6. the go-live command (#4402) -- a line that runs dkj-repo-workflow-bwj's go-live.ps1, which
-         promotes, deploys the app and cuts the release inside a script this guard cannot read. Refused
+         promotes, deploys the app, cuts the release and sweeps the spent previews inside a script this guard cannot read. Refused
          unless the command carries the live-push marker, and even WITH it the guard does not allow: it
          returns permissionDecision 'ask', so Claude Code puts the go-live to the person (#4436). The
          marker is a comment the session can write itself; the confirmation prompt is not.
@@ -787,8 +787,8 @@ if ($DEPLOY_BRANCH -and $libLoaded) {
 
 # --- Rule 6: the go-live command (#4402) -------------------------------------------------------------
 # go-live.ps1 (dkj-repo-workflow-bwj) runs release day end to end: it opens and merges the promotion PR,
-# runs the app deploy and cuts the release. Every one of those acts happens INSIDE the script, where this
-# guard cannot see -- so the script's own command line is the one place the authorisation can be read,
+# runs the app deploy, cuts the release and sweeps the spent previews. Every one of those acts happens
+# INSIDE the script, where this guard cannot see -- so the script's own command line is the one place the authorisation can be read,
 # and it is read here. The owner's decision on #4402 (November 23, 2026): ONE marker on the go-live line
 # authorises the whole chain for one release, visibly, in the transcript. Without it the line is refused,
 # in every repo, because the chain it starts is a live deploy whether the store pushes or promotes.
@@ -828,15 +828,15 @@ foreach ($segment in $goLiveSegments) {
 }
 if ($scan -match '(?i)\$\([^)]*go-live\.ps1|<\([^)]*go-live\.ps1|`[^`\r\n]*go-live\.ps1[^`\r\n]*`') { $goLiveHits += 'substitution' }
 # THE MARKER IS NOT THE LAST WORD HERE (#4436). It is a shell comment, so the session can compose it
-# itself, and on this one line it authorises three outward acts at once. So an authorised go-live is
+# itself, and on this one line it authorises several outward acts at once. So an authorised go-live is
 # not allowed but ASKED: Exit-Allow returns permissionDecision 'ask' and Claude Code puts the line to
 # the person. The marker stays required -- without it the line is refused before anybody is asked.
 # Rules 3 and 5 keep marker-only: each authorises one push or one promotion the transcript shows.
 if ($goLiveHits.Count -gt 0 -and $authorised) {
     [Console]::Error.WriteLine('guard-live-theme: go-live carries the marker -- asking the person before it runs (#4436).')
-    $script:GoLiveAsk = "go-live takes this release live end to end: it opens and merges the promotion PR, deploys the app or holds it as the line says, and cuts the release. The marker on the line is a comment the session can write itself, so confirm here that you, the owner, want this release live now (#4436)."
+    $script:GoLiveAsk = "go-live takes this release live end to end: it opens and merges the promotion PR, deploys the app or holds it as the line says, cuts the release, and sweeps this repo's spent preview themes (deleting them where the repo answers Get-ShopifyThemeDeleteMarker, #5085). The marker on the line is a comment the session can write itself, so confirm here that you, the owner, want this release live now (#4436)."
 } elseif ($goLiveHits.Count -gt 0) {
-    Deny "the go-live command is blocked: it takes a release live end to end -- the promotion PR opened and merged, the app deployed or held, the release cut -- and none of those steps can be seen by this guard once the script runs. The owner's word for this release is the marker '# $MARKER' on this exact command line, together with -AppDeploy or -SkipAppDeploy."
+    Deny "the go-live command is blocked: it takes a release live end to end -- the promotion PR opened and merged, the app deployed or held, the release cut, the spent previews swept -- and none of those steps can be seen by this guard once the script runs. The owner's word for this release is the marker '# $MARKER' on this exact command line, together with -AppDeploy or -SkipAppDeploy."
 }
 
 # --- Rule 3's second half: an authorised live push carries only what the trunk holds (#3758) -------

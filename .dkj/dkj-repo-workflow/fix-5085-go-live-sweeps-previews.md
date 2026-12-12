@@ -20,19 +20,42 @@
 
 ### PLAN
 
+Inbound #5085, checked before building: `go-live.ps1`'s eight steps never run `sweep-preview-themes`,
+while THEME-LIFECYCLE-portable.md's standing approval 2 owes it after the live push. The reporter
+measured 50 spent previews on the consumer's store. `sweep-preview-themes -Execute` deletes only
+where the repo answers `Get-ShopifyThemeDeleteMarker`, and otherwise prints the delete commands, so
+running it from inside go-live keeps the delete guard's bound. Rule 6's confirmation names every act go-live performs, so it names the sweep too.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `go-live.ps1` and `go-live-rules.ps1`: a ninth step, `sweep`, after `notify`. It runs
+  `sweep-preview-themes -Execute` (never `-BeforePush`) and can be resumed with `-ResumeFrom sweep`.
+- [x] `guard-live-theme.ps1` rule 6: the ask and the deny text name the sweep.
+- [x] The go-live skill page and THEME-LIFECYCLE-portable.md name the step.
 
 ### TEST
 
+- [x] `bwj-go-live.tests.ps1` (81 pass): the nine steps, the `sweep` resume line, and a static read
+  that the step follows notify, passes `-Execute` and not `-BeforePush`.
+  `guard-live-theme-deploy.tests.ps1` (228 pass): the ask names the sweep. The gates run through `ship-pr`.
+
 ### DEPLOY: fix/5085-go-live-sweeps-previews
 
-**Score:**
+`go-live` now ends by sweeping the store's spent preview themes, the step THEME-LIFECYCLE says a
+store owes after every live push. Before, no step of release day ran the sweep, so previews piled up
+release after release. A store that answers `Get-ShopifyThemeDeleteMarker` has them deleted. A store
+that does not answer it gets the delete commands printed for a person to run. A failed sweep stops
+with a `-ResumeFrom sweep` line, after the release is already live, cut and announced. The
+confirmation go-live asks for now names the sweep (#5085).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A store owner no longer finds dozens of old preview themes eating into Shopify's theme limit. The
+release they approved now cleans up after itself.
+
+**Score:** 3
 
 #### Pull Request
 

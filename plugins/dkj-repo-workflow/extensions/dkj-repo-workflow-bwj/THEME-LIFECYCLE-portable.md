@@ -118,6 +118,7 @@ There are now **three** standing approvals, and nothing else:
    when the store is at or near its theme limit (#4157). That earlier run is narrower, not the same set:
    `-BeforePush` takes only the previews an earlier release already took live, because a preview is
    spent only once its work is live (#4613). This release's own are swept after the push.
+   On a Git-connected store `go-live` runs this sweep as its last step (#5085).
 3. **The rotation of the previous backup, when the release's backup is taken** -- and *only* after its replacement has
    been created **and verified complete**. That includes a copy **verified WITH EXCEPTIONS**, where
    every file Shopify would not duplicate is held by the trunk exactly as live holds it
