@@ -6,7 +6,8 @@
 # Posts ONE comment on the Asana task a GitHub issue belongs to, when that issue closes as completed
 # (the automation's header, the closed line, and the go-live block the shipping session left on the
 # issue), closes as not planned under an awaiting-* label (the header and the on-hold line, #2902,
-# #3494), or is reopened (the header and the reopened line). A completed close that carries a block
+# #3494), closes as not planned with no awaiting-* label (the header and the withdrawn line, #5080),
+# or is reopened (the header and the reopened line). A completed close that carries a block
 # also moves the card into the board's InReview section (#3248); a reopen moves it into InDevelopment and
 # marks a completed task incomplete (#3562). It never completes a task or writes an Asana label. A
 # completed close that carries NO block labels the GitHub issue 'result-owed' (#4267), so the result

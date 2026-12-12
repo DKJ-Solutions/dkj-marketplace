@@ -109,7 +109,7 @@ lands in the board's `Filed` section.
 workflow, which `adopt-dkj-repo-workflow-bwj` copies into each store, post one comment on the task: the closed
 line and the go-live block the shipping session left on the issue -- unless that block is from before the issue's last reopen, when the comment says this round's result follows (#2968). Reopening it posts the reopened line,
 so the requester stops testing. Closing it as not planned with an `awaiting-*` label kept on posts the
-on-hold line (#2902, #3494), so a parked ticket never reads as finished. The `Prio-Score` to prio-label sync came back too (Dave, October 12, 2026,
+on-hold line (#2902, #3494), so a parked ticket never reads as finished; closing it as not planned with no label posts the withdrawn line (#5080), so the card no longer says in progress. The `Prio-Score` to prio-label sync came back too (Dave, October 12, 2026,
 [#2945](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2945)), as the separate `asana-prio-label`
 workflow adopt copies beside it, and in `smartwatchbanden` the `asana-open-section` sweep keeps an open issue's card out of the sections before `Filed` (#4056). The rest of the asana-mirror CI automation is **retired**: the moving of
 the card through the board's numbered sections, the daily reconciliation sweep and the backstop comment. Two moves came back: a completed close that carries a block moves the card into `InReview` (#3248), and a reopen moves it into `InDevelopment` and marks a completed task incomplete (#3562), each after its message. Every other move is a person's. Also still running is the gate on the create-task call, `hooks/guard-asana-mirror.ps1`, which

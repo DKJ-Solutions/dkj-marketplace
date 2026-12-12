@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Post the closed message on the Asana task a GitHub issue belongs to when that issue closes as
-    completed, the on-hold message when it is parked as not planned under an awaiting-* label, and the
+    completed, the on-hold message when it is parked as not planned under an awaiting-* label, the
+    withdrawn message when it is closed as not planned with none (#5080), and the
     reopened message when it is reopened. Driven by a BWJ store's .github/workflows/asana-closed-message.yml,
     which runs it from a SHA-pinned checkout of DKJ-Solutions/dkj-marketplace (#4351); the store keeps no
     copy of this file.
@@ -130,8 +131,17 @@
         work can pick up again.', and no ask under it, since no question waits on the requester. Each of
         those labels means parked, not rejected, so the requester -- the person a close affects most --
         is told rather than left to hear nothing.
-      - A close as NOT PLANNED without an awaiting-* label, or as a DUPLICATE: nothing. Nothing was built, so
-        there is nothing to test, and a rejection is said by a person rather than by this line (#2765).
+      - A close as NOT PLANNED without an awaiting-* label, with a linked task (#5080): one comment, the
+        header and the withdrawn line -- 'GitHub issue <ref> is closed as not planned: no development work
+        will be done for this Asana task.' Every task linked to an OPEN issue already got report-issue's
+        created comment, 'this Asana task is now in progress' (#3253), and silence left that statement
+        standing (smartwatchbanden#1875 was withdrawn, and its card kept saying in progress). #2765's
+        'nothing to test' still holds, so no block is read, no card is moved and no label is written. The
+        line points at no issue for the reasons: not every requester can open the repo (#3004). A card
+        born AFTER the close never got the created comment and has nothing to correct, so it stays silent
+        (Test-CardBornAfterClose, as #5058); a failed read of either date suppresses nothing.
+      - A close as a DUPLICATE: nothing. Nothing was built, so there is nothing to test, and it is somebody
+        else's ticket (#2765).
       - A REOPEN with a linked task, whatever the earlier close reason: one comment, the header and the
         reopened line in the requester's fixed form (#2656) -- 'is reopened: this Asana task is now back in
         development.' No block is read; a reopen carries nothing to test. After it, the card moves to
@@ -322,8 +332,11 @@ function Get-ClosedMessageIntroTail {
         A completed close that carries NO block (-Pending, #4267) says the result message follows instead
         of 'in review': there is nothing to review yet, and the card is not moved (#3248), so 'in review'
         sat above a card still in progress (smartwatchbanden#1212).
+        -Withdrawn (#5080) is the close as not planned with no awaiting-* label: its own intro, used after
+        the words 'closed as not planned' (New-WithdrawnMessage), which correct the created comment.
     #>
-    param([switch]$Cancelled, [switch]$Parked, [switch]$Pending)
+    param([switch]$Cancelled, [switch]$Parked, [switch]$Pending, [switch]$Withdrawn)
+    if ($Withdrawn) { return ': no development work will be done for this Asana task.' }
     if ($Pending) { return ': the result message for this round follows.' }
     if ($Parked) { return ': this Asana task is on hold, and will be reopened when the work can pick up again.' }
     if ($Cancelled) { return ': this Asana task has been cancelled, because there is not enough information to start development.' }
@@ -642,6 +655,40 @@ function New-OnHoldMessageHtml {
     return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
 }
 
+function New-WithdrawnMessage {
+    <#
+        Pure: the withdrawn comment as plain text (#5080) -- the header, a blank line, and the fixed line
+        'GitHub issue <ref> is closed as not planned: no development work will be done for this Asana
+        task.' Posted on a close as not planned with no awaiting-* label, because the task already read
+        report-issue's 'now in progress' (#3253) and silence left it standing. Deliberately no 'see the
+        issue for why': not every requester can open the repo (#3004).
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
+    return ((@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is closed as not planned$(Get-ClosedMessageIntroTail -Withdrawn)")) -join "`n")
+}
+
+function New-WithdrawnMessageHtml {
+    <#
+        Pure: the withdrawn message as Asana html_text (#5080) -- the header, then the issue name as a
+        link and only the state words, 'closed as not planned', in bold, as the on-hold message does
+        for 'closed'. No block is read: nothing was built.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [AllowEmptyCollection()][string[]]$Assignees = @(),
+        [AllowNull()][hashtable]$UserMap = @{}
+    )
+
+    $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
+    $parts = $IssueRef -split '#'
+    $url   = "https://github.com/$($parts[0])/issues/$($parts[1])"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>closed as not planned</strong>$(& $esc (Get-ClosedMessageIntroTail -Withdrawn))</body>"
+}
+
 function Select-SessionPasteBlockBody {
     <#
         Pure: out of an issue's comment bodies, the NEWEST one that is a block the message would carry
@@ -702,8 +749,9 @@ function Get-ClosedMessageDecision {
         on-hold message -- and since #3494 any other awaiting-* label too, with Parked $true so the message
         takes the neutral intro. All three need an issue whose body resolves to exactly one task. A reopen
         ignores the close reason: whatever the issue was closed as, it is in development now (#2854). A
-        close as not planned WITHOUT an awaiting-* label is a rejection, and a duplicate is somebody
-        else's ticket: both stay silent, because nothing was built (#2765).
+        close as not planned WITHOUT an awaiting-* label is a withdrawal (Kind 'withdrawn', #5080): the
+        task already read the created comment 'now in progress', so it is told the work will not be done.
+        A duplicate is somebody else's ticket and stays silent, because nothing was built (#2765).
     #>
     param(
         [AllowEmptyString()][string]$StateReason = '',
@@ -719,12 +767,16 @@ function Get-ClosedMessageDecision {
         $names  = @($Labels | ForEach-Object { ([string]$_).Trim().ToLowerInvariant() })
         $info   = @($names | Where-Object { (Get-OnHoldLabelNames) -contains $_ }).Count -gt 0
         $other  = @($names | Where-Object { Test-ParkedLabelName -Name $_ }).Count -gt 0
-        if ($reason -ne 'not_planned' -or -not ($info -or $other)) {
+        if ($reason -ne 'not_planned') {
             return [pscustomobject]@{ Post = $false; Gid = $null; Kind = $null; Parked = $false; Why = "closed as '$reason' -- nothing was built, so the task is told nothing (#2765)." }
         }
-        $kind   = 'on-hold'
-        # THE INFO LABEL WINS when both are on: its message carries the ask the requester has to answer.
-        $parked = -not $info
+        if ($info -or $other) {
+            $kind   = 'on-hold'
+            # THE INFO LABEL WINS when both are on: its message carries the ask the requester has to answer.
+            $parked = -not $info
+        } else {
+            $kind = 'withdrawn'
+        }
     }
     $ref = Resolve-AsanaTaskRef -IssueBody $IssueBody
     if ($ref.Source -eq 'ambiguous') {
@@ -1724,6 +1776,22 @@ function Invoke-Main {
         $html = New-ReopenedMessageHtml -IssueRef $IssueRef -Assignees $assignees -UserMap $userMap
     } elseif ($decision.Kind -eq 'on-hold') {
         $html = New-OnHoldMessageHtml -IssueRef $IssueRef -Parked:([bool]$decision.Parked) -Assignees $assignees -UserMap $userMap
+    } elseif ($decision.Kind -eq 'withdrawn') {
+        # A CARD BORN AFTER THE CLOSE HAS NOTHING TO CORRECT (#5080): it never got report-issue's created
+        # comment ('On a closed issue: make no move and post no created comment'), so 'no work will be
+        # done' would be news about nothing. Judged as #5058 does, against the close alone. A FAILED READ
+        # SUPPRESSES NOTHING: the withdrawn message is posted as it stands.
+        $closedAt = Read-IssueClosedAt -IssueRef $IssueRef
+        $createdAt = Read-AsanaTaskCreatedAt -Gid $decision.Gid -Pat $AsanaPat
+        if (-not $closedAt.Ok) {
+            Write-Host "When $IssueRef was closed could not be read, so the withdrawn message is posted as it stands: gh exited $($closedAt.ExitCode): $($closedAt.Error)"
+        } elseif (-not $createdAt.Ok) {
+            Write-Host "When Asana task $($decision.Gid) was created could not be read, so the withdrawn message is posted as it stands."
+        } elseif (Test-CardBornAfterClose -TaskCreatedAt $createdAt.CreatedAt -IssueClosedAt $closedAt.ClosedAt) {
+            Write-Host "$IssueRef -- Asana task $($decision.Gid) was linked after the issue closed (#5080), so it never got the created comment and has nothing to correct. Nothing was posted and the card was NOT moved."
+            return
+        }
+        $html = New-WithdrawnMessageHtml -IssueRef $IssueRef -Assignees $assignees -UserMap $userMap
     } else {
         $read = Read-IssueComments -IssueRef $IssueRef
         if (-not $read.Ok) {
@@ -1855,6 +1923,10 @@ function Invoke-Main {
     if ($decision.Kind -eq 'on-hold') {
         $while = if ($decision.Parked) { 'under an awaiting-* label' } else { 'while waiting for more information' }
         Write-Host "Asana task $($decision.Gid) told: $IssueRef is on hold, closed as not planned $while ($($decision.Why)). The card was NOT moved."
+        return
+    }
+    if ($decision.Kind -eq 'withdrawn') {
+        Write-Host "Asana task $($decision.Gid) told: $IssueRef is closed as not planned and no development work will be done ($($decision.Why)). The card was NOT moved."
         return
     }
     $with = Get-ClosedMessageBlockPhrase -Sections $sections -ReadOk $read.Ok -Dropped $dropped -Held $held -Research $research -Measure $measure -AlreadyFixed $alreadyFixed
