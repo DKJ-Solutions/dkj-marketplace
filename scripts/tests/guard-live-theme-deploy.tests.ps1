@@ -298,6 +298,7 @@ try {
         $asked = Get-GuardRefusal -Command "$gl # SWB-LIVE-PUSH-AUTHORIZED" -Root $root
         Assert-True ($asked -match '"permissionDecision":"ask"') "go-live ($label): with the marker it ASKS the person rather than allowing (#4436)"
         Assert-True ($asked -match 'promotion PR' -and $asked -match '#4436') "go-live ($label): the question names what it takes live"
+        Assert-True ($asked -match 'spent preview themes') "go-live ($label): the question names the preview sweep (#5085)"
     }
     Assert-True ((Get-GuardRefusal -Command 'Get-Content scripts/task/go-live.ps1' -Root $conn) -notmatch 'permissionDecision') 'go-live: reading the script asks nothing (#4436)'
     Assert-True ((Get-GuardRefusal -Command 'shopify theme push --theme 999 # SWB-LIVE-PUSH-AUTHORIZED' -Root $bare) -notmatch 'permissionDecision') 'a marked non-go-live command asks nothing: rule 3 and 5 stay marker-only (#4436)'

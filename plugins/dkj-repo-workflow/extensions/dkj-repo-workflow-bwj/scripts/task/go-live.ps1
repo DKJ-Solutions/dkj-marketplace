@@ -34,6 +34,7 @@
       6 app        'shopify app deploy --path <root> --allow-updates', or the record's app lines to 'hold'.
       7 cut        cut-release (dkj-repo-workflow) with -LivePushRecord.
       8 notify     notify-live -Post with the same record.
+      9 sweep      sweep-preview-themes (dkj-specialists-shopify) -Execute: the previews this release made spent leave the estate (THEME-LIFECYCLE-portable.md, standing approval 2; #5085).
 
     A STOP AFTER THE MERGE IS RESUMED, NOT RE-RUN. The promotion cannot be made twice (the preflight
     refuses two equal trees), so every stop past step 4 prints the line to run again with -ResumeFrom and
@@ -55,7 +56,7 @@
     Do not run the app deploy: its files go into the record as 'hold'.
 
 .PARAMETER ResumeFrom
-    verify | app | cut | notify -- carry on after a stop past the merge. Needs -LivePushRecord.
+    verify | app | cut | notify | sweep -- carry on after a stop past the merge. Needs -LivePushRecord.
 
 .PARAMETER LivePushRecord
     The record the first run's preflight wrote, for -ResumeFrom.
@@ -100,7 +101,7 @@ param(
     [string]$Title = '',
     [switch]$AppDeploy,
     [switch]$SkipAppDeploy,
-    [ValidateSet('', 'verify', 'app', 'cut', 'notify')]
+    [ValidateSet('', 'verify', 'app', 'cut', 'notify', 'sweep')]
     [string]$ResumeFrom = '',
     [string]$LivePushRecord = '',
     [ValidateRange(1, 240)][int]$CheckTimeoutMinutes = 30,
@@ -145,7 +146,9 @@ function Stop-GoLive {
     Write-Host ''
     Write-Host "REFUSED at $Step -- $(Format-Shown $Message)" -ForegroundColor Red
     if ($ResumeFrom -and $script:recordPath) {
-        $done = if ($ResumeFrom -eq 'verify') { 'The promotion may have merged.' } else { 'Everything up to the merge is done.' }
+        $done = if ($ResumeFrom -eq 'verify') { 'The promotion may have merged.' }
+                elseif ($ResumeFrom -eq 'sweep') { 'The release is live, cut and told.' }
+                else { 'Everything up to the merge is done.' }
         Write-Host "$done Fix what refused, then run the rest with this line, adding the" -ForegroundColor Yellow
         Write-Host 'marker your repo states for a live push (go-live prints no marker; the word is yours):' -ForegroundColor Yellow
         Write-Host "  $(Format-GoLiveResumeLine -From $ResumeFrom -RecordPath $script:recordPath -Version $script:version -AppSwitch $script:appSwitch)"
@@ -480,6 +483,20 @@ if (Test-Runs 'notify') {
     if ($LASTEXITCODE -ne 0) { Stop-GoLive 'notify' "notify-live exited $LASTEXITCODE (its reason is above). The release is live and cut." -ResumeFrom 'notify' }
 }
 
+# === 9 sweep =========================================================================================
+# The sweep of this repo's spent preview themes, after a live push (#5085). THEME-LIFECYCLE-portable.md's
+# standing approval 2 is scoped to exactly this moment, and the owner's word for the release covers it. The
+# delete guard is NOT bypassed: sweep-preview-themes deletes only where the repo answers
+# Get-ShopifyThemeDeleteMarker and otherwise PRINTS the delete commands for a person, as when a session runs
+# it by hand. -BeforePush is deliberately not passed: this is the after-push sweep.
+if (Test-Runs 'sweep') {
+    Write-Step 'sweep' 'sweep-preview-themes -Execute: the spent previews of this release leave the estate.'
+    try { $sweep = Resolve-PluginScript -Plugin 'dkj-specialists-shopify' -RelativePath 'scripts\task\sweep-preview-themes.ps1' }
+    catch { Stop-GoLive 'sweep' $_.Exception.Message -ResumeFrom 'sweep' }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $sweep -Execute | Out-Host
+    if ($LASTEXITCODE -ne 0) { Stop-GoLive 'sweep' "sweep-preview-themes exited $LASTEXITCODE (its reason is above). The release is live, cut and told; only the sweep of spent previews is left." -ResumeFrom 'sweep' }
+}
+
 Write-Host ''
-Write-Host "v$($script:version) is live, verified and cut. Record: $($script:recordPath)" -ForegroundColor Green
+Write-Host "v$($script:version) is live, verified, cut and told, and its spent previews are swept. Record: $($script:recordPath)" -ForegroundColor Green
 exit 0
