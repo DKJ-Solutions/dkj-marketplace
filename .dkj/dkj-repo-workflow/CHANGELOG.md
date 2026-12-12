@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**15 / 19 minor entries** <!-- pending-tally -->
+**16 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5084-golive-post-needs-link · 20261212-202118Z
+
+`build-golive-block -Post` now refuses a storefront block that is planned for a release and has no
+`-Link`. Before, it only warned. The requester then got the live URLs, which show nothing until the
+release, and no preview to test on. The refusal names the preview URL as the fix and points at
+`branch.<name>.previewTheme`. An already-live block (`-LiveSince`), `-NoStorefrontResult`, the research,
+measurement, by-hand and already-fixed forms post as before, and `-Force` is the deliberate valve
+(#5084).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague who asked for a storefront change now always gets a page to test before the release,
+instead of a message that says where to look and shows nothing yet.
+
+**Score:** 3
+
+#### Pull Request
+
+build-golive-block: -Post refuses a planned storefront block with no -Link
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5086](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5086)
+
+---
 
 ### DEPLOY: feat/5082-base-property-not-formula · 20261211-155653Z
 

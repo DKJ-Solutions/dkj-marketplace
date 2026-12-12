@@ -779,6 +779,19 @@ try {
     & powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -LiveSince '2026-10-12' -From '2026-10-01' -RootOverride $glRoot 2>&1 | Out-Null
     Assert-Equal 1 $LASTEXITCODE '-LiveSince beside -From is refused'
 
+    # -Post WITHOUT -Link ON A PLANNED STOREFRONT BLOCK IS REFUSED (#5084), from the arguments alone, before
+    # gh reads the issue -- the requester would get only live URLs, which show nothing before the release.
+    $glNoLinkOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Path '/pages/p' -Post -RootOverride $glRoot 2>&1
+    Assert-True ($LASTEXITCODE -eq 1 -and ((@($glNoLinkOut | ForEach-Object { "$_" }) -join "`n") -match '-Post with no -Link')) '-Post with no -Link on a planned go-live block is refused'
+    $glHotNoLinkOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Hotfix -Post -RootOverride $glRoot 2>&1
+    Assert-True ($LASTEXITCODE -eq 1 -and ((@($glHotNoLinkOut | ForEach-Object { "$_" }) -join "`n") -match '-Post with no -Link')) 'and so is a -Hotfix block, which asks the requester to look'
+    $glPrintNoLink = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Path '/pages/p' -RootOverride $glRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
+    Assert-True ($LASTEXITCODE -eq 0 -and $glPrintNoLink -match '-Post refuses it until then') 'a print-only run without -Link still exits 0, and warns that -Post will refuse'
+    $glDriverText = [System.IO.File]::ReadAllText($glDriver)
+    Assert-True ($glDriverText -match '\$needsPreviewLink = \$PostArg -and -not \$ForceArg -and -not \$LinkArg -and -not \$NoStorefrontArg -and') 'the refusal spares -Force and -NoStorefrontResult'
+    Assert-True ($glDriverText -match '\$null -eq \$LiveSinceArg -and -not \$ResearchArg -and -not \$MeasureArg -and -not \$ByHandArg -and -not \$AlreadyFixedArg') 'and an already-live block and the forms with nothing to preview'
+    Assert-True ($glDriverText.IndexOf('if ($needsPreviewLink)') -lt $glDriverText.IndexOf('gh issue view $issueNumber --repo $StoreRepo --json body,comments')) 'and it refuses before the issue is read'
+
     # -Measure THROUGH -File (#3179): the block from the prose file, and its three refusals.
     $glMeaProse = Join-Path $glRoot 'measure.md'
     [System.IO.File]::WriteAllText($glMeaProse, "[measure]`nPSI, mobile.`n`n[targets]`nLCP under 2.5 s.`n", (New-Object System.Text.UTF8Encoding $false))
@@ -969,11 +982,13 @@ try {
     $glPath = $env:PATH
     try {
         $env:PATH = "$glGhDir;$glPath"
+        # A planned go-live block needs -Link at -Post (#5084), so these runs carry one and reach their own check.
+        $glPreviewLink = 'https://seam.example/pages/p?preview_theme_id=1'
         $glSaWarn = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
             -RootOverride $glRoot -OutFile $glOutFile 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
         $glSaWarnCode = $LASTEXITCODE
         $glSaPost = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
-            -RootOverride $glRoot -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
+            -RootOverride $glRoot -Link $glPreviewLink -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
         $glSaPostCode = $LASTEXITCODE
     } finally { $env:PATH = $glPath }
     Assert-Equal 0 $glSaWarnCode '-OutFile with an open prerequisite still writes the block -- the handover warns'
@@ -991,7 +1006,7 @@ try {
         $env:PATH = "$glGhDir;$glPath"
         [System.IO.File]::WriteAllText($glIssueJson, '{"body":"Reported by a colleague via Asana (Dev - Bug)","comments":[]}', (New-Object System.Text.UTF8Encoding $false))
         $glNoLink = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
-            -RootOverride $glRoot -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
+            -RootOverride $glRoot -Link $glPreviewLink -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
         $glNoLinkCode = $LASTEXITCODE
         $glNoLinkForce = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
             -RootOverride $glRoot -Post -Force 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
@@ -1005,7 +1020,7 @@ try {
         # A LINKED ISSUE STILL NEEDS ITS PR (#2930). First the stand-in answers no 'api graphql', so the
         # landing read fails, and an unreadable answer refuses like the checks before it.
         $glUnread = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
-            -RootOverride $glRoot -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
+            -RootOverride $glRoot -Link $glPreviewLink -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
         $glUnreadCode = $LASTEXITCODE
         # Then it answers the real response shape, so the JSON path the driver reads is exercised too: no PR,
         # then an open one -- which gets past the check to the comment, where the stand-in fails.
@@ -1016,15 +1031,15 @@ try {
         $glGraphql = Join-Path $glGhDir 'graphql.json'
         [System.IO.File]::WriteAllText($glGraphql, '{"data":{"repository":{"issue":{"closedByPullRequestsReferences":{"nodes":[]}}}}}', (New-Object System.Text.UTF8Encoding $false))
         $glNoPr = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
-            -RootOverride $glRoot -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
+            -RootOverride $glRoot -Link $glPreviewLink -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
         $glNoPrCode = $LASTEXITCODE
         [System.IO.File]::WriteAllText($glGraphql, '{"data":{"repository":{"issue":{"closedByPullRequestsReferences":{"nodes":[{"number":12,"state":"OPEN"}]}}}}}', (New-Object System.Text.UTF8Encoding $false))
         $glOpenPr = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
-            -RootOverride $glRoot -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
+            -RootOverride $glRoot -Link $glPreviewLink -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
         # And a merged PR that only REFERENCES the issue -- the -NoResolves ship (#2957).
         [System.IO.File]::WriteAllText($glGraphql, '{"data":{"repository":{"issue":{"closedByPullRequestsReferences":{"nodes":[]},"timelineItems":{"nodes":[{"source":{"number":13,"state":"MERGED","repository":{"nameWithOwner":"o/r"}}}]}}}}}', (New-Object System.Text.UTF8Encoding $false))
         $glRefPr = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Version '1.0.0' `
-            -RootOverride $glRoot -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
+            -RootOverride $glRoot -Link $glPreviewLink -Post 6>&1 2>&1) | ForEach-Object { "$_" }) -join "`n"
         # A RESEARCH BLOCK HAS NO PULL REQUEST TO WAIT FOR (#3004): with no PR at all, -Post gets past the
         # landing check to the duplicate check, which the stand-in cannot answer.
         [System.IO.File]::WriteAllText($glGraphql, '{"data":{"repository":{"issue":{"closedByPullRequestsReferences":{"nodes":[]}}}}}', (New-Object System.Text.UTF8Encoding $false))
