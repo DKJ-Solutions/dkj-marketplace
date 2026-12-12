@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**18 / 22 minor entries** <!-- pending-tally -->
+**19 / 23 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5088-placement-writes-action-log · 20261212-210104Z
+
+Ian's manual gains two Logbook rules for a life hub (#5088). **A placement writes its own action log**:
+every change a session makes in the hub (placing or extending an analysis, research or a brainstorm,
+or changing a skill setting) writes an action Logbook entry in the same turn, with the changed notes
+(or a closed hub issue) in `About` and a trail line in each, and later additions to the same work in
+the same session extend that one log. **An analysis of a log also lands in its subject**: the result
+is placed as its own section in each dossier in the analysed entry's `About`, not only in the entry.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub owner no longer has to ask whether a placement was logged, or ask for an analysis to be put in
+the dossier of the event it explains: both now happen as part of the placement.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian's manual: a placement writes its own action log, and an analysis of a log lands in its subject
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5089](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5089)
+
+---
 
 ### DEPLOY: fix/5085-go-live-sweeps-previews · 20261212-205128Z
 
