@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**16 / 20 minor entries** <!-- pending-tally -->
+**17 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5080-not-planned-withdrawn-message · 20261212-203609Z
+
+`asana-closed-message` now tells the linked Asana task when its GitHub issue is closed as not planned
+without an `awaiting-*` label: *"GitHub issue <ref> is **closed as not planned**: no development work will
+be done for this Asana task."* Until now that close posted nothing, so the task kept report-issue's "this
+Asana task is now in progress" comment for work that was withdrawn (#5080). The card is not moved, and a
+card linked only after the close stays silent, because it never got that comment. A duplicate close still
+posts nothing.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a BWJ store, a colleague whose ticket is withdrawn as not planned now reads that on the Asana task,
+instead of a card that still says the work is in progress.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-closed-message: tell the task when its issue is closed as not planned
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5081](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5081)
+
+---
 
 ### DEPLOY: fix/5084-golive-post-needs-link · 20261212-202118Z
 
