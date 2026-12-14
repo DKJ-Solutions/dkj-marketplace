@@ -1,0 +1,134 @@
+<#
+.SYNOPSIS
+    Gate: do this branch's own commits carry a secret? A pinned gitleaks scan of merge-base..HEAD
+    (issue #5116).
+
+.DESCRIPTION
+    Runs from Invoke-WorkflowGates (gate-lib.ps1), so open-pr runs it before every push, and from CI.
+    The mechanics -- the pin, the fetch, the range, the allowlist seam -- are in secret-scan-lib.ps1.
+
+    EXIT CODES
+        0  the branch's commits are clean, or HEAD has no commits of its own to scan;
+           and, WITHOUT -Strict, when no verified gitleaks binary could be had (said as a [WARNING]):
+           a machine offline must not lose its whole gate to a download, and CI runs this -Strict.
+        1  a finding (each printed without its secret), a scan that failed, no trunk to measure the
+           branch against, or -- under -Strict -- no verified binary.
+
+    A FINDING THAT IS NOT A SECRET is answered in the repo, never by skipping the gate: an entry in
+    Get-SecretScanAllowlist (scripts/repo-config.ps1) with its reason, the finding's fingerprint in a
+    .gitleaksignore at the repo root, or a `gitleaks:allow` comment on the line. A REAL ONE is rotated
+    first -- it is in the branch's history, and a push publishes it -- and then removed from that history.
+
+        powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-secrets.ps1
+
+    Pure ASCII, per this repo's script-layer convention.
+
+.PARAMETER Strict
+    Fail when no verified gitleaks binary can be had, instead of warning. CI passes it.
+
+.PARAMETER Base
+    Scan from this commit instead of merge-base(HEAD, origin/<trunk>).
+
+.PARAMETER RootOverride
+    Repo root to operate on, for the test suite. A consumer never types this.
+
+.PARAMETER BinaryOverride
+    A gitleaks executable to use instead of the pinned, fetched one, for the test suite.
+#>
+[CmdletBinding()]
+param(
+    [switch]$Strict,
+    [string]$Base = '',
+    [string]$RootOverride = '',
+    [string]$BinaryOverride = ''
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$guardLib = Join-Path $PSScriptRoot '..\lib\source-repo-guard-lib.ps1'
+if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCopy -ScriptPath $PSCommandPath }
+
+. (Join-Path $PSScriptRoot '..\lib\command-probe-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\repo-root-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\check-report-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\ref-print-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\secret-scan-lib.ps1')
+
+$repoRoot = if ($RootOverride) { $RootOverride } elseif ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else {
+    $p = (Get-GitTopLevelPath).Path
+    if ($p) { $p } else { '' }
+}
+if (-not $repoRoot) {
+    Write-Host '[ERROR] secret scan: could not tell which repo to scan, and a gate must not pass on that.' -ForegroundColor Red
+    Write-Host '        Run this from inside the checkout, or pass -RootOverride "<path>".'
+    exit 1
+}
+
+$repoConfig = Join-Path $repoRoot 'scripts\repo-config.ps1'
+if (Test-Path -LiteralPath $repoConfig -PathType Leaf) {
+    try { . $repoConfig } catch { Write-Warning "scripts/repo-config.ps1 failed to load ($(Format-SafeProseToken -Value $_.Exception.Message)) -- the scan runs with no allowlist and the trunk 'main'." }
+}
+
+# THE RANGE FIRST: a HEAD on the trunk has nothing of its own, and needs no binary to say so.
+$range = Get-SecretScanBase -RepoRoot $repoRoot
+if ($Base) {
+    $baseCommit = (& git -C $repoRoot rev-parse --verify --quiet "$Base^{commit}" 2>$null)
+    if ($LASTEXITCODE -ne 0 -or -not $baseCommit) {
+        Write-Host "[ERROR] secret scan: -Base '$(Get-DisplayRef -Ref $Base)' does not name a commit." -ForegroundColor Red
+        exit 1
+    }
+    $range.Base = "$baseCommit".Trim()
+    $range.Trunk = '-Base'
+}
+if (-not $range.Base) {
+    Write-Host "[ERROR] secret scan: $($range.Reason) -- nothing to scan from, and a gate must not pass on that." -ForegroundColor Red
+    Write-Host '        Fetch the trunk (git fetch origin), or pass -Base <commit>.'
+    exit 1
+}
+$commitCount = "$(& git -C $repoRoot rev-list --count "$($range.Base)..$($range.Head)" 2>$null)".Trim()
+if ($commitCount -eq '0') {
+    Write-Host "[OK] secret scan: HEAD has no commits of its own past $(Get-DisplayRef -Ref $range.Trunk) -- nothing to scan." -ForegroundColor Green
+    exit 0
+}
+
+$allow = Get-SecretScanAllowlistEntries
+foreach ($problem in $allow.Problems) { Write-Warning "Get-SecretScanAllowlist: $problem" }
+
+if ($BinaryOverride) {
+    $binary = [pscustomobject]@{ Path = $BinaryOverride; Source = 'override'; Error = '' }
+} else {
+    $binary = Resolve-GitleaksBinary
+}
+if (-not $binary.Path) {
+    if ($Strict) {
+        Write-Host "[ERROR] secret scan: $($binary.Error)." -ForegroundColor Red
+        Write-Host '        -Strict: a gate that could not run has not passed.'
+        exit 1
+    }
+    Write-Host "[WARNING] secret scan NOT RUN: $($binary.Error)." -ForegroundColor Yellow
+    Write-Host '          The branch is unscanned here; CI scans it before the merge.' -ForegroundColor Yellow
+    exit 0
+}
+$version = (Get-GitleaksPin).Version
+if ($binary.Source -eq 'download') { Write-Host "secret scan: fetched gitleaks $version and verified it against the pin." -ForegroundColor DarkGray }
+
+$scan = Invoke-SecretScan -RepoRoot $repoRoot -Binary $binary.Path -Base $range.Base -Head $range.Head -Entries $allow.Entries
+switch ($scan.Verdict) {
+    'clean' {
+        Write-Host "[OK] secret scan: $commitCount commit(s) past $(Get-DisplayRef -Ref $range.Trunk) carry no secret (gitleaks $version)." -ForegroundColor Green
+        exit 0
+    }
+    'findings' {
+        Write-Host "[ERROR] secret scan: $(@($scan.Findings).Count) finding(s) in the $commitCount commit(s) past $(Get-DisplayRef -Ref $range.Trunk) (gitleaks $version, secrets redacted):" -ForegroundColor Red
+        foreach ($f in $scan.Findings) { Write-Host ('        ' + (Format-SecretScanFinding -Finding $f)) -ForegroundColor Red }
+        Write-Host '        A REAL secret: rotate it first -- it is in this branch''s history -- then remove it from that history.'
+        Write-Host '        NOT a secret: add its fingerprint to .gitleaksignore at the repo root, or an entry with a Reason'
+        Write-Host '        to Get-SecretScanAllowlist in scripts/repo-config.ps1. Never skip the gate for it.'
+        exit 1
+    }
+    default {
+        Write-Host "[ERROR] secret scan: $($scan.Message)." -ForegroundColor Red
+        exit 1
+    }
+}

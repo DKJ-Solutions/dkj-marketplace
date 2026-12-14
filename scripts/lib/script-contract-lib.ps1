@@ -155,6 +155,10 @@ $script:ContractRecords = @(
        Adopt = 'decide'; AdoptWhy = 'which commands test this repo is a fact about its stack that no script can read from the tree. The source answers none (its suites are all PowerShell, and the gate already runs those); copying that none into a repo with an app layer leaves the release gate blind to exactly the tests that layer needs';
        Optional = $true; Default = 'no extra commands -- the *.tests.ps1 suites in scripts/tests are the whole gate, unchanged from before the seam existed';
        Returns = "extra command lines the test gate runs alongside the *.tests.ps1 suites, e.g. @('npm test') -- each runs as its own child with the exit code propagated, and a non-zero exit fails the gate exactly like a failing suite" },
+    @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-SecretScanAllowlist'; Scripts = @('check-secrets');
+       Adopt = 'decide'; AdoptWhy = 'which findings are not secrets is a fact about this repo''s own content. The source''s answer switches off asana-client-id because its tree is full of Asana gids; copying that into a repo without them only narrows its scan for no reason (#5116)';
+       Optional = $true; Default = 'no allowlist -- every gitleaks built-in rule is on, and a .gitleaksignore at the repo root and inline gitleaks:allow comments are still honoured';
+       Returns = "entries, each with a Reason: @{ DisableRule = '<rule id>'; Reason = '...' } switches a gitleaks rule off; @{ Paths = @('<regex>'); Regexes = @('<regex>'); Rules = @('<rule id>'); Reason = '...' } becomes a gitleaks [[allowlists]] block (Paths and/or Regexes, optionally only for the named Rules). An entry with no Reason, no condition, or a single quote or line break in a value is reported and not used" },
     # OPTIONAL SINCE AUGUST 4, 2026, and the reason is a shape rather than a preference (inbound #445).
     # Measured across this table that day: 6 of 23 entries were required, and four of those six serve a
     # script the consumer INVOKES -- Get-BranchInfo, Test-BranchName, Get-RepoName, Get-LintScript. Don't

@@ -145,6 +145,29 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-plugin-integrity.ps1
           exit $LASTEXITCODE
 
+  # THE SECRET SCAN, ITS OWN JOB -- issue #5116. A pinned gitleaks (secret-scan-lib.ps1) over the commits
+  # this run adds: merge-base(HEAD, origin/main)..HEAD, which is the PR's own commits on a pull_request or
+  # merge_group run and nothing at all on a push to main (those commits were scanned as a PR). -Strict, so
+  # a binary that cannot be fetched or does not match the pin FAILS the leg rather than warning, which is
+  # what the local open-pr run does. Its own job rather than a step of `lint`, because it needs the
+  # full history (fetch-depth 0) for the merge-base, and `lint` should keep its shallow checkout.
+  # Read-only: the download is a public release asset, so no token is used.
+  secrets:
+    runs-on: windows-latest
+    # 10, against a measured run of seconds (the fetch plus a sub-second scan) -- a wedge detector (#2296).
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Secret scan (gitleaks, the branch's own commits)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-secrets.ps1 -Strict
+          exit $LASTEXITCODE
+
   suites:
     runs-on: windows-latest
     # 25 ON `suites`, AND THE NUMBER IS PICKED AGAINST ship-pr's WAIT, NOT JUST AGAINST THE SUITES. Over the
@@ -542,7 +565,7 @@ jobs:
   # September 3, 2026) -- which changes nothing here. Do not rename this job. Renaming it silently un-gates
   # `main`: the ruleset would wait forever for a check nobody reports, and every merge would block.
   lint-en-tests:
-    needs: [lint, suites, linux-runner-path]
+    needs: [lint, secrets, suites, linux-runner-path]
     # `if: !cancelled()` PLUS AN EXPLICIT RESULT CHECK, AND BOTH HALVES ARE LOAD-BEARING. A job that
     # `needs:` a failed job is SKIPPED, not failed, and a skipped required check is not a reported failure --
     # so without an `if:` that outlives a failed dependency a red shard produces no verdict at all, and
@@ -575,15 +598,17 @@ jobs:
       - name: Every leg must have succeeded
         shell: bash
         run: |
-          echo "lint:   ${{ needs.lint.result }}"
-          echo "suites: ${{ needs.suites.result }}"
-          echo "linux:  ${{ needs.linux-runner-path.result }}"
+          echo "lint:    ${{ needs.lint.result }}"
+          echo "secrets: ${{ needs.secrets.result }}"
+          echo "suites:  ${{ needs.suites.result }}"
+          echo "linux:   ${{ needs.linux-runner-path.result }}"
           # A matrix job's aggregate result is 'success' only when EVERY entry succeeded, which is what
           # makes one comparison enough for every shard.
-          if [ "${{ needs.lint.result }}" != "success" ] || [ "${{ needs.suites.result }}" != "success" ] ||
+          if [ "${{ needs.lint.result }}" != "success" ] || [ "${{ needs.secrets.result }}" != "success" ] ||
+             [ "${{ needs.suites.result }}" != "success" ] ||
              [ "${{ needs.linux-runner-path.result }}" != "success" ]; then
-            echo "::error::CI gate failed -- lint=${{ needs.lint.result }} suites=${{ needs.suites.result }} linux=${{ needs.linux-runner-path.result }}"
+            echo "::error::CI gate failed -- lint=${{ needs.lint.result }} secrets=${{ needs.secrets.result }} suites=${{ needs.suites.result }} linux=${{ needs.linux-runner-path.result }}"
             exit 1
           fi
           # No shard count in this line: the matrix above is the one place that number lives (#2424).
-          echo "CI gate green: lint, all suite shards and the Linux runner-path leg succeeded."
+          echo "CI gate green: lint, the secret scan, all suite shards and the Linux runner-path leg succeeded."
