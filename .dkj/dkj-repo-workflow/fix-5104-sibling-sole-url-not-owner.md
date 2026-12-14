@@ -20,19 +20,44 @@
 
 ### PLAN
 
+Issue #5104: a sibling issue whose body cites the owner issue's Asana task URL in prose resolves by
+`sole-url`, so its close posted a false "result message follows" on the owner's task and labelled
+itself `result-owed`. Direction (from the park comment): a task found by sole URL that another issue of
+the repo carries the `asana-task` marker for is not this issue's, for the close and #5105's linked
+event alike.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1`: `Get-ClosedMessageDecision` exposes `Source`; new
+      `Get-MarkerOwnerIssueNumbers`, `Get-MarkerOwnerSearchApiArgs`, `Read-MarkerOwnerIssues`
+      (one `gh issue list --state all --search <gid>` call); `Invoke-Main` returns without a write when
+      a sole-url task has a marker owner elsewhere, and carries on as before when that read fails.
+- [x] Help text: "HOW THE TASK IS FOUND" states the rule.
 
 ### TEST
 
+- [x] `scripts/tests/dkj-repo-workflow-bwj.tests.ps1`: decision `Source`, the owner finder (other
+      issue's marker, self excluded, URL-only not an owner, other gid, empty list), the args builder and
+      its refusals. Suite green standalone: 1278 asserts passed. `Invoke-Main`'s gh path stays untested,
+      like the other readers in this script.
+
 ### DEPLOY: fix/5104-sibling-sole-url-not-owner
 
-**Score:**
+A sibling issue that names the owner issue's Asana task only by its URL no longer speaks on that task.
+When such an issue closes, reopens or gains its link, `asana-closed-message` first checks whether
+another issue of the repo carries the task's `asana-task` marker. If one does, it posts nothing, moves
+no card and sets no `result-owed`, so the requester no longer gets a promised result message after the
+real one, and the session no longer opens on a false result-owed `[ERROR]` (#5104). If that check
+cannot be read, the workflow posts as before. A store takes the fix by moving its scripts pin to this
+release.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The requester on a split ticket hears the result once, from the issue that owns their task.
+
+**Score:** 2
 
 #### Pull Request
 
