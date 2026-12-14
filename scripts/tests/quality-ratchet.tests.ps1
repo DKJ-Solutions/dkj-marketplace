@@ -122,6 +122,35 @@ try {
     Assert-Equal 'raised' $v.Kind 'a raise with a new reason passes'
     Assert-Equal 'new' $v.Reason 'and carries that reason'
 
+    Write-Host 'Find-RatchetTrunkCounterpart / Get-RatchetMovedVerdict / Get-RatchetUnclaimedVerdict (#5129)' -ForegroundColor Cyan
+    Assert-Equal 'demo' (ConvertFrom-RatchetBaselineText -Text $raisedText).Check 'the parsed baseline carries its check name'
+    $tf = { param($path, $check, $why) [pscustomobject]@{ Path = $path; Baseline = [pscustomobject]@{ Counts = @{ 'a' = 1 }; Unreadable = ''; Raised = $why; Check = $check } } }
+    $trunkSet = @((& $tf 'q/old.json' 'demo' ''), (& $tf 'q/keep.json' 'keep' ''))
+    $decl = { param([string[]]$pairs) @(foreach ($pr in $pairs) { $n, $b = $pr -split '=', 2; [pscustomobject]@{ Name = $n; Baseline = $b } }) }
+    $c = Find-RatchetTrunkCounterpart -Name 'demo' -TrunkFiles $trunkSet -Declared (& $decl @('demo=q/new.json', 'keep=q/keep.json'))
+    Assert-Equal 'moved' $c.Kind 'a trunk baseline with the same name is where the baseline moved from'
+    Assert-Equal 'q/old.json' (@($c.Sources)[0].Path) 'and its path is returned'
+    $c = Find-RatchetTrunkCounterpart -Name 'demo' -TrunkFiles $trunkSet -Declared (& $decl @('demo=q/new.json', 'decoy=q/old.json', 'keep=q/keep.json'))
+    Assert-Equal 'moved' $c.Kind 'a decoy ratchet declared on the old path does not turn the move into an adoption (security review, #5129)'
+    $c = Find-RatchetTrunkCounterpart -Name 'fresh' -TrunkFiles $trunkSet -Declared (& $decl @('fresh=q/new.json', 'keep=q/keep.json'))
+    Assert-Equal 'unclaimed' $c.Kind 'an orphan under another name leaves the new baseline unclaimed'
+    Assert-Equal 'q/old.json' (@($c.Orphans)[0].Path) 'and names that orphan'
+    $c = Find-RatchetTrunkCounterpart -Name 'fresh' -TrunkFiles $trunkSet -Declared (& $decl @('fresh=q/new.json', 'decoy=q/old.json', 'keep=q/keep.json'))
+    Assert-Equal 'unclaimed' $c.Kind 'a path declared under another name does not claim a trunk baseline'
+    $c = Find-RatchetTrunkCounterpart -Name 'fresh' -TrunkFiles $trunkSet -Declared (& $decl @('fresh=q/new.json', 'demo=q/old.json', 'keep=q/keep.json'))
+    Assert-Equal 'adopted' $c.Kind 'with every trunk baseline still read under its own name, a new one is an adoption'
+    Assert-Equal 'adopted' (Find-RatchetTrunkCounterpart -Name 'fresh' -TrunkFiles @() -Declared (& $decl @('fresh=q/new.json'))).Kind 'no trunk baselines at all: an adoption'
+    $c = Find-RatchetTrunkCounterpart -Name 'fresh' -TrunkFiles $trunkSet -Declared (& $decl @('fresh=q/fresh.json', 'demo=q/new.json', 'keep=q/keep.json'))
+    Assert-Equal 'adopted' $c.Kind 'a new check beside a MOVED one is a plain adoption: the moved file is its own source, no orphan (code review, #5129)'
+    $two = @((& $tf 'q/a.json' 'demo' ''), (& $tf 'q/b.json' 'demo' ''))
+    $two[1].Baseline.Counts = @{ 'a' = 5 }
+    Assert-Equal 'unrecorded' (Get-RatchetMovedVerdict -Working (& $mk @{ 'a' = 3 } '') -Sources $two).Kind 'two same-name sources: the strictest one judges'
+    Assert-Equal 'held' (Get-RatchetMovedVerdict -Working (& $mk @{ 'a' = 1 } '') -Sources $two).Kind 'and a ceiling under both is held'
+    $orph = @(& $tf 'q/old.json' 'demo' 'old why')
+    Assert-Equal 'unclaimed' (Get-RatchetUnclaimedVerdict -Working (& $mk @{ 'a' = 1 } '') -Orphans $orph).Kind 'no reason: unclaimed'
+    Assert-Equal 'unclaimed' (Get-RatchetUnclaimedVerdict -Working (& $mk @{ 'a' = 1 } 'old why') -Orphans $orph).Kind "the orphan's own reason: unclaimed"
+    Assert-Equal 'raised' (Get-RatchetUnclaimedVerdict -Working (& $mk @{ 'a' = 1 } 'split') -Orphans $orph).Kind 'a new reason passes'
+
     Write-Host 'Get-QualityRatchetSpecs' -ForegroundColor Cyan
     $s = Get-QualityRatchetSpecs
     Assert-Equal 0 @($s.Specs).Count 'no seam: no specs'
@@ -265,6 +294,52 @@ try {
         "function Get-QualityRatchets { @( @{ Name = 'renamed'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' } ) }`n")
     $r = & $run
     Assert-Equal 1 $r.Exit 'renaming the check does not get a hand raise past the trunk (security review, #5125)'
+
+    Write-Host 'check-quality-ratchet.ps1: a moved baseline (#5129)' -ForegroundColor Cyan
+    # The trunk here: check 'demo' at .dkj/quality/demo.json, a.liquid = 3, raised 'vendored files'.
+    Invoke-FixtureGitIn $fx checkout -q -- .
+    $moved = Join-Path $fx '.dkj\quality\moved.json'
+    $cfg = Join-Path $fx 'scripts\repo-config.ps1'
+    $setCfg = { param([string]$Body) [System.IO.File]::WriteAllText($cfg, "function Get-QualityRatchets { @( $Body ) }`n") }
+    & $setCfg "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }"
+    Remove-Item -LiteralPath $demo
+    [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a moved path with a hand-raised ceiling fails: not an adoption (the #5129 hole)'
+    Assert-True ($r.Out -match 'moved from \.dkj/quality/demo\.json') 'and names the trunk file it moved from'
+    [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 3 } -Raised 'vendored files'))
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'a moved path with the same ceilings passes (TOO TIGHT guard)'
+    Invoke-FixtureGitIn $fx checkout -q -- .dkj/quality/demo.json
+    [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'keeping the old file beside the new path does not help: nothing reads it any more'
+    & $setCfg "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }, @{ Name = 'decoy'; Command = 'Write-Output x'; Baseline = '.dkj/quality/demo.json' }"
+    [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'decoy' -Counts @{}))
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a decoy ratchet on the old path does not get the hand raise past the gate (security review, #5129)'
+    Assert-True ($r.Out -match 'moved from \.dkj/quality/demo\.json') 'the move is still seen through the decoy'
+    Invoke-FixtureGitIn $fx checkout -q -- .dkj/quality/demo.json
+    & $setCfg "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }"
+
+    & $setCfg "@{ Name = 'other'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }"
+    [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'other' -Counts @{ 'a.liquid' = 9 }))
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'moved AND renamed with no reason fails: it cannot be told from a new check'
+    Assert-True ($r.Out -match "check 'demo'") 'and names the orphaned trunk baseline'
+    [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'other' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
+    $r = & $run
+    Assert-Equal 1 $r.Exit "reusing the orphan's reason is no reason"
+    $r = & $run @('-Raise', '-Reason', 'split the theme check')
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'moved and renamed passes with a new reason'
+
+    & $setCfg "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' }, @{ Name = 'second'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }"
+    [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'second' -Counts @{ 'a.liquid' = 3 }))
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'a new check beside an unchanged one is a plain adoption (TOO TIGHT guard)'
+    $r = & $run @('-Check', 'second')
+    Assert-Equal 0 $r.Exit '-Check still counts the paths of the ratchets it skips, so demo.json is no orphan'
 } finally {
     $env:CI = $savedCi
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
