@@ -392,6 +392,19 @@ its own: the requester is the reader the label exists for, and they are already 
 `asana-link-pickupcheck` names a linked issue without it at pickup (#2940) -- the card -> issue half
 of what `guard-asana-mirror` holds the other way.
 
+**A ticket carrying several subjects still gets exactly one issue that owns it** (#5101). Step 1's
+*one subject per issue* and this path's *one issue per ticket* meet here, and the ticket wins on the
+marker: the requester hears back once, through one closed message and one card, and
+`build-golive-block` refuses `-Post` while a second open issue carries the same task. So choose one:
+
+- **one issue with a checklist**, one line per subject, where they ship together; or
+- **one owning issue plus siblings**, where they ship apart: only the owner carries
+  `<!-- asana-task: <gid> -->` and the `Tracked on GitHub:` line, and each sibling is filed with no
+  task marker and the line `Part of #<owner>`. The owner closes last, once every sibling is done.
+
+Measured in a store repo on December 14, 2026: two subjects from one comment were filed as two issues
+with the same marker, and the clash surfaced only at the go-live block, after both were built.
+
 **But the colleague's task need not be on this board at all** (#2699). A ticket filed in another
 project -- `SEO`, a workload overview -- is not a member of the project `Get-AsanaProjectGid` names, so
 there is no card here to move, and the two custom-field writes above are refused (`Custom field with ID

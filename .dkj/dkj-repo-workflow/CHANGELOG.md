@@ -2,7 +2,57 @@
 
 ## [Unreleased]
 
-**2 / 4 minor entries** <!-- pending-tally -->
+**3 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5101-asana-ticket-two-subjects · 20261214-135837Z
+
+`report-issue` and `asana-intake` now say what to do with an Asana ticket that carries several
+subjects: one issue owns the ticket, holding the subjects as a checklist or as siblings filed without
+the task marker. Before this, a session followed *one subject per issue*, linked two issues to one
+task, and found the clash only at the go-live block (#5101).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ developer taking in a colleague's ticket with two requests now files it right the first time,
+instead of unlinking an issue and merging branches at the go-live step.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-intake and report-issue: one issue owns an Asana ticket with several subjects
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5103](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5103)
+
+---
+
+### DEPLOY: fix/5100-update-plugins-35b-diagnostics · 20261214-133246Z
+
+When an output assert in `update-plugins.tests.ps1` fails, the suite now prints what the run printed
+instead, once per run. Case 35b went red once on CI with exit 1 and neither of its expected lines, and
+the log could not say which line came in their place (#5100). That dump then showed the cause: an
+unmeasured plugin-update capture (#1931) makes step 2b skip, so the pin scenarios now re-run once when
+that happens.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a test-suite diagnostic that does not reach a plugin user.
+
+**Score:** N/A
+
+#### Pull Request
+
+update-plugins.tests: pin scenarios survive an unmeasured capture, and output asserts print the run on failure
+
+[PR #5102](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5102)
+
+---
 
 ### DEPLOY: feat/5094-sessionstart-owner-lines · 20261214-130837Z
 
