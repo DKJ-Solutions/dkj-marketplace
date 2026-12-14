@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**4 / 9 minor entries** <!-- pending-tally -->
+**5 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5104-sibling-sole-url-not-owner · 20261214-150725Z
+
+A sibling issue that names the owner issue's Asana task only by its URL no longer speaks on that task.
+When such an issue closes, reopens or gains its link, `asana-closed-message` first checks whether
+another issue of the repo carries the task's `asana-task` marker. If one does, it posts nothing, moves
+no card and sets no `result-owed`, so the requester no longer gets a promised result message after the
+real one, and the session no longer opens on a false result-owed `[ERROR]` (#5104). If that check
+cannot be read, the workflow posts as before. A store takes the fix by moving its scripts pin to this
+release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The requester on a split ticket hears the result once, from the issue that owns their task.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-closed-message: a sibling issue citing the owner's task URL is not the task's owner
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5114](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5114)
+
+---
 
 ### DEPLOY: fix/consumers-git-content-allowlist · 20261214-144432Z
 
