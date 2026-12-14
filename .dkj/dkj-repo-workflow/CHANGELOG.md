@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**19 / 23 minor entries** <!-- pending-tally -->
+**20 / 24 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5090-inbox-sweep-task-added-entry · 20261214-094355Z
+
+`inbox-sweep` now writes a *task added* Logbook entry when it creates a task card, the way
+`inbox-sync` already did (#5090): one action Update with the card in `About`, the origin
+`inbox-sweep` (not a session's), the Logbook location, and a trail line on the card. Before, the
+skill named the origin only for an Update that records a mail's fact, so a sweep could skip the entry
+for a new card or log it under a session's origin.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner can now see in the Logbook which cards the inbox sweep made, the same as for cards from
+the inbox sync.
+
+**Score:** 2
+
+#### Pull Request
+
+inbox-sweep writes the task-added Logbook entry for a new card
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5091](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5091)
+
+---
 
 ### DEPLOY: docs/5088-placement-writes-action-log · 20261212-210104Z
 
