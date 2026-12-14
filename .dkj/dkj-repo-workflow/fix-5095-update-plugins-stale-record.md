@@ -20,19 +20,45 @@
 
 ### PLAN
 
+#5095: a project record whose `projectPath` differs from the checkout's path only in letter case is
+left behind by `claude plugin update`, which answers "already at the latest version". Our resolver
+matches case-insensitively and keeps running the old copy. Verified in the code: step 2 counted that
+sentence as current, and step 2b ran `move-scripts-pin` without `-Version`, so the stale copy pinned
+to its own version and printed `[OK]`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Step 2: after the calls, each `update` target's resolved copy (`Get-PluginResolution`) is read
+  against the marketplace clone's `plugin.json` version. An older copy prints a red `[STUCK]` line
+  with the reinstall commands at its own scope, is not counted as already current, and fails the run.
+- [x] Step 2b: `-Version <the clone's bwj release>` goes to `move-scripts-pin`. A resolved copy that
+  differs from the clone is not run, and a `[STUCK]` bwj record skips the step.
+- [x] Skill page: one sentence each at step 2 and step 2b.
 
 ### TEST
 
+- [x] `update-plugins.tests.ps1`: 262 pass, 0 fail. New scenarios 42-46 cover a stuck record, a
+  genuinely current one, `-Version` on the probe and on the move, the refusal on a differing copy, and
+  a stuck bwj record skipping step 2b.
+
 ### DEPLOY: fix/5095-update-plugins-stale-record
 
-**Score:**
+`update-plugins` no longer reports a checkout as current when the CLI's update left its record behind
+(#5095). After the update calls it compares the version this checkout actually runs with the
+marketplace clone's. An older copy gets a red `[STUCK]` line with the reinstall commands, and the run
+fails instead of counting it as "already at the latest version". In a bwj store, step 2b now moves
+the Asana workflows' scripts pin to the clone's release, never to the version of whichever copy of
+`move-scripts-pin` resolved, and it refuses to run a copy that disagrees with the clone. A pin left
+behind under a green line, which kept the fixes of #5058 and #5066 out of a store, is now reported.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A checkout that `update-plugins` cannot actually move is named, together with the commands that move
+it, instead of being reported as current.
+
+**Score:** 3
 
 #### Pull Request
 

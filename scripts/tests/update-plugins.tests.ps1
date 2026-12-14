@@ -355,6 +355,36 @@ function New-Receipt {
     [System.IO.File]::WriteAllText($Path, $body, $Utf8)
 }
 
+function Set-ResolveFixture {
+    <#
+        The clone and the installed copies #5095 reads against each other. $Plugins is name -> @(CloneVersion,
+        InstalledVersion). The marketplace clone gets a marketplace.json and one plugin.json per name; each
+        installed copy lives in the plugin cache with its own plugin.json, and the registry names it for this
+        checkout under a LOWER-CASED projectPath (the measured shape: a path differing only in case).
+    #>
+    param([Parameter(Mandatory = $true)][string]$HomeDir, [Parameter(Mandatory = $true)][string]$RepoDir, [Parameter(Mandatory = $true)][hashtable]$Plugins)
+    $mp = 'ccs-fixture'
+    $clone = Join-Path $HomeDir ".claude\plugins\marketplaces\$mp"
+    New-Item -ItemType Directory -Path (Join-Path $clone '.claude-plugin') -Force | Out-Null
+    $entries = @()
+    $recs = @{}
+    foreach ($n in $Plugins.Keys) {
+        $cv = $Plugins[$n][0]
+        $iv = $Plugins[$n][1]
+        $pd = Join-Path $clone "plugins\$n\.claude-plugin"
+        New-Item -ItemType Directory -Path $pd -Force | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $pd 'plugin.json'), (@{ name = $n; version = $cv } | ConvertTo-Json), $Utf8)
+        $entries += @{ name = $n; source = "./plugins/$n" }
+        $ip = Join-Path $HomeDir ".claude\plugins\cache\$mp\$n\$iv"
+        New-Item -ItemType Directory -Path (Join-Path $ip '.claude-plugin') -Force | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $ip '.claude-plugin\plugin.json'), (@{ name = $n; version = $iv } | ConvertTo-Json), $Utf8)
+        $recs["$n@$mp"] = @( @{ scope = 'project'; projectPath = $RepoDir.ToLowerInvariant(); installPath = $ip; version = $iv } )
+    }
+    [System.IO.File]::WriteAllText((Join-Path $clone '.claude-plugin\marketplace.json'),
+        (@{ name = $mp; plugins = @($entries) } | ConvertTo-Json -Depth 6), $Utf8)
+    Set-InstallRecords -HomeDir $HomeDir -Records $recs
+}
+
 function Invoke-UP {
     <#
         Runs the real script end to end: PATH is prepended with the fixture's own bin dir (so 'claude'
@@ -1071,7 +1101,7 @@ try {
         # answer the way move-scripts-pin does for those states.
         param([string]$Mode, [string]$Version = '9.1.0')
         $wf = '.github/workflows/asana-prio-label.yml'
-        $body = "param([string]`$RepoRoot = '', [switch]`$DryRun)`r`nWrite-Host `"PIN-DOUBLE dry=`$DryRun`"`r`n"
+        $body = "param([string]`$RepoRoot = '', [switch]`$DryRun, [string]`$Version = '')`r`nWrite-Host `"PIN-DOUBLE dry=`$DryRun version=`$Version`"`r`n"
         $body += switch ($Mode) {
             'move'    { "if (`$DryRun) { Write-Host '  [WOULD] $wf -- pin moved, v8.6.0 -> v$Version (abc).'; exit 0 }`r`n[System.IO.File]::AppendAllText((Join-Path `$RepoRoot '$wf'), `"ref: new # v$Version``n`")`r`nWrite-Host '  [MOVED] $wf -- pin moved, v8.6.0 -> v$Version (abc).'`r`nexit 0`r`n" }
             'current' { "Write-Host '  [OK]    $wf -- already pinned to v$Version.'`r`nexit 0`r`n" }
@@ -1232,6 +1262,65 @@ exit 0
     Assert-CleanExit -Run $r -Label '40: -DryRun exit 0'
     Assert-Has   $r 'then step 2b: move-scripts-pin' '40: -DryRun names the step'
     Assert-Lacks $r 'PIN-DOUBLE' '40: -DryRun runs no pin script'
+
+    # --- 42-47. #5095: a CLI sentence is not a move, and the pin target is the clone's release -------------
+    Write-Host "42. the CLI says 'already at the latest version' but the resolved record is older than the clone" -ForegroundColor Cyan
+    $c = New-Case 'stuck'
+    New-ClaudeShim -BinDir $c.Bin -CurrentNeedle 'plugin update'
+    New-Receipt -Path $c.Receipt
+    Set-Enabled -RepoDir $c.Repo -Ids @($ID1)
+    Set-ResolveFixture -HomeDir $c.Home -RepoDir $c.Repo -Plugins @{ 'dkj-specialists-alpha' = @('9.1.0', '9.0.0') }
+    $r = Invoke-UP -Repo $c.Repo -UserHome $c.Home -BinDir $c.Bin -ReceiptPath $c.Receipt
+    Assert-Equal 1 $r.Code '42: exit 1'
+    Assert-Has $r "[STUCK] $ID1" '42: a [STUCK] line names the plugin'
+    Assert-Has $r 'this checkout resolves v9.0.0, the marketplace clone holds v9.1.0' '42: both versions are named'
+    Assert-Has $r 'differs from this checkout''s path only in letter case' '42: the measured cause is named'
+    Assert-Has $r "claude plugin uninstall $ID1 --scope project" '42: the manual fix names the uninstall'
+    Assert-Has $r "claude plugin install $ID1 --scope project" '42: ...and the reinstall'
+    Assert-Has $r '1 plugin record(s) still behind the clone after the update' '42: the red summary names it'
+    Assert-Lacks $r 'already at the latest version, 0 failed' '42: it is not counted as already current'
+
+    Write-Host "43. a genuinely current plugin is still counted as already current" -ForegroundColor Cyan
+    $c = New-Case 'notstuck'
+    New-ClaudeShim -BinDir $c.Bin -CurrentNeedle 'plugin update'
+    New-Receipt -Path $c.Receipt
+    Set-Enabled -RepoDir $c.Repo -Ids @($ID1)
+    Set-ResolveFixture -HomeDir $c.Home -RepoDir $c.Repo -Plugins @{ 'dkj-specialists-alpha' = @('9.1.0', '9.1.0') }
+    $r = Invoke-UP -Repo $c.Repo -UserHome $c.Home -BinDir $c.Bin -ReceiptPath $c.Receipt
+    Assert-CleanExit -Run $r -Label '43: exit 0'
+    Assert-Lacks $r '[STUCK]' '43: no [STUCK] line'
+    Assert-Summary $r '1 already at the latest version' '43: counted as already current'
+
+    # Steps 44-47 reuse the pin store (a clean trunk on main, origin a BWJ-Development URL).
+    $IDBW = 'dkj-repo-workflow-bwj'
+    Write-Host "44. step 2b passes the clone's bwj version as -Version, to the probe and to the real move" -ForegroundColor Cyan
+    Set-ResolveFixture -HomeDir $pinHome -RepoDir $pinCo -Plugins @{ 'dkj-specialists-alpha' = @('9.5.0', '9.5.0'); $IDBW = @('9.5.0', '9.5.0') }
+    Set-PinDouble -Mode 'move' -Version '9.5.0'
+    Set-ShipDouble
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '44: exit 0'
+    Assert-Has   $r 'PIN-DOUBLE dry=True version=9.5.0' '44: the -DryRun probe got -Version 9.5.0'
+    Assert-Has   $r 'PIN-DOUBLE dry=False version=9.5.0' '44: the real move got -Version 9.5.0'
+    Assert-Has   $r 'NEWBRANCH-DOUBLE fix/asana-scripts-pin-9-5-0' '44: the branch carries the clone release'
+
+    Write-Host "45. step 2b refuses a resolved bwj copy that differs from the clone" -ForegroundColor Cyan
+    Set-ResolveFixture -HomeDir $pinHome -RepoDir $pinCo -Plugins @{ 'dkj-specialists-alpha' = @('9.5.0', '9.5.0'); $IDBW = @('9.5.0', '9.6.0') }
+    Set-PinDouble -Mode 'move' -Version '9.6.0'
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '45: exit 0 -- a refusal is a warning'
+    Assert-Has   $r 'step 2b does not run a stale copy of move-scripts-pin (#5095)' '45: the refusal names the reason'
+    Assert-Has   $r 'resolves dkj-repo-workflow-bwj v9.6.0 but the marketplace clone holds v9.5.0' '45: both versions are named'
+    Assert-Lacks $r 'PIN-DOUBLE' '45: no pin script ran'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '45: nothing was written'
+    Assert-Summary $r 'the Asana scripts pin not judged (see step 2b)' '45: the summary says it was not judged'
+
+    Write-Host "46. a bwj record flagged [STUCK] skips step 2b" -ForegroundColor Cyan
+    Set-ResolveFixture -HomeDir $pinHome -RepoDir $pinCo -Plugins @{ 'dkj-specialists-alpha' = @('9.5.0', '9.5.0'); $IDBW = @('9.5.0', '9.4.0') }
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '46: exit 1'
+    Assert-Has   $r "[STUCK] $IDB" '46: bwj is flagged [STUCK]'
+    Assert-Has   $r 'the installed dkj-repo-workflow-bwj is stuck behind the clone' '46: step 2b says it skipped, once'
+    Assert-Lacks $r 'PIN-DOUBLE' '46: no pin script ran'
 }
 finally {
     if (Test-Path -LiteralPath $Fixture) { Remove-Item -Recurse -Force -LiteralPath $Fixture -ErrorAction SilentlyContinue }
