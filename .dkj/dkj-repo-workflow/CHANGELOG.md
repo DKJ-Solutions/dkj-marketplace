@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**0 / 2 patch entries** <!-- pending-tally -->
+**1 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5095-update-plugins-stale-record · 20261214-115809Z
+
+`update-plugins` no longer reports a checkout as current when the CLI's update left its record behind
+(#5095). After the update calls it compares the version this checkout actually runs with the
+marketplace clone's. An older copy gets a red `[STUCK]` line with the reinstall commands, and the run
+fails instead of counting it as "already at the latest version". In a bwj store, step 2b now moves
+the Asana workflows' scripts pin to the clone's release, never to the version of whichever copy of
+`move-scripts-pin` resolved, and it refuses to run a copy that disagrees with the clone. A pin left
+behind under a green line, which kept the fixes of #5058 and #5066 out of a store, is now reported.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A checkout that `update-plugins` cannot actually move is named, together with the commands that move
+it, instead of being reported as current.
+
+**Score:** 3
+
+#### Pull Request
+
+update-plugins: a record the CLI's update leaves behind the clone is reported, and step 2b pins to the clone's release
+
+Plugins: dkj-repo-workflow
+
+[PR #5099](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5099)
+
+---
 
 ### DEPLOY: fix/5096-dev-preview-fixture-admin-assert · 20261214-105853Z
 
