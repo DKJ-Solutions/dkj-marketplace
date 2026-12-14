@@ -20,19 +20,51 @@
 
 ### PLAN
 
+#5096: the fixture in `scripts/tests/dev-preview-sessionstart.tests.ps1` wrote
+`scripts\dashboard\session-start-snapshot.json` into a temp repo whose `scripts\dashboard\` it never
+created, so the suite ended early on a `DirectoryNotFoundException`. Repairing it reveals an assert that
+had not run: `the Admin links the product, and carries no setup cards`.
+
+Which half failed, measured: the link half. Admin's home page has listed its links as a
+`.table--dense` row since #3830 (`Format-AdminLinkTableHtml`), not as a `menu-item` card, so the
+assert still looked for markup the page no longer draws. The page itself is right: the product row
+renders as `<tr><td class="col-start"><a href="http://localhost:<port>/index.html">Product</a>`, and the
+setup cards are absent in product mode.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Create `scripts\dashboard\` before the fixture writes the snapshot (one `New-Item -Force`).
+- [x] Hold the assert to the row Admin draws since #3830, in the form `dev-pages.tests.ps1` already
+  asserts it.
 
 ### TEST
 
+- [x] `dev-preview-sessionstart.tests.ps1` standalone: before the repair it ended on the exception
+  (the issue: `390 passed, 0 failed`, then the throw); with the fixture alone it ran to the end,
+  `449 passed, 1 failed`; with the assert held to the table row, `450 passed, 0 failed`, exit 0.
+- [~] Whether the gate counted the aborted run as green: not measured. `Invoke-TestSuiteGate` judges a
+  suite on its exit code alone, and an uncaught exception under `powershell -File` exits 1, so it most
+  likely read red, which would make the suite's own `0 failed` line the only thing that misled.
+
 ### DEPLOY: fix/5096-dev-preview-fixture-admin-assert
 
-**Score:**
+`dev-preview-sessionstart.tests.ps1` runs to its end again (#5096). Its fixture had stopped creating the
+folder it writes the session-start snapshot into, so the suite ended partway, and the asserts after that
+point never ran. Repairing the fixture showed one of them was stale: it looked for Admin's product link as a
+`menu-item` card, a form Admin's home page has not used since #3830. It now asserts the table row the page
+actually draws. Admin itself did not change.
+
+Tier 1, because it prevents a failure that has not yet reached anyone: a regression in Admin's home page
+or the session-start snapshot cards would have passed unseen, because the asserts that guard them were
+not running.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A test-only change inside this repo; nothing a consumer runs changes.
+
+**Score:** N/A
 
 #### Pull Request
 
