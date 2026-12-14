@@ -31,8 +31,8 @@
     first token (after '&' or '.') is ship-pr.ps1 / open-pr.ps1 -- by its leaf name, a path with spaces
     in quotes included -- or is powershell / pwsh whose arguments reach one of those leaves, with or
     without -File. A mention (a commit message, a grep, reading the file, 'ship-pr.ps1.bak') is not a
-    ship. After the script, '-GatesOnly' (no PR, no merge: not a ship), '-NoResolves' and '-Resolves
-    <list>' count only as BARE tokens: the same text inside a quoted string, or after a '#', is a value.
+    ship. After the script, '-GatesOnly' (no PR, no merge: not a ship), '-NoMerge', '-NoResolves' and
+    '-Resolves <list>' count only as BARE tokens: the same text inside a quoted string, or after a '#', is a value.
 
     Pure ASCII (repo convention for .ps1). Tested by scripts/tests/guard-stale-paste-block.tests.ps1 in
     the source repo -- change one, run the other.
@@ -97,12 +97,15 @@ function Get-ShipPrInvocation {
         Resolves (the issue numbers -Resolves names, distinct, at most 20, in order) and NoResolves ($true
         where -NoResolves is passed, the declared "this PR closes no issue"). Where several segments ship,
         every one's numbers are returned together. See the file header for what is, and is not, read.
+        Merges (#5122) is $true where a segment runs ship-pr.ps1 without -NoMerge: the run that can merge,
+        where open-pr.ps1 and 'ship-pr -NoMerge' only open the pull request.
     #>
     param([AllowEmptyString()][string]$Command = '')
 
     $leaf = '(?i)\A(?:ship-pr|open-pr)\.ps1\z'
     $found      = $false
     $noResolves = $false
+    $merges     = $false
     $numbers    = New-Object System.Collections.Generic.List[int]
     foreach ($segment in @(ConvertTo-ShellSegments -Command $Command)) {
         $tok = @($segment)
@@ -123,11 +126,13 @@ function Get-ShipPrInvocation {
         if ($scriptAt -lt 0) { continue }
 
         $gatesOnly = $false
+        $noMerge   = $false
         $seg = New-Object System.Collections.Generic.List[int]
         for ($k = $scriptAt + 1; $k -lt $tok.Count; $k++) {
             if ($tok[$k].Quoted) { continue }
             $t = $tok[$k].Text
             if ($t -match '(?i)\A-GatesOnly(?::.*)?\z') { $gatesOnly = $true; continue }
+            if ($t -match '(?i)\A-NoMerge(?::.*)?\z') { $noMerge = $true; continue }
             if ($t -match '(?i)\A-NoResolves(?::.*)?\z') { $noResolves = $true; continue }
             if ($t -match '(?i)\A-Resolves(?:[:=](.*))?\z') {
                 $value = $Matches[1]
@@ -140,10 +145,11 @@ function Get-ShipPrInvocation {
         }
         if ($gatesOnly) { continue }
         $found = $true
+        if (-not $noMerge -and ($tok[$scriptAt].Text -split '[\\/]')[-1] -match '(?i)\Aship-pr\.ps1\z') { $merges = $true }
         foreach ($n in $seg) { if (-not $numbers.Contains($n) -and $numbers.Count -lt 20) { $numbers.Add($n) } }
     }
     if (-not $found) { return $null }
-    return [pscustomobject]@{ Resolves = @($numbers); NoResolves = $noResolves }
+    return [pscustomobject]@{ Resolves = @($numbers); NoResolves = $noResolves; Merges = $merges }
 }
 
 function ConvertTo-IssueCloseTarget {

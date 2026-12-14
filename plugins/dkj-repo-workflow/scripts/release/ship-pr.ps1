@@ -4139,7 +4139,7 @@ for CI, and GitHub closes whatever the PR body says AT THE MERGE.
 
 Strip the closing line from the PR body (gh pr edit $pr --body-file <file>), because GitHub reads the body
 it has at merge time; -NoResolves does not remove a keyword already published. For an Asana-linked issue
-the session closes it by hand after the go-live block. Then re-run ship-pr.
+the session posts the go-live block before the merge, and the asana-closed-message workflow closes it after (#5122). Then re-run ship-pr.
 "@
                 exit 1
             }

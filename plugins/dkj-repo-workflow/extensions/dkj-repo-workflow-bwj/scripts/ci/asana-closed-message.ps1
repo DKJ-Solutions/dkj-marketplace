@@ -276,9 +276,16 @@ param(
     [string]$StateReason = '',
     # The event: a close, a reopen, or -- since #5093 -- 'linked': an issue that is OPEN gained its
     # asana-task marker (the workflow maps an 'opened' with a marker, and an edit that adds one to an open
-    # issue, to it).
-    [ValidateSet('closed', 'reopened', 'linked')]
+    # issue, to it). And since #5122 'merged': a pull request merged, and where it shipped with
+    # -NoResolves for the issue its branch is cut for, this run closes that issue (Invoke-MergedClose) and
+    # then carries on as its completed close. -IssueRef names the repo with '#0' then; the number comes
+    # from -HeadRef.
+    [ValidateSet('closed', 'reopened', 'linked', 'merged')]
     [string]$Event = 'closed',
+    # Only for 'merged' (#5122): the pull request's head branch and body, read from the environment like
+    # the issue body.
+    [string]$HeadRef = $env:PR_HEAD_REF,
+    [string]$PullBody = $env:PR_BODY,
     # The issue's label names as a JSON array (#2902): read only on a close as not planned, where
     # an awaiting-* label makes it the on-hold message (#3494). Empty from a workflow copied before #2902, which
     # leaves a not-planned close silent as it was.
@@ -2088,7 +2095,114 @@ function Invoke-LinkedWrites {
     if ($unread.Count -gt 0) { throw "Asana task $Gid could not be fully read ($($unread -join ' and ')), so the writes that depend on it were skipped; re-run the workflow." }
 }
 
+function Get-MergedCloseIssueNumber {
+    <#
+        Pure (#5122): the issue a merged pull request leaves for this run to close -- the number in its head
+        branch '<prefix>/<n>-' (closed-message-sessioncheck's FINDING 5 reads the same number), but only
+        where the body declares '<!-- resolves: none -->'. A pull request that closes its issue itself
+        ('Closes #n') leaves nothing, and neither does a branch that names no issue. 0 means nothing.
+    #>
+    param(
+        [AllowEmptyString()][string]$HeadRef = '',
+        [AllowEmptyString()][string]$PullBody = ''
+    )
+    if ([string]$PullBody -notmatch '<!--\s*resolves:\s*none\s*-->') { return 0 }
+    if ([string]$HeadRef -match '\A[^/\s]+/(\d{1,9})-') { return [int]$Matches[1] }
+    return 0
+}
+
+function Select-MergedCloseVerdict {
+    <#
+        Pure (#5122): whether this run closes the issue a merged -NoResolves pull request was cut for, as
+        Close and Why. It closes only an issue that is OPEN, links an Asana task, has no other OPEN pull
+        request cut for it (that one still changes code, the session check's own exception), and carries
+        a trusted go-live block for THIS round ('not-reopened' or 'fresh'). Anything else is left open
+        and said: a missing block keeps the session check's [ERROR], which is where it gets written.
+    #>
+    param(
+        [AllowEmptyString()][string]$State = '',
+        [bool]$IsPull = $false,
+        [bool]$HasTask = $false,
+        [bool]$OtherOpenPull = $false,
+        [AllowEmptyString()][string]$BlockVerdict = ''
+    )
+    $no = { param($why) [pscustomobject]@{ Close = $false; Why = $why } }
+    if ($IsPull) { return (& $no 'that number is a pull request, not an issue') }
+    if (([string]$State).ToLowerInvariant() -ne 'open') { return (& $no 'the issue is not open') }
+    if (-not $HasTask) { return (& $no 'the issue links no single Asana task, so nothing waits on its close here') }
+    if ($OtherOpenPull) { return (& $no 'another open pull request is cut for the issue and still changes code for it') }
+    switch ($BlockVerdict) {
+        'not-reopened' { return [pscustomobject]@{ Close = $true; Why = 'it carries its go-live block' } }
+        'fresh'        { return [pscustomobject]@{ Close = $true; Why = 'it carries a go-live block for this round' } }
+        'none'         { return (& $no 'it carries no go-live block from a trusted author; post one (the golive-block skill) and close it as completed') }
+        'stale'        { return (& $no 'its only go-live block is from before its last reopen; post this round''s block and close it as completed') }
+    }
+    return (& $no 'its go-live block could not be judged; check it and close the issue by hand')
+}
+
+function Invoke-MergedClose {
+    <#
+        The 'merged' run (#5122): closes the issue a merged -NoResolves pull request was cut for, where
+        Select-MergedCloseVerdict allows it, and points this run's issue variables at it so Invoke-Main
+        carries on as its completed close. A close by the workflow's own token starts no other workflow
+        run, so the closed message is posted HERE, once -- never twice. $true where the close was made.
+        Every read that fails leaves the issue open and says why; it never closes on a guess.
+    #>
+    $n = Get-MergedCloseIssueNumber -HeadRef $HeadRef -PullBody $PullBody
+    if ($n -le 0) { Write-Host 'The merged pull request closes its issue itself, or names none: nothing to close.'; return $false }
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#') { throw "IssueRef '$IssueRef' does not name the repo as 'owner/repo#0'." }
+    $nwo = "$($Matches[1])/$($Matches[2])"
+    $ref = "$nwo#$n"
+
+    $read = Invoke-GhCapture -GhArgs @('api', "repos/$nwo/issues/$n")
+    if ($read.ExitCode -ne 0) { Write-Host "$ref was NOT closed: it could not be read (gh exited $($read.ExitCode): $($read.Error))."; return $false }
+    try { $issue = ConvertFrom-Json -InputObject (@($read.Out) -join "`n") } catch { Write-Host "$ref was NOT closed: the issue did not parse."; return $false }
+    $isPull = [bool]$issue.PSObject.Properties['pull_request'] -and $null -ne $issue.pull_request
+    $body = [string]$issue.body
+    $hasTask = [bool](Resolve-AsanaTaskRef -IssueBody $body).Gid
+
+    $other = $false
+    if (-not $isPull -and [string]$issue.state -eq 'open' -and $hasTask) {
+        $pulls = Invoke-GhCapture -GhArgs @('api', "repos/$nwo/pulls?state=open&per_page=100", '--paginate', '--jq', '.[].head.ref')
+        if ($pulls.ExitCode -ne 0) { Write-Host "$ref was NOT closed: the open pull requests could not be read (gh exited $($pulls.ExitCode): $($pulls.Error))."; return $false }
+        foreach ($h in @($pulls.Out)) { if ([string]$h -match '\A[^/\s]+/(\d{1,9})-' -and [int]$Matches[1] -eq $n) { $other = $true } }
+    }
+
+    $verdict = ''
+    if (-not $isPull -and [string]$issue.state -eq 'open' -and $hasTask -and -not $other) {
+        $comments = Read-IssueComments -IssueRef $ref
+        if (-not $comments.Ok) { Write-Host "$ref was NOT closed: its comments could not be read (gh exited $($comments.ExitCode): $($comments.Error))."; return $false }
+        $permissions = @{}
+        foreach ($login in (Get-PermissionCheckLogins -Comments $comments.Comments)) {
+            $perm = Read-CollaboratorPermission -IssueRef $ref -Login $login
+            $permissions[$login] = if ($perm.Ok) { $perm.Permission } else { $null }
+        }
+        $trusted = Select-TrustedCommentBodies -Comments $comments.Comments -Permissions $permissions
+        $verdict = Get-AsanaPasteBlockVerdict -Comments $trusted.Comments -LastReopenedAt $null
+        if ($verdict -ne 'none') {
+            $reopen = Read-LastReopen -IssueRef $ref
+            $verdict = if ($reopen.Ok) { Get-AsanaPasteBlockVerdict -Comments $trusted.Comments -LastReopenedAt $reopen.LastReopenedAt } else { 'unknown' }
+        }
+    }
+
+    $choice = Select-MergedCloseVerdict -State ([string]$issue.state) -IsPull $isPull -HasTask $hasTask -OtherOpenPull $other -BlockVerdict $verdict
+    if (-not $choice.Close) { Write-Host "$ref was NOT closed: $($choice.Why)."; return $false }
+
+    $close = Invoke-GhCapture -GhArgs @('api', '-X', 'PATCH', "repos/$nwo/issues/$n", '-f', 'state=closed', '-f', 'state_reason=completed', '--jq', '.state')
+    if ($close.ExitCode -ne 0) { throw "$ref could not be closed (gh exited $($close.ExitCode): $($close.Error))." }
+    Write-Host "$ref was closed as completed after its pull request merged: $($choice.Why) (#5122)."
+
+    $script:IssueRef       = $ref
+    $script:IssueBody      = $body
+    $script:StateReason    = 'completed'
+    $script:Event          = 'closed'
+    $script:IssueLabels    = (ConvertTo-Json -InputObject @(@($issue.labels) | ForEach-Object { [string]$_.name }) -Compress)
+    $script:IssueAssignees = (ConvertTo-Json -InputObject @(@($issue.assignees) | ForEach-Object { [string]$_.login }) -Compress)
+    return $true
+}
+
 function Invoke-Main {
+    if ($Event -eq 'merged' -and -not (Invoke-MergedClose)) { return }
     if ($IssueRef -notmatch '\A[^\s#/]+/[^\s#/]+#[0-9]+\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
     $decision = Get-ClosedMessageDecision -StateReason $StateReason -IssueBody $IssueBody -Event $Event `
         -Labels (ConvertFrom-IssueLabelList -Text $IssueLabels)

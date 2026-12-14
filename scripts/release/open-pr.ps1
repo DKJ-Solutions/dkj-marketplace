@@ -1544,7 +1544,7 @@ resolves gate: this repo declares that the issue(s) below must NOT be closed by 
 $exemptLines
 
 Pick one:
-  -NoResolves   -- ship citing the issue as context, and close it by hand once the handover is on it
+  -NoResolves   -- ship citing the issue as context; post its go-live block before the merge; asana-closed-message closes it after (#5122)
   -Resolves with only the OTHER numbers, where this run declared several and just some are listed above:
                 the rest still close at the merge, and these are reported as mentioned-but-undeclared
   or, if the issue is not actually mirrored, take the matched text out of its body and run this again
