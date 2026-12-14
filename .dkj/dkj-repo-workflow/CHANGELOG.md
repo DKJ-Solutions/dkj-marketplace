@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**10 / 17 minor entries** <!-- pending-tally -->
+**11 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5129-ratchet-moved-baseline · 20261214-221856Z
+
+Moving a quality ratchet's `Baseline` path in `Get-QualityRatchets` no longer gets a hand-raised ceiling past the gate. Where the trunk has no baseline at the new path, `check-quality-ratchet.ps1` finds the trunk's baselines by content and holds the ratchet against the trunk baseline that carries the same check name; a new baseline beside a trunk baseline whose check name no ratchet carries any more (a check moved and renamed) passes only with a new `-Raise -Reason` ([#5129](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5129)).
+
+Closes the other half of the loophole #5125 began to close; no repo had adopted a ratchet yet, and it only matters to someone who tries to loosen a ceiling by moving its file.
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer that adopts the ratchet can move its baseline file freely; only a loosening that comes with it needs a reason.
+**Score:** 1
+
+#### Pull Request
+
+A moved ratchet baseline is compared with the trunk's old file
+
+Plugins: dkj-repo-workflow
+
+[PR #5132](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5132)
+
+---
 
 ### DEPLOY: feat/5125-ratchet-raise-marker · 20261214-214035Z
 
