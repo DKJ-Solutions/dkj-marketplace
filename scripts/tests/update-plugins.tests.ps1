@@ -1155,8 +1155,26 @@ exit 0
                    '-PinScriptOverride', (Join-Path $pinDbl 'pin.ps1'),
                    '-NewBranchScriptOverride', (Join-Path $pinDbl 'new-branch.ps1'),
                    '-ShipScriptOverride', (Join-Path $pinDbl 'ship.ps1')) + $Extra
-            $run = Invoke-NativeCapture -FilePath 'powershell' -Arguments $a -Utf8
-            $joined = ($run.Output | ForEach-Object { "$_" }) -join "`n"
+            <#
+                ONE RE-RUN, AND ONLY FOR A RUN WHOSE STEP 2B NEVER RAN BECAUSE OF #1931 (#5100). An
+                unmeasured plugin-update capture counts as a failed update, so step 2b prints "skipped --
+                a plugin update above failed" and returns before it reads or writes anything
+                (update-plugins.ps1, the $updateFailures guard). Every assert in 34-47 is about what step
+                2b did, so that run is red by construction -- and the scenarios chain (35-35d need the
+                branch 34 cuts), so a substitute assert in the style of Assert-Summary would only move the
+                red one scenario down. Measured on PR #5102: 35d and 38 red in one CI run, both printing
+                the marker and the skip line. The re-run starts from the same fixture state because the
+                skipped run changed none of it, and it is an independent draw of the 2.8% race -- not the
+                capture re-read native-capture-lib declines to retry. A second unmeasured run is returned
+                as it is, and its asserts fail.
+            #>
+            for ($attempt = 1; $attempt -le 2; $attempt++) {
+                $run = Invoke-NativeCapture -FilePath 'powershell' -Arguments $a -Utf8
+                $joined = ($run.Output | ForEach-Object { "$_" }) -join "`n"
+                $unmeasuredSkip = ($joined -match 'no measurable exit code') -and ($joined -match 'skipped -- a plugin update above failed')
+                if (-not $unmeasuredSkip -or $attempt -eq 2) { break }
+                Write-Host "  [RE-RUN] a plugin-update capture had no measurable exit code (#1931), so step 2b never ran -- running the scenario once more (#5100)" -ForegroundColor Yellow
+            }
             return [pscustomobject]@{ Code = $run.ExitCode; Text = $joined; Squish = ($joined -replace '\s', '') }
         } finally {
             $env:PATH = $prevPath

@@ -24,19 +24,29 @@
 cause. The cause itself (inferred: a late `gh` double under the parallel gate) is not repaired here,
 because it was never measured; this branch makes it measurable.
 
+The first CI run with the dump measured the cause, and it was not `gh`: 35d and 38 went red with a
+plugin-update capture that had no measurable exit code (#1931). `update-plugins.ps1` counts that as a
+failed update, so step 2b skipped before doing anything, and every pin-scenario assert was red by
+construction. The scenarios chain (35-35d need 34's branch), so the fix is one re-run inside
+`Invoke-UPPin`, only for a run that shows both the marker and the step-2b skip line.
+
 ### CREATE
 
 - [x] `Assert-Has` and `Assert-Lacks` in `scripts/tests/update-plugins.tests.ps1` print the run's captured output on failure, once per run (`Write-RunOutputOnce`), for every scenario in the suite and not only 35x.
+- [x] `Invoke-UPPin` re-runs a pin scenario once when step 2b was skipped because of an unmeasured capture (#1931), and returns a second unmeasured run as it is.
 
 ### TEST
 
 - [x] The suite's own gate run through `ship-pr`; a passing run prints nothing new, because the dump fires only on a failed assert.
+- [x] Standalone run of `update-plugins.tests.ps1` after the re-run: 262 pass, 0 fail. The re-run path fires only on a #1931 draw, which this run did not hit.
 
 ### DEPLOY: fix/5100-update-plugins-35b-diagnostics
 
 When an output assert in `update-plugins.tests.ps1` fails, the suite now prints what the run printed
 instead, once per run. Case 35b went red once on CI with exit 1 and neither of its expected lines, and
-the log could not say which line came in their place (#5100).
+the log could not say which line came in their place (#5100). That dump then showed the cause: an
+unmeasured plugin-update capture (#1931) makes step 2b skip, so the pin scenarios now re-run once when
+that happens.
 
 **Score:** 1
 
@@ -48,4 +58,4 @@ N/A: a test-suite diagnostic that does not reach a plugin user.
 
 #### Pull Request
 
-update-plugins.tests 35x asserts print the run's output when they fail
+update-plugins.tests: pin scenarios survive an unmeasured capture, and output asserts print the run on failure
