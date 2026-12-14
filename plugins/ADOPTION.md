@@ -675,7 +675,8 @@ so a centrally published install does not cover it.
 **One of the questions Part 2 leaves open for you is whether a quality ratchet holds your product**
 (`Get-QualityRatchets`, #5115). It is a `decide` seam, so `script-contract-sessioncheck` lists it as
 unanswered until you define it. If you have a check with countable findings (theme-check warnings, a
-design-token lint, an accessibility scan), declare it, and from then on no file may gain findings. If you
+design-token lint, an accessibility scan), declare it and record its baseline with `-Record`, and from
+then on no file may gain findings. If you
 have none, `return @()` answers the question. The seam, the count format and the `-Record` that adopts it
 are on [`CONTRIBUTING-portable.md`](dkj-repo-workflow/CONTRIBUTING-portable.md); your CI needs one step that
 runs `check-quality-ratchet.ps1` beside your lint script.

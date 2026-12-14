@@ -36,8 +36,13 @@ that may only go down, enforced by the existing lint gate rather than a new one.
 
 ### TEST
 
-- [x] `scripts/tests/quality-ratchet.tests.ps1`: 47 asserts covering both ways a ratchet can fail (too loose,
+- [x] `scripts/tests/quality-ratchet.tests.ps1`: 58 asserts covering both ways a ratchet can fail (too loose,
   too tight), run end to end against a fixture repo
+- [x] Review fixes. Only an exit in `ExitCodes` (default 0) counts as a measurement, so a counter that dies
+  halfway is no longer read as a fall. A malformed baseline is reported as unreadable instead of throwing.
+  Paths compare ordinally and absolute paths are refused. The ratchet also runs where the repo has no lint
+  script, and fails closed when the script is missing. The repo root reaches the child through the
+  environment, not the command text. A hand-raised baseline in a PR is filed as #5125.
 
 ### DEPLOY: feat/5115-quality-ratchet
 

@@ -47,8 +47,10 @@ Assert-Equal 4 $p.Counts['a.liquid'] 'a path named twice is summed'
 Assert-Equal 2 $p.Counts['b/c.liquid'] "backslashes become '/' and a leading './' is dropped"
 Assert-True (-not $p.Counts.ContainsKey('z.liquid')) 'a zero count is kept out'
 Assert-Equal 0 @($p.Bad).Count 'blank lines are not bad lines'
-$p = ConvertFrom-RatchetOutput -Lines @('no tab here', "x${tab}-1", "${tab}5", "x${tab}1.5")
-Assert-Equal 4 @($p.Bad).Count 'a line without a tab, a negative, a missing path and a fraction are all bad'
+$p = ConvertFrom-RatchetOutput -Lines @('no tab here', "x${tab}-1", "${tab}5", "x${tab}1.5", "C:\repo\a.liquid${tab}1", "/abs/a.liquid${tab}1")
+Assert-Equal 6 @($p.Bad).Count 'a line without a tab, a negative, a missing path, a fraction and two absolute paths are all bad'
+$p = ConvertFrom-RatchetOutput -Lines @("A.liquid${tab}1", "a.liquid${tab}2")
+Assert-Equal 2 $p.Counts.Count 'paths differing only in case stay two files (ordinal)'
 
 Write-Host 'Compare-RatchetCounts' -ForegroundColor Cyan
 $rows = @(Compare-RatchetCounts -Baseline @{ 'a' = 3; 'b' = 2; 'gone' = 1 } -Current @{ 'a' = 4; 'b' = 1; 'new' = 1 })
@@ -87,6 +89,20 @@ try {
     Assert-True ([bool](Read-RatchetBaseline -Path $f).Unreadable) 'a newer schema is unreadable, not empty'
     [System.IO.File]::WriteAllText($f, 'not json')
     Assert-True ([bool](Read-RatchetBaseline -Path $f).Unreadable) 'bad JSON is unreadable, not empty'
+    foreach ($case in @(
+        @{ Text = ''; Why = 'an empty file' },
+        @{ Text = 'null'; Why = 'a literal null' },
+        @{ Text = '[1]'; Why = 'a JSON array' },
+        @{ Text = '{ "schema": "x" }'; Why = 'a schema that is not a number' },
+        @{ Text = '{ "schema": 1, "files": [] }'; Why = "a 'files' array" }
+    )) {
+        [System.IO.File]::WriteAllText($f, $case.Text)
+        $got = $null
+        try { $got = Read-RatchetBaseline -Path $f } catch { $got = $null }
+        Assert-True ($null -ne $got -and [bool]$got.Unreadable) "$($case.Why) is unreadable, never a throw"
+    }
+    [System.IO.File]::WriteAllText($f, $text)
+    Assert-True ([bool](Read-RatchetBaseline -Path $f -Check 'other').Unreadable) "a baseline written for another check is unreadable"
 
     Write-Host 'Get-QualityRatchetSpecs' -ForegroundColor Cyan
     $s = Get-QualityRatchetSpecs
@@ -97,11 +113,14 @@ try {
         @{ Name = 'bad name!'; Command = 'x'; Baseline = 'q.json' },
         @{ Name = 'ok'; Command = 'x'; Baseline = 'q2.json' },
         @{ Name = 'out'; Command = 'x'; Baseline = '../out.json' },
-        @{ Name = 'nocmd'; Command = ''; Baseline = 'q3.json' }
+        @{ Name = 'nocmd'; Command = ''; Baseline = 'q3.json' },
+        @{ Name = 'shared'; Command = 'x'; Baseline = 'q/ok.json' },
+        @{ Name = 'codes'; Command = 'x'; Baseline = 'q4.json'; ExitCodes = @('one') }
     ) }
     $s = Get-QualityRatchetSpecs
     Assert-Equal 1 @($s.Specs).Count 'only the valid entry becomes a spec'
-    Assert-Equal 4 @($s.Errors).Count 'a bad name, a duplicate, a path outside the repo and a missing command are each an error'
+    Assert-Equal 6 @($s.Errors).Count 'a bad name, a duplicate, a path outside the repo, a missing command, a shared baseline and bad ExitCodes are each an error'
+    Assert-Equal '0' (@($s.Specs)[0].ExitCodes -join ',') 'ExitCodes defaults to 0 alone'
     Remove-Item Function:\Get-QualityRatchets
 
     Write-Host 'check-quality-ratchet.ps1 end to end' -ForegroundColor Cyan
@@ -160,7 +179,15 @@ try {
         "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = ('Get-Content counts.txt' + [char]10 + 'exit 1'); Baseline = '.dkj/quality/demo.json' } ) }`n")
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}1`n")
     $r = & $run
-    Assert-Equal 0 $r.Exit "a command that printed counts is judged on them, not on its exit code"
+    Assert-Equal 1 $r.Exit 'counts followed by an exit outside ExitCodes fail: a counter that died halfway is not a fall (TOO LOOSE guard)'
+    $r = & $run @('-Record')
+    Assert-Equal 1 $r.Exit '-Record refuses that run too, so a partial run is never written down'
+    Assert-Equal 3 (Read-RatchetBaseline -Path (Join-Path $fx '.dkj\quality\demo.json')).Counts['a.liquid'] 'the baseline kept its ceiling'
+
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
+        "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = ('Get-Content counts.txt' + [char]10 + 'exit 1'); Baseline = '.dkj/quality/demo.json'; ExitCodes = @(0, 1) } ) }`n")
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'a tool that exits 1 BECAUSE it found something passes once ExitCodes names 1'
 
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'), "function Get-QualityRatchets { @() }`n")
     $r = & $run

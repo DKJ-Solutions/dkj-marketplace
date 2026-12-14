@@ -114,19 +114,30 @@ if ($specs.Count -eq 0) {
 }
 
 $failed = $false
-$rootLiteral = $repoRoot -replace "'", "''"
+# THE ROOT REACHES THE CHILD THROUGH THE ENVIRONMENT, never interpolated into the command text: PowerShell
+# also ends a single-quoted literal on U+2018..U+201B, so doubling "'" alone let a checkout folder with a
+# typographic apostrophe end the literal early and run the rest of its name (security review, #5115).
+$env:DKJ_QUALITY_RATCHET_ROOT = $repoRoot
+$rootPrefix = [System.IO.Path]::GetFullPath($repoRoot).TrimEnd('\') + '\'
 foreach ($spec in $specs) {
     $label = "quality ratchet '$($spec.Name)'"
-    $baselinePath = Join-Path $repoRoot ($spec.Baseline -replace '/', '\')
+    $baselinePath = [System.IO.Path]::GetFullPath((Join-Path $repoRoot ($spec.Baseline -replace '/', '\')))
+    if (-not $baselinePath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or $baselinePath.Substring($rootPrefix.Length).Contains(':')) {
+        Write-Host "[ERROR] ${label}: the Baseline path does not resolve to a plain file inside the repo." -ForegroundColor Red
+        $failed = $true
+        continue
+    }
 
     # The command runs in a child powershell from the repo root, so its own noise cannot trip this
     # script's error preference and a relative path in it means what its author meant.
-    $cmd = "Set-Location -LiteralPath '$rootLiteral'`n" + $spec.Command
+    $cmd = "Set-Location -LiteralPath `$env:DKJ_QUALITY_RATCHET_ROOT`n" + $spec.Command
     $run = Invoke-NativeCapture -FilePath 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $cmd) -DiscardStderr -TimeoutSeconds 1800
     $parsed = ConvertFrom-RatchetOutput -Lines @($run.Output)
-    $measured = (-not $run.TimedOut) -and (-not $run.ShortRead) -and ($parsed.Counts.Count -gt 0 -or ($run.ExitCode -eq 0))
+    # MEASURED MEANS AN EXIT THE SPEC NAMES (default 0), counts or no counts: a counter that died halfway
+    # prints SOME counts, and reading those as the whole would turn every file it never reached into a fall.
+    $measured = (-not $run.TimedOut) -and (-not $run.ShortRead) -and (Test-NativeExitMeasured -Capture $run) -and (@($spec.ExitCodes) -contains [int]$run.ExitCode)
     if (-not $measured) {
-        Write-Host "[ERROR] ${label}: the command did not measure anything ($(Get-NativeExitLabel -Capture $run)). An unmeasured file is not a clean one, so this fails rather than reading as zero." -ForegroundColor Red
+        Write-Host "[ERROR] ${label}: the command did not complete a measurement ($(Get-NativeExitLabel -Capture $run); measured exits: $(@($spec.ExitCodes) -join ', ')). An unmeasured file is not a clean one, so this fails rather than reading as zero or as a fall." -ForegroundColor Red
         $failed = $true
         continue
     }
@@ -139,7 +150,7 @@ foreach ($spec in $specs) {
     $current = $parsed.Counts
     $total = 0; foreach ($v in $current.Values) { $total += [int]$v }
 
-    $baseline = Read-RatchetBaseline -Path $baselinePath
+    $baseline = Read-RatchetBaseline -Path $baselinePath -Check $spec.Name
     if ($baseline -and $baseline.Unreadable) {
         Write-Host "[ERROR] ${label}: the baseline at $($spec.Baseline) cannot be read: $($baseline.Unreadable). It is not overwritten -- it is the only record of where the repo has been." -ForegroundColor Red
         $failed = $true
@@ -173,7 +184,8 @@ foreach ($spec in $specs) {
             if ($Raise) {
                 Write-Host "[OK]    ${label}: baseline RAISED to the current counts ($baseTotal -> $total). Reason, for the PR body: $(Format-SafeProseToken -Value $Reason)" -ForegroundColor Yellow
             } else {
-                Write-Host "[OK]    ${label}: baseline lowered for $($falls.Count) file(s). Commit $($spec.Baseline)." -ForegroundColor Green
+                $what = if ($falls.Count -gt 0) { "lowered for $($falls.Count) file(s)" } else { 'rewritten in its canonical form (no count changed)' }
+                Write-Host "[OK]    ${label}: baseline $what. Commit $($spec.Baseline)." -ForegroundColor Green
             }
         } else {
             Write-Host "[OK]    ${label}: baseline already current -- nothing written." -ForegroundColor Green

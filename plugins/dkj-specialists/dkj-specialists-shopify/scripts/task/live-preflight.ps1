@@ -486,6 +486,8 @@ if ($SkipGates) {
                 Write-Host '  running the quality ratchet...'
                 $ratchet = Invoke-NativeCapture -FilePath 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $ratchetPath, '-RootOverride', $repoRoot) -TimeoutSeconds 1800
                 if (-not (Test-NativeExitMeasured -Capture $ratchet) -or $ratchet.ExitCode -ne 0) {
+                    # Its report names the files that rose, which is the one thing the operator needs here.
+                    foreach ($line in @($ratchet.Output)) { Write-Host "    $line" }
                     $gateFailed += "the quality ratchet: $(Get-NativeExitLabel -Capture $ratchet)"
                 }
             }

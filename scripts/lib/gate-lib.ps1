@@ -2696,6 +2696,35 @@ function Invoke-WorkflowGates {
             Write-Warning "the gates below run against a DIRTY tree - $gateDirtyCount file(s) differ from HEAD, and what lands is HEAD. A green result proves the working copy, not what merges."
         }
 
+        # THE QUALITY RATCHET RIDES THE LINT GATE (issue #5115), so a repo that declares one is held to it on
+        # every route that runs this gate, with no gate of its own to forget. Returns $true when it held or
+        # was not declared. Only where the repo answers Get-QualityRatchets with at least one entry (its
+        # repo-config is in scope here): an unanswered or empty seam costs no child process at all, and a
+        # seam that THROWS counts as declared, so the script reports it. FAIL-CLOSED on a missing script,
+        # as live-preflight is: a declared ratchet nobody ran is not a ratchet that held.
+        $invokeQualityRatchet = {
+            $declared = $false
+            if (Test-FunctionDefined 'Get-QualityRatchets') {
+                try { $declared = @(Get-QualityRatchets).Count -gt 0 } catch { $declared = $true }
+            }
+            if (-not $declared) { return $true }
+            $ratchetScript = Join-Path $PSScriptRoot '..\lint\check-quality-ratchet.ps1'
+            if (-not (Test-Path -LiteralPath $ratchetScript -PathType Leaf)) {
+                Write-Error "lint gate: Get-QualityRatchets is answered but this copy of the workflow ships no check-quality-ratchet.ps1 - $FailureConsequence. Update the plugin, or run with -SkipLint to skip the gate." -ErrorAction Continue
+                return $false
+            }
+            Write-Host "lint gate: quality ratchet for $Context..." -ForegroundColor Cyan
+            $ratchetRun = Start-Process -FilePath 'powershell' `
+                -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $ratchetScript + '"'), '-RootOverride', ('"' + $RepoRoot.TrimEnd('\') + '"')) `
+                -NoNewWindow -Wait -PassThru -WorkingDirectory $RepoRoot
+            if ($ratchetRun.ExitCode -ne 0) {
+                Write-Host "lint gate: quality ratchet FAILED." -ForegroundColor Red
+                Write-Error "lint gate: a quality ratchet rose or could not measure - $FailureConsequence. Fix the findings, or run with -SkipLint to skip the gate." -ErrorAction Continue
+                return $false
+            }
+            return $true
+        }
+
         # Lint gate: catch invalid manifests/frontmatter/dead links before they land on the trunk. The lint
         # script is repo-specific (via repo-config); errors block. -SkipLint deliberately skips the gate.
         if (-not $SkipLint) {
@@ -2764,32 +2793,9 @@ function Invoke-WorkflowGates {
                         return $false
                     }
                     Write-Host ("lint gate: integrity check passed in {0}s." -f $lintSeconds) -ForegroundColor Green
-                    # THE QUALITY RATCHET RIDES THE LINT GATE (issue #5115), so a repo that declares one is held
-                    # to it on every route that runs this gate, with no gate of its own to forget. Only where the
-                    # repo answers Get-QualityRatchets with at least one entry (its repo-config is in scope here):
-                    # an unanswered or empty seam costs no child process at all. Inside the real-run branch on
-                    # purpose -- a lint pass on this exact tree is recorded only after the ratchet held too, so
-                    # the evidence covers both. A seam that THROWS counts as declared, so the script reports it.
-                    $ratchetDeclared = $false
-                    if (Test-FunctionDefined 'Get-QualityRatchets') {
-                        try { $ratchetDeclared = @(Get-QualityRatchets).Count -gt 0 } catch { $ratchetDeclared = $true }
-                    }
-                    if ($ratchetDeclared) {
-                        $ratchetScript = Join-Path $PSScriptRoot '..\lint\check-quality-ratchet.ps1'
-                        if (Test-Path -LiteralPath $ratchetScript -PathType Leaf) {
-                            Write-Host "lint gate: quality ratchet for $Context..." -ForegroundColor Cyan
-                            $ratchetRun = Start-Process -FilePath 'powershell' `
-                                -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $ratchetScript + '"'), '-RootOverride', ('"' + $RepoRoot + '"')) `
-                                -NoNewWindow -Wait -PassThru -WorkingDirectory $RepoRoot
-                            if ($ratchetRun.ExitCode -ne 0) {
-                                Write-Host "lint gate: quality ratchet FAILED." -ForegroundColor Red
-                                Write-Error "lint gate: a quality ratchet rose or could not measure - $FailureConsequence. Fix the findings, or run with -SkipLint to skip the gate." -ErrorAction Continue
-                                return $false
-                            }
-                        } else {
-                            Write-Warning "Get-QualityRatchets is answered but this copy of the workflow ships no check-quality-ratchet.ps1 - the ratchet was not held."
-                        }
-                    }
+                    # Inside the real-run branch on purpose: a lint pass on this exact tree is recorded only
+                    # after the ratchet held too, so the evidence covers both.
+                    if (-not (& $invokeQualityRatchet)) { return $false }
                     # Recorded only on a real pass. -SkipLint records nothing, deliberately: skipping a gate
                     # proves nothing about the tree, and writing evidence there would make the escape valve
                     # silently suppress the NEXT run's gate too.
@@ -2806,6 +2812,9 @@ function Invoke-WorkflowGates {
                 }
             } else {
                 Write-Warning "lint script not found at '$lintPath' - lint gate skipped."
+                # A repo with no lint script of its own may still declare a ratchet, and is held to it here
+                # exactly as live-preflight holds it -- the two routes must not be two different gates.
+                if (-not (& $invokeQualityRatchet)) { return $false }
             }
         }
 

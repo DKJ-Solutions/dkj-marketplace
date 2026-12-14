@@ -28,9 +28,13 @@
       - Command  : a PowerShell command line, run in a child powershell from the repo root. It prints ONE
                    LINE PER FILE, '<path><TAB><count>' -- a repo-relative path, a tab, a whole number --
                    and nothing else on stdout (stderr is discarded). A file with no findings may be left
-                   out. Its exit code is ignored when it printed counts, because a counting tool commonly
-                   exits non-zero BECAUSE it found something; the counts are the verdict, not the exit.
+                   out.
       - Baseline : the repo-relative path of the committed baseline file this check is held to.
+      - ExitCodes: optional, the exit codes that mean "measured". Default @(0). Any other exit is an
+                   unmeasured run and fails, counts or no counts -- because a counter that died after
+                   printing three of forty files would otherwise read the other thirty-seven as falls,
+                   and a -Record after it would write them down as zero (code review, #5115). A tool
+                   that exits 1 BECAUSE it found something says so: ExitCodes = @(0, 1).
 
     THE BASELINE FILE is JSON, written by this lib and nobody else:
 
@@ -43,16 +47,24 @@
       - A file above its baseline (or a file absent from it, with any count) is a RISE, and a rise fails.
       - A file below its baseline is a FALL. It passes and the report invites lowering the baseline, so the
         improvement is locked in rather than silently re-spendable by the next branch.
-      - A command that printed nothing it could parse AND exited non-zero has not measured anything. That
-        is an error, never "everything fell to zero": an unmeasured file must not count as a clean one.
+      - A command that exited outside ExitCodes has not measured anything. That is an error, never
+        "everything fell to zero": an unmeasured file must not count as a clean one.
       - A line that does not parse is an error too, naming the line, because a ratchet that skips what it
-        cannot read is a ratchet that lets that part grow.
+        cannot read is a ratchet that lets that part grow. An absolute path is such a line: it would key
+        the baseline to one machine's checkout.
+      - Paths compare CASE-SENSITIVELY (ordinal), as git and a Linux CI runner see them; PowerShell's
+        default hashtable would fold 'A.liquid' and 'a.liquid' into one key.
 
     No Set-StrictMode here: dot-sourcing would change the strict mode of the calling script.
     Pure ASCII (repo convention for .ps1).
 #>
 
 $script:QualityRatchetSchema = 1
+
+function New-RatchetCountTable {
+    # A case-sensitive path -> count table; see "Paths compare CASE-SENSITIVELY" above.
+    return (New-Object System.Collections.Hashtable ([System.StringComparer]::Ordinal))
+}
 
 function Get-QualityRatchetSpecs {
     <#
@@ -73,6 +85,7 @@ function Get-QualityRatchetSpecs {
         return [pscustomobject]@{ Specs = @(); Errors = $errors.ToArray() }
     }
     $seen = @{}
+    $seenBaseline = @{}
     $i = 0
     foreach ($entry in $raw) {
         $i++
@@ -99,7 +112,26 @@ function Get-QualityRatchetSpecs {
             $errors.Add("'$name' names a Baseline outside the repo; it must be a repo-relative path")
             continue
         }
-        $specs.Add([pscustomobject]@{ Name = $name; Command = $command; Baseline = ($baseline -replace '\\', '/') })
+        $baseline = $baseline -replace '\\', '/'
+        if ($seenBaseline.ContainsKey($baseline)) {
+            $errors.Add("'$name' shares its Baseline with '$($seenBaseline[$baseline])'; each check needs its own file")
+            continue
+        }
+        $seenBaseline[$baseline] = $name
+        $exitCodes = @(0)
+        $rawCodes = $null
+        if ($entry -is [System.Collections.IDictionary]) { $rawCodes = $entry['ExitCodes'] }
+        elseif ($entry.PSObject.Properties['ExitCodes']) { $rawCodes = $entry.ExitCodes }
+        if ($null -ne $rawCodes) {
+            $exitCodes = @()
+            $codesOk = $true
+            foreach ($c in @($rawCodes)) {
+                $n = 0
+                if ([int]::TryParse([string]$c, [ref]$n)) { $exitCodes += $n } else { $codesOk = $false }
+            }
+            if (-not $codesOk -or $exitCodes.Count -eq 0) { $errors.Add("'$name' has ExitCodes that are not whole numbers"); continue }
+        }
+        $specs.Add([pscustomobject]@{ Name = $name; Command = $command; Baseline = $baseline; ExitCodes = $exitCodes })
     }
     return [pscustomobject]@{ Specs = $specs.ToArray(); Errors = $errors.ToArray() }
 }
@@ -113,7 +145,7 @@ function ConvertFrom-RatchetOutput {
         Blank lines are skipped. A count of zero is kept out of Counts.
     #>
     param([string[]]$Lines = @())
-    $counts = @{}
+    $counts = New-RatchetCountTable
     $bad = New-Object System.Collections.Generic.List[string]
     foreach ($line in $Lines) {
         if ($null -eq $line) { continue }
@@ -125,7 +157,7 @@ function ConvertFrom-RatchetOutput {
         $value = $text.Substring($tab + 1).Trim()
         if ($path.StartsWith('./')) { $path = $path.Substring(2) }
         $n = 0
-        if (-not $path -or $value -notmatch '^\d{1,9}$' -or -not [int]::TryParse($value, [ref]$n)) { $bad.Add($text); continue }
+        if (-not $path -or $path.StartsWith('/') -or $path -match '^[A-Za-z]:' -or $value -notmatch '^\d{1,9}$' -or -not [int]::TryParse($value, [ref]$n)) { $bad.Add($text); continue }
         if ($n -eq 0) { continue }
         if ($counts.ContainsKey($path)) { $counts[$path] += $n } else { $counts[$path] = $n }
     }
@@ -140,24 +172,43 @@ function Read-RatchetBaseline {
                          that is not a whole number). An unreadable baseline is never overwritten by a
                          record: it is the only memory of where the repo has been.
     #>
-    param([Parameter(Mandatory = $true)][string]$Path)
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        # The check this baseline belongs to. When given, a file written for another check is unreadable.
+        [string]$Check = ''
+    )
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
-    $counts = @{}
+    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why } }
+    # EVERY SHAPE A BAD MERGE LEAVES IS A REASON, NEVER A THROW (code review, #5115): an empty file, a literal
+    # null, a schema that is not a number, a 'files' that is an array. Under a caller's StrictMode each of
+    # those threw past this function and stopped every other ratchet with it.
     try {
         $json = [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json
     } catch {
-        return [pscustomobject]@{ Counts = $counts; Unreadable = 'it is not valid JSON' }
+        return (& $unreadable 'it is not valid JSON')
+    }
+    if ($null -eq $json -or $json -isnot [System.Management.Automation.PSCustomObject]) {
+        return (& $unreadable 'it is not a JSON object')
     }
     $schema = 0
-    if ($json.PSObject.Properties['schema']) { $schema = [int]$json.schema }
-    if ($schema -ne $script:QualityRatchetSchema) {
-        return [pscustomobject]@{ Counts = $counts; Unreadable = "it declares schema $schema, and this copy reads schema $($script:QualityRatchetSchema)" }
+    if ($json.PSObject.Properties['schema'] -and -not [int]::TryParse([string]$json.schema, [ref]$schema)) {
+        return (& $unreadable 'its schema is not a whole number')
     }
+    if ($schema -ne $script:QualityRatchetSchema) {
+        return (& $unreadable "it declares schema $schema, and this copy reads schema $($script:QualityRatchetSchema)")
+    }
+    if ($Check -and $json.PSObject.Properties['check'] -and [string]$json.check -cne $Check) {
+        return (& $unreadable "it was written for the check '$([string]$json.check)'")
+    }
+    $counts = New-RatchetCountTable
     if ($json.PSObject.Properties['files'] -and $null -ne $json.files) {
+        if ($json.files -isnot [System.Management.Automation.PSCustomObject]) {
+            return (& $unreadable "its 'files' is not a JSON object")
+        }
         foreach ($p in $json.files.PSObject.Properties) {
             $n = 0
             if (-not [int]::TryParse([string]$p.Value, [ref]$n) -or $n -lt 0) {
-                return [pscustomobject]@{ Counts = @{}; Unreadable = "the count for '$($p.Name)' is not a whole number" }
+                return (& $unreadable "the count for '$($p.Name)' is not a whole number")
             }
             if ($n -gt 0) { $counts[$p.Name] = $n }
         }
@@ -204,8 +255,11 @@ function Get-RatchetRecordCounts {
         [Parameter(Mandatory = $true)][hashtable]$Current,
         [switch]$Raise
     )
-    if ($Raise) { return $Current.Clone() }
-    $out = @{}
+    $out = New-RatchetCountTable
+    if ($Raise) {
+        foreach ($k in $Current.Keys) { $out[$k] = [int]$Current[$k] }
+        return $out
+    }
     foreach ($k in $Baseline.Keys) {
         $c = 0; if ($Current.ContainsKey($k)) { $c = [int]$Current[$k] }
         $n = [Math]::Min([int]$Baseline[$k], $c)

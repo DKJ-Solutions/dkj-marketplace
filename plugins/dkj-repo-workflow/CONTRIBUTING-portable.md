@@ -580,10 +580,13 @@ function Get-QualityRatchets {
 }
 ```
 
-- **The command** runs from the repo root and prints one line per file, `<path><TAB><count>`, and nothing
-  else on stdout. Its exit code is ignored when it printed counts, because a counting tool usually exits
-  non-zero *because* it found something. A command that printed nothing and failed has measured nothing,
-  and that fails. So does a line that does not parse.
+- **The command** runs from the repo root and prints one line per file, `<path><TAB><count>` with a
+  repo-relative path, and nothing else on stdout. Paths compare case-sensitively. Only exit code 0 counts as
+  a measurement, so a counter that dies halfway fails instead of reading every file it never reached as a
+  fall. A tool that exits non-zero *because* it found something says so in the entry: `ExitCodes = @(0, 1)`.
+  A command that exits 0 and prints nothing has measured zero findings everywhere. A line that does not parse
+  fails, and so does an absolute path. A pipeline in the command (`tool | Out-String`) hides the tool's own
+  exit code, so let the tool's exit reach the end.
 - **Adopt it** by recording today's counts as the ceiling, then commit the baseline file:
   `powershell -NoProfile -ExecutionPolicy Bypass -File <plugin>/scripts/lint/check-quality-ratchet.ps1 -Record`.
 - **A file that falls** passes, and the report asks you to run `-Record` again so the gain is locked in.
