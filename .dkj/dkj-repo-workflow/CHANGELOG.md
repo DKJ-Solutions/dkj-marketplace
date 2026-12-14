@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**4 / 7 minor entries** <!-- pending-tally -->
+**4 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5107-live-direct-write-kind-label · 20261214-142749Z
+
+The issue a store's scheduled `live-direct-writes` check opens now carries `bug` beside
+`live-direct-write` wherever the repo has a `bug` label, so a store that also runs `dkj-repo-workflow-bwj`
+no longer opens its next session on a missing-kind-label `[ERROR]` for it and nobody labels it by hand.
+A repo without a `bug` label gets its report exactly as before. Measured in one store, where a report
+opened on December 11 was reported three days later and labelled by hand.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the fix itself: one label added at creation, no new behaviour to announce.
+
+**Score:** N/A
+
+#### Pull Request
+
+live-direct-writes opens its issue with a kind label
+
+Plugins: dkj-specialists-shopify
+
+[PR #5109](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5109)
+
+---
 
 ### DEPLOY: feat/5093-asana-link-on-open · 20261214-141343Z
 
