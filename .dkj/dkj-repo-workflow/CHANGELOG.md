@@ -2,4 +2,83 @@
 
 ## [Unreleased]
 
-**Nothing pending.** The last release took every entry. <!-- pending-tally -->
+**1 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5095-update-plugins-stale-record · 20261214-115809Z
+
+`update-plugins` no longer reports a checkout as current when the CLI's update left its record behind
+(#5095). After the update calls it compares the version this checkout actually runs with the
+marketplace clone's. An older copy gets a red `[STUCK]` line with the reinstall commands, and the run
+fails instead of counting it as "already at the latest version". In a bwj store, step 2b now moves
+the Asana workflows' scripts pin to the clone's release, never to the version of whichever copy of
+`move-scripts-pin` resolved, and it refuses to run a copy that disagrees with the clone. A pin left
+behind under a green line, which kept the fixes of #5058 and #5066 out of a store, is now reported.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A checkout that `update-plugins` cannot actually move is named, together with the commands that move
+it, instead of being reported as current.
+
+**Score:** 3
+
+#### Pull Request
+
+update-plugins: a record the CLI's update leaves behind the clone is reported, and step 2b pins to the clone's release
+
+Plugins: dkj-repo-workflow
+
+[PR #5099](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5099)
+
+---
+
+### DEPLOY: fix/5096-dev-preview-fixture-admin-assert · 20261214-105853Z
+
+`dev-preview-sessionstart.tests.ps1` runs to its end again (#5096). Its fixture had stopped creating the
+folder it writes the session-start snapshot into, so the suite ended partway, and the asserts after that
+point never ran. Repairing the fixture showed one of them was stale: it looked for Admin's product link as a
+`menu-item` card, a form Admin's home page has not used since #3830. It now asserts the table row the page
+actually draws. Admin itself did not change.
+
+Tier 1, because it prevents a failure that has not yet reached anyone: a regression in Admin's home page
+or the session-start snapshot cards would have passed unseen, because the asserts that guard them were
+not running.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A test-only change inside this repo; nothing a consumer runs changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+dev-preview-sessionstart: repair the fixture crash and the Admin assert it hid
+
+[PR #5098](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5098)
+
+---
+
+### DEPLOY: fix/asana-scripts-pin-8-14-0 · 20261214-100659Z
+
+The Asana workflows check the shared scripts out at v8.14.0, the release this repo's plugins run, so
+the messages they post on an Asana task use that release's wording.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Asana workflows: shared scripts pin moved to v8.14.0
+
+[PR #5092](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5092)
+
+---
+

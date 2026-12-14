@@ -45,6 +45,10 @@
          checkout gets `claude plugin install <id> --scope project` instead (#2560): an update there
          moved another checkout's record. A RETIRED id (Get-RetiredPolicyExtensionNames) is not a
          target at all: it is named with its successor and skipped, never counted as failed (#3055).
+         After the calls, the version of the copy this checkout resolves is read against the marketplace
+         clone's: a copy older than the clone is a red [STUCK] line (the CLI's own "already at the latest
+         version" can be judged against another record, e.g. one whose projectPath differs from this
+         checkout's only in letter case), is not counted as already current, and fails the run (#5095).
       2b. Where dkj-repo-workflow-bwj is enabled (#4941): the INSTALLED bwj plugin's move-scripts-pin.ps1,
          first as -DryRun. Where it would move a placed Asana workflow's shared-scripts pin and this
          checkout is a clean trunk, the run opens fix/asana-scripts-pin-X-Y-Z with new-branch, moves the
@@ -52,6 +56,9 @@
          the plugin release without anybody acting -- a CI-only change, which merges on green. A checkout
          on a branch or with tracked changes, a branch of that name already there, and a [LEFT] workflow
          are reported and left alone; only a move that started and did not ship counts as a failure.
+         The pin target is the marketplace clone's release, passed as -Version -- never the version of
+         whichever copy of move-scripts-pin resolved. A resolved copy that differs from the clone is not run
+         (a yellow line, nothing written), and a bwj record flagged [STUCK] skips the step (#5095).
          See Invoke-ScriptsPinStep.
       3. plugin-versions.ps1, run as a CHILD PROCESS (Start-Process, live console, exactly the pattern
          Invoke-TestSuiteGate and the lint gate already use) -- never dot-sourced, because that script
@@ -717,6 +724,64 @@ $updateFailures = 0
 # shadows have their own clause in the summary.
 $alreadyCurrent = 0
 $inShadows = $false
+
+# A SENTENCE IS NOT A MOVE EITHER (#5095). The CLI judges "already at the latest version" against ANY
+# record of the plugin, and a project record whose projectPath differs from this checkout's path only in
+# letter case is left at its old version while the CLI answers that. Our own resolver compares paths
+# case-insensitively, so it still finds that old record and runs the old copy. So after the loop below,
+# the version this checkout actually resolves is read against the marketplace clone's, and a copy older
+# than the clone is reported [STUCK] and counted as a failure. Where either version cannot be read, nothing
+# is said (the script's degrade-silently style).
+$resolveLibsLoaded = $false
+try {
+    . (Join-Path $PSScriptRoot '..\lib\plugin-payload-lib.ps1')
+    . (Join-Path $PSScriptRoot '..\lib\plugin-tree-lib.ps1')
+    $resolveLibsLoaded = $true
+} catch { $resolveLibsLoaded = $false }
+$pluginsRootArg = if ($UserHomeOverride -and $userHome) { Join-Path $userHome '.claude\plugins' } else { '' }
+
+function Get-CloneVersion {
+    # The plugin.json version the marketplace clone holds for one plugin, found through the same
+    # Get-RepoPluginRoots plugin-versions.ps1 reads; '' when anything about it cannot be read.
+    param([string]$Name, [string]$Marketplace)
+    if (-not $resolveLibsLoaded -or -not $cloneRoot) { return '' }
+    $dir = Join-Path $cloneRoot $Marketplace
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return '' }
+    try {
+        foreach ($r in @(Get-RepoPluginRoots -RepoRoot $dir -IncludeRemote)) {
+            if ($r.Name -ne $Name -or -not $r.IsLocal) { continue }
+            if (-not (Test-Path -LiteralPath $r.ManifestPath -PathType Leaf)) { return '' }
+            $mj = Get-Content -LiteralPath $r.ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            return [string]$mj.version
+        }
+    } catch { return '' }
+    return ''
+}
+
+function Get-ResolvedVersion {
+    # The version of the copy this checkout actually resolves (what a session or a script here runs).
+    param([string]$Name, [string]$Marketplace)
+    if (-not $resolveLibsLoaded) { return '' }
+    try {
+        $res = Get-PluginResolution -Plugin $Name -Marketplace $Marketplace -RepoRoot $repoRoot -PluginsRoot $pluginsRootArg
+        if ($null -ne $res -and $res.Version) { return [string]$res.Version }
+    } catch { return '' }
+    return ''
+}
+
+function Compare-PluginVersion {
+    # -1 / 0 / 1 for A against B, or $null when either is not a version.
+    param([string]$A, [string]$B)
+    $va = $null
+    $vb = $null
+    if (-not [version]::TryParse($A, [ref]$va) -or -not [version]::TryParse($B, [ref]$vb)) { return $null }
+    return $va.CompareTo($vb)
+}
+
+$saidCurrent = @{}
+$failedCalls = @{}
+$stuckNames = @{}
+$stuckCount = 0
 # ONE LOOP FOR ALL THREE: this checkout's other-scope records (#3049) and the path-less user-scope
 # records beside a checkout record (#2459, see the blocks above $targets' skip report) go through the
 # same call site as the targets, after them. They are the same question -- counted as update failures
@@ -742,10 +807,32 @@ foreach ($t in ([object[]]$targets.ToArray() + [object[]]$siblings.ToArray() + [
     foreach ($line in @($r.Output)) { Write-Host "    $line" }
     if ($r.ExitCode -ne 0) {
         $updateFailures++
+        $failedCalls["$($t.Id)|$($t.Scope)"] = $true
         Write-Host "    FAILED ($(Get-NativeExitLabel -Capture $r))$(if ($r.TimedOut) { ' -- timed out' })" -ForegroundColor Red
     } elseif ($t.Verb -eq 'update' -and -not $inShadows -and (@($r.Output) -join "`n") -match 'already at the latest version') {
         $alreadyCurrent++
+        $saidCurrent["$($t.Id)|$($t.Scope)"] = $true
     }
+}
+
+# --- step 2, second look: does the copy this checkout resolves match the clone? (#5095) ------------
+foreach ($t in $targets.ToArray()) {
+    if ($t.Verb -ne 'update' -or $failedCalls.ContainsKey("$($t.Id)|$($t.Scope)")) { continue }
+    $cloneVer = Get-CloneVersion -Name $t.Name -Marketplace $t.Marketplace
+    if (-not $cloneVer) { continue }
+    $resolvedVer = Get-ResolvedVersion -Name $t.Name -Marketplace $t.Marketplace
+    if (-not $resolvedVer) { continue }
+    $cmp = Compare-PluginVersion -A $resolvedVer -B $cloneVer
+    if ($null -eq $cmp -or $cmp -ge 0) { continue }
+    if ($saidCurrent.ContainsKey("$($t.Id)|$($t.Scope)")) { $alreadyCurrent-- }
+    if ($stuckNames.ContainsKey($t.Name)) { continue }
+    $stuckNames[$t.Name] = $true
+    $stuckCount++
+    Write-Host ""
+    Write-Host "  [STUCK] $($t.Id): this checkout resolves v$resolvedVer, the marketplace clone holds v$cloneVer -- the CLI's update did not move this checkout's record (#5095)." -ForegroundColor Red
+    Write-Host "    A project record whose projectPath differs from this checkout's path only in letter case is the measured cause. Reinstall it at its own scope, run in this checkout:" -ForegroundColor Red
+    Write-Host "      claude plugin uninstall $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
+    Write-Host "      claude plugin install $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
 }
 
 # --- step 2b: a bwj store's Asana scripts pin follows the update (issue #4941) ---------------------
@@ -837,18 +924,32 @@ function Invoke-ScriptsPinStep {
     Write-Host "Step 2b -- the Asana workflows' scripts pin (dkj-repo-workflow-bwj, #4941):" -ForegroundColor Cyan
     if ($SkipScriptsPin) { Write-Host "  skipped -- -SkipScriptsPin."; return 'skipped' }
     if ($updateFailures -gt 0) { Write-Host "  skipped -- a plugin update above failed, so the pin target may be the old release." -ForegroundColor Yellow; return 'skipped' }
+    # THE PIN TARGET IS THE CLONE'S RELEASE, NEVER THE RESOLVED COPY'S OWN (#5095). move-scripts-pin defaults
+    # to its own plugin.json version, so a stale resolved copy reported "already pinned" at the old release
+    # under a green line. The clone's version is passed as -Version, and a resolved copy that disagrees with
+    # the clone is not run at all. Where the clone's version cannot be read, today's behaviour stands.
+    if ($stuckNames.ContainsKey($Bwj.Name)) { Write-Host "  skipped -- the installed $($Bwj.Name) is stuck behind the clone (see [STUCK] above, #5095)." -ForegroundColor Yellow; return 'skipped' }
+    $cloneVer = Get-CloneVersion -Name $Bwj.Name -Marketplace $Bwj.Marketplace
+    if ($cloneVer) {
+        $resolvedVer = Get-ResolvedVersion -Name $Bwj.Name -Marketplace $Bwj.Marketplace
+        if ($resolvedVer -and $resolvedVer -ne $cloneVer) {
+            Write-Host "  not run -- this checkout resolves $($Bwj.Name) v$resolvedVer but the marketplace clone holds v$cloneVer, and step 2b does not run a stale copy of move-scripts-pin (#5095). Nothing written." -ForegroundColor Yellow
+            return 'warned'
+        }
+    }
 
     $pinScript = $PinScriptOverride
     if (-not $pinScript) {
         try {
             . (Join-Path $PSScriptRoot '..\lib\plugin-payload-lib.ps1')
-            $pinScript = Resolve-PluginScript -RelativePath 'scripts\task\move-scripts-pin.ps1' -Plugin $Bwj.Name -Marketplace $Bwj.Marketplace -RepoRoot $repoRoot
+            $pinScript = Resolve-PluginScript -RelativePath 'scripts\task\move-scripts-pin.ps1' -Plugin $Bwj.Name -Marketplace $Bwj.Marketplace -RepoRoot $repoRoot -PluginsRoot $pluginsRootArg
         } catch {
             Write-Host "  could not find move-scripts-pin in the installed $($Bwj.Name) -- nothing moved: $(Format-SafeProseToken -Value $_.Exception.Message)" -ForegroundColor Yellow
             return 'warned'
         }
     }
     $pinArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $pinScript, '-RepoRoot', $repoRoot)
+    if ($cloneVer) { $pinArgs += @('-Version', $cloneVer) }
     $probe = Invoke-NativeCapture -FilePath 'powershell' -Arguments ($pinArgs + '-DryRun') -Utf8 -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
     foreach ($line in @($probe.Output)) { Write-Host "  $line" }
     $would = @(@($probe.Output) | ForEach-Object { "$_" } | Where-Object { $_ -match '\[WOULD\]' })
@@ -1002,7 +1103,7 @@ Start-Process -FilePath 'powershell' -ArgumentList $receiptArgs -NoNewWindow -Wa
 
 Write-Host ""
 $pinFailures = if ($pinOutcome -eq 'failed') { 1 } else { 0 }
-$totalFailures = $marketplaceFailures + $updateFailures + $pinFailures
+$totalFailures = $marketplaceFailures + $updateFailures + $pinFailures + $stuckCount
 if ($totalFailures -eq 0) {
     $extras = @()
     if ($siblings.Count -gt 0) { $extras += "$($siblings.Count) other-scope record(s) for this checkout" }
@@ -1023,6 +1124,7 @@ if ($totalFailures -eq 0) {
     Write-Host "update-plugins: $($marketplaces.Count) marketplace(s) refreshed$mpCurrentText,$($targets.Count - $installed - $alreadyCurrent) plugin(s) updated$shadowText$currentText$installText$retiredText$pinText, 0 failed." -ForegroundColor Green
     exit 0
 }
+$stuckText = if ($stuckCount -gt 0) { ", $stuckCount plugin record(s) still behind the clone after the update (see [STUCK])" } else { '' }
 $pinFailText = if ($pinFailures -gt 0) { ', the Asana scripts pin move failed' } else { '' }
-Write-Host "update-plugins: $marketplaceFailures marketplace refresh(es) failed, $updateFailures plugin update(s) failed$pinFailText -- see FAILED lines above." -ForegroundColor Red
+Write-Host "update-plugins: $marketplaceFailures marketplace refresh(es) failed, $updateFailures plugin update(s) failed$pinFailText$stuckText -- see FAILED lines above." -ForegroundColor Red
 exit 1

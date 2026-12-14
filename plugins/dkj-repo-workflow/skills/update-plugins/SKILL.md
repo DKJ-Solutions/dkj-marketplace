@@ -53,6 +53,7 @@ hand, in the order plugin-versions' own verdict table already prescribes.
    the same set plugin-versions.ps1 reports on. **The scope is read off the install record, never
    assumed** ([#1986](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1986)) -- see
    [the scope section](#the-scope-is-read-not-assumed) below.
+   **The CLI's "already at the latest version" is checked, not trusted** ([#5095](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5095)): afterwards the version of the copy this checkout resolves is read against the marketplace clone's, and a copy older than the clone is a red [STUCK] line that fails the run and names the manual fix (uninstall and reinstall the plugin at project scope from this checkout). The measured cause is a project record whose projectPath differs from the checkout's path only in letter case.
 2b. **The Asana scripts pin, where `dkj-repo-workflow-bwj` is enabled** ([#4941](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4941)).
    A store's placed Asana workflows check the shared scripts out at `ref: <sha> # vX.Y.Z`, and Dependabot
    cannot move a `with: ref:` input. #4833 made a stale pin a session-check line and one command to move,
@@ -65,7 +66,7 @@ hand, in the order plugin-versions' own verdict table already prescribes.
    a pin that cannot be judged only warns. Only a move that started and did not ship counts as a failure,
    and its line names the parked branch. Under `-AllCheckouts` every bwj store pays its own `open-pr`
    gates, so the sweep takes longer in the runs where a release moved the pin. `-SkipScriptsPin` leaves
-   the step out.
+   the step out. The pin moves to the **marketplace clone's** release (passed as -Version), never to the version of whichever copy of move-scripts-pin resolved; a resolved bwj copy that differs from the clone is not run (a yellow line, nothing written), and a bwj record flagged [STUCK] skips the step (#5095).
 3. **Receipt.** plugin-versions.ps1 runs and prints its usual summary, so the result of steps 1-2 is
    read off the same tool that would have reported the checkout as behind in the first place, rather
    than trusted on the strength of the update commands' own "success" lines.

@@ -870,6 +870,7 @@ try {
         Assert-True ($r2 -match 'HTTP/1.1 200' -and $r2 -match '<h1>SessionStart</h1>') '/dev/sessionstart answers, with a model or with the reason it has none, never a failed request'
         Assert-True ($r2 -notmatch 'id="last-measurement"' -and $r2 -notmatch 'session-start-snapshot') 'and, in a repo that keeps no session-start snapshot, adds nothing for it (#3129)'
         $snapFile = Join-Path $noConfig 'scripts\dashboard\session-start-snapshot.json'
+        [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $snapFile))
         [System.IO.File]::WriteAllText($snapFile, '{ "asOf": "2026-10-02", "items": [ { "name": "Docs", "influence": "direct", "tokens": 600, "measured": true, "source": "s" } ] }')
         Assert-True ((& $getRaw $genPort '/dev/sessionstart') -match 'id="last-measurement"' -and (& $getRaw $genPort '/dev/sessionstart/layers') -match '>Docs<') 'where the repo keeps scripts/dashboard/session-start-snapshot.json, the overview carries a card per section of the last full measurement, and each its own page'
         Assert-True ((& $getRaw $genPort '/dev/sessionstart/documents') -match '<h1>Always-on documents</h1>' -and (& $getRaw $genPort '/dev/sessionstart/nope') -match 'HTTP/1.1 404') 'the live documents have a page of their own, and a slug no section has is a 404'
@@ -1014,7 +1015,7 @@ try {
         Assert-True ($st.Mode -eq 'product' -and $st.Product -eq "http://localhost:$port/index.html" -and $st.Admin -eq "http://localhost:$g/" -and $st.Pages -eq "http://localhost:$g") 'the state file names Admin, the pages and the product, mode product'
         try {
             $page = Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:$g/" -TimeoutSec 15
-            Assert-True ($page.Content -match "<a class=`"menu-item`" href=`"http://localhost:$port/index.html`">" -and $page.Content -notmatch 'Set up a product') 'the Admin links the product, and carries no setup cards'
+            Assert-True ($page.Content.Contains("<tr><td class=`"col-start`"><a href=`"http://localhost:$port/index.html`">Product</a>") -and $page.Content -notmatch 'Set up a product') 'the Admin links the product, and carries no setup cards'
         } catch { Assert-True $false "Admin answers over HTTP ($($_.Exception.Message))" }
 
         $r = Invoke-Hook $live
