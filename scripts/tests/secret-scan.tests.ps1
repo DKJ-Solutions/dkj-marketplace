@@ -141,6 +141,26 @@ try {
     Assert-True (-not $b.Base -and $b.Reason -match "origin/trunk") "a named trunk that does not exist is a reason, not a base ($($b.Reason))"
     Remove-Item Function:\Get-TrunkBranchName
 
+    Write-Case 'Resolve-TrunkMergeBase (trunk-base-lib, #5121): origin first, local fallback, no merge-base is an answer'
+    $r = Resolve-TrunkMergeBase -RepoRoot $repo
+    Assert-True ($r.TrunkName -eq 'main' -and $r.Base -eq 'main' -and $r.MergeBase -eq $mainSha -and -not $r.Reason) 'the local trunk is the base when there is no origin'
+    $remote = Join-Path $Work 'range-remote.git'
+    [void](Invoke-Git $Work @('init', '-q', '--bare', $remote))
+    [void](Invoke-Git $repo @('remote', 'add', 'origin', $remote))
+    [void](Invoke-Git $repo @('push', '-q', 'origin', 'main'))
+    [void](Invoke-Git $repo @('fetch', '-q', 'origin'))
+    $r = Resolve-TrunkMergeBase -RepoRoot $repo
+    Assert-True ($r.Base -eq 'origin/main' -and $r.MergeBase -eq $mainSha) 'origin/<trunk> wins over the local trunk once it exists'
+    function Get-TrunkBranchName { 'trunk' }
+    $r = Resolve-TrunkMergeBase -RepoRoot $repo
+    Assert-True ($r.TrunkName -eq 'trunk' -and -not $r.Base -and -not $r.MergeBase -and $r.Reason -match "origin/trunk' or 'trunk'") "a named trunk that does not exist gives a reason ($($r.Reason))"
+    Remove-Item Function:\Get-TrunkBranchName
+    $orphan = New-FixtureRepo 'orphan'
+    [void](Invoke-Git $orphan @('remote', 'add', 'origin', $remote))
+    [void](Invoke-Git $orphan @('fetch', '-q', 'origin'))
+    $r = Resolve-TrunkMergeBase -RepoRoot $orphan
+    Assert-True ($r.Base -eq 'origin/main' -and -not $r.MergeBase -and $r.Reason -match 'share no merge-base') 'unrelated histories: origin/<trunk> is the base and the lack of a merge-base is the reason, with no fallback to the local trunk'
+
     Write-Case 'the allowlist seam: validated, and a bad entry makes the scan stricter, never looser'
     $none = Get-SecretScanAllowlistEntries
     Assert-True (@($none.Entries).Count -eq 0 -and @($none.Problems).Count -eq 0) 'no seam, no entries and no problems'

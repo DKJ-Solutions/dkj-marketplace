@@ -1091,6 +1091,16 @@ function Get-SharedScriptPairs {
             LibOnly = $true
         },
         @{
+            # THE TRUNK MERGE-BASE (issue #5121): merge-base of HEAD with origin/<trunk>, else the local
+            # trunk. A leaf that gate-lib.ps1 and secret-scan-lib.ps1 both dot-source as siblings, so it
+            # ships wherever they do. NO CONTRACT ROW FOLLOWS: the only seam it probes,
+            # Get-TrunkBranchName, is optional and already has its row.
+            Name    = 'trunk-base-lib'
+            Source  = 'scripts\lib\trunk-base-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
             # THE SECRET SCAN'S LIB (issue #5116): the gitleaks pin, the verified fetch, the range and the
             # allowlist seam. Mirrored because check-secrets.ps1, the entry Invoke-WorkflowGates runs in a
             # consumer, dot-sources it as a sibling of its own lib directory. Its one seam,

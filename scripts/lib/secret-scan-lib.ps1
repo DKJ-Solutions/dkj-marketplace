@@ -33,11 +33,12 @@
     the rule, the file, the line, the commit and the fingerprint. The file and the rule come from the
     commits being scanned, so they pass through Get-DisplayPath / Get-DisplayRef (ref-print-lib.ps1).
 
-    Needs ref-print-lib.ps1, command-probe-lib.ps1, hash-hex-lib.ps1 and native-capture-lib.ps1, loaded from this file's own directory when the
+    Needs ref-print-lib.ps1, command-probe-lib.ps1, trunk-base-lib.ps1 (the range's base, #5121), hash-hex-lib.ps1 and native-capture-lib.ps1, loaded from this file's own directory when the
     caller has not loaded them already. Pure ASCII, per this repo's script-layer convention.
 #>
 
 if (-not (Get-Command -Name Test-FunctionDefined -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'command-probe-lib.ps1') }
+if (-not (Get-Command -Name Resolve-TrunkMergeBase -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'trunk-base-lib.ps1') }
 if (-not (Get-Command -Name Get-DisplayPath -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'ref-print-lib.ps1') }
 if (-not (Get-Command -Name Get-Sha256Hex -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'hash-hex-lib.ps1') }
 if (-not (Get-Command -Name Invoke-NativeCapture -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'native-capture-lib.ps1') }
@@ -248,26 +249,14 @@ function Get-SecretScanBase {
     #>
     param([Parameter(Mandatory)][string]$RepoRoot)
     $out = [pscustomobject]@{ Base = ''; Head = ''; Trunk = ''; Reason = '' }
-    $trunk = 'main'
-    if (Test-FunctionDefined 'Get-TrunkBranchName') {
-        try { $named = "$(Get-TrunkBranchName)".Trim(); if ($named) { $trunk = $named } } catch { }
-    }
     $head = Invoke-SecretScanGit -RepoRoot $RepoRoot -GitArgs @('rev-parse', '--verify', '--quiet', 'HEAD^{commit}')
     if (-not $head) { $out.Reason = 'HEAD does not name a commit'; return $out }
     $out.Head = $head
-    foreach ($candidate in @("origin/$trunk", $trunk)) {
-        $ref = Invoke-SecretScanGit -RepoRoot $RepoRoot -GitArgs @('rev-parse', '--verify', '--quiet', "$candidate^{commit}")
-        if ($ref) {
-            $mb = Invoke-SecretScanGit -RepoRoot $RepoRoot -GitArgs @('merge-base', 'HEAD', $candidate)
-            if ($mb) {
-                $out.Base = $mb; $out.Trunk = $candidate
-                return $out
-            }
-            $out.Reason = "HEAD shares no history with '$candidate'"
-            return $out
-        }
-    }
-    $out.Reason = "no trunk ref ('origin/$trunk' or '$trunk') to measure the branch against"
+    # The base and merge-base rule is trunk-base-lib's (#5121), shared with the gate's changed-path read.
+    $resolved = Resolve-TrunkMergeBase -RepoRoot $RepoRoot
+    if (-not $resolved.Base) { $out.Reason = "$($resolved.Reason) to measure the branch against"; return $out }
+    if (-not $resolved.MergeBase) { $out.Reason = "HEAD shares no history with '$($resolved.Base)'"; return $out }
+    $out.Base = $resolved.MergeBase; $out.Trunk = $resolved.Base
     return $out
 }
 

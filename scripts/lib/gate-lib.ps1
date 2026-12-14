@@ -177,6 +177,13 @@ if (Test-Path -LiteralPath $gateCloseoutLib -PathType Leaf) { . $gateCloseoutLib
 $gatePorcelainLib = Join-Path $PSScriptRoot 'git-porcelain-lib.ps1'
 if (Test-Path -LiteralPath $gatePorcelainLib -PathType Leaf) { . $gatePorcelainLib }
 
+# AND THE TRUNK MERGE-BASE (issue #5121), the one resolution Get-GateChangedPaths and the secret scan's
+# range share. A leaf, loaded GUARDED on the porcelain lib's grounds: a consumer's mirror that predates
+# it must not crash on LOAD of the file that gates their push. Both libs ship in one release, so the
+# guard only covers a half-updated cache.
+$gateTrunkBaseLib = Join-Path $PSScriptRoot 'trunk-base-lib.ps1'
+if (Test-Path -LiteralPath $gateTrunkBaseLib -PathType Leaf) { . $gateTrunkBaseLib }
+
 # How long a recorded pass is allowed to stand in for a fresh run. Not a content property -- the
 # fingerprint already covers content exactly -- but a bound on the environment drifting underneath
 # it. Four hours comfortably covers the measured case (open-pr and ship-pr minutes apart) while
@@ -2064,22 +2071,15 @@ function Get-GateChangedPaths {
     param([Parameter(Mandatory)][string]$RepoRoot)
 
     $result = [pscustomobject]@{ Known = $false; Paths = @(); Base = ''; MergeBase = ''; Reason = '' }
-    $trunk = 'main'
-    if (Test-FunctionDefined 'Get-TrunkBranchName') {
-        try { $named = "$(Get-TrunkBranchName)".Trim(); if ($named) { $trunk = $named } } catch { }
-    }
-    $base = ''
-    foreach ($candidate in @("origin/$trunk", $trunk)) {
-        if ($null -ne (Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('rev-parse', '--verify', '--quiet', "$candidate^{commit}"))) { $base = $candidate; break }
-    }
-    if (-not $base) { $result.Reason = "no trunk ref ('origin/$trunk' or '$trunk') to compare the branch with"; return $result }
-    $result.Base = $base
+    # The base and merge-base rule is trunk-base-lib's (#5121), shared with the secret scan's range.
+    if (-not (Test-FunctionDefined 'Resolve-TrunkMergeBase')) { $result.Reason = 'trunk-base-lib.ps1 is not loaded'; return $result }
+    $resolved = Resolve-TrunkMergeBase -RepoRoot $RepoRoot
+    if (-not $resolved.Base) { $result.Reason = "$($resolved.Reason) to compare the branch with"; return $result }
+    $result.Base = $resolved.Base
+    if (-not $resolved.MergeBase) { $result.Reason = $resolved.Reason; return $result }
 
-    $mergeBase = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('merge-base', 'HEAD', $base)
-    if (-not $mergeBase -or -not "$($mergeBase[0])".Trim()) { $result.Reason = "HEAD and $base share no merge-base"; return $result }
-
-    $result.MergeBase = "$($mergeBase[0])".Trim()
-    $diffed = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'diff', '--name-only', '--no-renames', "$($mergeBase[0])".Trim())
+    $result.MergeBase = $resolved.MergeBase
+    $diffed = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'diff', '--name-only', '--no-renames', $resolved.MergeBase)
     $untracked = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'ls-files', '--others', '--exclude-standard')
     if ($null -eq $diffed -or $null -eq $untracked) { $result.Reason = 'git could not list what this branch changes'; return $result }
 
