@@ -20,21 +20,38 @@
 
 ### PLAN
 
+Inbound #5090: `inbox-sweep` creates task cards but its step 3 never says a new card gets the
+*task added* Logbook entry, nor its origin. `inbox-sync` spells it out. Verified on the tree: the
+origin rule in `inbox-sweep` covers only an Update that records a mail's fact.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `inbox-sweep` step 3.3 gains the new-card Logbook bullet, mirroring `inbox-sync`'s: one
+      *task added* action Update, origin `inbox-sweep`, location, the card in `About`, trail line on
+      the card; a card that already existed and is added to gets no second entry.
 
 ### TEST
 
+- [x] Read back against `inbox-sync`'s bullet: same properties and the same manual rules cited
+      (#4982, #4985, #4986, #4988, #4990, #5006). Doc-only change; the gates run in ship-pr.
+
 ### DEPLOY: fix/5090-inbox-sweep-task-added-entry
 
-**Score:**
+`inbox-sweep` now writes a *task added* Logbook entry when it creates a task card, the way
+`inbox-sync` already did (#5090): one action Update with the card in `About`, the origin
+`inbox-sweep` (not a session's), the Logbook location, and a trail line on the card. Before, the
+skill named the origin only for an Update that records a mail's fact, so a sweep could skip the entry
+for a new card or log it under a session's origin.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner can now see in the Logbook which cards the inbox sweep made, the same as for cards from
+the inbox sync.
+
+**Score:** 2
 
 #### Pull Request
 
 inbox-sweep writes the task-added Logbook entry for a new card
-
