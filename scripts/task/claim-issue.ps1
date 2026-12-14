@@ -1510,7 +1510,7 @@ if ($Tag) {
                 # The local-trunk fallback errs in the safe direction: a stale trunk only ADDS commits to
                 # the range, so it can refuse a take-over it need not have, never allow one it should not.
                 $baseRef = if ($trunkProbe -and $trunkProbe.ExitCode -eq 0) { "origin/$trunkBranch" } else { $trunkBranch }
-                $authorLog = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'log', '--format=%an', "$baseRef..origin/$only") -Utf8 -DiscardStderr
+                $authorLog = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'log', '--format=%an%x1f%ae', "$baseRef..origin/$only") -Utf8 -DiscardStderr
                 if ($authorLog -and (Test-NativeExitMeasured -Capture $authorLog) -and $authorLog.ExitCode -eq 0 -and -not $authorLog.ShortRead) {
                     $branchAuthors = @(@($authorLog.Output) | Where-Object { $_ -and ([string]$_).Trim() })
                 }
@@ -1518,8 +1518,10 @@ if ($Tag) {
         }
 
         $takeSelfNames = @($identity.GitUserName, $identity.Account, $claimTag.Account) + $ownAccounts
+        # AND THE EMAIL (#5118): one address under two display names is one committer.
+        $takeSelfEmails = @(Get-GitUserEmail -RepoRoot $repoRoot)
         $take = Get-TakeOverVerdict -Tag $claimTag.Tag -State ([string]$facts.state) -Records $claimRecords -Url ([string]$facts.url) -Branches $issueBranches `
-                                    -OwnAccounts $ownAccounts -SelfNames $takeSelfNames -BranchAuthors $branchAuthors `
+                                    -OwnAccounts $ownAccounts -SelfNames $takeSelfNames -BranchAuthors $branchAuthors -SelfEmails $takeSelfEmails `
                                     -Parked:$Parked -Labels @(@($facts.labels) | ForEach-Object { [string]$_.name })
         $holderText = Format-ForConsole -Text (@($take.Holders) -join ', ')
         switch ($take.Code) {
