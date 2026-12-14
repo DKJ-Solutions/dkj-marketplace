@@ -62,7 +62,8 @@
 
     THE MATCHERS ARE LOADED (#4366). The three matchers come from dkj-repo-workflow-bwj's
     scripts/lib/asana-task-lib.ps1, fetched by the workflow's sparse-checkout beside scripts/ci.
-    Invoke-GhCapture, which no lib holds, is still copied from asana-closed-message.ps1. The task read
+    Invoke-GhCapture, which retries a transient gh failure, is loaded from gh-capture-lib.ps1 through
+    asana-task-lib.ps1 since #5112. The task read
     is Read-AsanaTaskScore, named apart from the lib's Get-AsanaTaskState because it answers a
     different shape (Task, Failed, Status). The score and label functions are copied back
     from the retired asana-mirror.ps1.
@@ -117,25 +118,6 @@ $script:AsanaApiBase = 'https://app.asana.com/api/1.0'
 # Set-IssuePrioLabel enforces by removing the other three. Named once so the mapping and the enforcer
 # cannot drift apart.
 $script:PrioLabels = @('prio-1', 'prio-2', 'prio-3', 'prio-4')
-
-function Invoke-GhCapture {
-    <#
-        Run gh with these arguments and keep both streams apart: Out (the stdout lines), ExitCode, and
-        Error (gh's own stderr, or a placeholder when it wrote none). A copy of asana-closed-message.ps1's
-        function of this name.
-    #>
-    param([Parameter(Mandatory = $true)][string[]]$GhArgs)
-
-    $prev = $ErrorActionPreference
-    try {
-        $ErrorActionPreference = 'Continue'
-        $all  = @(& gh @ghArgs 2>&1)
-        $code = $LASTEXITCODE
-    } finally { $ErrorActionPreference = $prev }
-    $out = @($all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { [string]$_ })
-    $err = (@($all | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { $_.ToString() }) -join ' ').Trim()
-    return [pscustomobject]@{ Out = $out; ExitCode = $code; Error = $(if ($err) { $err } else { '(gh wrote nothing to stderr)' }) }
-}
 
 function Get-PrioLabelForScore {
     <#
