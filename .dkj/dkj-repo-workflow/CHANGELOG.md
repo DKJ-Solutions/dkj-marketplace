@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**5 / 10 minor entries** <!-- pending-tally -->
+**5 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5108-inbound-bwj-back-link · 20261214-154636Z
+
+`report-issue` now says what a store session owes when it files an inbound issue about this extension
+on `DKJ-Solutions/dkj-marketplace` (#5108). That issue carries `bwj`, so it also takes the
+`## Why bwj` section at the create, and step 3's `Asana:` line and `asana-task` marker once the card
+exists. Each `gh` call goes to that repo. Before this, the store session made the card but left the issue
+unlinked, and every next session in the source repo opened on an `[ERROR]` for a card that existed.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: it changes which writes a filing session makes, not what a user of the plugins sees.
+
+**Score:** N/A
+
+#### Pull Request
+
+report-issue: a cross-repo filing on the source repo writes its back-link and Why bwj
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5111](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5111)
+
+---
 
 ### DEPLOY: fix/5104-sibling-sole-url-not-owner · 20261214-150725Z
 
