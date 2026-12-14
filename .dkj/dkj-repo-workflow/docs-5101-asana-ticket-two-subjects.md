@@ -20,19 +20,35 @@
 
 ### PLAN
 
+#5101: "one subject per issue" and "one issue per Asana ticket" collide on a ticket with two subjects,
+and no page says which wins. The rule goes where the choice is made. The optional filing-time warning
+the issue names is not built here: the documented rule removes the clash at its source, and
+`build-golive-block` already refuses it before anything is posted.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `report-issue`'s "On a ticket that came the other way": a ticket with several subjects gets one owning issue, either with a checklist or with unmarked siblings carrying `Part of #<owner>`.
+- [x] `asana-intake` step 4 "Issue needed": never a second issue carrying the task marker, pointing at that rule.
 
 ### TEST
 
+- [x] Verified the refusal the rule cites: `build-golive-block.ps1` refuses a go-live block while another open issue links the same task (WORKFLOW-portable, one GitHub issue per Asana ticket).
+
 ### DEPLOY: docs/5101-asana-ticket-two-subjects
 
-**Score:**
+`report-issue` and `asana-intake` now say what to do with an Asana ticket that carries several
+subjects: one issue owns the ticket, holding the subjects as a checklist or as siblings filed without
+the task marker. Before this, a session followed *one subject per issue*, linked two issues to one
+task, and found the clash only at the go-live block (#5101).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A BWJ developer taking in a colleague's ticket with two requests now files it right the first time,
+instead of unlinking an issue and merging branches at the go-live step.
+
+**Score:** 2
 
 #### Pull Request
 
