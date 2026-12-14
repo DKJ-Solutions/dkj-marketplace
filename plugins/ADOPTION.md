@@ -672,6 +672,14 @@ overwrite work of yours. `adopt-dkj-repo-workflow`'s Part 2 and `adopt-shopify-f
 whichever channel the plugins arrived on: an adopt skill writes into *your repo*, not onto the machine,
 so a centrally published install does not cover it.
 
+**One of the questions Part 2 leaves open for you is whether a quality ratchet holds your product**
+(`Get-QualityRatchets`, #5115). It is a `decide` seam, so `script-contract-sessioncheck` lists it as
+unanswered until you define it. If you have a check with countable findings (theme-check warnings, a
+design-token lint, an accessibility scan), declare it, and from then on no file may gain findings. If you
+have none, `return @()` answers the question. The seam, the count format and the `-Record` that adopts it
+are on [`CONTRIBUTING-portable.md`](dkj-repo-workflow/CONTRIBUTING-portable.md); your CI needs one step that
+runs `check-quality-ratchet.ps1` beside your lint script.
+
 **It is minutes, and it deliberately sits before the largest step.** Doing it now clears the session
 checks that would otherwise sit red through the whole of step 4 — and a reader who cannot tell a standing
 `[ERROR]` from a mistake of their own learns to scroll past the session check, which is the failure this

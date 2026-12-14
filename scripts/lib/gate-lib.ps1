@@ -2764,6 +2764,32 @@ function Invoke-WorkflowGates {
                         return $false
                     }
                     Write-Host ("lint gate: integrity check passed in {0}s." -f $lintSeconds) -ForegroundColor Green
+                    # THE QUALITY RATCHET RIDES THE LINT GATE (issue #5115), so a repo that declares one is held
+                    # to it on every route that runs this gate, with no gate of its own to forget. Only where the
+                    # repo answers Get-QualityRatchets with at least one entry (its repo-config is in scope here):
+                    # an unanswered or empty seam costs no child process at all. Inside the real-run branch on
+                    # purpose -- a lint pass on this exact tree is recorded only after the ratchet held too, so
+                    # the evidence covers both. A seam that THROWS counts as declared, so the script reports it.
+                    $ratchetDeclared = $false
+                    if (Test-FunctionDefined 'Get-QualityRatchets') {
+                        try { $ratchetDeclared = @(Get-QualityRatchets).Count -gt 0 } catch { $ratchetDeclared = $true }
+                    }
+                    if ($ratchetDeclared) {
+                        $ratchetScript = Join-Path $PSScriptRoot '..\lint\check-quality-ratchet.ps1'
+                        if (Test-Path -LiteralPath $ratchetScript -PathType Leaf) {
+                            Write-Host "lint gate: quality ratchet for $Context..." -ForegroundColor Cyan
+                            $ratchetRun = Start-Process -FilePath 'powershell' `
+                                -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $ratchetScript + '"'), '-RootOverride', ('"' + $RepoRoot + '"')) `
+                                -NoNewWindow -Wait -PassThru -WorkingDirectory $RepoRoot
+                            if ($ratchetRun.ExitCode -ne 0) {
+                                Write-Host "lint gate: quality ratchet FAILED." -ForegroundColor Red
+                                Write-Error "lint gate: a quality ratchet rose or could not measure - $FailureConsequence. Fix the findings, or run with -SkipLint to skip the gate." -ErrorAction Continue
+                                return $false
+                            }
+                        } else {
+                            Write-Warning "Get-QualityRatchets is answered but this copy of the workflow ships no check-quality-ratchet.ps1 - the ratchet was not held."
+                        }
+                    }
                     # Recorded only on a real pass. -SkipLint records nothing, deliberately: skipping a gate
                     # proves nothing about the tree, and writing evidence there would make the escape valve
                     # silently suppress the NEXT run's gate too.

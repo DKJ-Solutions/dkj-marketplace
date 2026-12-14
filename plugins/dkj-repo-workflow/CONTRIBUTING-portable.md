@@ -566,6 +566,34 @@ Then, before anything is pushed, the script runs two gates:
   PowerShell. Each command fails the gate exactly like a failing suite; a repo that states nothing keeps
   the bare convention.
 
+**The lint gate also holds your quality ratchets, if you declare any** (#5115). A pass/fail product check
+(theme-check, a design-token lint, an accessibility scan) lets warnings pile up under a green gate. A
+ratchet commits how many findings each file has today and refuses any file that gets more, so existing
+debt can only shrink and new debt is refused at the PR that writes it. Declare one in the optional
+`Get-QualityRatchets` in `scripts/repo-config.ps1`:
+
+```powershell
+function Get-QualityRatchets {
+    return @(
+        @{ Name = 'theme-check'; Command = 'node scripts/count-theme-check.js'; Baseline = '.dkj/quality/theme-check.json' }
+    )
+}
+```
+
+- **The command** runs from the repo root and prints one line per file, `<path><TAB><count>`, and nothing
+  else on stdout. Its exit code is ignored when it printed counts, because a counting tool usually exits
+  non-zero *because* it found something. A command that printed nothing and failed has measured nothing,
+  and that fails. So does a line that does not parse.
+- **Adopt it** by recording today's counts as the ceiling, then commit the baseline file:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File <plugin>/scripts/lint/check-quality-ratchet.ps1 -Record`.
+- **A file that falls** passes, and the report asks you to run `-Record` again so the gain is locked in.
+  `-Record` only ever lowers a ceiling. **A file that rises** fails the gate. Fix it, or where the rise is
+  deliberate, `-Raise -Reason '<why>'` writes the current counts and prints the reason for the PR body.
+- **Where it runs:** after your lint script passes, inside the same lint gate (`open-pr`, `-GatesOnly`,
+  `cut-release`), and in `live-preflight`'s gates step. Your CI runs your lint script and knows nothing about
+  the ratchet, so add one step that runs `check-quality-ratchet.ps1` beside it. A repo that declares no
+  ratchet pays nothing: the gate does not start the script.
+
 On an error or a failing suite nothing is pushed and no PR is opened. If your repo also runs those gates as
 CI, the merge waits on whatever status check your branch protection requires; both the workflow and the
 name of that check are yours, and your own page is where they are written down.

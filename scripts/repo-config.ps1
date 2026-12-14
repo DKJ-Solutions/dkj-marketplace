@@ -1469,6 +1469,11 @@ function Get-TestCommands {
     return @()
 }
 
+function Get-QualityRatchets {
+    <# No ratchet (#5115): this repo ships the workflow and has no product of its own for one to hold. #>
+    return @()
+}
+
 function Get-ResolvesExemptMatchers {
     <# Since #4665 this repo mirrors its 'bwj' issues to Asana, so an issue linked to a task is closed by
        the shipping session after the merge, once the go-live block is on it -- never by `Closes #<n>`.

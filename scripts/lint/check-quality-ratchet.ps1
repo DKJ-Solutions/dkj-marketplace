@@ -1,0 +1,205 @@
+<#
+.SYNOPSIS
+    The quality ratchet (issue #5115): run each counted check the repo declares in Get-QualityRatchets,
+    and fail when any file's count rises above its committed baseline.
+
+.DESCRIPTION
+    Every decision sits in scripts/lib/quality-ratchet-lib.ps1 (the seam, the count format, the baseline
+    file and the comparison, all documented there). This file runs the commands, prints, and sets the exit
+    code.
+
+        powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-quality-ratchet.ps1
+
+    THREE CALLERS, ONE ANSWER. The lint gate in gate-lib's Invoke-WorkflowGates runs it after the repo's
+    own lint script passes (open-pr, -GatesOnly, cut-release), live-preflight runs it in its gates step,
+    and a consumer's CI runs it as one step beside its lint script. A repo that answers no
+    Get-QualityRatchets gets a one-line [SKIP] and exit 0 from every one of them.
+
+    EXIT CODES: 0 nothing rose (falls are reported and invite a record); 1 a file rose, a check could not
+    be measured, a baseline is missing or unreadable, or the seam is malformed.
+
+    RECORDING. A bare run writes nothing. -Record writes each baseline LOWER-ONLY: a file that fell takes
+    its new count, a file that rose keeps its old ceiling and keeps failing. A missing baseline is created
+    by -Record from the current counts, which is how a check is adopted: today's debt becomes the ceiling.
+    -Raise -Reason '<why>' is the one deliberate loosening: the current counts are written as they are,
+    and the reason is printed so it can go in the PR body. Neither flag is passed by any automated caller:
+    a gate that rewrote its own memory would be the one thing able to raise it without anybody saying so.
+
+.PARAMETER Check
+    Run only the ratchet with this Name. Default: all of them.
+
+.PARAMETER Record
+    Write the baselines, lower-only (see above). A missing baseline is created.
+
+.PARAMETER Raise
+    With -Record implied: write the current counts as the baselines, rises included. Needs -Reason.
+
+.PARAMETER Reason
+    Why the ceiling goes up. Required with -Raise.
+
+.PARAMETER RootOverride
+    A fixture root, so the suite can judge a tree other than the checkout.
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-quality-ratchet.ps1 -Record
+#>
+[CmdletBinding()]
+param(
+    [string]$Check = '',
+    [switch]$Record,
+    [switch]$Raise,
+    [string]$Reason = '',
+    [string]$RootOverride = ''
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+# NO SOURCE-REPO GUARD, for the reason check-always-on-budget gives: the gate and live-preflight run
+# this from the plugin mirror against the current repo, the source repo included.
+
+. (Join-Path $PSScriptRoot '..\lib\command-probe-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\check-report-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\native-capture-lib.ps1')
+$checkLib = Join-Path $PSScriptRoot '..\lib\consumer-check-lib.ps1'
+if (Test-Path -LiteralPath $checkLib -PathType Leaf) { . $checkLib }
+
+$repoRoot = ''
+if (Test-FunctionDefined 'Resolve-CheckRepoRoot') {
+    $repoRoot = Resolve-CheckRepoRoot -RootOverride $RootOverride
+} elseif ($RootOverride) {
+    $repoRoot = $RootOverride
+} elseif ($env:CLAUDE_PROJECT_DIR) {
+    $repoRoot = $env:CLAUDE_PROJECT_DIR
+}
+if (-not $repoRoot) {
+    Write-Host '[SKIP]  no repo root could be resolved -- no quality ratchet was run.'
+    exit 0
+}
+$repoRoot = [System.IO.Path]::GetFullPath($repoRoot)
+
+# repo-config.ps1 is where the seam lives. A repo whose config does not load has ratchets nobody can read,
+# which is an error rather than a skip: a skip there would read as "this repo declared none".
+$repoConfig = Join-Path $repoRoot 'scripts\repo-config.ps1'
+if (Test-Path -LiteralPath $repoConfig -PathType Leaf) {
+    try { . $repoConfig } catch {
+        Write-Host "[ERROR] scripts/repo-config.ps1 failed to load ($(Format-SafeProseToken -Value $_.Exception.Message)) -- the quality ratchets could not be read." -ForegroundColor Red
+        exit 1
+    }
+}
+
+. (Join-Path $PSScriptRoot '..\lib\quality-ratchet-lib.ps1')
+
+if ($Raise -and -not $Reason.Trim()) {
+    Write-Host '[ERROR] -Raise needs -Reason: a raise is the one move that loosens the ratchet, so it has to' -ForegroundColor Red
+    Write-Host '        leave a sentence behind that a reviewer can argue with. Nothing was written.' -ForegroundColor Red
+    exit 1
+}
+if ($Raise) { $Record = $true }
+
+$read = Get-QualityRatchetSpecs
+foreach ($e in $read.Errors) {
+    Write-Host "[ERROR] Get-QualityRatchets: $(Format-SafeProseToken -Value $e)" -ForegroundColor Red
+}
+$specs = @($read.Specs)
+if ($Check) { $specs = @($specs | Where-Object { $_.Name -eq $Check }) }
+if (@($read.Errors).Count -gt 0) { exit 1 }
+if ($specs.Count -eq 0) {
+    if ($Check) {
+        Write-Host "[ERROR] no quality ratchet is named '$(Format-SafeToken -Value $Check)' in Get-QualityRatchets." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host '[SKIP]  this repo declares no quality ratchet (Get-QualityRatchets in scripts/repo-config.ps1) -- nothing to hold.'
+    exit 0
+}
+
+$failed = $false
+$rootLiteral = $repoRoot -replace "'", "''"
+foreach ($spec in $specs) {
+    $label = "quality ratchet '$($spec.Name)'"
+    $baselinePath = Join-Path $repoRoot ($spec.Baseline -replace '/', '\')
+
+    # The command runs in a child powershell from the repo root, so its own noise cannot trip this
+    # script's error preference and a relative path in it means what its author meant.
+    $cmd = "Set-Location -LiteralPath '$rootLiteral'`n" + $spec.Command
+    $run = Invoke-NativeCapture -FilePath 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $cmd) -DiscardStderr -TimeoutSeconds 1800
+    $parsed = ConvertFrom-RatchetOutput -Lines @($run.Output)
+    $measured = (-not $run.TimedOut) -and (-not $run.ShortRead) -and ($parsed.Counts.Count -gt 0 -or ($run.ExitCode -eq 0))
+    if (-not $measured) {
+        Write-Host "[ERROR] ${label}: the command did not measure anything ($(Get-NativeExitLabel -Capture $run)). An unmeasured file is not a clean one, so this fails rather than reading as zero." -ForegroundColor Red
+        $failed = $true
+        continue
+    }
+    if (@($parsed.Bad).Count -gt 0) {
+        Write-Host "[ERROR] ${label}: $(@($parsed.Bad).Count) output line(s) are not '<path><TAB><count>', e.g.: $(Format-SafeProseToken -Value $parsed.Bad[0])" -ForegroundColor Red
+        Write-Host '        A ratchet that skips what it cannot read lets that part grow, so the command must print counts and nothing else on stdout.' -ForegroundColor Red
+        $failed = $true
+        continue
+    }
+    $current = $parsed.Counts
+    $total = 0; foreach ($v in $current.Values) { $total += [int]$v }
+
+    $baseline = Read-RatchetBaseline -Path $baselinePath
+    if ($baseline -and $baseline.Unreadable) {
+        Write-Host "[ERROR] ${label}: the baseline at $($spec.Baseline) cannot be read: $($baseline.Unreadable). It is not overwritten -- it is the only record of where the repo has been." -ForegroundColor Red
+        $failed = $true
+        continue
+    }
+    if (-not $baseline) {
+        if ($Record) {
+            $baselineDir = Split-Path -Parent $baselinePath
+            if (-not (Test-Path -LiteralPath $baselineDir -PathType Container)) { [void](New-Item -ItemType Directory -Path $baselineDir -Force) }
+            [System.IO.File]::WriteAllText($baselinePath, (Format-RatchetBaseline -Name $spec.Name -Counts $current), (New-Object System.Text.UTF8Encoding $false))
+            Write-Host "[OK]    ${label}: baseline created at $($spec.Baseline) -- $total finding(s) in $($current.Count) file(s) is the ceiling from here on. Commit it." -ForegroundColor Green
+        } else {
+            Write-Host "[ERROR] ${label}: no baseline at $($spec.Baseline). Adopt the ratchet by recording today's counts as the ceiling:" -ForegroundColor Red
+            Write-Host "        powershell -NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Check $($spec.Name) -Record   -- then commit the file." -ForegroundColor Red
+            $failed = $true
+        }
+        continue
+    }
+
+    $rows  = @(Compare-RatchetCounts -Baseline $baseline.Counts -Current $current)
+    $rises = @($rows | Where-Object { $_.Kind -eq 'rise' })
+    $falls = @($rows | Where-Object { $_.Kind -eq 'fall' })
+    $baseTotal = 0; foreach ($v in $baseline.Counts.Values) { $baseTotal += [int]$v }
+
+    if ($Record) {
+        $out = Get-RatchetRecordCounts -Baseline $baseline.Counts -Current $current -Raise:$Raise
+        $text = Format-RatchetBaseline -Name $spec.Name -Counts $out
+        $old = [System.IO.File]::ReadAllText($baselinePath) -replace "`r`n", "`n"
+        if ($old -ne $text) {
+            [System.IO.File]::WriteAllText($baselinePath, $text, (New-Object System.Text.UTF8Encoding $false))
+            if ($Raise) {
+                Write-Host "[OK]    ${label}: baseline RAISED to the current counts ($baseTotal -> $total). Reason, for the PR body: $(Format-SafeProseToken -Value $Reason)" -ForegroundColor Yellow
+            } else {
+                Write-Host "[OK]    ${label}: baseline lowered for $($falls.Count) file(s). Commit $($spec.Baseline)." -ForegroundColor Green
+            }
+        } else {
+            Write-Host "[OK]    ${label}: baseline already current -- nothing written." -ForegroundColor Green
+        }
+        if (-not $Raise -and $rises.Count -gt 0) {
+            Write-Host "        $($rises.Count) file(s) rose and kept their old ceiling; a lower-only record never raises one." -ForegroundColor Yellow
+            $failed = $true
+        }
+        if ($Raise) { continue }
+    }
+
+    if ($rises.Count -gt 0) {
+        Write-Host "[ERROR] ${label}: $($rises.Count) file(s) rose above the baseline in $($spec.Baseline) -- new debt is refused at the PR that writes it:" -ForegroundColor Red
+        foreach ($r in ($rises | Select-Object -First 20)) {
+            Write-Host ("          {0}  {1} -> {2}" -f (Format-SafePathToken -Value $r.Path), $r.Baseline, $r.Current) -ForegroundColor Red
+        }
+        if ($rises.Count -gt 20) { Write-Host "          ... and $($rises.Count - 20) more" -ForegroundColor Red }
+        Write-Host "        Fix the findings, or -- only where the rise is deliberate -- record it with -Raise -Reason '<why>'." -ForegroundColor Red
+        $failed = $true
+    } elseif (-not $Record) {
+        Write-Host "[OK]    ${label}: nothing rose -- $total finding(s) against a ceiling of $baseTotal." -ForegroundColor Green
+    }
+    if (-not $Record -and $falls.Count -gt 0) {
+        Write-Host "        $($falls.Count) file(s) fell below the baseline. Lock that in: run this script with -Record and commit $($spec.Baseline)." -ForegroundColor Cyan
+    }
+}
+
+if ($failed) { exit 1 }
+exit 0

@@ -512,6 +512,16 @@ function Get-SharedScriptPairs {
             LibOnly = $true
         },
         @{
+            # The quality ratchet's decisions (issue #5115): the Get-QualityRatchets seam, the count format,
+            # the baseline file and the comparison. It travels because its one caller, the check script
+            # below, is mirrored and runs in consumers -- the ratchet holds a consumer's PRODUCT, which this
+            # repo has none of.
+            Name    = 'quality-ratchet-lib'
+            Source  = 'scripts\lib\quality-ratchet-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
             # THE INSTRUMENT SHIPS TO THE REPOS IT MEASURES WORST (issue #2051). It landed in #2048 as a
             # source-repo maintenance script, which is the wrong way round for what it measures: per repo,
             # close-outs over the three-line ceiling ran smartwatchbanden 97%, xoxowildhearts 88%,
@@ -2152,6 +2162,24 @@ function Get-SharedScriptPairs {
             SkillParamsExempt = @('RootOverride', 'RootDocument')
             # Timeable with no arguments: it walks the always-on closure and reports. A bare run writes
             # nothing -- the write is behind -Record and -Raise, neither of which is passed here.
+            MeasureArgs = @()
+        },
+        @{
+            # The quality ratchet (issue #5115): a consumer's own counted check held to a committed per-file
+            # baseline that may only go down. THREE CALLERS -- the lint gate in gate-lib's
+            # Invoke-WorkflowGates, live-preflight's gates step, and a consumer's CI step -- and every
+            # decision in quality-ratchet-lib, the pattern check-always-on-budget set.
+            #
+            # NO SKILL, on check-always-on-budget's reasoning: the callers are automatic, and the one manual
+            # act, -Record / -Raise when adopting or lowering a baseline, is documented where the seam is,
+            # on CONTRIBUTING-portable and the adoption page.
+            Name   = 'check-quality-ratchet'
+            Source = 'scripts\lint\check-quality-ratchet.ps1'
+            Plugin = 'dkj-repo-workflow'
+            Skill  = ''
+            # A fixture root, so the suite can judge a tree other than the checkout. A consumer never types it.
+            SkillParamsExempt = @('RootOverride')
+            # Timeable with no arguments: a bare run writes nothing, and in a repo with no seam it skips.
             MeasureArgs = @()
         },
         @{
