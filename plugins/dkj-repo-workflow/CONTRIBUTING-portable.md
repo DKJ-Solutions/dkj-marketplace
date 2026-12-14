@@ -604,8 +604,8 @@ function Get-QualityRatchets {
   `[NOTE]` line and judges the counts alone. In CI (`CI=true`) that case fails instead, so give your CI step a
   checkout with the trunk fetched (`fetch-depth: 0`). **Moving a `Baseline` path is not a way round it**
   (#5129): where the trunk has no file at the new path, the baseline is held against the trunk file it moved
-  from (found by its `"check"` name). A new baseline beside a trunk baseline that no ratchet reads any more
-  (a check moved *and* renamed) needs a `-Raise -Reason` of its own.
+  from (found by its `"check"` name, wherever that file stands). A new baseline beside a trunk baseline whose
+  check name no ratchet carries any more (a check moved *and* renamed) needs a `-Raise -Reason` of its own.
 - **Where it runs:** after your lint script passes, inside the same lint gate (`open-pr`, `-GatesOnly`,
   `cut-release`), and in `live-preflight`'s gates step. Your CI runs your lint script and knows nothing about
   the ratchet, so add one step that runs `check-quality-ratchet.ps1` beside it. A repo that declares no

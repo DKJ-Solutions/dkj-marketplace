@@ -24,17 +24,17 @@ A PR that moves a ratchet's Baseline path no longer reads as an adoption; the tr
 
 ### CREATE
 
-- [x] `check-quality-ratchet.ps1` finds the trunk's baselines by content (`git grep` at the merge-base, each hit parsed) and, where the trunk has no file at a ratchet's own path, holds it against the orphan with its check name; a new baseline beside an orphan under another name needs a new `raised` reason.
-- [x] `quality-ratchet-lib.ps1`: `Find-RatchetTrunkCounterpart`, `Get-RatchetUnclaimedVerdict`, and the parsed baseline carries its `Check` name. Plugin mirrors synced.
+- [x] `check-quality-ratchet.ps1` finds the trunk's baselines by content (`git grep` at the merge-base, each hit parsed) and, where the trunk has no file at a ratchet's own path, holds it against every trunk baseline with its check name, wherever it stands; a new baseline beside a trunk baseline whose check name no ratchet carries any more needs a new `raised` reason. The scan runs only when a ratchet has no trunk file at its own path.
+- [x] `quality-ratchet-lib.ps1`: `Find-RatchetTrunkCounterpart`, `Get-RatchetMovedVerdict`, `Get-RatchetUnclaimedVerdict`, and the parsed baseline carries its `Check` name. Plugin mirrors synced.
 - [x] `CONTRIBUTING-portable.md`: the ratchet section says a moved path is not a way round the trunk comparison.
 
 ### TEST
 
-- [x] `quality-ratchet.tests.ps1`: 102 passed, 0 failed -- a moved path with a hand-raised ceiling fails, the same ceilings pass, keeping the old file beside the new path fails, moved and renamed fails without a new reason and passes with one, a new check beside an unchanged one is a plain adoption, and `-Check` still counts the skipped ratchets' paths.
+- [x] `quality-ratchet.tests.ps1`: 109 passed, 0 failed -- a moved path with a hand-raised ceiling fails, a decoy ratchet declared on the old path does not turn the move into an adoption (security review), a new check beside a moved one is a plain adoption (code review), two same-name sources are judged by the strictest, the same ceilings pass, keeping the old file beside the new path fails, moved and renamed fails without a new reason and passes with one, a new check beside an unchanged one is a plain adoption, and `-Check` still counts the skipped ratchets' paths.
 
 ### DEPLOY: fix/5129-ratchet-moved-baseline
 
-Moving a quality ratchet's `Baseline` path in `Get-QualityRatchets` no longer gets a hand-raised ceiling past the gate. Where the trunk has no baseline at the new path, `check-quality-ratchet.ps1` finds the trunk's baselines by content and holds the ratchet against the trunk baseline that carries the same check name; a new baseline beside a trunk baseline no ratchet reads any more (a check moved and renamed) passes only with a new `-Raise -Reason` ([#5129](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5129)).
+Moving a quality ratchet's `Baseline` path in `Get-QualityRatchets` no longer gets a hand-raised ceiling past the gate. Where the trunk has no baseline at the new path, `check-quality-ratchet.ps1` finds the trunk's baselines by content and holds the ratchet against the trunk baseline that carries the same check name; a new baseline beside a trunk baseline whose check name no ratchet carries any more (a check moved and renamed) passes only with a new `-Raise -Reason` ([#5129](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5129)).
 
 Closes the other half of the loophole #5125 began to close; no repo had adopted a ratchet yet, and it only matters to someone who tries to loosen a ceiling by moving its file.
 **Score:** 1

@@ -56,13 +56,15 @@
     A MOVED BASELINE IS NOT AN ADOPTION (issue #5129). The trunk's version is read at the branch's own
     Baseline path, so a PR that moved the path in Get-QualityRatchets and wrote a raised baseline there
     found nothing on the trunk and read as an adoption. So the gate also finds the trunk's baselines by
-    CONTENT (a file that parses as one, Find-RatchetTrunkCounterpart's caller does the read) and sets
-    aside the ORPHANS, the ones no ratchet on the branch reads any more. An orphan with this check's name
-    is where the baseline moved from, and it is the comparison. An orphan with another name may be a move
-    under a renamed check, which the tree cannot tell from a new check beside a dropped one, so the new
-    baseline then needs a "raised" reason none of the orphans carries (Get-RatchetUnclaimedVerdict). Only
+    CONTENT (any file that parses as one; the gate script does the reading, and Find-RatchetTrunkCounterpart
+    only judges). A trunk baseline with this check's name is where it moved from, wherever it stands, and
+    every such file is a comparison: a decoy ratchet declared on the old path changes nothing. The gate
+    also sets aside the ORPHANS, the trunk baselines whose check name no ratchet on the branch carries
+    any more. Where no file carries this check's name, an orphan may be a move under a renamed check,
+    which the tree cannot tell from a new check beside a dropped one, so the new baseline then needs a "raised" reason none of the orphans carries (Get-RatchetUnclaimedVerdict). Only
     with no orphan at all is it an adoption. The trunk's repo-config.ps1 is never run to find the old
-    path: reading data is enough, and running the trunk's code in the gate is a cost with no answer in it.
+    path: reading data is enough, and running the trunk's code inside the gate adds risk without telling
+    us anything the data cannot.
 
     THE RULES, and which direction each protects:
       - A file above its baseline (or a file absent from it, with any count) is a RISE, and a rise fails.
@@ -289,33 +291,59 @@ function Find-RatchetTrunkCounterpart {
         Which trunk baseline a branch's ratchet is held against when the trunk has NO file at its Baseline
         path (#5129; see "A MOVED BASELINE IS NOT AN ADOPTION" above). Pure: the caller has read the
         trunk's baselines and passes them.
-          -Name          the branch's check name
-          -TrunkFiles    the trunk's ratchet baselines, each @{ Path; Baseline } (Baseline parsed, readable)
-          -DeclaredPaths every Baseline path the branch's Get-QualityRatchets declares
-        Returns a pscustomobject @{ Kind; Path; Baseline; Orphans }:
-          - 'moved'     an orphan carries this check's name: Path/Baseline are the trunk file it moved from
+          -Name       the branch's check name
+          -TrunkFiles the trunk's ratchet baselines, each @{ Path; Baseline } (Baseline parsed, readable)
+          -Declared   every ratchet the branch's Get-QualityRatchets declares, each @{ Name; Baseline }
+        Returns a pscustomobject @{ Kind; Sources; Orphans }:
+          - 'moved'     a trunk baseline carries this check's name: Sources lists every such file, and the
+                        ratchet is held against each of them (Get-RatchetMovedVerdict)
           - 'unclaimed' orphans exist and none carries this name -- it may be a move under a new name too
           - 'adopted'   no orphan: nothing on the trunk this ratchet could have come from
-        An ORPHAN is a trunk baseline no ratchet on the branch reads any more: its ratchet was moved,
-        renamed or dropped. Orphans lists every one, sorted by path.
+        A SAME-NAME TRUNK FILE IS A SOURCE WHEREVER IT STANDS, even where another ratchet on the branch
+        now declares its path (security review, #5129): otherwise a decoy ratchet declared on the old path
+        turned the move back into an adoption.
+        An ORPHAN is a trunk baseline whose check name no ratchet on the branch carries any more: its
+        ratchet was renamed or dropped. Where the path is declared, it is declared by a ratchet of another
+        name, which does not claim it, for the same decoy reason. A trunk file named for a declared ratchet
+        is that ratchet's source instead, so moving one check and adopting another in the same PR does not
+        make the new one need a reason (code review, #5129). Sources and Orphans are sorted by path.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Name,
         [AllowEmptyCollection()][object[]]$TrunkFiles = @(),
-        [AllowEmptyCollection()][string[]]$DeclaredPaths = @()
+        [AllowEmptyCollection()][object[]]$Declared = @()
     )
-    $declared = New-Object System.Collections.Generic.HashSet[string] ([System.StringComparer]::Ordinal)
-    foreach ($d in $DeclaredPaths) { [void]$declared.Add(($d -replace '\\', '/')) }
-    $orphans = @($TrunkFiles | Where-Object { $_ -and -not $declared.Contains(([string]$_.Path -replace '\\', '/')) } |
-        Sort-Object -Property @{ Expression = { [string]$_.Path } } -CaseSensitive)
-    $same = @($orphans | Where-Object { [string]$_.Baseline.Check -ceq $Name })
+    $names = New-Object System.Collections.Generic.HashSet[string] ([System.StringComparer]::Ordinal)
+    foreach ($d in $Declared) { if ($d) { [void]$names.Add([string]$d.Name) } }
+    $byPath = @{ Expression = { [string]$_.Path } }
+    $files = @($TrunkFiles | Where-Object { $_ } | Sort-Object -Property $byPath -CaseSensitive)
+    $orphans = @($files | Where-Object { -not $names.Contains([string]$_.Baseline.Check) })
+    $same = @($files | Where-Object { [string]$_.Baseline.Check -ceq $Name })
     if ($same.Count -gt 0) {
-        return [pscustomobject]@{ Kind = 'moved'; Path = [string]$same[0].Path; Baseline = $same[0].Baseline; Orphans = $orphans }
+        return [pscustomobject]@{ Kind = 'moved'; Sources = $same; Orphans = $orphans }
     }
     if ($orphans.Count -gt 0) {
-        return [pscustomobject]@{ Kind = 'unclaimed'; Path = ''; Baseline = $null; Orphans = $orphans }
+        return [pscustomobject]@{ Kind = 'unclaimed'; Sources = @(); Orphans = $orphans }
     }
-    return [pscustomobject]@{ Kind = 'adopted'; Path = ''; Baseline = $null; Orphans = @() }
+    return [pscustomobject]@{ Kind = 'adopted'; Sources = @(); Orphans = @() }
+}
+
+function Get-RatchetMovedVerdict {
+    <#
+        Hold a moved baseline against EVERY trunk file it may have come from (#5129): the strictest answer
+        wins, so a second same-name copy left on the trunk cannot pick the looser ceiling. 'unrecorded'
+        from any source is the verdict; otherwise 'raised' if any source saw a rise, else 'held'.
+    #>
+    param(
+        [Parameter(Mandatory = $true)]$Working,
+        [AllowEmptyCollection()][object[]]$Sources = @()
+    )
+    $verdicts = @(foreach ($s in $Sources) { if ($s) { Get-RatchetCeilingVerdict -Trunk $s.Baseline -Working $Working } })
+    foreach ($kind in @('unrecorded', 'raised')) {
+        $hit = @($verdicts | Where-Object { $_.Kind -eq $kind })
+        if ($hit.Count -gt 0) { return $hit[0] }
+    }
+    return [pscustomobject]@{ Kind = 'held'; Rises = @(); Reason = '' }
 }
 
 function Get-RatchetUnclaimedVerdict {
