@@ -118,13 +118,26 @@ function Assert-True {
     if ($Condition) { $script:pass++; Write-Host "  [PASS] $Label" -ForegroundColor Green }
     else { $script:fail++; Write-Host "  [FAIL] $Label" -ForegroundColor Red }
 }
+function Write-RunOutputOnce {
+    # A failed output assert prints what the run DID print, once per run (#5100): 35b went red on CI
+    # with exit 1 and neither expected line, and the log could not show which line came instead.
+    param([object]$Run)
+    if ($Run.PSObject.Properties['OutputShown']) { return }
+    $Run | Add-Member -NotePropertyName OutputShown -NotePropertyValue $true
+    Write-Host "         the run's output (exit $($Run.Code)):" -ForegroundColor Red
+    foreach ($line in ("$($Run.Text)" -split "`n")) { Write-Host "         | $line" }
+}
 function Assert-Has {
     param([object]$Run, [string]$Needle, [string]$Label)
-    Assert-True ($Run.Squish.Contains(($Needle -replace '\s', ''))) $Label
+    $ok = $Run.Squish.Contains(($Needle -replace '\s', ''))
+    Assert-True $ok $Label
+    if (-not $ok) { Write-RunOutputOnce $Run }
 }
 function Assert-Lacks {
     param([object]$Run, [string]$Needle, [string]$Label)
-    Assert-True (-not $Run.Squish.Contains(($Needle -replace '\s', ''))) $Label
+    $ok = -not $Run.Squish.Contains(($Needle -replace '\s', ''))
+    Assert-True $ok $Label
+    if (-not $ok) { Write-RunOutputOnce $Run }
 }
 function Assert-Before {
     # $First's first occurrence comes before $Second's -- for the ordinal-sort scenario (8).

@@ -20,21 +20,32 @@
 
 ### PLAN
 
+#5100 asks for the run's output on a failed 35b assert, so the next intermittent red names its own
+cause. The cause itself (inferred: a late `gh` double under the parallel gate) is not repaired here,
+because it was never measured; this branch makes it measurable.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Assert-Has` and `Assert-Lacks` in `scripts/tests/update-plugins.tests.ps1` print the run's captured output on failure, once per run (`Write-RunOutputOnce`), for every scenario in the suite and not only 35x.
 
 ### TEST
 
+- [x] The suite's own gate run through `ship-pr`; a passing run prints nothing new, because the dump fires only on a failed assert.
+
 ### DEPLOY: fix/5100-update-plugins-35b-diagnostics
 
-**Score:**
+When an output assert in `update-plugins.tests.ps1` fails, the suite now prints what the run printed
+instead, once per run. Case 35b went red once on CI with exit 1 and neither of its expected lines, and
+the log could not say which line came in their place (#5100).
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: a test-suite diagnostic that does not reach a plugin user.
+
+**Score:** N/A
 
 #### Pull Request
 
 update-plugins.tests 35x asserts print the run's output when they fail
-
