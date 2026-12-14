@@ -77,6 +77,9 @@ $reported = @(Get-ReportedShas -Bodies @("text`n<!-- live-direct-write:AAAA1111 
 Assert-Equal 1 $reported.Count 'one marker read'
 Assert-Equal 0 @(Select-DirectWrites -Commits $commits -Reported $reported).Count 'already reported (case-insensitive): nothing new'
 Assert-Equal 'live-direct-write' (Get-DirectWriteLabel) 'the label is the one a store''s dedupe history already carries'
+Assert-Equal 'live-direct-write,bug' ((Get-DirectWriteCreateLabels -Existing @('bug', 'live-direct-write')) -join ',') 'a repo with a bug label: the report carries it as its kind (#5107)'
+Assert-Equal 'live-direct-write' ((Get-DirectWriteCreateLabels -Existing @('feature')) -join ',') 'a repo without one: only the check''s own label, so gh is never handed a label the repo lacks'
+Assert-Equal 'live-direct-write' ((Get-DirectWriteCreateLabels) -join ',') 'no labels read: only the check''s own'
 
 Write-Group '4. the issue text'
 $text = New-DirectWriteIssueText -Hits $hits -Repo 'o/r'
@@ -178,6 +181,7 @@ try {
         Assert-Equal 0 $r.Code 'a real run: exits 0'
         Assert-True ([bool]($r.Calls | Where-Object { $_ -match 'label create live-direct-write' })) 'a real run creates the label once, when it is missing'
         Assert-True ([bool]($r.Calls | Where-Object { $_ -match 'issue create.*--label live-direct-write.*--body-file' })) 'and opens ONE issue, its body in a file'
+        Assert-True (-not ($r.Calls | Where-Object { $_ -match 'issue create.*--label bug' })) 'a repo without a bug label: none is named, since gh refuses a label the repo lacks'
         Assert-Equal 1 @($r.Calls | Where-Object { $_ -match 'issue create' }).Count 'exactly one issue per run'
         Assert-True ($r.Out -match '::warning::Direct write') 'and raises a workflow warning'
 
@@ -191,6 +195,14 @@ try {
         Assert-Equal 0 $r.Code 'a reported commit: exits 0'
         Assert-True ($r.Out -match '1 already reported; 0 new') 'a commit a CI-written marker names is quiet'
         Assert-True (-not ($r.Calls | Where-Object { $_ -match 'issue create|label create' })) 'and nothing is opened'
+
+        # A repo that has a bug label: the report carries it, so the BWJ kind-label check finds a kind (#5107).
+        [System.IO.File]::WriteAllText((Join-Path $bin 'labels.json'), '[{"name":"live-direct-write"},{"name":"bug"}]', $utf8)
+        [System.IO.File]::WriteAllText((Join-Path $bin 'issues.json'), '[]', $utf8)
+        $r = Invoke-Ldw -Extra @('-Since', '2026-10-15')
+        Assert-True ([bool]($r.Calls | Where-Object { $_ -match 'issue create.*--label live-direct-write --label bug.*--body-file' })) 'a repo with a bug label: the issue is opened with it as its kind'
+        Assert-True (-not ($r.Calls | Where-Object { $_ -match 'label create' })) 'and no label is created'
+        [System.IO.File]::WriteAllText((Join-Path $bin 'labels.json'), '[{"name":"live-direct-write"}]', $utf8)
 
         # A marker a person wrote does not count.
         [System.IO.File]::WriteAllText((Join-Path $bin 'issues.json'), ('[{"number":1,"body":"<!-- live-direct-write:' + $fileSha + ' -->","author":{"login":"a-person"}}]'), $utf8)
