@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**3 / 6 minor entries** <!-- pending-tally -->
+**4 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5093-asana-link-on-open · 20261214-141343Z
+
+An issue filed with the `asana-task` marker by a route other than `report-issue`, such as a plain
+`gh issue create`, now gets the task-side link writes from the `asana-closed-message` workflow (#5093).
+On `opened`, or on an edit that adds the marker to an open issue, the workflow writes the
+`Tracked on GitHub:` line on top of the task, moves the card forward into Filed on the repo's own board,
+and posts the fixed `created:` comment. It skips each write that is already there, so the normal
+`report-issue` route writes nothing twice. A store takes it by re-placing the workflow from the
+template and moving its scripts pin to this release. Until then, `closed-message-sessioncheck` reports
+the copy as differing.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague whose Asana request becomes a GitHub issue hears that the work has started, whichever way
+the issue was filed. Before this, the first thing they read could be that the work was finished.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-closed-message makes the task-side link writes for a marker on an open issue
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5105](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5105)
+
+---
 
 ### DEPLOY: docs/5101-asana-ticket-two-subjects · 20261214-135837Z
 

@@ -350,6 +350,14 @@ session writes to a colleague follows their language: the requester fixed it wor
 ([#2656](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2656), replacing #2653's
 wording). The steps are in `report-issue`.
 
+**The workflow catches a filing route that skipped them** (#5093). The `asana-closed-message` workflow also
+runs on an issue **opened** with the `asana-task` marker, and on an edit that **adds** the marker to an open
+issue, and makes the link line, the move into `Filed` (only on the repo's own board, only out of an earlier
+section) and the `created:` comment itself, each only where it is not already there. The session's own
+writes stay as they are, and the normal route finds them done: it makes them before step 3 appends the
+marker, so nothing is written twice. Before this, an issue filed with a plain `gh issue create` left the
+task untouched until the closed message.
+
 **A task the procedure creates itself gets the same comment** (Maikel, October 21, 2026,
 [#3253](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3253)). The colleagues on a board read
 it as the sign that the GitHub issue exists, on every card, and cannot tell a colleague's ticket from a

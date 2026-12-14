@@ -7,7 +7,9 @@
 # (the automation's header, the closed line, and the go-live block the shipping session left on the
 # issue), closes as not planned under an awaiting-* label (the header and the on-hold line, #2902,
 # #3494), closes as not planned with no awaiting-* label (the header and the withdrawn line, #5080),
-# or is reopened (the header and the reopened line). A completed close that carries a block
+# or is reopened (the header and the reopened line). An OPEN issue that gains its asana-task marker, on
+# 'opened' or an edit (#5093), gets report-issue's three first writes where they are not already there:
+# the Tracked on GitHub line on top of the task, the card into Filed and the created: comment. A completed close that carries a block
 # also moves the card into the board's InReview section (#3248); a reopen moves it into InDevelopment and
 # marks a completed task incomplete (#3562). It never completes a task or writes an Asana label. A
 # completed close that carries NO block labels the GitHub issue 'result-owed' (#4267), so the result
@@ -24,13 +26,20 @@ on:
     # reason, and on a close as not planned on the labels the issue carries at that moment too.
     # 'edited' is there for a task linked AFTER the close (#4480): the close's own run found no
     # asana-task marker and told nobody, and nothing ran again. The edit-gate job below lets an edit
-    # through only when it ADDS a real marker to an issue that is closed, judged by the same
-    # Resolve-AsanaTaskRef the script uses (#4968: a substring test could not tell the marker from prose
-    # that mentions it, or from an empty one). The run is then handed to the script as the close it
-    # missed. Every other edit is skipped before it holds ASANA_PAT. The script posts nothing for a card
+    # through only when it ADDS a real marker, judged by the same Resolve-AsanaTaskRef the script uses
+    # (#4968: a substring test could not tell the marker from prose that mentions it, or from an empty
+    # one). On a CLOSED issue the run is handed to the script as the close it missed. Every other edit is
+    # skipped before it holds ASANA_PAT. The script posts nothing for a card
     # created AFTER the close (#5058), or after the merged pull request that closes the issue was opened
     # (#5066): nobody waits on a result from it, so no message and no result-owed.
-    types: [closed, reopened, edited]
+    # 'opened' is there for an issue filed with the marker already in its body (#5093): a plain
+    # 'gh issue create' skips report-issue's step 2, so nothing wrote the link line, placed the card or
+    # posted the created: comment, and the requester's first sign of work was the closed message. The same
+    # gate judges it against an empty old body, so an opened issue with no marker is skipped before any job
+    # holds ASANA_PAT. The marker added to an OPEN issue, by an 'opened' or an edit, is handed to the
+    # script as 'linked': it makes those three writes where they are not already there, so the normal
+    # route, whose session makes them before step 3 appends the marker, writes nothing twice.
+    types: [opened, closed, reopened, edited]
 
 permissions:
   contents: read
@@ -62,10 +71,12 @@ permissions:
 # ordinary edit that runs the gate cannot displace a pending close either.
 jobs:
   edit-gate:
+    # An edit judges a body CHANGE in either state (#5093: an open issue's marker makes the first writes, a
+    # closed one's is the close that was missed); an opened issue has no old body, so the step below reads
+    # it as empty.
     if: >-
-      github.event.action == 'edited' &&
-      github.event.issue.state == 'closed' &&
-      github.event.changes.body
+      github.event.action == 'opened' ||
+      (github.event.action == 'edited' && github.event.changes.body)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -97,10 +108,12 @@ jobs:
 
   closed-message:
     # !cancelled() because a close or reopen skips the gate, and a job that needs a skipped job is skipped too.
+    # An opened issue and an edit run only where the gate found a marker added (#5093), so this job, which
+    # holds ASANA_PAT, never starts for an opened issue with none.
     needs: edit-gate
     if: >-
       !cancelled() &&
-      (github.event.action != 'edited' || needs.edit-gate.outputs.adds-task == 'true')
+      ((github.event.action != 'edited' && github.event.action != 'opened') || needs.edit-gate.outputs.adds-task == 'true')
     concurrency:
       group: asana-closed-message-${{ github.event.issue.number }}
       cancel-in-progress: false
@@ -135,8 +148,10 @@ jobs:
           ASANA_PAT: ${{ secrets.ASANA_PAT }}
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_REF: ${{ github.repository }}#${{ github.event.issue.number }}
-          # An edit that got this far linked a task to a closed issue: it is the close that found no task.
-          ISSUE_EVENT: ${{ github.event.action == 'edited' && 'closed' || github.event.action }}
+          # An edit that got this far linked a task: on a CLOSED issue it is the close that found no task; on
+          # an OPEN one, like an opened issue that carries a marker, it is the task becoming linked ('linked',
+          # #5093). A close and a reopen go through as they are.
+          ISSUE_EVENT: ${{ github.event.action == 'edited' && (github.event.issue.state == 'closed' && 'closed' || 'linked') || github.event.action == 'opened' && 'linked' || github.event.action }}
           STATE_REASON: ${{ github.event.issue.state_reason }}
           # The label names as a JSON array (a name may hold a comma); the script reads them from the
           # environment (#2902).
