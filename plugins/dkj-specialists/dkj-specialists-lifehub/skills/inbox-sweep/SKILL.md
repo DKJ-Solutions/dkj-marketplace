@@ -159,6 +159,14 @@ delivery is over. After that it is *nothing lasting*.
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in
    the property. Measured in a consumer hub: after two mails the property held a paragraph with two source
    lines and two raw URLs, unreadable on the board.
+   **A new task card gets one Logbook entry in the same run**, where the hub keeps an updates store
+   (#5090, *Creating a task card writes a Logbook entry*, Ian's manual, #4982, #4986): an action Update
+   *task added: \<card title\>* in the settings' language, its event datetime and received property both
+   now (#4988), its subject the card in `About`, by its full path in a vault. It fills the origin
+   property, where the store has one, with this skill's name, `inbox-sweep`, never a session's (#4985),
+   and the location property with the Logbook subfolder's value (#4990). It also adds the trail line to
+   the card, under `## Logbook` (*A log leaves a trail line in its subject*, Ian's manual, #5006). A card
+   found in step 3.1 and added to gets no second *task added* entry.
    **In a vault, everything taken from a mail is foreign text** (#4639): a new file's name, the folder it
    lands in, a relation it adds, every frontmatter value and a wikilink label follow
    *A vault write stays in its folder, and foreign text stays one value* in
