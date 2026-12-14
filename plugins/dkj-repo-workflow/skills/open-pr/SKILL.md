@@ -126,6 +126,8 @@ The script:
    [When the test gate will not finish](#when-the-test-gate-will-not-finish--maxparallel-not--skiptests).
    The test half is skipped where **CI has already certified this exact commit** — see
    [The CI certificate](#the-ci-certificate-when-the-test-gate-does-not-run-at-all).
+   [The secret scan](#the-secret-scan-a-pinned-gitleaks-over-the-branchs-own-commits) runs between the lint gate and the suites;
+   `-SkipSecretScan` is its escape valve.
 6. Pushes the current branch and opens a PR to `main` via `gh`, with a label based on the
    branch prefix and a pre-filled PR body from `.github/pull_request_template.md` +
    the changelog entry file. If the branch already had an open PR, the push **is** the update and
@@ -135,6 +137,40 @@ The script:
    **Calling it through `powershell -File`, pass the body as `-BodyFile <path>` instead** (#2405):
    Windows PowerShell 5.1 splits a `-Body` that carries `"` characters across native arguments, and
    a path carries none. The file is read as UTF-8 and then treated exactly as `-Body`.
+
+## The secret scan: a pinned gitleaks over the branch's own commits
+
+Between the lint gate and the suites, `scripts/lint/check-secrets.ps1` runs
+[gitleaks](https://github.com/gitleaks/gitleaks) over `merge-base(HEAD, origin/<trunk>)..HEAD`, which is
+the commits this branch adds and that a push would publish (#5116). Not the working tree, and not the full history.
+
+- **One pinned version, verified.** The binary is fetched once per machine from the gitleaks GitHub
+  release named in `Get-GitleaksPin` (`scripts/lib/secret-scan-lib.ps1`). It is accepted only when the
+  archive's SHA-256 matches the pin, and it is cached under `%LOCALAPPDATA%\dkj\tools\gitleaks\<version>`
+  (`~/.cache/dkj/tools` elsewhere, or `DKJ_TOOLS_CACHE`). No Docker. A new version is an edit to the
+  pin, never a "latest" lookup.
+- **A finding blocks**, printed as rule, file, line, commit and fingerprint, never the secret
+  (`--redact`). If it is a real secret, rotate it first, because it is already in the branch's history,
+  then remove it from that history. If it is not a secret, add its fingerprint to a `.gitleaksignore` at
+  the repo root, add an inline `gitleaks:allow` comment, or add an entry to `Get-SecretScanAllowlist` in
+  `scripts/repo-config.ps1`: `@{ DisableRule = '<rule id>'; Reason = '...' }` switches a rule off, and
+  `@{ Paths = @('<regex>'); Regexes = @('<regex>'); Rules = @('<rule id>'); Reason = '...' }` allows a
+  narrower match. Every entry carries its reason.
+- **When the scan cannot run** (offline with no cached binary, an unpinned platform, no trunk ref to measure the branch against), the local run warns and passes, because
+  a gate that loses itself to a download costs the whole assignment. `-Strict` turns that into a
+  failure, and CI runs it `-Strict`.
+- `-SkipSecretScan` skips it and records that in the PR body's **Gate bypass** section, as
+  `-SkipLint` / `-SkipTests` do. `-SeamRoot` (and ship-pr's `-TrustedRoot`) force that skip, because the scan reads the branch tree's own
+  `repo-config.ps1`.
+- **It catches accidents, not intent.** The pin, the script, the allowlist and `.gitleaksignore` all come
+  from the tree being scanned, so a branch can loosen its own scan. CI runs the same tree, as the lint
+  job does. An allowlist or `.gitleaksignore` change is therefore something a reviewer reads in the diff.
+
+Run it on its own at any time:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/lint/check-secrets.ps1"
+```
 
 ## Just the gates, and nothing else: `-GatesOnly`
 

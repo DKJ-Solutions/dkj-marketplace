@@ -1091,6 +1091,28 @@ function Get-SharedScriptPairs {
             LibOnly = $true
         },
         @{
+            # THE SECRET SCAN'S LIB (issue #5116): the gitleaks pin, the verified fetch, the range and the
+            # allowlist seam. Mirrored because check-secrets.ps1, the entry Invoke-WorkflowGates runs in a
+            # consumer, dot-sources it as a sibling of its own lib directory. Its one seam,
+            # Get-SecretScanAllowlist, is optional and has its contract row.
+            Name    = 'secret-scan-lib'
+            Source  = 'scripts\lib\secret-scan-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
+            # THE SECRET SCAN ITSELF (issue #5116). gate-lib.ps1 starts it from ..\lint beside its own
+            # directory, so a consumer's open-pr runs this mirror; CI runs the source copy -Strict.
+            # Documented on the open-pr page, the gate it is a step of.
+            Name   = 'check-secrets'
+            Source = 'scripts\lint\check-secrets.ps1'
+            Plugin = 'dkj-repo-workflow'
+            Skill  = 'open-pr'
+            # A fixture root and a fixture binary, so the suite can scan scratch repos offline. A
+            # consumer types neither.
+            SkillParamsExempt = @('RootOverride', 'BinaryOverride')
+        },
+        @{
             # THE SHA-256 RENDERING (issue #2058, September 17, 2026) -- bytes or text in, lowercase
             # hex out, optionally cut to N characters. Five files carried the same seven lines; three
             # call this now, and the two Shopify ones deliberately still do not (the lib's own header

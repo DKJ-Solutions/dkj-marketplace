@@ -164,6 +164,10 @@ $script:ContractRecords = @(
        ViaLib = 'quality-ratchet-lib';
        Optional = $true; Default = 'no ratchet: check-quality-ratchet prints one [SKIP] line, and the lint gate and live-preflight do not start it';
        Returns = "one hashtable per counted check, @{ Name = '<label>'; Command = '<PowerShell command line>'; Baseline = '<repo-relative path of the committed JSON baseline>' }. The command runs from the repo root and prints one '<path><TAB><count>' line per file, and only an exit code in the optional ExitCodes (default @(0)) counts as a measurement; a file whose count rises above its baseline fails the lint gate, and a fall invites check-quality-ratchet.ps1 -Record" },
+    @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-SecretScanAllowlist'; Scripts = @('check-secrets');
+       Adopt = 'decide'; AdoptWhy = 'which findings are not secrets is a fact about this repo''s own content. The source''s answer switches off asana-client-id because its tree is full of Asana gids; copying that into a repo without them only narrows its scan for no reason (#5116)';
+       Optional = $true; Default = 'no allowlist -- every gitleaks built-in rule is on, and a .gitleaksignore at the repo root and inline gitleaks:allow comments are still honoured';
+       Returns = "entries, each with a Reason: @{ DisableRule = '<rule id>'; Reason = '...' } switches a gitleaks rule off; @{ Paths = @('<regex>'); Regexes = @('<regex>'); Rules = @('<rule id>'); Reason = '...' } becomes a gitleaks [[allowlists]] block (Paths and/or Regexes, optionally only for the named Rules). An entry with no Reason, no condition, or a single quote or line break in a value is reported and not used" },
     # OPTIONAL SINCE AUGUST 4, 2026, and the reason is a shape rather than a preference (inbound #445).
     # Measured across this table that day: 6 of 23 entries were required, and four of those six serve a
     # script the consumer INVOKES -- Get-BranchInfo, Test-BranchName, Get-RepoName, Get-LintScript. Don't
