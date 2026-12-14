@@ -1537,6 +1537,32 @@ $cmWithdrawn2 = Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody 
 Assert-True ($cmWithdrawn2.Post -and $cmWithdrawn2.Kind -eq 'withdrawn') 'and so does one with labels that do not park it'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[4]).Post) 'withdrawn with no linked task posts nothing'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[3]).Post) 'nor with several different tasks'
+# A SIBLING THAT ONLY CITES THE OWNER'S TASK URL IS NOT ITS OWNER (#5104).
+Assert-Equal 'marker' (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Source 'a marker match reports Source marker'
+$cmSoleUrl = Get-ClosedMessageDecision -StateReason 'completed' -IssueBody 'see https://app.asana.com/0/111/1220860652571708 for the ask'
+Assert-Equal 'sole-url' $cmSoleUrl.Source 'a bare URL match reports Source sole-url'
+Assert-Equal '1220860652571708' $cmSoleUrl.Gid 'with the task it names'
+Assert-True ($null -eq (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody 'nothing').Source) 'no ref has no Source'
+$cmOwnMark = '<' + '!-- asana-task: 1220860652571708 --' + '>'
+$cmOtherMark = '<' + '!-- asana-task: 999 --' + '>'
+Assert-True ($cmOwnMark.StartsWith('<!--') -and $cmOwnMark.EndsWith('-->')) 'the marker text composed in the test is a real marker'
+$cmIssues = @(
+    [pscustomobject]@{ number = 688; body = "Body`n$cmOwnMark" },
+    [pscustomobject]@{ number = 689; body = 'cites https://app.asana.com/0/111/1220860652571708 only' },
+    [pscustomobject]@{ number = 690; body = "x $cmOtherMark" },
+    [pscustomobject]@{ number = 691; body = $null }
+)
+Assert-Equal '688' (@(Get-MarkerOwnerIssueNumbers -Issues $cmIssues -Gid '1220860652571708' -Exclude 689) -join ',') 'the issue carrying the marker is the owner'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues $cmIssues -Gid '1220860652571708' -Exclude 688).Count 'the issue itself is excluded'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues @($cmIssues[1]) -Gid '1220860652571708').Count 'a sole URL without a marker is not an owner'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues $cmIssues -Gid '12').Count 'a different gid, even a prefix of one, owns nothing'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues @() -Gid '1220860652571708').Count 'an empty list has no owner'
+$cmSearch = Get-MarkerOwnerSearchApiArgs -IssueRef 'o/r#689' -Gid '1220860652571708'
+Assert-Equal 'issue list --repo o/r --state all --search 1220860652571708 --limit 100 --json number,body' ($cmSearch -join ' ') 'the owner search lists the repo''s issues that mention the gid'
+$cmThrew = $false; try { Get-MarkerOwnerSearchApiArgs -IssueRef 'o/r#689' -Gid '12x4' | Out-Null } catch { $cmThrew = $true }
+Assert-True $cmThrew 'a non-numeric gid is refused'
+$cmThrew = $false; try { Get-MarkerOwnerSearchApiArgs -IssueRef 'o/r' -Gid '12' | Out-Null } catch { $cmThrew = $true }
+Assert-True $cmThrew 'a malformed IssueRef is refused'
 Assert-Equal 'GitHub issue o/r#7 is closed as not planned: no development work will be done for this Asana task.' ((New-WithdrawnMessage -IssueRef 'o/r#7') -split "`n")[2] 'the withdrawn line is fixed (#5080)'
 Assert-True ((New-WithdrawnMessage -IssueRef 'o/r#7').StartsWith("$(Get-ClosedMessageHeader)`n`nGitHub issue ")) 'under the header and a blank line'
 $cmWdHtml = New-WithdrawnMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#1875'
@@ -1757,9 +1783,88 @@ Assert-Equal 1 ([regex]::Matches($cmSrc, 'completed\s*=\s*\$(true|false)')).Coun
 Assert-Equal 1 ([regex]::Matches($cmSrc, '(?m)^\s*Invoke-RestMethod\b')).Count 'the template has exactly one HTTP write site, inside Invoke-AsanaWrite'
 Assert-True ($cmSrc -match 'Invoke-RestMethod -Method \$Request\.Method -Uri \$Request\.Uri') 'and it sends the request it was handed'
 $cmCalls = @([regex]::Matches($cmSrc, 'Invoke-AsanaWrite -Request (\S+)') | ForEach-Object { $_.Groups[1].Value })
-Assert-Equal '$request|(New-AsanaMoveRequest|(New-AsanaUncompleteRequest|$move' ($cmCalls -join '|') 'every request handed to it is the comment, a move or an untick, each from its pure builder'
+Assert-Equal '$linkReq|$placeReq|$noteReq|$request|(New-AsanaMoveRequest|(New-AsanaUncompleteRequest|$move' ($cmCalls -join '|') 'every request handed to it is the comment, a move, an untick or the link line (#5093), each from its pure builder'
 Assert-True ($cmSrc -match '\$request\s*=\s*New-AsanaCommentRequest' -and $cmSrc -match '\$move\s*=\s*New-AsanaMoveRequest') 'the comment and the review move are the requests their builders made'
 Assert-True ($cmSrc.IndexOf('Invoke-AsanaWrite -Request $request') -lt $cmSrc.IndexOf('Invoke-AsanaWrite -Request (New-AsanaMoveRequest') -and $cmSrc.IndexOf('Invoke-AsanaWrite -Request $request') -lt $cmSrc.IndexOf('Invoke-AsanaWrite -Request $move')) 'every card write comes after the message, so a skipped or refused one never costs the message'
+
+# THE LINKED EVENT (#5093): an OPEN issue that gained its asana-task marker gets report-issue's three first
+# writes (link line, Filed placement, created: comment), each only where it is not already there.
+$lkRef = 'BWJ-Development/shop#42'
+$lkUrl = 'https://github.com/BWJ-Development/shop/issues/42'
+Assert-Equal $lkUrl (Get-IssueUrlFromRef -IssueRef $lkRef) 'the issue URL is built from owner/repo#n'
+Assert-Throws { Get-IssueUrlFromRef -IssueRef 'not a ref' } 'a malformed ref never becomes a URL'
+# The event routing: linked posts nothing of its own, needs exactly one task, and ignores a close reason.
+$lkDecision = Get-ClosedMessageDecision -IssueBody $cmSamples[0] -Event 'linked'
+Assert-True ($lkDecision.Post -and $lkDecision.Kind -eq 'linked') 'a linked event on an issue with one task is Kind linked'
+Assert-Equal '1234' $lkDecision.Gid 'for the task the marker names'
+Assert-True ((Get-ClosedMessageDecision -IssueBody $cmSamples[0] -Event 'linked' -StateReason 'not_planned').Kind -eq 'linked') 'a close reason is never read on a linked event'
+Assert-True (-not (Get-ClosedMessageDecision -IssueBody $cmSamples[4] -Event 'linked').Post) 'a linked event with no task in the body does nothing'
+Assert-True (-not (Get-ClosedMessageDecision -IssueBody $cmSamples[3] -Event 'linked').Post) 'and one with several different tasks does nothing'
+Assert-True ((Get-ClosedMessageDecision -IssueBody $cmSamples[0] -Event 'closed' -StateReason 'completed').Kind -eq 'closed') 'a close is still a close'
+Assert-True (Test-SupersededEvent -Event 'linked' -State 'closed') 'a linked event on an issue that is closed now is superseded: nothing is written'
+Assert-True (-not (Test-SupersededEvent -Event 'linked' -State 'open')) 'on one still open it is not'
+Assert-True (-not (Test-SupersededEvent -Event 'linked' -State '')) 'and an unread state is not superseded, as for the other events'
+Assert-True (Test-SupersededEvent -Event 'reopened' -State 'closed' ) 'the reopen rule is unchanged'
+# THE LINK LINE: directly after <body>, everything else unchanged, and idempotent.
+$lkLine = "<strong>Tracked on GitHub:</strong> <a href=`"$lkUrl`">$lkUrl</a>"
+$lkAdd = Add-TrackedLineToNotes -NotesHtml "<body>Wat is er mis`n<strong>Waar</strong> de shop</body>" -IssueUrl $lkUrl
+Assert-True $lkAdd.Changed 'a description without the link gets it'
+Assert-Equal "<body>$lkLine`n`nWat is er mis`n<strong>Waar</strong> de shop</body>" $lkAdd.Html 'inserted directly after <body> with two newlines, the rest untouched'
+$lkAgain = Add-TrackedLineToNotes -NotesHtml $lkAdd.Html -IssueUrl $lkUrl
+Assert-True (-not $lkAgain.Changed) 'a re-run leaves a description whose first line carries the URL alone'
+Assert-Equal $lkAdd.Html $lkAgain.Html 'and never adds a second line'
+Assert-True (-not (Add-TrackedLineToNotes -NotesHtml "<body>$lkLine`r`nrest</body>" -IssueUrl $lkUrl).Changed) 'a CRLF after the first line does not hide it'
+Assert-True (-not (Add-TrackedLineToNotes -NotesHtml "<body>Tracked: $lkUrl and more</body>" -IssueUrl $lkUrl).Changed) 'the report-issue skeleton or a hand-written first line with the URL counts'
+Assert-True (Add-TrackedLineToNotes -NotesHtml "<body>Intro`n$lkUrl</body>" -IssueUrl $lkUrl).Changed 'the URL on a LATER line is not the link on top'
+Assert-True (Add-TrackedLineToNotes -NotesHtml "<body>$($lkUrl)3 other issue</body>" -IssueUrl $lkUrl).Changed 'issue 423 is not issue 42'
+Assert-True (Add-TrackedLineToNotes -NotesHtml "<body>Tracked https://github.com/BWJ-Development/shop/issues/4</body>" -IssueUrl $lkUrl).Changed 'another issue of the same repo on the first line is not this one'
+Assert-Equal "<body>$lkLine</body>" (Add-TrackedLineToNotes -NotesHtml '<body></body>' -IssueUrl $lkUrl).Html 'an empty description becomes the line alone'
+Assert-Equal "<body>$lkLine</body>" (Add-TrackedLineToNotes -NotesHtml '' -IssueUrl $lkUrl).Html 'and so does a missing one'
+Assert-True (-not (Add-TrackedLineToNotes -NotesHtml 'plain text, no body' -IssueUrl $lkUrl).Changed) 'a description that is not html_notes is left alone, never rewritten'
+$lkNotesReq = New-AsanaNotesRequest -Gid '55' -Html '<body>x</body>'
+Assert-True ($lkNotesReq.Method -eq 'PUT' -and $lkNotesReq.Uri -eq 'https://app.asana.com/api/1.0/tasks/55') 'the link line is a PUT on the task'
+Assert-True ($lkNotesReq.Body -match '"html_notes"' -and $lkNotesReq.Body -notmatch '"notes"') 'through html_notes, never notes'
+Assert-Throws { New-AsanaNotesRequest -Gid '55; x' -Html 'y' } 'a non-numeric GID never reaches a URL'
+# THE CREATED COMMENT: the fixed form, and found where it is already written.
+$lkComment = New-LinkedCommentHtml -IssueRef $lkRef
+Assert-Equal ("<body>$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))`n`nGitHub issue <a href=`"$lkUrl`">$lkRef</a> is <strong>created:</strong> this Asana task is now in progress.</body>") $lkComment 'the created comment is report-issue''s fixed form word for word, with no assignee'
+$lkXml = New-Object System.Xml.XmlDocument
+$lkXml.PreserveWhitespace = $true
+$lkXml.LoadXml($lkComment)
+Assert-True ($lkXml.DocumentElement.Name -eq 'body') 'and well-formed XML under <body>'
+Assert-True (Test-CreatedCommentPresent -Comments @('x', $lkComment) -IssueUrl $lkUrl) 'a comment with this issue''s URL and created: is found'
+Assert-True (Test-CreatedCommentPresent -Comments @("by hand: $lkUrl created: yes") -IssueUrl $lkUrl) 'wherever it was written, by a session or an earlier run'
+Assert-True (-not (Test-CreatedCommentPresent -Comments @() -IssueUrl $lkUrl)) 'no comments, none found'
+Assert-True (-not (Test-CreatedCommentPresent -Comments @("see $lkUrl for details") -IssueUrl $lkUrl)) 'the URL without created: is another comment'
+Assert-True (-not (Test-CreatedCommentPresent -Comments @('created: https://github.com/BWJ-Development/shop/issues/421') -IssueUrl $lkUrl)) 'created: for issue 421 is not for 42'
+# THE READS: comments are paged, only comments count, and a next page leaves Asana's own API for nowhere.
+$lkPage1 = [pscustomobject]@{ data = @([pscustomobject]@{ resource_subtype = 'section_changed'; html_text = 'sys'; text = 'sys' }, [pscustomobject]@{ resource_subtype = 'comment_added'; html_text = '<body>one</body>'; text = 'one' }); next_page = [pscustomobject]@{ uri = "$script:AsanaApiBase/tasks/55/stories?offset=abc" } }
+$lkPage2 = [pscustomobject]@{ data = @([pscustomobject]@{ resource_subtype = 'comment_added'; html_text = $lkComment; text = 'two' }); next_page = $null }
+$lkGet = { param($Uri) if ($Uri -like '*offset=abc*') { $lkPage2 } else { $lkPage1 } }
+$lkRead = Read-AsanaTaskComments -Gid '55' -Get $lkGet
+Assert-True ($lkRead.Ok -and @($lkRead.Comments).Count -eq 2) 'both pages are read, and the system story is not a comment'
+Assert-True (Test-CreatedCommentPresent -Comments $lkRead.Comments -IssueUrl $lkUrl) 'so a created comment on the second page is found'
+$lkForeign = [pscustomobject]@{ data = @(); next_page = [pscustomobject]@{ uri = 'https://evil.example/stories' } }
+Assert-True (-not (Read-AsanaTaskComments -Gid '55' -Get { param($Uri) $lkForeign }).Ok) 'a next page outside Asana''s API is never followed with the PAT, and the read is not Ok'
+Assert-True (-not (Read-AsanaTaskComments -Gid '55' -Get { param($Uri) throw 'boom' }).Ok) 'a failed read is not Ok, so it is never taken for no comment'
+Assert-True (-not (Read-AsanaTaskComments -Gid 'x' -Get $lkGet).Ok) 'a non-numeric GID reads nothing'
+$lkN = Read-AsanaTaskNotes -Gid '55' -Get { param($Uri) [pscustomobject]@{ data = [pscustomobject]@{ html_notes = '<body>n</body>' } } }
+Assert-True ($lkN.Ok -and $lkN.Html -eq '<body>n</body>') 'the description is read through html_notes'
+Assert-True (-not (Read-AsanaTaskNotes -Gid '55' -Get { param($Uri) throw 'boom' }).Ok) 'and a failed read is not Ok'
+# THE PLACEMENT: the daily sweep's own rule, only on the repo's own board.
+$lkSecs = @([pscustomobject]@{ Gid = '301'; Name = '1. Todo' }, [pscustomobject]@{ Gid = '302'; Name = '2. In Progress' }, [pscustomobject]@{ Gid = '303'; Name = '3. Waiting for review' }, [pscustomobject]@{ Gid = '304'; Name = '4. Done' })
+$lkCodes = @{ Requests = '1'; NeedsInfo = '1'; Filed = '2'; InDevelopment = '2'; InReview = '3'; ReadyToTest = '3'; Completed = '4' }
+$lkMem = { param($section, $project) [pscustomobject]@{ Project = $project; SectionName = $section } }
+$lkPlace = Select-LinkedPlacement -Memberships @(& $lkMem '1. Todo' '77') -Sections $lkSecs -StageCodes $lkCodes -HomeProject '77'
+Assert-Equal '302' $lkPlace.SectionGid 'a card in an earlier section of the repo''s board moves into Filed'
+Assert-Equal '' (Select-LinkedPlacement -Memberships @(& $lkMem '1. Todo' '88') -Sections $lkSecs -StageCodes $lkCodes -HomeProject '77').SectionGid 'a task on another board is not placed'
+Assert-Equal '' (Select-LinkedPlacement -Memberships @(& $lkMem '1. Todo' '77') -Sections $lkSecs -StageCodes $lkCodes -HomeProject '').SectionGid 'nor is one where the repo names no board'
+Assert-Equal '' (Select-LinkedPlacement -Memberships @(& $lkMem '1. Todo' '77') -Sections $lkSecs -StageCodes $lkCodes -HomeProject '77' -Completed $true).SectionGid 'never a completed task'
+Assert-Equal '' (Select-LinkedPlacement -Memberships @(& $lkMem '3. Waiting for review' '77') -Sections $lkSecs -StageCodes $lkCodes -HomeProject '77').SectionGid 'never backwards, out of a later section'
+Assert-Equal '' (Select-LinkedPlacement -Memberships @(& $lkMem '2. In Progress' '77') -Sections $lkSecs -StageCodes $lkCodes -HomeProject '77').SectionGid 'and never a card already in Filed'
+Assert-Equal '302' (Select-LinkedPlacement -Memberships @((& $lkMem '1. Todo' '77'), (& $lkMem '1. Todo' '88')) -Sections $lkSecs -StageCodes $lkCodes -HomeProject '77').SectionGid 'on several boards the repo''s own one decides'
+Assert-Equal '' (Select-LinkedPlacement -Memberships @(& $lkMem '1. Todo' '77') -Sections $lkSecs -StageCodes @{ Requests = '1'; NeedsInfo = '1'; Filed = '1'; Completed = '4' } -HomeProject '77').SectionGid 'a board whose Filed is its inbox section moves nothing'
+Assert-True ($lkPlace.Why -notmatch 'Todo|Progress') 'and no Why carries a section name'
 
 # THE ONE CARD MOVE (#3248): into the board's InReview section, on a completed close with a block, never out
 # of Completed, and skipped wherever the board does not answer one way.
@@ -1925,13 +2030,13 @@ Assert-Equal "it's" (ConvertTo-AsanaXmlText -Text "it's") 'an apostrophe stays a
 Assert-Equal 'Zie <a href="https://x.nl/a">https://x.nl/a</a>.' (ConvertTo-AsanaStoryHtml -Markdown 'Zie https://x.nl/a.') 'a bare URL does not swallow the full stop after it'
 Assert-Throws { New-AsanaCommentRequest -Gid "123`n" -Html '<body/>' } 'a GID with a trailing newline is refused -- the guard is anchored with \z'
 $cmYml = [System.IO.File]::ReadAllText((Join-Path $PluginRoot 'templates\asana-closed-message.yml'))
-Assert-True ($cmYml -match 'types:\s*\[closed,\s*reopened,\s*edited\]') 'the workflow runs on a close, a reopen (#2854) and an edit (#4480)'
+Assert-True ($cmYml -match 'types:\s*\[opened,\s*closed,\s*reopened,\s*edited\]') 'the workflow runs on an opened issue (#5093), a close, a reopen (#2854) and an edit (#4480)'
 # THE EDIT IS A CLOSE THAT FOUND NO TASK (#4480): smartwatchbanden#1567 got its asana-task marker 40 seconds
 # after its close, whose run had told nobody. Only an edit that ADDS the marker to a CLOSED issue may run,
 # it is handed to the script as 'closed', and the group sits on the job so skipped edits never displace a
 # pending close.
-Assert-True ($cmYml -match "github\.event\.action != 'edited'") 'a close and a reopen pass the job''s if: unchanged'
-Assert-True ($cmYml -match "github\.event\.issue\.state == 'closed'") 'an edit runs only on a closed issue'
+Assert-True ($cmYml -match "github\.event\.action != 'edited' && github\.event\.action != 'opened'") 'a close and a reopen pass the job''s if: unchanged; an opened issue and an edit wait for the gate (#5093)'
+Assert-True ($cmYml -match "ISSUE_EVENT:[^\r\n]*github\.event\.issue\.state == 'closed' && 'closed' \|\| 'linked'") 'an edit on a CLOSED issue is still the close it missed, on an open one it is linked (#5093)'
 # THE EDIT IS JUDGED BY THE SAME RESOLVER THE SCRIPT USES (#4968): a substring test could not tell the real
 # marker from prose that mentions it, or from an empty one, and either in the OLD body blocked a later real
 # marker for good. A gate job with no secret and no group decides, and the message job needs it.
@@ -1949,7 +2054,10 @@ Assert-True (Test-AddsTask 'we mention asana-task: in prose' "x`n<!-- asana-task
 Assert-True (Test-AddsTask '<!-- asana-task:  -->' '<!-- asana-task: 123 -->') 'an empty marker in the old body does not block a real marker'
 Assert-True (-not (Test-AddsTask '<!-- asana-task: 123 -->' "<!-- asana-task: 123 -->`nmore")) 'the same marker in both bodies adds nothing'
 Assert-True (-not (Test-AddsTask 'plain' 'asana-task: prose only')) 'a new body with prose only adds nothing'
-Assert-True ($cmYml -match "ISSUE_EVENT:\s*\$\{\{\s*github\.event\.action == 'edited' && 'closed' \|\| github\.event\.action\s*\}\}") 'that edit reaches the script as the close it missed'
+Assert-True ($cmYml -match "ISSUE_EVENT:\s*\$\{\{\s*github\.event\.action == 'edited' && \(github\.event\.issue\.state == 'closed' && 'closed' \|\| 'linked'\) \|\| github\.event\.action == 'opened' && 'linked' \|\| github\.event\.action\s*\}\}") 'that edit reaches the script as the close it missed, an opened or open-edited issue as linked, and a close or reopen as it is (#5093)'
+# THE GATE JUDGES AN OPENED ISSUE TOO (#5093), against an empty old body: with no marker it is skipped before
+# any job holds ASANA_PAT, and an edit is judged whatever the issue's state, where it was closed-only.
+Assert-True ($cmGate -match "github\.event\.action == 'opened'" -and $cmGate -match "github\.event\.action == 'edited' && github\.event\.changes\.body" -and $cmGate -notmatch "issue\.state == 'closed'") 'the gate runs for an opened issue and for any edit that changes the body'
 Assert-True ($cmYml -notmatch '(?m)^concurrency:' -and $cmYml -match '(?m)^\s{4}concurrency:\s*\r?\n\s+group:\s*asana-closed-message-') 'the concurrency group is the job''s, not the workflow''s'
 Assert-True ($cmYml -notmatch '(?m)^\s*(schedule|workflow_dispatch|pull_request|push):') 'with no schedule, manual or other trigger -- and the types line above names no label event'
 Assert-True ($cmYml -match 'github\.event\.action' -and $cmYml -match '-Event \$env:ISSUE_EVENT') 'it hands the event to the script, which picks the message'

@@ -392,6 +392,19 @@ its own: the requester is the reader the label exists for, and they are already 
 `asana-link-pickupcheck` names a linked issue without it at pickup (#2940) -- the card -> issue half
 of what `guard-asana-mirror` holds the other way.
 
+**A ticket carrying several subjects still gets exactly one issue that owns it** (#5101). Step 1's
+*one subject per issue* and this path's *one issue per ticket* meet here, and the ticket wins on the
+marker: the requester hears back once, through one closed message and one card, and
+`build-golive-block` refuses `-Post` while a second open issue carries the same task. So choose one:
+
+- **one issue with a checklist**, one line per subject, where they ship together; or
+- **one owning issue plus siblings**, where they ship apart: only the owner carries
+  `<!-- asana-task: <gid> -->` and the `Tracked on GitHub:` line, and each sibling is filed with no
+  task marker and the line `Part of #<owner>`. The owner closes last, once every sibling is done.
+
+Measured in a store repo on December 14, 2026: two subjects from one comment were filed as two issues
+with the same marker, and the clash surfaced only at the go-live block, after both were built.
+
 **But the colleague's task need not be on this board at all** (#2699). A ticket filed in another
 project -- `SEO`, a workload overview -- is not a member of the project `Get-AsanaProjectGid` names, so
 there is no card here to move, and the two custom-field writes above are refused (`Custom field with ID
@@ -467,6 +480,15 @@ On an open issue:
    written in. Its header line is what tells a colleague that the account holder did not type it.
    Post it after the move. A task this procedure creates itself gets the same comment, after its
    placement (#3253, above).
+
+**The workflow now makes these three writes too, as a net** (#5093). For an issue whose body carries the
+`asana-task` marker while it is **open**, `asana-closed-message` runs on `opened` and on an edit that adds
+the marker, and writes the link line, places the card in `Filed` (only on the repo's own board, only out of
+an earlier section) and posts the `created:` comment -- each **only where it is not already there**. So a
+route that skipped this step (a plain `gh issue create` carrying the marker) no longer leaves the task
+untouched until the closed message. **Your own writes stay as they are**: you make them before step 3
+appends the marker, so the workflow finds them done and writes nothing twice. A task linked after the issue
+closed is the close's own case (above), not this one.
 
 If Asana is unreachable -- or a write is refused that the preflight's read could not cover -- report
 the GitHub issue URL, say the mirror did not happen and why, and stop. The issue can be mirrored later

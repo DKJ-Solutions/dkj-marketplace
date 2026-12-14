@@ -2,7 +2,140 @@
 
 ## [Unreleased]
 
-**2 / 5 minor entries** <!-- pending-tally -->
+**5 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5104-sibling-sole-url-not-owner · 20261214-150725Z
+
+A sibling issue that names the owner issue's Asana task only by its URL no longer speaks on that task.
+When such an issue closes, reopens or gains its link, `asana-closed-message` first checks whether
+another issue of the repo carries the task's `asana-task` marker. If one does, it posts nothing, moves
+no card and sets no `result-owed`, so the requester no longer gets a promised result message after the
+real one, and the session no longer opens on a false result-owed `[ERROR]` (#5104). If that check
+cannot be read, the workflow posts as before. A store takes the fix by moving its scripts pin to this
+release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The requester on a split ticket hears the result once, from the issue that owns their task.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-closed-message: a sibling issue citing the owner's task URL is not the task's owner
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5114](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5114)
+
+---
+
+### DEPLOY: fix/consumers-git-content-allowlist · 20261214-144432Z
+
+`git-content-sessioncheck` stops asking to move `consumers/` out of git. The folder is the consumer
+registry, not data a user keeps: `check-consumers.ps1`, `check-consumer-siblings.ps1`, the consumer
+dashboard and `repo-session` act on it, and `consumers.tests.ps1` reads it in CI, so moving it out would
+break those gates. It is now named in `Get-GitContentAllowlist` with that reason.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a session-start notice in this repo only; nothing a consumer installs changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+Keep consumers/ in git: name it in the git-content allowlist
+
+[PR #5110](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5110)
+
+---
+
+### DEPLOY: fix/5107-live-direct-write-kind-label · 20261214-142749Z
+
+The issue a store's scheduled `live-direct-writes` check opens now carries `bug` beside
+`live-direct-write` wherever the repo has a `bug` label, so a store that also runs `dkj-repo-workflow-bwj`
+no longer opens its next session on a missing-kind-label `[ERROR]` for it and nobody labels it by hand.
+A repo without a `bug` label gets its report exactly as before. Measured in one store, where a report
+opened on December 11 was reported three days later and labelled by hand.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the fix itself: one label added at creation, no new behaviour to announce.
+
+**Score:** N/A
+
+#### Pull Request
+
+live-direct-writes opens its issue with a kind label
+
+Plugins: dkj-specialists-shopify
+
+[PR #5109](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5109)
+
+---
+
+### DEPLOY: feat/5093-asana-link-on-open · 20261214-141343Z
+
+An issue filed with the `asana-task` marker by a route other than `report-issue`, such as a plain
+`gh issue create`, now gets the task-side link writes from the `asana-closed-message` workflow (#5093).
+On `opened`, or on an edit that adds the marker to an open issue, the workflow writes the
+`Tracked on GitHub:` line on top of the task, moves the card forward into Filed on the repo's own board,
+and posts the fixed `created:` comment. It skips each write that is already there, so the normal
+`report-issue` route writes nothing twice. A store takes it by re-placing the workflow from the
+template and moving its scripts pin to this release. Until then, `closed-message-sessioncheck` reports
+the copy as differing.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague whose Asana request becomes a GitHub issue hears that the work has started, whichever way
+the issue was filed. Before this, the first thing they read could be that the work was finished.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-closed-message makes the task-side link writes for a marker on an open issue
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5105](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5105)
+
+---
+
+### DEPLOY: docs/5101-asana-ticket-two-subjects · 20261214-135837Z
+
+`report-issue` and `asana-intake` now say what to do with an Asana ticket that carries several
+subjects: one issue owns the ticket, holding the subjects as a checklist or as siblings filed without
+the task marker. Before this, a session followed *one subject per issue*, linked two issues to one
+task, and found the clash only at the go-live block (#5101).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ developer taking in a colleague's ticket with two requests now files it right the first time,
+instead of unlinking an issue and merging branches at the go-live step.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-intake and report-issue: one issue owns an Asana ticket with several subjects
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5103](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5103)
+
+---
 
 ### DEPLOY: fix/5100-update-plugins-35b-diagnostics · 20261214-133246Z
 

@@ -49,7 +49,7 @@ Each reported commit leaves `<!-- live-direct-write:<sha> -->` in the issue it w
 of every issue carrying the `live-direct-write` label (open **and** closed) that the CI account wrote, and reports
 only commits no marker names, so a re-run is quiet and closing an issue does not re-open it. A marker a person
 typed does not count. The label is created once, when it is missing. Both the label name and the marker format are
-fixed: a store that already ran this check keeps its dedupe history.
+fixed: a store that already ran this check keeps its dedupe history. The issue also carries `bug` where the repo already has that label, so a store that runs `dkj-repo-workflow-bwj` finds the one kind label its tracker requires (#5107); the check never creates `bug` itself.
 
 The run **reads** git and GitHub, and its only writes are `gh label create` (once) and one `gh issue create`, the
 body in a file. It never writes to git, to Shopify or to an existing issue. A failed `gh` read stops the run:

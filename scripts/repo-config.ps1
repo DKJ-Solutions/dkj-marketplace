@@ -1573,6 +1573,7 @@ function Get-GitContentAllowlist {
         @{ Path = 'plugins/*';                    Reason = 'the same, every folder under it' }
         @{ Path = '.claude-plugin';               Reason = 'the marketplace manifest, read by every install' }
         @{ Path = 'scripts/maintenance/baselines'; Reason = 'measurement baselines the maintenance scripts compare against' }
+        @{ Path = 'consumers';                    Reason = 'the consumer registry: check-consumers, the sibling check, the dashboard and repo-session act on it, and consumers.tests.ps1 reads it in CI' }
     )
 }
 
