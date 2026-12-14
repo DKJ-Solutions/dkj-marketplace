@@ -2,7 +2,63 @@
 
 ## [Unreleased]
 
-**2 / 5 minor entries** <!-- pending-tally -->
+**4 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5093-asana-link-on-open · 20261214-141343Z
+
+An issue filed with the `asana-task` marker by a route other than `report-issue`, such as a plain
+`gh issue create`, now gets the task-side link writes from the `asana-closed-message` workflow (#5093).
+On `opened`, or on an edit that adds the marker to an open issue, the workflow writes the
+`Tracked on GitHub:` line on top of the task, moves the card forward into Filed on the repo's own board,
+and posts the fixed `created:` comment. It skips each write that is already there, so the normal
+`report-issue` route writes nothing twice. A store takes it by re-placing the workflow from the
+template and moving its scripts pin to this release. Until then, `closed-message-sessioncheck` reports
+the copy as differing.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague whose Asana request becomes a GitHub issue hears that the work has started, whichever way
+the issue was filed. Before this, the first thing they read could be that the work was finished.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-closed-message makes the task-side link writes for a marker on an open issue
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5105](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5105)
+
+---
+
+### DEPLOY: docs/5101-asana-ticket-two-subjects · 20261214-135837Z
+
+`report-issue` and `asana-intake` now say what to do with an Asana ticket that carries several
+subjects: one issue owns the ticket, holding the subjects as a checklist or as siblings filed without
+the task marker. Before this, a session followed *one subject per issue*, linked two issues to one
+task, and found the clash only at the go-live block (#5101).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A BWJ developer taking in a colleague's ticket with two requests now files it right the first time,
+instead of unlinking an issue and merging branches at the go-live step.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-intake and report-issue: one issue owns an Asana ticket with several subjects
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5103](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5103)
+
+---
 
 ### DEPLOY: fix/5100-update-plugins-35b-diagnostics · 20261214-133246Z
 
