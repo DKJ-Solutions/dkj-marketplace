@@ -228,8 +228,25 @@ if ($json) {
     Assert-True ($m -match 'dkj-repo-workflow v5\.26\.0 \(project\) and v5\.27\.0 \(user\)') 'mixed -- a plugin with two disagreeing records names both, this checkout''s own record first'
     Assert-True ($m -match 'dkj-repo-workflow-dkj v5\.26\.0 \(project\)') 'mixed -- the project-only plugin on the older release is named'
     Assert-True ($m -notmatch 'other@elsewhere' -and $m -notmatch '1\.0\.0') 'mixed -- a plugin of another marketplace is not part of the dkj mix'
-    Assert-True ($m -match 'update-plugins') 'mixed with a record behind origin -- names the command that closes the gap'
+    Assert-True ($m -match '^Run /dkj-repo-workflow:update-plugins, then restart the session: ') 'mixed with a record behind origin -- the command that closes the gap comes first (#5094)'
+    Assert-True ($m -match 'dkj-repo-workflow-dkj v5\.26\.0 \(project\)' -and $m -notmatch '^\d+ dkj plugins load') 'mixed with differing pairs -- plugins are named, not collapsed'
     Assert-True ([string]$json.hookSpecificOutput.additionalContext -match '\[MIXED\]' -and [string]$json.hookSpecificOutput.additionalContext -match 'lowest is v5\.26\.0') 'mixed -- the model is told under a marker, with the lowest version'
+}
+
+$f = New-Fixture -Label mixeduniform -Tags @('v5.26.0', 'v5.27.0') -Running '5.27.0' -Enabled $ids -Records @(
+    @{ Id = "dkj-repo-workflow@$mp"; Scope = 'user'; Version = '5.27.0' },
+    @{ Id = "dkj-repo-workflow@$mp"; Scope = 'project'; Version = '5.26.0' },
+    @{ Id = "dkj-repo-workflow-dkj@$mp"; Scope = 'user'; Version = '5.27.0' },
+    @{ Id = "dkj-repo-workflow-dkj@$mp"; Scope = 'project'; Version = '5.26.0' })
+$r = Invoke-Hook -Fixture $f
+$json = $null
+try { $json = $r.Out | ConvertFrom-Json } catch { $json = $null }
+Assert-True ($null -ne $json) 'uniform mix -- one JSON object'
+if ($json) {
+    $m = [string]$json.systemMessage
+    Assert-True ($m -ceq "Run /dkj-repo-workflow:update-plugins, then restart the session: 2 dkj plugins load v5.26.0 (project) vs v5.27.0 (user); GitHub's newest release is v5.27.0.") "uniform pair -- named once with a count, action first (got '$m')"
+    Assert-True ($m -notmatch 'dkj-repo-workflow-dkj') 'uniform pair -- no per-plugin repetition'
+    Assert-True ([string]$json.hookSpecificOutput.additionalContext -match 'dkj-repo-workflow-dkj v5\.26\.0') 'uniform pair -- the model line keeps the per-plugin detail'
 }
 
 $f = New-Fixture -Label mixedahead -Tags @('v5.27.0') -Running '5.28.0' -Enabled $ids -Records @(

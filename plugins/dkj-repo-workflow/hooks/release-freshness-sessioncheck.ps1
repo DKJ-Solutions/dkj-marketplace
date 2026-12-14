@@ -211,6 +211,7 @@ function Get-LoadedVersionMix {
     param([object[]]$Records, [version]$Running)
     $versions = @{ "$Running" = $true }
     $phrases = @()
+    $pairs = @()
     $byName = [ordered]@{}
     foreach ($entry in @($Records)) {
         if (-not $byName.Contains($entry.Name)) { $byName[$entry.Name] = @() }
@@ -225,13 +226,21 @@ function Get-LoadedVersionMix {
             $scope = $(if ($rec.Scope -cmatch '^[a-z]{1,16}$') { $rec.Scope } else { 'unknown scope' })
             $parts += "v$v ($scope)"
         }
-        if ($parts.Count -gt 0) { $phrases += ($name + ' ' + ($parts -join ' and ')) }
+        if ($parts.Count -gt 0) {
+            $phrases += ($name + ' ' + ($parts -join ' and '))
+            $pairs += ($parts -join ' vs ')
+        }
     }
     if ($versions.Count -le 1) { return @() }
     $sorted = [string[]]@($phrases)
     if ($sorted.Count -gt 1) { [array]::Sort($sorted, [System.StringComparer]::Ordinal) }
+    # UNIFORM (#5094): two or more plugins on the same version pair are named once, with a count.
+    $uniform = ''
+    if ($pairs.Count -gt 1 -and @($pairs | Select-Object -Unique).Count -eq 1) { $uniform = [string]$pairs[0] }
     return [pscustomobject]@{
         Phrases = $sorted
+        Uniform = $uniform
+        Count   = $pairs.Count
         Lowest  = (@($versions.Keys | ForEach-Object { [version]$_ }) | Sort-Object | Select-Object -First 1)
     }
 }
@@ -307,10 +316,13 @@ try {
         # MIXED OUTRANKS BOTH VERDICTS BELOW (#3273): either one would name a single version for a
         # session that loaded several. The lowest is what an update has to close.
         $listed = ($mix.Phrases -join '; ')
+        # The person's line (#5094): the action first, and a uniform version pair named once with a count.
+        if ($mix.Uniform) { $what = "$($mix.Count) dkj plugins load $($mix.Uniform)" }
+        else { $what = "dkj plugins are on mixed versions in this session: $listed" }
         if ($mix.Lowest -lt $newest) {
-            $user = "dkj plugins are on mixed versions in this session: $listed. GitHub's newest release is v$newest. Run /dkj-repo-workflow:update-plugins, then restart the session."
+            $user = "Run /dkj-repo-workflow:update-plugins, then restart the session: $what; GitHub's newest release is v$newest."
         } else {
-            $user = "dkj plugins are on mixed versions in this session: $listed. GitHub's newest release is v$newest."
+            $user = "${what}; GitHub's newest release is v$newest."
         }
         $model = "release-freshness-sessioncheck: [MIXED] the enabled dkj plugins load different versions for this checkout ($listed); this hook's own copy runs v$running, the lowest is v$($mix.Lowest), and the marketplace's origin's newest release is v$newest. A skill or hook can therefore run from an older release than this line's own version. The user has been shown this."
     } elseif ($newest -le $running) {
@@ -322,7 +334,7 @@ try {
         $user = "dkj plugins are up to date: this session runs v$running (GitHub's newest release: v$newest)."
         $model = "release-freshness-sessioncheck: [CURRENT] this session runs dkj plugins v$running; the marketplace's origin's newest release is v$newest. The user has been shown this confirmation."
     } else {
-        $user = "dkj plugins are out of date: this session runs v$running, GitHub has v$newest. Run /dkj-repo-workflow:update-plugins, then restart the session."
+        $user = "Run /dkj-repo-workflow:update-plugins, then restart the session: dkj plugins are out of date, this session runs v$running and GitHub has v$newest."
         $model = "release-freshness-sessioncheck: [BEHIND] this session runs dkj plugins v$running; the marketplace's origin has release v$newest. The user has been shown this warning; the update-plugins skill closes the gap, and the new release loads only in a session started after it."
     }
     $payload = [ordered]@{

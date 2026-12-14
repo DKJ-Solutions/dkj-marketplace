@@ -246,14 +246,14 @@ if ($r.Json) {
     $sys = @(([string]$r.Json.systemMessage) -split "`n")
     Assert-Equal 'b shown to the user' $sys[0] 'release-freshness-style systemMessage stays first'
     Assert-Equal 2 $sys.Count 'and the summary is one added line'
-    Assert-True ($sys[1] -match '^dkj-repo-workflow: 3 session-check error\(s\)') 'it counts [ERROR] lines at line start, indented ones and a JSON check''s included, not mid-line ones'
+    Assert-True ($sys[1] -match '^dkj-repo-workflow: 3 session-check errors -- a: first; a: second, indented; b: from a JSON check') 'it counts [ERROR] lines at line start, indented ones and a JSON check''s included, not mid-line ones'
     $ctx = [string]$r.Json.hookSpecificOutput.additionalContext
     Assert-True ($ctx -match '\[ERROR\] a: first' -and $ctx -match 'a: fine') 'the full check text stays in additionalContext'
 } else {
     Assert-True $false 'the error-summary run produced its JSON report'
 }
 $r = Invoke-Dispatch -Dir (New-Tree -Label errplain -Files @{ 'a-err-sessioncheck.ps1' = "Write-Host '[ERROR] only'`n" })
-Assert-True ($null -ne $r.Json -and [string]$r.Json.systemMessage -match '^dkj-repo-workflow: 1 session-check error') 'a plain check''s ERROR alone yields the summary as the only systemMessage'
+Assert-True ($null -ne $r.Json -and [string]$r.Json.systemMessage -match '^dkj-repo-workflow: 1 session-check error -- only$') 'a plain check''s ERROR alone yields the summary as the only systemMessage'
 $r = Invoke-Dispatch -Dir (New-Tree -Label noerr -Files @{ 'a-ok-sessioncheck.ps1' = "Write-Host '[INFO] all well'`n" })
 Assert-True ($null -ne $r.Json -and -not $r.Json.PSObject.Properties['systemMessage']) 'no [ERROR] line: no systemMessage'
 
@@ -274,7 +274,11 @@ $Summary = $summaryCopies[0]
 . $Summary -LibraryOnly
 Assert-Equal '' (Get-SessionErrorSummaryLine -Text "[INFO] x`n[WARN] y" -Source 'p') 'the function returns nothing for zero errors'
 Assert-Equal '' (Get-SessionErrorSummaryLine -Text '' -Source 'p') 'and for empty text'
-Assert-True ((Get-SessionErrorSummaryLine -Text "[ERROR] x`n[ERROR] y" -Source 'p') -match '^p: 2 session-check error\(s\)') 'and one line with the count and source otherwise'
+Assert-True ((Get-SessionErrorSummaryLine -Text "[ERROR] x`n[ERROR] y" -Source 'p') -ceq 'p: 2 session-check errors -- x; y') 'and one line with the count, source and the named errors otherwise (#5094)'
+Assert-Equal 'p: 1 session-check error -- only one' (Get-SessionErrorSummaryLine -Text "[ERROR]   only`t one" -Source 'p') 'a single error reads singular, with whitespace collapsed'
+$longErr = 'z' * 120
+Assert-Equal ('p: 1 session-check error -- ' + ('z' * 77) + '...') (Get-SessionErrorSummaryLine -Text "[ERROR] $longErr" -Source 'p') 'a phrase is cut to 80 characters with three ASCII dots'
+Assert-Equal 'p: 5 session-check errors -- a; b; c; +2 more -- ask Claude for the rest' (Get-SessionErrorSummaryLine -Text "[ERROR] a`n[ERROR] b`n[ERROR] c`n[ERROR] d`n[ERROR] e" -Source 'p') 'at most three are named, then +K more'
 
 function Invoke-Summary { param([string]$Stdin, [string]$Source = 'x')
     $out = @($Stdin | & powershell -NoProfile -ExecutionPolicy Bypass -File $Summary -Source $Source 2>$null)
@@ -292,7 +296,7 @@ if ($j) {
 }
 $s = Invoke-Summary -Stdin "[ERROR] one`nfine`n[ERROR] two" -Source 'plug'
 $j = $null; try { $j = $s.Text | ConvertFrom-Json } catch { }
-Assert-True ($null -ne $j -and [string]$j.systemMessage -match '^plug: 2 session-check error\(s\)') 'two ERROR lines: systemMessage with the count and the source'
+Assert-True ($null -ne $j -and [string]$j.systemMessage -match '^plug: 2 session-check errors -- one; two$') 'two ERROR lines: systemMessage with the count and the source'
 Assert-True ($null -ne $j -and [string]$j.hookSpecificOutput.additionalContext -match '\[ERROR\] one') 'and the full text stays in additionalContext'
 $s = Invoke-Summary -Stdin '{"systemMessage":"kept"}'
 Assert-True ($s.Code -eq 0 -and $s.Text -eq '{"systemMessage":"kept"}') 'text that is already a JSON object passes through untouched'

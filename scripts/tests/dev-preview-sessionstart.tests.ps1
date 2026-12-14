@@ -781,7 +781,9 @@ try {
         $r = Invoke-Hook $noConfig
         $m = Get-Message $r.Text
         Assert-True ($r.Code -eq 0 -and $m -match "^Admin: http://localhost:$genPort/ \(started\) -- this repo states no Get-DevPreview yet") "a repo without scripts/repo-config.ps1 gets the plugin's admin, started (got '$m')"
-        Assert-True ($m -match "route localhost:$genPort to simpleBrowser\.open") 'and, with no Simple Browser route, the line names the one to add'
+        Assert-True ($m -notmatch 'simpleBrowser') 'the person''s line carries no settings advice (#5094)'
+        Assert-True ($r.Text -match "route localhost:$genPort to simpleBrowser\.open") 'and, with no Simple Browser route, additionalContext (the model) names the one to add'
+        Assert-True (($r.Text | ConvertFrom-Json).hookSpecificOutput.additionalContext -match '^Admin: .*Settings advice: route localhost') 'after the same line the person sees'
         Assert-Equal 1 @($r.Text -split "`n" | Where-Object { $_.Trim() }).Count 'in one line'
         Assert-True ($r.Text -match '"additionalContext"') 'which reaches the session as well as the owner'
         # A dead link is worse than none: by the time the line is out, Admin listens.

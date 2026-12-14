@@ -20,19 +20,44 @@
 
 ### PLAN
 
+Inbound #5094: three SessionStart lines the person sees are hard to read. Verified in the tree: the
+mixed-versions line repeats one version pair per plugin, the error summary names no error, and the Admin
+line carries `.vscode/settings.json` advice. One error line across all plugins is not buildable (each
+plugin's hook is its own process), so the summary names its errors instead, the issue's own alternative.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `release-freshness-sessioncheck.ps1`: `Get-LoadedVersionMix` returns `Uniform` and `Count`; the
+  person's MIXED line puts the action first and names a shared version pair once with a count; BEHIND is
+  action-first too. The model line keeps the per-plugin detail.
+- [x] `sessioncheck-summary.ps1` (four byte-identical copies): `Get-SessionErrorSummaryLine` names up to
+  three errors (text after `[ERROR]`, cut to 80 characters), then `+K more`.
+- [x] `dev-preview-sessionstart.ps1`: `Write-DevPreviewLine` takes model-only context; the VS Code route
+  advice goes there, out of the person's line.
 
 ### TEST
 
+- [x] `release-freshness-sessioncheck`: 50 passed (uniform collapse, differing pairs keep names, action first).
+- [x] `sessioncheck-dispatch`: 101 passed (named errors, single, truncation, `+K more`, byte-identical copies).
+- [x] `dev-preview-sessionstart`: the new asserts pass. The suite ends early on a fixture crash that is on
+  `main` too, and that crash hid a failing Admin assert: filed as #5096, not repaired here.
+
 ### DEPLOY: feat/5094-sessionstart-owner-lines
 
-**Score:**
+The SessionStart lines you see are shorter and lead with what to do (#5094). When every dkj plugin
+loads the same project/user version pair, the update line names that pair once with a count instead of
+once per plugin, and starts with `Run /dkj-repo-workflow:update-plugins, then restart the session:`;
+the out-of-date line starts with that action too. A session-check error summary now names the errors
+(up to three, then `+K more`) instead of only counting them and asking you to ask Claude. The Admin
+line keeps to its URL: the `.vscode/settings.json` routing advice goes to Claude's context only.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+At session start the owner can read which check failed and what to run, without asking.
+
+**Score:** 2
 
 #### Pull Request
 
