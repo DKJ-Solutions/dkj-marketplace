@@ -20,19 +20,36 @@
 
 ### PLAN
 
+`claim-issue -TakeOver` judged an untagged branch's authors on `%an` alone, so #5112's own branch (commits
+by `Dave Kok <davekok.bwj@gmail.com>`, checkout `davekokbwj <davekok.bwj@gmail.com>`) refused as
+`foreign-author`. Read the email beside the name and count a matching address as self.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `git-identity-lib.ps1`: `Get-GitUserName` takes a `-Key`; new `Get-GitUserEmail` reads `user.email`.
+- [x] `claim-issue-lib.ps1`: `Get-TakeOverVerdict` takes `-SelfEmails` and parses `name<US>email` author entries; an author is self by name or by email, judged per commit.
+- [x] `claim-issue.ps1`: the take-over reads `%an%x1f%ae` and passes this checkout's email.
+- [x] Plugin mirrors synced byte-identical.
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: six new asserts (same email under another name is self; same name under another address stays foreign; a self name stays self; an email alone suffices; no self name plus a foreign address stays foreign; no self email falls back to names) -- 822 passed, 0 failed.
+- [x] Dry run of the verdict against the real `origin/fix/5112-...` log: `take-untagged`, where the shipped copy refused.
+
 ### DEPLOY: fix/5118-takeover-self-email
 
-**Score:**
+`claim-issue -TakeOver` now recognises your own commits by their email as well as their name. A branch you
+committed to from another tool or machine, where git wrote a different display name under the same address,
+used to refuse as somebody else's work and pointed you at `DKJ_OWN_ACCOUNTS`, which takes logins and could
+not help (#5118). A commit under another address is still refused.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A sweep can pick up your own unshipped branch from yesterday's session without a detour through settings.
+
+**Score:** 2
 
 #### Pull Request
 
