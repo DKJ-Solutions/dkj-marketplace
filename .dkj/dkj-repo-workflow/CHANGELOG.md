@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**6 / 12 minor entries** <!-- pending-tally -->
+**7 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/sweep-takes-all-issues · 20261214-162116Z
+
+The sweep and its session check no longer steer a session to `-Author @me`. They say a sweep takes every
+open issue whoever filed it, and that `-Author @me` only narrows it when somebody asks for that. The
+filter itself is unchanged (#4337). The claim marker is what keeps two sweeps apart, not the author.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a tracker two people share, a sweep now picks up the other person's open issues too, rather than
+skipping them as `not authored by` because the session check pointed it at `-Author @me`.
+
+**Score:** 3
+
+#### Pull Request
+
+Sweep: steer to every open issue, -Author @me only as an opt-in narrowing
+
+Plugins: dkj-repo-workflow
+
+[PR #5123](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5123)
+
+---
 
 ### DEPLOY: fix/5118-takeover-self-email · 20261214-160626Z
 
