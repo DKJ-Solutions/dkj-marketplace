@@ -35,6 +35,7 @@
 
     THE ONE WRITE. One `gh issue create` per run that found something new (plus `gh label create` once,
     when the label does not exist yet). It never writes to git, to Shopify, or to an existing issue.
+    The issue also carries the kind label `bug` where the repo already has it (#5107), never created here.
 
     Needs git and an authenticated gh (GH_TOKEN, as the workflow sets it). It needs no seam: the store's
     facts reach it as parameters.
@@ -107,8 +108,9 @@ try {
 
     # A label that does not exist yet means nothing was ever reported.
     $labels = Invoke-GhChecked -GhArgs @('label', 'list', '--repo', $Repo, '--limit', '500', '--json', 'name') -What 'gh label list'
-    $labelExists = $false
-    if ($labels.Trim()) { $labelExists = @(($labels | ConvertFrom-Json) | Where-Object { $_.name -eq $label }).Count -gt 0 }
+    $labelNames = @()
+    if ($labels.Trim()) { $labelNames = @(($labels | ConvertFrom-Json) | ForEach-Object { [string]$_.name }) }
+    $labelExists = $labelNames -contains $label
     $issuesJson = '[]'
     if ($labelExists) {
         $issuesJson = Invoke-GhChecked -GhArgs @('issue', 'list', '--repo', $Repo, '--label', $label, '--state', 'all', '--limit', '1000', '--json', 'number,body,author') -What 'gh issue list'
@@ -138,7 +140,10 @@ try {
     $bodyFile = [System.IO.Path]::GetTempFileName()
     try {
         [System.IO.File]::WriteAllText($bodyFile, $text.Body, (New-Object System.Text.UTF8Encoding($false)))
-        $created = Invoke-GhChecked -GhArgs @('issue', 'create', '--repo', $Repo, '--title', $text.Title, '--label', $label, '--body-file', $bodyFile) -What 'gh issue create'
+        $createArgs = @('issue', 'create', '--repo', $Repo, '--title', $text.Title)
+        foreach ($l in (Get-DirectWriteCreateLabels -Existing $labelNames)) { $createArgs += @('--label', $l) }
+        $createArgs += @('--body-file', $bodyFile)
+        $created = Invoke-GhChecked -GhArgs $createArgs -What 'gh issue create'
         Write-Host $created
         Write-Host "::warning::Direct write(s) to the live theme reported: $($text.Title)"
     } finally {
