@@ -31,6 +31,24 @@ function Get-DirectWriteLabel {
     return 'live-direct-write'
 }
 
+function Get-DirectWriteKindLabel {
+    <# The kind label the opened issue carries beside its own (#5107). A store that also runs
+       dkj-repo-workflow-bwj requires exactly one of bug/feature/research on every open issue, and a write
+       that reached live outside the branch flow is a defect in how the change got there. #>
+    return 'bug'
+}
+
+function Get-DirectWriteCreateLabels {
+    <# The labels `gh issue create` is given: the check's own label always, and the kind label only where
+       the repo already has it. gh refuses a create naming a label the repo lacks, and this check creates
+       no label beyond its own, so a store without a `bug` label still gets its report. #>
+    param([string[]]$Existing = @())
+    $labels = @(Get-DirectWriteLabel)
+    $kind = Get-DirectWriteKindLabel
+    if (@($Existing | Where-Object { $_ -eq $kind }).Count -gt 0) { $labels += $kind }
+    return $labels
+}
+
 function Get-DirectWriteBotAuthor {
     <# The commit author Shopify's GitHub integration writes under. #>
     return 'shopify[bot]'

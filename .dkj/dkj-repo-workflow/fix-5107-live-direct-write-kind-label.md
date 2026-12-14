@@ -20,19 +20,37 @@
 
 ### PLAN
 
+`live-direct-writes.ps1` opened its issue with `live-direct-write` only, so in a store that also runs
+`dkj-repo-workflow-bwj` every report showed up as a missing-kind-label `[ERROR]` at session start (#5107).
+Add `bug` at creation, only where the repo already has that label: gh refuses a create naming a label
+the repo lacks, and this check creates no label beyond its own.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-DirectWriteKindLabel` and `Get-DirectWriteCreateLabels` in `live-direct-writes-rules.ps1`
+- [x] the script reads the label names once and passes the labels the rule returns to `gh issue create`
+- [x] the script header and the `live-direct-writes` skill page name the kind label
 
 ### TEST
 
+- [x] `shopify-live-direct-writes.tests.ps1`: the rule with and without a `bug` label, and a real run
+  against the stand-in gh that opens the issue with `--label bug` and creates no label; 62 passed
+
 ### DEPLOY: fix/5107-live-direct-write-kind-label
 
-**Score:**
+The issue a store's scheduled `live-direct-writes` check opens now carries `bug` beside
+`live-direct-write` wherever the repo has a `bug` label, so a store that also runs `dkj-repo-workflow-bwj`
+no longer opens its next session on a missing-kind-label `[ERROR]` for it and nobody labels it by hand.
+A repo without a `bug` label gets its report exactly as before. Measured in one store, where a report
+opened on December 11 was reported three days later and labelled by hand.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the fix itself: one label added at creation, no new behaviour to announce.
+
+**Score:** N/A
 
 #### Pull Request
 
