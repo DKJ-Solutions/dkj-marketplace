@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**9 / 16 minor entries** <!-- pending-tally -->
+**10 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5125-ratchet-raise-marker · 20261214-214035Z
+
+A quality-ratchet baseline edited upward by hand in a pull request no longer passes the gate. The ratchet now holds each baseline against its version on the trunk, and a ceiling that rose there passes only when the baseline carries a new `"raised"` reason, which `check-quality-ratchet.ps1 -Raise -Reason '<why>'` writes. A checkout with no trunk to compare with says so in one `[NOTE]` line and judges the counts alone, and in CI that case fails, so a ratchet CI step needs `fetch-depth: 0` ([#5125](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5125)).
+
+Closes a hole found in the security review of #5115 before any repo adopted a ratchet; nobody notices it unless they try to loosen a ceiling by hand.
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer that adopts the ratchet gets a ceiling that can only go up with a reason in the diff; until then they see nothing.
+**Score:** 1
+
+#### Pull Request
+
+Quality ratchet: a raised ceiling needs a recorded reason
+
+Plugins: dkj-repo-workflow
+
+[PR #5130](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5130)
+
+---
 
 ### DEPLOY: feat/5121-trunk-merge-base-lib · 20261214-172254Z
 
