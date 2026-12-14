@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**7 / 13 minor entries** <!-- pending-tally -->
+**8 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5116-gitleaks-secret-scan · 20261214-163121Z
+
+The PR gate now scans the branch's own commits for secrets, with [gitleaks](https://github.com/gitleaks/gitleaks) pinned at 8.30.1 and accepted only when its release archive matches the SHA-256 written in `secret-scan-lib.ps1`. `open-pr` runs the scan between the lint gate and the suites, and in this repo a `secrets` CI job, run `-Strict`, is now part of the required `lint-en-tests` check. A finding blocks the push and is printed without the secret. A false positive is answered in the repo with a `.gitleaksignore` fingerprint, a `gitleaks:allow` comment or a `Get-SecretScanAllowlist` entry with its reason, and `-SkipSecretScan` is the escape valve, recorded in the PR body (#5116).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Every consumer's `open-pr` now downloads gitleaks once per machine (from GitHub, about 8 MB) and scans the branch before pushing. A branch carrying something gitleaks reads as a secret is stopped until it is rotated, allowlisted or deliberately skipped. Offline, the scan warns and lets the push through. Consumers' own CI is not changed; adding a `-Strict` step there is up to each repo. See the [`open-pr` skill](../../plugins/dkj-repo-workflow/skills/open-pr/SKILL.md#the-secret-scan-a-pinned-gitleaks-over-the-branchs-own-commits).
+
+**Score:** 4
+
+#### Pull Request
+
+a pinned gitleaks secret scan of the branch's own commits in the PR gate
+
+Plugins: dkj-repo-workflow
+
+[PR #5124](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5124)
+
+---
 
 ### DEPLOY: fix/sweep-takes-all-issues · 20261214-162116Z
 
