@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Wraps a session check's plain-text report in SessionStart JSON and adds a one-line [ERROR] count the
-    person sees (issue #4942). Also a library: Get-SessionErrorSummaryLine, for the dispatcher.
+    person sees (issue #4942; the errors are named, #5094). Also a library: Get-SessionErrorSummaryLine, for the dispatcher.
 
 .DESCRIPTION
     WHY THIS EXISTS. A SessionStart hook's plain stdout is additionalContext: the model sees it, the
@@ -42,11 +42,25 @@ param(
 Set-StrictMode -Version Latest
 
 function Get-SessionErrorSummaryLine {
+    # NAMES THE ERRORS (#5094): the bare count made the person ask Claude what had failed. Each phrase is
+    # the text after [ERROR], whitespace-collapsed and cut to 80 characters; at most 3 are shown, then
+    # '+K more'. One line per plugin is all that is possible: each plugin's hook is its own process.
     param([string]$Text, [string]$Source = 'session check')
     if (-not $Text) { return '' }
-    $n = @([regex]::Matches($Text, '(?m)^[ \t]*\[ERROR\]')).Count
+    $found = @([regex]::Matches($Text, '(?m)^[ \t]*\[ERROR\][ \t]*(.*)$'))
+    $n = $found.Count
     if ($n -eq 0) { return '' }
-    return "${Source}: $n session-check error(s) at this start -- ask Claude what the session checks reported."
+    $phrases = @()
+    foreach ($m in @($found | Select-Object -First 3)) {
+        $p = ([string]$m.Groups[1].Value -replace '\s+', ' ').Trim()
+        if ($p.Length -gt 80) { $p = $p.Substring(0, 77).TrimEnd() + '...' }
+        if ($p) { $phrases += $p }
+    }
+    $noun = $(if ($n -eq 1) { 'error' } else { 'errors' })
+    $line = "${Source}: $n session-check $noun"
+    if ($phrases.Count -gt 0) { $line += ' -- ' + ($phrases -join '; ') }
+    if ($n -gt 3) { $line += "; +$($n - 3) more -- ask Claude for the rest" }
+    return $line
 }
 
 if ($LibraryOnly) { return }

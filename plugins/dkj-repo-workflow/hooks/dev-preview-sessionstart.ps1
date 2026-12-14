@@ -100,12 +100,12 @@ param([string]$RepoRootOverride)
 
 $ErrorActionPreference = 'Stop'
 
-function Write-DevPreviewLine([string]$Text) {
+function Write-DevPreviewLine([string]$Text, [string]$ModelOnly = '') {
     if (Get-Command ConvertTo-DevPreviewLine -ErrorAction SilentlyContinue) { $Text = ConvertTo-DevPreviewLine $Text }
     else { $Text = ($Text -replace '[\p{C}]', ' ') }
     $o = @{
         systemMessage      = $Text
-        hookSpecificOutput = @{ hookEventName = 'SessionStart'; additionalContext = $Text }
+        hookSpecificOutput = @{ hookEventName = 'SessionStart'; additionalContext = $(if ($ModelOnly) { $Text + ' ' + $ModelOnly } else { $Text }) }
     }
     Write-Output ($o | ConvertTo-Json -Compress)
     exit 0
@@ -581,6 +581,6 @@ if ($mode -eq 'product') {
 if (-not $adminUrl) { Write-DevPreviewLine $head }
 $script:openInVsCode = Test-DevPreviewVsCodeRoute -SettingsText $text -Port $admin.Port
 $note = ''
-if (-not $script:openInVsCode) { $note = "; route localhost:$($admin.Port) to simpleBrowser.open in .vscode/settings.json to open it in VS Code" }
+if (-not $script:openInVsCode) { $note = "Settings advice: route localhost:$($admin.Port) to simpleBrowser.open in .vscode/settings.json to open it in VS Code." }
 $opened = Open-DevPreviewInVsCode $adminUrl
-Write-DevPreviewLine "$head ($adminWord$opened) -- $noteNone$note"
+Write-DevPreviewLine "$head ($adminWord$opened) -- $noteNone" $note
