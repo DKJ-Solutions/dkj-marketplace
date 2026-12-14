@@ -33,6 +33,11 @@
     [NOTE] line and judges the counts alone -- except in CI ($env:CI = 'true'), where it fails closed;
     the decision itself is Get-RatchetCeilingVerdict's.
 
+    A MOVED BASELINE IS HELD AGAINST WHERE IT CAME FROM (issue #5129). Where the trunk has no file at a
+    ratchet's Baseline path, the trunk's baselines are found by content and the one this check's name
+    left behind is the comparison; an unexplained new baseline beside an orphaned one needs a reason. The
+    rules are in quality-ratchet-lib.ps1, under "A MOVED BASELINE IS NOT AN ADOPTION".
+
 .PARAMETER Check
     Run only the ratchet with this Name. Default: all of them.
 
@@ -147,6 +152,31 @@ if (-not $Record) {
         Write-Host "[NOTE]  no trunk to hold the baselines against ($(Format-SafeProseToken -Value $trunkWhy)) -- a ceiling raised by hand is not detected in this run; the counts are still judged." -ForegroundColor Yellow
     }
 }
+# THE TRUNK'S BASELINES, FOUND BY CONTENT (#5129): read once, used only where the trunk has no file at a
+# ratchet's own Baseline path, so a moved path is compared with where it came from. git grep narrows to
+# the files naming both keys a baseline has; each candidate must then parse as one. A grep that could not
+# be measured fails the run: "no trunk baselines" would read every moved path as an adoption again.
+$trunkFiles = @()
+$trunkScanError = ''
+if ($trunkMergeBase) {
+    $grep = Invoke-NativeCapture -Utf8 -DiscardStderr -FilePath 'git' -Arguments @('-C', $repoRoot, '-c', 'core.quotePath=false', 'grep', '-l', '--all-match', '-F', '-e', '"check"', '-e', '"files"', $trunkMergeBase, '--')
+    if ((Test-NativeExitMeasured -Capture $grep) -and -not $grep.TimedOut -and -not $grep.ShortRead -and (@(0, 1) -contains [int]$grep.ExitCode)) {
+        $prefix = "${trunkMergeBase}:"
+        foreach ($line in @($grep.Output)) {
+            $hit = "$line".Trim()
+            if (-not $hit.StartsWith($prefix)) { continue }
+            $hitPath = $hit.Substring($prefix.Length)
+            try { $hitText = Get-GitFileTextAtRef -Ref $trunkMergeBase -Path $hitPath -RepoRoot $repoRoot } catch { $trunkScanError = $_.Exception.Message; break }
+            if ($null -eq $hitText) { continue }
+            $hitBase = ConvertFrom-RatchetBaselineText -Text $hitText
+            if (-not $hitBase.Unreadable -and $hitBase.Check) { $trunkFiles += [pscustomobject]@{ Path = $hitPath; Baseline = $hitBase } }
+        }
+    } else {
+        $trunkScanError = "git grep: $(Get-NativeExitLabel -Capture $grep)"
+    }
+}
+# Every path the branch declares, -Check or not: a ratchet left out of this run still reads its file.
+$declaredPaths = @($read.Specs | ForEach-Object { $_.Baseline })
 # THE ROOT REACHES THE CHILD THROUGH THE ENVIRONMENT, never interpolated into the command text: PowerShell
 # also ends a single-quoted literal on U+2018..U+201B, so doubling "'" alone let a checkout folder with a
 # typographic apostrophe end the literal early and run the rest of its name (security review, #5115).
@@ -219,9 +249,35 @@ foreach ($spec in $specs) {
             $failed = $true
         } elseif ($trunkBaseline -and $trunkBaseline.Unreadable) {
             Write-Host "[NOTE]  ${label}: the trunk's baseline cannot be read ($($trunkBaseline.Unreadable)) -- this branch's ceilings are not compared with it." -ForegroundColor Yellow
+        } elseif ($null -eq $trunkText -and $trunkScanError) {
+            Write-Host "[ERROR] ${label}: the trunk has no baseline at $($spec.Baseline), and its other baselines could not be read ($(Format-SafeProseToken -Value $trunkScanError)), so a moved baseline cannot be ruled out." -ForegroundColor Red
+            $failed = $true
         } else {
-            $verdict = Get-RatchetCeilingVerdict -Trunk $trunkBaseline -Working $baseline
-            if ($verdict.Kind -eq 'raised') {
+            $trunkFrom = ''
+            $counterpart = $null
+            if ($null -eq $trunkText) {
+                # NO FILE AT THIS PATH ON THE TRUNK (#5129): moved, renamed-and-moved, or adopted.
+                $counterpart = Find-RatchetTrunkCounterpart -Name $spec.Name -TrunkFiles $trunkFiles -DeclaredPaths $declaredPaths
+                if ($counterpart.Kind -eq 'moved') {
+                    $trunkBaseline = $counterpart.Baseline
+                    $trunkFrom = $counterpart.Path
+                    Write-Host "        ${label}: the baseline moved from $(Format-SafePathToken -Value $trunkFrom) on the trunk -- its ceilings are held against that file." -ForegroundColor Cyan
+                }
+            }
+            if ($null -eq $trunkText -and $counterpart.Kind -eq 'unclaimed') {
+                $verdict = Get-RatchetUnclaimedVerdict -Working $baseline -Orphans @($counterpart.Orphans)
+            } else {
+                $verdict = Get-RatchetCeilingVerdict -Trunk $trunkBaseline -Working $baseline
+            }
+            if ($verdict.Kind -eq 'unclaimed') {
+                Write-Host "[ERROR] ${label}: $($spec.Baseline) is new against the trunk, while the trunk holds baseline(s) no ratchet here reads any more:" -ForegroundColor Red
+                foreach ($o in (@($counterpart.Orphans) | Select-Object -First 10)) {
+                    Write-Host ("          {0}  (check '{1}')" -f (Format-SafePathToken -Value $o.Path), (Format-SafeToken -Value $o.Baseline.Check)) -ForegroundColor Red
+                }
+                Write-Host "        A ratchet moved and renamed cannot be told from a new one, so this needs a reason: record it with" -ForegroundColor Red
+                Write-Host "        -Raise -Reason '<why>' (it must differ from those baselines' own), or keep the trunk's name or path." -ForegroundColor Red
+                $failed = $true
+            } elseif ($verdict.Kind -eq 'raised') {
                 Write-Host "[OK]    ${label}: $(@($verdict.Rises).Count) ceiling(s) raised against the trunk, with the reason: $(Format-SafeProseToken -Value $verdict.Reason)" -ForegroundColor Yellow
             } elseif ($verdict.Kind -eq 'unrecorded') {
                 Write-Host "[ERROR] ${label}: $(@($verdict.Rises).Count) ceiling(s) in $($spec.Baseline) are higher than on the trunk, and the baseline carries no new reason:" -ForegroundColor Red

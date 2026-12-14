@@ -53,6 +53,17 @@
     reason is not proof of a good reason; it makes the loosening a line in the diff a reviewer can argue
     with, which is what a raise owes. A baseline the trunk does not have yet is an adoption, not a raise.
 
+    A MOVED BASELINE IS NOT AN ADOPTION (issue #5129). The trunk's version is read at the branch's own
+    Baseline path, so a PR that moved the path in Get-QualityRatchets and wrote a raised baseline there
+    found nothing on the trunk and read as an adoption. So the gate also finds the trunk's baselines by
+    CONTENT (a file that parses as one, Find-RatchetTrunkCounterpart's caller does the read) and sets
+    aside the ORPHANS, the ones no ratchet on the branch reads any more. An orphan with this check's name
+    is where the baseline moved from, and it is the comparison. An orphan with another name may be a move
+    under a renamed check, which the tree cannot tell from a new check beside a dropped one, so the new
+    baseline then needs a "raised" reason none of the orphans carries (Get-RatchetUnclaimedVerdict). Only
+    with no orphan at all is it an adoption. The trunk's repo-config.ps1 is never run to find the old
+    path: reading data is enough, and running the trunk's code in the gate is a cost with no answer in it.
+
     THE RULES, and which direction each protects:
       - A file above its baseline (or a file absent from it, with any count) is a RISE, and a rise fails.
       - A file below its baseline is a FALL. It passes and the report invites lowering the baseline, so the
@@ -195,13 +206,14 @@ function Read-RatchetBaseline {
 function ConvertFrom-RatchetBaselineText {
     <#
         Parse a baseline file's TEXT -- the working copy's, or a git ref's (#5125). Returns the shape
-        Read-RatchetBaseline documents, plus Raised: the "raised" reason, '' when there is none.
+        Read-RatchetBaseline documents, plus Raised: the "raised" reason, '' when there is none, and Check:
+        the "check" name the file was written for, '' when it names none (#5129).
     #>
     param(
         [AllowEmptyString()][string]$Text = '',
         [string]$Check = ''
     )
-    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why; Raised = '' } }
+    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why; Raised = ''; Check = '' } }
     # EVERY SHAPE A BAD MERGE LEAVES IS A REASON, NEVER A THROW (code review, #5115): an empty file, a literal
     # null, a schema that is not a number, a 'files' that is an array. Under a caller's StrictMode each of
     # those threw past this function and stopped every other ratchet with it.
@@ -242,7 +254,9 @@ function ConvertFrom-RatchetBaselineText {
             if ($n -gt 0) { $counts[$p.Name] = $n }
         }
     }
-    return [pscustomobject]@{ Counts = $counts; Unreadable = ''; Raised = $raised }
+    $checkName = ''
+    if ($json.PSObject.Properties['check'] -and $null -ne $json.check) { $checkName = [string]$json.check }
+    return [pscustomobject]@{ Counts = $counts; Unreadable = ''; Raised = $raised; Check = $checkName }
 }
 
 function Get-RatchetCeilingVerdict {
@@ -268,6 +282,59 @@ function Get-RatchetCeilingVerdict {
         return [pscustomobject]@{ Kind = 'raised'; Rises = $rises; Reason = $reason }
     }
     return [pscustomobject]@{ Kind = 'unrecorded'; Rises = $rises; Reason = '' }
+}
+
+function Find-RatchetTrunkCounterpart {
+    <#
+        Which trunk baseline a branch's ratchet is held against when the trunk has NO file at its Baseline
+        path (#5129; see "A MOVED BASELINE IS NOT AN ADOPTION" above). Pure: the caller has read the
+        trunk's baselines and passes them.
+          -Name          the branch's check name
+          -TrunkFiles    the trunk's ratchet baselines, each @{ Path; Baseline } (Baseline parsed, readable)
+          -DeclaredPaths every Baseline path the branch's Get-QualityRatchets declares
+        Returns a pscustomobject @{ Kind; Path; Baseline; Orphans }:
+          - 'moved'     an orphan carries this check's name: Path/Baseline are the trunk file it moved from
+          - 'unclaimed' orphans exist and none carries this name -- it may be a move under a new name too
+          - 'adopted'   no orphan: nothing on the trunk this ratchet could have come from
+        An ORPHAN is a trunk baseline no ratchet on the branch reads any more: its ratchet was moved,
+        renamed or dropped. Orphans lists every one, sorted by path.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Name,
+        [AllowEmptyCollection()][object[]]$TrunkFiles = @(),
+        [AllowEmptyCollection()][string[]]$DeclaredPaths = @()
+    )
+    $declared = New-Object System.Collections.Generic.HashSet[string] ([System.StringComparer]::Ordinal)
+    foreach ($d in $DeclaredPaths) { [void]$declared.Add(($d -replace '\\', '/')) }
+    $orphans = @($TrunkFiles | Where-Object { $_ -and -not $declared.Contains(([string]$_.Path -replace '\\', '/')) } |
+        Sort-Object -Property @{ Expression = { [string]$_.Path } } -CaseSensitive)
+    $same = @($orphans | Where-Object { [string]$_.Baseline.Check -ceq $Name })
+    if ($same.Count -gt 0) {
+        return [pscustomobject]@{ Kind = 'moved'; Path = [string]$same[0].Path; Baseline = $same[0].Baseline; Orphans = $orphans }
+    }
+    if ($orphans.Count -gt 0) {
+        return [pscustomobject]@{ Kind = 'unclaimed'; Path = ''; Baseline = $null; Orphans = $orphans }
+    }
+    return [pscustomobject]@{ Kind = 'adopted'; Path = ''; Baseline = $null; Orphans = @() }
+}
+
+function Get-RatchetUnclaimedVerdict {
+    <#
+        The verdict on a baseline that is new on the branch while the trunk holds orphans with other names
+        (#5129). It may be an adoption or a ratchet moved AND renamed; nothing in the tree tells the two
+        apart, so it passes only with a "raised" reason none of those orphans carries -- the same bar a
+        raise meets. Returns the shape Get-RatchetCeilingVerdict does: Kind 'raised' or 'unclaimed'.
+    #>
+    param(
+        [Parameter(Mandatory = $true)]$Working,
+        [AllowEmptyCollection()][object[]]$Orphans = @()
+    )
+    $reason = [string]$Working.Raised
+    $reused = @($Orphans | Where-Object { $_ -and [string]$_.Baseline.Raised -ceq $reason })
+    if ($reason -and $reused.Count -eq 0) {
+        return [pscustomobject]@{ Kind = 'raised'; Rises = @(); Reason = $reason }
+    }
+    return [pscustomobject]@{ Kind = 'unclaimed'; Rises = @(); Reason = '' }
 }
 
 function Compare-RatchetCounts {

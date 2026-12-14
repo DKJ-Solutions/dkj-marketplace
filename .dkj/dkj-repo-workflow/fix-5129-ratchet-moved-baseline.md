@@ -24,17 +24,25 @@ A PR that moves a ratchet's Baseline path no longer reads as an adoption; the tr
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-quality-ratchet.ps1` finds the trunk's baselines by content (`git grep` at the merge-base, each hit parsed) and, where the trunk has no file at a ratchet's own path, holds it against the orphan with its check name; a new baseline beside an orphan under another name needs a new `raised` reason.
+- [x] `quality-ratchet-lib.ps1`: `Find-RatchetTrunkCounterpart`, `Get-RatchetUnclaimedVerdict`, and the parsed baseline carries its `Check` name. Plugin mirrors synced.
+- [x] `CONTRIBUTING-portable.md`: the ratchet section says a moved path is not a way round the trunk comparison.
 
 ### TEST
 
+- [x] `quality-ratchet.tests.ps1`: 102 passed, 0 failed -- a moved path with a hand-raised ceiling fails, the same ceilings pass, keeping the old file beside the new path fails, moved and renamed fails without a new reason and passes with one, a new check beside an unchanged one is a plain adoption, and `-Check` still counts the skipped ratchets' paths.
+
 ### DEPLOY: fix/5129-ratchet-moved-baseline
 
-**Score:**
+Moving a quality ratchet's `Baseline` path in `Get-QualityRatchets` no longer gets a hand-raised ceiling past the gate. Where the trunk has no baseline at the new path, `check-quality-ratchet.ps1` finds the trunk's baselines by content and holds the ratchet against the one its check name left behind; a new baseline beside a trunk baseline no ratchet reads any more (a check moved and renamed) passes only with a new `-Raise -Reason` ([#5129](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5129)).
+
+Closes the second half of the hole #5125 closed, before any repo adopted a ratchet; nobody notices it unless they try to loosen a ceiling by moving its file.
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A consumer that adopts the ratchet can move its baseline file freely; only a loosening that comes with it needs a reason.
+**Score:** 1
 
 #### Pull Request
 
