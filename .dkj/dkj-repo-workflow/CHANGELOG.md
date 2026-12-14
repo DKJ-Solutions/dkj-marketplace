@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**1 / 3 minor entries** <!-- pending-tally -->
+**2 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5094-sessionstart-owner-lines · 20261214-130837Z
+
+The SessionStart lines you see are shorter and lead with what to do (#5094). When every dkj plugin
+loads the same project/user version pair, the update line names that pair once with a count instead of
+once per plugin, and starts with `Run /dkj-repo-workflow:update-plugins, then restart the session:`;
+the out-of-date line starts with that action too. A session-check error summary now names the errors
+(up to three, then `+K more`) instead of only counting them and asking you to ask Claude. The Admin
+line keeps to its URL: the `.vscode/settings.json` routing advice goes to Claude's context only.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+At session start the owner can read which check failed and what to run, without asking.
+
+**Score:** 2
+
+#### Pull Request
+
+SessionStart owner lines: collapse a uniform version pair, name the errors, keep the Admin line to its URL
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #5097](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5097)
+
+---
 
 ### DEPLOY: fix/5095-update-plugins-stale-record · 20261214-115809Z
 
