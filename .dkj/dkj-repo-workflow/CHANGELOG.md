@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**8 / 14 minor entries** <!-- pending-tally -->
+**9 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5115-quality-ratchet · 20261214-170936Z
+
+A repo can now hold a counted check of its own product to a baseline that may only go down (#5115).
+Declare it in the new optional `Get-QualityRatchets` in `scripts/repo-config.ps1`: a command that prints
+one `<path><TAB><count>` line per file, and a committed baseline file. The lint gate then fails any file
+whose count rises, while a file that falls passes and invites `check-quality-ratchet.ps1 -Record` to lock
+the gain in. It runs after your lint script in `open-pr`, `-GatesOnly` and `cut-release`, and in
+`live-preflight`. CI needs one step of your own beside the lint script. A repo that declares nothing pays
+nothing, and `script-contract-sessioncheck` lists the seam as unanswered until you define it,
+`return @()` included. The setup is on [`CONTRIBUTING-portable.md`](../../plugins/dkj-repo-workflow/CONTRIBUTING-portable.md).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store whose only product check is theme-check, pass or fail, can stop warnings from piling up under a
+green gate: existing debt shrinks at its own pace, and new debt is refused at the PR that writes it.
+
+**Score:** 3
+
+#### Pull Request
+
+Quality ratchet: a consumer's counted check held to a baseline that may only go down
+
+Plugins: dkj-repo-workflow, dkj-specialists-shopify
+
+[PR #5127](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5127)
+
+---
 
 ### DEPLOY: feat/5116-gitleaks-secret-scan · 20261214-163121Z
 

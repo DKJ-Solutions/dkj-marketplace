@@ -1,0 +1,316 @@
+<#
+.SYNOPSIS
+    The quality ratchet: a consumer's own counted check, held to a committed per-file baseline that may
+    only go down (issue #5115).
+
+.DESCRIPTION
+    Dot-source this file:
+
+        . (Join-Path $PSScriptRoot '..\lib\quality-ratchet-lib.ps1')
+
+    WHAT IT IS FOR. The always-on budget (#2037) ratchets one thing this workflow measures about itself.
+    Nothing ratcheted a consumer's PRODUCT: a pass/fail check such as theme-check lets warnings pile up
+    under a green gate, because a warning is not an error and nothing remembers last week's count. A
+    ratchet remembers it. The repo commits how many findings each file has today, and from then on a file
+    may hold fewer and never more -- so debt that already exists is allowed to shrink at its own pace, and
+    new debt is refused at the PR that writes it.
+
+    THE SEAM. A consumer answers the optional Get-QualityRatchets in scripts/repo-config.ps1 with one
+    hashtable per check:
+
+        function Get-QualityRatchets {
+            return @(
+                @{ Name = 'theme-check'; Command = 'node scripts/count-theme-check.js'; Baseline = '.dkj/quality/theme-check.json' }
+            )
+        }
+
+      - Name     : a short label, letters, digits, '.', '_' and '-' only. It names the check in the output.
+      - Command  : a PowerShell command line, run in a child powershell from the repo root. It prints ONE
+                   LINE PER FILE, '<path><TAB><count>' -- a repo-relative path, a tab, a whole number --
+                   and nothing else on stdout (stderr is discarded). A file with no findings may be left
+                   out.
+      - Baseline : the repo-relative path of the committed baseline file this check is held to.
+      - ExitCodes: optional, the exit codes that mean "measured". Default @(0). Any other exit is an
+                   unmeasured run and fails, counts or no counts -- because a counter that died after
+                   printing three of forty files would otherwise read the other thirty-seven as falls,
+                   and a -Record after it would write them down as zero (code review, #5115). A tool
+                   that exits 1 BECAUSE it found something says so: ExitCodes = @(0, 1).
+
+    THE BASELINE FILE is JSON, written by this lib and nobody else:
+
+        { "schema": 1, "check": "theme-check", "files": { "sections/header.liquid": 4, ... } }
+
+    Keys are sorted ordinally and a file at zero is dropped, so the diff of a lowered baseline shows
+    exactly the files that improved, and nothing else moves.
+
+    THE RULES, and which direction each protects:
+      - A file above its baseline (or a file absent from it, with any count) is a RISE, and a rise fails.
+      - A file below its baseline is a FALL. It passes and the report invites lowering the baseline, so the
+        improvement is locked in rather than silently re-spendable by the next branch.
+      - A command that exited outside ExitCodes has not measured anything. That is an error, never
+        "everything fell to zero": an unmeasured file must not count as a clean one.
+      - A line that does not parse is an error too, naming the line, because a ratchet that skips what it
+        cannot read is a ratchet that lets that part grow. An absolute path is such a line: it would key
+        the baseline to one machine's checkout.
+      - Paths compare CASE-SENSITIVELY (ordinal), as git and a Linux CI runner see them; PowerShell's
+        default hashtable would fold 'A.liquid' and 'a.liquid' into one key.
+
+    No Set-StrictMode here: dot-sourcing would change the strict mode of the calling script.
+    Pure ASCII (repo convention for .ps1).
+#>
+
+$script:QualityRatchetSchema = 1
+
+function New-RatchetCountTable {
+    # A case-sensitive path -> count table; see "Paths compare CASE-SENSITIVELY" above.
+    return (New-Object System.Collections.Hashtable ([System.StringComparer]::Ordinal))
+}
+
+function Get-QualityRatchetSpecs {
+    <#
+        The repo's ratchets, read from the optional Get-QualityRatchets seam (scripts/repo-config.ps1,
+        which the CALLER has dot-sourced). Returns a pscustomobject:
+          - Specs  : the valid entries, each @{ Name; Command; Baseline }
+          - Errors : one sentence per entry that could not be used
+        An unanswered seam returns no specs and no errors: a repo that declared no ratchet has none.
+    #>
+    $specs  = New-Object System.Collections.Generic.List[object]
+    $errors = New-Object System.Collections.Generic.List[string]
+    if (-not (Get-Command -Name 'Get-QualityRatchets' -CommandType Function -ErrorAction SilentlyContinue)) {
+        return [pscustomobject]@{ Specs = @(); Errors = @() }
+    }
+    $raw = @()
+    try { $raw = @(Get-QualityRatchets) } catch {
+        $errors.Add("Get-QualityRatchets threw: $($_.Exception.Message)")
+        return [pscustomobject]@{ Specs = @(); Errors = $errors.ToArray() }
+    }
+    $seen = @{}
+    $seenBaseline = @{}
+    $i = 0
+    foreach ($entry in $raw) {
+        $i++
+        if ($null -eq $entry) { continue }
+        $get = {
+            param($key)
+            if ($entry -is [System.Collections.IDictionary]) { return [string]$entry[$key] }
+            $p = $entry.PSObject.Properties[$key]
+            if ($p) { return [string]$p.Value }
+            return ''
+        }
+        $name     = (& $get 'Name').Trim()
+        $command  = (& $get 'Command').Trim()
+        $baseline = (& $get 'Baseline').Trim()
+        if (-not $name -or $name -notmatch '^[A-Za-z0-9._-]+$') {
+            $errors.Add("entry $i has no usable Name (letters, digits, '.', '_' and '-' only)")
+            continue
+        }
+        if ($seen.ContainsKey($name)) { $errors.Add("'$name' is declared twice"); continue }
+        $seen[$name] = $true
+        if (-not $command) { $errors.Add("'$name' has no Command"); continue }
+        if (-not $baseline) { $errors.Add("'$name' has no Baseline path"); continue }
+        if ([System.IO.Path]::IsPathRooted($baseline) -or ($baseline -split '[\\/]') -contains '..') {
+            $errors.Add("'$name' names a Baseline outside the repo; it must be a repo-relative path")
+            continue
+        }
+        $baseline = $baseline -replace '\\', '/'
+        if ($seenBaseline.ContainsKey($baseline)) {
+            $errors.Add("'$name' shares its Baseline with '$($seenBaseline[$baseline])'; each check needs its own file")
+            continue
+        }
+        $seenBaseline[$baseline] = $name
+        $exitCodes = @(0)
+        $rawCodes = $null
+        if ($entry -is [System.Collections.IDictionary]) { $rawCodes = $entry['ExitCodes'] }
+        elseif ($entry.PSObject.Properties['ExitCodes']) { $rawCodes = $entry.ExitCodes }
+        if ($null -ne $rawCodes) {
+            $exitCodes = @()
+            $codesOk = $true
+            foreach ($c in @($rawCodes)) {
+                $n = 0
+                if ([int]::TryParse([string]$c, [ref]$n)) { $exitCodes += $n } else { $codesOk = $false }
+            }
+            if (-not $codesOk -or $exitCodes.Count -eq 0) { $errors.Add("'$name' has ExitCodes that are not whole numbers"); continue }
+        }
+        $specs.Add([pscustomobject]@{ Name = $name; Command = $command; Baseline = $baseline; ExitCodes = $exitCodes })
+    }
+    return [pscustomobject]@{ Specs = $specs.ToArray(); Errors = $errors.ToArray() }
+}
+
+function ConvertFrom-RatchetOutput {
+    <#
+        Parse a check command's stdout into per-file counts. Returns a pscustomobject:
+          - Counts : hashtable path -> int (paths with '/' separators, a leading './' dropped; a path named
+                     twice is summed, so a tool reporting per finding can be fed through unchanged)
+          - Bad    : the lines that did not parse, as printed
+        Blank lines are skipped. A count of zero is kept out of Counts.
+    #>
+    param([string[]]$Lines = @())
+    $counts = New-RatchetCountTable
+    $bad = New-Object System.Collections.Generic.List[string]
+    foreach ($line in $Lines) {
+        if ($null -eq $line) { continue }
+        $text = ([string]$line).TrimEnd("`r", "`n")
+        if (-not $text.Trim()) { continue }
+        $tab = $text.LastIndexOf("`t")
+        if ($tab -le 0) { $bad.Add($text); continue }
+        $path  = $text.Substring(0, $tab).Trim() -replace '\\', '/'
+        $value = $text.Substring($tab + 1).Trim()
+        if ($path.StartsWith('./')) { $path = $path.Substring(2) }
+        $n = 0
+        if (-not $path -or $path.StartsWith('/') -or $path -match '^[A-Za-z]:' -or $value -notmatch '^\d{1,9}$' -or -not [int]::TryParse($value, [ref]$n)) { $bad.Add($text); continue }
+        if ($n -eq 0) { continue }
+        if ($counts.ContainsKey($path)) { $counts[$path] += $n } else { $counts[$path] = $n }
+    }
+    return [pscustomobject]@{ Counts = $counts; Bad = $bad.ToArray() }
+}
+
+function Read-RatchetBaseline {
+    <#
+        Read a baseline file. Returns $null when the file does not exist, and otherwise a pscustomobject:
+          - Counts     : hashtable path -> int
+          - Unreadable : '' when read, or the reason it could not be (bad JSON, a newer schema, a value
+                         that is not a whole number). An unreadable baseline is never overwritten by a
+                         record: it is the only memory of where the repo has been.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        # The check this baseline belongs to. When given, a file written for another check is unreadable.
+        [string]$Check = ''
+    )
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why } }
+    # EVERY SHAPE A BAD MERGE LEAVES IS A REASON, NEVER A THROW (code review, #5115): an empty file, a literal
+    # null, a schema that is not a number, a 'files' that is an array. Under a caller's StrictMode each of
+    # those threw past this function and stopped every other ratchet with it.
+    try {
+        $json = [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json
+    } catch {
+        return (& $unreadable 'it is not valid JSON')
+    }
+    if ($null -eq $json -or $json -isnot [System.Management.Automation.PSCustomObject]) {
+        return (& $unreadable 'it is not a JSON object')
+    }
+    $schema = 0
+    if ($json.PSObject.Properties['schema'] -and -not [int]::TryParse([string]$json.schema, [ref]$schema)) {
+        return (& $unreadable 'its schema is not a whole number')
+    }
+    if ($schema -ne $script:QualityRatchetSchema) {
+        return (& $unreadable "it declares schema $schema, and this copy reads schema $($script:QualityRatchetSchema)")
+    }
+    if ($Check -and $json.PSObject.Properties['check'] -and [string]$json.check -cne $Check) {
+        return (& $unreadable "it was written for the check '$([string]$json.check)'")
+    }
+    $counts = New-RatchetCountTable
+    if ($json.PSObject.Properties['files'] -and $null -ne $json.files) {
+        if ($json.files -isnot [System.Management.Automation.PSCustomObject]) {
+            return (& $unreadable "its 'files' is not a JSON object")
+        }
+        foreach ($p in $json.files.PSObject.Properties) {
+            $n = 0
+            if (-not [int]::TryParse([string]$p.Value, [ref]$n) -or $n -lt 0) {
+                return (& $unreadable "the count for '$($p.Name)' is not a whole number")
+            }
+            if ($n -gt 0) { $counts[$p.Name] = $n }
+        }
+    }
+    return [pscustomobject]@{ Counts = $counts; Unreadable = '' }
+}
+
+function Compare-RatchetCounts {
+    <#
+        Hold the current counts against the baseline. Returns one row per file whose count differs,
+        sorted by path, each pscustomobject @{ Path; Baseline; Current; Kind } where Kind is
+        'rise' (above its baseline, including a file the baseline does not name) or 'fall' (below it,
+        including a file that reached zero). Unchanged files produce no row.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][hashtable]$Baseline,
+        [Parameter(Mandatory = $true)][hashtable]$Current
+    )
+    $paths = New-Object System.Collections.Generic.HashSet[string] ([System.StringComparer]::Ordinal)
+    foreach ($k in $Baseline.Keys) { [void]$paths.Add([string]$k) }
+    foreach ($k in $Current.Keys)  { [void]$paths.Add([string]$k) }
+    $sorted = New-Object System.Collections.Generic.List[string]
+    foreach ($p in $paths) { $sorted.Add($p) }
+    $sorted.Sort([System.StringComparer]::Ordinal)
+    $rows = New-Object System.Collections.Generic.List[object]
+    foreach ($p in $sorted) {
+        $b = 0; if ($Baseline.ContainsKey($p)) { $b = [int]$Baseline[$p] }
+        $c = 0; if ($Current.ContainsKey($p))  { $c = [int]$Current[$p] }
+        if ($c -gt $b)     { $rows.Add([pscustomobject]@{ Path = $p; Baseline = $b; Current = $c; Kind = 'rise' }) }
+        elseif ($c -lt $b) { $rows.Add([pscustomobject]@{ Path = $p; Baseline = $b; Current = $c; Kind = 'fall' }) }
+    }
+    return $rows.ToArray()
+}
+
+function Get-RatchetRecordCounts {
+    <#
+        The counts a record writes. Without -Raise it LOWERS ONLY: each file takes the smaller of its
+        baseline and its current count, so a record can never loosen the ratchet by accident -- a file
+        that rose keeps its old ceiling and keeps failing. With -Raise it takes the current counts as they
+        are, which is the one deliberate loosening, and its caller demands a reason for it.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][hashtable]$Baseline,
+        [Parameter(Mandatory = $true)][hashtable]$Current,
+        [switch]$Raise
+    )
+    $out = New-RatchetCountTable
+    if ($Raise) {
+        foreach ($k in $Current.Keys) { $out[$k] = [int]$Current[$k] }
+        return $out
+    }
+    foreach ($k in $Baseline.Keys) {
+        $c = 0; if ($Current.ContainsKey($k)) { $c = [int]$Current[$k] }
+        $n = [Math]::Min([int]$Baseline[$k], $c)
+        if ($n -gt 0) { $out[$k] = $n }
+    }
+    return $out
+}
+
+function Format-RatchetBaseline {
+    <#
+        The baseline file's text: schema, check name, and the files sorted ordinally with zero dropped.
+        Hand-written rather than ConvertTo-Json so the key order and the indentation are fixed, and a
+        lowered baseline diffs as exactly the lines that improved. LF line endings, trailing newline.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Name,
+        [Parameter(Mandatory = $true)][hashtable]$Counts
+    )
+    $keys = New-Object System.Collections.Generic.List[string]
+    foreach ($k in $Counts.Keys) { if ([int]$Counts[$k] -gt 0) { $keys.Add([string]$k) } }
+    $keys.Sort([System.StringComparer]::Ordinal)
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append("{`n")
+    [void]$sb.Append("  `"schema`": $($script:QualityRatchetSchema),`n")
+    [void]$sb.Append("  `"check`": $(ConvertTo-RatchetJsonString -Value $Name),`n")
+    if ($keys.Count -eq 0) {
+        [void]$sb.Append("  `"files`": {}`n")
+    } else {
+        [void]$sb.Append("  `"files`": {`n")
+        for ($i = 0; $i -lt $keys.Count; $i++) {
+            $sep = if ($i -lt $keys.Count - 1) { ',' } else { '' }
+            [void]$sb.Append("    $(ConvertTo-RatchetJsonString -Value $keys[$i]): $([int]$Counts[$keys[$i]])$sep`n")
+        }
+        [void]$sb.Append("  }`n")
+    }
+    [void]$sb.Append("}`n")
+    return $sb.ToString()
+}
+
+function ConvertTo-RatchetJsonString {
+    # A JSON string literal: backslash, quote and control characters escaped, everything else as is.
+    param([string]$Value)
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append('"')
+    foreach ($ch in $Value.ToCharArray()) {
+        $code = [int]$ch
+        if ($ch -eq '"')      { [void]$sb.Append('\"') }
+        elseif ($ch -eq '\')  { [void]$sb.Append('\\') }
+        elseif ($code -lt 32) { [void]$sb.Append(('\u{0:x4}' -f $code)) }
+        else                  { [void]$sb.Append($ch) }
+    }
+    [void]$sb.Append('"')
+    return $sb.ToString()
+}

@@ -1,0 +1,202 @@
+<#
+.SYNOPSIS
+    Tests for scripts/lib/quality-ratchet-lib.ps1 and scripts/lint/check-quality-ratchet.ps1 (issue #5115).
+
+.DESCRIPTION
+    Dependency-free: no Pester needed, only PowerShell. Exit 0 if everything passes, 1 on a failure.
+
+        powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/quality-ratchet.tests.ps1
+
+    A RATCHET FAILS IN TWO OPPOSITE DIRECTIONS, and this suite holds both, as always-on-budget.tests.ps1
+    does for its own:
+      1. TOO LOOSE -- a rise reads green. So: a file absent from the baseline counts as a rise, an
+         unparseable line is an error rather than a skipped one, a command that measured nothing is an
+         error rather than "everything fell to zero", and a lower-only record never raises a ceiling.
+      2. TOO TIGHT -- a repo that declared nothing is refused, or an improvement fails. So: no seam is a
+         [SKIP] with exit 0, and a fall passes.
+
+    THIS FILE IS PURE ASCII, like the sources it tests.
+#>
+$ErrorActionPreference = 'Stop'
+
+. (Join-Path $PSScriptRoot '..\lib\check-report-lib.ps1')
+$RepoRoot = Resolve-RepoRootOrFail -From $PSScriptRoot -ScriptName 'quality-ratchet.tests.ps1'
+$Script = Join-Path $RepoRoot 'scripts\lint\check-quality-ratchet.ps1'
+
+. (Join-Path $RepoRoot 'scripts\lib\quality-ratchet-lib.ps1')
+
+$script:pass = 0
+$script:fail = 0
+function Assert-Equal {
+    # SCALARS ONLY -- '-eq' against an array filters it rather than comparing it.
+    param($Expected, $Actual, [string]$Name)
+    if ($Expected -eq $Actual) { $script:pass++; Write-Host "  [PASS] $Name" -ForegroundColor Green }
+    else { $script:fail++; Write-Host "  [FAIL] $Name`n         expected: '$Expected'`n         got:      '$Actual'" -ForegroundColor Red }
+}
+function Assert-True {
+    param([bool]$Condition, [string]$Name)
+    if ($Condition) { $script:pass++; Write-Host "  [PASS] $Name" -ForegroundColor Green }
+    else { $script:fail++; Write-Host "  [FAIL] $Name" -ForegroundColor Red }
+}
+
+$tab = "`t"
+
+Write-Host 'ConvertFrom-RatchetOutput' -ForegroundColor Cyan
+$p = ConvertFrom-RatchetOutput -Lines @("a.liquid${tab}3", "./b\c.liquid${tab}2", '', "a.liquid${tab}1", "z.liquid${tab}0")
+Assert-Equal 4 $p.Counts['a.liquid'] 'a path named twice is summed'
+Assert-Equal 2 $p.Counts['b/c.liquid'] "backslashes become '/' and a leading './' is dropped"
+Assert-True (-not $p.Counts.ContainsKey('z.liquid')) 'a zero count is kept out'
+Assert-Equal 0 @($p.Bad).Count 'blank lines are not bad lines'
+$p = ConvertFrom-RatchetOutput -Lines @('no tab here', "x${tab}-1", "${tab}5", "x${tab}1.5", "C:\repo\a.liquid${tab}1", "/abs/a.liquid${tab}1")
+Assert-Equal 6 @($p.Bad).Count 'a line without a tab, a negative, a missing path, a fraction and two absolute paths are all bad'
+$p = ConvertFrom-RatchetOutput -Lines @("A.liquid${tab}1", "a.liquid${tab}2")
+Assert-Equal 2 $p.Counts.Count 'paths differing only in case stay two files (ordinal)'
+
+Write-Host 'Compare-RatchetCounts' -ForegroundColor Cyan
+$rows = @(Compare-RatchetCounts -Baseline @{ 'a' = 3; 'b' = 2; 'gone' = 1 } -Current @{ 'a' = 4; 'b' = 1; 'new' = 1 })
+Assert-Equal 4 $rows.Count 'one row per changed file, none for unchanged'
+Assert-Equal 'rise' ($rows | Where-Object Path -eq 'a').Kind 'above its baseline is a rise'
+Assert-Equal 'rise' ($rows | Where-Object Path -eq 'new').Kind 'a file the baseline does not name is a rise (TOO LOOSE guard)'
+Assert-Equal 'fall' ($rows | Where-Object Path -eq 'b').Kind 'below its baseline is a fall'
+Assert-Equal 'fall' ($rows | Where-Object Path -eq 'gone').Kind 'a file at zero is a fall'
+Assert-Equal 0 @(Compare-RatchetCounts -Baseline @{ 'a' = 1 } -Current @{ 'a' = 1 }).Count 'equal counts compare clean'
+
+Write-Host 'Get-RatchetRecordCounts' -ForegroundColor Cyan
+$rec = Get-RatchetRecordCounts -Baseline @{ 'a' = 3; 'b' = 2; 'gone' = 1 } -Current @{ 'a' = 4; 'b' = 1; 'new' = 1 }
+Assert-Equal 3 $rec['a'] 'a lower-only record keeps the old ceiling of a file that rose'
+Assert-Equal 1 $rec['b'] 'a lower-only record takes the new count of a file that fell'
+Assert-True (-not $rec.ContainsKey('new')) 'a lower-only record never adds a file'
+Assert-True (-not $rec.ContainsKey('gone')) 'a file at zero leaves the baseline'
+$rec = Get-RatchetRecordCounts -Baseline @{ 'a' = 3 } -Current @{ 'a' = 4; 'new' = 1 } -Raise
+Assert-Equal 4 $rec['a'] '-Raise takes the current count'
+Assert-Equal 1 $rec['new'] '-Raise adds a new file'
+
+Write-Host 'Format-RatchetBaseline / Read-RatchetBaseline' -ForegroundColor Cyan
+$text = Format-RatchetBaseline -Name 'demo' -Counts @{ 'b.liquid' = 2; 'A.liquid' = 1; 'q"x.liquid' = 3; 'zero' = 0 }
+Assert-True (-not $text.Contains("`r")) 'the baseline is written with LF line endings'
+Assert-True ($text.IndexOf('"A.liquid"') -lt $text.IndexOf('"b.liquid"')) 'keys are sorted ordinally (upper case first)'
+Assert-True (-not $text.Contains('zero')) 'a zero count is not written'
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("quality-ratchet-tests-" + [guid]::NewGuid().ToString('n'))
+New-Item -ItemType Directory -Path $tmp | Out-Null
+try {
+    $f = Join-Path $tmp 'b.json'
+    [System.IO.File]::WriteAllText($f, $text)
+    $b = Read-RatchetBaseline -Path $f
+    Assert-Equal '' $b.Unreadable 'a written baseline reads back'
+    Assert-Equal 3 $b.Counts['q"x.liquid'] 'a quote in a path survives the round trip'
+    Assert-True ($null -eq (Read-RatchetBaseline -Path (Join-Path $tmp 'absent.json'))) 'a missing baseline reads as $null'
+    [System.IO.File]::WriteAllText($f, '{ "schema": 2, "files": {} }')
+    Assert-True ([bool](Read-RatchetBaseline -Path $f).Unreadable) 'a newer schema is unreadable, not empty'
+    [System.IO.File]::WriteAllText($f, 'not json')
+    Assert-True ([bool](Read-RatchetBaseline -Path $f).Unreadable) 'bad JSON is unreadable, not empty'
+    foreach ($case in @(
+        @{ Text = ''; Why = 'an empty file' },
+        @{ Text = 'null'; Why = 'a literal null' },
+        @{ Text = '[1]'; Why = 'a JSON array' },
+        @{ Text = '{ "schema": "x" }'; Why = 'a schema that is not a number' },
+        @{ Text = '{ "schema": 1, "files": [] }'; Why = "a 'files' array" }
+    )) {
+        [System.IO.File]::WriteAllText($f, $case.Text)
+        $got = $null
+        try { $got = Read-RatchetBaseline -Path $f } catch { $got = $null }
+        Assert-True ($null -ne $got -and [bool]$got.Unreadable) "$($case.Why) is unreadable, never a throw"
+    }
+    [System.IO.File]::WriteAllText($f, $text)
+    Assert-True ([bool](Read-RatchetBaseline -Path $f -Check 'other').Unreadable) "a baseline written for another check is unreadable"
+
+    Write-Host 'Get-QualityRatchetSpecs' -ForegroundColor Cyan
+    $s = Get-QualityRatchetSpecs
+    Assert-Equal 0 @($s.Specs).Count 'no seam: no specs'
+    Assert-Equal 0 @($s.Errors).Count 'no seam: no errors'
+    function Get-QualityRatchets { @(
+        @{ Name = 'ok'; Command = 'x'; Baseline = 'q/ok.json' },
+        @{ Name = 'bad name!'; Command = 'x'; Baseline = 'q.json' },
+        @{ Name = 'ok'; Command = 'x'; Baseline = 'q2.json' },
+        @{ Name = 'out'; Command = 'x'; Baseline = '../out.json' },
+        @{ Name = 'nocmd'; Command = ''; Baseline = 'q3.json' },
+        @{ Name = 'shared'; Command = 'x'; Baseline = 'q/ok.json' },
+        @{ Name = 'codes'; Command = 'x'; Baseline = 'q4.json'; ExitCodes = @('one') }
+    ) }
+    $s = Get-QualityRatchetSpecs
+    Assert-Equal 1 @($s.Specs).Count 'only the valid entry becomes a spec'
+    Assert-Equal 6 @($s.Errors).Count 'a bad name, a duplicate, a path outside the repo, a missing command, a shared baseline and bad ExitCodes are each an error'
+    Assert-Equal '0' (@($s.Specs)[0].ExitCodes -join ',') 'ExitCodes defaults to 0 alone'
+    Remove-Item Function:\Get-QualityRatchets
+
+    Write-Host 'check-quality-ratchet.ps1 end to end' -ForegroundColor Cyan
+    $fx = Join-Path $tmp 'repo'
+    New-Item -ItemType Directory -Path (Join-Path $fx 'scripts') -Force | Out-Null
+    $counts = Join-Path $fx 'counts.txt'
+    $run = {
+        param([string[]]$Extra = @())
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script -RootOverride $fx @Extra 2>&1 | Out-String
+        return [pscustomobject]@{ Exit = $LASTEXITCODE; Out = $out }
+    }
+
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'no repo-config at all: exit 0 (TOO TIGHT guard)'
+    Assert-True ($r.Out -match '\[SKIP\]') 'no repo-config at all: says [SKIP]'
+
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
+        "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' } ) }`n")
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`nb.liquid${tab}2`n")
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a declared ratchet with no baseline fails'
+    $r = & $run @('-Record')
+    Assert-Equal 0 $r.Exit '-Record creates the missing baseline'
+    Assert-True (Test-Path -LiteralPath (Join-Path $fx '.dkj\quality\demo.json')) 'the baseline file exists, its folder created'
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'unchanged counts pass'
+
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`nb.liquid${tab}1`n")
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'a fall passes (TOO TIGHT guard)'
+    Assert-True ($r.Out -match '-Record') 'a fall invites a record'
+
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`nb.liquid${tab}2`nc.liquid${tab}1`n")
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a rise fails, a new file included'
+    Assert-True ($r.Out -match 'c\.liquid') 'the new file is named'
+    $r = & $run @('-Record')
+    Assert-Equal 1 $r.Exit 'a lower-only record over a rise still fails'
+    $r = & $run @('-Raise')
+    Assert-Equal 1 $r.Exit '-Raise without -Reason is refused'
+    $r = & $run @('-Raise', '-Reason', 'vendored files')
+    Assert-Equal 0 $r.Exit '-Raise -Reason writes the current counts'
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'after a raise the same counts pass'
+
+    [System.IO.File]::WriteAllText($counts, "garbage`n")
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'an unparseable line fails rather than being skipped (TOO LOOSE guard)'
+
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
+        "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = 'exit 3'; Baseline = '.dkj/quality/demo.json' } ) }`n")
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a command that printed nothing and exited non-zero fails, never reads as all zero'
+
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
+        "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = ('Get-Content counts.txt' + [char]10 + 'exit 1'); Baseline = '.dkj/quality/demo.json' } ) }`n")
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}1`n")
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'counts followed by an exit outside ExitCodes fail: a counter that died halfway is not a fall (TOO LOOSE guard)'
+    $r = & $run @('-Record')
+    Assert-Equal 1 $r.Exit '-Record refuses that run too, so a partial run is never written down'
+    Assert-Equal 3 (Read-RatchetBaseline -Path (Join-Path $fx '.dkj\quality\demo.json')).Counts['a.liquid'] 'the baseline kept its ceiling'
+
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
+        "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = ('Get-Content counts.txt' + [char]10 + 'exit 1'); Baseline = '.dkj/quality/demo.json'; ExitCodes = @(0, 1) } ) }`n")
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'a tool that exits 1 BECAUSE it found something passes once ExitCodes names 1'
+
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'), "function Get-QualityRatchets { @() }`n")
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'an empty seam is a skip'
+} finally {
+    Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Write-Host ''
+Write-Host "quality-ratchet: $($script:pass) passed, $($script:fail) failed" -ForegroundColor $(if ($script:fail) { 'Red' } else { 'Green' })
+if ($script:fail -gt 0) { exit 1 }
+exit 0

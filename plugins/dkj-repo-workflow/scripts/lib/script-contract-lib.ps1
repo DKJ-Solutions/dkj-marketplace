@@ -155,6 +155,15 @@ $script:ContractRecords = @(
        Adopt = 'decide'; AdoptWhy = 'which commands test this repo is a fact about its stack that no script can read from the tree. The source answers none (its suites are all PowerShell, and the gate already runs those); copying that none into a repo with an app layer leaves the release gate blind to exactly the tests that layer needs';
        Optional = $true; Default = 'no extra commands -- the *.tests.ps1 suites in scripts/tests are the whole gate, unchanged from before the seam existed';
        Returns = "extra command lines the test gate runs alongside the *.tests.ps1 suites, e.g. @('npm test') -- each runs as its own child with the exit code propagated, and a non-zero exit fails the gate exactly like a failing suite" },
+    # THE QUALITY RATCHET (issue #5115). 'decide', on Get-TestCommands' reasoning: which counted check holds
+    # a repo's product, and how its findings are counted per file, is a fact about that repo's stack. The
+    # source answers none -- it has no product to hold -- and copying that none in would be the right
+    # answer for nobody who asked for a ratchet.
+    @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-QualityRatchets'; Scripts = @('check-quality-ratchet');
+       Adopt = 'decide'; AdoptWhy = "which counted check holds a repo's product (theme-check warnings, a design-token lint, accessibility findings) and how it prints one count per file is a fact about that repo's stack. The source answers none because it has no product, so there is nothing to copy";
+       ViaLib = 'quality-ratchet-lib';
+       Optional = $true; Default = 'no ratchet: check-quality-ratchet prints one [SKIP] line, and the lint gate and live-preflight do not start it';
+       Returns = "one hashtable per counted check, @{ Name = '<label>'; Command = '<PowerShell command line>'; Baseline = '<repo-relative path of the committed JSON baseline>' }. The command runs from the repo root and prints one '<path><TAB><count>' line per file, and only an exit code in the optional ExitCodes (default @(0)) counts as a measurement; a file whose count rises above its baseline fails the lint gate, and a fall invites check-quality-ratchet.ps1 -Record" },
     @{ Lib = 'scripts\repo-config.ps1';     Function = 'Get-SecretScanAllowlist'; Scripts = @('check-secrets');
        Adopt = 'decide'; AdoptWhy = 'which findings are not secrets is a fact about this repo''s own content. The source''s answer switches off asana-client-id because its tree is full of Asana gids; copying that into a repo without them only narrows its scan for no reason (#5116)';
        Optional = $true; Default = 'no allowlist -- every gitleaks built-in rule is on, and a .gitleaksignore at the repo root and inline gitleaks:allow comments are still honoured';
