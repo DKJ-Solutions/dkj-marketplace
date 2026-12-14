@@ -24,17 +24,30 @@ Retry a transient gh failure (HTTP 5xx or connection error) in Invoke-GhCapture 
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Move `Invoke-GhCapture` out of its three copies (asana-closed-message, asana-open-section, asana-prio-label) into `scripts/lib/gh-capture-lib.ps1`, loaded through `asana-task-lib.ps1`.
+- [x] Retry a transient gh failure (5xx, or a transport error) after 2, 5 and 10 seconds; a 4xx stays one attempt. `Test-GhTransientFailure` classifies, on the patterns of `Test-GhMutationTransient`.
+- [x] Every caller is a read or an idempotent label write, so a retry after a 5xx that landed changes nothing.
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: the classifier's verdicts (the measured 503, 502, 500, connection errors; 403, 404 and unknown text not transient), and the retry against a scripted gh (503 then success, a 503 that keeps failing, a 403). The copy-equality pins for `Invoke-GhCapture` became the loaded-not-copied check. 1277 asserts pass; `bwj-asana-move-task` and `template-selfcontained` pass too.
+
 ### DEPLOY: fix/5112-retry-transient-gh-in-closed-message
 
-**Score:**
+The Asana CI scripts now try a `gh` call again when GitHub answers with a server error or the
+connection drops, and give up only when it keeps failing. Before this, one HTTP 503 on the comment
+read told the Asana task "the result message follows" and labelled the issue `result-owed`, while the
+go-live block was on the issue all along (#5112). `Invoke-GhCapture` now lives once, in
+`gh-capture-lib.ps1`, instead of in three copies.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A colleague on a store's Asana board gets the go-live block when an issue closes, instead of a promise
+of a message that never comes, on the day GitHub has a hiccup.
+
+**Score:** 2
 
 #### Pull Request
 
