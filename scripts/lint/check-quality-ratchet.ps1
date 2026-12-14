@@ -22,8 +22,16 @@
     its new count, a file that rose keeps its old ceiling and keeps failing. A missing baseline is created
     by -Record from the current counts, which is how a check is adopted: today's debt becomes the ceiling.
     -Raise -Reason '<why>' is the one deliberate loosening: the current counts are written as they are,
-    and the reason is printed so it can go in the PR body. Neither flag is passed by any automated caller:
-    a gate that rewrote its own memory would be the one thing able to raise it without anybody saying so.
+    the reason is written into the baseline as "raised", and it is printed so it can go in the PR body.
+    Neither flag is passed by any automated caller: a gate that rewrote its own memory would be the one
+    thing able to raise it without anybody saying so.
+
+    THE BASELINE IS HELD AGAINST THE TRUNK TOO (issue #5125). A bare run also reads each baseline as it
+    stands at the branch's merge-base with the trunk (Resolve-TrunkMergeBase, Get-GitFileTextAtRef) and
+    fails where a ceiling rose without a new "raised" reason -- the hand edit that otherwise passed every
+    gate. Where there is no trunk to compare with (no git, no trunk ref, no merge-base) it says so in one
+    [NOTE] line and judges the counts alone -- except in CI ($env:CI = 'true'), where it fails closed;
+    the decision itself is Get-RatchetCeilingVerdict's.
 
 .PARAMETER Check
     Run only the ratchet with this Name. Default: all of them.
@@ -89,6 +97,10 @@ if (Test-Path -LiteralPath $repoConfig -PathType Leaf) {
 }
 
 . (Join-Path $PSScriptRoot '..\lib\quality-ratchet-lib.ps1')
+# The trunk comparison (#5125). Guarded like consumer-check-lib: a half-updated plugin cache without the
+# lib loses that one comparison, never the whole ratchet.
+$trunkBaseLib = Join-Path $PSScriptRoot '..\lib\trunk-base-lib.ps1'
+if (Test-Path -LiteralPath $trunkBaseLib -PathType Leaf) { . $trunkBaseLib }
 
 if ($Raise -and -not $Reason.Trim()) {
     Write-Host '[ERROR] -Raise needs -Reason: a raise is the one move that loosens the ratchet, so it has to' -ForegroundColor Red
@@ -114,6 +126,27 @@ if ($specs.Count -eq 0) {
 }
 
 $failed = $false
+# WHERE THE BRANCH LEFT THE TRUNK, resolved once for every ratchet (#5125). Only a bare run compares: a
+# record writes the baseline, and the gate run that follows it judges what was written.
+$trunkMergeBase = ''
+if (-not $Record) {
+    $trunkWhy = 'trunk-base-lib.ps1 is not loaded'
+    if (Test-FunctionDefined 'Resolve-TrunkMergeBase') {
+        $resolvedTrunk = Resolve-TrunkMergeBase -RepoRoot $repoRoot
+        $trunkMergeBase = $resolvedTrunk.MergeBase
+        $trunkWhy = $resolvedTrunk.Reason
+    }
+    if (-not $trunkMergeBase) {
+        # IN CI A MISSING TRUNK FAILS CLOSED (security review, #5125): a shallow PR checkout has no
+        # origin/<trunk>, and a [NOTE] there would skip the one check that run exists to make. Locally it
+        # stays a note, because a checkout with no trunk is a fixture or a fresh clone, not a PR.
+        if ("$env:CI" -eq 'true') {
+            Write-Host "[ERROR] no trunk to hold the baselines against ($(Format-SafeProseToken -Value $trunkWhy)), and this is a CI run -- give this step a checkout with the trunk fetched (actions/checkout with fetch-depth: 0)." -ForegroundColor Red
+            exit 1
+        }
+        Write-Host "[NOTE]  no trunk to hold the baselines against ($(Format-SafeProseToken -Value $trunkWhy)) -- a ceiling raised by hand is not detected in this run; the counts are still judged." -ForegroundColor Yellow
+    }
+}
 # THE ROOT REACHES THE CHILD THROUGH THE ENVIRONMENT, never interpolated into the command text: PowerShell
 # also ends a single-quoted literal on U+2018..U+201B, so doubling "'" alone let a checkout folder with a
 # typographic apostrophe end the literal early and run the rest of its name (security review, #5115).
@@ -170,6 +203,39 @@ foreach ($spec in $specs) {
         continue
     }
 
+    if ($trunkMergeBase) {
+        $trunkBaseline = $null
+        $trunkRead = ''
+        try {
+            $trunkText = Get-GitFileTextAtRef -Ref $trunkMergeBase -Path $spec.Baseline -RepoRoot $repoRoot
+            # NO -Check HERE (security review, #5125): the branch's name for the check is not what is judged,
+            # and a PR that renamed the check would otherwise turn the trunk's baseline unreadable and skip this.
+            if ($null -ne $trunkText) { $trunkBaseline = ConvertFrom-RatchetBaselineText -Text $trunkText }
+        } catch {
+            $trunkRead = $_.Exception.Message
+        }
+        if ($trunkRead) {
+            Write-Host "[ERROR] ${label}: the trunk's baseline could not be read ($(Format-SafeProseToken -Value $trunkRead)), so a raised ceiling cannot be ruled out." -ForegroundColor Red
+            $failed = $true
+        } elseif ($trunkBaseline -and $trunkBaseline.Unreadable) {
+            Write-Host "[NOTE]  ${label}: the trunk's baseline cannot be read ($($trunkBaseline.Unreadable)) -- this branch's ceilings are not compared with it." -ForegroundColor Yellow
+        } else {
+            $verdict = Get-RatchetCeilingVerdict -Trunk $trunkBaseline -Working $baseline
+            if ($verdict.Kind -eq 'raised') {
+                Write-Host "[OK]    ${label}: $(@($verdict.Rises).Count) ceiling(s) raised against the trunk, with the reason: $(Format-SafeProseToken -Value $verdict.Reason)" -ForegroundColor Yellow
+            } elseif ($verdict.Kind -eq 'unrecorded') {
+                Write-Host "[ERROR] ${label}: $(@($verdict.Rises).Count) ceiling(s) in $($spec.Baseline) are higher than on the trunk, and the baseline carries no new reason:" -ForegroundColor Red
+                foreach ($r in (@($verdict.Rises) | Select-Object -First 20)) {
+                    Write-Host ("          {0}  {1} -> {2}" -f (Format-SafePathToken -Value $r.Path), $r.Baseline, $r.Current) -ForegroundColor Red
+                }
+                if (@($verdict.Rises).Count -gt 20) { Write-Host "          ... and $(@($verdict.Rises).Count - 20) more" -ForegroundColor Red }
+                Write-Host "        A baseline raised by hand loosens the ratchet with nothing to say why. Restore it, or raise it" -ForegroundColor Red
+                Write-Host "        with -Raise -Reason '<why>', which writes the reason into the baseline (it must differ from the trunk's)." -ForegroundColor Red
+                $failed = $true
+            }
+        }
+    }
+
     $rows  = @(Compare-RatchetCounts -Baseline $baseline.Counts -Current $current)
     $rises = @($rows | Where-Object { $_.Kind -eq 'rise' })
     $falls = @($rows | Where-Object { $_.Kind -eq 'fall' })
@@ -177,7 +243,13 @@ foreach ($spec in $specs) {
 
     if ($Record) {
         $out = Get-RatchetRecordCounts -Baseline $baseline.Counts -Current $current -Raise:$Raise
-        $text = Format-RatchetBaseline -Name $spec.Name -Counts $out
+        # -Raise writes its reason; a lower-only record keeps the one already there, so lowering a file on
+        # the branch that raised another does not orphan that raise (#5125).
+        $raisedText = if ($Raise) { $Reason.Trim() } else { $baseline.Raised }
+        if ($Raise -and $baseline.Raised -and $raisedText -ceq $baseline.Raised) {
+            Write-Host "        ${label}: this reason is the one the baseline already carries; if the trunk carries it too, the gate refuses the raise. Word it for this raise." -ForegroundColor Yellow
+        }
+        $text = Format-RatchetBaseline -Name $spec.Name -Counts $out -Raised $raisedText
         $old = [System.IO.File]::ReadAllText($baselinePath) -replace "`r`n", "`n"
         if ($old -ne $text) {
             [System.IO.File]::WriteAllText($baselinePath, $text, (New-Object System.Text.UTF8Encoding $false))

@@ -595,7 +595,14 @@ function Get-QualityRatchets {
   `powershell -NoProfile -ExecutionPolicy Bypass -File <plugin>/scripts/lint/check-quality-ratchet.ps1 -Record`.
 - **A file that falls** passes, and the report asks you to run `-Record` again so the gain is locked in.
   `-Record` only ever lowers a ceiling. **A file that rises** fails the gate. Fix it, or where the rise is
-  deliberate, `-Raise -Reason '<why>'` writes the current counts and prints the reason for the PR body.
+  deliberate, `-Raise -Reason '<why>'` writes the current counts, writes the reason into the baseline as
+  `"raised"`, and prints it for the PR body.
+- **A baseline raised by hand fails** (#5125). The gate holds each baseline against its version on the trunk
+  (at the branch's merge-base). A ceiling that went up there passes only when the baseline carries a
+  `"raised"` reason the trunk's does not, which is what `-Raise -Reason` writes. Without a trunk to compare
+  with (no `origin/<trunk>` or local trunk in the checkout, as in a shallow CI clone), the run says so in a
+  `[NOTE]` line and judges the counts alone. In CI (`CI=true`) that case fails instead, so give your CI step a
+  checkout with the trunk fetched (`fetch-depth: 0`).
 - **Where it runs:** after your lint script passes, inside the same lint gate (`open-pr`, `-GatesOnly`,
   `cut-release`), and in `live-preflight`'s gates step. Your CI runs your lint script and knows nothing about
   the ratchet, so add one step that runs `check-quality-ratchet.ps1` beside it. A repo that declares no

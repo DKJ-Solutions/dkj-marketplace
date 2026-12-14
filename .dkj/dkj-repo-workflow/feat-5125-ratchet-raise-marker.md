@@ -26,14 +26,15 @@ Compare each ratchet baseline with its trunk version and refuse a raised ceiling
 
 - [x] `quality-ratchet-lib.ps1`: `-Raise` writes its reason into the baseline as `"raised"`; `ConvertFrom-RatchetBaselineText` parses a baseline from text (a git ref's too); `Get-RatchetCeilingVerdict` holds a baseline against the trunk's (adopted / held / raised / unrecorded).
 - [x] `check-quality-ratchet.ps1`: a bare run reads each baseline at the merge-base with the trunk (`Resolve-TrunkMergeBase` from #5121, `Get-GitFileTextAtRef`) and fails a ceiling raised without a new reason; no trunk is one `[NOTE]` line. A lower-only `-Record` keeps the reason.
+- [x] Review fixes (Sebastian, Victor): the trunk baseline is parsed without `-Check`, so renaming the check cannot skip the comparison; with no trunk in CI (`CI=true`) the run fails closed; a BOM in front of a baseline is stripped; `-Raise` warns when its reason is the one already there.
 - [x] Plugin mirrors synced; `CONTRIBUTING-portable.md` documents the trunk comparison.
 
 ### TEST
 
-- [x] `scripts/tests/quality-ratchet.tests.ps1`: 78 passed, 0 failed -- new unit asserts on the `raised` round trip and every verdict, and an end-to-end run in a real git fixture: a hand-raised ceiling fails, `-Raise -Reason` passes and prints its reason, a lower-only record keeps it, and a later hand edit reusing the trunk's reason fails.
+- [x] `scripts/tests/quality-ratchet.tests.ps1`: 82 passed, 0 failed, with and without `CI=true` in the environment -- new unit asserts on the `raised` round trip and every verdict, and an end-to-end run in a real git fixture: a hand-raised ceiling fails, `-Raise -Reason` passes and prints its reason, a lower-only record keeps it, and a later hand edit reusing the trunk's reason fails.
 ### DEPLOY: feat/5125-ratchet-raise-marker
 
-A quality-ratchet baseline edited upward by hand in a pull request no longer passes the gate. The ratchet now holds each baseline against its version on the trunk, and a ceiling that rose there passes only when the baseline carries a new `"raised"` reason, which `check-quality-ratchet.ps1 -Raise -Reason '<why>'` writes. A checkout with no trunk to compare with says so in one `[NOTE]` line and judges the counts alone ([#5125](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5125)).
+A quality-ratchet baseline edited upward by hand in a pull request no longer passes the gate. The ratchet now holds each baseline against its version on the trunk, and a ceiling that rose there passes only when the baseline carries a new `"raised"` reason, which `check-quality-ratchet.ps1 -Raise -Reason '<why>'` writes. A checkout with no trunk to compare with says so in one `[NOTE]` line and judges the counts alone, and in CI that case fails, so a ratchet CI step needs `fetch-depth: 0` ([#5125](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5125)).
 
 Closes a hole found in the security review of #5115 before any repo adopted a ratchet; nobody notices it unless they try to loosen a ceiling by hand.
 **Score:** 1
