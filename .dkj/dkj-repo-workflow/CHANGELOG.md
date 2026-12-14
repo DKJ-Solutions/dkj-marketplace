@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**5 / 11 minor entries** <!-- pending-tally -->
+**6 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5118-takeover-self-email · 20261214-160626Z
+
+`claim-issue -TakeOver` now recognises your own commits by their email as well as their name. A branch you
+committed to from another tool or machine, where git wrote a different display name under the same address,
+used to refuse as somebody else's work and pointed you at `DKJ_OWN_ACCOUNTS`, which takes logins and could
+not help (#5118). A commit under another address is still refused.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A sweep can pick up your own unshipped branch from yesterday's session without a detour through settings.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue -TakeOver recognises a branch commit under this checkout's own email
+
+Plugins: dkj-repo-workflow
+
+[PR #5119](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5119)
+
+---
 
 ### DEPLOY: fix/5108-inbound-bwj-back-link · 20261214-154636Z
 
