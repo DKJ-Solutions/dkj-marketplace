@@ -3,7 +3,9 @@
     Post the closed message on the Asana task a GitHub issue belongs to when that issue closes as
     completed, the on-hold message when it is parked as not planned under an awaiting-* label, the
     withdrawn message when it is closed as not planned with none (#5080), and the
-    reopened message when it is reopened. Driven by a BWJ store's .github/workflows/asana-closed-message.yml,
+    reopened message when it is reopened -- and, since #5093, the three first writes report-issue makes
+    (link line, Filed placement, created: comment) when an OPEN issue gains its Asana task marker, each only
+    where it is not already there. Driven by a BWJ store's .github/workflows/asana-closed-message.yml,
     which runs it from a SHA-pinned checkout of DKJ-Solutions/dkj-marketplace (#4351); the store keeps no
     copy of this file.
 
@@ -16,10 +18,34 @@
     back separately, as its own workflow, asana-prio-label (#2945). One card move came back too, the
     narrowest one (#3248, Maikel, October 21, 2026): see THE ONE CARD MOVE below; and its reopen-side
     mirror (#3562, Dave, October 27, 2026): see THE REOPEN'S CARD WRITES below. Everything else stays
-    retired, and nothing in this file can complete a task or write an Asana label: the three writes it knows how
-    to build are a comment (New-AsanaCommentRequest), a move (New-AsanaMoveRequest) and an untick
-    (New-AsanaUncompleteRequest), which only ever sets completed to false, and all three are sent by
+    retired, and nothing in this file can complete a task or write an Asana label: the four writes it knows how
+    to build are a comment (New-AsanaCommentRequest), a move (New-AsanaMoveRequest), an untick
+    (New-AsanaUncompleteRequest), which only ever sets completed to false, and the link line on top of a
+    description (New-AsanaNotesRequest, #5093, through html_notes), and all four are sent by
     one function (Invoke-AsanaWrite).
+
+    THE OPEN ISSUE'S FIRST WRITES (#5093, Event 'linked'). report-issue's step 2 makes three writes on the
+    Asana task an issue is linked to, by hand: the 'Tracked on GitHub:' line on top of the description, the
+    card into the board's Filed section, and the fixed 'created:' comment. An issue filed another way -- a
+    plain 'gh issue create' whose body carried the asana-task marker -- got none of them, and the
+    requester's first sign of work was the closed message at the close. Nothing verified the task-side
+    half. So the marker on an OPEN issue now makes them here: the workflow hands this script 'linked' on an
+    'opened' that carries a marker, and on an edit that ADDS one to an open issue (an edit that adds one to
+    a CLOSED issue is still the close it missed, #4480). The run re-reads the issue and writes nothing once
+    it is no longer open (Test-SupersededEvent, as #3995), then, for the one linked task, in report-issue's
+    order and each only where it is not already there, so the normal route -- whose session makes the writes
+    BEFORE step 3 appends the marker -- finds them done and writes nothing twice:
+      1. the link line, inserted directly after <body> through html_notes, unless the first line already
+         carries this issue's URL (Add-TrackedLineToNotes);
+      2. the card into the section whose code the stage map gives Filed, only on the repo's own board and
+         only out of an EARLIER section, by the daily sweep's own rule (Select-OpenSectionMove, which
+         lives in asana-section-lib.ps1 since #5093); never a completed task, never backwards, and a task
+         on another board is left where it is (Select-LinkedPlacement);
+      3. the 'created:' comment, unless a comment on the task already carries this issue's URL together
+         with 'created:' (Read-AsanaTaskComments pages through them; Test-CreatedCommentPresent).
+    It writes nothing on GitHub for this event: no result-owed label. A refused write fails the run, and a
+    read that failed skips what it would have judged and fails the run at the end, so nothing is written
+    twice on a guess and a transient outage is red and re-runnable.
 
     THE ONE CARD MOVE (#3248). A close as completed that carries this round's block -- a go-live,
     research, measurement or already-fixed block -- moves the task into the section whose code the
@@ -215,7 +241,8 @@
     ASANA_PAT also makes the two reads a research close needs for its done section (#3017): the task's
     board memberships, then that board's sections -- and the same two the one move needs (#3248), with
     the section the task sits in, and the reopen's writes (#3562), with whether the task is completed
-    (Read-AsanaTaskBoard). Nothing else is read from Asana. The repo's own board is the GID its
+    (Read-AsanaTaskBoard). The linked event (#5093) also reads the task's html_notes and its comments
+    (paged, comments only), to find what is already written. Nothing else is read from Asana. The repo's own board is the GID its
     Get-AsanaProjectGid names, read as text from scripts/repo-config.ps1 (Get-RepoProjectGid, #4282).
 
     The comment's first line names the issue's assignees (ISSUE_ASSIGNEES, a JSON array of logins, #4664),
@@ -241,8 +268,10 @@ param(
     # github.event.issue.state_reason: 'completed', 'not_planned', 'duplicate', or empty on an event
     # older than GitHub's close reasons, which GitHub treated as completed. Not read on a reopen.
     [string]$StateReason = '',
-    # github.event.action: a close or a reopen.
-    [ValidateSet('closed', 'reopened')]
+    # The event: a close, a reopen, or -- since #5093 -- 'linked': an issue that is OPEN gained its
+    # asana-task marker (the workflow maps an 'opened' with a marker, and an edit that adds one to an open
+    # issue, to it).
+    [ValidateSet('closed', 'reopened', 'linked')]
     [string]$Event = 'closed',
     # The issue's label names as a JSON array (#2902): read only on a close as not planned, where
     # an awaiting-* label makes it the on-hold message (#3494). Empty from a workflow copied before #2902, which
@@ -747,7 +776,9 @@ function Get-ClosedMessageDecision {
         (or one with no reason, which GitHub treated as completed); and for a close as NOT PLANNED that
         still carries the awaiting-info-client label (#2902) -- the parked-while-waiting pair, which gets the
         on-hold message -- and since #3494 any other awaiting-* label too, with Parked $true so the message
-        takes the neutral intro. All three need an issue whose body resolves to exactly one task. A reopen
+        takes the neutral intro. All three need an issue whose body resolves to exactly one task. A LINKED
+        event (#5093: an open issue gained its marker) posts nothing of its own and is Kind 'linked'; it
+        needs the same single task, and the close reason, which it never carries, is not read. A reopen
         ignores the close reason: whatever the issue was closed as, it is in development now (#2854). A
         close as not planned WITHOUT an awaiting-* label is a withdrawal (Kind 'withdrawn', #5080): the
         task already read the created comment 'now in progress', so it is told the work will not be done.
@@ -756,12 +787,12 @@ function Get-ClosedMessageDecision {
     param(
         [AllowEmptyString()][string]$StateReason = '',
         [AllowEmptyString()][string]$IssueBody = '',
-        [ValidateSet('closed', 'reopened')][string]$Event = 'closed',
+        [ValidateSet('closed', 'reopened', 'linked')][string]$Event = 'closed',
         [AllowEmptyCollection()][string[]]$Labels = @()
     )
 
     $reason = ([string]$StateReason).Trim().ToLowerInvariant()
-    $kind   = if ($Event -eq 'reopened') { 'reopened' } else { 'closed' }
+    $kind   = if ($Event -eq 'reopened') { 'reopened' } elseif ($Event -eq 'linked') { 'linked' } else { 'closed' }
     $parked = $false
     if ($Event -eq 'closed' -and $reason -and $reason -ne 'completed') {
         $names  = @($Labels | ForEach-Object { ([string]$_).Trim().ToLowerInvariant() })
@@ -1120,12 +1151,13 @@ function Test-SupersededEvent {
         event carries the current state. An unknown state ($null or empty) is not superseded.
     #>
     param(
-        [ValidateSet('closed', 'reopened')][string]$Event = 'closed',
+        [ValidateSet('closed', 'reopened', 'linked')][string]$Event = 'closed',
         [AllowEmptyString()][string]$State = ''
     )
 
     $now = ([string]$State).Trim().ToLowerInvariant()
-    if ($Event -eq 'reopened') { return $now -eq 'closed' }
+    # A LINKED event (#5093) says the issue is open; once it is closed, the close's own run speaks.
+    if ($Event -eq 'reopened' -or $Event -eq 'linked') { return $now -eq 'closed' }
     return $now -eq 'open'
 }
 
@@ -1727,6 +1759,253 @@ function Select-PublicRepoTaskVerdict {
     return @{ Allow = $false; Why = "$repo and the task is not on its own board $HomeProject" }
 }
 
+function Get-IssueUrlFromRef {
+    <# Pure: the issue's web URL out of 'owner/repo#<n>' (#5093), the one the link line and the created comment carry. #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
+    return "https://github.com/$($Matches[1])/$($Matches[2])/issues/$($Matches[3])"
+}
+
+function Test-IssueUrlPresent {
+    <#
+        Pure (#5093): does -Text carry this issue's URL? The number must END there: o/r/issues/1 is not
+        found in o/r/issues/12, so a neighbouring issue never reads as already written.
+    #>
+    param(
+        [AllowEmptyString()][string]$Text = '',
+        [Parameter(Mandatory = $true)][string]$IssueUrl
+    )
+    return [regex]::IsMatch([string]$Text, ([regex]::Escape($IssueUrl) + '(?![0-9])'))
+}
+
+function Add-TrackedLineToNotes {
+    <#
+        Pure (#5093): the task description with the issue link line on top, report-issue's write 1: insert
+        '<strong>Tracked on GitHub:</strong> <a href="<url>"><url></a>' and two newlines directly after
+        <body>, everything else unchanged. IDEMPOTENT: where the first line of the description already
+        carries this issue's URL, nothing changes (Changed $false). Answers Changed, Html (the whole new
+        html_notes) and Why. A non-empty description with no <body> is not html_notes this function
+        can place a line in, so it is left alone and the Why says so.
+    #>
+    param(
+        [AllowEmptyString()][string]$NotesHtml = '',
+        [Parameter(Mandatory = $true)][string]$IssueUrl
+    )
+    $url = ConvertTo-AsanaXmlText -Text $IssueUrl
+    $line = "<strong>Tracked on GitHub:</strong> <a href=`"$url`">$url</a>"
+    $notes = [string]$NotesHtml
+    $open = [regex]::Match($notes, '\A\s*<body[^>]*>')
+    if (-not $open.Success) {
+        if ($notes.Trim()) { return [pscustomobject]@{ Changed = $false; Html = ''; Why = 'the description carries no <body>, so the line cannot be placed' } }
+        return [pscustomobject]@{ Changed = $true; Html = "<body>$line</body>"; Why = 'the description was empty' }
+    }
+    $rest = $notes.Substring($open.Index + $open.Length)
+    $first = @($rest -split "\r?\n", 2)[0]
+    if (Test-IssueUrlPresent -Text $first -IssueUrl $IssueUrl) {
+        return [pscustomobject]@{ Changed = $false; Html = $notes; Why = 'the first line already carries the issue link' }
+    }
+    $gap = if ($rest.TrimStart().StartsWith('</body>')) { '' } else { "`n`n" }
+    return [pscustomobject]@{ Changed = $true; Html = ($notes.Substring(0, $open.Index + $open.Length) + $line + $gap + $rest); Why = 'the line was inserted' }
+}
+
+function New-AsanaNotesRequest {
+    <#
+        Pure (#5093): the PUT that writes a task's description through html_notes -- the fourth write this
+        script can build, and only ever the link line's. Always html_notes, never notes: a rewrite through
+        notes flattens whatever formatting the task's author used. A non-numeric GID is refused.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Gid,
+        [Parameter(Mandatory = $true)][string]$Html
+    )
+    if ($Gid -notmatch '\A[0-9]+\z') { throw "Refusing to build a request for a non-numeric task GID: '$Gid'." }
+    [pscustomobject]@{
+        Method = 'PUT'
+        Uri    = "$script:AsanaApiBase/tasks/$Gid"
+        Body   = (ConvertTo-Json @{ data = @{ html_notes = $Html } } -Compress -Depth 5)
+    }
+}
+
+function Read-AsanaTaskNotes {
+    <# The task's html_notes (#5093): Ok, Html. Never throws; -Get is injectable as in Read-AsanaTaskBoard. #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Gid,
+        [string]$Pat = '',
+        [scriptblock]$Get = $null
+    )
+    if ($Gid -notmatch '\A[0-9]+\z') { return [pscustomobject]@{ Ok = $false; Html = '' } }
+    if (-not $Get) { $Get = { param($Uri) Invoke-RestMethod -Method GET -Uri $Uri -Headers @{ Authorization = "Bearer $Pat" } } }
+    try {
+        $task = & $Get "$script:AsanaApiBase/tasks/$($Gid)?opt_fields=html_notes"
+    } catch { return [pscustomobject]@{ Ok = $false; Html = '' } }
+    if ($null -eq $task -or $null -eq $task.data) { return [pscustomobject]@{ Ok = $false; Html = '' } }
+    return [pscustomobject]@{ Ok = $true; Html = [string]$task.data.html_notes }
+}
+
+function Read-AsanaTaskComments {
+    <#
+        The task's COMMENTS (#5093): Ok, Comments (the html_text and the text of each, one string apiece).
+        Every page is read -- a task a team has worked on holds more than one -- and only the stories
+        whose resource_subtype is comment_added count, so a system story never reads as a comment. A next
+        page is followed only where its URI is on Asana's own API (the PAT goes nowhere else); anything
+        else, a failed read, or a runaway page count is Ok $false: an unread task is never judged to hold
+        no comment, because that would post a second one. Never throws; -Get is injectable.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Gid,
+        [string]$Pat = '',
+        [scriptblock]$Get = $null
+    )
+    $fail = [pscustomobject]@{ Ok = $false; Comments = @() }
+    if ($Gid -notmatch '\A[0-9]+\z') { return $fail }
+    if (-not $Get) { $Get = { param($Uri) Invoke-RestMethod -Method GET -Uri $Uri -Headers @{ Authorization = "Bearer $Pat" } } }
+    $uri = "$script:AsanaApiBase/tasks/$($Gid)/stories?opt_fields=resource_subtype,html_text,text&limit=100"
+    $found = @()
+    $pages = 0
+    while ($uri) {
+        $pages++
+        if ($pages -gt 100) { return $fail }
+        try { $page = & $Get $uri } catch { return $fail }
+        if ($null -eq $page) { return $fail }
+        foreach ($story in @($page.data)) {
+            if ([string]$story.resource_subtype -eq 'comment_added') { $found += ("$($story.html_text) $($story.text)") }
+        }
+        $next = [string]$page.next_page.uri
+        if (-not $next) { break }
+        if (-not $next.StartsWith("$script:AsanaApiBase/")) { return $fail }
+        $uri = $next
+    }
+    return [pscustomobject]@{ Ok = $true; Comments = $found }
+}
+
+function Test-CreatedCommentPresent {
+    <#
+        Pure (#5093): does one of these comments already say 'created:' for this issue? -- the fixed form
+        report-issue posts, found by the issue's URL together with 'created:', wherever either was
+        written (a session by hand, or an earlier run of this workflow).
+    #>
+    param(
+        [AllowEmptyCollection()][string[]]$Comments = @(),
+        [Parameter(Mandatory = $true)][string]$IssueUrl
+    )
+    foreach ($c in @($Comments)) {
+        if ((Test-IssueUrlPresent -Text $c -IssueUrl $IssueUrl) -and ([string]$c).Contains('created:')) { return $true }
+    }
+    return $false
+}
+
+function New-LinkedCommentHtml {
+    <#
+        Pure (#5093): report-issue's fixed 'created:' comment as Asana html_text, word for word -- the
+        header with NO assignee (the form is fixed and carries none, #2656), two newlines, then 'GitHub
+        issue <a href="<url>"><ref></a> is <strong>created:</strong> this Asana task is now in progress.'
+        ('in progress', not 'in development': the same form goes on a research ticket, #3006).
+    #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+    $esc = { param($s) ConvertTo-AsanaXmlText -Text $s }
+    $url = Get-IssueUrlFromRef -IssueRef $IssueRef
+    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>created:</strong> this Asana task is now in progress.</body>"
+}
+
+function Select-LinkedPlacement {
+    <#
+        Pure (#5093): whether the card of an issue that just gained its task moves into Filed. Only a task
+        on the repo's OWN board is placed (-HomeProject, Get-AsanaProjectGid): a task that lives elsewhere
+        is left where it is, because adding it to another board's section would put it there (#4282). On
+        that board it is Select-OpenSectionMove's rule, the daily sweep's own (#4056): only out of an
+        EARLIER section, never a completed task, never backwards, never a NeedsInfo card the issue's label
+        holds. SectionGid is '' wherever it is skipped, and Why never carries a section's or a task's text.
+    #>
+    param(
+        [AllowEmptyCollection()][object[]]$Memberships = @(),
+        [AllowEmptyCollection()][object[]]$Sections = @(),
+        [Parameter(Mandatory = $true)][hashtable]$StageCodes,
+        [bool]$Completed = $false,
+        [AllowEmptyCollection()][string[]]$Labels = @(),
+        [AllowEmptyCollection()][string[]]$NeedsInfoLabels = @(),
+        [AllowEmptyString()][string]$HomeProject = ''
+    )
+    $skip = { param($why) [pscustomobject]@{ SectionGid = ''; Why = $why } }
+    if (-not $HomeProject) { return (& $skip 'scripts/repo-config.ps1 names no Get-AsanaProjectGid board to place the card on') }
+    $here = @(@($Memberships) | Where-Object { [string]$_.Project -eq $HomeProject })
+    if ($here.Count -eq 0) { return (& $skip 'the task is not on the repo''s own board') }
+    return (Select-OpenSectionMove -Memberships $here -Sections $Sections -StageCodes $StageCodes -Completed $Completed -Labels $Labels -NeedsInfoLabels $NeedsInfoLabels)
+}
+
+function Invoke-LinkedWrites {
+    <#
+        The three writes report-issue's step 2 makes on a task, made by the workflow for an OPEN issue that
+        gained its marker (#5093) -- so a filing route that skipped step 2 (a plain gh issue create with
+        the marker in its body) is caught: the requester's first sign of work was the closed message.
+        IDEMPOTENT, so the normal route, whose session makes them BEFORE step 3 adds the marker, finds
+        them done and writes nothing. In this order, as report-issue does: (1) the link line on top of the
+        description, (2) the card into Filed, (3) the 'created:' comment. A refused write fails the run; a
+        read that failed skips what it would have judged and fails the run at the end, so a transient
+        outage is red and re-runnable rather than silently missing. Prints nothing another person wrote.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Gid,
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [AllowEmptyCollection()][string[]]$Labels = @()
+    )
+    $issueUrl = Get-IssueUrlFromRef -IssueRef $IssueRef
+    $unread = @()
+
+    # 1. THE LINK LINE, through html_notes.
+    $notes = Read-AsanaTaskNotes -Gid $Gid -Pat $AsanaPat
+    if (-not $notes.Ok) {
+        Write-Host "The description of Asana task $Gid could not be read, so the link line was not written."
+        $unread += 'the description'
+    } else {
+        $edit = Add-TrackedLineToNotes -NotesHtml $notes.Html -IssueUrl $issueUrl
+        if (-not $edit.Changed) {
+            Write-Host "$IssueRef -- link line on Asana task ${Gid}: nothing written ($($edit.Why))."
+        } else {
+            $linkReq = New-AsanaNotesRequest -Gid $Gid -Html $edit.Html
+            $sent = Invoke-AsanaWrite -Request $linkReq -Pat $AsanaPat
+            if (-not $sent.Ok) { throw "Asana refused the link line for task $Gid ($($sent.Status))." }
+            Write-Host "$IssueRef -- the link line was written on top of Asana task ${Gid}."
+        }
+    }
+
+    # 2. THE PLACEMENT, only on the repo's own board and only forward into Filed.
+    $config = Read-RepoConfigText
+    $codes = @{}
+    foreach ($stage in $script:StageOrder) { $codes[$stage] = Get-RepoStageCode -ConfigText $config -Stage $stage }
+    $homeBoard = Get-RepoProjectGid -ConfigText $config
+    $board = Read-AsanaTaskBoard -Gid $Gid -Pat $AsanaPat -HomeProject $homeBoard
+    if (-not $board.Ok) {
+        Write-Host "The card was NOT moved: $($board.Why)."
+    } else {
+        $needsInfo = @(@((Get-RepoStageLabel -ConfigText $config), $script:NeedsInfoLabelDefault) | Where-Object { $_ } | Select-Object -Unique)
+        $target = Select-LinkedPlacement -Memberships $board.Memberships -Sections $board.Sections -StageCodes $codes `
+            -Completed $board.Completed -Labels $Labels -NeedsInfoLabels $needsInfo -HomeProject $homeBoard
+        if (-not $target.SectionGid) {
+            Write-Host "The card was NOT moved: $($target.Why)."
+        } else {
+            $placeReq = New-AsanaMoveRequest -Gid $Gid -SectionGid $target.SectionGid
+            $placed = Invoke-AsanaWrite -Request $placeReq -Pat $AsanaPat
+            if (-not $placed.Ok) { throw "Asana refused the move of task $Gid into Filed ($($placed.Status))." }
+            Write-Host "The card was moved to the Filed section ($($target.Why))."
+        }
+    }
+
+    # 3. THE 'created:' COMMENT, unless this issue already has one on the task.
+    $comments = Read-AsanaTaskComments -Gid $Gid -Pat $AsanaPat
+    if (-not $comments.Ok) {
+        Write-Host "The comments of Asana task $Gid could not be read, so the created comment was not posted."
+        $unread += 'the comments'
+    } elseif (Test-CreatedCommentPresent -Comments $comments.Comments -IssueUrl $issueUrl) {
+        Write-Host "$IssueRef -- the created comment is already on Asana task ${Gid}: nothing posted."
+    } else {
+        $noteReq = New-AsanaCommentRequest -Gid $Gid -Html (New-LinkedCommentHtml -IssueRef $IssueRef)
+        $posted = Invoke-AsanaWrite -Request $noteReq -Pat $AsanaPat
+        if (-not $posted.Ok) { throw "Asana refused the created comment for task $Gid ($($posted.Status))." }
+        Write-Host "$IssueRef -- the created comment was posted on Asana task ${Gid}."
+    }
+    if ($unread.Count -gt 0) { throw "Asana task $Gid could not be fully read ($($unread -join ' and ')), so the writes that depend on it were skipped; re-run the workflow." }
+}
+
 function Invoke-Main {
     if ($IssueRef -notmatch '\A[^\s#/]+/[^\s#/]+#[0-9]+\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
     $decision = Get-ClosedMessageDecision -StateReason $StateReason -IssueBody $IssueBody -Event $Event `
@@ -1769,6 +2048,14 @@ function Invoke-Main {
         Write-Host "The current state of $IssueRef could not be read, so this $Event event is posted as it stands: gh exited $($current.ExitCode): $($current.Error)"
     } elseif (Test-SupersededEvent -Event $Event -State $current.State) {
         Write-Host "$IssueRef -- this $Event event is superseded: the issue is $($current.State) now, and the run of that later event tells Asana task $($decision.Gid). Nothing was posted and the card was NOT moved."
+        return
+    }
+
+    # AN OPEN ISSUE THAT GAINED ITS MARKER (#5093) gets report-issue's three writes where they are not
+    # already there, and no closed-message family comment: see Invoke-LinkedWrites. The state read above
+    # already answered for an issue that closed in the meantime (Test-SupersededEvent).
+    if ($decision.Kind -eq 'linked') {
+        Invoke-LinkedWrites -Gid $decision.Gid -IssueRef $IssueRef -Labels @(ConvertFrom-IssueLabelList -Text $IssueLabels)
         return
     }
 

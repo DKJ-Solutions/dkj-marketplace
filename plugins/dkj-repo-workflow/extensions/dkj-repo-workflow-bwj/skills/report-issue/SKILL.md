@@ -481,6 +481,15 @@ On an open issue:
    Post it after the move. A task this procedure creates itself gets the same comment, after its
    placement (#3253, above).
 
+**The workflow now makes these three writes too, as a net** (#5093). For an issue whose body carries the
+`asana-task` marker while it is **open**, `asana-closed-message` runs on `opened` and on an edit that adds
+the marker, and writes the link line, places the card in `Filed` (only on the repo's own board, only out of
+an earlier section) and posts the `created:` comment -- each **only where it is not already there**. So a
+route that skipped this step (a plain `gh issue create` carrying the marker) no longer leaves the task
+untouched until the closed message. **Your own writes stay as they are**: you make them before step 3
+appends the marker, so the workflow finds them done and writes nothing twice. A task linked after the issue
+closed is the close's own case (above), not this one.
+
 If Asana is unreachable -- or a write is refused that the preflight's read could not cover -- report
 the GitHub issue URL, say the mirror did not happen and why, and stop. The issue can be mirrored later
 by re-running this skill's steps 2-3.
