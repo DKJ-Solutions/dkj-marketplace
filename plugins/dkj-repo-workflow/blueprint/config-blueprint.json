@@ -82,6 +82,17 @@
                     },
                     {
                         "lib":  "scripts\\repo-config.ps1",
+                        "function":  "Get-SecretScanAllowlist",
+                        "adopt":  "decide",
+                        "adoptWhy":  "which findings are not secrets is a fact about this repo\u0027s own content. The source\u0027s answer switches off asana-client-id because its tree is full of Asana gids; copying that into a repo without them only narrows its scan for no reason (#5116)",
+                        "optional":  true,
+                        "default":  "no allowlist -- every gitleaks built-in rule is on, and a .gitleaksignore at the repo root and inline gitleaks:allow comments are still honoured",
+                        "returns":  "entries, each with a Reason: @{ DisableRule = \u0027\u003crule id\u003e\u0027; Reason = \u0027...\u0027 } switches a gitleaks rule off; @{ Paths = @(\u0027\u003cregex\u003e\u0027); Regexes = @(\u0027\u003cregex\u003e\u0027); Rules = @(\u0027\u003crule id\u003e\u0027); Reason = \u0027...\u0027 } becomes a gitleaks [[allowlists]] block (Paths and/or Regexes, optionally only for the named Rules). An entry with no Reason, no condition, or a single quote or line break in a value is reported and not used",
+                        "declared":  true,
+                        "text":  "# THE SECRET SCAN\u0027S ALLOWLIST (issue #5116) -- read by secret-scan-lib.ps1 through check-secrets.ps1, the\n# gate open-pr and CI run. gitleaks\u0027 asana-client-id rule matches any 16-digit number beside the word\n# \"asana\", which is the shape of every Asana task and field gid this workflow writes into its scripts,\n# fixtures and docs (measured: all 7 findings over the trunk\u0027s last 468 commits were such gids). An Asana\n# client id is not a credential either -- the client SECRET is, and gitleaks\u0027 asana-client-secret rule\n# stays on.\nfunction Get-SecretScanAllowlist {\n    @(\n        @{ DisableRule = \u0027asana-client-id\u0027; Reason = \u0027matches every Asana task and field gid this workflow writes; a client id is public, and asana-client-secret stays on\u0027 }\n    )\n}"
+                    },
+                    {
+                        "lib":  "scripts\\repo-config.ps1",
                         "function":  "Get-RosterPath",
                         "adopt":  "copy",
                         "adoptWhy":  "\u0027.dkj/dkj-specialists/dkj-specialists.md\u0027 is where specialists-init puts the roster in EVERY repo it bootstraps, so the source\u0027s answer IS the bootstrap\u0027s answer -- and the built-in fallback (CLAUDE.md) is the one that reads the wrong file (inbound #333)",

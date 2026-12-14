@@ -2613,6 +2613,10 @@ function Invoke-WorkflowGates {
         [Parameter(Mandatory)][string]$RepoRoot,
         [switch]$SkipLint,
         [switch]$SkipTests,
+        # Skips the secret scan (issue #5116), the step between the lint gate and the suites. It is an
+        # escape valve like the two above, never the answer to a finding: a false positive goes in the
+        # repo's allowlist or .gitleaksignore, which check-secrets.ps1 names when it reports one.
+        [switch]$SkipSecretScan,
         # What Invoke-TestSuiteGate calls the thing being gated in its own output ('the PR', 'the gate run').
         [string]$Context = 'the gate',
         # What a failure costs at THIS point in the chain, e.g. 'branch not pushed, no PR opened'.
@@ -2780,6 +2784,31 @@ function Invoke-WorkflowGates {
                 }
             } else {
                 Write-Warning "lint script not found at '$lintPath' - lint gate skipped."
+            }
+        }
+
+        # SECRET SCAN (issue #5116): a pinned gitleaks over the branch's own commits, merge-base..HEAD.
+        # Between the two gates because it is as cheap as the lint (under a second once the binary is
+        # cached) and a finding must stop the push before the suites spend minutes on it. It reads
+        # COMMITS, not the working tree -- what a push publishes -- so the gate evidence above, which
+        # fingerprints the tree, is not consulted. The script ships beside this lib (../lint), in the
+        # source repo and in the plugin payload alike, so a consumer needs no seam to run it. Started
+        # with Start-Process for the lint gate's own reason above: a child's output must not become
+        # this function's return value. Without a verified binary (offline, say) the script warns and
+        # exits 0; CI runs it -Strict.
+        if (-not $SkipSecretScan) {
+            $secretScript = Join-Path $PSScriptRoot '..\lint\check-secrets.ps1'
+            if (Test-Path -LiteralPath $secretScript -PathType Leaf) {
+                Write-Host "secret scan: gitleaks over $Context's own commits..." -ForegroundColor Cyan
+                $secretRun = Start-Process -FilePath 'powershell' `
+                    -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $secretScript + '"'), '-RootOverride', ('"' + $RepoRoot + '"')) `
+                    -NoNewWindow -Wait -PassThru -WorkingDirectory $RepoRoot
+                if ($secretRun.ExitCode -ne 0) {
+                    Write-Error "secret scan found a problem - $FailureConsequence. Fix what it names (a false positive goes in .gitleaksignore or Get-SecretScanAllowlist); -SkipSecretScan is the escape valve, recorded in the PR body." -ErrorAction Continue
+                    return $false
+                }
+            } else {
+                Write-Warning "secret scan script not found at '$(Get-DisplayPath -Path $secretScript)' - secret scan skipped."
             }
         }
 

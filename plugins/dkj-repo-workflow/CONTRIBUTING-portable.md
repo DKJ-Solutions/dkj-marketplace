@@ -557,10 +557,14 @@ CI check that had to fail on arrival. Measured in the source repo on September 3
 ([#1269](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1269)); the
 [`open-pr` skill](skills/open-pr/SKILL.md) has why it commits rather than adding a fifth refusal.
 
-Then, before anything is pushed, the script runs two gates:
+Then, before anything is pushed, the script runs two gates with a secret scan between them:
 
 - **your lint gate**, whose path your repo declares in `Get-LintScript` (`scripts/repo-config.ps1`). Every
   repo has a different one, and this is the only repo-specific part of `open-pr`;
+- **the secret scan**: a pinned, checksum-verified gitleaks over the commits this branch adds, which is
+  what a push publishes (#5116). A finding blocks. A false positive is answered with `.gitleaksignore` or
+  `Get-SecretScanAllowlist`, and a real secret is rotated first. The details are in the
+  [`open-pr` skill](skills/open-pr/SKILL.md#the-secret-scan-a-pinned-gitleaks-over-the-branchs-own-commits);
 - **the test gate** — every `scripts/tests/*.tests.ps1`, plus whatever the optional `Get-TestCommands` in
   your `scripts/repo-config.ps1` names (an `npm test`, a `pytest`) for a repo whose tests are not all
   PowerShell. Each command fails the gate exactly like a failing suite; a repo that states nothing keeps
