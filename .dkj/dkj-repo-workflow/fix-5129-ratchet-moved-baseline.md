@@ -34,9 +34,9 @@ A PR that moves a ratchet's Baseline path no longer reads as an adoption; the tr
 
 ### DEPLOY: fix/5129-ratchet-moved-baseline
 
-Moving a quality ratchet's `Baseline` path in `Get-QualityRatchets` no longer gets a hand-raised ceiling past the gate. Where the trunk has no baseline at the new path, `check-quality-ratchet.ps1` finds the trunk's baselines by content and holds the ratchet against the one its check name left behind; a new baseline beside a trunk baseline no ratchet reads any more (a check moved and renamed) passes only with a new `-Raise -Reason` ([#5129](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5129)).
+Moving a quality ratchet's `Baseline` path in `Get-QualityRatchets` no longer gets a hand-raised ceiling past the gate. Where the trunk has no baseline at the new path, `check-quality-ratchet.ps1` finds the trunk's baselines by content and holds the ratchet against the trunk baseline that carries the same check name; a new baseline beside a trunk baseline no ratchet reads any more (a check moved and renamed) passes only with a new `-Raise -Reason` ([#5129](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5129)).
 
-Closes the second half of the hole #5125 closed, before any repo adopted a ratchet; nobody notices it unless they try to loosen a ceiling by moving its file.
+Closes the other half of the loophole #5125 began to close; no repo had adopted a ratchet yet, and it only matters to someone who tries to loosen a ceiling by moving its file.
 **Score:** 1
 
 #### What makes this deploy extra special
