@@ -1537,6 +1537,32 @@ $cmWithdrawn2 = Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody 
 Assert-True ($cmWithdrawn2.Post -and $cmWithdrawn2.Kind -eq 'withdrawn') 'and so does one with labels that do not park it'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[4]).Post) 'withdrawn with no linked task posts nothing'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'not_planned' -IssueBody $cmSamples[3]).Post) 'nor with several different tasks'
+# A SIBLING THAT ONLY CITES THE OWNER'S TASK URL IS NOT ITS OWNER (#5104).
+Assert-Equal 'marker' (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Source 'a marker match reports Source marker'
+$cmSoleUrl = Get-ClosedMessageDecision -StateReason 'completed' -IssueBody 'see https://app.asana.com/0/111/1220860652571708 for the ask'
+Assert-Equal 'sole-url' $cmSoleUrl.Source 'a bare URL match reports Source sole-url'
+Assert-Equal '1220860652571708' $cmSoleUrl.Gid 'with the task it names'
+Assert-True ($null -eq (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody 'nothing').Source) 'no ref has no Source'
+$cmOwnMark = '<' + '!-- asana-task: 1220860652571708 --' + '>'
+$cmOtherMark = '<' + '!-- asana-task: 999 --' + '>'
+Assert-True ($cmOwnMark.StartsWith('<!--') -and $cmOwnMark.EndsWith('-->')) 'the marker text composed in the test is a real marker'
+$cmIssues = @(
+    [pscustomobject]@{ number = 688; body = "Body`n$cmOwnMark" },
+    [pscustomobject]@{ number = 689; body = 'cites https://app.asana.com/0/111/1220860652571708 only' },
+    [pscustomobject]@{ number = 690; body = "x $cmOtherMark" },
+    [pscustomobject]@{ number = 691; body = $null }
+)
+Assert-Equal '688' (@(Get-MarkerOwnerIssueNumbers -Issues $cmIssues -Gid '1220860652571708' -Exclude 689) -join ',') 'the issue carrying the marker is the owner'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues $cmIssues -Gid '1220860652571708' -Exclude 688).Count 'the issue itself is excluded'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues @($cmIssues[1]) -Gid '1220860652571708').Count 'a sole URL without a marker is not an owner'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues $cmIssues -Gid '12').Count 'a different gid, even a prefix of one, owns nothing'
+Assert-Equal 0 @(Get-MarkerOwnerIssueNumbers -Issues @() -Gid '1220860652571708').Count 'an empty list has no owner'
+$cmSearch = Get-MarkerOwnerSearchApiArgs -IssueRef 'o/r#689' -Gid '1220860652571708'
+Assert-Equal 'issue list --repo o/r --state all --search 1220860652571708 --limit 100 --json number,body' ($cmSearch -join ' ') 'the owner search lists the repo''s issues that mention the gid'
+$cmThrew = $false; try { Get-MarkerOwnerSearchApiArgs -IssueRef 'o/r#689' -Gid '12x4' | Out-Null } catch { $cmThrew = $true }
+Assert-True $cmThrew 'a non-numeric gid is refused'
+$cmThrew = $false; try { Get-MarkerOwnerSearchApiArgs -IssueRef 'o/r' -Gid '12' | Out-Null } catch { $cmThrew = $true }
+Assert-True $cmThrew 'a malformed IssueRef is refused'
 Assert-Equal 'GitHub issue o/r#7 is closed as not planned: no development work will be done for this Asana task.' ((New-WithdrawnMessage -IssueRef 'o/r#7') -split "`n")[2] 'the withdrawn line is fixed (#5080)'
 Assert-True ((New-WithdrawnMessage -IssueRef 'o/r#7').StartsWith("$(Get-ClosedMessageHeader)`n`nGitHub issue ")) 'under the header and a blank line'
 $cmWdHtml = New-WithdrawnMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#1875'
