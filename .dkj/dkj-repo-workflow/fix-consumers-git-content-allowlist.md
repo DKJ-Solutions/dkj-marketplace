@@ -20,19 +20,30 @@
 
 ### PLAN
 
+Small-change lane: one allowlist row in a repo-config seam, no script logic touched.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Name `consumers` in `Get-GitContentAllowlist` (`scripts/repo-config.ps1`) with its reason
 
 ### TEST
 
+- [x] `open-pr` gate (lint + suites) runs at the PR
+
 ### DEPLOY: fix/consumers-git-content-allowlist
 
-**Score:**
+`git-content-sessioncheck` stops asking to move `consumers/` out of git. The folder is the consumer
+registry, not data a user keeps: `check-consumers.ps1`, `check-consumer-siblings.ps1`, the consumer
+dashboard and `repo-session` act on it, and `consumers.tests.ps1` reads it in CI, so moving it out would
+break those gates. It is now named in `Get-GitContentAllowlist` with that reason.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: a session-start notice in this repo only; nothing a consumer installs changes.
+
+**Score:** N/A
 
 #### Pull Request
 
