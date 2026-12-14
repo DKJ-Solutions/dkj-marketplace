@@ -2804,7 +2804,7 @@ function Invoke-WorkflowGates {
                     -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $secretScript + '"'), '-RootOverride', ('"' + $RepoRoot + '"')) `
                     -NoNewWindow -Wait -PassThru -WorkingDirectory $RepoRoot
                 if ($secretRun.ExitCode -ne 0) {
-                    Write-Error "secret scan found a problem - $FailureConsequence. Fix what it names, or run with -SkipSecretScan to skip the scan." -ErrorAction Continue
+                    Write-Error "secret scan found a problem - $FailureConsequence. Fix what it names (a false positive goes in .gitleaksignore or Get-SecretScanAllowlist); -SkipSecretScan is the escape valve, recorded in the PR body." -ErrorAction Continue
                     return $false
                 }
             } else {

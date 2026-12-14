@@ -33,12 +33,14 @@
     the rule, the file, the line, the commit and the fingerprint. The file and the rule come from the
     commits being scanned, so they pass through Get-DisplayPath / Get-DisplayRef (ref-print-lib.ps1).
 
-    Needs ref-print-lib.ps1 and command-probe-lib.ps1, loaded from this file's own directory when the
+    Needs ref-print-lib.ps1, command-probe-lib.ps1, hash-hex-lib.ps1 and native-capture-lib.ps1, loaded from this file's own directory when the
     caller has not loaded them already. Pure ASCII, per this repo's script-layer convention.
 #>
 
 if (-not (Get-Command -Name Test-FunctionDefined -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'command-probe-lib.ps1') }
 if (-not (Get-Command -Name Get-DisplayPath -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'ref-print-lib.ps1') }
+if (-not (Get-Command -Name Get-Sha256Hex -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'hash-hex-lib.ps1') }
+if (-not (Get-Command -Name Invoke-NativeCapture -CommandType Function -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'native-capture-lib.ps1') }
 
 function Get-GitleaksPin {
     <# The one version this workflow runs, and the SHA-256 of each release archive it accepts. The hashes
@@ -85,12 +87,10 @@ function Get-GitleaksCacheDir {
 }
 
 function Get-FileSha256 {
-    <# Lowercase hex SHA-256 of a file, without Get-FileHash, which a constrained host may lack. #>
+    <# Lowercase hex SHA-256 of a file, through hash-hex-lib's Get-Sha256Hex (the one rendering, #2058). A
+       release archive is a few MB, so reading it whole is fine. #>
     param([Parameter(Mandatory)][string]$Path)
-    $sha = [System.Security.Cryptography.SHA256]::Create()
-    $stream = [System.IO.File]::OpenRead($Path)
-    try { $bytes = $sha.ComputeHash($stream) } finally { $stream.Dispose(); $sha.Dispose() }
-    return (($bytes | ForEach-Object { $_.ToString('x2') }) -join '')
+    return (Get-Sha256Hex -Bytes ([System.IO.File]::ReadAllBytes($Path)))
 }
 
 function Resolve-GitleaksBinary {
@@ -100,10 +100,19 @@ function Resolve-GitleaksBinary {
         '' with Error set when no verified binary could be had. Never throws.
 
         THE ARCHIVE IS VERIFIED BEFORE IT IS OPENED, and a mismatch deletes it and returns the error: an
-        archive that does not hash to the pin is never extracted. The extracted binary's own hash is kept
-        beside it, and a cached binary that no longer matches that record is fetched again.
+        archive that does not hash to the pin is never extracted. The download, the check and the
+        extraction all happen in a fresh temp directory of this run's own, so a concurrent run sharing
+        the cache cannot swap the archive between the check and the extraction; only the extracted
+        binary is then moved into the cache. A transient download failure is retried twice, because CI
+        runs this -Strict and one bad response from the release host must not stop every merge.
+
+        THE SIDECAR (gitleaks.sha256) DETECTS CORRUPTION, NOT TAMPERING. It records the hash of what was
+        extracted from a verified archive, and a cached binary that no longer matches it is fetched
+        again. Whoever can write the cache can rewrite both, but that is the account that runs the
+        binary anyway.
+
         -DownloadScript replaces the download and -Pin the pin, for the suite; the script receives the URL
-        and the target path.
+        and the target path, and a failing one is not retried.
     #>
     param(
         [string]$CacheDir = '',
@@ -112,15 +121,15 @@ function Resolve-GitleaksBinary {
         [object]$Pin = $null,
         [int]$TimeoutSeconds = 120
     )
-    $pin = if ($Pin) { $Pin } else { Get-GitleaksPin }
+    $effectivePin = if ($null -ne $Pin) { $Pin } else { Get-GitleaksPin }
     $result = [pscustomobject]@{ Path = ''; Source = ''; Error = '' }
     if (-not $PlatformKey) { $PlatformKey = Get-GitleaksPlatformKey }
-    if (-not $PlatformKey -or -not $pin.Assets.Contains($PlatformKey)) {
-        $result.Error = "no pinned gitleaks archive for this platform ($PlatformKey) -- the pin in secret-scan-lib.ps1 covers $(@($pin.Assets.Keys) -join ', ')"
+    if (-not $PlatformKey -or -not $effectivePin.Assets.Contains($PlatformKey)) {
+        $result.Error = "no pinned gitleaks archive for this platform ($PlatformKey) -- the pin in secret-scan-lib.ps1 covers $(@($effectivePin.Assets.Keys) -join ', ')"
         return $result
     }
-    $asset = $pin.Assets[$PlatformKey]
-    if (-not $CacheDir) { $CacheDir = Get-GitleaksCacheDir -Version $pin.Version }
+    $asset = $effectivePin.Assets[$PlatformKey]
+    if (-not $CacheDir) { $CacheDir = Get-GitleaksCacheDir -Version $effectivePin.Version }
     $exeName = if ($PlatformKey -like 'windows-*') { 'gitleaks.exe' } else { 'gitleaks' }
     $exe = Join-Path $CacheDir $exeName
     $record = Join-Path $CacheDir 'gitleaks.sha256'
@@ -135,55 +144,78 @@ function Resolve-GitleaksBinary {
         } catch { }
     }
 
-    $url = "https://github.com/gitleaks/gitleaks/releases/download/v$($pin.Version)/$($asset.Name)"
-    $archive = Join-Path $CacheDir $asset.Name
+    $url = "https://github.com/gitleaks/gitleaks/releases/download/v$($effectivePin.Version)/$($asset.Name)"
+    $stage = Join-Path ([System.IO.Path]::GetTempPath()) ('dkj-gitleaks-' + [guid]::NewGuid().ToString('N'))
     try {
-        [void](New-Item -ItemType Directory -Path $CacheDir -Force)
-        if ($DownloadScript) {
-            & $DownloadScript $url $archive
-        } else {
-            try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
-            $oldProgress = $ProgressPreference
-            $ProgressPreference = 'SilentlyContinue'
-            try { Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing -TimeoutSec $TimeoutSeconds } finally { $ProgressPreference = $oldProgress }
-        }
-    } catch {
-        $result.Error = "the gitleaks download failed ($(Format-SecretScanText -Value $_.Exception.Message))"
-        return $result
-    }
-    if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
-        $result.Error = 'the gitleaks download produced no archive'
-        return $result
-    }
-    $actual = Get-FileSha256 -Path $archive
-    if ($actual -ne $asset.Sha256) {
-        Remove-Item -LiteralPath $archive -Force -ErrorAction SilentlyContinue
-        $result.Error = "the downloaded $($asset.Name) hashes to $actual, not the pinned $($asset.Sha256) -- refused and deleted, nothing was extracted"
-        return $result
-    }
-    try {
-        if ($asset.Name -like '*.zip') {
-            Add-Type -AssemblyName System.IO.Compression.FileSystem
-            $zip = [System.IO.Compression.ZipFile]::OpenRead($archive)
+        [void](New-Item -ItemType Directory -Path $stage -Force)
+        $archive = Join-Path $stage $asset.Name
+        $attempts = if ($DownloadScript) { 1 } else { 3 }
+        $lastError = ''
+        for ($attempt = 1; $attempt -le $attempts; $attempt++) {
             try {
-                $entry = $zip.Entries | Where-Object { $_.FullName -eq $exeName } | Select-Object -First 1
-                if (-not $entry) { throw "the archive carries no $exeName" }
-                [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $exe, $true)
-            } finally { $zip.Dispose() }
-        } else {
-            & tar -xzf $archive -C $CacheDir $exeName
-            if ($LASTEXITCODE -ne 0) { throw "tar exited $LASTEXITCODE" }
-            & chmod +x $exe
+                if ($DownloadScript) {
+                    & $DownloadScript $url $archive
+                } else {
+                    try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+                    $oldProgress = $ProgressPreference
+                    $ProgressPreference = 'SilentlyContinue'
+                    try { Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing -TimeoutSec $TimeoutSeconds } finally { $ProgressPreference = $oldProgress }
+                }
+                $lastError = ''
+                break
+            } catch {
+                $lastError = Format-SecretScanText -Value $_.Exception.Message
+                if ($attempt -lt $attempts) { Start-Sleep -Seconds (3 * $attempt) }
+            }
         }
-        [System.IO.File]::WriteAllText($record, (Get-FileSha256 -Path $exe))
+        if ($lastError) {
+            $result.Error = "the gitleaks download failed after $attempts attempt(s) ($lastError)"
+            return $result
+        }
+        if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
+            $result.Error = 'the gitleaks download produced no archive'
+            return $result
+        }
+        $actual = Get-FileSha256 -Path $archive
+        if ($actual -ne $asset.Sha256) {
+            $result.Error = "the downloaded $($asset.Name) hashes to $actual, not the pinned $($asset.Sha256) -- refused and deleted, nothing was extracted"
+            return $result
+        }
+        $staged = Join-Path $stage $exeName
+        try {
+            if ($asset.Name -like '*.zip') {
+                Add-Type -AssemblyName System.IO.Compression.FileSystem
+                $zip = [System.IO.Compression.ZipFile]::OpenRead($archive)
+                try {
+                    $entry = $zip.Entries | Where-Object { $_.FullName -eq $exeName } | Select-Object -First 1
+                    if (-not $entry) { throw "the archive carries no $exeName" }
+                    [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $staged, $true)
+                } finally { $zip.Dispose() }
+            } else {
+                $tarRun = Invoke-NativeCapture -FilePath 'tar' -Arguments @('-xzf', $archive, '-C', $stage, $exeName)
+                if ($tarRun.ExitCode -ne 0) { throw "tar exited $($tarRun.ExitCode)" }
+                $chmodRun = Invoke-NativeCapture -FilePath 'chmod' -Arguments @('+x', $staged)
+                if ($chmodRun.ExitCode -ne 0) { throw "chmod exited $($chmodRun.ExitCode)" }
+            }
+            $stagedHash = Get-FileSha256 -Path $staged
+            [void](New-Item -ItemType Directory -Path $CacheDir -Force)
+            # A CONCURRENT RUN MAY HAVE PLACED THE SAME BINARY MEANWHILE, and may be executing it, so a
+            # matching binary already in place is used rather than overwritten.
+            $inPlace = (Test-Path -LiteralPath $exe -PathType Leaf) -and ((Get-FileSha256 -Path $exe) -eq $stagedHash)
+            if (-not $inPlace) { Move-Item -LiteralPath $staged -Destination $exe -Force }
+            [System.IO.File]::WriteAllText($record, $stagedHash)
+        } catch {
+            $result.Error = "the verified archive could not be extracted ($(Format-SecretScanText -Value $_.Exception.Message))"
+            return $result
+        }
+        $result.Path = $exe; $result.Source = 'download'
+        return $result
     } catch {
-        $result.Error = "the verified archive could not be extracted ($(Format-SecretScanText -Value $_.Exception.Message))"
+        $result.Error = "the gitleaks fetch failed ($(Format-SecretScanText -Value $_.Exception.Message))"
         return $result
     } finally {
-        Remove-Item -LiteralPath $archive -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
     }
-    $result.Path = $exe; $result.Source = 'download'
-    return $result
 }
 
 function Format-SecretScanText {
@@ -328,9 +360,11 @@ function Invoke-SecretScan {
             '--report-format', 'json', '--report-path', $report, $RepoRoot)
         $oldEap = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
-        try { $out = @(& $Binary @gitleaksArgs 2>&1 | ForEach-Object { "$_" }); $code = $LASTEXITCODE } finally { $ErrorActionPreference = $oldEap }
+        try { [void](& $Binary @gitleaksArgs 2>&1); $code = $LASTEXITCODE } finally { $ErrorActionPreference = $oldEap }
         if ($code -ne 0 -and $code -ne 2) {
-            return [pscustomobject]@{ Verdict = 'error'; Findings = @(); Message = "gitleaks exited $code -- $(Format-SecretScanText -Value ($out -join ' '))" }
+            # ITS OWN OUTPUT IS NOT PRINTED: an error line from gitleaks or git may quote diff content, and
+            # --redact governs the findings, not every log line. The exit code and the rerun line suffice.
+            return [pscustomobject]@{ Verdict = 'error'; Findings = @(); Message = "gitleaks exited $code (its output is withheld, as it may quote the diff; rerun gitleaks git -v by hand to see it)" }
         }
         try { $findings = @(Read-GitleaksReport -Path $report) } catch {
             return [pscustomobject]@{ Verdict = 'error'; Findings = @(); Message = "the gitleaks report could not be read ($(Format-SecretScanText -Value $_.Exception.Message))" }

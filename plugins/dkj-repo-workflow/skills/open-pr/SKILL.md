@@ -126,8 +126,8 @@ The script:
    [When the test gate will not finish](#when-the-test-gate-will-not-finish--maxparallel-not--skiptests).
    The test half is skipped where **CI has already certified this exact commit** — see
    [The CI certificate](#the-ci-certificate-when-the-test-gate-does-not-run-at-all).
-   Between the two runs [the secret scan](#the-secret-scan-a-pinned-gitleaks-over-the-branchs-own-commits),
-   with `-SkipSecretScan` as its escape valve.
+   [The secret scan](#the-secret-scan-a-pinned-gitleaks-over-the-branchs-own-commits) runs between the lint gate and the suites;
+   `-SkipSecretScan` is its escape valve.
 6. Pushes the current branch and opens a PR to `main` via `gh`, with a label based on the
    branch prefix and a pre-filled PR body from `.github/pull_request_template.md` +
    the changelog entry file. If the branch already had an open PR, the push **is** the update and
@@ -160,8 +160,11 @@ the commits this branch adds and that a push would publish (#5116). Not the work
   a gate that loses itself to a download costs the whole assignment. `-Strict` turns that into a
   failure, and CI runs it `-Strict`.
 - `-SkipSecretScan` skips it and records that in the PR body's **Gate bypass** section, as
-  `-SkipLint` / `-SkipTests` do. `-SeamRoot` forces that skip, because the scan reads the branch tree's own
+  `-SkipLint` / `-SkipTests` do. `-SeamRoot` (and ship-pr's `-TrustedRoot`) force that skip, because the scan reads the branch tree's own
   `repo-config.ps1`.
+- **It catches accidents, not intent.** The pin, the script, the allowlist and `.gitleaksignore` all come
+  from the tree being scanned, so a branch can loosen its own scan. CI runs the same tree, as the lint
+  job does. An allowlist or `.gitleaksignore` change is therefore something a reviewer reads in the diff.
 
 Run it on its own at any time:
 
