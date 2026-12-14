@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**9 / 15 minor entries** <!-- pending-tally -->
+**9 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5121-trunk-merge-base-lib · 20261214-172254Z
+
+The secret scan and the affected-suite selection now find the branch's merge-base with the trunk through one shared helper, `Resolve-TrunkMergeBase` in the new `scripts/lib/trunk-base-lib.ps1`, instead of two copies of the same rule that could drift apart. Behaviour is unchanged. The failure it prevents has not happened yet: a fix to one copy (a new trunk seam, a changed fallback) missing the other, so the secret scan would scan a different range than the suite selection measures.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Nothing a consumer notices: the gates resolve the same base as before.
+
+**Score:** N/A
+
+#### Pull Request
+
+One shared trunk merge-base helper for gate-lib and secret-scan-lib
+
+Plugins: dkj-repo-workflow
+
+[PR #5128](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5128)
+
+---
 
 ### DEPLOY: feat/5115-quality-ratchet · 20261214-170936Z
 
