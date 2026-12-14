@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**4 / 8 minor entries** <!-- pending-tally -->
+**4 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/consumers-git-content-allowlist · 20261214-144432Z
+
+`git-content-sessioncheck` stops asking to move `consumers/` out of git. The folder is the consumer
+registry, not data a user keeps: `check-consumers.ps1`, `check-consumer-siblings.ps1`, the consumer
+dashboard and `repo-session` act on it, and `consumers.tests.ps1` reads it in CI, so moving it out would
+break those gates. It is now named in `Get-GitContentAllowlist` with that reason.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a session-start notice in this repo only; nothing a consumer installs changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+Keep consumers/ in git: name it in the git-content allowlist
+
+[PR #5110](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5110)
+
+---
 
 ### DEPLOY: fix/5107-live-direct-write-kind-label · 20261214-142749Z
 
