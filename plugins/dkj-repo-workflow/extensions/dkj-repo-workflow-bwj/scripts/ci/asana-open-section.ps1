@@ -95,13 +95,9 @@ if (-not (Test-Path -LiteralPath $asanaLibPath)) {
 
 $script:AsanaApiBase = 'https://app.asana.com/api/1.0'
 
-# The cycle, in order. A section code is EARLIER than Filed only when every stage the map gives it is
-# named before 'Filed' here.
-$script:StageOrder = @('Requests', 'NeedsInfo', 'Filed', 'InDevelopment', 'InReview', 'ReadyToTest', 'Completed')
-
-# The family's current name for the needs-info label, honoured beside whatever the map names.
-$script:NeedsInfoLabelDefault = 'awaiting-info-client'
-
+# The cycle ($script:StageOrder), the needs-info label default, Get-RepoStageLabel, Get-EarlierStageCodes
+# and Select-OpenSectionMove live in asana-section-lib.ps1 since #5093: asana-closed-message judges a
+# card's first placement by the same rule.
 
 function Invoke-GhCapture {
     <#
@@ -271,80 +267,6 @@ function Read-RepoConfigText {
     $configPath = if ($RepoConfigPath) { $RepoConfigPath } else { Join-Path (Get-Location).ProviderPath 'scripts/repo-config.ps1' }
     if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) { return '' }
     return [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $configPath).ProviderPath)
-}
-
-function Get-RepoStageLabel {
-    <#
-        Pure: the NeedsInfoLabel the repo's Get-AsanaStageMap names, read from the TEXT of the seam file
-        as Get-RepoStageCode reads a code, or '' when the map names none. Only a label-shaped value is
-        read (letters, digits, '-', '_').
-    #>
-    param([AllowEmptyString()][string]$ConfigText = '')
-    $start = [regex]::Match([string]$ConfigText, '(?im)^\s*function\s+Get-AsanaStageMap\b')
-    if (-not $start.Success) { return '' }
-    $body = $ConfigText.Substring($start.Index + $start.Length)
-    $next = [regex]::Match($body, '(?im)^\s*function\s+')
-    if ($next.Success) { $body = $body.Substring(0, $next.Index) }
-    $body = [regex]::Replace($body, '(?s)<#.*?#>', '')
-    $m = [regex]::Match($body, "(?im)(?:^|[{;])\s*(?:NeedsInfoLabel|'NeedsInfoLabel'|`"NeedsInfoLabel`")\s*=\s*['`"]([A-Za-z0-9_-]+)['`"](?=\s*(?:[;}#]|$))")
-    if ($m.Success) { return $m.Groups[1].Value }
-    return ''
-}
-
-function Get-EarlierStageCodes {
-    <#
-        Pure: the section codes that come EARLIER in the cycle than Filed -- a code every stage of which,
-        in -StageCodes (stage -> code), ranks before Filed in $script:StageOrder. A code the map also gives
-        Filed or any later stage is left out, so a board whose inbox shares Filed's section has none.
-    #>
-    param([Parameter(Mandatory = $true)][hashtable]$StageCodes)
-    $filedRank = [array]::IndexOf($script:StageOrder, 'Filed')
-    $byCode = @{}
-    foreach ($stage in $script:StageOrder) {
-        $code = [string]$StageCodes[$stage]
-        if (-not $code) { continue }
-        $key = $code.ToUpperInvariant()
-        $rank = [array]::IndexOf($script:StageOrder, $stage)
-        if (-not $byCode.ContainsKey($key)) { $byCode[$key] = $true }
-        if ($rank -ge $filedRank) { $byCode[$key] = $false }
-    }
-    return @($byCode.Keys | Where-Object { $byCode[$_] } | Sort-Object)
-}
-
-function Select-OpenSectionMove {
-    <#
-        Pure: whether an OPEN issue's card moves into the Filed section (#4056), and why. -Memberships and
-        -Sections are Read-AsanaTaskBoard's; -StageCodes the repo's stage map (stage -> code); -Labels the
-        issue's label names; -NeedsInfoLabels the names that hold a card in NeedsInfo. SectionGid is ''
-        wherever the move is skipped, and Why never carries a section's or a task's text.
-    #>
-    param(
-        [AllowEmptyCollection()][object[]]$Memberships = @(),
-        [AllowEmptyCollection()][object[]]$Sections = @(),
-        [Parameter(Mandatory = $true)][hashtable]$StageCodes,
-        [bool]$Completed = $false,
-        [AllowEmptyCollection()][string[]]$Labels = @(),
-        [AllowEmptyCollection()][string[]]$NeedsInfoLabels = @()
-    )
-    $skip = { param($why) [pscustomobject]@{ SectionGid = ''; Why = $why } }
-    $filed = [string]$StageCodes['Filed']
-    if (-not $filed) { return (& $skip 'the repo states no Filed stage in Get-AsanaStageMap') }
-    if ($Completed) { return (& $skip 'the task is completed') }
-    $boards = @(@($Memberships) | ForEach-Object { [string]$_.Project } | Where-Object { $_ } | Select-Object -Unique)
-    if ($boards.Count -ne 1) { return (& $skip "the task is on $($boards.Count) boards, not one") }
-    $current = Get-SectionCode -Name ([string](@($Memberships)[0].SectionName))
-    if (-not $current) { return (& $skip 'the card sits in a section without a code') }
-    if ($current -ieq $filed) { return (& $skip "the card is in the Filed section (code $filed)") }
-    $earlier = @(Get-EarlierStageCodes -StageCodes $StageCodes)
-    if ($earlier -notcontains $current.ToUpperInvariant()) { return (& $skip "the card sits in code $current, which is not before Filed in the cycle") }
-    $needsInfo = [string]$StageCodes['NeedsInfo']
-    $held = @(@($Labels) | Where-Object { @($NeedsInfoLabels) -contains ([string]$_) })
-    if ($needsInfo -and $current -ieq $needsInfo -and $held.Count -gt 0) {
-        return (& $skip "the card is in NeedsInfo (code $needsInfo) and the issue carries $($held[0])")
-    }
-    $hits = @(@($Sections) | Where-Object { (Get-SectionCode -Name ([string]$_.Name)) -ieq $filed -and ([string]$_.Gid) -match '\A[0-9]+\z' })
-    if ($hits.Count -ne 1) { return (& $skip "no single section with code $filed on the task's board") }
-    return [pscustomobject]@{ SectionGid = [string]$hits[0].Gid; Why = "from code $current into code $filed" }
 }
 
 function Read-StageCodes {

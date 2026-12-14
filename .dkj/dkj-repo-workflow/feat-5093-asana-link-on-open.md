@@ -20,19 +20,42 @@
 
 ### PLAN
 
+Issue #5093, decided as shape 1 (davekokbwj, 2026-12-14): the asana-task marker on an OPEN issue makes
+report-issue's three step-2 writes through the existing `asana-closed-message` workflow, each only where
+it is not already there.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Template `asana-closed-message.yml` (and this repo's placed copy): `opened` added; the edit-gate judges `opened` (empty old body) and a body edit in either state; an added marker on an open issue goes to the script as `linked`.
+- [x] Script `asana-closed-message.ps1`: Event `linked` -> `Invoke-LinkedWrites` (link line through html_notes, Filed placement on the repo's own board by `Select-OpenSectionMove`, the fixed `created:` comment), idempotent; superseded once the issue closes.
+- [x] `Select-OpenSectionMove` and its helpers moved from `asana-open-section.ps1` into `asana-section-lib.ps1`, so both scripts share one rule.
+- [x] Docs: `WORKFLOW-portable.md`, `skills/report-issue/SKILL.md`, the extension `README.md`, the script and template headers.
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: 1265/1265, with ~60 new asserts (routing, link-line insertion and idempotency, created-comment form and detection, paging and a foreign next page, placement).
+- [x] `closed-message-sessioncheck.tests.ps1` 110/110; `bwj-asana-move-task`, `template-selfcontained` and `move-scripts-pin` pass.
+- [~] The end-to-end run of `Invoke-LinkedWrites` against Asana is not tested: `Invoke-AsanaWrite` cannot be injected without breaking the "one write site" structural asserts. Its helpers and reads are tested.
+
 ### DEPLOY: feat/5093-asana-link-on-open
 
-**Score:**
+An issue filed with the `asana-task` marker by a route other than `report-issue`, such as a plain
+`gh issue create`, now gets the task-side link writes from the `asana-closed-message` workflow (#5093).
+On `opened`, or on an edit that adds the marker to an open issue, the workflow writes the
+`Tracked on GitHub:` line on top of the task, moves the card forward into Filed on the repo's own board,
+and posts the fixed `created:` comment. It skips each write that is already there, so the normal
+`report-issue` route writes nothing twice. A store takes it by re-placing the workflow from the
+template and moving its scripts pin to this release. Until then, `closed-message-sessioncheck` reports
+the copy as differing.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A colleague whose Asana request becomes a GitHub issue hears that the work has started, whichever way
+the issue was filed. Before this, the first thing they read could be that the work was finished.
+
+**Score:** 3
 
 #### Pull Request
 
