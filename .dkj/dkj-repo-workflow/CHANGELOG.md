@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**2 / 4 minor entries** <!-- pending-tally -->
+**2 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5100-update-plugins-35b-diagnostics · 20261214-133246Z
+
+When an output assert in `update-plugins.tests.ps1` fails, the suite now prints what the run printed
+instead, once per run. Case 35b went red once on CI with exit 1 and neither of its expected lines, and
+the log could not say which line came in their place (#5100). That dump then showed the cause: an
+unmeasured plugin-update capture (#1931) makes step 2b skip, so the pin scenarios now re-run once when
+that happens.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A: a test-suite diagnostic that does not reach a plugin user.
+
+**Score:** N/A
+
+#### Pull Request
+
+update-plugins.tests: pin scenarios survive an unmeasured capture, and output asserts print the run on failure
+
+[PR #5102](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5102)
+
+---
 
 ### DEPLOY: feat/5094-sessionstart-owner-lines · 20261214-130837Z
 
