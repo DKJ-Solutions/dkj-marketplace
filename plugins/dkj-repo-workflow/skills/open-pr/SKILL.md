@@ -156,7 +156,7 @@ the commits this branch adds and that a push would publish (#5116). Not the work
   `scripts/repo-config.ps1`: `@{ DisableRule = '<rule id>'; Reason = '...' }` switches a rule off, and
   `@{ Paths = @('<regex>'); Regexes = @('<regex>'); Rules = @('<rule id>'); Reason = '...' }` allows a
   narrower match. Every entry carries its reason.
-- **Without a verified binary** (offline, an unpinned platform), the local run warns and passes, because
+- **When the scan cannot run** (offline with no cached binary, an unpinned platform, no trunk ref to measure the branch against), the local run warns and passes, because
   a gate that loses itself to a download costs the whole assignment. `-Strict` turns that into a
   failure, and CI runs it `-Strict`.
 - `-SkipSecretScan` skips it and records that in the PR body's **Gate bypass** section, as

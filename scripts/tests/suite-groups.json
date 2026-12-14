@@ -54,6 +54,7 @@
                                       "pr-body.tests.ps1",
                                       "pr-issues.tests.ps1",
                                       "pr-overlap-lib.tests.ps1",
+                                      "secret-scan.tests.ps1",
                                       "ship-pr-trusted-root.tests.ps1",
                                       "trusted-tree-seam.tests.ps1"
                                   ],

@@ -11,8 +11,11 @@
         0  the branch's commits are clean, or HEAD has no commits of its own to scan;
            and, WITHOUT -Strict, when no verified gitleaks binary could be had (said as a [WARNING]):
            a machine offline must not lose its whole gate to a download, and CI runs this -Strict.
-        1  a finding (each printed without its secret), a scan that failed, no trunk to measure the
-           branch against, or -- under -Strict -- no verified binary.
+           The same holds for a repo with no trunk ref to measure the branch against (a fresh clone
+           that never fetched, a trunk the repo-config does not name): a scan that could not run is
+           not a finding, and it says so.
+        1  a finding (each printed without its secret), a scan that failed, a -Base that names no
+           commit, or -- under -Strict -- no verified binary or no trunk ref.
 
     A FINDING THAT IS NOT A SECRET is answered in the repo, never by skipping the gate: an entry in
     Get-SecretScanAllowlist (scripts/repo-config.ps1) with its reason, the finding's fingerprint in a
@@ -24,7 +27,8 @@
     Pure ASCII, per this repo's script-layer convention.
 
 .PARAMETER Strict
-    Fail when no verified gitleaks binary can be had, instead of warning. CI passes it.
+    Fail when the scan cannot run (no verified gitleaks binary, no trunk ref), instead of warning. CI
+    passes it.
 
 .PARAMETER Base
     Scan from this commit instead of merge-base(HEAD, origin/<trunk>).
@@ -73,20 +77,25 @@ if (Test-Path -LiteralPath $repoConfig -PathType Leaf) {
 # THE RANGE FIRST: a HEAD on the trunk has nothing of its own, and needs no binary to say so.
 $range = Get-SecretScanBase -RepoRoot $repoRoot
 if ($Base) {
-    $baseCommit = (& git -C $repoRoot rev-parse --verify --quiet "$Base^{commit}" 2>$null)
-    if ($LASTEXITCODE -ne 0 -or -not $baseCommit) {
+    $baseCommit = Invoke-SecretScanGit -RepoRoot $repoRoot -GitArgs @('rev-parse', '--verify', '--quiet', "$Base^{commit}")
+    if (-not $baseCommit) {
         Write-Host "[ERROR] secret scan: -Base '$(Get-DisplayRef -Ref $Base)' does not name a commit." -ForegroundColor Red
         exit 1
     }
-    $range.Base = "$baseCommit".Trim()
+    $range.Base = $baseCommit
     $range.Trunk = '-Base'
 }
 if (-not $range.Base) {
-    Write-Host "[ERROR] secret scan: $($range.Reason) -- nothing to scan from, and a gate must not pass on that." -ForegroundColor Red
-    Write-Host '        Fetch the trunk (git fetch origin), or pass -Base <commit>.'
-    exit 1
+    if ($Strict) {
+        Write-Host "[ERROR] secret scan: $($range.Reason) -- nothing to scan from." -ForegroundColor Red
+        Write-Host '        -Strict: a gate that could not run has not passed. Fetch the trunk, or pass -Base <commit>.'
+        exit 1
+    }
+    Write-Host "[WARNING] secret scan NOT RUN: $($range.Reason)." -ForegroundColor Yellow
+    Write-Host '          Fetch the trunk (git fetch origin), or pass -Base <commit>; CI scans the branch before the merge.' -ForegroundColor Yellow
+    exit 0
 }
-$commitCount = "$(& git -C $repoRoot rev-list --count "$($range.Base)..$($range.Head)" 2>$null)".Trim()
+$commitCount = "$(Invoke-SecretScanGit -RepoRoot $repoRoot -GitArgs @('rev-list', '--count', "$($range.Base)..$($range.Head)"))"
 if ($commitCount -eq '0') {
     Write-Host "[OK] secret scan: HEAD has no commits of its own past $(Get-DisplayRef -Ref $range.Trunk) -- nothing to scan." -ForegroundColor Green
     exit 0

@@ -226,6 +226,19 @@ function Format-SecretScanText {
     return $t
 }
 
+function Invoke-SecretScanGit {
+    <# One git read for this lib and its gate script: the trimmed first line of stdout, or $null when git
+       exits non-zero. Through Invoke-NativeCapture -DiscardStderr, because a bare `2>$null` on a native
+       call under a caller's ErrorActionPreference 'Stop' turns git's stderr into a terminating error on
+       Windows PowerShell 5.1 (the repo-wide guard in shared-scripts.tests.ps1). #>
+    param([Parameter(Mandatory)][string]$RepoRoot, [Parameter(Mandatory)][string[]]$GitArgs)
+    $run = Invoke-NativeCapture -FilePath 'git' -Arguments (@('-C', $RepoRoot) + $GitArgs) -DiscardStderr
+    if ($run.ExitCode -ne 0) { return $null }
+    $first = @($run.Output | Where-Object { "$_".Trim() }) | Select-Object -First 1
+    if ($null -eq $first) { return '' }
+    return "$first".Trim()
+}
+
 function Get-SecretScanBase {
     <#
         The commit the scan starts after: merge-base(HEAD, origin/<trunk>), falling back to the local
@@ -239,15 +252,15 @@ function Get-SecretScanBase {
     if (Test-FunctionDefined 'Get-TrunkBranchName') {
         try { $named = "$(Get-TrunkBranchName)".Trim(); if ($named) { $trunk = $named } } catch { }
     }
-    $head = (& git -C $RepoRoot rev-parse --verify --quiet 'HEAD^{commit}' 2>$null)
-    if ($LASTEXITCODE -ne 0 -or -not $head) { $out.Reason = 'HEAD does not name a commit'; return $out }
-    $out.Head = "$head".Trim()
+    $head = Invoke-SecretScanGit -RepoRoot $RepoRoot -GitArgs @('rev-parse', '--verify', '--quiet', 'HEAD^{commit}')
+    if (-not $head) { $out.Reason = 'HEAD does not name a commit'; return $out }
+    $out.Head = $head
     foreach ($candidate in @("origin/$trunk", $trunk)) {
-        $ref = (& git -C $RepoRoot rev-parse --verify --quiet "$candidate^{commit}" 2>$null)
-        if ($LASTEXITCODE -eq 0 -and $ref) {
-            $mb = (& git -C $RepoRoot merge-base HEAD $candidate 2>$null)
-            if ($LASTEXITCODE -eq 0 -and $mb) {
-                $out.Base = "$mb".Trim(); $out.Trunk = $candidate
+        $ref = Invoke-SecretScanGit -RepoRoot $RepoRoot -GitArgs @('rev-parse', '--verify', '--quiet', "$candidate^{commit}")
+        if ($ref) {
+            $mb = Invoke-SecretScanGit -RepoRoot $RepoRoot -GitArgs @('merge-base', 'HEAD', $candidate)
+            if ($mb) {
+                $out.Base = $mb; $out.Trunk = $candidate
                 return $out
             }
             $out.Reason = "HEAD shares no history with '$candidate'"

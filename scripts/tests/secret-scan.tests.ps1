@@ -219,6 +219,11 @@ try {
     Assert-True ($text -match 'rotate it first' -and $text -match '\.gitleaksignore') 'and says what to do with a real one and with a false one'
     $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $FakeGitleaks -Base 'no-such-ref' 2>&1 | ForEach-Object { "$_" })
     Assert-True ($LASTEXITCODE -eq 1 -and ($out -join "`n") -match 'does not name a commit') 'a -Base that names no commit fails rather than scanning nothing'
+    [void](Invoke-Git $repo @('branch', '-m', 'main', 'old-trunk'))
+    $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $FakeGitleaks 2>&1 | ForEach-Object { "$_" })
+    Assert-True ($LASTEXITCODE -eq 0 -and ($out -join "`n") -match 'NOT RUN: no trunk ref') 'no trunk ref: a scan that could not run warns and passes locally'
+    $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $FakeGitleaks -Strict 2>&1 | ForEach-Object { "$_" })
+    Assert-True ($LASTEXITCODE -eq 1 -and ($out -join "`n") -match 'could not run has not passed') 'and fails under -Strict'
 
     Write-Case 'the wiring: the gate runs it, -SeamRoot forces the skip, CI requires it -Strict'
     $gateText = [System.IO.File]::ReadAllText((Join-Path $RepoRoot 'scripts\lib\gate-lib.ps1'))
