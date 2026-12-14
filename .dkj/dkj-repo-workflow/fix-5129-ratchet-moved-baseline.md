@@ -30,6 +30,7 @@ A PR that moves a ratchet's Baseline path no longer reads as an adoption; the tr
 
 ### TEST
 
+- [x] `native-capture.tests.ps1`: the new `git grep` site audited (judged by `Test-NativeExitMeasured` before its exit code) and the bounded-site count moved 147 -> 148; 360 passed, 0 failed.
 - [x] `quality-ratchet.tests.ps1`: 109 passed, 0 failed -- a moved path with a hand-raised ceiling fails, a decoy ratchet declared on the old path does not turn the move into an adoption (security review), a new check beside a moved one is a plain adoption (code review), two same-name sources are judged by the strictest, the same ceilings pass, keeping the old file beside the new path fails, moved and renamed fails without a new reason and passes with one, a new check beside an unchanged one is a plain adoption, and `-Check` still counts the skipped ratchets' paths.
 
 ### DEPLOY: fix/5129-ratchet-moved-baseline
