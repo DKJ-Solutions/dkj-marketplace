@@ -490,6 +490,22 @@ by re-running this skill's steps 2-3.
   to add it **as the first line**. Every task got its `created:` comment in step 2, and a task that came
   from Asana got its link there too.
 
+**Filing on the plugin's source repo from a store session takes the GitHub half too** (#5108). An
+inbound issue about this extension goes to `DKJ-Solutions/dkj-marketplace` with `bwj`, which
+`guard-subject-label` requires, and in that repo `bwj` is the label that earns a card. So that issue owes
+everything an issue with the reach label owes on its own repo, written to that repo with `--repo
+DKJ-Solutions/dkj-marketplace` on every `gh` call:
+
+- **at the create**, the `## Why bwj` section in the body. It is named after the source repo's label,
+  not after this store's `Get-ReachLabel`;
+- **after the card**, this step's `Asana:` line and `asana-task` marker, appended to *that* issue
+  through a file and `--body-file`, as above.
+
+Measured on #5104, December 14, 2026: the store session created the card and posted its `created:`
+comment ten minutes after filing, but put no `Asana:` line, no marker and no `## Why bwj` on the issue.
+The source repo's session check reads the marker, not the board, so every next session there opened on
+an `[ERROR]` for a card that existed.
+
 **The only comment this procedure writes is step 2's `created:` comment**, on every task it files or
 moves, whether it created the task itself or it came from Asana (#3253). Any comment an agent writes **opens with a header line** that
 says it is not the account holder's own words, and the content comes after it. Step 2's comment has

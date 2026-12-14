@@ -20,19 +20,35 @@
 
 ### PLAN
 
+Issue #5108, decided as option B (maikel-bwj, 2026-12-14): `bwj` stays on inbound issues about the
+extension. The repair goes into report-issue's cross-repo filing route: an issue a store session files on
+the source repo writes the GitHub half too (the `## Why bwj` section at the create, then step 3's
+`Asana:` line and `asana-task` marker), because the card was already being made.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/report-issue/SKILL.md` step 3: a paragraph on filing on the source repo from a store session. It covers `--repo` on every call, `## Why bwj` named after the source repo's label rather than the store's `Get-ReachLabel`, and the back-link appended to that issue, with the #5104 measurement.
 
 ### TEST
 
+- [x] Doc-only change to a skill page; no script or hook behaviour changes. `ship-pr`'s gate judges the page (links, integrity).
+- [x] Placed at the end of step 3, clear of the hunks open PRs #5103 and #5105 make in the same file.
+
 ### DEPLOY: fix/5108-inbound-bwj-back-link
 
-**Score:**
+`report-issue` now says what a store session owes when it files an inbound issue about this extension
+on `DKJ-Solutions/dkj-marketplace` (#5108). That issue carries `bwj`, so it also takes the
+`## Why bwj` section at the create, and step 3's `Asana:` line and `asana-task` marker once the card
+exists. Each `gh` call goes to that repo. Before this, the store session made the card but left the issue
+unlinked, and every next session in the source repo opened on an `[ERROR]` for a card that existed.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: it changes which writes a filing session makes, not what a user of the plugins sees.
+
+**Score:** N/A
 
 #### Pull Request
 
