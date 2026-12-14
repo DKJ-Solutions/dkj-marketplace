@@ -25,6 +25,7 @@ $RepoRoot = Resolve-RepoRootOrFail -From $PSScriptRoot -ScriptName 'quality-ratc
 $Script = Join-Path $RepoRoot 'scripts\lint\check-quality-ratchet.ps1'
 
 . (Join-Path $RepoRoot 'scripts\lib\quality-ratchet-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\fixture-git-lib.ps1')
 
 $script:pass = 0
 $script:fail = 0
@@ -219,23 +220,18 @@ try {
     $r = & $run
     Assert-Equal 0 $r.Exit 'an empty seam is a skip'
     Write-Host 'check-quality-ratchet.ps1 against the trunk (#5125)' -ForegroundColor Cyan
-    $git = {
-        # git's progress goes to stderr, which 5.1 turns into an error record under 'Stop'.
-        $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-        try { $null = & git -C $fx @args 2>&1 } finally { $ErrorActionPreference = $prev }
-    }
     $demo = Join-Path $fx '.dkj\quality\demo.json'
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
         "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' } ) }`n")
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`n")
     [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 3 }))
-    & $git init -q -b main
-    & $git config user.email 'tests@example.invalid'
-    & $git config user.name 'tests'
-    & $git config commit.gpgsign false
-    & $git add -A
-    & $git commit -q -m 'trunk'
-    & $git checkout -q -b feat/x
+    Invoke-FixtureGitIn $fx init -q -b main
+    Invoke-FixtureGitIn $fx config user.email 'tests@example.invalid'
+    Invoke-FixtureGitIn $fx config user.name 'tests'
+    Invoke-FixtureGitIn $fx config commit.gpgsign false
+    Invoke-FixtureGitIn $fx add -A
+    Invoke-FixtureGitIn $fx commit -q -m 'trunk'
+    Invoke-FixtureGitIn $fx checkout -q -b feat/x
     $r = & $run
     Assert-Equal 0 $r.Exit 'a baseline equal to the trunk passes'
     Assert-True ($r.Out -notmatch '\[NOTE\]') 'with a trunk to compare, no [NOTE] is printed'
@@ -256,11 +252,11 @@ try {
     $r = & $run @('-Record')
     Assert-Equal 'vendored files' (Read-RatchetBaseline -Path $demo).Raised 'a lower-only record keeps the reason'
 
-    & $git add -A
-    & $git commit -q -m 'raise'
-    & $git checkout -q main
-    & $git merge -q --ff-only feat/x
-    & $git checkout -q -b feat/y
+    Invoke-FixtureGitIn $fx add -A
+    Invoke-FixtureGitIn $fx commit -q -m 'raise'
+    Invoke-FixtureGitIn $fx checkout -q main
+    Invoke-FixtureGitIn $fx merge -q --ff-only feat/x
+    Invoke-FixtureGitIn $fx checkout -q -b feat/y
     [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
     $r = & $run
     Assert-Equal 1 $r.Exit "a later hand edit that keeps the trunk's reason fails"
@@ -274,7 +270,10 @@ try {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+# A BROKEN FIXTURE FAILS THE RUN (issue #1635): the trunk asserts read a repo git had to build.
+$fixtureBroken = Write-FixtureGitSummary -Subject 'check-quality-ratchet.ps1'
 Write-Host ''
 Write-Host "quality-ratchet: $($script:pass) passed, $($script:fail) failed" -ForegroundColor $(if ($script:fail) { 'Red' } else { 'Green' })
 if ($script:fail -gt 0) { exit 1 }
+if ($fixtureBroken) { exit 1 }
 exit 0
