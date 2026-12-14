@@ -11,7 +11,8 @@
     does for its own:
       1. TOO LOOSE -- a rise reads green. So: a file absent from the baseline counts as a rise, an
          unparseable line is an error rather than a skipped one, a command that measured nothing is an
-         error rather than "everything fell to zero", and a lower-only record never raises a ceiling.
+         error rather than "everything fell to zero", a lower-only record never raises a ceiling, and a
+         baseline raised by hand against the trunk fails unless it carries a new reason (#5125).
       2. TOO TIGHT -- a repo that declared nothing is refused, or an improvement fails. So: no seam is a
          [SKIP] with exit 0, and a fall passes.
 
@@ -24,6 +25,7 @@ $RepoRoot = Resolve-RepoRootOrFail -From $PSScriptRoot -ScriptName 'quality-ratc
 $Script = Join-Path $RepoRoot 'scripts\lint\check-quality-ratchet.ps1'
 
 . (Join-Path $RepoRoot 'scripts\lib\quality-ratchet-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\fixture-git-lib.ps1')
 
 $script:pass = 0
 $script:fail = 0
@@ -103,6 +105,22 @@ try {
     }
     [System.IO.File]::WriteAllText($f, $text)
     Assert-True ([bool](Read-RatchetBaseline -Path $f -Check 'other').Unreadable) "a baseline written for another check is unreadable"
+    Write-Host 'raised / Get-RatchetCeilingVerdict (#5125)' -ForegroundColor Cyan
+    Assert-Equal '' (Read-RatchetBaseline -Path $f).Raised 'a baseline with no raise reads Raised as empty'
+    $raisedText = Format-RatchetBaseline -Name 'demo' -Counts @{ 'a' = 2 } -Raised 'vendored "x"'
+    Assert-Equal 'vendored "x"' (ConvertFrom-RatchetBaselineText -Text $raisedText).Raised 'a raise reason survives the round trip'
+    Assert-Equal '' (ConvertFrom-RatchetBaselineText -Text ([string][char]0xFEFF + $raisedText)).Unreadable 'a BOM in front of the text is not a reason to stop reading'
+    Assert-True ($raisedText.IndexOf('"raised"') -lt $raisedText.IndexOf('"files"')) 'the reason is written between check and files'
+    Assert-True ([bool](ConvertFrom-RatchetBaselineText -Text '{ "schema": 1, "raised": 3, "files": {} }').Unreadable) "a 'raised' that is not a string is unreadable"
+    $mk = { param($counts, $why) [pscustomobject]@{ Counts = $counts; Unreadable = ''; Raised = $why } }
+    Assert-Equal 'adopted' (Get-RatchetCeilingVerdict -Trunk $null -Working (& $mk @{ 'a' = 9 } '')).Kind 'no trunk baseline: an adoption, not a raise'
+    Assert-Equal 'held' (Get-RatchetCeilingVerdict -Trunk (& $mk @{ 'a' = 3 } '') -Working (& $mk @{ 'a' = 2 } '')).Kind 'a lowered ceiling is held'
+    $v = Get-RatchetCeilingVerdict -Trunk (& $mk @{ 'a' = 3 } '') -Working (& $mk @{ 'a' = 3; 'b' = 1 } '')
+    Assert-Equal 'unrecorded' $v.Kind 'a file added to the baseline by hand is an unrecorded raise (TOO LOOSE guard)'
+    Assert-Equal 'unrecorded' (Get-RatchetCeilingVerdict -Trunk (& $mk @{ 'a' = 3 } 'old') -Working (& $mk @{ 'a' = 4 } 'old')).Kind "a raise that reuses the trunk's reason is unrecorded"
+    $v = Get-RatchetCeilingVerdict -Trunk (& $mk @{ 'a' = 3 } 'old') -Working (& $mk @{ 'a' = 4 } 'new')
+    Assert-Equal 'raised' $v.Kind 'a raise with a new reason passes'
+    Assert-Equal 'new' $v.Reason 'and carries that reason'
 
     Write-Host 'Get-QualityRatchetSpecs' -ForegroundColor Cyan
     $s = Get-QualityRatchetSpecs
@@ -127,6 +145,10 @@ try {
     $fx = Join-Path $tmp 'repo'
     New-Item -ItemType Directory -Path (Join-Path $fx 'scripts') -Force | Out-Null
     $counts = Join-Path $fx 'counts.txt'
+    # THE CHILD SEES NO CI FLAG unless a test sets one: under CI a fixture with no trunk fails closed (#5125),
+    # and this suite itself runs in CI.
+    $savedCi = $env:CI
+    $env:CI = $null
     $run = {
         param([string[]]$Extra = @())
         $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script -RootOverride $fx @Extra 2>&1 | Out-String
@@ -147,6 +169,11 @@ try {
     Assert-True (Test-Path -LiteralPath (Join-Path $fx '.dkj\quality\demo.json')) 'the baseline file exists, its folder created'
     $r = & $run
     Assert-Equal 0 $r.Exit 'unchanged counts pass'
+    Assert-True ($r.Out -match '\[NOTE\]') 'no trunk outside CI: a [NOTE], and the counts are still judged'
+    $env:CI = 'true'
+    $r = & $run
+    $env:CI = $null
+    Assert-Equal 1 $r.Exit 'no trunk in CI fails closed (security review, #5125)'
 
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`nb.liquid${tab}1`n")
     $r = & $run
@@ -192,11 +219,61 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'), "function Get-QualityRatchets { @() }`n")
     $r = & $run
     Assert-Equal 0 $r.Exit 'an empty seam is a skip'
+    Write-Host 'check-quality-ratchet.ps1 against the trunk (#5125)' -ForegroundColor Cyan
+    $demo = Join-Path $fx '.dkj\quality\demo.json'
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
+        "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' } ) }`n")
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`n")
+    [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 3 }))
+    Invoke-FixtureGitIn $fx init -q -b main
+    Invoke-FixtureGitIn $fx config user.email 'tests@example.invalid'
+    Invoke-FixtureGitIn $fx config user.name 'tests'
+    Invoke-FixtureGitIn $fx config commit.gpgsign false
+    Invoke-FixtureGitIn $fx add -A
+    Invoke-FixtureGitIn $fx commit -q -m 'trunk'
+    Invoke-FixtureGitIn $fx checkout -q -b feat/x
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'a baseline equal to the trunk passes'
+    Assert-True ($r.Out -notmatch '\[NOTE\]') 'with a trunk to compare, no [NOTE] is printed'
+
+    [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 5 }))
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a ceiling raised by hand fails, though no count rose (the #5125 hole)'
+    Assert-True ($r.Out -match 'higher than on the trunk') 'and says the ceiling is higher than on the trunk'
+
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}4`n")
+    $r = & $run @('-Raise', '-Reason', 'vendored files')
+    Assert-Equal 0 $r.Exit '-Raise -Reason writes the baseline'
+    Assert-Equal 'vendored files' (Read-RatchetBaseline -Path $demo).Raised 'the reason is in the baseline'
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'a raise that wrote its reason passes'
+    Assert-True ($r.Out -match 'raised against the trunk, with the reason: vendored files') 'and the gate prints the reason'
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`n")
+    $r = & $run @('-Record')
+    Assert-Equal 'vendored files' (Read-RatchetBaseline -Path $demo).Raised 'a lower-only record keeps the reason'
+
+    Invoke-FixtureGitIn $fx add -A
+    Invoke-FixtureGitIn $fx commit -q -m 'raise'
+    Invoke-FixtureGitIn $fx checkout -q main
+    Invoke-FixtureGitIn $fx merge -q --ff-only feat/x
+    Invoke-FixtureGitIn $fx checkout -q -b feat/y
+    [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
+    $r = & $run
+    Assert-Equal 1 $r.Exit "a later hand edit that keeps the trunk's reason fails"
+    [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'renamed' -Counts @{ 'a.liquid' = 9 }))
+    [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
+        "function Get-QualityRatchets { @( @{ Name = 'renamed'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' } ) }`n")
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'renaming the check does not get a hand raise past the trunk (security review, #5125)'
 } finally {
+    $env:CI = $savedCi
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+# A BROKEN FIXTURE FAILS THE RUN (issue #1635): the trunk asserts read a repo git had to build.
+$fixtureBroken = Write-FixtureGitSummary -Subject 'check-quality-ratchet.ps1'
 Write-Host ''
 Write-Host "quality-ratchet: $($script:pass) passed, $($script:fail) failed" -ForegroundColor $(if ($script:fail) { 'Red' } else { 'Green' })
 if ($script:fail -gt 0) { exit 1 }
+if ($fixtureBroken) { exit 1 }
 exit 0

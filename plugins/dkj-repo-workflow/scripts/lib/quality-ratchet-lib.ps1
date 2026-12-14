@@ -41,7 +41,17 @@
         { "schema": 1, "check": "theme-check", "files": { "sections/header.liquid": 4, ... } }
 
     Keys are sorted ordinally and a file at zero is dropped, so the diff of a lowered baseline shows
-    exactly the files that improved, and nothing else moves.
+    exactly the files that improved, and nothing else moves. A baseline written by -Raise also carries
+    "raised": "<the reason>", between "check" and "files"; a lower-only record keeps that line as it is.
+
+    A RAISED CEILING NEEDS A NEW REASON (issue #5125). A rise of the COUNTS is caught against the
+    baseline, but the baseline itself is a file on the same branch: a PR that edits it upward by hand
+    passed every gate, and nothing recorded why. So the gate also holds each baseline against its own
+    version at the branch's merge-base with the trunk (Get-RatchetCeilingVerdict). A ceiling that rose
+    there -- a higher count, or a file the trunk's baseline does not name -- passes only when the branch's
+    "raised" differs from the trunk's, which -Raise -Reason writes and a quiet hand edit does not. The
+    reason is not proof of a good reason; it makes the loosening a line in the diff a reviewer can argue
+    with, which is what a raise owes. A baseline the trunk does not have yet is an adoption, not a raise.
 
     THE RULES, and which direction each protects:
       - A file above its baseline (or a file absent from it, with any count) is a RISE, and a rise fails.
@@ -171,6 +181,7 @@ function Read-RatchetBaseline {
           - Unreadable : '' when read, or the reason it could not be (bad JSON, a newer schema, a value
                          that is not a whole number). An unreadable baseline is never overwritten by a
                          record: it is the only memory of where the repo has been.
+          - Raised     : the "raised" reason a -Raise wrote, '' when there is none (#5125)
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Path,
@@ -178,12 +189,25 @@ function Read-RatchetBaseline {
         [string]$Check = ''
     )
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
-    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why } }
+    return (ConvertFrom-RatchetBaselineText -Text ([System.IO.File]::ReadAllText($Path)) -Check $Check)
+}
+
+function ConvertFrom-RatchetBaselineText {
+    <#
+        Parse a baseline file's TEXT -- the working copy's, or a git ref's (#5125). Returns the shape
+        Read-RatchetBaseline documents, plus Raised: the "raised" reason, '' when there is none.
+    #>
+    param(
+        [AllowEmptyString()][string]$Text = '',
+        [string]$Check = ''
+    )
+    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why; Raised = '' } }
     # EVERY SHAPE A BAD MERGE LEAVES IS A REASON, NEVER A THROW (code review, #5115): an empty file, a literal
     # null, a schema that is not a number, a 'files' that is an array. Under a caller's StrictMode each of
     # those threw past this function and stopped every other ratchet with it.
     try {
-        $json = [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json
+        # A BOM is stripped: a git ref hands the bytes back as written, where a file read drops it (#5125).
+        $json = $Text.TrimStart([char]0xFEFF) | ConvertFrom-Json
     } catch {
         return (& $unreadable 'it is not valid JSON')
     }
@@ -200,6 +224,11 @@ function Read-RatchetBaseline {
     if ($Check -and $json.PSObject.Properties['check'] -and [string]$json.check -cne $Check) {
         return (& $unreadable "it was written for the check '$([string]$json.check)'")
     }
+    $raised = ''
+    if ($json.PSObject.Properties['raised'] -and $null -ne $json.raised) {
+        if ($json.raised -isnot [string]) { return (& $unreadable "its 'raised' is not a JSON string") }
+        $raised = $json.raised.Trim()
+    }
     $counts = New-RatchetCountTable
     if ($json.PSObject.Properties['files'] -and $null -ne $json.files) {
         if ($json.files -isnot [System.Management.Automation.PSCustomObject]) {
@@ -213,7 +242,32 @@ function Read-RatchetBaseline {
             if ($n -gt 0) { $counts[$p.Name] = $n }
         }
     }
-    return [pscustomobject]@{ Counts = $counts; Unreadable = '' }
+    return [pscustomobject]@{ Counts = $counts; Unreadable = ''; Raised = $raised }
+}
+
+function Get-RatchetCeilingVerdict {
+    <#
+        Hold a baseline against the trunk's version of it (#5125; see "A RAISED CEILING NEEDS A NEW REASON"
+        above). -Trunk is the trunk's parsed baseline, $null where the trunk has none; -Working is the
+        branch's. Returns a pscustomobject @{ Kind; Rises; Reason }:
+          - 'adopted'    the trunk has no baseline yet: creating one is how a check is adopted
+          - 'held'       no ceiling rose against the trunk
+          - 'raised'     a ceiling rose and the branch wrote a reason the trunk does not carry
+          - 'unrecorded' a ceiling rose with no new reason -- the hand edit the gate refuses
+        Rises lists the ceilings that rose ('rise' rows of Compare-RatchetCounts, trunk -> branch).
+    #>
+    param(
+        $Trunk,
+        [Parameter(Mandatory = $true)]$Working
+    )
+    if ($null -eq $Trunk) { return [pscustomobject]@{ Kind = 'adopted'; Rises = @(); Reason = '' } }
+    $rises = @(Compare-RatchetCounts -Baseline $Trunk.Counts -Current $Working.Counts | Where-Object { $_.Kind -eq 'rise' })
+    if ($rises.Count -eq 0) { return [pscustomobject]@{ Kind = 'held'; Rises = @(); Reason = '' } }
+    $reason = [string]$Working.Raised
+    if ($reason -and $reason -cne [string]$Trunk.Raised) {
+        return [pscustomobject]@{ Kind = 'raised'; Rises = $rises; Reason = $reason }
+    }
+    return [pscustomobject]@{ Kind = 'unrecorded'; Rises = $rises; Reason = '' }
 }
 
 function Compare-RatchetCounts {
@@ -276,7 +330,9 @@ function Format-RatchetBaseline {
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Name,
-        [Parameter(Mandatory = $true)][hashtable]$Counts
+        [Parameter(Mandatory = $true)][hashtable]$Counts,
+        # The -Raise reason, written as "raised"; '' writes no such line.
+        [string]$Raised = ''
     )
     $keys = New-Object System.Collections.Generic.List[string]
     foreach ($k in $Counts.Keys) { if ([int]$Counts[$k] -gt 0) { $keys.Add([string]$k) } }
@@ -285,6 +341,7 @@ function Format-RatchetBaseline {
     [void]$sb.Append("{`n")
     [void]$sb.Append("  `"schema`": $($script:QualityRatchetSchema),`n")
     [void]$sb.Append("  `"check`": $(ConvertTo-RatchetJsonString -Value $Name),`n")
+    if ($Raised.Trim()) { [void]$sb.Append("  `"raised`": $(ConvertTo-RatchetJsonString -Value $Raised.Trim()),`n") }
     if ($keys.Count -eq 0) {
         [void]$sb.Append("  `"files`": {}`n")
     } else {
