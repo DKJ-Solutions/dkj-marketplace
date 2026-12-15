@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 9 minor entries** <!-- pending-tally -->
+**6 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5175-log-heading · 20261215-160200Z
+
+Lifehub notes now get one heading above their log trail: `## Log`, in a dossier, a story and a hub issue
+alike, linked from a table of contents as `[[#Log|Log]]`. Every specialist and skill that writes a trail
+line writes it under `## Log`; the dossier audit reads `## Log` and still accepts the older `## Logbook`
+and `## Bewerkingsgeschiedenis`, so an existing hub needs no migration to keep working.
+
+A lifehub user notices it the first time a log is written and its trail line lands under the new heading.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Nothing beyond the rename: an existing hub keeps working without a migration, so the user has nothing to act on.
+
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: the heading above a note's log trail is ## Log everywhere
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5178](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5178)
+
+---
 
 ### DEPLOY: feat/5172-asana-subtask-hooks · 20261215-153407Z
 
