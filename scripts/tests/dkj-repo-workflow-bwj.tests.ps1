@@ -2036,6 +2036,26 @@ $script:cmGhFail = $true
 $cmPermNo = Read-CollaboratorPermission -IssueRef 'o/r#1' -Login 'maikel-bwj'
 Assert-True (-not $cmPermNo.Ok -and $cmPermNo.ExitCode -eq 1 -and $cmPermNo.Error -match '403') 'and a refused one is reported with gh''s exit code and stderr, never as a permission'
 Remove-Item Function:\gh
+# ONE TRUST AND ROUND JUDGEMENT FOR BOTH CLOSE PATHS (#5126): the merged run and the completed close call
+# the same two helpers, so who counts as trusted and how a reopen is read cannot drift between them.
+Assert-Equal 2 ([regex]::Matches($cmSrc, 'Select-TrustedIssueComments -IssueRef')).Count 'both close paths ask the one trust helper (#5126)'
+Assert-Equal 2 ([regex]::Matches($cmSrc, 'Get-RoundBlockVerdict -IssueRef')).Count 'and the one round helper (#5126)'
+Assert-Equal 1 ([regex]::Matches($cmSrc, 'Select-TrustedCommentBodies -Comments \$Comments -Permissions')).Count 'and no caller builds its own permission table any more'
+$cmKeepPerm = ${function:Read-CollaboratorPermission}; $cmKeepReopen = ${function:Read-LastReopen}
+${function:Read-CollaboratorPermission} = { param($IssueRef, $Login) [pscustomobject]@{ Ok = $false; Permission = $null; ExitCode = 1; Error = 'HTTP 403' } }
+$cmHelpTrust = Select-TrustedIssueComments -IssueRef 'o/r#1' -Comments $cmPriv
+Assert-True (@($cmHelpTrust.Notes) -join '|' -match 'permission could not be read') 'the shared trust helper drops a block whose permission could not be read'
+${function:Read-CollaboratorPermission} = { param($IssueRef, $Login) [pscustomobject]@{ Ok = $true; Permission = 'write'; ExitCode = 0; Error = '' } }
+$cmHelpTrustW = Select-TrustedIssueComments -IssueRef 'o/r#1' -Comments $cmPriv
+Assert-True (@($cmHelpTrustW.Bodies).Count -gt @($cmHelpTrust.Bodies).Count) 'and carries it on a write permission'
+Assert-Equal 'none' (Get-RoundBlockVerdict -IssueRef 'o/r#1' -Comments @()) 'no block is none, without a reopen read'
+$script:cmReopenReads = 0
+${function:Read-LastReopen} = { param($IssueRef) $script:cmReopenReads++; [pscustomobject]@{ Ok = $false; LastReopenedAt = $null; ExitCode = 1; Error = 'timeout' } }
+Assert-Equal 'unknown' (Get-RoundBlockVerdict -IssueRef 'o/r#1' -Comments $cmHelpTrustW.Comments) 'a reopen that could not be read is unknown, never a carried block (#2968)'
+Assert-Equal 1 $script:cmReopenReads 'and the reopen is read once a block is there'
+${function:Read-LastReopen} = { param($IssueRef) [pscustomobject]@{ Ok = $true; LastReopenedAt = $null; ExitCode = 0; Error = '' } }
+Assert-Equal 'not-reopened' (Get-RoundBlockVerdict -IssueRef 'o/r#1' -Comments $cmHelpTrustW.Comments) 'a never-reopened issue carries its block'
+${function:Read-CollaboratorPermission} = $cmKeepPerm; ${function:Read-LastReopen} = $cmKeepReopen
 Assert-Throws { ConvertFrom-IssueCommentLines -Lines @('[{"author_association":"MEMBER"') } 'a garbled line throws, so it is reported as a failed read rather than as no block'
 Assert-Equal "with the session's go-live block" (Get-ClosedMessageBlockPhrase -Sections 'X' -ReadOk $true) 'the log says a block was carried when one was'
 Assert-True ((Get-ClosedMessageBlockPhrase -Sections '' -ReadOk $true).StartsWith('without a go-live block -- none was on the issue')) 'it says none was on the issue only after a read that worked'

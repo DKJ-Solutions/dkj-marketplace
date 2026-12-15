@@ -20,19 +20,35 @@
 
 ### PLAN
 
+`Invoke-MergedClose` (#5122) and the completed close in `Invoke-Main` each built their own permission
+table, ran `Select-TrustedCommentBodies` and judged the block against the last reopen. Two copies of one
+judgement can drift (#5126). Extract both halves into one helper each and call them from both places.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Select-TrustedIssueComments`: the permission reads (failures logged) plus `Select-TrustedCommentBodies`.
+- [x] `Get-RoundBlockVerdict`: the verdict against the last reopen; a failed reopen read is logged and answers `unknown`.
+- [x] Both close paths call the two helpers; the merged run now also logs a permission or reopen read that failed.
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: 9 new asserts (both paths call each helper, no second permission table, the helpers' drop, carry, `none` without a reopen read, `unknown` on a failed reopen read, `not-reopened`). All 1319 asserts pass.
+
 ### DEPLOY: fix/5126-one-trusted-block-verdict
 
-**Score:**
+The `asana-closed-message` workflow judges a go-live block in one place for both of its closes (#5126). The
+close after a `-NoResolves` merge and the closed message share one trust check and one reopen check, so
+they can no longer disagree about whether an issue carries this round's block. The merged run now also
+logs a repo permission or reopen time it could not read, as the closed message already did.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
+One trusted-block judgement for both closes of asana-closed-message
