@@ -50,6 +50,3 @@ You no longer have to ask "fix the session-check errors" before starting work. W
 #### Pull Request
 
 Session start repairs the session-check errors it can
-
-Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
-
