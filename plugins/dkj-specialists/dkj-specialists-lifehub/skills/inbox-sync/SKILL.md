@@ -122,8 +122,8 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
   too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
-- **A scheduled run skips its turn when the computer woke less than 15 minutes ago**, before it reads or
-  writes anything: [`fresh-wake.md`](../agenda-sync/fresh-wake.md) (#5023).
+- **A scheduled run waits until the computer has been awake 15 minutes**, before it reads or writes
+  anything, then goes on: [`fresh-wake.md`](../agenda-sync/fresh-wake.md) (#5023, #5133).
 
 ## 4. Report
 

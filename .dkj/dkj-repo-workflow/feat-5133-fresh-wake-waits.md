@@ -20,19 +20,36 @@
 
 ### PLAN
 
+Inbound #5133: the fresh-wake rule (#5023) skips a scheduled run when the computer woke less than 15
+minutes ago, and a missed task fires right at the wake, so every scheduled run skipped. Replace skip with
+wait-and-continue.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `fresh-wake.md`: the check waits (`Start-Sleep`, chunks of at most 5 minutes) until the computer has
+  been awake 15 minutes, then goes on with the normal turn check; never skips on this ground. The why carries
+  the consumer measurement.
+- [x] The five skills' pointer lines and `hub-findings.md`'s cross-reference say *waits*, not *skips*.
 
 ### TEST
 
+- [x] No test or script pins the old wording (`grep` for `skips its turn` and `fresh-wake` under `scripts/`).
+  Prose-only change; the gates run in `ship-pr`.
+
 ### DEPLOY: feat/5133-fresh-wake-waits
 
-**Score:**
+A scheduled lifehub run (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`, `ai-radar`) that
+starts less than 15 minutes after the computer booted or woke now **waits** until it has been awake 15
+minutes and then takes its turn, instead of skipping it ([#5133](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5133)).
+A task missed during sleep fires right at the wake, so the skip stopped every scheduled run.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Every scheduled hub routine had stopped running since 8.14.0; this brings them back.
+
+**Score:** 3
 
 #### Pull Request
 
