@@ -962,6 +962,11 @@ he decides where something belongs and keeps the whole navigable.
     when notes are imported, copied or synced. Why: #4952 had a session fill the time with the time of
     writing, so an event at 19:52 logged at 22:26 showed 22:26, and an event from last week logged
     today showed today's writing time beside last week's date, a moment that never existed.
+    **So an Update's event datetime is never later than its received property** (#5154): a source
+    announcing something still to come (an appointment, a call) is an event of its own, the moment it
+    arrived, and the announced date belongs in the Agenda and the text, never in the event datetime.
+    Measured in a consumer hub: a mail about a phone appointment months ahead was logged at the
+    appointment's date, filed in next year's folder, and sorted above everything that had happened.
   - **An Update records who wrote it, in an origin property** (#4985, the owner's decision of
     2026-12-09; the companion of the received property above). Where the updates store has an **origin**
     property (text, one value, `Origin` by default; the name and the choice list are the hub's, from its
