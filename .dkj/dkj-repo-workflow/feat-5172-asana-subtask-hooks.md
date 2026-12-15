@@ -50,7 +50,11 @@ subtasks still open
 
 #### What makes this deploy extra special
 
-**Score:** N/A
+Whoever runs `dkj-repo-workflow-bwj` sees the subtask reminder in their sessions after the next plugin
+update, at the two moments a task's subtasks were measured being missed. Nothing to configure, and it
+never stops a call.
+
+**Score:** 2
 
 #### Pull Request
 
