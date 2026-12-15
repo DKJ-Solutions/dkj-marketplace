@@ -51,6 +51,12 @@
     that issue is open, links one Asana task, and has no block for this round ('none' or 'stale'). The
     asana-closed-message workflow closes it after the merge once the block is there (its 'merged' run).
 
+    AND THE UNCARDED CLOSE, SINCE #5176. A closing issue that is open, carries the board's label
+    (Get-RepoMirrorLabel) and links no Asana task is refused: the merge would close it before its card
+    exists, and the next session opens on closed-message-sessioncheck's [ERROR]. Where the repo names a
+    subject path (Get-RepoMirrorSubjectPath; the source repo's BWJ extension), a diff against the trunk
+    that touches it counts as the label, because bwj-label-backstop adds the label only after the PR opens.
+
     THE PASS IS NOT PROOF. The hook judges every comment that carries a block, trusted author or not,
     where the workflow carries only a trusted author's (Select-TrustedCommentBodies). An untrusted newer
     block can make this hook pass while the workflow, which is the authority at the close, still holds
@@ -131,7 +137,7 @@ function Exit-Allow {
     exit 0
 }
 
-$libs = @('asana-task-lib.ps1', 'stale-paste-block-rules.ps1')
+$libs = @('asana-task-lib.ps1', 'stale-paste-block-rules.ps1', 'asana-mirror-gate.ps1')
 foreach ($lib in $libs) {
     $libPath = Join-Path $PSScriptRoot "..\scripts\lib\$lib"
     if (-not (Test-Path -LiteralPath $libPath -PathType Leaf)) {
@@ -320,8 +326,38 @@ if (-not $ship.NoResolves) {
 if ($numbers.Count -eq 0) { Exit-Allow }
 
 # --- Ask the tracker, bounded -------------------------------------------------------------------------
-$stale   = @()
-$unknown = @()
+$stale    = @()
+$unknown  = @()
+$uncarded = @()
+
+# THE UNCARDED CLOSE (#5176). An issue on the board's label that links no Asana task would close at this merge
+# with no card, and the next session opens on closed-message-sessioncheck's [ERROR] for it -- five times on
+# December 15, 2026, every one labelled by bwj-label-backstop after its pull request opened and merged
+# minutes later. That backstop only comments, and a ship waiting on CI reads no comment. So the label is
+# judged here, and where the repo names a subject path (Get-RepoMirrorSubjectPath) a diff that touches it
+# counts as carrying the label, because the backstop is about to add it.
+$mirrorLabel = Get-RepoMirrorLabel -Repo $repo -SessionLabel ((Get-ProjectMirrorLabel -ProjectDir $projectDir).Label)
+$diffTouches = $false
+$subjectPath = Get-RepoMirrorSubjectPath -Repo $repo
+if ($subjectPath) {
+    $trunk = (Read-ProjectConfigSeam -ProjectDir $projectDir -Name 'Get-TrunkBranchName').Value
+    # A branch name only, so nothing the config answers reaches git as an option.
+    if ($trunk -notmatch '\A[A-Za-z0-9._][A-Za-z0-9._/-]*\z') { $trunk = 'main' }
+    $diffRead = $false
+    $prev = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        foreach ($base in @("origin/$trunk", $trunk)) {
+            $global:LASTEXITCODE = 1   # a missing git must not read a stale 0 as a diff
+            $changed = @(& git -C $projectDir diff --name-only "$base...HEAD" 2>$null)
+            if ($LASTEXITCODE -eq 0) { $diffTouches = Test-DiffTouchesPath -Paths $changed -Prefix $subjectPath; $diffRead = $true; break }
+        }
+    } finally { $ErrorActionPreference = $prev }
+    if (-not $diffRead) {
+        Add-NotChecked "guard-stale-paste-block: could not diff this branch against '$trunk' -- whether it changes $subjectPath was NOT checked, so only the issues' labels were judged for a missing Asana card (#5176)."
+    }
+}
+
 # THE CAP IS THE PARSER'S (20); what the open PR adds beyond it is named in the warning, never dropped silently.
 $checkNumbers = @($numbers | Select-Object -First 20)
 foreach ($n in @($numbers | Select-Object -Skip 20)) { $unknown += $n }
@@ -330,6 +366,8 @@ foreach ($n in $checkNumbers) {
     if ($leftMs -le 1000) { $unknown += $n; continue }
     $state = Read-AsanaIssueBlockState -Owner $owner -Repo $repo -Number $n -TimeoutMs ([Math]::Min(20000, $leftMs)) -WorkingDirectory $projectDir
     if (-not $state.Ok) { $unknown += $n; continue }
+    if ([string]$state.State -ne 'CLOSED' -and -not (Resolve-AsanaTaskRef -IssueBody ([string]$state.Body)).Gid -and
+        ($diffTouches -or (@($state.Labels) -contains $mirrorLabel))) { $uncarded += $n }
     switch (Get-AsanaPasteBlockVerdict -Comments $state.Comments -LastReopenedAt $state.LastReopenedAt) {
         'stale'   { $stale += $n }
         'unknown' { $unknown += $n }
@@ -339,6 +377,18 @@ foreach ($n in $checkNumbers) {
 
 if ($unknown.Count -gt 0) {
     Add-NotChecked "guard-stale-paste-block: could not judge the go-live block of #$($unknown -join ', #') -- not checked against the issue's last reopen. Confirm by hand that its block is newer than the reopen."
+}
+if ($uncarded.Count -gt 0) {
+    $uncardedRefs = ($uncarded | ForEach-Object { "$owner/$repo#$_" }) -join ', '
+    $whyLabel = if ($diffTouches) { "concerns the '$mirrorLabel' board (this pull request changes $subjectPath)" } else { "carries '$mirrorLabel'" }
+    [Console]::Error.WriteLine("BLOCKED (guard-stale-paste-block): $uncardedRefs $whyLabel and links no Asana task, so this merge would close it before its card exists (#5176).")
+    [Console]::Error.WriteLine(@(
+        "  Give it its card first: report-issue steps 2-3 (the task, the created: comment, then 'Asana:' and <!-- asana-task: <gid> --> on the issue).",
+        "  Then ship with -NoResolves and post its go-live block once the PR is open (build-golive-block.ps1 -Issue $($uncarded[0]) ... -Post);",
+        '  the asana-closed-message workflow closes the issue after the merge.',
+        "  Not a BWJ issue at all? Take '$mirrorLabel' off it, or cite it without a closing keyword."
+    ) -join "`n")
+    exit 2
 }
 if ($stale.Count -eq 0) { Exit-Allow }
 

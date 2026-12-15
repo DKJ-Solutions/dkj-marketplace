@@ -77,7 +77,10 @@ discovery — as an earlier pass did for `.github/workflows/ci.yml` — not a qu
   (`consumer-sessioncheck.ps1`), and — since [#1769](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1769) —
   the retired marketplace name `claude-code-specialists` matched alongside `dkj-claude-plugins` in the
   teardown script's `settings.json` probe (`specialists-teardown/teardown.ps1`): a consumer that has not
-  yet done the flag-day re-install still carries the old name in every `enabledPlugins` key.
+  yet done the flag-day re-install still carries the old name in every `enabledPlugins` key. Since
+  [#5175](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5175), the Dutch heading
+  `Bewerkingsgeschiedenis` in the default of `-LogbookHeading` in the lifehub's
+  `dossier-audit/audit-dossiers.ps1`: a hub page written before the heading became `## Log` still carries it.
 - **History** — the archived per-release notes under `.dkj/dkj-repo-workflow/releases/changelog/*.md` (at
   `releases/development/*.md` until August 26, 2026, #914) are this repo's narrow
   exception to the norm and may remain in their original language (older ones are Dutch).

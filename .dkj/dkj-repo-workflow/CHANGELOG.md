@@ -2,7 +2,164 @@
 
 ## [Unreleased]
 
-**6 / 9 minor entries** <!-- pending-tally -->
+**11 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5185-sweep-decisions-not-now · 20261215-170942Z
+
+`github-issues-sweep-decisions` now records a **Not now** answer on the issue, skips that issue on the next
+pass until its thread moves, and on a second Not-now asks what the issue really waits on and re-parks it
+under that label, so the owner is no longer asked the same decision on every pass
+([`github-issues-sweep-decisions`](../../plugins/dkj-repo-workflow/skills/github-issues-sweep-decisions/SKILL.md), [#5185](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5185)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+An owner who runs the decisions sweep is no longer asked again about an issue they already deferred, and an
+issue deferred twice moves to the label it actually waits on.
+
+**Score:** 3
+
+#### Pull Request
+
+github-issues-sweep-decisions records a Not-now and re-parks a repeated one
+
+Plugins: dkj-repo-workflow
+
+[PR #5188](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5188)
+
+---
+
+### DEPLOY: docs/5184-plan-board-multi-home · 20261215-170554Z
+
+A task on an Asana plan board, such as a project's phase plan, now has a documented route when its work
+becomes an issue: a person adds it to the home board as well, and the session files the issue through
+`report-issue`, so the link line, the `created:` comment and the closed message reach it
+([#5184](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5184)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Whoever follows a plan-board task in Asana now sees its GitHub issue and its close on that task, once it
+is also added to the BUILD board.
+
+**Score:** 2
+
+#### Pull Request
+
+A plan-board task that becomes development work is multi-homed on the BUILD board
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5187](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5187)
+
+---
+
+### DEPLOY: fix/5176-uncarded-bwj-close-guard · 20261215-163928Z
+
+`ship-pr` and `open-pr` now refuse to close an issue that belongs on the Asana board while it has no card
+yet, so the card is made before the merge instead of the next session opening on a session-check error.
+In this repo a change to the BWJ extension counts as belonging on the board, because the backstop labels
+those issues only after the PR opens
+([#5176](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5176)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Whoever runs `dkj-repo-workflow-bwj` is stopped at the ship, with the way through, when an issue on the
+board's label has no card yet; the card no longer arrives after the work is done.
+
+**Score:** 2
+
+#### Pull Request
+
+A ship that closes a bwj issue with no Asana card is refused before the merge
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5183](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5183)
+
+---
+
+### DEPLOY: fix/5181-intake-resolved-review · 20261215-162517Z
+
+An intake that finds a ticket already resolved now moves its Asana card to the review section instead of
+leaving it untouched, and it reads the task's subtasks, so a parent is never judged done while a subtask
+under it is still open ([`asana-intake`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/skills/asana-intake/SKILL.md), #5181).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague's resolved ticket now shows up in the review section on the board, and an open subtask is no
+longer skipped. They see it the next time an intake finds work already done.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-intake: an Already resolved ticket moves to review, and subtasks are read
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5182](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5182)
+
+---
+
+### DEPLOY: fix/5177-born-after-close-comment · 20261215-160928Z
+
+A card that `report-issue` creates after its GitHub issue was already closed now gets the same
+closed line every other closed card gets, in the `InReview` section, instead of a comment each session
+worded on its own. One of those improvised comments said "is done:", a form no workflow posts
+([#5177](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5177)).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Colleagues reading a BWJ Asana board no longer meet a comment wording they do not recognise on a
+late-created card.
+
+**Score:** 1
+
+#### Pull Request
+
+A card created after its issue closed gets the fixed closed message
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5180](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5180)
+
+---
+
+### DEPLOY: feat/5175-log-heading · 20261215-160200Z
+
+Lifehub notes now get one heading above their log trail: `## Log`, in a dossier, a story and a hub issue
+alike, linked from a table of contents as `[[#Log|Log]]`. Every specialist and skill that writes a trail
+line writes it under `## Log`; the dossier audit reads `## Log` and still accepts the older `## Logbook`
+and `## Bewerkingsgeschiedenis`, so an existing hub needs no migration to keep working.
+
+A lifehub user notices it the first time a log is written and its trail line lands under the new heading.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Nothing beyond the rename: an existing hub keeps working without a migration, so the user has nothing to act on.
+
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: the heading above a note's log trail is ## Log everywhere
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5178](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5178)
+
+---
 
 ### DEPLOY: feat/5172-asana-subtask-hooks · 20261215-153407Z
 

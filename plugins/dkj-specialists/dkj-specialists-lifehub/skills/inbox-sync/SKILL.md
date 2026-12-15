@@ -94,7 +94,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      writes a Logbook entry*, Ian's manual, #4982, #4986). It fills the origin property, where the store has
      one, with its own skill name, `inbox-sync` (#4985, Ian's manual), and the location property with
      the Logbook subfolder's value (#4990, Ian's manual). It also adds the trail line to the card, under
-     `## Logbook` (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log
+     `## Log` (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log
      that has landed: a correction is a new log linking the first in `About` (#5174, Ian's manual).
 
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from

@@ -1072,7 +1072,7 @@ he decides where something belongs and keeps the whole navigable.
     small-model check over a prose rule a session had skipped; with `stop_hook_active` the hook lets the turn end.
   - **A log leaves a trail line in its subject** (#5006, replacing the embedded `base` table of #4920,
     #4969): whoever writes a Logbook entry also adds **one fixed line**, in the same turn, to **every
-    note in its `About`**, under the heading `## Logbook`, newest first:
+    note in its `About`**, under the heading `## Log`, newest first:
 
     ```
     - <YYYY-MM-DD> · <Type> · <what happened> ([[<path of the log>|log]])
@@ -1080,15 +1080,20 @@ he decides where something belongs and keeps the whole navigable.
 
     The date is the entry's event datetime (`Event date` by default), date only; the kind is its `Type`,
     or the kind its fields reveal (task, purchase, payslip, moment). The heading and field names are the
-    hub's, read from its schema file. **The heading is created with the first line**: a note with no
-    logs carries no `## Logbook` heading and no empty table or block. Every writer of Logbook entries
+    hub's, read from its schema file. **The heading is `## Log` in every note** (#5175): one name in a
+    page with the Wikipedia layout and in a hub issue alike, linked from a table of contents as
+    `[[#Log|Log]]`. A reader also accepts the two older names, `## Logbook` and the Dutch
+    `## Bewerkingsgeschiedenis`, so an older hub keeps working, but a writer only ever writes `## Log`.
+    A property named `Logbook`, the `Logbook` folder and the `> [!logbook]` callout keep their names.
+    **The heading is created with the first line**: a note with no
+    logs carries no `## Log` heading and no empty table or block. Every writer of Logbook entries
     does this (Ian and the skills that write them), and a story, a dossier and a hub issue alike get it.
     **A written line stays when the log is gone**: only its `log` link then goes dead, so a dead
-    `|log]]` link in a `## Logbook` section is expected, never a defect to repair by deleting the line.
+    `|log]]` link in a `## Log` section is expected, never a defect to repair by deleting the line.
     A move through `vault-move`, which rewrites wikilinks, still updates the path. **When a note in a new
     log's `About` is itself a log** (a correction, a solution), it gets **no** trail line: a log is never
     written to (*A log is immutable once it lands*, #5174), and its backlinks show the later log. **A vault check that
-    compares a page's text leaves the `## Logbook` section out**: a trail line is no content change
+    compares a page's text leaves the `## Log` section out**: a trail line is no content change
     that owes a logbook entry. Why: the owner wants a note to keep its own record that something
     changed it, and on what date, independent of the log. The embedded `base` table queried the logs
     that still existed, so removing or moving a log made the trace vanish from the note (a list
@@ -1103,11 +1108,11 @@ he decides where something belongs and keeps the whole navigable.
     new about the event. Why: the owner wants a log to be a record of what came in, with no edit
     history to doubt.
   - **In a vault, a hub issue keeps its trail lines as its last section** (#4992, #5006, the owner's
-    decision of 2026-12-09). The `## Logbook` section of a hub issue (*A log leaves a trail line in its
+    decision of 2026-12-09). The `## Log` section of a hub issue (*A log leaves a trail line in its
     subject*) holds a line for every Logbook note whose `About` links the issue (*Opening a hub issue
     writes a Logbook note*). **That section stays last**: whoever adds text to the issue later (a
     status or observation line, an owner's question, a decision line, the closing line) writes it
-    **above** the `## Logbook` heading, never below it. **No hand-written list besides the trail
+    **above** the `## Log` heading, never below it. **No hand-written list besides the trail
     lines is kept in an issue.** Why: several Logbook notes can point at one hub issue (#4975, #4986),
     and the issue itself has to show them.
   - **Every table view a specialist creates in a vault carries `limit: 100`** (#4969, the owner's
