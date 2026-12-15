@@ -20,23 +20,37 @@
 
 ### PLAN
 
-Decision A on #5184: document in WORKFLOW-portable.md step 7 (and report-issue) that a person adds a plan-board task to the home board, so report-issue and the closed message treat it as any card.
+Decision A on #5184 (davekokbwj, December 15, 2026): a plan-board task whose work goes to development is
+also added to the home board by a person, so `report-issue` and `asana-closed-message` treat it as any
+card. No new seam. Verified before writing: `Select-PublicRepoTaskVerdict` allows a task whose boards
+*contain* the home board, and `report-issue` already writes the link line and the `created:` comment on a
+task off this board and names *Add to project* as the person's act.
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `WORKFLOW-portable.md` step 7: a bullet naming the act, why (the public-repo verdict), and its cost.
+- [x] `report-issue` SKILL.md: a plan-board task takes the off-board route, never a plain `gh issue create`.
 
 ### TEST
 
+Docs only. The lint and test gates run at `open-pr`.
+
 ### DEPLOY: docs/5184-plan-board-multi-home
 
-**Score:**
+A task on an Asana plan board, such as a project's phase plan, now has a documented route when its work
+becomes an issue: a person adds it to the home board as well, and the session files the issue through
+`report-issue`, so the link line, the `created:` comment and the closed message reach it
+([#5184](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5184)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Whoever follows a plan-board task in Asana now sees its GitHub issue and its close on that task, once it
+is also added to the BUILD board.
+
+**Score:** 2
 
 #### Pull Request
 
 A plan-board task that becomes development work is multi-homed on the BUILD board
-
