@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Inbound #5174: in a life hub a log is immutable once it lands, and a correction is a new log linking the
+first in `About`. Three existing rules edited a log after it landed, and all three are reshaped: #5088's
+"a later addition extends that log", #4966's "the problem note's status becomes solved" (in Ian's manual
+and the Stop hook's prompt), and #5006's trail line, which a solution log linking its problem log would
+have written into that log.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new rule, *A log is immutable once it lands*; #5088 now writes one log once the work is finished, and an addition after that is a new log; #4966 writes no status on the problem note and gives the solution note an `About` link to it; a log in a new log's `About` gets no trail line
+- [x] `hooks/hooks.json`: the Stop hook prompt no longer sets the problem note's status and says never to edit it (JSON parses)
+- [x] `vault-schema.md`: a note in the log folder gets a creation time only, never a last-edit property
+- [x] The six skills that write logs each carry one clause pointing at the rule
 
 ### TEST
 
+- [x] `hooks.json` parses (`ConvertFrom-Json`); the lint and test gates run in `ship-pr`
+- [x] Searched the lifehub tree for any other instruction that changes a log after writing it: none (the remaining "status open" lines are about hub issue notes, not logs)
+
 ### DEPLOY: docs/5174-log-immutable
 
-**Score:**
+A log in a life hub is now never changed once it lands: a correction or addition is a new log that links
+the first in `About`. A solved problem note keeps its original text, and the solution note links it. A
+log carries no last-edit time.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner notices it the first time a session solves a problem: the problem log stays as it was.
+
+**Score:** 3
 
 #### Pull Request
 

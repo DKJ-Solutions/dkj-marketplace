@@ -113,7 +113,9 @@ schema file, if there is one, and:
   the schema gives them. An editor plugin that keeps them current sees only edits made inside the editor,
   so a write on disk updates nothing unless the writer does. A **new** note gets both, set to the real
   clock time of the write. A **changed** note gets its last-edit time set to the real clock time, and its
-  creation time is never touched. A schema that declares neither gets neither.
+  creation time is never touched. A schema that declares neither gets neither. **A note in the log folder
+  is the exception** (#5174, Ian's manual): it gets only its creation time, never a last-edit property,
+  and is never changed after the write except for structure.
 
 ## No schema file: today's behaviour
 

@@ -45,7 +45,7 @@ properties the settings name. **A new issue gets its opening Logbook note in the
 hub keeps an updates store (#4975, *Opening a hub issue writes a Logbook note*, Ian's manual), whose `About` links the new issue, its id as the link text (#4986, #5052); an
 observation line added to an existing issue does not. In a vault the note leaves one trail line under
 `## Logbook` in the new issue file (*A log leaves a trail line in its subject*, Ian's manual, #5006),
-that section stays last, and an observation line added later goes **above** it (#4992, Ian's manual).
+that section stays last, and an observation line added later goes **above** it (#4992, Ian's manual). It never changes a log that has landed: a correction is a new log linking the first in `About` (#5174, Ian's manual).
 
 ## The report
 
