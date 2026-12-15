@@ -341,15 +341,21 @@ $diffTouches = $false
 $subjectPath = Get-RepoMirrorSubjectPath -Repo $repo
 if ($subjectPath) {
     $trunk = (Read-ProjectConfigSeam -ProjectDir $projectDir -Name 'Get-TrunkBranchName').Value
-    if (-not $trunk) { $trunk = 'main' }
+    # A branch name only, so nothing the config answers reaches git as an option.
+    if ($trunk -notmatch '\A[A-Za-z0-9._][A-Za-z0-9._/-]*\z') { $trunk = 'main' }
+    $diffRead = $false
     $prev = $ErrorActionPreference
     try {
         $ErrorActionPreference = 'Continue'
         foreach ($base in @("origin/$trunk", $trunk)) {
+            $global:LASTEXITCODE = 1   # a missing git must not read a stale 0 as a diff
             $changed = @(& git -C $projectDir diff --name-only "$base...HEAD" 2>$null)
-            if ($LASTEXITCODE -eq 0) { $diffTouches = Test-DiffTouchesPath -Paths $changed -Prefix $subjectPath; break }
+            if ($LASTEXITCODE -eq 0) { $diffTouches = Test-DiffTouchesPath -Paths $changed -Prefix $subjectPath; $diffRead = $true; break }
         }
     } finally { $ErrorActionPreference = $prev }
+    if (-not $diffRead) {
+        Add-NotChecked "guard-stale-paste-block: could not diff this branch against '$trunk' -- whether it changes $subjectPath was NOT checked, so only the issues' labels were judged for a missing Asana card (#5176)."
+    }
 }
 
 # THE CAP IS THE PARSER'S (20); what the open PR adds beyond it is named in the warning, never dropped silently.
