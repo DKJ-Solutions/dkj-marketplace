@@ -1508,7 +1508,12 @@ foreach ($mf in $manifestFiles) {
                 } elseif ($recordVersions[0] -eq $sourceVersion) {
                     Write-Ok "machine record is on the source version (v$sourceVersion)"
                 } else {
-                    Write-Failure "machine record is on v$($recordVersions[0]), source on v$sourceVersion -- update the plugin from the consumer (scope lesson)."
+                    # THE (auto-repair) TAIL (#5155, the class #5138 named): a record behind the source is
+                    # closed by one mechanical command that already exists, so the session runs it in its
+                    # first turn. The disagreeing-records failure above keeps no tail: which record is the
+                    # real one is a judgement. The tail must END the line: consumer-sessioncheck's grouping
+                    # keeps the message last, and the summary matches '(auto-repair)$'.
+                    Write-Failure "machine record is on v$($recordVersions[0]), source on v$sourceVersion -- update the plugin from the consumer (scope lesson): run the update-plugins skill with -AllCheckouts. (auto-repair)"
                 }
             } elseif (-not $consumerInstalled.Exists) {
                 Write-Info "no plugin administration found on this machine -- version check skipped."

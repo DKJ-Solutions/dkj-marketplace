@@ -947,6 +947,14 @@ if ($Brief) {
         if (@('behind', 'not-installed') -contains $row.Code) {
             $line = "[ERROR] ${safeId}: $safeVerdict"
             if ($safeAction) { $line += " -- $safeAction" }
+            # THE (auto-repair) TAIL (#5155, the class #5138 named). A 'behind' row whose action is a
+            # paste-ready 'claude plugin update' / 'claude plugin marketplace update' is mechanical, and the
+            # update-plugins skill runs exactly that, so the session repairs it in its first turn. Gated on
+            # the RAW action, not the code: some 'behind' rows carry no command, and a not-installed row's
+            # install is left to the person. Appended after the sanitized fields, which can never supply it.
+            if ($row.Code -eq 'behind' -and ([string]$row.Action) -cmatch '^claude plugin (marketplace )?update ') {
+                $line += " -- run the update-plugins skill. (auto-repair)"
+            }
             Write-Host $line
         } elseif (@('clone-behind', 'unreleased', 'indeterminate') -contains $row.Code) {
             Write-Host "[INFO] ${safeId}: $safeVerdict"
