@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**11 / 18 minor entries** <!-- pending-tally -->
+**12 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5131-ratchet-dropped-check · 20261215-082240Z
+
+Removing a check from `Get-QualityRatchets` no longer drops its ceiling silently. `check-quality-ratchet.ps1` fails on a trunk baseline that no declared ratchet reads any more, even when it was the last one, unless the branch turns it into a tombstone with `-Drop -Reason '<why>'`, which writes the reason into the file ([#5131](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5131)).
+
+Closes the last loophole after #5125 and #5129. No repo has adopted a ratchet yet, so this only matters to someone who tries to stop holding a check without saying why.
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer can still retire a check it no longer wants; the one thing it owes is a sentence in the diff.
+**Score:** 1
+
+#### Pull Request
+
+Quality ratchet: a dropped check needs a recorded reason
+
+Plugins: dkj-repo-workflow
+
+[PR #5135](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5135)
+
+---
 
 ### DEPLOY: fix/5129-ratchet-moved-baseline · 20261214-221856Z
 
