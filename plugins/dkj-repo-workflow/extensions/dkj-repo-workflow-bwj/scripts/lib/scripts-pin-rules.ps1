@@ -43,6 +43,24 @@ function Get-ScriptsPinVersion {
     return [version]$distinct[0]
 }
 
+function Get-ScriptsPinRef {
+    <#
+        The git ref a placed workflow's pins check out -- the 40-hex SHA, or the bare tag 'vX.Y.Z' -- or ''
+        where none can be read: no pin line, a pin of 'main' (it tracks the tree, so its template is the
+        current one) or of the template placeholder, or pins naming different refs (#5137).
+    #>
+    param([string]$Text)
+    $refs = @()
+    foreach ($m in [regex]::Matches($Text, $script:ScriptsPinPattern)) {
+        $v = [regex]::Match($m.Groups[2].Value.Trim(), '^([0-9a-f]{40}|v\d+\.\d+\.\d+)(?:[ \t]*#.*)?$')
+        if (-not $v.Success) { return '' }
+        $refs += $v.Groups[1].Value
+    }
+    $distinct = @($refs | Sort-Object -Unique)
+    if ($distinct.Count -ne 1) { return '' }
+    return [string]$distinct[0]
+}
+
 function Set-ScriptsPin {
     <# The text with every pin line set to 'ref: <Commit> # v<Version>', its line endings kept. #>
     param([string]$Text, [string]$Commit, [string]$Version)

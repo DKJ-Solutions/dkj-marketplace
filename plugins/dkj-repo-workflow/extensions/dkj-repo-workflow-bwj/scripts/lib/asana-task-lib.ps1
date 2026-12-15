@@ -28,6 +28,7 @@
 #>
 
 . (Join-Path $PSScriptRoot 'ref-print-lib.ps1')
+. (Join-Path $PSScriptRoot 'gh-capture-lib.ps1')
 
 $script:AsanaApiBase = 'https://app.asana.com/api/1.0'
 

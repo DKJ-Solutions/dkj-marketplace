@@ -2,7 +2,81 @@
 
 ## [Unreleased]
 
-**12 / 19 minor entries** <!-- pending-tally -->
+**15 / 22 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5137-pinned-template-baseline · 20261215-090000Z
+
+A store whose Asana workflow is the template of the release it pins no longer gets an `[ERROR]` saying it differs from the template, when the installed plugin carries a template change no release has shipped yet. `closed-message-sessioncheck` now holds such a copy to the template at its own pin ([#5137](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5137)); taking the newer template, as the error asked, would have handed the pinned script an event it rejects.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The error's own remedy would have broken the store's Asana messages, so the false alarm is gone before anyone follows it.
+
+**Score:** 2
+
+#### Pull Request
+
+closed-message-sessioncheck: a consumer is held to the template at its own pin
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5140](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5140)
+
+---
+
+### DEPLOY: fix/5112-retry-transient-gh-in-closed-message · 20261215-084554Z
+
+The Asana CI scripts now try a `gh` call again when GitHub answers with a server error or the
+connection drops, and give up only when it keeps failing. Before this, one HTTP 503 on the comment
+read told the Asana task "the result message follows" and labelled the issue `result-owed`, while the
+go-live block was on the issue all along (#5112). `Invoke-GhCapture` now lives once, in
+`gh-capture-lib.ps1`, instead of in three copies.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A colleague on a store's Asana board gets the go-live block when an issue closes, instead of a promise
+of a message that never comes, on the day GitHub has a hiccup.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-closed-message retries a transient gh failure
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5113](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5113)
+
+---
+
+### DEPLOY: feat/5133-fresh-wake-waits · 20261215-082859Z
+
+A scheduled lifehub run (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`, `ai-radar`) that
+starts less than 15 minutes after the computer booted or woke now **waits** until it has been awake 15
+minutes and then takes its turn, instead of skipping it ([#5133](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5133)).
+A task missed during sleep fires right at the wake, so the skip stopped every scheduled run.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Every scheduled hub routine had stopped running since 8.14.0; this brings them back.
+
+**Score:** 3
+
+#### Pull Request
+
+A scheduled lifehub run waits out a fresh wake instead of skipping
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5136](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5136)
+
+---
 
 ### DEPLOY: feat/5131-ratchet-dropped-check · 20261215-082240Z
 
