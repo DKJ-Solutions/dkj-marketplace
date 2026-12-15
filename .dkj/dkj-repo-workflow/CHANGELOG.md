@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**10 / 14 minor entries** <!-- pending-tally -->
+**11 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5185-sweep-decisions-not-now · 20261215-170942Z
+
+`github-issues-sweep-decisions` now records a **Not now** answer on the issue, skips that issue on the next
+pass until its thread moves, and on a second Not-now asks what the issue really waits on and re-parks it
+under that label, so the owner is no longer asked the same decision on every pass
+([`github-issues-sweep-decisions`](../../plugins/dkj-repo-workflow/skills/github-issues-sweep-decisions/SKILL.md), [#5185](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5185)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+An owner who runs the decisions sweep is no longer asked again about an issue they already deferred, and an
+issue deferred twice moves to the label it actually waits on.
+
+**Score:** 3
+
+#### Pull Request
+
+github-issues-sweep-decisions records a Not-now and re-parks a repeated one
+
+Plugins: dkj-repo-workflow
+
+[PR #5188](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5188)
+
+---
 
 ### DEPLOY: docs/5184-plan-board-multi-home · 20261215-170554Z
 
