@@ -278,7 +278,11 @@ if ($stranded.Count -eq 0) {
     exit 0
 }
 
-Write-Host "[ERROR] the trunk carries $($stranded.Count) unfolded changelog entry(ies) -- a merge landed but its fold never ran:" -ForegroundColor Red
+# THE (auto-repair) TAIL (#5155, the class #5138 named): the fold is the constitution's own bounded
+# trunk exception, run by one existing script per branch listed below, so the session repairs it in its
+# first turn -- after checking it still stands, since a ship in progress folds by itself. The tail must
+# END the line: the hook forwards only this [ERROR] line, and the summary matches '(auto-repair)$'.
+Write-Host "[ERROR] the trunk carries $($stranded.Count) unfolded changelog entry(ies) -- a merge landed but its fold never ran; fold each branch below with fold-changelog-entry -Commit -Push (a consumer: the fold-changelog skill). (auto-repair)" -ForegroundColor Red
 foreach ($l in $stranded) {
     Write-Host "          $($l.Rel)  (declares branch '$($l.DeclaredBranch)')" -ForegroundColor Red
 }

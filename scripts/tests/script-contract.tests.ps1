@@ -121,6 +121,7 @@ try {
     Assert-Match "\[ERROR\].*older name '\.dkj/dkj-policy/'" $r.Out 'pre-#4209 workflow folder: the ERROR names the old folder'
     Assert-Match 'no longer read since #4209' $r.Out 'pre-#4209 workflow folder: and says the scripts no longer read it'
     Assert-Match 'adopt-dkj-repo-workflow' $r.Out 'pre-#4209 workflow folder: and names the skill whose Part 1 moves it'
+    Assert-Match "(?m)\[ERROR\].*older name.*\(auto-repair\)\r?$" $r.Out 'pre-#4209 workflow folder: the line ends in the (auto-repair) tail (#5155)'
 
     # --- 2. Missing function in branch-info.ps1 (the exact #147 incident): Test-BranchName ---------
     #     new-branch crashed at runtime with "The term 'Test-BranchName' is not recognized" because
