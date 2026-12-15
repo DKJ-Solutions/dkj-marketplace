@@ -540,6 +540,10 @@ try {
     $r = Invoke-Hook -Root $RepoRoot -Slug 'DKJ-Solutions/dkj-marketplace' -Secret 'ASANA_PAT'
     Assert-True (Test-Path -LiteralPath $liveCopy -PathType Leaf) 'this repo carries its own asana-closed-message workflow copy (#5074)'
     Assert-True ($r.Text -notmatch 'asana-closed-message\.yml in DKJ-Solutions/dkj-marketplace differs from the template') 'and that copy matches the tree''s template, pin and line endings aside (#5074)'
+    # AND IT RUNS THE SCRIPT OF THAT SAME TREE (#5139): held to the tree's template, a release pin would hand
+    # the last cut's script an input only the trunk's knows ('linked', #5093, against v8.14.0's ValidateSet).
+    $pins = @([regex]::Matches([System.IO.File]::ReadAllText($liveCopy), '(?m)^[ \t]*ref:[ \t]*(\S+)') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notmatch '^\$\{\{' })
+    Assert-True ($pins.Count -gt 0 -and @($pins | Where-Object { $_ -cne 'main' }).Count -eq 0) "and every scripts pin in that copy is 'main' (#5139)"
 } finally {
     if (Test-Path -LiteralPath $Fixture) { Remove-Item -Recurse -Force -LiteralPath $Fixture -ErrorAction SilentlyContinue }
 }

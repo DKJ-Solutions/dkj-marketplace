@@ -102,6 +102,25 @@ try {
     $taken = Read-Workflow $diff 'asana-closed-message'
     Assert-True ($r.Code -eq 0 -and $taken -notmatch 'a local edit' -and $taken -match "ref: $NewSha # v8\.5\.0") '-TakeTemplate writes the template with the new pin'
 
+    # THE SOURCE REPO'S 'main' PIN (#5139): there the copy tracks the trunk and is not moved; anywhere else
+    # 'main' is the fallback for an unread release and moves like any other pin.
+    $consumerMain = New-Repo -Label 'consumer-main' -Names @('asana-closed-message')
+    $p = Join-Path $consumerMain '.github\workflows\asana-closed-message.yml'
+    [System.IO.File]::WriteAllText($p, ([System.IO.File]::ReadAllText($p)).Replace("$OldSha # v7.3.0", 'main'))
+    $r = Invoke-Move -Root $consumerMain
+    Assert-True ($r.Code -eq 0 -and (Read-Workflow $consumerMain 'asana-closed-message') -match "ref: $NewSha # v8\.5\.0") "a consumer's 'main' pin is moved to the release (#5139)"
+    $sourceMain = New-Repo -Label 'source-main' -Names @('asana-closed-message') -Extra "`n# fixed since the last release`n"
+    New-Item -ItemType Directory -Force -Path (Join-Path $sourceMain 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\templates') | Out-Null
+    $p = Join-Path $sourceMain '.github\workflows\asana-closed-message.yml'
+    [System.IO.File]::WriteAllText($p, ([System.IO.File]::ReadAllText($p)).Replace("$OldSha # v7.3.0", 'main'))
+    $before = Read-Workflow $sourceMain 'asana-closed-message'
+    $r = Invoke-Move -Root $sourceMain
+    Assert-True ($r.Code -eq 0 -and (Read-Workflow $sourceMain 'asana-closed-message') -ceq $before) "the source repo's 'main' pin is left alone, even ahead of the installed template (#5139)"
+    Assert-True ($r.Text -match 'pinned to main, which the plugin''s own source repo tracks' -and $r.Text -match '0 left') 'and it is counted current, not left for the maintainer'
+    [System.IO.File]::WriteAllText($p, $before.Replace('ref: main', "ref: $OldSha # v7.3.0"))
+    $r = Invoke-Move -Root $sourceMain -Extra @('-TakeTemplate')
+    Assert-True ((Read-Workflow $sourceMain 'asana-closed-message') -match "ref: $NewSha # v8\.5\.0") 'while a release pin in the source repo still moves'
+
     # NOTHING PLACED, and BAD INPUT.
     $empty = Join-Path $Fixture 'empty'
     New-Item -ItemType Directory -Force -Path $empty | Out-Null
