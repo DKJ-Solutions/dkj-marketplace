@@ -22,19 +22,37 @@
 
 Run the secrets job's pin, scripts, allowlist and .gitleaksignore from origin/main, not the PR tree.
 
+#### Bootstrap
+
+`origin/main`'s `check-secrets.ps1` does not know `-TrustedRoot` until this PR lands, so the CI step
+detects that and falls back to the PR's own copy with a `::warning`. The check reads the base ref's
+file, which a branch cannot change, so the fallback cannot fire again once this is on `main`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-secrets.ps1`: `-TrustedRoot` reads `scripts/repo-config.ps1` and `.gitleaksignore` from that tree; a missing directory fails rather than falling back.
+- [x] `secret-scan-lib.ps1`: `Invoke-SecretScan -IgnoreRoot` (defaults to `RepoRoot`) feeds `--gitleaks-ignore-path`.
+- [x] `ci.yml` `secrets` job: a worktree of `origin/main`, its own `check-secrets.ps1` run `-Strict -TrustedRoot`, with the bootstrap fallback.
+- [x] Security review found that a committed `.gitattributes` with `* -diff` hid a planted key from the real gitleaks, locally and in CI (measured). Closed with `--text` in the log-opts.
+- [x] Review: the bootstrap probe is anchored to `[string]$TrustedRoot`; the docs say an allowlist entry a branch needs must land on the trunk first.
+- [x] Plugin mirrors synced; the open-pr skill's "accidents, not intent" bullet now says what CI closes and what stays with the reviewer.
 
 ### TEST
 
+- [x] `secret-scan.tests.ps1`: 78 passed, among them a real-gitleaks case where `* -diff` no longer hides the key, and including a new case where the branch adds an allowlist entry and a `.gitleaksignore`: without `-TrustedRoot` both are read, with it neither is, and the branch is still the tree scanned.
+- [x] By hand: a worktree of this branch, its own copy run `-Strict -TrustedRoot <worktree>` with the real gitleaks 8.30.1: `[OK]`, and the source-repo guard accepts a script run from a worktree.
+
 ### DEPLOY: feat/5120-secret-scan-base-ref
 
-**Score:**
+In this repo's CI, the `secrets` job now runs the trunk's copy of the scan: the gitleaks pin, `check-secrets.ps1`, `secret-scan-lib.ps1`, `Get-SecretScanAllowlist` and `.gitleaksignore` all come from a worktree of `origin/main`. Before this, a branch could loosen its own scan with an allowlist entry or a fingerprint and still pass. `check-secrets.ps1` gains `-TrustedRoot` for this. Everywhere, locally too, the scan now reads `git log -p --text`, because before this a committed `.gitattributes` marking a file `-diff` hid its content from gitleaks. Two things still come from the branch and stay with the reviewer: the workflow file and inline `gitleaks:allow` comments.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A consumer's local gate now sees through a `-diff` attribute, which was a quiet hole in its secret scan. A consumer that wants the same guarantee in its own CI can now pass `-TrustedRoot`, and the open-pr skill describes how.
+
+**Score:** 2
 
 #### Pull Request
 
