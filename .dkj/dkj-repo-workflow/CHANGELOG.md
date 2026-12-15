@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**17 / 26 minor entries** <!-- pending-tally -->
+**18 / 27 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5122-noresolves-ship-needs-golive-block · 20261215-111434Z
+
+An Asana-linked issue that ships with `-NoResolves` can no longer merge without its go-live block, and it
+no longer stays open after the merge (#5122). `guard-stale-paste-block` refuses a `ship-pr -NoResolves` run
+that can merge while the issue its branch is cut for has no block for this round, and names the way through:
+open the PR, post the block, ship again. After the merge, the `asana-closed-message` workflow's new
+`close-after-merge` job closes the issue as completed and posts the closed message itself. It leaves the
+issue open where another open pull request is still cut for it or no trusted block is on it, and the
+session check still names it then. A store takes the close by moving its scripts pin to this release and
+taking the template again.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The colleague who asked for the work hears the result on their Asana task the moment it merges, instead of
+whenever a developer notices the issue was left open.
+
+**Score:** 2
+
+#### Pull Request
+
+A -NoResolves ship of an Asana-linked issue needs its go-live block, and the merge closes it
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5145](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5145)
+
+---
 
 ### DEPLOY: fix/5134-ratchet-runs-on-empty-seam · 20261215-104446Z
 
