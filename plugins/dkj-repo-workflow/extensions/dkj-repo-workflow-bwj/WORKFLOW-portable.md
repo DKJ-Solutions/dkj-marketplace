@@ -1216,6 +1216,16 @@ colleague with an open question in front of them reads as finished.
 - **The Asana project answer.** `Get-AsanaProjectGid` has one correct value per repo: **the board the
   team reads**, and there is exactly one of those (Dave, September 2, 2026). A task filed anywhere else is
   on no board a colleague looks at.
+- **Adding a plan-board task to that board, once its work goes to development** (#5184). A plan board,
+  such as a project's phase plan, is not `Get-AsanaProjectGid`'s board, and a task on it gets no automated
+  trace from this workflow: in a public repo `asana-closed-message` refuses every write to a task that is
+  not on the repo's own board, because there a stranger can put a marker in an issue body. So when a
+  plan-board task leads to an issue, a person adds it to the home board as well (*Add to project*), and
+  the session files the issue through `report-issue` like any other card: the link line, the `created:`
+  comment and the closed message then reach the task. It stays on its plan board too. The cost is that
+  the card shows on two boards, and the automatic section moves skip a task on several boards (step 6).
+  Measured December 15, 2026: a plan-board task led to #5162 and #5171 here, filed with a plain
+  `gh issue create` as "not a BWJ store board", and the task carried no trace of either.
 
 ### 8. A ticket that arrives FROM Asana -- whose it is, and the form it takes
 

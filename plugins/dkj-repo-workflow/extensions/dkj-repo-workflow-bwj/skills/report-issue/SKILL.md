@@ -418,7 +418,13 @@ task's `memberships.project.gid` before the move**, and where this board is not 
   -- because they are written on the task itself, wherever it lives.
 - **name the one act that is left to a person**: adding the task to this board in Asana (*Add to
   project*, into the `Filed` section). The session cannot do it: the Asana MCP exposes no
-  add-to-project call. Until a person does, the task is on no board of this repo's.
+  add-to-project call. Until a person does, the task is on no board of this repo's, and in a public
+  repo the closed message never reaches it either.
+
+**A task on a plan board, a project's phase plan, takes this same route** (#5184). Being on no store
+board is no reason to file its issue with a plain `gh issue create`: run this procedure, and name the
+*Add to project* act, as
+[`WORKFLOW-portable.md`](../../WORKFLOW-portable.md#7-what-still-needs-a-person) step 7 says.
 
 **Missing this is what `hooks/asana-link-pickupcheck.ps1` catches** (#2919). An issue copied from a
 colleague's task with a plain `gh issue create` carried neither half of the link and ran the whole chain
