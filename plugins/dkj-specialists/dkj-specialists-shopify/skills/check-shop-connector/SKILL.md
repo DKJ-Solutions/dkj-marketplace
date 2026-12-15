@@ -1,10 +1,16 @@
 ---
 name: check-shop-connector
 description: >-
-  Confirm the claude.ai Shopify connector is bound to THIS repo's store, not another session's. Use before the first Shopify connector call in a session.
+  Confirm the claude.ai Shopify connector is bound to THIS repo's store. Only for a session without the Shopify CLI; with the CLI, use shop-admin instead.
 ---
 
 # check-shop-connector -- is the connector talking to this repo's store?
+
+**With the Shopify CLI present, this step is not needed: use [`shop-admin`](../shop-admin/SKILL.md)
+instead** (#5151). It runs the Admin call through `shopify store execute` against this repo's own store,
+with a session per store, so there is no binding to check and no switch to make (#5144). This page stays
+for a session **without** the CLI (Claude.ai Chat, Cowork), where the connector is the only route to the
+Admin API.
 
 **The claude.ai Shopify connector is bound to one store per account**, not per repo. A session in one
 store repo therefore answers for whichever store the last session switched it to, and finds out
