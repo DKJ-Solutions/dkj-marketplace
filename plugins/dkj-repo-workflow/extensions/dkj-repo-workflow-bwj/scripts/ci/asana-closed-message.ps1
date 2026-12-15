@@ -2092,6 +2092,43 @@ function Get-MergedCloseIssueNumber {
     return 0
 }
 
+function Select-TrustedIssueComments {
+    <#
+        The one trust judgement (#5126) the merged run and the completed close share: asks the repo
+        permission of every block author whose association is not trusted (#2907: a private org member
+        reads as CONTRIBUTOR to this token), logs a permission that could not be read, and returns
+        Select-TrustedCommentBodies' result for the comments in hand. Both callers held their own copy of
+        this until #5126, so a change to who counts as trusted could reach one and not the other.
+    #>
+    param([string]$IssueRef, [object[]]$Comments = @())
+    $permissions = @{}
+    foreach ($login in (Get-PermissionCheckLogins -Comments $Comments)) {
+        $perm = Read-CollaboratorPermission -IssueRef $IssueRef -Login $login
+        if ($perm.Ok) { $permissions[$login] = $perm.Permission } else {
+            $permissions[$login] = $null
+            Write-Host "The repo permission of '$login' could not be read: gh exited $($perm.ExitCode): $($perm.Error)"
+        }
+    }
+    return (Select-TrustedCommentBodies -Comments $Comments -Permissions $permissions)
+}
+
+function Get-RoundBlockVerdict {
+    <#
+        The one round judgement (#5126) on a set of TRUSTED comments: Get-AsanaPasteBlockVerdict, judged
+        against the issue's last reopen. 'none' costs no reopen read; a reopen that could not be read is
+        logged and answers 'unknown', so neither caller ever carries a block that might be stale (#2968).
+    #>
+    param([string]$IssueRef, [object[]]$Comments = @())
+    $verdict = Get-AsanaPasteBlockVerdict -Comments $Comments -LastReopenedAt $null
+    if ($verdict -eq 'none') { return 'none' }
+    $reopen = Read-LastReopen -IssueRef $IssueRef
+    if (-not $reopen.Ok) {
+        Write-Host "When $IssueRef was last reopened could not be read: gh exited $($reopen.ExitCode): $($reopen.Error)"
+        return 'unknown'
+    }
+    return (Get-AsanaPasteBlockVerdict -Comments $Comments -LastReopenedAt $reopen.LastReopenedAt)
+}
+
 function Select-MergedCloseVerdict {
     <#
         Pure (#5122): whether this run closes the issue a merged -NoResolves pull request was cut for, as
@@ -2153,17 +2190,8 @@ function Invoke-MergedClose {
     if (-not $isPull -and [string]$issue.state -eq 'open' -and $hasTask -and -not $other) {
         $comments = Read-IssueComments -IssueRef $ref
         if (-not $comments.Ok) { Write-Host "$ref was NOT closed: its comments could not be read (gh exited $($comments.ExitCode): $($comments.Error))."; return $false }
-        $permissions = @{}
-        foreach ($login in (Get-PermissionCheckLogins -Comments $comments.Comments)) {
-            $perm = Read-CollaboratorPermission -IssueRef $ref -Login $login
-            $permissions[$login] = if ($perm.Ok) { $perm.Permission } else { $null }
-        }
-        $trusted = Select-TrustedCommentBodies -Comments $comments.Comments -Permissions $permissions
-        $verdict = Get-AsanaPasteBlockVerdict -Comments $trusted.Comments -LastReopenedAt $null
-        if ($verdict -ne 'none') {
-            $reopen = Read-LastReopen -IssueRef $ref
-            $verdict = if ($reopen.Ok) { Get-AsanaPasteBlockVerdict -Comments $trusted.Comments -LastReopenedAt $reopen.LastReopenedAt } else { 'unknown' }
-        }
+        $trusted = Select-TrustedIssueComments -IssueRef $ref -Comments $comments.Comments
+        $verdict = Get-RoundBlockVerdict -IssueRef $ref -Comments $trusted.Comments
     }
 
     $choice = Select-MergedCloseVerdict -State ([string]$issue.state) -IsPull $isPull -HasTask $hasTask -OtherOpenPull $other -BlockVerdict $verdict
@@ -2277,16 +2305,8 @@ function Invoke-Main {
             Write-Host "The comments of $IssueRef could not be read: gh exited $($read.ExitCode): $($read.Error)"
         }
         # The author of a block comment whose association is not trusted is asked about by repo permission
-        # (#2907): a private org member reads as CONTRIBUTOR to this token.
-        $permissions = @{}
-        foreach ($login in (Get-PermissionCheckLogins -Comments $read.Comments)) {
-            $perm = Read-CollaboratorPermission -IssueRef $IssueRef -Login $login
-            if ($perm.Ok) { $permissions[$login] = $perm.Permission } else {
-                $permissions[$login] = $null
-                Write-Host "The repo permission of '$login' could not be read: gh exited $($perm.ExitCode): $($perm.Error)"
-            }
-        }
-        $trusted = Select-TrustedCommentBodies -Comments $read.Comments -Permissions $permissions
+        # (#2907), in the one helper the merged run shares (#5126).
+        $trusted = Select-TrustedIssueComments -IssueRef $IssueRef -Comments $read.Comments
         foreach ($note in $trusted.Notes) { Write-Host "Trust check: $note" }
         $dropped  = $trusted.Dropped
         $chosen   = Select-SessionPasteBlockBody -Bodies $trusted.Bodies
@@ -2310,19 +2330,12 @@ function Invoke-Main {
         # a block is there to judge, so an issue without one costs no extra call.
         $held = ''
         if ($sections) {
-            $state = Get-AsanaPasteBlockVerdict -Comments $trusted.Comments -LastReopenedAt $null
-            if ($state -ne 'none') {
-                $reopen = Read-LastReopen -IssueRef $IssueRef
-                if (-not $reopen.Ok) {
-                    Write-Host "When $IssueRef was last reopened could not be read: gh exited $($reopen.ExitCode): $($reopen.Error)"
-                    $held = 'unread'
-                } else {
-                    $verdict = Get-AsanaPasteBlockVerdict -Comments $trusted.Comments -LastReopenedAt $reopen.LastReopenedAt
-                    if ($verdict -eq 'stale') { $held = 'stale' }
-                    elseif ($verdict -eq 'unknown') { $held = 'unread' }
-                }
-                if ($held) { $sections = ''; $research = $false; $afterRelease = $false; $measure = $false; $alreadyFixed = $false }
+            # The same round judgement the merged run closes on (#5126): Get-RoundBlockVerdict.
+            switch (Get-RoundBlockVerdict -IssueRef $IssueRef -Comments $trusted.Comments) {
+                'stale'   { $held = 'stale' }
+                'unknown' { $held = 'unread' }
             }
+            if ($held) { $sections = ''; $research = $false; $afterRelease = $false; $measure = $false; $alreadyFixed = $false }
         }
         # A CLOSED MESSAGE POSTED BY HAND IS NOT POSTED AGAIN (#3183). The requester approved a message in a
         # form this file does not write, and a session recorded it with build-golive-block -ByHand. Only
