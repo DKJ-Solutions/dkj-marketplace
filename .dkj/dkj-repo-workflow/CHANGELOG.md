@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5158-inbox-research-to-dossier · 20261215-132237Z
+
+Inbound #5158 from a consumer hub: an inbox thread asking for research about a repository was filed as an issue there and had to be moved into a dossier by hand.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's inbox sweep now files a note asking for research, a comparison or advice about a repository as a research dossier in the hub, and keeps issues for threads that ask for a change (#5158).
+
+**Score:** 3
+
+#### Pull Request
+
+inbox-sweep: research about a repo is a hub dossier, not an issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5160](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5160)
+
+---
 
 ### DEPLOY: feat/5155-auto-repair-tail-session-checks · 20261215-131205Z
 
