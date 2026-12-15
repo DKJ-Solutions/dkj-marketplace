@@ -917,25 +917,6 @@ function Get-CollaboratorPermissionApiArgs {
     return @('api', "repos/$($Matches[1])/$($Matches[2])/collaborators/$Login/permission", '--jq', '.permission')
 }
 
-function Invoke-GhCapture {
-    <#
-        Run gh with these arguments and keep both streams apart: Out (the stdout lines), ExitCode, and
-        Error (gh's own stderr, or a placeholder when it wrote none). Shared by both reads, so a failed
-        read is reported the same way in each (#2875).
-    #>
-    param([Parameter(Mandatory = $true)][string[]]$GhArgs)
-
-    $prev = $ErrorActionPreference
-    try {
-        $ErrorActionPreference = 'Continue'
-        $all  = @(& gh @ghArgs 2>&1)
-        $code = $LASTEXITCODE
-    } finally { $ErrorActionPreference = $prev }
-    $out = @($all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { [string]$_ })
-    $err = (@($all | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { $_.ToString() }) -join ' ').Trim()
-    return [pscustomobject]@{ Out = $out; ExitCode = $code; Error = $(if ($err) { $err } else { '(gh wrote nothing to stderr)' }) }
-}
-
 function Read-CollaboratorPermission {
     <#
         One user's repo permission, read through gh: Ok, Permission, ExitCode, Error. A failed read is

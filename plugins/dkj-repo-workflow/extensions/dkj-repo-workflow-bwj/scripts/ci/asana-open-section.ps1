@@ -63,9 +63,10 @@
     THE SHARED HELPERS ARE LOADED (#4366). The matchers, the section rule and the move request come
     from dkj-repo-workflow-bwj's scripts/lib/asana-section-lib.ps1 (which loads asana-task-lib.ps1), fetched
     by the workflow's sparse-checkout beside scripts/ci. What no lib holds yet is still copied: the
-    listing parse and Invoke-GhCapture from asana-prio-label.ps1, the stage-map reader, the board read
-    and the write from asana-closed-message.ps1, and scripts/tests/dkj-repo-workflow-bwj.tests.ps1 holds
-    each of those copies equal to its source.
+    listing parse from asana-prio-label.ps1, the stage-map reader, the board read and the write from
+    asana-closed-message.ps1, and scripts/tests/dkj-repo-workflow-bwj.tests.ps1 holds each of those
+    copies equal to its source. Invoke-GhCapture, which retries a transient gh failure, is loaded from
+    gh-capture-lib.ps1 through asana-task-lib.ps1 since #5112.
 
     The script runs its main flow only when invoked directly; dot-sourcing it loads the pure helpers and
     does nothing else, which is how the suite exercises them.
@@ -98,25 +99,6 @@ $script:AsanaApiBase = 'https://app.asana.com/api/1.0'
 # The cycle ($script:StageOrder), the needs-info label default, Get-RepoStageLabel, Get-EarlierStageCodes
 # and Select-OpenSectionMove live in asana-section-lib.ps1 since #5093: asana-closed-message judges a
 # card's first placement by the same rule.
-
-function Invoke-GhCapture {
-    <#
-        Run gh with these arguments and keep both streams apart: Out (the stdout lines), ExitCode, and
-        Error (gh's own stderr, or a placeholder when it wrote none). A copy of asana-closed-message.ps1's
-        function of this name.
-    #>
-    param([Parameter(Mandatory = $true)][string[]]$GhArgs)
-
-    $prev = $ErrorActionPreference
-    try {
-        $ErrorActionPreference = 'Continue'
-        $all  = @(& gh @ghArgs 2>&1)
-        $code = $LASTEXITCODE
-    } finally { $ErrorActionPreference = $prev }
-    $out = @($all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { [string]$_ })
-    $err = (@($all | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { $_.ToString() }) -join ' ').Trim()
-    return [pscustomobject]@{ Out = $out; ExitCode = $code; Error = $(if ($err) { $err } else { '(gh wrote nothing to stderr)' }) }
-}
 
 function ConvertFrom-IssueListJson {
     <#
