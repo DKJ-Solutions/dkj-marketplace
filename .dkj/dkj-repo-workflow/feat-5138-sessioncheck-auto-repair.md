@@ -24,19 +24,30 @@ Mark each session-check [ERROR] the session may repair unprompted, count those a
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `sessioncheck-summary.ps1` (all four byte-identical copies): an `[ERROR]` line ending in `(auto-repair)` is counted apart, and the person-visible line reads "N errors, M of them repaired by Claude in its first turn", naming the errors that need the person first.
+- [x] `closed-message-sessioncheck.ps1`: the tail on its mechanical findings, measured as the most frequent: an Asana-linked issue open after its -NoResolves merge (5), reach-labelled issues with no card, open and closed (6), with no Why section (6b), and the kind labels (7). FINDING 8, the result message on the task, stays without: that text goes to a person.
+- [x] The constitution: the rule that the first turn makes those repairs unasked, inside the safety rules.
 
 ### TEST
 
+- [x] `sessioncheck-dispatch.tests.ps1`: three asserts on the split count, a CRLF line, and a tail that does not end the line.
+- [x] `closed-message-sessioncheck.tests.ps1`: findings 5 and 7 end in the tail.
+
 ### DEPLOY: feat/5138-sessioncheck-auto-repair
 
-**Score:**
+A session-check `[ERROR]` can now end in `(auto-repair)`: a mechanical repair the session makes in its first turn without being asked, beside the first assignment. The summary line at session start says how many of the errors Claude will repair, and names the ones that need you first ([#5138](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5138)). `dkj-repo-workflow-bwj`'s closed-message check marks its card, label and go-live findings that way. A repair the safety rules keep for the owner never carries the tail.
+
+Every person who opens a session sees it, at almost every start.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+You no longer have to ask "fix the session-check errors" before starting work. What is left for you are the errors that need your judgement.
+**Score:** 2
 
 #### Pull Request
 
 Session start repairs the session-check errors it can
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
 

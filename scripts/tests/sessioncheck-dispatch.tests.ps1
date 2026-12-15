@@ -279,6 +279,10 @@ Assert-Equal 'p: 1 session-check error -- only one' (Get-SessionErrorSummaryLine
 $longErr = 'z' * 120
 Assert-Equal ('p: 1 session-check error -- ' + ('z' * 77) + '...') (Get-SessionErrorSummaryLine -Text "[ERROR] $longErr" -Source 'p') 'a phrase is cut to 80 characters with three ASCII dots'
 Assert-Equal 'p: 5 session-check errors -- a; b; c; +2 more -- ask Claude for the rest' (Get-SessionErrorSummaryLine -Text "[ERROR] a`n[ERROR] b`n[ERROR] c`n[ERROR] d`n[ERROR] e" -Source 'p') 'at most three are named, then +K more'
+# The (auto-repair) tail (#5138): counted apart, the person's errors named first, the tail never shown.
+Assert-Equal 'p: 3 session-check errors, 2 of them repaired by Claude in its first turn -- mine; a; b' (Get-SessionErrorSummaryLine -Text "[ERROR] a (auto-repair)`n[ERROR] mine`n[ERROR] b  (auto-repair)" -Source 'p') 'auto-repair lines are counted apart and named after the ones that need the person'
+Assert-Equal 'p: 1 session-check error, all repaired by Claude in its first turn -- a' (Get-SessionErrorSummaryLine -Text "[ERROR] a (auto-repair)`r`n" -Source 'p') 'all-auto reads as such, and a CRLF line still ends in the tail'
+Assert-Equal 'p: 1 session-check error -- a (auto-repair) later' (Get-SessionErrorSummaryLine -Text "[ERROR] a (auto-repair) later" -Source 'p') 'only a line that ENDS in the tail counts as auto-repair'
 
 function Invoke-Summary { param([string]$Stdin, [string]$Source = 'x')
     $out = @($Stdin | & powershell -NoProfile -ExecutionPolicy Bypass -File $Summary -Source $Source 2>$null)
