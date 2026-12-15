@@ -140,8 +140,12 @@ delivery is over. After that it is *nothing lasting*.
    #4670), and its file name is what happened, without a date, `<what happened>.md`, the day going at the end only where that name is taken (#5008).
    **An Update carries the mail's time in its event-datetime property** (`Event date` by default; #4919,
    #4988, Ian's manual): the sent time of the mail it records, as local `"YYYY-MM-DDTHH:mm:ss"` in the
-   hub's time zone; an Update for an event the mail announces takes that event's start instead, where
-   the mail states one. **And it carries when it was written** in the received property (`Received at`
+   hub's time zone. **A mail announcing something still to come** (an appointment, a call, a delivery
+   date) **is recorded at the mail's time too, never at the announced date** (#5154): what happened is
+   that the mail arrived, so the announced date goes in the Agenda row and in the Update's text, and an
+   Update's event datetime is never later than its received property. Measured in a consumer hub: a
+   phone appointment months ahead, written as the Event date, sorted the note above everything that had
+   actually happened. **And it carries when it was written** in the received property (`Received at`
    by default; #4962, #4988, Ian's manual): the local time of writing in the same form, filled by the
    sweep itself, always filled, never in the event datetime and never left to the file's own creation time.
    **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own

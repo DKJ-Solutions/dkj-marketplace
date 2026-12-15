@@ -20,19 +20,35 @@
 
 ### PLAN
 
+Inbound #5154: `inbox-sweep` told an Update for an announced event to take that event's start as its
+event datetime, so a future appointment landed at the top of the Log table. Verified the reason: the
+rule is in the skill, step 3.3, and nowhere else.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `inbox-sweep` step 3.3: a mail announcing something still to come is recorded at the mail's time; the announced date goes in the Agenda and the text.
+- [x] Ian's manual: an Update's event datetime is never later than its received property.
 
 ### TEST
 
+- [x] Doc-only change; the gates run through `ship-pr`.
+
 ### DEPLOY: fix/5154-inbox-sweep-future-event-date
 
-**Score:**
+[`inbox-sweep`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/inbox-sweep/SKILL.md) no
+longer dates a Logbook Update at the appointment a mail announces: the Update carries the mail's time,
+the announced date goes in the Agenda row and the text, and
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md)
+now says an Update's event datetime is never later than its received property (#5154).
+
+A future-dated Logbook note sat at the top of the Log table, filed in next year's folder, above
+everything that had actually happened. A life-hub owner sees the log stay in real order.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+**Score:** N/A
 
 #### Pull Request
 
