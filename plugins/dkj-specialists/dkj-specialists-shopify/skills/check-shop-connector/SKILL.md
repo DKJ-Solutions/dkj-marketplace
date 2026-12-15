@@ -51,7 +51,8 @@ answer from the connector.
 
 3. **Compare the two domains**, case-insensitively.
    - **The connector's domain cannot be read** (the query errors, or `myshopifyDomain` is empty or not
-     a `myshopify.com` domain): treat it as a mismatch and stop. An unknown store is not this store.
+     a `myshopify.com` domain): treat it as a mismatch and stop. An unknown store is not this store, and it is
+     never switched automatically (below).
    - **They match:** carry on. Run the step again after anything re-authenticated the connector, and
      before a write (a product or inventory update, an Admin GraphQL mutation) when a while has passed
      since the last check: another session can switch the connector at any moment.
@@ -59,7 +60,7 @@ answer from the connector.
      whether the repo carries a **standing switch approval** (`Get-ShopifyConnectorAutoSwitch`, below):
 
      ```powershell
-     powershell -NoProfile -ExecutionPolicy Bypass -Command '. ./scripts/repo-config.ps1; [bool]((Get-Command Get-ShopifyConnectorAutoSwitch -EA 0) -and (Get-ShopifyConnectorAutoSwitch) -eq $true)'
+     powershell -NoProfile -ExecutionPolicy Bypass -Command '. ./scripts/repo-config.ps1; $v = $null; if (Get-Command Get-ShopifyConnectorAutoSwitch -EA 0) { $v = Get-ShopifyConnectorAutoSwitch }; ($v -is [bool]) -and $v'
      ```
 
      - **`True`** -- the owner has approved switching once, for this repo. Call `switch-shop` yourself,
@@ -70,8 +71,12 @@ answer from the connector.
        > re-authenticate the Shopify connector and pick `<expected store>`, then ask me again.
 
        Then stop, exactly as below. The approval removes the wait for a yes, not the check: after the
-       `/mcp` step, run this step again from the top, and go on only on a match.
-     - **`False`** (unanswered, or anything but `$true`) -- tell the person, and wait:
+       `/mcp` step, run this step again from the top, and go on only on a match. **Switch at most once
+       per task**: a second mismatch after that means another session switched it back (two repos with
+       the approval can take turns logging each other out), so take the `False` route and let the person
+       settle it with both sessions in view.
+     - **`False`** (unanswered, or anything but the boolean `$true`: a string `"true"` or a `1` does not
+       count) -- tell the person, and wait:
 
        > The Shopify connector is bound to `<connector store>`, but this repo is `<expected store>`.
        > Switching logs out every other session on that connector. To switch: ask me to run

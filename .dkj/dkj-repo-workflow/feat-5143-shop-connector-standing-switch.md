@@ -1,4 +1,4 @@
-## feat/5143-shop-connector-standing-switch
+﻿## feat/5143-shop-connector-standing-switch
 
 > **Marks:** `- [ ]` open, `- [x]` done, `- [~]` dropped with the reason on the line. open-pr and
 > ship-pr refuse while any step is still open, and there is no `-Force`.
@@ -31,7 +31,8 @@ argument that does not exist, in the wrong order) rewrite the same step-3 branch
 
 ### TEST
 
-- [x] The seam one-liner run against a fixture `repo-config.ps1`: `True` when answered `$true`, `False` when unanswered
+- [x] The seam one-liner run against a fixture `repo-config.ps1`: `True` only for a boolean `$true`; `False` for `"true"`, `1`, an array, `$false`, `$null` and unanswered
+
 ### DEPLOY: feat/5143-shop-connector-standing-switch
 
 `check-shop-connector` gets a **standing switch approval**. A store repo whose `scripts/repo-config.ps1`
@@ -43,7 +44,8 @@ Unanswered, a mismatch still waits for a yes. The mismatch message now describes
 ([#5143](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5143),
 [#5142](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5142)).
 
-Tier 1: a skill change in the Shopify add-on, no repo-internal effect beyond that.
+Tier 1: the skill text, its README row and the manual change, and the Shopify plugin documents a new
+optional seam. No script or gate is touched.
 **Score:** 2
 
 #### What makes this deploy extra special
