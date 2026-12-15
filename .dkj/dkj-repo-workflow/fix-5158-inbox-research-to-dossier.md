@@ -22,17 +22,23 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Narrowed #4780's rule in Ian's manual, `inbox-sweep` step 2 and `inbox-sync` step 2: a thread asking for a **change** to a repository or plugin is an issue; research, a comparison or advice about one that changes no code is a hub research dossier. The deciding question is "does acting on it change what the repository does?"
 
 ### TEST
 
+- [x] Verified the reported reason first: all three passages said "work on a repository or plugin" with no change/research line, and `inbox-sweep` step 3 already places a note-to-self in a dossier, so the new destination needs no new procedure.
+
 ### DEPLOY: fix/5158-inbox-research-to-dossier
 
-**Score:**
+Inbound #5158 from a consumer hub: an inbox thread asking for research about a repository was filed as an issue there and had to be moved into a dossier by hand.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub's inbox sweep now files a note asking for research, a comparison or advice about a repository as a research dossier in the hub, and keeps issues for threads that ask for a change (#5158).
+
+**Score:** 3
 
 #### Pull Request
 
