@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5190-readable-error-summary · 20261215-215908Z
+
+The session-start error summary now names errors that share one finding once. When eight consumer checkouts were behind the same release, the line listed eight near-identical phrases, each cut off inside its plugin list before it said what was wrong. It now reads `machine record is on v8.15.0, source on v8.16.0 (8x: djcylow-react, dkj-etf-tracker, dkj-lifehub, +5 more)`. An error shaped `<subject>: <finding>` is keyed on its finding, the subject is shortened to its repo name, and the remedy of an `(auto-repair)` error is left out because the session carries it out. An error that needs the person is never grouped with one that does not.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Every consumer sees this line at session start, and the most common case (all checkouts behind one release) was the unreadable one. It now says in one phrase what is wrong and where.
+
+**Score:** 3
+
+#### Pull Request
+
+Group session-start errors that share one finding into one readable phrase
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #5191](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5191)
+
+---
 
 ### DEPLOY: fix/5186-hub-decisions-not-now · 20261215-213134Z
 
