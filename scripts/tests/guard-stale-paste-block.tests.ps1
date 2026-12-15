@@ -623,7 +623,7 @@ Assert-Equal 1 $reopenEntry.Count 'and the other runs the reopen guard'
 $rcmd = [string]$reopenEntry[0].hooks[0].command
 Assert-True ($rcmd -match "grep -Eq 'gh\(\\\.exe\)\?\[\[:space:\]\]\+issue\[\[:space:\]\]\+reopen' \|\| exit 0" -and $rcmd.IndexOf('grep -Eq') -lt $rcmd.IndexOf('powershell -NoProfile')) 'behind its own shell pre-gate on gh issue reopen, before PowerShell starts'
 Assert-True ([int]$reopenEntry[0].hooks[0].timeout -ge 30) 'with the timeout its 25-second budget is sized for'
-$guard = @($hooks.hooks.PreToolUse | Where-Object { $_.matcher -like 'mcp__*' })
+$guard = @($hooks.hooks.PreToolUse | Where-Object { $_.matcher -like 'mcp__*' -and [string]$_.hooks[0].command -match 'guard-asana-mirror\.ps1' })
 Assert-Equal 1 $guard.Count 'and the Asana create-task guard is still registered beside it'
 
 Write-Host ''

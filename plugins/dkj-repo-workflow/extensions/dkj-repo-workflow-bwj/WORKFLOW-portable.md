@@ -1280,6 +1280,12 @@ where one task became #401 and #402 by hand and neither issue could reach its re
 linked from two open issues
 ([#2928](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2928)).
 
+**A card's subtasks are part of its scope**
+([#5172](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5172)). `get_tasks` lists none, so a
+task used as the scope of work, or about to be completed, is read with `get_task` first, and a parent
+with an open subtask stays open. `asana-subtask-context` adds that context after every `get_tasks` and
+before an `update_tasks` that completes a task; it never blocks.
+
 **A request passed on in chat starts from a task too, until a search says otherwise**
 ([#4477](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4477)). When a colleague's request
 arrives second-hand ("<colleague> asked for ..."), the session does not know whether a task exists, so it
