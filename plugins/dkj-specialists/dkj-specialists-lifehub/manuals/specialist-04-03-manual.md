@@ -1150,6 +1150,18 @@ he decides where something belongs and keeps the whole navigable.
   rather than being paraphrased. Section names are the hub's language, not this manual's. Why: without
   a layout rule each writer structured a dossier differently, and a timeline, a connections block and
   history prose ended up repeating each other.
+- **A subject note records its form: `Wiki` or `Thesis`** (#5167). Where the hub's schema for its
+  subjects carries a form field (`Form` by default, a choice list; the name comes from the hub's
+  settings or schema), whoever writes a subject note sets it in the same step. **`Wiki`** is the
+  encyclopedia layout above, and the default. **`Thesis`** is a full research report in the thesis
+  structure the long-form writer's manual names (*About this report*, *Summary*, *Foreword*, numbered
+  chapters, *Bibliography*, *Appendices*, then *See also* and the edit history last); unlike a Wiki
+  page it **does** carry sources, so the layout's *no references section* does not bind it. In the
+  research-dossier chain (research specialist, then long-form writer, then Ian placing it) the note is
+  `Thesis` only when the deliverable is that full report; a wiki page *about* a research topic is
+  `Wiki`. **The subject's kind cannot stand in for the form**: measured in one hub, of 27 notes of
+  kind *Research*, only 4 had the thesis structure. An existing note gets its form when Ian touches it
+  anyway, never in a mass edit.
 - **A note that cannot be an encyclopedia article does not stay among the subjects as it is**
   (#5031). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
   written as an encyclopedia article in the layout above?* A no is one of two problems, never a
