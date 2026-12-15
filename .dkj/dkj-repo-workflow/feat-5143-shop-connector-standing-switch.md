@@ -20,19 +20,39 @@
 
 ### PLAN
 
+Inbound #5143 (a standing switch approval) and #5142 (the mismatch message names a `switch-shop`
+argument that does not exist, in the wrong order) rewrite the same step-3 branch of
+`check-shop-connector`, so they ship together.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-shop-connector` SKILL.md: how a switch works (no argument, revoke then `/mcp` picks the store), the `Get-ShopifyConnectorAutoSwitch` seam read on a mismatch, the auto-switch message and the corrected wait message; the dead `research/` link replaced by #2879/#2880
+- [x] Shopify README skills row and the configuration manager's manual name the seam
 
 ### TEST
 
+- [x] The seam one-liner run against a fixture `repo-config.ps1`: `True` when answered `$true`, `False` when unanswered
 ### DEPLOY: feat/5143-shop-connector-standing-switch
 
-**Score:**
+`check-shop-connector` gets a **standing switch approval**. A store repo whose `scripts/repo-config.ps1`
+answers `Get-ShopifyConnectorAutoSwitch` with `$true` lets the session call `switch-shop` itself when the
+Shopify connector is bound to the other store, and asks the person only for the `/mcp` re-authentication,
+where they pick this repo's store; the session then runs the check again and goes on only on a match.
+Unanswered, a mismatch still waits for a yes. The mismatch message now describes the switch correctly:
+`switch-shop` takes no store argument and comes **before** `/mcp`, where the store is chosen
+([#5143](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5143),
+[#5142](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5142)).
+
+Tier 1: a skill change in the Shopify add-on, no repo-internal effect beyond that.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+For someone working two Shopify stores side by side, a connector bound to the wrong store no longer
+costs a round trip for permission: one line in each store repo's config, and the only thing left on a
+mismatch is the `/mcp` login. Unanswered, nothing changes.
+**Score:** 3
 
 #### Pull Request
 
+feat: check-shop-connector switches by itself where the repo carries a standing approval
