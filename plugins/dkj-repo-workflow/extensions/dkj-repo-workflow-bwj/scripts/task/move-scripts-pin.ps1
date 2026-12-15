@@ -18,7 +18,10 @@
       - where the rest of the file differs from the template too, it leaves the file alone and says so,
         because a release can change what the job fetches (#4366) and taking that difference is the
         maintainer's call -- unless -TakeTemplate, which writes the template with the new pin over it;
-      - a workflow that is not placed is not placed here: that is adopt-dkj-repo-workflow-bwj step 1.
+      - a workflow that is not placed is not placed here: that is adopt-dkj-repo-workflow-bwj step 1;
+      - in the plugin's own source repo, a copy pinned to 'main' is left alone (#5139): that repo holds
+        its copy to the tree's template, so only its trunk carries the script that template was written
+        for. Anywhere else 'main' is the fallback for an unread release and is moved like any other pin.
     The file keeps its own line endings. It never commits, pushes or switches branch: run it on a branch,
     and the change ships through the ordinary PR.
 
@@ -91,6 +94,9 @@ function Resolve-TagCommit {
 . (Join-Path $PSScriptRoot '..\lib\repo-root-lib.ps1')
 $RepoRoot = Resolve-BwjRepoRoot -Override $RepoRoot
 $templates = if ($TemplateRootOverride) { $TemplateRootOverride } else { Join-Path $PSScriptRoot '..\..\templates' }
+# The plugin's own source repo carries the bwj templates in its tree: the test closed-message-sessioncheck
+# uses for the same question (#4979).
+$isSourceRepo = Test-Path -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\templates') -PathType Container
 
 if (-not $Version) {
     $Version = [string](([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\..\.claude-plugin\plugin.json')) | ConvertFrom-Json).version)
@@ -126,6 +132,15 @@ foreach ($n in $Workflows) {
         continue
     }
     $text = [System.IO.File]::ReadAllText($file)
+    # THE SOURCE REPO TRACKS ITS OWN TRUNK (#5139). There the copy is held to the TREE's template (#5074),
+    # so a template change lands at once while a release pin keeps naming the last cut: a run then hands
+    # the released script an input it lacks. 'main' pairs the copy with the script it was written for.
+    if ($isSourceRepo -and @([regex]::Matches($text, $script:ScriptsPinPattern) | Where-Object { $_.Groups[2].Value.Trim() -cne 'main' }).Count -eq 0 -and
+        [regex]::IsMatch($text, $script:ScriptsPinPattern)) {
+        $current++
+        Write-Host "  [OK]    $rel -- pinned to main, which the plugin's own source repo tracks (#5139); not moved."
+        continue
+    }
     $template = [System.IO.File]::ReadAllText($templateFile)
     $was = Get-ScriptsPinVersion -Text $text
     $wasLabel = if ($was) { "v$was" } else { 'a pin naming no single release' }

@@ -20,19 +20,38 @@
 
 ### PLAN
 
+#5139: this repo's `asana-closed-message.yml` follows the tree's template (#5074) but pinned the scripts
+to v8.14.0, whose `-Event` refuses the `linked` value #5093 added. The issue's open question is settled
+in favour of pinning `main`: in the source repo the trunk is the one ref that always carries the script
+the tree's template was written for, and `Get-ScriptsPinVersion` already leaves `main` unjudged. The
+other option, holding the copy to the pinned release's template, would reopen the #4979/#5074 window
+the other way round. `move-scripts-pin` (which `update-plugins` step 2b runs here too) would have turned
+`main` back into a SHA, so it now leaves a `main` pin alone in the source repo only. In a consumer,
+`main` is still the fallback for an unread release and moves.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `.github/workflows/asana-closed-message.yml`: both scripts pins `ref: main`.
+- [x] `move-scripts-pin.ps1`: in the source repo (the tree's bwj templates folder present, the #4979 test), a copy whose pins are all `main` is counted current and not touched.
+- [x] `scripts-pin-rules.ps1` docstring and Sylvester's lens name the source repo's `main` pin.
 
 ### TEST
 
+- [x] `move-scripts-pin.tests.ps1`: a consumer's `main` pin moves; the source repo's `main` pin is left alone even ahead of the installed template, and counted current; a release pin in the source repo still moves (26 passed).
+- [x] `closed-message-sessioncheck.tests.ps1`: this repo's live copy pins `main` on every scripts pin (111 passed).
+
 ### DEPLOY: fix/5139-source-workflow-pins-main
 
-**Score:**
+This repo's own `asana-closed-message` workflow now loads the shared scripts from `main` rather than the last release, so a `bwj` issue that gains its Asana link no longer fails parameter binding on the `linked` event. `move-scripts-pin` leaves a `main` pin alone in the plugin's source repo only, so a plugin update does not undo this.
+
+**Score:** N/A
 
 #### What makes this deploy extra special
 
-**Score:**
+A store's workflows are untouched: there `main` is still the fallback for an unread release, and `move-scripts-pin` still moves it to a release.
+
+**Score:** N/A
 
 #### Pull Request
 
+fix: this repo's asana-closed-message workflow runs the trunk's scripts, not the last release's (#5139)
