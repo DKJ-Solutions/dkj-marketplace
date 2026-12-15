@@ -31,7 +31,7 @@ other seven `[ERROR]`-emitting checks stays on #5155 (shipped with `-NoResolves`
 ### TEST
 
 - [x] `Get-SessionErrorSummaryLine` on a grouped consumer line and a brief `behind` line: both count as auto-repair ("all to be repaired by Claude in its first turn"). The grouping in `consumer-sessioncheck` keeps the message last, so the tail survives the fold.
-- [x] The two `plugin-versions.ps1` copies are byte-identical. No test pins the changed message text; the full gate runs in `ship-pr`.
+- [x] The two `plugin-versions.ps1` copies are byte-identical. The two suites that pin the brief `behind` line verbatim (`plugin-versions.tests`, `consumer-sessioncheck.tests`) now expect the tail.
 
 ### DEPLOY: feat/5155-auto-repair-tail-session-checks
 

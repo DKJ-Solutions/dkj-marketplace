@@ -755,7 +755,7 @@ try {
     $r = Invoke-PV -Repo $c.Repo -UserHome $c.Home -Brief
     Assert-Equal 0 $r.Code '17: exit 0'
     Assert-Equal (
-        "[ERROR] ${ID}: the clone is AHEAD of your install (4.32.0 -> 4.33.0) -- $UPD`n" +
+        "[ERROR] ${ID}: the clone is AHEAD of your install (4.32.0 -> 4.33.0) -- $UPD -- run the update-plugins skill. (auto-repair)`n" +
         "[SUMMARY] 1 plugin(s) enabled here: 1 behind, 0 up to date."
     ) $r.Text.Trim() '17: the whole run is the marker line plus the summary, verbatim'
 
