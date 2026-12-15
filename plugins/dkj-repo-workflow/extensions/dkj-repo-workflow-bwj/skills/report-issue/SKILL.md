@@ -445,8 +445,22 @@ closed issue:
   workflow. A store whose placed workflow predates #4480 has no such run, and
   `closed-message-sessioncheck` reports its copy as differing from the template.
 - **a NEW card created for an already-closed issue, or once the pull request that closes it is open, gets no
-  closed message from the workflow** (#5058, #5066): it was born after the work, so nobody waits on it. The session writes that card's result itself, as done
-  or in review, in its first comment.
+  closed message from the workflow** (#5058, #5066): it was born after the work, so nobody waits on it. The session places that card in the `InReview`
+  section and posts, as its first and only comment, **the workflow's own closed line, word for word** --
+  never a wording of its own (#5177):
+
+  ```text
+  — Claude Code automation 🤖
+
+  GitHub issue <owner>/<repo>#<n> is closed: this Asana task is now in review.
+  ```
+
+  as `html_text`: `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>closed</strong>: this Asana task is now in review.</body>`.
+  It is the intro `asana-closed-message` writes on every completed close (`Get-ClosedMessageIntroTail`), so
+  the card reads like any other closed card. Measured December 15, 2026: two sessions given "as done or in
+  review" wrote two different improvised comments, one of them "is done:", a word no workflow form uses, and
+  the owner read it as an unknown automation. The Asana MCP cannot edit or delete a comment, so a wrong
+  wording stays.
 
 On an open issue:
 
