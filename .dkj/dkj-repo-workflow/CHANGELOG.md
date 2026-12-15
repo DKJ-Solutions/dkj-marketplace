@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 7 minor entries** <!-- pending-tally -->
+**5 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5162-robot-machine · 20261215-152227Z
+
+This repo's developers gain a tested, mirrored check script and a skill page; nothing existing changes.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+**There is now a check for the robot machine.** Which PC becomes the central Claude Code robot is still open, so the requirements are written as a list any machine can be checked against in one run. The new `robot-machine` skill names six of them: a Console API key (`ANTHROPIC_API_KEY`), Claude Code, a signed-in `gh`, a git identity, the `dkj-marketplace` clone, and no sleep on AC power. `check-robot-machine.ps1` reports a verdict per requirement and never prints the key. The page also says why the robot runs on an API key and never on one person's subscription: Anthropic's terms allow a key used by a company's own people, and rule out a personal plan acting for others.
+
+**Score:** 3
+
+#### Pull Request
+
+robot-machine skill: requirements and a check for a central Claude Code robot PC
+
+Plugins: dkj-repo-workflow
+
+[PR #5166](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5166)
+
+---
 
 ### DEPLOY: feat/5167-subjects-form-field · 20261215-144144Z
 
