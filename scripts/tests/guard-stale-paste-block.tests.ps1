@@ -219,7 +219,7 @@ $stBlock = "<!-- asana-paste-block -->`nFraming.`n---`nGitHub issue o/r#7 is now
 
 function New-State {
     <# The GraphQL reply the hook reads: a reopen time (or none) and comments of (body, time). #>
-    param([string]$Reopen = '', [object[]]$Comments = @(), [int]$Total = -1, [string]$Body = '', [string]$State = '')
+    param([string]$Reopen = '', [object[]]$Comments = @(), [int]$Total = -1, [string]$Body = '', [string]$State = '', [string[]]$Labels = @())
     $nodes = @(foreach ($c in $Comments) { @{ body = $c[0]; createdAt = $c[1] } })
     $reopened = @(if ($Reopen) { @{ createdAt = $Reopen } })
     if ($Total -lt 0) { $Total = $nodes.Count }
@@ -228,6 +228,7 @@ function New-State {
         reopened = @{ nodes = $reopened }
         comments = @{ totalCount = $Total; nodes = $nodes } }
     if ($State) { $issue.state = $State }
+    if ($Labels.Count -gt 0) { $issue.labels = @{ nodes = @(foreach ($l in $Labels) { @{ name = $l } }) } }
     return (ConvertTo-Json -Compress -Depth 8 @{ data = @{ repository = @{ issue = $issue } } })
 }
 
@@ -447,6 +448,53 @@ if ($built) {
     $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves' -ProjectDir $projIssue
     Assert-Equal 0 $r.Code 'an issue gh cannot read lets the merge through (fail open)'
     Assert-True ($r.Err -match 'could not read #7, the issue this branch is cut for') 'with a warning that names it'
+
+    # --- the uncarded close (#5176): an issue on the board's label closes at this merge with no card ---
+    # A branch whose diff touches the BWJ extension, against a local 'main' (the fixture has no origin).
+    $projBwj = Join-Path $work ("repo-" + [guid]::NewGuid().ToString('n'))
+    New-Item -ItemType Directory -Path $projBwj | Out-Null
+    Invoke-FixtureGitIn $projBwj init -q -b main
+    [System.IO.File]::WriteAllText((Join-Path $projBwj 'README.md'), 'x')
+    Invoke-FixtureGitIn $projBwj add -A
+    Invoke-FixtureGitIn $projBwj -c user.name=t -c user.email=t@example.invalid commit -q -m init
+    Invoke-FixtureGitIn $projBwj checkout -q -b fix/9-bwj-repair
+    $hookDir = Join-Path $projBwj 'plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/hooks'
+    New-Item -ItemType Directory -Path $hookDir -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $hookDir 'x.ps1'), 'x')
+    Invoke-FixtureGitIn $projBwj add -A
+    Invoke-FixtureGitIn $projBwj -c user.name=t -c user.email=t@example.invalid commit -q -m change
+
+    Reset-Fake
+    Set-Fake 'repo.out' "DKJ-Solutions/dkj-marketplace`n"
+    Set-Fake 'issue-9.out' (New-State -State 'OPEN' -Body 'No task yet.' -Labels @('bug', 'bwj'))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -Resolves 9'
+    Assert-Equal 2 $r.Code "a ship closing an open 'bwj' issue that links no task is refused (#5176)"
+    Assert-True ($r.Err -match "DKJ-Solutions/dkj-marketplace#9 carries 'bwj' and links no Asana task") 'and names the issue and the label'
+    Assert-True ($r.Err -match 'report-issue steps 2-3' -and $r.Err -match '-NoResolves') 'with the way through'
+
+    Reset-Fake
+    Set-Fake 'repo.out' "DKJ-Solutions/dkj-marketplace`n"
+    Set-Fake 'issue-9.out' (New-State -State 'OPEN' -Body 'No task, no label.' -Labels @('bug'))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -Resolves 9' -ProjectDir $projBwj
+    Assert-Equal 2 $r.Code 'a diff touching the BWJ extension counts as the label: the backstop is about to add it'
+    Assert-True ($r.Err -match 'this pull request changes plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/') 'and says so'
+
+    Reset-Fake
+    Set-Fake 'repo.out' "DKJ-Solutions/dkj-marketplace`n"
+    Set-Fake 'issue-9.out' (New-State -State 'OPEN' -Body 'No task, no label.' -Labels @('bug'))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -Resolves 9'
+    Assert-Equal 0 $r.Code 'an unlabelled issue on a branch that does not touch the extension passes'
+
+    Reset-Fake
+    Set-Fake 'repo.out' "DKJ-Solutions/dkj-marketplace`n"
+    Set-Fake 'issue-9.out' (New-State -State 'OPEN' -Body "Work.`n<!-- asana-task: 1234 -->" -Labels @('bwj'))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -Resolves 9'
+    Assert-Equal 0 $r.Code "a 'bwj' issue that links its task is not judged here"
+
+    Reset-Fake
+    Set-Fake 'issue-9.out' (New-State -State 'OPEN' -Body 'No task yet.' -Labels @('bwj'))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -Resolves 9'
+    Assert-Equal 0 $r.Code "in a store, 'bwj' is not the board's label (the session's is 'minor'), so it passes"
 
     Reset-Fake
     Set-Fake 'pr.code' '1'

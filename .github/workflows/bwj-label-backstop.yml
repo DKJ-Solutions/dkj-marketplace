@@ -9,6 +9,8 @@
 # report-issue (a colleague-facing text is a judgement, not a transform), and once the issue links its
 # task the resolves gate refuses `Closes #<n>`, so the PR ships with -NoResolves and the issue is closed
 # after the go-live block, as in the stores.
+# The session side holds the merge itself: guard-stale-paste-block refuses a ship that closes such an issue
+# while it links no task, and counts a diff touching the extension as the label (#5176).
 name: bwj-label-backstop
 
 on:

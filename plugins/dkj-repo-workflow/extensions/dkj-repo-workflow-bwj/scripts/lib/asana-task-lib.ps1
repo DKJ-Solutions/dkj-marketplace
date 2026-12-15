@@ -361,7 +361,7 @@ function ConvertFrom-AsanaIssueBlockStateJson {
     #>
     param([AllowEmptyString()][string]$Json)
 
-    $bad = [pscustomobject]@{ Ok = $false; State = ''; Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false }
+    $bad = [pscustomobject]@{ Ok = $false; State = ''; Labels = @(); Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false }
     if (-not ([string]$Json).Trim()) { return $bad }
     try { $issue = (ConvertFrom-Json -InputObject $Json).data.repository.issue } catch { return $bad }
     if ($null -eq $issue -or $null -eq $issue.comments -or $null -eq $issue.reopened) { return $bad }
@@ -373,9 +373,16 @@ function ConvertFrom-AsanaIssueBlockStateJson {
     # STATE (#5122): 'OPEN' or 'CLOSED' where the reply carries it, '' where it does not. Only the ship
     # half of guard-stale-paste-block reads it, to leave an issue that is already closed alone.
     $state = if ($issue.PSObject.Properties['state']) { [string]$issue.state } else { '' }
+    # LABELS (#5176): the names where the reply carries them, an empty list where it does not. Only the ship
+    # half of guard-stale-paste-block reads them, to find a closing issue on the board's label with no card.
+    $labels = @()
+    if ($issue.PSObject.Properties['labels'] -and $issue.labels) {
+        $labels = @(foreach ($l in @($issue.labels.nodes)) { if ($l -and $l.name) { [string]$l.name } })
+    }
     return [pscustomobject]@{
         Ok             = $true
         State          = $state
+        Labels         = $labels
         Body           = $body
         Comments       = $comments
         LastReopenedAt = $reopen
@@ -441,11 +448,11 @@ function Read-AsanaIssueBlockState {
         [string]$WorkingDirectory = ''
     )
 
-    $fail = { param($why) [pscustomobject]@{ Ok = $false; State = ''; Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false; Error = $why } }
+    $fail = { param($why) [pscustomobject]@{ Ok = $false; State = ''; Labels = @(); Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false; Error = $why } }
     # The owner and name go onto a command line, so only GitHub's own character classes pass.
     if ($Owner -notmatch '\A[A-Za-z0-9][A-Za-z0-9-]*\z' -or $Repo -notmatch '\A[A-Za-z0-9._-]+\z') { return (& $fail 'the repo is not an owner/name pair') }
 
-    $query = 'query($owner:String!,$name:String!,$num:Int!){repository(owner:$owner,name:$name){issue(number:$num){state body ' +
+    $query = 'query($owner:String!,$name:String!,$num:Int!){repository(owner:$owner,name:$name){issue(number:$num){state body labels(first:50){nodes{name}} ' +
         'reopened:timelineItems(itemTypes:[REOPENED_EVENT],last:1){nodes{... on ReopenedEvent{createdAt}}} ' +
         'comments(last:100){totalCount nodes{body createdAt}}}}}'
     $run = Invoke-AsanaGhBounded -Arguments "api graphql -f query=`"$query`" -f owner=$Owner -f name=$Repo -F num=$Number" -TimeoutMs $TimeoutMs -WorkingDirectory $WorkingDirectory
