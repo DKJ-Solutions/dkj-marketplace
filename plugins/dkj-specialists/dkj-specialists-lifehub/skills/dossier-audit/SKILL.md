@@ -42,7 +42,7 @@ so in one line.** Never guess a folder or a value.
 ## 1. Measure
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/dossier-audit/audit-dossiers.ps1" -Folder <vault folder> [-Depth <n>] [-StubWords <n>] [-Threshold <n>] [-RequiredSection <a>,<b>] [-HedgeWord <a>,<b>] [-StatusWord <a>,<b>] [-FirstPersonWord <a>,<b>] [-WaitingStatus <a>,<b>] [-StaleDays <n>] [-SummaryProperty <key>] [-StatusProperty <key>] [-LogbookHeading <h>] [-SeeAlsoHeading <h>] [-MaxNameWords <n>] [-SkipProperty <key>]
+powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/dossier-audit/audit-dossiers.ps1" -Folder <vault folder> [-Depth <n>] [-StubWords <n>] [-Threshold <n>] [-RequiredSection <a>,<b>] [-HedgeWord <a>,<b>] [-StatusWord <a>,<b>] [-FirstPersonWord <a>,<b>] [-WaitingStatus <a>,<b>] [-StaleDays <n>] [-SummaryProperty <key>] [-StatusProperty <key>] [-LogbookHeading <a>,<b>] [-SeeAlsoHeading <h>] [-MaxNameWords <n>] [-SkipProperty <key>]
 ```
 
 It counts every body with the shared counter of `dossier-wordcount` (`count-words.ps1`, never a second

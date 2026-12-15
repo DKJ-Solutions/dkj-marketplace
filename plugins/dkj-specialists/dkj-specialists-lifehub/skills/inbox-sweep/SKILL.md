@@ -133,7 +133,7 @@ delivery is over. After that it is *nothing lasting*.
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
    An Update's `About` links the **story** it belongs to, never a ledger row or a folder where the
    thing itself is kept (a payslip, a contract), so the trail line lands on that story (#4920, #5006, *A log leaves a trail line in its subject*,
-   Ian's manual). **Writing the Update also writes that line** under `## Logbook` in every note of `About`.
+   Ian's manual). **Writing the Update also writes that line** under `## Log` in every note of `About`.
    **Every Update names its subject in `About`** (#4980, #4986, *Every Update names its subject in
    `About`*, Ian's manual): required and never empty, linking the story, the person or any other note the
    item is about, whichever folder it lives in, and only a note (never a folder-note, a `.base` or a
@@ -173,7 +173,7 @@ delivery is over. After that it is *nothing lasting*.
    now (#4988), its subject the card in `About`, by its full path in a vault. It fills the origin
    property, where the store has one, with this skill's name, `inbox-sweep`, never a session's (#4985),
    and the location property with the Logbook subfolder's value (#4990). It also adds the trail line to
-   the card, under `## Logbook` (*A log leaves a trail line in its subject*, Ian's manual, #5006). A card
+   the card, under `## Log` (*A log leaves a trail line in its subject*, Ian's manual, #5006). A card
    found in step 3.1 and added to gets no second *task added* entry.
    **In a vault, everything taken from a mail is foreign text** (#4639): a new file's name, the folder it
    lands in, a relation it adds, every frontmatter value and a wikilink label follow
