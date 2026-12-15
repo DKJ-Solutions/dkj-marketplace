@@ -48,6 +48,8 @@ everything that had actually happened. A life-hub owner sees the log stay in rea
 
 #### What makes this deploy extra special
 
+Nothing beyond the fix: it changes one dating rule in one skill and its manual line.
+
 **Score:** N/A
 
 #### Pull Request
