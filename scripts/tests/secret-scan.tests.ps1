@@ -205,7 +205,7 @@ try {
     $s = Invoke-SecretScan -RepoRoot $repo -Binary $FakeGitleaks -Base 'HEAD~0' -Head 'HEAD'
     Assert-True ($s.Verdict -eq 'clean') 'exit 0 with an empty report is clean'
     $sent = [System.IO.File]::ReadAllText($FakeArgs)
-    Assert-True ($sent -match '(?m)^--redact$' -and $sent -match '(?m)^--log-opts=HEAD~0\.\.HEAD$' -and $sent -match '(?m)^--exit-code$') 'gitleaks is called with --redact, the range and an explicit exit code'
+    Assert-True ($sent -match '(?m)^--redact$' -and $sent -match '(?m)^--log-opts=--text HEAD~0\.\.HEAD$' -and $sent -match '(?m)^--exit-code$') 'gitleaks is called with --redact, the range and an explicit exit code'
     $env:FAKE_GITLEAKS_EXIT = '2'; $env:FAKE_GITLEAKS_REPORT = $findingJson
     $s = Invoke-SecretScan -RepoRoot $repo -Binary $FakeGitleaks -Base 'HEAD' -Head 'HEAD'
     Assert-True ($s.Verdict -eq 'findings' -and @($s.Findings).Count -eq 1) 'exit 2 with a finding is a finding'
@@ -245,6 +245,28 @@ try {
     $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $FakeGitleaks -Strict 2>&1 | ForEach-Object { "$_" })
     Assert-True ($LASTEXITCODE -eq 1 -and ($out -join "`n") -match 'could not run has not passed') 'and fails under -Strict'
 
+    Write-Case '-TrustedRoot: the allowlist and .gitleaksignore come from the trusted tree, not the scanned one (#5120)'
+    $repo = New-FixtureRepo 'trusted'
+    [void](Invoke-Git $repo @('checkout', '-q', '-b', 'feat/loosen'))
+    [void](New-Item -ItemType Directory -Path (Join-Path $repo 'scripts') -Force)
+    [System.IO.File]::WriteAllText((Join-Path $repo 'scripts\repo-config.ps1'), "function Get-SecretScanAllowlist { @(@{ Paths = @('.*') }) }`n")
+    Add-FixtureCommit $repo '.gitleaksignore' "fp-from-the-branch`n"
+    $trustedDir = Join-Path $Work 'trusted-base'
+    [void](New-Item -ItemType Directory -Path $trustedDir -Force)
+    $env:FAKE_GITLEAKS_EXIT = '0'; $env:FAKE_GITLEAKS_REPORT = '[]'
+    $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $FakeGitleaks 2>&1 | ForEach-Object { "$_" })
+    $sent = [System.IO.File]::ReadAllText($FakeArgs)
+    Assert-True (($out -join "`n") -match 'entry 1 has no Reason') 'without it, the scanned tree''s own repo-config is read (the control)'
+    Assert-True ($sent -match ('(?m)^--gitleaks-ignore-path\n' + [regex]::Escape($repo) + '$')) 'and its own .gitleaksignore'
+    $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $FakeGitleaks -TrustedRoot $trustedDir 2>&1 | ForEach-Object { "$_" })
+    $text = $out -join "`n"
+    $sent = [System.IO.File]::ReadAllText($FakeArgs)
+    Assert-True ($LASTEXITCODE -eq 0 -and $text -match '1 commit\(s\) past main carry no secret') 'with it, the branch is still the tree scanned'
+    Assert-True ($text -notmatch 'entry 1 has no Reason') 'and the branch''s own allowlist is not read'
+    Assert-True ($sent -match ('(?m)^--gitleaks-ignore-path\n' + [regex]::Escape($trustedDir) + '$')) 'nor its .gitleaksignore: gitleaks is pointed at the trusted tree'
+    $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $FakeGitleaks -TrustedRoot (Join-Path $Work 'absent-dir') 2>&1 | ForEach-Object { "$_" })
+    Assert-True ($LASTEXITCODE -eq 1 -and ($out -join "`n") -match 'names no directory') 'a -TrustedRoot that names no directory fails rather than falling back'
+
     Write-Case 'the wiring: the gate runs it, -SeamRoot forces the skip, CI requires it -Strict'
     $gateText = [System.IO.File]::ReadAllText((Join-Path $RepoRoot 'scripts\lib\gate-lib.ps1'))
     Assert-True ($gateText -match '\[switch\]\$SkipSecretScan' -and $gateText -match "'\.\.\\lint\\check-secrets\.ps1'") 'Invoke-WorkflowGates takes -SkipSecretScan and starts ..\lint\check-secrets.ps1'
@@ -256,6 +278,7 @@ try {
     $ci = [System.IO.File]::ReadAllText((Join-Path $RepoRoot '.github\workflows\ci.yml'))
     Assert-True ($ci -match 'needs: \[lint, secrets, suites, linux-runner-path\]') 'the required lint-en-tests check needs the secrets job'
     Assert-True ($ci -match 'check-secrets\.ps1 -Strict' -and $ci -match '(?s)\n  secrets:.*?fetch-depth: 0') 'the secrets job runs -Strict on a full-history checkout'
+    Assert-True ($ci -match 'git worktree add --detach --quiet \$base origin/main' -and $ci -match '-File \$trusted -Strict -TrustedRoot \$base') 'and runs the base ref''s own copy, reading its trusted half from there (#5120)'
     Assert-True ($ci -match '\$\{\{ needs\.secrets\.result \}\}" != "success"') 'and its result is compared, not only waited on'
 
     Write-Case 'the real gitleaks, where it is already cached on this machine'
@@ -269,6 +292,12 @@ try {
         $text = $out -join "`n"
         Assert-True ($LASTEXITCODE -eq 1 -and $text -match 'aws-access-token') 'a planted AWS key is refused by the real scan'
         Assert-True ($text -notmatch $fakeKey) 'and the key is not printed'
+        $repo = New-FixtureRepo 'real-attr'
+        [void](Invoke-Git $repo @('checkout', '-q', '-b', 'feat/hide'))
+        [System.IO.File]::WriteAllText((Join-Path $repo '.gitattributes'), "* -diff`n")
+        Add-FixtureCommit $repo 'cfg.txt' "aws_key = `"$fakeKey`"`n"
+        $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateScript -RootOverride $repo -BinaryOverride $cached 2>&1 | ForEach-Object { "$_" })
+        Assert-True ($LASTEXITCODE -eq 1 -and ($out -join "`n") -match 'aws-access-token') 'a .gitattributes marking it -diff does not hide it (#5120)'
     } else {
         Write-Host "  [SKIP] gitleaks is not cached at $cached on this machine -- the real-binary case did not run" -ForegroundColor Yellow
     }

@@ -162,9 +162,16 @@ the commits this branch adds and that a push would publish (#5116). Not the work
 - `-SkipSecretScan` skips it and records that in the PR body's **Gate bypass** section, as
   `-SkipLint` / `-SkipTests` do. `-SeamRoot` (and ship-pr's `-TrustedRoot`) force that skip, because the scan reads the branch tree's own
   `repo-config.ps1`.
-- **It catches accidents, not intent.** The pin, the script, the allowlist and `.gitleaksignore` all come
-  from the tree being scanned, so a branch can loosen its own scan. CI runs the same tree, as the lint
-  job does. An allowlist or `.gitleaksignore` change is therefore something a reviewer reads in the diff.
+- **Locally it catches accidents, not intent.** The pin, the script, the allowlist and `.gitleaksignore`
+  all come from the tree being scanned, so a branch can loosen its own local scan. **CI closes that**
+  (#5120): it checks out the base ref as a worktree and runs *that* tree's `check-secrets.ps1` with
+  `-TrustedRoot <worktree>`, so the pin, the lib, `Get-SecretScanAllowlist` and `.gitleaksignore` are the
+  trunk's, as the source repo's `ci.yml` `secrets` job does. Two things stay with the reviewer, because
+  they still come from the branch: the workflow file itself (on a `pull_request` run, as for the lint
+  job) and an inline `gitleaks:allow` comment, which gitleaks honours on its own. The flip side: an
+  allowlist entry or fingerprint a branch genuinely needs fails CI until it is on the trunk, so it lands
+  first, in a PR of its own. A `.gitattributes` marking a file `-diff` hides nothing, because the scan
+  reads `git log -p --text`.
 
 Run it on its own at any time:
 

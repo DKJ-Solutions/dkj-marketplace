@@ -152,6 +152,17 @@ jobs:
   # run does. Its own job rather than a step of `lint`, because it needs the
   # full history (fetch-depth 0) for the merge-base, and `lint` should keep its shallow checkout.
   # Read-only: the download is a public release asset, so no token is used.
+  #
+  # THE TRUSTED HALF COMES FROM THE BASE REF -- issue #5120. The scan's script, its lib (with the gitleaks
+  # pin), Get-SecretScanAllowlist in scripts/repo-config.ps1 and .gitleaksignore are read from a worktree
+  # of origin/main, not from the PR tree it scans, so a branch cannot loosen its own scan with an allowlist
+  # entry, a fingerprint or an edited script. What this does NOT close: the workflow file itself still runs
+  # from the PR on a pull_request event (the same trust model as `lint`), and an inline `gitleaks:allow`
+  # comment is honoured by gitleaks itself -- both show in the diff a reviewer reads. A committed
+  # .gitattributes marking a file -diff cannot hide it: the lib scans `git log -p --text`.
+  # So an allowlist entry or fingerprint a branch genuinely needs lands on main FIRST, in its own PR.
+  # BOOTSTRAP: until the base ref's check-secrets.ps1 knows -TrustedRoot (the PR that adds it), the step
+  # falls back to the PR's own copy with a warning; once that PR is on main the fallback cannot fire.
   secrets:
     runs-on: windows-latest
     # 10, against a measured run of seconds (the fetch plus a sub-second scan) -- a wedge detector (#2296).
@@ -165,7 +176,16 @@ jobs:
       - name: Secret scan (gitleaks, the branch's own commits)
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-secrets.ps1 -Strict
+          $base = Join-Path $env:RUNNER_TEMP 'secret-scan-base'
+          git worktree add --detach --quiet $base origin/main
+          if ($LASTEXITCODE -ne 0) { Write-Host '::error::could not check out origin/main for the secret scan''s trusted half'; exit 1 }
+          $trusted = Join-Path $base 'scripts\lint\check-secrets.ps1'
+          if ((Test-Path -LiteralPath $trusted) -and (Select-String -LiteralPath $trusted -Pattern '\[string\]\$TrustedRoot' -Quiet)) {
+            powershell -NoProfile -ExecutionPolicy Bypass -File $trusted -Strict -TrustedRoot $base
+          } else {
+            Write-Host '::warning::origin/main has no -TrustedRoot secret scan yet (bootstrap, #5120) -- scanning with the PR tree''s own copy.'
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-secrets.ps1 -Strict
+          }
           exit $LASTEXITCODE
 
   suites:

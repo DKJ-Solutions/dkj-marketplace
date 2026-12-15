@@ -33,6 +33,14 @@
 .PARAMETER Base
     Scan from this commit instead of merge-base(HEAD, origin/<trunk>).
 
+.PARAMETER TrustedRoot
+    Read the scan's trusted half -- scripts/repo-config.ps1 (Get-SecretScanAllowlist, the trunk name) and
+    .gitleaksignore -- from this tree instead of from the one being scanned (issue #5120). CI passes a
+    worktree of the base ref here and runs THIS script from that worktree too, so the gitleaks pin and
+    secret-scan-lib.ps1 come from the base ref as well: a branch can no longer loosen its own scan. The
+    scanned repo is still the current checkout (or -RootOverride). Locally it is left out, and the branch's
+    own tree is read, as open-pr runs it.
+
 .PARAMETER RootOverride
     Repo root to operate on, for the test suite. A consumer never types this.
 
@@ -43,6 +51,7 @@
 param(
     [switch]$Strict,
     [string]$Base = '',
+    [string]$TrustedRoot = '',
     [string]$RootOverride = '',
     [string]$BinaryOverride = ''
 )
@@ -69,7 +78,17 @@ if (-not $repoRoot) {
     exit 1
 }
 
+if ($TrustedRoot -and -not (Test-Path -LiteralPath $TrustedRoot -PathType Container)) {
+    Write-Host '[ERROR] secret scan: -TrustedRoot names no directory, and a gate must not fall back to the scanned tree on that.' -ForegroundColor Red
+    exit 1
+}
+$configRoot = if ($TrustedRoot) { $TrustedRoot } else { $repoRoot }
+if ($TrustedRoot) { Write-Host 'secret scan: the allowlist and .gitleaksignore are read from -TrustedRoot, not from the scanned tree.' -ForegroundColor DarkGray }
+
+# Two plain assignments rather than one off $configRoot: trusted-tree-seam.tests.ps1 explains every
+# '. $var' by a Join-Path off a root it knows, and fails closed on one it cannot.
 $repoConfig = Join-Path $repoRoot 'scripts\repo-config.ps1'
+if ($TrustedRoot) { $repoConfig = Join-Path $TrustedRoot 'scripts\repo-config.ps1' }
 if (Test-Path -LiteralPath $repoConfig -PathType Leaf) {
     try { . $repoConfig } catch { Write-Warning "scripts/repo-config.ps1 failed to load ($(Format-SafeProseToken -Value $_.Exception.Message)) -- the scan runs with no allowlist and the trunk 'main'." }
 }
@@ -122,7 +141,7 @@ if (-not $binary.Path) {
 $version = (Get-GitleaksPin).Version
 if ($binary.Source -eq 'download') { Write-Host "secret scan: fetched gitleaks $version and verified it against the pin." -ForegroundColor DarkGray }
 
-$scan = Invoke-SecretScan -RepoRoot $repoRoot -Binary $binary.Path -Base $range.Base -Head $range.Head -Entries $allow.Entries
+$scan = Invoke-SecretScan -RepoRoot $repoRoot -Binary $binary.Path -Base $range.Base -Head $range.Head -Entries $allow.Entries -IgnoreRoot $configRoot
 switch ($scan.Verdict) {
     'clean' {
         Write-Host "[OK] secret scan: $commitCount commit(s) past $(Get-DisplayRef -Ref $range.Trunk) carry no secret (gitleaks $version)." -ForegroundColor Green

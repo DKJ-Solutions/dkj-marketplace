@@ -341,6 +341,8 @@ function Invoke-SecretScan {
         Runs gitleaks over Base..Head of RepoRoot and returns
         [pscustomobject]@{ Verdict; Findings; Message } -- Verdict 'clean', 'findings' or 'error'.
         -Binary is the gitleaks executable (Resolve-GitleaksBinary). -Entries the validated allowlist.
+        -IgnoreRoot is the directory whose .gitleaksignore is honoured; it defaults to RepoRoot, and CI
+        points it at the base ref's tree so a branch cannot add a fingerprint to its own scan (#5120).
         gitleaks is asked for exit code 2 on a finding, so its own ordinary failures (exit 1) cannot be
         mistaken for one, and the report is read either way: exit 2 with an empty report is an error.
     #>
@@ -349,15 +351,20 @@ function Invoke-SecretScan {
         [Parameter(Mandatory)][string]$Binary,
         [Parameter(Mandatory)][string]$Base,
         [string]$Head = 'HEAD',
-        [object[]]$Entries = @()
+        [object[]]$Entries = @(),
+        [string]$IgnoreRoot = ''
     )
+    if (-not $IgnoreRoot) { $IgnoreRoot = $RepoRoot }
     $work = Join-Path ([System.IO.Path]::GetTempPath()) ('dkj-secret-scan-' + [guid]::NewGuid().ToString('N'))
     [void](New-Item -ItemType Directory -Path $work -Force)
     try {
         $config = Join-Path $work 'gitleaks.toml'
         $report = Join-Path $work 'report.json'
         [System.IO.File]::WriteAllText($config, (ConvertTo-GitleaksConfig -Entries $Entries))
-        $gitleaksArgs = @('git', "--log-opts=$Base..$Head", '--config', $config, '--gitleaks-ignore-path', $RepoRoot,
+        # --text IN THE LOG OPTIONS (#5120): gitleaks reads `git log -p`, and a committed .gitattributes
+        # marking a file `-diff` (or `binary`) turns its diff into "Binary files differ" -- measured: a
+        # planted AWS key behind `* -diff` scanned clean. --text makes git print the content regardless.
+        $gitleaksArgs = @('git', "--log-opts=--text $Base..$Head", '--config', $config, '--gitleaks-ignore-path', $IgnoreRoot,
             '--redact', '--no-banner', '--no-color', '--log-level', 'error', '--exit-code', '2',
             '--report-format', 'json', '--report-path', $report, $RepoRoot)
         $oldEap = $ErrorActionPreference
