@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**13 / 20 minor entries** <!-- pending-tally -->
+**14 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5112-retry-transient-gh-in-closed-message · 20261215-084554Z
+
+The Asana CI scripts now try a `gh` call again when GitHub answers with a server error or the
+connection drops, and give up only when it keeps failing. Before this, one HTTP 503 on the comment
+read told the Asana task "the result message follows" and labelled the issue `result-owed`, while the
+go-live block was on the issue all along (#5112). `Invoke-GhCapture` now lives once, in
+`gh-capture-lib.ps1`, instead of in three copies.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A colleague on a store's Asana board gets the go-live block when an issue closes, instead of a promise
+of a message that never comes, on the day GitHub has a hiccup.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-closed-message retries a transient gh failure
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5113](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5113)
+
+---
 
 ### DEPLOY: feat/5133-fresh-wake-waits · 20261215-082859Z
 
