@@ -64,7 +64,9 @@
     The frontmatter key of the status. 'Status' by default.
 
 .PARAMETER LogbookHeading
-    The '##' heading the trail lines sit under. 'Logbook' by default.
+    The '##' heading(s) the trail lines sit under (comma-separated); the first one a page carries is
+    read. 'Log' by default, with the two older names 'Logbook' and 'Bewerkingsgeschiedenis' accepted
+    after it so an older hub keeps working (#5175).
 
 .PARAMETER SeeAlsoHeading
     The '##' heading whose list items are links, not parts. 'See also' by default.
@@ -95,7 +97,7 @@ param(
     [int]$StaleDays = 21,
     [string]$SummaryProperty = 'Summary',
     [string]$StatusProperty = 'Status',
-    [string]$LogbookHeading = 'Logbook',
+    [string[]]$LogbookHeading = @('Log', 'Logbook', 'Bewerkingsgeschiedenis'),
     [string]$SeeAlsoHeading = 'See also',
     [int]$MaxNameWords = 2,
     [string[]]$SkipProperty = @(),
@@ -113,6 +115,7 @@ $StatusWord      = Split-List $StatusWord
 $FirstPersonWord = Split-List $FirstPersonWord
 $WaitingStatus   = Split-List $WaitingStatus
 $SkipProperty    = Split-List $SkipProperty
+$LogbookHeading  = Split-List $LogbookHeading
 
 if (-not [System.IO.Path]::IsPathRooted($Folder)) {
     Write-Host "[REFUSED] -Folder must be an absolute path, got '$Folder' -- nothing was read."
@@ -225,7 +228,7 @@ foreach ($f in $files) {
     $sections = Get-Sections -Body $fm.Body
     $headings = @($sections.Keys | Where-Object { $_ })
     $newest = $null
-    $logKey = $headings | Where-Object { $_ -ieq $LogbookHeading } | Select-Object -First 1
+    $logKey = $headings | Where-Object { $LogbookHeading -icontains $_ } | Select-Object -First 1
     if ($logKey) {
         foreach ($l in $sections[$logKey]) {
             $d = [datetime]::MinValue
@@ -259,7 +262,7 @@ if ($StubWords -gt 0) {
         foreach ($o in $dossiers | Where-Object { $_.Rel -ne $d.Rel }) {
             $hit = $false
             foreach ($key in $o.Sections.Keys) {
-                if ($key -ieq $SeeAlsoHeading -or $key -ieq $LogbookHeading) { continue }
+                if ($key -ieq $SeeAlsoHeading -or $LogbookHeading -icontains $key) { continue }
                 foreach ($l in $o.Sections[$key]) {
                     if ($l -match '^\s*(?:[-*+]|\d+\.)\s' -and [regex]::IsMatch($l, $pattern, 'IgnoreCase')) { $hit = $true; break }
                 }
@@ -352,7 +355,7 @@ foreach ($d in $dossiers) {
         }
     }
     if ($HedgeWord.Count) {
-        $prose = ($d.Sections.Keys | Where-Object { $_ -ine $LogbookHeading } | ForEach-Object { $d.Sections[$_] -join "`n" }) -join "`n"
+        $prose = ($d.Sections.Keys | Where-Object { $LogbookHeading -inotcontains $_ } | ForEach-Object { $d.Sections[$_] -join "`n" }) -join "`n"
         $hedges = @($HedgeWord | ForEach-Object { $n = Get-PhraseCount -Text $prose -Phrase $_; if ($n) { "$_ x$n" } })
         if ($hedges.Count) {
             Write-Output "dated: $($d.Rel) -- hedged: $($hedges -join ', ')"

@@ -60,8 +60,8 @@ try {
     # A fork: two titles that differ only by year, each a stub; Holiday 2024 is linked only from See also.
     Write-Fixture $tmp 'Trips/Holiday 2024.md' "---`nSummary: The 2024 trip, as of 2024-08-01.`n---`n## History`nshort trip`n`n## See also`n- [[Garden]]`n"
     Write-Fixture $tmp 'Trips/Holiday 2025.md' "---`nSummary: The next trip.`n---`n## History`nanother short trip`n`n## See also`n- [[Garden]]`n"
-    # Oversized, hedged, and waiting for a long time per its newest trail line.
-    Write-Fixture $tmp 'Big house.md' "---`nSummary: >-`n  The house we live in.`n  Done: roof.`nStatus: Waiting`n---`n## History`n$(New-Words 1600) probably not verified, probably.`n`n## See also`n- [[Garden]]`n`n## Logbook`n- 2026-10-01 $dot Update $dot roof ([[log/x|log]])`n- 2026-09-01 $dot Update $dot older`n- probably a hedge in the logbook does not count`n"
+    # Oversized, hedged, and waiting for a long time per its newest trail line, under ## Log (#5175).
+    Write-Fixture $tmp 'Big house.md' "---`nSummary: >-`n  The house we live in.`n  Done: roof.`nStatus: Waiting`n---`n## History`n$(New-Words 1600) probably not verified, probably.`n`n## See also`n- [[Garden]]`n`n## Log`n- 2026-10-01 $dot Update $dot roof ([[log/x|log]])`n- 2026-09-01 $dot Update $dot older`n- probably a hedge in the logbook does not count`n"
     # Titles outside the common short pattern.
     Write-Fixture $tmp 'My own bike.md' "$full"
     Write-Fixture $tmp 'Car - the old one.md' "$full"
@@ -108,6 +108,7 @@ try {
     Assert-Line $d0 "dossier-audit: 7 dossier(s) read under '$($tmp.TrimEnd('\'))'." '-Depth 0 leaves subfolders out'
 
     # Review fixes: an impossible trail date, a version number, a junction out of the folder.
+    # Typo keeps the older heading ## Logbook on purpose: a reader still accepts it (#5175).
     $edge = Join-Path $tmp 'edge'
     $outside = Join-Path $tmp 'outside'
     Write-Fixture $edge 'Typo.md' "---`nSummary: version 1.2.10 shipped`nStatus: Waiting`n---`n## Logbook`n- 2026-13-45 broken line`n- 2026-11-01 fine line`n"
