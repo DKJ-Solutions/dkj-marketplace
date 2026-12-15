@@ -63,5 +63,3 @@ until its PR merges.
 
 claim-issue: let an owner who names an issue take over a marker-less branch another account wrote
 
-Plugins: dkj-repo-workflow
-
