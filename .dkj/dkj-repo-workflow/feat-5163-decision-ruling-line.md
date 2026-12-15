@@ -22,17 +22,27 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `working-profile.md` (orchestrator skill): a section on the fixed line `Chose: <what> -- <why> -- <cost if wrong>` / `Gekozen: ...` beside the **Decisions** field, why it is fixed, and that it never widens which choices are permitted.
+- [x] Chris's manual: why a reversible choice taken is that one line in a shape-A receipt, not a fourth shape.
+- [x] `measure-decision-stops.ps1` (both copies, byte-identical): counts the ruling lines in assistant text, reports `Taken`, `TakenPct` (taken vs answered questions) and `SessionsWithRuling`, per project too; counts only, never the line.
+- [x] The skill page and the scripts README name the new count.
 
 ### TEST
 
+- [x] `measure-decision-stops.tests.ps1`: 46 pass, 0 fail -- ruling lines in three variants counted, a mid-sentence mention not, a ruling-only session is no stop, `-Since` and `-Project` apply, the stop figures unchanged, no ruling text in either output.
+- [x] A real `-Json` run over this machine's 916 sessions: no throw; 1 taken against 283 questions, as expected before anything writes the line.
+
 ### DEPLOY: feat/5163-decision-ruling-line
 
-**Score:**
+A session that takes a reversible choice itself now reports it in one fixed line, `Chose: <what> -- <why> -- <cost if wrong>` (`Gekozen: ...` in Dutch), described beside the **Decisions** field of the working profile and in Chris's manual. `measure-decision-stops` counts those lines next to the `AskUserQuestion` stops and prints taken vs. asked, so whether a decision dial pays off (#4005) can be reopened on data. Which choices a session may take is unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 

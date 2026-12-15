@@ -100,4 +100,32 @@ How readily a session stops for a decision is the first field a profile carries.
 behind it is worth building depends on a measurement of how often the recommended option is simply
 picked ([#4005](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4005)). Until then the
 **Decisions** line is read as prose, within the rule that approval questions are rare, and it never
-reaches an irreversible or outward-facing act.
+reaches an irreversible or outward-facing act. That measurement has been taken once: 17 of 23 answered
+questions took the Recommended option as-is (74%), and #4005 closed on keeping the prose field.
+
+## How a choice taken is reported: one fixed line
+
+**Where a profile lets a session take a reversible choice and report it afterwards, the report is one
+line in a fixed shape** (#5163), written in the language of the reply it sits in:
+
+```
+Chose: <what> -- <why> -- <what it costs if wrong>
+Gekozen: <wat> -- <waarom> -- <wat het kost als het fout is>
+```
+
+One line per choice, at the start of its own line, in the reply or receipt where the choice is
+reported. *What* names the choice and the alternative given up, *why* is the reason in a clause, and
+*cost if wrong* says what undoing it takes ("one revert PR", "rename the branch"). That third part is
+what lets the person judge in a glance whether to object, and an honest answer to it is also the test
+that the choice was reversible at all: a cost that is not small belongs to the person, not to the line.
+
+**Why a fixed line and not prose.** Free prose ("chose X; say so if you want Y") read differently in
+every session, was hard to find back, and could not be counted. A fixed prefix is all three: the
+person scans for it, and `measure-decision-stops` counts it next to the `AskUserQuestion` stops, so the
+share taken-and-reported against asked becomes a number, and #4005's question (does a dial pay off?)
+can be reopened on data rather than on an impression.
+
+**It changes how a permitted choice is reported, never which choices are permitted.** An irreversible
+or outward-facing act, a visible result the owner must judge, and anything the safety rules keep for the
+owner still stop for the owner's word, whatever the profile says, and are never written as a `Chose:`
+line.
