@@ -251,6 +251,7 @@
                                       "measure-skill.tests.ps1",
                                       "plugin-versions.tests.ps1",
                                       "place-scheduled-tasks.tests.ps1",
+                                      "check-robot-machine.tests.ps1",
                                       "policy-drift-report.tests.ps1",
                                       "prune-merged.tests.ps1",
                                       "retro.tests.ps1",
