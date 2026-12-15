@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**19 / 29 minor entries** <!-- pending-tally -->
+**20 / 30 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5151-shop-admin-via-store-execute · 20261215-120046Z
+
+A Shopify store repo now reaches its own store's Admin API through a new `shop-admin` skill, which runs `shopify store execute` against the store the repo's own config names, instead of through the claude.ai Shopify connector. `shopify store auth` keeps a session per store, so two store repos worked side by side no longer log each other out or wait for a person's `/mcp` switch. A person authenticates once per store per machine: `-AuthCommand -Scopes <list>` prints the line, and the staff permission *Apps and channels > Manage and install apps and channels* is needed on the store. A write needs `-AllowMutations`. The live-theme guard judges every call, so a `themePublish` or a live theme write is refused here, as it is when typed; the connector never met that guard. `carry-theme-translations` now runs on this route, and `check-shop-connector` is kept only for a session without the Shopify CLI.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A session in one store repo can call the Admin API without anyone switching the connector away from the other store, which was the owner's wait each time the two repos alternated.
+
+**Score:** 3
+
+#### Pull Request
+
+Route the BWJ Shopify skills' Admin calls through shopify store execute
+
+Plugins: dkj-specialists-shopify
+
+[PR #5153](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5153)
+
+---
 
 ### DEPLOY: fix/5126-one-trusted-block-verdict · 20261215-114940Z
 
