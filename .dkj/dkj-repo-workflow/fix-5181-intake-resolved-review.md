@@ -22,19 +22,35 @@
 
 Already resolved moves the card to the InReview stage and drafts the closing ask; Step 1 reads the subtasks, and an open subtask keeps the ticket from counting as resolved.
 
+The owner chose "move to review" over the issue's "mark complete" (in chat, December 15, 2026), because
+`report-issue` already says nothing in this chain completes a task: the requester ticks it off. The
+owner added the subtask half in the same session.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-intake` Step 1 reads the task's subtasks (`get_task` returns them by default).
+- [x] Step 4 *Already resolved*: only when every open subtask is resolved too; then the card moves to the
+      `InReview` stage through `move-asana-task`, never completed; the draft ends with the closing ask.
+- [x] Output names the card's section and open subtasks; "What it never does" names completing a task.
 
 ### TEST
 
+- [x] Doc-only change to one skill page; the lint and test gates run at `open-pr`.
+
 ### DEPLOY: fix/5181-intake-resolved-review
 
-**Score:**
+An intake that finds a ticket already resolved now moves its Asana card to the review stage instead of
+leaving it untouched, and it reads the task's subtasks, so a parent is never judged done while a subtask
+under it is still open ([`asana-intake`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/skills/asana-intake/SKILL.md), #5181).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A colleague's resolved ticket now shows up in the review column on the board, and an open subtask is no
+longer skipped. They see it the next time an intake finds work already done.
+
+**Score:** 3
 
 #### Pull Request
 
