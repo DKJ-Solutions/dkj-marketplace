@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**18 / 27 minor entries** <!-- pending-tally -->
+**19 / 28 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5120-secret-scan-base-ref · 20261215-112525Z
+
+In this repo's CI, the `secrets` job now runs the trunk's copy of the scan: the gitleaks pin, `check-secrets.ps1`, `secret-scan-lib.ps1`, `Get-SecretScanAllowlist` and `.gitleaksignore` all come from a worktree of `origin/main`. Before this, a branch could loosen its own scan with an allowlist entry or a fingerprint and still pass. `check-secrets.ps1` gains `-TrustedRoot` for this. Everywhere, locally too, the scan now reads `git log -p --text`, because before this a committed `.gitattributes` marking a file `-diff` hid its content from gitleaks. Two things still come from the branch and stay with the reviewer: the workflow file and inline `gitleaks:allow` comments.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A consumer's local gate now sees through a `-diff` attribute, which was a quiet hole in its secret scan. A consumer that wants the same guarantee in its own CI can now pass `-TrustedRoot`, and the open-pr skill describes how.
+
+**Score:** 2
+
+#### Pull Request
+
+CI secret scan reads its trusted half from the base ref
+
+Plugins: dkj-repo-workflow
+
+[PR #5149](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5149)
+
+---
 
 ### DEPLOY: fix/5122-noresolves-ship-needs-golive-block · 20261215-111434Z
 
