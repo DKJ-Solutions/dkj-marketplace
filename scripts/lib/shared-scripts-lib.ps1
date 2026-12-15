@@ -240,6 +240,21 @@ function Get-SharedScriptPairs {
             MeasureArgs = @()
         },
         @{
+            # #5162: the robot-experiment's machine requirements as a check, so any PC can be told in one
+            # run whether it can act as the central Claude Code robot, and swapping robots stays easy.
+            # Reuses check-report-lib, native-capture-lib and git-identity-lib, all plugin-carried.
+            Name   = 'check-robot-machine'
+            Source = 'scripts\task\check-robot-machine.ps1'
+            Plugin = 'dkj-repo-workflow'
+            Skill  = 'robot-machine'
+            # Fixture: a facts file standing in for the machine's own reads. A person never types it.
+            SkillParamsExempt = @('FactsFile')
+            # Timeable with no arguments: it reads two variables, asks four commands a question each and
+            # writes nothing anywhere.
+            MeasureArgs = @()
+            RepoRootExempt = 'it judges the machine, not a checkout; no repo is involved'
+        },
+        @{
             # Centralized from a consumer copy (inbound #4287): writes the branch development document
             # onto a Dependabot PR's own branch so the PR passes the branch-entry gate, which stays as
             # it is. It reads the PR with gh, checks the branch out, merges the trunk in, has new-branch

@@ -2,7 +2,84 @@
 
 ## [Unreleased]
 
-**3 / 5 minor entries** <!-- pending-tally -->
+**5 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5162-robot-machine · 20261215-152227Z
+
+This repo's developers gain a tested, mirrored check script and a skill page; nothing existing changes.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+**There is now a check for the robot machine.** Which PC becomes the central Claude Code robot is still open, so the requirements are written as a list any machine can be checked against in one run. The new `robot-machine` skill names six of them: a Console API key (`ANTHROPIC_API_KEY`), Claude Code, a signed-in `gh`, a git identity, the `dkj-marketplace` clone, and no sleep on AC power. `check-robot-machine.ps1` reports a verdict per requirement and never prints the key. The page also says why the robot runs on an API key and never on one person's subscription: Anthropic's terms allow a key used by a company's own people, and rule out a personal plan acting for others.
+
+**Score:** 3
+
+#### Pull Request
+
+robot-machine skill: requirements and a check for a central Claude Code robot PC
+
+Plugins: dkj-repo-workflow
+
+[PR #5166](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5166)
+
+---
+
+### DEPLOY: feat/5167-subjects-form-field · 20261215-144144Z
+
+**A life hub's subject notes now record their form, `Wiki` or `Thesis`** ([#5167](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5167)).
+Ian sets the form field whenever he writes a subject note (`Wiki` for the encyclopedia layout,
+`Thesis` for a full research report, which does carry sources), and Auden's manual names the thesis
+structure (*About this report*, *Summary*, *Foreword*, numbered chapters, *Bibliography*,
+*Appendices*) so his report matches `Form: Thesis`. The note's kind cannot stand in for it: in one
+hub only 4 of 27 research notes were theses. A hub that carried the rule in its own schema can drop
+that bridge once it takes this release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the entry above.
+
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: Subjects notes carry a Form field (Wiki or Thesis)
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5170](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5170)
+
+---
+
+### DEPLOY: feat/5161-owner-word-takeover · 20261215-143528Z
+
+An owner who names an issue can now claim it when a branch for it, written by another account, sits on
+origin with no claim marker: `claim-issue.ps1 <n> -Tag -TakeOver -OwnerWord "<who, when>"` resumes it
+and records the word in the handover comment. If a pull request is open on that branch, the claim goes
+through but the work continues on a new branch. A sweep never passes it on its own choice. The plain
+claim's refusal no longer says somebody is working the issue when no claim stands (#5161).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+An owner's "take this issue" no longer stalls on a co-owner's or a second account's leftover branch
+until its PR merges.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue: let an owner who names an issue take over a marker-less branch another account wrote
+
+Plugins: dkj-repo-workflow
+
+[PR #5168](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5168)
+
+---
 
 ### DEPLOY: feat/5163-decision-ruling-line · 20261215-141127Z
 

@@ -105,7 +105,7 @@ one is not.
 repository or plugin is an issue in its tracker, never a task card. **A thread that asks for research,
 a comparison or advice *about* a repository or plugin, where nothing in it changes code, is neither**
 (#5158): it is a research dossier in the hub, placed in step 3 like any other, with the research to
-follow. Under doubt, ask whether acting on it changes what the repository *does*; only a yes makes it
+follow, and its form field set as Ian's manual says (`Wiki` until a full report lands, #5167). Under doubt, ask whether acting on it changes what the repository *does*; only a yes makes it
 an issue.
 
 A thread can carry two kinds (a sports club: a drinks evening **and** a sign-up). Process each part to
