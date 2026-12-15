@@ -101,8 +101,12 @@ rule in [Ian's manual](../../manuals/specialist-04-03-manual.md)): a date the th
 and SMART answers only where the thread or the owner gives them. An empty field is correct; a derived
 one is not.
 
-**A card is the owner's own work** (#4780, the same manual): a thread that asks for work on a
-repository or plugin is an issue in its tracker, never a task card.
+**A card is the owner's own work** (#4780, the same manual): a thread that asks for a **change** to a
+repository or plugin is an issue in its tracker, never a task card. **A thread that asks for research,
+a comparison or advice *about* a repository or plugin, where nothing in it changes code, is neither**
+(#5158): it is a research dossier in the hub, placed in step 3 like any other, with the research to
+follow. Under doubt, ask whether acting on it changes what the repository *does*; only a yes makes it
+an issue.
 
 A thread can carry two kinds (a sports club: a drinks evening **and** a sign-up). Process each part to
 its own destination; the thread is archived only once every part stands.
