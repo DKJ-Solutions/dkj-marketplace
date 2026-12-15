@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**4 / 6 minor entries** <!-- pending-tally -->
+**4 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5167-subjects-form-field · 20261215-144144Z
+
+**A life hub's subject notes now record their form, `Wiki` or `Thesis`** ([#5167](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5167)).
+Ian sets the form field whenever he writes a subject note (`Wiki` for the encyclopedia layout,
+`Thesis` for a full research report, which does carry sources), and Auden's manual names the thesis
+structure (*About this report*, *Summary*, *Foreword*, numbered chapters, *Bibliography*,
+*Appendices*) so his report matches `Form: Thesis`. The note's kind cannot stand in for it: in one
+hub only 4 of 27 research notes were theses. A hub that carried the rule in its own schema can drop
+that bridge once it takes this release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the entry above.
+
+**Score:** N/A
+
+#### Pull Request
+
+lifehub: Subjects notes carry a Form field (Wiki or Thesis)
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5170](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5170)
+
+---
 
 ### DEPLOY: feat/5161-owner-word-takeover · 20261215-143528Z
 
