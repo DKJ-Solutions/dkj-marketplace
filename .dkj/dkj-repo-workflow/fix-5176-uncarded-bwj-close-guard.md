@@ -24,17 +24,35 @@ guard-stale-paste-block refuses a ship whose closing issue carries the mirror la
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `guard-stale-paste-block.ps1`: refuse a ship that closes an open issue on the board's label with no
+      linked Asana task; in the source repo a diff touching the BWJ extension counts as the label
+- [x] `asana-task-lib.ps1`: the one GraphQL read also returns the issue's labels
+- [x] `asana-mirror-gate.ps1`: `Get-RepoMirrorSubjectPath` and `Test-DiffTouchesPath`
+- [x] extension README, the hook's header and the backstop workflow's comment name the new refusal
 
 ### TEST
 
+- [x] `guard-stale-paste-block.tests.ps1`: 197 passed, 8 of them new -- a labelled uncarded close refused, a
+      diff touching the extension refused without the label, an unlabelled one, a linked one and a store's
+      `bwj` passing
+- [x] `dkj-repo-workflow-bwj.tests.ps1` (1319 passed) and `guard-asana-mirror.tests.ps1` (86 passed) still green
+
 ### DEPLOY: fix/5176-uncarded-bwj-close-guard
 
-**Score:**
+`ship-pr` and `open-pr` now refuse to close an issue that belongs on the Asana board while it has no card
+yet, so the card is made before the merge instead of the next session opening on a session-check error.
+In this repo a change to the BWJ extension counts as belonging on the board, because the backstop labels
+those issues only after the PR opens
+([#5176](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5176)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Whoever runs `dkj-repo-workflow-bwj` is stopped at the ship, with the way through, when an issue on the
+board's label has no card yet; the card no longer arrives after the work is done.
+
+**Score:** 2
 
 #### Pull Request
 

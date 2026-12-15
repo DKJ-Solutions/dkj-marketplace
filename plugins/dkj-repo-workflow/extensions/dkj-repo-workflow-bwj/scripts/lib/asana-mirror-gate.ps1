@@ -41,6 +41,32 @@ $script:AsanaMirrorFixedLabels = @{ 'dkj-marketplace' = 'bwj'; 'dkj-claude-plugi
 # A repo absent here is never judged (hooks/guard-subject-label.ps1).
 $script:AsanaMirrorSubjectTokens = @{ 'dkj-marketplace' = 'dkj-repo-workflow-bwj'; 'dkj-claude-plugins' = 'dkj-repo-workflow-bwj' }
 
+# The subject PATH per repo, by NAME (#5176): a pull request whose diff touches it concerns that subject,
+# so every issue it closes carries the repo's mirror label -- the rule .github/workflows/bwj-label-backstop.yml
+# applies in the source repo. The backstop adds the label after the PR opens, which is too late for a ship
+# that is already waiting on CI, so guard-stale-paste-block reads the diff itself. A repo absent here is
+# judged by its labels alone.
+$script:AsanaMirrorSubjectPaths = @{
+    'dkj-marketplace'    = 'plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/'
+    'dkj-claude-plugins' = 'plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/'
+}
+
+function Get-RepoMirrorSubjectPath {
+    <# The subject path of repo -Repo (a NAME, or owner/name) from $script:AsanaMirrorSubjectPaths, or ''. #>
+    param([string]$Repo)
+    $name = (([string]$Repo).Trim() -split '/')[-1].ToLowerInvariant()
+    if ($name -and $script:AsanaMirrorSubjectPaths.ContainsKey($name)) { return $script:AsanaMirrorSubjectPaths[$name] }
+    return ''
+}
+
+function Test-DiffTouchesPath {
+    <# Pure: does any path in -Paths (git diff --name-only output) start with -Prefix? '' never matches. #>
+    param([string[]]$Paths = @(), [string]$Prefix = '')
+    if (-not $Prefix) { return $false }
+    foreach ($p in @($Paths)) { if (([string]$p).Trim().Replace('\', '/').StartsWith($Prefix, [StringComparison]::OrdinalIgnoreCase)) { return $true } }
+    return $false
+}
+
 function Get-RepoMirrorLabel {
     <#
         The label that admits an issue of repo -Repo (a NAME, or owner/name) to the Asana board: the fixed
