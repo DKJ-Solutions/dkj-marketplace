@@ -85,7 +85,10 @@ if ($TrustedRoot -and -not (Test-Path -LiteralPath $TrustedRoot -PathType Contai
 $configRoot = if ($TrustedRoot) { $TrustedRoot } else { $repoRoot }
 if ($TrustedRoot) { Write-Host 'secret scan: the allowlist and .gitleaksignore are read from -TrustedRoot, not from the scanned tree.' -ForegroundColor DarkGray }
 
-$repoConfig = Join-Path $configRoot 'scripts\repo-config.ps1'
+# Two plain assignments rather than one off $configRoot: trusted-tree-seam.tests.ps1 explains every
+# '. $var' by a Join-Path off a root it knows, and fails closed on one it cannot.
+$repoConfig = Join-Path $repoRoot 'scripts\repo-config.ps1'
+if ($TrustedRoot) { $repoConfig = Join-Path $TrustedRoot 'scripts\repo-config.ps1' }
 if (Test-Path -LiteralPath $repoConfig -PathType Leaf) {
     try { . $repoConfig } catch { Write-Warning "scripts/repo-config.ps1 failed to load ($(Format-SafeProseToken -Value $_.Exception.Message)) -- the scan runs with no allowlist and the trunk 'main'." }
 }
