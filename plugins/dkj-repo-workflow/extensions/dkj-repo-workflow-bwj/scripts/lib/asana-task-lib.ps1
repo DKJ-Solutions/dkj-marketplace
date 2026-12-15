@@ -361,7 +361,7 @@ function ConvertFrom-AsanaIssueBlockStateJson {
     #>
     param([AllowEmptyString()][string]$Json)
 
-    $bad = [pscustomobject]@{ Ok = $false; Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false }
+    $bad = [pscustomobject]@{ Ok = $false; State = ''; Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false }
     if (-not ([string]$Json).Trim()) { return $bad }
     try { $issue = (ConvertFrom-Json -InputObject $Json).data.repository.issue } catch { return $bad }
     if ($null -eq $issue -or $null -eq $issue.comments -or $null -eq $issue.reopened) { return $bad }
@@ -370,8 +370,12 @@ function ConvertFrom-AsanaIssueBlockStateJson {
     $reopen   = $null
     foreach ($n in @($issue.reopened.nodes)) { if ($n -and $n.createdAt) { $reopen = $n.createdAt } }
     $body = if ($issue.PSObject.Properties['body']) { [string]$issue.body } else { '' }
+    # STATE (#5122): 'OPEN' or 'CLOSED' where the reply carries it, '' where it does not. Only the ship
+    # half of guard-stale-paste-block reads it, to leave an issue that is already closed alone.
+    $state = if ($issue.PSObject.Properties['state']) { [string]$issue.state } else { '' }
     return [pscustomobject]@{
         Ok             = $true
+        State          = $state
         Body           = $body
         Comments       = $comments
         LastReopenedAt = $reopen
@@ -437,11 +441,11 @@ function Read-AsanaIssueBlockState {
         [string]$WorkingDirectory = ''
     )
 
-    $fail = { param($why) [pscustomobject]@{ Ok = $false; Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false; Error = $why } }
+    $fail = { param($why) [pscustomobject]@{ Ok = $false; State = ''; Body = ''; Comments = @(); LastReopenedAt = $null; Truncated = $false; Error = $why } }
     # The owner and name go onto a command line, so only GitHub's own character classes pass.
     if ($Owner -notmatch '\A[A-Za-z0-9][A-Za-z0-9-]*\z' -or $Repo -notmatch '\A[A-Za-z0-9._-]+\z') { return (& $fail 'the repo is not an owner/name pair') }
 
-    $query = 'query($owner:String!,$name:String!,$num:Int!){repository(owner:$owner,name:$name){issue(number:$num){body ' +
+    $query = 'query($owner:String!,$name:String!,$num:Int!){repository(owner:$owner,name:$name){issue(number:$num){state body ' +
         'reopened:timelineItems(itemTypes:[REOPENED_EVENT],last:1){nodes{... on ReopenedEvent{createdAt}}} ' +
         'comments(last:100){totalCount nodes{body createdAt}}}}}'
     $run = Invoke-AsanaGhBounded -Arguments "api graphql -f query=`"$query`" -f owner=$Owner -f name=$Repo -F num=$Number" -TimeoutMs $TimeoutMs -WorkingDirectory $WorkingDirectory

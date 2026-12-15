@@ -40,6 +40,12 @@ on:
     # script as 'linked': it makes those three writes where they are not already there, so the normal
     # route, whose session makes them before step 3 appends the marker, writes nothing twice.
     types: [opened, closed, reopened, edited]
+  # A MERGED -NoResolves PULL REQUEST (#5122): an Asana-linked issue ships that way, so no merge closed it,
+  # and until #5122 a session had to close it by hand. Its own job below closes the issue its branch is cut
+  # for, where that issue carries its go-live block, and posts the closed message itself: a close by the
+  # workflow's token starts no 'issues' run, so the message goes out once.
+  pull_request:
+    types: [closed]
 
 permissions:
   contents: read
@@ -56,6 +62,9 @@ permissions:
   # endpoint, so whether this token may read it is measured on the first such run, not assumed: a refused
   # read is logged with gh's error, and the closed message goes out saying the result message follows (#3004).
   issues: write
+  # READ, for the merged run alone (#5122): it lists the open pull requests, because one still cut for the
+  # same issue keeps that issue open. The close it then makes is the 'issues: write' above.
+  pull-requests: read
 
 # One group per issue, closes and reopens together, so their messages post in order and a running post
 # is never killed half way. A group holds one running and one pending run, and a newer arrival drops the
@@ -112,7 +121,7 @@ jobs:
     # holds ASANA_PAT, never starts for an opened issue with none.
     needs: edit-gate
     if: >-
-      !cancelled() &&
+      !cancelled() && github.event_name == 'issues' &&
       ((github.event.action != 'edited' && github.event.action != 'opened') || needs.edit-gate.outputs.adds-task == 'true')
     concurrency:
       group: asana-closed-message-${{ github.event.issue.number }}
@@ -166,3 +175,55 @@ jobs:
             -IssueRef $env:ISSUE_REF `
             -Event $env:ISSUE_EVENT `
             -StateReason $env:STATE_REASON
+
+  close-after-merge:
+    # A merged pull request that declared '<!-- resolves: none -->' and whose head branch names its issue
+    # ('<prefix>/<n>-'). A fork's pull request gets no ASANA_PAT, so the job only runs for this repo's own.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.body, 'resolves: none')
+    concurrency:
+      group: asana-closed-message-merge-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The trunk, which holds the merge: a closed PR's merge ref may be gone, and the config is not the PR's to set.
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Fetch the shared Asana scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: DKJ-Solutions/dkj-marketplace
+          ref: @@SCRIPTS_REF@@
+          path: .workflow-scripts
+          sparse-checkout: |
+            plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/ci
+            plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/lib
+          persist-credentials: false
+
+      - name: Close the issue the pull request was cut for, and tell its Asana task
+        shell: pwsh
+        env:
+          ASANA_PAT: ${{ secrets.ASANA_PAT }}
+          # Untrusted text, so it goes in through the environment, never into the command line.
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          ISSUE_REF: ${{ github.repository }}#0
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $script = "$env:GITHUB_WORKSPACE/.workflow-scripts/plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/ci/asana-closed-message.ps1"
+          # A pin from before #5122 has no 'merged' run: say so and leave the issue for the session check.
+          if (-not (Select-String -LiteralPath $script -SimpleMatch 'Invoke-MergedClose' -Quiet)) {
+            Write-Host 'The pinned scripts predate #5122, so this pull request''s issue is not closed here. Move the ref: line to a release that has it.'
+            exit 0
+          }
+          & $script `
+            -RepoConfigPath "$env:GITHUB_WORKSPACE/scripts/repo-config.ps1" `
+            -IssueRef $env:ISSUE_REF `
+            -Event merged

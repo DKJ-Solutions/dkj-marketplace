@@ -37,6 +37,7 @@ $HooksJson  = Join-Path $PluginRoot 'hooks\hooks.json'
 
 . (Join-Path $PluginRoot 'scripts\lib\asana-task-lib.ps1')
 . (Join-Path $PluginRoot 'scripts\lib\stale-paste-block-rules.ps1')
+. (Join-Path $PSScriptRoot '..\lib\fixture-git-lib.ps1')
 
 $script:pass = 0
 $script:fail = 0
@@ -68,6 +69,13 @@ $s = Get-ShipPrInvocation -Command './scripts/release/ship-pr.ps1'
 Assert-True ($null -ne $s -and @($s.Resolves).Count -eq 0 -and -not $s.NoResolves) 'a ship with no -Resolves names no issue (the open PR may still close some)'
 $s = Get-ShipPrInvocation -Command './scripts/release/ship-pr.ps1 -NoResolves'
 Assert-True ($null -ne $s -and $s.NoResolves) '-NoResolves is the declared "closes no issue"'
+Assert-True ($s.Merges) 'a ship-pr run without -NoMerge can merge (#5122)'
+$s = Get-ShipPrInvocation -Command './scripts/release/ship-pr.ps1 -NoResolves -NoMerge'
+Assert-True ($null -ne $s -and -not $s.Merges) 'ship-pr -NoMerge only opens the PR, so it does not merge (#5122)'
+$s = Get-ShipPrInvocation -Command './scripts/release/open-pr.ps1 -NoResolves'
+Assert-True ($null -ne $s -and -not $s.Merges) 'open-pr never merges (#5122)'
+$s = Get-ShipPrInvocation -Command './scripts/release/ship-pr.ps1 -NoResolves -Title "-NoMerge in a title"'
+Assert-True ($s.Merges) 'a -NoMerge inside a quoted value is a value, not the switch (#5122)'
 Assert-True ($null -eq (Get-ShipPrInvocation -Command './scripts/release/open-pr.ps1 -GatesOnly')) '-GatesOnly opens no PR and merges nothing, so it is not a ship'
 Assert-True ($null -eq (Get-ShipPrInvocation -Command 'git commit -m "touch ship-pr.ps1 -Resolves 5"')) 'a commit message that names the script is a mention, not an invocation'
 Assert-True ($null -eq (Get-ShipPrInvocation -Command 'grep -n Resolves scripts/release/ship-pr.ps1')) 'and so is a grep'
@@ -211,15 +219,31 @@ $stBlock = "<!-- asana-paste-block -->`nFraming.`n---`nGitHub issue o/r#7 is now
 
 function New-State {
     <# The GraphQL reply the hook reads: a reopen time (or none) and comments of (body, time). #>
-    param([string]$Reopen = '', [object[]]$Comments = @(), [int]$Total = -1, [string]$Body = '')
+    param([string]$Reopen = '', [object[]]$Comments = @(), [int]$Total = -1, [string]$Body = '', [string]$State = '')
     $nodes = @(foreach ($c in $Comments) { @{ body = $c[0]; createdAt = $c[1] } })
     $reopened = @(if ($Reopen) { @{ createdAt = $Reopen } })
     if ($Total -lt 0) { $Total = $nodes.Count }
-    return (ConvertTo-Json -Compress -Depth 8 @{ data = @{ repository = @{ issue = @{
+    $issue = @{
         body     = $Body
         reopened = @{ nodes = $reopened }
-        comments = @{ totalCount = $Total; nodes = $nodes } } } } })
+        comments = @{ totalCount = $Total; nodes = $nodes } }
+    if ($State) { $issue.state = $State }
+    return (ConvertTo-Json -Compress -Depth 8 @{ data = @{ repository = @{ issue = $issue } } })
 }
+
+# THE BRANCH THE HOOK READS (#5122): a -NoResolves merge is judged by the issue the checked-out branch is
+# cut for, so every case runs in a temp repo on a branch of its own rather than in this checkout, whose
+# branch changes with the work. The default names no issue, so the cases before #5122 keep their verdicts.
+function New-BranchRepo {
+    param([string]$Branch)
+    $dir = Join-Path $work ("repo-" + [guid]::NewGuid().ToString('n'))
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    Invoke-FixtureGitIn $dir init -q
+    Invoke-FixtureGitIn $dir checkout -q -b $Branch
+    return $dir
+}
+$projPlain = New-BranchRepo -Branch 'feat/no-issue-here'
+$projIssue = New-BranchRepo -Branch 'fix/7-the-repair'
 
 function Reset-Fake {
     Get-ChildItem -LiteralPath $work -File | Remove-Item -Force
@@ -231,7 +255,7 @@ function Set-Fake { param([string]$Name, [string]$Text) [System.IO.File]::WriteA
 
 function Invoke-Hook {
     <# Runs the hook with a shell command as the payload, the fake gh first on PATH; returns Code, Err, Calls. #>
-    param([string]$Command, [string]$Payload, [switch]$Bom, [string]$HookPath = $Hook)
+    param([string]$Command, [string]$Payload, [switch]$Bom, [string]$HookPath = $Hook, [string]$ProjectDir = $projPlain)
     if (-not $PSBoundParameters.ContainsKey('Payload')) { $Payload = ConvertTo-Json -Compress @{ tool_name = 'Bash'; tool_input = @{ command = $Command } } }
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = 'powershell'
@@ -243,7 +267,7 @@ function Invoke-Hook {
     $psi.CreateNoWindow = $true
     $psi.EnvironmentVariables['PATH'] = "$fakeBin;" + $env:PATH
     $psi.EnvironmentVariables['FAKE_GH_DIR'] = $work
-    $psi.EnvironmentVariables['CLAUDE_PROJECT_DIR'] = $RepoRoot
+    $psi.EnvironmentVariables['CLAUDE_PROJECT_DIR'] = $ProjectDir
     $p = [System.Diagnostics.Process]::Start($psi)
     # BYTES, AND NO BOM: StandardInput.Write encodes with the PARENT's console input code page, and where a
     # sibling suite has put the shared console on UTF-8 that prefixes a byte-order mark -- which broke the
@@ -377,7 +401,52 @@ if ($built) {
     Set-Fake 'issue-9.out' (New-State -Reopen '2026-10-02T10:00:00Z' -Comments @(, @($stBlock, '2026-10-01T10:00:00Z')))
     $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves'
     Assert-Equal 0 $r.Code '-NoResolves does not consult the open PR'
-    Assert-Equal 0 @($r.Calls).Count 'and makes no gh call at all'
+    Assert-Equal 0 @($r.Calls).Count 'and, on a branch that names no issue, makes no gh call at all'
+
+    # --- the -NoResolves merge (#5122): the issue the branch is cut for needs its block first ---------
+    $taskBody = "Work.`n<!-- asana-task: 1234 -->"
+    Reset-Fake
+    Set-Fake 'issue-7.out' (New-State -State 'OPEN' -Body $taskBody -Comments @(, @('just a comment', '2026-10-01T10:00:00Z')))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves' -ProjectDir $projIssue
+    Assert-Equal 2 $r.Code 'a -NoResolves merge of an open Asana-linked issue with no block is refused (#5122)'
+    Assert-True ($r.Err -match 'DKJ-Solutions/xoxo#7 links an Asana task and carries no go-live block') 'and names the issue the branch is cut for'
+    Assert-True ($r.Err -match 'build-golive-block\.ps1 -Issue 7 ' -and $r.Err -match 'open-pr\.ps1 -NoResolves') 'with the way through: open the PR, post the block, ship again'
+
+    Reset-Fake
+    Set-Fake 'issue-7.out' (New-State -State 'OPEN' -Body $taskBody -Reopen '2026-10-02T10:00:00Z' -Comments @(, @($stBlock, '2026-10-01T10:00:00Z')))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves' -ProjectDir $projIssue
+    Assert-Equal 2 $r.Code 'and so is one whose only block is from before its last reopen'
+    Assert-True ($r.Err -match 'only a go-live block from before its last reopen') 'saying which'
+
+    Reset-Fake
+    Set-Fake 'issue-7.out' (New-State -State 'OPEN' -Body $taskBody -Comments @(, @($stBlock, '2026-10-01T10:00:00Z')))
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves' -ProjectDir $projIssue
+    Assert-Equal 0 $r.Code 'a block for this round lets the -NoResolves merge through'
+    Assert-Equal '' $r.Err.Trim() 'silently'
+
+    Reset-Fake
+    Set-Fake 'issue-7.out' (New-State -State 'OPEN' -Body 'No task here.' -Comments @())
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves' -ProjectDir $projIssue
+    Assert-Equal 0 $r.Code 'an issue that links no Asana task is not judged'
+
+    Reset-Fake
+    Set-Fake 'issue-7.out' (New-State -State 'CLOSED' -Body $taskBody -Comments @())
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves' -ProjectDir $projIssue
+    Assert-Equal 0 $r.Code 'nor is one that is already closed'
+
+    Reset-Fake
+    Set-Fake 'issue-7.out' (New-State -State 'OPEN' -Body $taskBody -Comments @())
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves -NoMerge' -ProjectDir $projIssue
+    Assert-Equal 0 $r.Code '-NoMerge opens the PR without merging, so it passes: that is how the block gets its PR'
+    Assert-Equal 0 @($r.Calls).Count 'with no gh call'
+    $r = Invoke-Hook './scripts/release/open-pr.ps1 -NoResolves' -ProjectDir $projIssue
+    Assert-Equal 0 $r.Code 'and so does open-pr'
+
+    Reset-Fake
+    Set-Fake 'issue-7.code' '1'
+    $r = Invoke-Hook './scripts/release/ship-pr.ps1 -NoResolves' -ProjectDir $projIssue
+    Assert-Equal 0 $r.Code 'an issue gh cannot read lets the merge through (fail open)'
+    Assert-True ($r.Err -match 'could not read #7, the issue this branch is cut for') 'with a warning that names it'
 
     Reset-Fake
     Set-Fake 'pr.code' '1'
@@ -558,6 +627,9 @@ $guard = @($hooks.hooks.PreToolUse | Where-Object { $_.matcher -like 'mcp__*' })
 Assert-Equal 1 $guard.Count 'and the Asana create-task guard is still registered beside it'
 
 Write-Host ''
+# A BROKEN FIXTURE FAILS THE RUN (issue #1635): the -NoResolves cases read the branch git had to build (#5122).
+$fixtureBroken = Write-FixtureGitSummary -Subject 'guard-stale-paste-block.ps1'
+if ($fixtureBroken) { $script:fail++ }
 if ($script:fail -eq 0) { Write-Host "OK: all $($script:pass) asserts passed." -ForegroundColor Green; exit 0 }
 Write-Host "FAILS: $($script:fail) failed, $($script:pass) passed." -ForegroundColor Red
 exit 1

@@ -405,6 +405,14 @@ command encodes as ASCII, which is why `-Post` sends the body through a UTF-8 fi
 owner's look (a visible result) -> PR open -> build-golive-block -Post -> merge, close the issue (the block stays on it)
 ```
 
+**On a `-NoResolves` ship the last two steps are tooling since
+[#5122](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5122).** `guard-stale-paste-block` refuses a
+`ship-pr -NoResolves` run that can merge while the Asana-linked issue its branch is cut for carries no
+block for this round. So open the PR first (`open-pr -NoResolves`, or `ship-pr -NoMerge`), post the block,
+then ship. After the merge, the `asana-closed-message` workflow closes the issue as completed and posts
+the closed message. Measured on #5108: merged with no block, left open, and repaired by hand at the next
+session start.
+
 **Not before the PR** ([#2930](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2930)). The block says
 *"is now closed"* and names a release day, and neither is true while nobody has looked. `-Post` reads
 the pull requests in this repo that close **or reference** the issue, and refuses until one is open or

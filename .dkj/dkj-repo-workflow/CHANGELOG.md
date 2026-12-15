@@ -2,7 +2,61 @@
 
 ## [Unreleased]
 
-**17 / 25 minor entries** <!-- pending-tally -->
+**18 / 27 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5122-noresolves-ship-needs-golive-block · 20261215-111434Z
+
+An Asana-linked issue that ships with `-NoResolves` can no longer merge without its go-live block, and it
+no longer stays open after the merge (#5122). `guard-stale-paste-block` refuses a `ship-pr -NoResolves` run
+that can merge while the issue its branch is cut for has no block for this round, and names the way through:
+open the PR, post the block, ship again. After the merge, the `asana-closed-message` workflow's new
+`close-after-merge` job closes the issue as completed and posts the closed message itself. It leaves the
+issue open where another open pull request is still cut for it or no trusted block is on it, and the
+session check still names it then. A store takes the close by moving its scripts pin to this release and
+taking the template again.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The colleague who asked for the work hears the result on their Asana task the moment it merges, instead of
+whenever a developer notices the issue was left open.
+
+**Score:** 2
+
+#### Pull Request
+
+A -NoResolves ship of an Asana-linked issue needs its go-live block, and the merge closes it
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5145](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5145)
+
+---
+
+### DEPLOY: fix/5134-ratchet-runs-on-empty-seam · 20261215-104446Z
+
+The lint gate (`open-pr`, `ship-pr -GatesOnly`) and `live-preflight` now start the quality ratchet on every run, also when `Get-QualityRatchets` is empty or not defined at all. Dropping the last ratchet without a `-Drop -Reason` tombstone therefore fails those gates as it already failed the script itself (#5131). Previously it passed them silently. A repo that declares no ratchet pays about one second per gate run, and is still never failed for an older plugin copy that lacks the script.
+
+A consumer's maintainer only notices this when they drop their last ratchet without a tombstone, which is exactly the case that used to slip through. It prevents a failure that has not been seen in practice.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Quality ratchet: open-pr and live-preflight start the ratchet when the seam is empty
+
+Plugins: dkj-repo-workflow, dkj-specialists-shopify
+
+[PR #5148](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5148)
+
+---
 
 ### DEPLOY: feat/5143-shop-connector-standing-switch · 20261215-093758Z
 

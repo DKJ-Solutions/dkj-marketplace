@@ -524,6 +524,43 @@ try {
     Assert-True (Test-GateEvidence -RepoRoot $r15rooted -Gate 'lint') 'and records the lint pass rather than skipping the gate'
     $script:FixtureLintScript = $savedLintScript
 
+    # 15d-ratchet. THE QUALITY RATCHET RUNS ON AN EMPTY SEAM TOO (#5134). The last ratchet dropped without
+    # a -Drop -Reason tombstone (the seam emptied, or Get-QualityRatchets deleted) leaves a trunk baseline
+    # nothing reads any more, and only a run of check-quality-ratchet.ps1 judges it. The trunk here is a
+    # 'main' that holds the baseline; the branch carries it unchanged while the seam answers nothing.
+    $r15rat = New-GitFixture
+    Invoke-FixtureGit -Dir $r15rat 'branch' '-M' 'main'
+    New-Item -ItemType Directory -Path (Join-Path $r15rat 'q') -Force | Out-Null
+    Set-FixtureFile -Dir $r15rat -Name 'q\demo.json' -Content "{`n  `"schema`": 1,`n  `"check`": `"demo`",`n  `"files`": { `"a.liquid`": 3 }`n}`n"
+    Set-FixtureFile -Dir $r15rat -Name 'fixture-lint.ps1' -Content "exit 0`n"
+    Invoke-FixtureGit -Dir $r15rat 'add' '-A'
+    Invoke-FixtureGit -Dir $r15rat 'commit' '-qm' 'trunk baseline'
+    Invoke-FixtureGit -Dir $r15rat 'checkout' '-q' '-b' 'feat/x'
+    $script:FixtureLintScript = 'fixture-lint.ps1'
+    function Get-QualityRatchets { @() }
+    $ratEmptyOut = & { Invoke-WorkflowGates -RepoRoot $r15rat -SkipTests -Context 'test' -FailureConsequence 'x' 2>$null } 6>$null
+    Assert-True (-not [bool]($ratEmptyOut | Select-Object -Last 1)) 'an empty Get-QualityRatchets with an orphaned, untombstoned trunk baseline fails the gate (#5134)'
+    Remove-Item Function:\Get-QualityRatchets
+    $r15ratNoFn = New-GitFixture
+    Invoke-FixtureGit -Dir $r15ratNoFn 'branch' '-M' 'main'
+    New-Item -ItemType Directory -Path (Join-Path $r15ratNoFn 'q') -Force | Out-Null
+    Set-FixtureFile -Dir $r15ratNoFn -Name 'q\demo.json' -Content "{`n  `"schema`": 1,`n  `"check`": `"demo`",`n  `"files`": { `"a.liquid`": 3 }`n}`n"
+    Set-FixtureFile -Dir $r15ratNoFn -Name 'fixture-lint.ps1' -Content "exit 0`n"
+    Invoke-FixtureGit -Dir $r15ratNoFn 'add' '-A'
+    Invoke-FixtureGit -Dir $r15ratNoFn 'commit' '-qm' 'trunk baseline'
+    Invoke-FixtureGit -Dir $r15ratNoFn 'checkout' '-q' '-b' 'feat/x'
+    $ratNoFnOut = & { Invoke-WorkflowGates -RepoRoot $r15ratNoFn -SkipTests -Context 'test' -FailureConsequence 'x' 2>$null } 6>$null
+    Assert-True (-not [bool]($ratNoFnOut | Select-Object -Last 1)) 'the same with Get-QualityRatchets deleted outright: the seam is optional, and dropping the last ratchet is still judged'
+    # TOO TIGHT: a repo that declares nothing and holds no baseline still passes.
+    $r15ratNone = New-GitFixture
+    Set-FixtureFile -Dir $r15ratNone -Name 'fixture-lint.ps1' -Content "exit 0`n"
+    Assert-True (Invoke-WorkflowGates -RepoRoot $r15ratNone -SkipTests -Context 'test' -FailureConsequence 'x' 2>$null 6>$null) 'a repo that declares no ratchet and holds no baseline still passes the gate (TOO TIGHT guard)'
+    # The missing-script half is structural: gate-lib resolves the script beside itself, so it cannot be
+    # removed in a fixture. Pin the decision in the source instead: fail-closed only where declared.
+    $ratBlock = [regex]::Match((Get-Content -LiteralPath $LibPath -Raw), '(?s)\$invokeQualityRatchet = \{.*?Write-Host "lint gate: quality ratchet for').Value
+    Assert-True ($ratBlock -match '(?s)Test-Path -LiteralPath \$ratchetScript[^\r\n]*\r?\n\s*if \(-not \$declared\) \{ return \$true \}') 'a missing ratchet script is a silent true where no ratchet is declared (an older plugin copy)'
+    Assert-True ($ratBlock -notmatch '(?s)if \(-not \$declared\) \{ return \$true \}\s*\r?\n\s*\$ratchetScript') 'and the empty seam no longer returns before the script is looked for'
+
     # 15d-clock. THE LINT GATE PRINTS ITS OWN WALL-CLOCK (issue #1319). Without it a "the full gate
     # cost ~Ys" figure has a number for the test half ("all N suites passed in Xs") and nothing for
     # the lint half. Captured off the information stream (6>&1); the boolean the function returns
