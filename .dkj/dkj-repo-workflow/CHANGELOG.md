@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**11 / 15 minor entries** <!-- pending-tally -->
+**12 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5174-log-immutable · 20261215-211431Z
+
+A log in a life hub is now never changed once it lands: a correction or addition is a new log that links
+the first in `About`. A solved problem note keeps its original text, and the solution note links it. A
+log carries no last-edit time.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub owner notices it the first time a session solves a problem: the problem log stays as it was.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a log is immutable once it lands; a correction is a new log
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5179](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5179)
+
+---
 
 ### DEPLOY: fix/5185-sweep-decisions-not-now · 20261215-170942Z
 
