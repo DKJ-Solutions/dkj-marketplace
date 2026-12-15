@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**17 / 25 minor entries** <!-- pending-tally -->
+**17 / 26 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5134-ratchet-runs-on-empty-seam · 20261215-104446Z
+
+The lint gate (`open-pr`, `ship-pr -GatesOnly`) and `live-preflight` now start the quality ratchet on every run, also when `Get-QualityRatchets` is empty or not defined at all. Dropping the last ratchet without a `-Drop -Reason` tombstone therefore fails those gates as it already failed the script itself (#5131). Previously it passed them silently. A repo that declares no ratchet pays about one second per gate run, and is still never failed for an older plugin copy that lacks the script.
+
+A consumer's maintainer only notices this when they drop their last ratchet without a tombstone, which is exactly the case that used to slip through. It prevents a failure that has not been seen in practice.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Quality ratchet: open-pr and live-preflight start the ratchet when the seam is empty
+
+Plugins: dkj-repo-workflow, dkj-specialists-shopify
+
+[PR #5148](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5148)
+
+---
 
 ### DEPLOY: feat/5143-shop-connector-standing-switch · 20261215-093758Z
 
