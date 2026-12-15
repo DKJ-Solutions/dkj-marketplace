@@ -89,6 +89,15 @@ Assert-Equal '' $r.Out 'and says nothing'
 $r = Invoke-Hook '{"hook_event_name":"PreToolUse","tool_name":"mcp__claude_ai_Asana__update_tasks","tool_input":{"tasks":[{"task":"1","name":"renamed"}]}}'
 Assert-Equal '' $r.Out 'an update that completes nothing says nothing'
 
+$r = Invoke-Hook '{"hook_event_name":"PreToolUse","tool_name":"mcp__claude_ai_Asana__update_tasks","tool_input":{"tasks":[{"task":"1","name":"x"},{"task":"2","completed":true}]}}'
+Assert-True ((Get-Context $r.Out).additionalContext -match 'stays open') 'a batch where only one task is completed gets the context'
+
+$r = Invoke-Hook '{"hook_event_name":"PreToolUse","tool_name":"mcp__claude_ai_Asana__update_tasks","tool_input":{"tasks":[{"task":"1","completed":"truex"}]}}'
+Assert-Equal '' $r.Out 'a value that only starts with true says nothing'
+
+$r = Invoke-Hook '{"hook_event_name":"PreToolUse","tool_name":"mcp__claude_ai_Asana__update_tasks","tool_input":null}'
+Assert-Equal 0 $r.Code 'a null tool_input exits 0'
+Assert-Equal '' $r.Out 'and says nothing'
 $r = Invoke-Hook 'not json'
 Assert-Equal 0 $r.Code 'an unparseable payload exits 0'
 Assert-Equal '' $r.Out 'and says nothing'

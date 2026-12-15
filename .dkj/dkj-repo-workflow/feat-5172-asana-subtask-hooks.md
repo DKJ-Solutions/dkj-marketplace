@@ -1,4 +1,4 @@
-## feat/5172-asana-subtask-hooks
+﻿## feat/5172-asana-subtask-hooks
 
 > **Marks:** `- [ ]` open, `- [x]` done, `- [~]` dropped with the reason on the line. open-pr and
 > ship-pr refuse while any step is still open, and there is no `-Force`.
@@ -32,8 +32,8 @@ one script, `asana-subtask-context.ps1` in `dkj-repo-workflow-bwj`, registered P
 
 ### TEST
 
-- [x] `scripts/tests/asana-subtask-context.tests.ps1`: 28 passed -- the context on `get_tasks` and on a
-      completing `update_tasks`, silence on `get_task`, a reopen and a rename, a BOM-led payload, and the
+- [x] `scripts/tests/asana-subtask-context.tests.ps1`: 32 passed -- the context on `get_tasks` and on a
+      completing `update_tasks`, silence on `get_task`, a reopen, a rename, a value only starting with true and a null input; a batch with one completion, a BOM-led payload, and the
       matchers
 - [x] `guard-asana-mirror.tests.ps1` still green (86 passed) beside the new `hooks.json` entries
 

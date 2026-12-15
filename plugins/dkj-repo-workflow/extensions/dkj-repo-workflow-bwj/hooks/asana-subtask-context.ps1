@@ -52,7 +52,7 @@ if ($hookEvent -eq 'PostToolUse' -and $tool -match '__get_tasks$') {
     # completed:true anywhere in tool_input -- a single task or a batch. Re-serialised so the match does
     # not depend on how the harness spaced the JSON.
     $inputJson = if ($null -ne $payload.tool_input) { $payload.tool_input | ConvertTo-Json -Depth 20 -Compress } else { '' }
-    if ($inputJson -match '"completed":"?true') {
+    if ($inputJson -match '"completed":"?true"?[,}\]]') {
         $text = @(
             'ASANA SUBTASKS (asana-subtask-context, #5172): this call completes a task. Is every subtask of',
             'that task complete? A parent with an open subtask stays open. If you have not read its subtasks',
