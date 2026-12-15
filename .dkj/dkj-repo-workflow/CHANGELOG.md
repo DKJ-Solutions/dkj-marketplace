@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**12 / 19 minor entries** <!-- pending-tally -->
+**13 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5133-fresh-wake-waits · 20261215-082859Z
+
+A scheduled lifehub run (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`, `ai-radar`) that
+starts less than 15 minutes after the computer booted or woke now **waits** until it has been awake 15
+minutes and then takes its turn, instead of skipping it ([#5133](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5133)).
+A task missed during sleep fires right at the wake, so the skip stopped every scheduled run.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Every scheduled hub routine had stopped running since 8.14.0; this brings them back.
+
+**Score:** 3
+
+#### Pull Request
+
+A scheduled lifehub run waits out a fresh wake instead of skipping
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5136](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5136)
+
+---
 
 ### DEPLOY: feat/5131-ratchet-dropped-check · 20261215-082240Z
 
