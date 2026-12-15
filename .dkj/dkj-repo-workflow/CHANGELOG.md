@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**6 / 10 minor entries** <!-- pending-tally -->
+**7 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5177-born-after-close-comment · 20261215-160928Z
+
+A card that `report-issue` creates after its GitHub issue was already closed now gets the same
+closed line every other closed card gets, in the `InReview` section, instead of a comment each session
+worded on its own. One of those improvised comments said "is done:", a form no workflow posts
+([#5177](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5177)).
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Colleagues reading a BWJ Asana board no longer meet a comment wording they do not recognise on a
+late-created card.
+
+**Score:** 1
+
+#### Pull Request
+
+A card created after its issue closed gets the fixed closed message
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5180](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5180)
+
+---
 
 ### DEPLOY: feat/5175-log-heading · 20261215-160200Z
 
