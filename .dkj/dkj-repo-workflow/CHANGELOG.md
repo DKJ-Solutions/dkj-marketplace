@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**9 / 13 minor entries** <!-- pending-tally -->
+**10 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5184-plan-board-multi-home · 20261215-170554Z
+
+A task on an Asana plan board, such as a project's phase plan, now has a documented route when its work
+becomes an issue: a person adds it to the home board as well, and the session files the issue through
+`report-issue`, so the link line, the `created:` comment and the closed message reach it
+([#5184](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5184)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Whoever follows a plan-board task in Asana now sees its GitHub issue and its close on that task, once it
+is also added to the BUILD board.
+
+**Score:** 2
+
+#### Pull Request
+
+A plan-board task that becomes development work is multi-homed on the BUILD board
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5187](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5187)
+
+---
 
 ### DEPLOY: fix/5176-uncarded-bwj-close-guard · 20261215-163928Z
 
