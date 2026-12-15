@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Port the #5185 repair to the hub variant (#5186): a Not-now writes a dated line below the question, the
+next pass skips it until something moves, and a second Not-now re-parks the issue under what it waits on.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-issues-sweep-decisions`: step 1 skips a deferred or re-parked question, step 2 offers Re-park in place of a second Not now, step 3 writes the Not-now and Re-parked lines, step 4 reports both
+- [x] `obsidian-issues-sweep` step 4: a Not-now or Re-parked line is no decision line
 
 ### TEST
 
+- [x] Docs only, no script changed: read back against #5185's wording in `github-issues-sweep-decisions`; the hub has no comment author, so the forged-record guard is the report line (as step 4 of the hub sweep already does for decisions); the gates run in ship-pr
+
 ### DEPLOY: fix/5186-hub-decisions-not-now
 
-**Score:**
+`obsidian-issues-sweep-decisions` now writes a dated **Not now** line below a hub issue's question, skips
+that issue on the next pass until something moves, and on a second Not-now asks what the issue really
+waits on and re-parks it under that label or waits-on link, the hub's half of #5185
+([`obsidian-issues-sweep-decisions`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/obsidian-issues-sweep-decisions/SKILL.md), [#5186](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5186)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+An owner who answers the hub's open questions is no longer asked again about one they already deferred,
+and a question deferred twice moves to what it actually waits on.
+
+**Score:** 3
 
 #### Pull Request
 

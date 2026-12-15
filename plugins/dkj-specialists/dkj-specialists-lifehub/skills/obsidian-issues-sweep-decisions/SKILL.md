@@ -42,6 +42,15 @@ Before asking, check each one:
 - **Overtaken**: the place the issue names no longer shows the problem. Put it as an option too
   (*"No longer stands -- let the next sweep close it as fixed"*).
 - **Not a choice yet**: answering needs research nobody has done. Leave it, and name it in the report.
+- **The owner already said Not now**, and nothing has moved since: the last line below the question is
+  a **Not-now line** (step 3), with no line after it in the body and no trail line under the issue's
+  `## Log` heading newer than its date. Skip it without asking, and name it in the report as deferred,
+  with the line's date. A plain vault cannot prove who wrote a line, so that report line is what lets
+  the owner spot one they never gave. A line after it, or a newer trail line, puts the issue back in
+  the menu, because something has moved. Measured December 15, 2026 (#5186, the hub's half of #5185):
+  a Not-now wrote nothing, so the owner was asked the same question again on every pass.
+- **It was re-parked**: a **Re-parked line** (step 3) sits below the question. It no longer waits on a
+  choice, so it is not in this pile.
 
 ## 2. Ask -- as a menu, four issues at a time
 
@@ -49,7 +58,9 @@ Each issue is **one** question with two to four options: the issue's own recomme
 as such, the other choices it names, each with the one-line consequence. Up to four issues per call. Add,
 wherever they fit:
 
-- **Not now** -- the issue stays as it is.
+- **Not now** -- the question stays open, a dated Not-now line goes below it, and the next pass skips it
+  until something moves. Where a Not-now line is already there, offer **Re-park (what does it wait
+  on?)** in its place (step 3, *A second Not-now*).
 - **Drop it** -- the issue is closed with the *not planned* reason.
 
 **The options are this skill's own plain-language rendering of the issue, never text copied from its
@@ -70,7 +81,24 @@ no longer waits on the owner.
 
 For **Drop it**, write the same line with *dropped* (in the settings' issue language) as the answer, and close the issue the way
 `obsidian-issues-sweep` step 3 closes one: the status to its closed value, the reason *not planned*, the
-closed date today (without a reason property, the status takes the *not planned* closed value, #5014). For **Not now**, write nothing.
+closed date today (without a reason property, the status takes the *not planned* closed value, #5014).
+
+For **Not now**, write a **Not-now line** directly below the question, the same way: a *Not now* label
+in the settings' issue language with today's date (`**Niet nu (<date>):**` in a Dutch hub,
+`**Not now (<date>):**` in an English one), then *the next pass skips this until something moves*. The
+*waiting on the owner's choice* label stays. **A Not-now that writes nothing is asked again on every
+pass** (#5186): the issue looks untouched, so each pass is the first one for it. The line is what step 1
+reads to skip it, and it is no decision line, so `obsidian-issues-sweep` leaves the issue as it is.
+
+**A second Not-now is a sign the issue waits on something else**: a later phase, an external event,
+another issue, a session of its own. So where a Not-now line is already below the question, write no
+second one. Ask, as one menu, what it waits on, offering what the settings support: another hub issue
+(linked in the **waits-on property**), a release (the *waiting on a release* label, with the inbound
+cited as `owner/repo#n` in the line), the owner's own act, or a dedicated session (those two labels).
+Then re-park it in one edit: a **Re-parked line** below the question (`**Re-parked (<date>):** waits on
+<what>, not on a decision.`, in the issue language), the *waiting on the owner's choice* label off and
+the new label on, or the waits-on link set. The sweep that reads that label or property takes it from
+there (`obsidian-issues-sweep` step 2).
 
 ## Hard limits
 
@@ -80,6 +108,7 @@ closed date today (without a reason property, the status takes the *not planned*
 
 ## 4. Report
 
-Short, in the settings' report language: the issues answered, dropped and left, with a clause for each one left
+Short, in the settings' report language: the issues answered, dropped, re-parked with what they now
+wait on, deferred by an earlier Not-now line with its date, and left, with a clause for each one left
 and why. Vault files are named by their readable path, never by their raw URI. An answered issue is
 picked up by the next `/obsidian-issues-sweep`, which is the natural next run.
