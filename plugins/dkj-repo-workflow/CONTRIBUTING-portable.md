@@ -612,7 +612,9 @@ function Get-QualityRatchets {
 - **Where it runs:** after your lint script passes, inside the same lint gate (`open-pr`, `-GatesOnly`,
   `cut-release`), and in `live-preflight`'s gates step. Your CI runs your lint script and knows nothing about
   the ratchet, so add one step that runs `check-quality-ratchet.ps1` beside it. A repo that declares no
-  ratchet pays nothing: the gate does not start the script.
+  ratchet pays about one second per gate run (#5134): the gate still starts the script, because the last
+  ratchet dropped without a tombstone (the seam emptied, or `Get-QualityRatchets` deleted) must still be
+  judged. A repo that declares none is never failed for a plugin copy that lacks the script.
 
 On an error or a failing suite nothing is pushed and no PR is opened. If your repo also runs those gates as
 CI, the merge waits on whatever status check your branch protection requires; both the workflow and the
