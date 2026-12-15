@@ -50,6 +50,8 @@ A lifehub user notices it the first time a log is written and its trail line lan
 
 #### What makes this deploy extra special
 
+Nothing beyond the rename: an existing hub keeps working without a migration, so the user has nothing to act on.
+
 **Score:** N/A
 
 #### Pull Request
