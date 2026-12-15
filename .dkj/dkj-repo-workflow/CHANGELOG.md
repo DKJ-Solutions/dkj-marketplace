@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**16 / 23 minor entries** <!-- pending-tally -->
+**16 / 24 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5139-source-workflow-pins-main · 20261215-092342Z
+
+This repo's own `asana-closed-message` workflow now loads the shared scripts from `main` rather than the last release, so a `bwj` issue that gains its Asana link no longer fails parameter binding on the `linked` event. `move-scripts-pin` leaves a `main` pin alone in the plugin's source repo only, so a plugin update does not undo this.
+
+The failure was live: every run of that workflow that resolved to `linked` failed until now.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store's workflows are untouched: there `main` is still the fallback for an unread release, and `move-scripts-pin` still moves it to a release.
+
+**Score:** N/A
+
+#### Pull Request
+
+this repo's asana-closed-message workflow runs the trunk's scripts, not the last release's (#5139)
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5146](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5146)
+
+---
 
 ### DEPLOY: feat/5138-sessioncheck-auto-repair · 20261215-091055Z
 

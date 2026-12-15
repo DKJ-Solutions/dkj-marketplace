@@ -1031,7 +1031,11 @@ the extension, as the constitution requires of an installed one. **`dkj-repo-wor
 December 1, 2026, for its ticket chapter alone** ([#4665](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4665)):
 an issue concerning BWJ carries `bwj` (`Get-AsanaMirrorLabel`) and gets a card on BWJ's Asana board,
 `asana-closed-message` reports its close there, and `bwj-label-backstop` adds the label to the issues a
-pull request closes when it changes that extension. Its store chapters do not reach a repo with no store.
+pull request closes when it changes that extension. **This repo's copy of that workflow pins the
+shared scripts to `main`, not to a release** ([#5139](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5139)):
+#5074 holds the copy to the tree's template, so a release pin ran the last cut's script under a newer
+template, and v8.14.0's refused the `linked` event #5093 added. `move-scripts-pin` leaves a `main` pin
+alone in the source repo only. Its store chapters do not reach a repo with no store.
 The root `CLAUDE.md` imports it too. It had been `false` since October 1 (then `dkj-policy-bwj`). The three
 add-on teams are `false` since September 30, 2026 (Dave); from September 8 all six had been on, for
 validation. Before changing this, know:

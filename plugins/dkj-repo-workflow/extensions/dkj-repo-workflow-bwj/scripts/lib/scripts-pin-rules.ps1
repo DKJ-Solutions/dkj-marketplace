@@ -5,7 +5,8 @@
 
 .DESCRIPTION
     A placed workflow checks DKJ-Solutions/dkj-marketplace out at 'ref: <40-hex sha> # vX.Y.Z' (or a bare
-    tag 'vX.Y.Z', or 'main' where the release could not be read); its template carries
+    tag 'vX.Y.Z', or 'main' where the release could not be read, and always in the plugin's own source
+    repo, whose copy follows the tree's template and so must run the tree's script, #5139); its template carries
     'ref: @@SCRIPTS_REF@@'. closed-message-sessioncheck compares a placed copy with the pin taken out and
     reports a pin older than the plugin, and move-scripts-pin rewrites it. Both read this file, so the
     two cannot disagree on what a pin is.
