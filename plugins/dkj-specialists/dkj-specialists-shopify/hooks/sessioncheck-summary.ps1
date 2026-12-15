@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Wraps a session check's plain-text report in SessionStart JSON and adds a one-line [ERROR] count the
-    person sees (issue #4942; the errors are named, #5094). Also a library: Get-SessionErrorSummaryLine, for the dispatcher.
+    person sees (issue #4942; the errors are named, #5094, and grouped by finding, #5190). Also a library: Get-SessionErrorSummaryLine, for the dispatcher.
 
 .DESCRIPTION
     WHY THIS EXISTS. A SessionStart hook's plain stdout is additionalContext: the model sees it, the
@@ -54,6 +54,11 @@ function Get-SessionErrorSummaryLine {
     # NAMES THE ERRORS (#5094): the bare count made the person ask Claude what had failed. Each phrase is
     # the text after [ERROR], whitespace-collapsed and cut to 80 characters; at most 3 are shown, then
     # '+K more'. One line per plugin is all that is possible: each plugin's hook is its own process.
+    # GROUPS THE ERRORS THAT SHARE ONE FINDING (#5190): eight consumers behind the same release became
+    # eight phrases, each cut mid plugin list before it said what was wrong. A phrase shaped
+    # '<subject>: <finding>' is keyed on its finding, and two or more with the same finding are named
+    # once, with a count and their short subjects. For an (auto-repair) error the remedy after ' -- ' is
+    # left out of that key, because the session carries it out.
     param([string]$Text, [string]$Source = 'session check')
     if (-not $Text) { return '' }
     $found = @([regex]::Matches($Text, '(?m)^[ \t]*\[ERROR\][ \t]*(.*)$'))
@@ -66,9 +71,32 @@ function Get-SessionErrorSummaryLine {
         $t = ([string]$m.Groups[1].Value -replace '\s+', ' ').Trim()
         if ($t -cmatch '\(auto-repair\)$') { $auto += ($t -creplace '\s*\(auto-repair\)$', '') } else { $needYou += $t }
     }
-    $phrases = @()
-    foreach ($p in @(($needYou + $auto) | Select-Object -First 3)) {
+    $groups = [ordered]@{}
+    foreach ($e in @(@($needYou | ForEach-Object { @{ T = $_; A = $false } }) + @($auto | ForEach-Object { @{ T = $_; A = $true } }))) {
+        $t = [string]$e.T
+        $finding = $t; $subject = ''
+        $i = $t.IndexOf(': ')
+        if ($i -gt 0) { $subject = $t.Substring(0, $i); $finding = $t.Substring($i + 2) }
+        if ($e.A) { $j = $finding.IndexOf(' -- '); if ($j -gt 0) { $finding = $finding.Substring(0, $j) } }
+        $key = "$($e.A)|$finding"
+        if (-not $subject) { $key = "one|$($groups.Count)|$t" }
+        if (-not $groups.Contains($key)) { $groups[$key] = @{ Phrase = $t; Finding = $finding; Errors = 0; Subjects = New-Object System.Collections.ArrayList } }
+        $g = $groups[$key]; $g.Errors++
+        # The short subject: before ' -- ' and ' / ', then the last path segment (owner/repo -> repo).
+        $s = (($subject -split ' -- ')[0] -split ' / ')[0].Trim()
+        $s = ($s -split '/')[-1]
+        if ($s -and -not $g.Subjects.Contains($s)) { [void]$g.Subjects.Add($s) }
+    }
+    $phrases = @(); $covered = 0
+    foreach ($g in @($groups.Values | Select-Object -First 3)) {
+        $covered += $g.Errors
+        if ($g.Errors -eq 1) { $p = $g.Phrase } else { $p = $g.Finding }
         if ($p.Length -gt 80) { $p = $p.Substring(0, 77).TrimEnd() + '...' }
+        if ($g.Errors -gt 1) {
+            $names = @($g.Subjects | Select-Object -First 3)
+            if ($g.Subjects.Count -gt 3) { $names += "+$($g.Subjects.Count - 3) more" }
+            $p += " ($($g.Errors)x: " + ($names -join ', ') + ')'
+        }
         if ($p) { $phrases += $p }
     }
     $noun = $(if ($n -eq 1) { 'error' } else { 'errors' })
@@ -76,7 +104,7 @@ function Get-SessionErrorSummaryLine {
     if ($auto.Count -eq $n) { $line += ', all to be repaired by Claude in its first turn' }
     elseif ($auto.Count -gt 0) { $line += ", $($auto.Count) of them to be repaired by Claude in its first turn" }
     if ($phrases.Count -gt 0) { $line += ' -- ' + ($phrases -join '; ') }
-    if ($n -gt 3) { $line += "; +$($n - 3) more -- ask Claude for the rest" }
+    if ($n -gt $covered) { $line += "; +$($n - $covered) more -- ask Claude for the rest" }
     return $line
 }
 
