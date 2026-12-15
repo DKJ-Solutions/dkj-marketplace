@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**3 / 5 minor entries** <!-- pending-tally -->
+**4 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5161-owner-word-takeover · 20261215-143528Z
+
+An owner who names an issue can now claim it when a branch for it, written by another account, sits on
+origin with no claim marker: `claim-issue.ps1 <n> -Tag -TakeOver -OwnerWord "<who, when>"` resumes it
+and records the word in the handover comment. If a pull request is open on that branch, the claim goes
+through but the work continues on a new branch. A sweep never passes it on its own choice. The plain
+claim's refusal no longer says somebody is working the issue when no claim stands (#5161).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+An owner's "take this issue" no longer stalls on a co-owner's or a second account's leftover branch
+until its PR merges.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue: let an owner who names an issue take over a marker-less branch another account wrote
+
+Plugins: dkj-repo-workflow
+
+[PR #5168](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5168)
+
+---
 
 ### DEPLOY: feat/5163-decision-ruling-line · 20261215-141127Z
 
