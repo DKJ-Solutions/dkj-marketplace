@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**3 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5163-decision-ruling-line · 20261215-141127Z
+
+A session that takes a reversible choice itself now reports it in one fixed line, `Chose: <what> -- <why> -- <cost if wrong>` (`Gekozen: ...` in Dutch), described beside the **Decisions** field of the working profile and in Chris's manual. `measure-decision-stops` counts those lines next to the `AskUserQuestion` stops and prints taken vs. asked, so whether a decision dial pays off (#4005) can be reopened on data. Which choices a session may take is unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Decisions: a fixed line for a reversible choice a session takes itself
+
+Plugins: dkj-repo-workflow, dkj-specialists-alpha
+
+[PR #5165](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5165)
+
+---
 
 ### DEPLOY: feat/5155-auto-repair-tail-fold-and-contract · 20261215-134326Z
 
