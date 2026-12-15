@@ -20,19 +20,31 @@
 
 ### PLAN
 
+Step 2 of #5155 (step 1 shipped in #5159). I walked every remaining check that emits `[ERROR]` and decided, per kind of error, whether the repair is mechanical and runs inside a procedure that already exists (#5138):
+
+- **Tail added.** `check-unfolded-entry`: the trunk carries an unfolded entry, so run the fold (the bounded trunk exception). `check-script-contract`: the workflow folder is still under its old name (Part 1 of `adopt-dkj-repo-workflow`, one `git mv`); the branch-prefix table differs, or `Get-TriageLabels` lags behind (in both cases, replace with the blueprint record).
+- **No tail, because each needs a judgement.** always-on over budget (what to cut); claude-home gone, unparseable or polluted (read the snapshot first); git-identity mismatch (which account is right); companion-plugin missing (enable the companion, or disable the plugin); consumer-prose retired name or inverted supremacy (rewrite the prose as a pointer); script-contract with the folder missing (`/adopt-dkj-repo-workflow` is operator-typed), a lib or function missing, or no repo root.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] End the four mechanical [ERROR] lines in `(auto-repair)`, in both copies of `check-unfolded-entry.ps1` and `check-script-contract.ps1`.
+- [x] Pin the tail on each of the four lines in the suites that already build those failures.
 
 ### TEST
 
+- [x] No suite pinned any of the four lines verbatim (grep over `*.tests.ps1`), so nothing breaks. New asserts in `unfolded-entry-gate`, `script-contract` and `script-contract-tables` hold the tail; ship-pr's gate runs them.
+
 ### DEPLOY: feat/5155-auto-repair-tail-fold-and-contract
 
-**Score:**
+Four more session-check errors no longer wait on the person. They now end in `(auto-repair)`, so per the constitution's rule (#5138) the session repairs them in its first turn: an unfolded changelog entry on the trunk (`unfolded-entry-sessioncheck`, which runs the fold), and three `script-contract-sessioncheck` errors (the workflow folder under its old name, a branch-prefix table that differs from the shared one, and a `Get-TriageLabels` that lags behind the canonical set), each repaired by an existing adopt step or a blueprint record. Errors whose repair needs a judgement keep no tail (#5155, second step).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A skipped fold or a stale seam lib used to sit at session start until the person read it and acted on it. Now the session carries out the repair itself, before the first assignment.
+
+**Score:** 2
 
 #### Pull Request
 

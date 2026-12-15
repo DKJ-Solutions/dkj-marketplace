@@ -42,6 +42,7 @@ try {
     $r = Invoke-PluginCheck @('-ConsumerPathOverride', $c)
     Assert-Equal 1 $r.Code 'a differing table: exit-code 1'
     Assert-Match "\[ERROR\].*$tableLine" $r.Out 'a differing table: reported as [ERROR]'
+    Assert-Match "(?m)\[ERROR\].*$tableLine.*\(auto-repair\)\r?$" $r.Out 'a differing table: the line ends in the (auto-repair) tail (#5155)'
     Assert-Match 'missing or different: docs' $r.Out 'a differing table: names the source prefix whose label differs'
     Assert-Match 'prefixes the source does not have: data' $r.Out 'a differing table: names the extra prefix'
     Assert-Match 'Repair: replace the prefix table' $r.Out 'a differing table: and the repair'
@@ -181,6 +182,7 @@ function Get-BranchTypes { return @('Feat', 'Fix', 'Docs', 'Chore') }
     Assert-Match "$triageErr.*awaiting-decision-dev" $r.Out 'a stale copy: names awaiting-decision-dev among the missing'
     Assert-NotMatch "$triageErr[^\r\n]*needs-decision" $r.Out 'a stale copy: never echoes its own retired names'
     Assert-Match "$triageErr.*Repair: replace the function" $r.Out 'a stale copy: and the repair'
+    Assert-Match "(?m)\[ERROR\].*$triageErr.*\(auto-repair\)\r?$" $r.Out 'a stale copy: the line ends in the (auto-repair) tail (#5155)'
 
     # A superset in its own colours is the consumer's own: silent.
     # Built on this repo's own $script:TriageLabels, which $withoutFn keeps, recoloured and with one extra.

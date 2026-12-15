@@ -501,7 +501,7 @@ if ($foundWorkflowFolder) {
     Write-Failure ("the workflow folder is still at its older name '$legacyWorkflowFolder/', which the shared " +
         "scripts no longer read since #4209 -- they read '$currentWorkflowFolder/' only, so the branch " +
         "documents, the changelog and the release roots are invisible to them. Part 1 of the " +
-        "'adopt-dkj-repo-workflow' skill moves it in one git mv and repoints the seam paths; commit that on a branch.")
+        "'adopt-dkj-repo-workflow' skill moves it in one git mv and repoints the seam paths; commit that on a branch. (auto-repair)")
 } else {
     Write-Failure ("the workflow folder '$currentWorkflowFolder/' does not exist in this repo -- the " +
         "changelog, the release roots and the branch documents live there, and the shared scripts read " +
@@ -803,7 +803,7 @@ foreach ($libRel in $contractLibs) {
                 "This is a defect, not a local choice (#3886). Repair: replace the prefix table and the Get-BranchInfo, Test-BranchName and " +
                 "Get-BranchTypes functions in that file with the text of those three records in the plugin's blueprint " +
                 "(blueprint/config-blueprint.json; adopt-config places a record only where its function is absent, so it will not overwrite yours), " +
-                "and fold any pending changelog entry under a type the shared table does not have before you switch.")
+                "and fold any pending changelog entry under a type the shared table does not have before you switch. (auto-repair)")
         } elseif (-not $mine.Enumerated) {
             Write-Info ("the branch-prefix table in $libRel agrees with the source's for the source's prefixes, but its own prefix set could " +
                 "not be listed -- it keeps no `$script:BranchPrefixTable -- so a prefix the source does not have would go unseen. Nothing is claimed beyond that.")
@@ -828,7 +828,7 @@ foreach ($libRel in $contractLibs) {
                     "adopt-triage-labels and its session check read it and prescribe this repo's stale names, while the sweeps park with the canonical ones (#3960). " +
                     "Repair: replace the function with the text of its record in the plugin's blueprint (blueprint/config-blueprint.json; adopt-config " +
                     "places a record only where its function is absent, so it will not overwrite yours), or delete it and let the built-in fallback answer. " +
-                    "Labels of your own beside the canonical ones, and your own colours and descriptions, are fine and stay.")
+                    "Labels of your own beside the canonical ones, and your own colours and descriptions, are fine and stay. (auto-repair)")
             } else {
                 Write-Ok "Get-TriageLabels in $libRel carries every canonical triage label."
             }
