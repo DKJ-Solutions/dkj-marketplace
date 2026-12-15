@@ -107,6 +107,13 @@ parameters is the [`github-issues-sweep`](../github-issues-sweep/SKILL.md) skill
   that never ran `-Tag` leaves only its branch. There the check is **who wrote the branch**: exactly one
   branch on origin, and every commit on it off the trunk authored under one of this checkout's names.
   One foreign author refuses, and so does an author list that could not be read.
+- **`-OwnerWord "<who, when or where>"`** (with `-TakeOver`; refused without it, and when empty) -- a
+  **person named this issue** and gave the word ([#5161](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5161)),
+  e.g. `-OwnerWord "DaveKJohn, 2026-12-15 in chat"`. It changes one thing: the marker-less, one-branch resume no
+  longer refuses on a branch another account wrote (`foreign-author`); the comment records the word. Unread
+  authors, several branches, another tag's live marker and a closed issue refuse as before. If a pull request is
+  open on that branch, the claim goes through but the output says so and does **not** print the checkout:
+  continue on a new branch. Never passed on a sweep's own choice from `-Candidates`.
 - **`-ApprovedBy "<who, when or where>"`** (default route only) -- a takeover a **person approved**
   (#4344), e.g. `-ApprovedBy "maikel-bwj, 2026-11-20 in chat"`. It turns the one refusal "somebody else holds
   it" (a foreign assignee or a co-assignment) into a takeover that **removes the previous assignee in the same

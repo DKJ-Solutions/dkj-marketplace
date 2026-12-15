@@ -116,6 +116,16 @@
     on that branch off the trunk is authored under one of this checkout's names (issue #2394). "This
     same account" also covers the accounts declared in DKJ_OWN_ACCOUNTS -- see Get-OwnAccountNames.
 
+.PARAMETER OwnerWord
+    With -TakeOver (#5161): the record of a PERSON's word that this issue is theirs to take, who and when or
+    where, e.g. "DaveKJohn, 2026-12-15 in chat". Passed only when a person explicitly named the issue, never
+    as a sweep's own choice from -Candidates. It only qualifies -TakeOver (refused without it, and when
+    empty) and changes one thing: an untagged issue with exactly one branch on origin is resumed although
+    some commits on it were written by another account, and the handover comment records the word and any
+    open pull request on that branch. Unread authors, several branches, another tag's live marker and a
+    closed issue refuse as before. It records the talk and does not replace it. When a pull request is
+    open on the branch the claim still goes through, but the next step is a NEW branch, not a push onto it.
+
 .PARAMETER ApprovedBy
     A takeover a PERSON approved (issue #4344): who approved it and when or where, e.g.
     "maikel-bwj, 2026-11-20 in chat". Default route only (refused beside -Tag, -Verify, -Release, -TakeOver,
@@ -244,6 +254,9 @@
     ./scripts/task/claim-issue.ps1 1234 -Tag -TakeOver -Parked
 
 .EXAMPLE
+    ./scripts/task/claim-issue.ps1 1234 -Tag -TakeOver -OwnerWord "DaveKJohn, 2026-12-15 in chat"
+
+.EXAMPLE
     ./scripts/task/claim-issue.ps1 -Tag -ReleaseAll -Apply
 #>
 [CmdletBinding(DefaultParameterSetName = 'Issue')]
@@ -260,6 +273,7 @@ param(
     [Parameter(ParameterSetName = 'Issue')][string]$Decider = '',
     [Parameter(ParameterSetName = 'Issue')][switch]$StillChangesCode,
     [Parameter(ParameterSetName = 'Issue')][string]$ApprovedBy = '',
+    [Parameter(ParameterSetName = 'Issue')][string]$OwnerWord = '',
     [Parameter(Mandatory = $true, ParameterSetName = 'Candidates')][switch]$Candidates,
     [Parameter(ParameterSetName = 'Candidates')]
     [Parameter(ParameterSetName = 'Issue')][string[]]$SkipLabel = @(),
@@ -423,6 +437,20 @@ if (-not $Candidates -and -not $ReleaseAll) {
             Write-Host '[ERROR] -ApprovedBy only belongs to the default (assignee) claim -- nothing was read or written.' -ForegroundColor Red
             Write-Host '        It takes over an issue another ACCOUNT holds, on a person''s approval (#4344). The tag modes' -ForegroundColor Red
             Write-Host '        have their own -TakeOver, which moves this account''s own claim between machines.' -ForegroundColor Red
+            exit 1
+        }
+    }
+    # -OwnerWord ONLY QUALIFIES -TakeOver (#5161): it is the person's word behind a branch written by another
+    # account. An empty one is the flag without the word it records.
+    if ($PSBoundParameters.ContainsKey('OwnerWord')) {
+        if (-not $OwnerWord.Trim()) {
+            Write-Host '[ERROR] -OwnerWord needs the record of the word (who gave it, and when or where) -- nothing was read or written.' -ForegroundColor Red
+            Write-Host '        claim-issue.ps1 <n> -Tag -TakeOver -OwnerWord "DaveKJohn, 2026-12-15 in chat"' -ForegroundColor Red
+            exit 1
+        }
+        if (-not $TakeOver) {
+            Write-Host '[ERROR] -OwnerWord only qualifies -TakeOver -- nothing was read or written.' -ForegroundColor Red
+            Write-Host '        It lets a take-over resume an untagged branch written by another account, on a person''s word (#5161).' -ForegroundColor Red
             exit 1
         }
     }
@@ -1390,6 +1418,8 @@ function Write-PullRequestRefusal {
 $takeOverFrom = @()
 $takeOverAuthors = @()
 $takeOverBranch = ''
+$takeOverOwnerWord = ''
+$takeOverOpenPull = 0
 if ($Tag) {
     $claimRecords = @(Get-ClaimRecords -Json $viewJson -Marker $Marker)
     $tagVerdict = Get-TagClaimVerdict -Tag $claimTag.Tag -State ([string]$facts.state) -Records $claimRecords -Url ([string]$facts.url)
@@ -1522,7 +1552,7 @@ if ($Tag) {
         $takeSelfEmails = @(Get-GitUserEmail -RepoRoot $repoRoot)
         $take = Get-TakeOverVerdict -Tag $claimTag.Tag -State ([string]$facts.state) -Records $claimRecords -Url ([string]$facts.url) -Branches $issueBranches `
                                     -OwnAccounts $ownAccounts -SelfNames $takeSelfNames -BranchAuthors $branchAuthors -SelfEmails $takeSelfEmails `
-                                    -Parked:$Parked -Labels @(@($facts.labels) | ForEach-Object { [string]$_.name })
+                                    -Parked:$Parked -Labels @(@($facts.labels) | ForEach-Object { [string]$_.name }) -OwnerWord $OwnerWord
         $holderText = Format-ForConsole -Text (@($take.Holders) -join ', ')
         switch ($take.Code) {
             'free' {
@@ -1541,16 +1571,37 @@ if ($Tag) {
                 Write-Host '          Those are not this checkout''s names. If they are YOUR other accounts, declare them --' -ForegroundColor Red
                 Write-Host '          DKJ_OWN_ACCOUNTS=<login>,<login> in the env block of your own ~/.claude/settings.json --' -ForegroundColor Red
                 Write-Host '          and run this again. If they are a colleague''s, ask them: that is a conversation.' -ForegroundColor Red
+                Write-Host "          Or, where a person named this issue and gave the word: claim-issue.ps1 $number -Tag -TakeOver -OwnerWord `"<who, when>`"" -ForegroundColor Red
                 Write-Host "          $($facts.url)" -ForegroundColor Red
                 exit 1
             }
-            'take-untagged' {
+            { $_ -in @('take-untagged', 'take-untagged-owner') } {
                 $branchText = Format-ForConsole -Text $take.Branch
+                $ownerTake = $take.Code -eq 'take-untagged-owner'
                 if ($DryRun) {
-                    Write-Host "[DRY RUN] would resume #$number on $branchText (untagged; commits by $(Format-ForConsole -Text (@($take.Authors) -join ', '))) under $($claimTag.Tag). Nothing was written." -ForegroundColor Yellow
+                    $dryWord = if ($ownerTake) { " on the owner's word ($(Format-ForConsole -Text $OwnerWord.Trim()); foreign: $(Format-ForConsole -Text (@($take.Foreign) -join ', ')))" } else { '' }
+                    Write-Host "[DRY RUN] would resume #$number on $branchText (untagged; commits by $(Format-ForConsole -Text (@($take.Authors) -join ', ')))$dryWord under $($claimTag.Tag). Nothing was written." -ForegroundColor Yellow
                     exit 0
                 }
-                Write-Host "  [take-over] $branchText carries no marker and every commit on it is yours; claiming under $($claimTag.Tag)." -ForegroundColor Yellow
+                if ($ownerTake) {
+                    Write-Host "  [take-over] $branchText carries no marker; it has commits by $(Format-ForConsole -Text (@($take.Foreign) -join ', ')), taken over on the owner's word: $(Format-ForConsole -Text $OwnerWord.Trim()) (#5161); claiming under $($claimTag.Tag)." -ForegroundColor Yellow
+                    $takeOverOwnerWord = $OwnerWord.Trim()
+                    # AN OPEN PULL REQUEST HOLDS THE BRANCH: the claim goes through, but work is not pushed onto it.
+                    $prLook = Invoke-NativeCapture -FilePath 'gh' -Arguments (@('pr', 'list') + $repoArgs + @('--head', [string]$take.Branch, '--state', 'open', '--json', 'number', '--limit', '1')) -Utf8 -DiscardStderr `
+                                                   -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+                    if (-not $prLook -or -not (Test-NativeExitMeasured -Capture $prLook) -or $prLook.ExitCode -ne 0) {
+                        Write-Host "  [pull request lookup skipped] the open pull requests on $branchText could not be read; treated as none." -ForegroundColor DarkGray
+                    } else {
+                        try {
+                            $prRows = @((@($prLook.Output) -join "`n") | ConvertFrom-Json)
+                            if ($prRows.Count -gt 0 -and $prRows[0].PSObject.Properties['number']) { $takeOverOpenPull = [int]$prRows[0].number }
+                        } catch {
+                            Write-Host "  [pull request lookup skipped] the answer about open pull requests on $branchText could not be parsed; treated as none." -ForegroundColor DarkGray
+                        }
+                    }
+                } else {
+                    Write-Host "  [take-over] $branchText carries no marker and every commit on it is yours; claiming under $($claimTag.Tag)." -ForegroundColor Yellow
+                }
                 $takeOverAuthors = @($take.Authors)
                 $takeOverBranch = [string]$take.Branch
                 $tagVerdict = [pscustomobject]@{ Action = 'claim'; Code = 'free'; Holders = @() }
@@ -1652,9 +1703,11 @@ if ($Tag) {
             $unmarked = @(Get-IssueBranchNames -Text (@($freeHeads.Output) -join "`n") -Issue ([int]$number))
             if ($unmarked.Count -gt 0) {
                 Write-Host "[REFUSED] #$number carries no claim marker, but $(Format-ForConsole -Text ($unmarked -join ', ')) is on origin -- nothing was claimed." -ForegroundColor Red
-                Write-Host '          Somebody is working it without a marker, possibly another session under this same account.' -ForegroundColor Red
+                Write-Host '          No claim stands on the issue, and a branch for it from earlier work is on origin: it may be' -ForegroundColor Red
+                Write-Host '          mid-flight, or a step of it already shipped.' -ForegroundColor Red
                 Write-Host '          Read that branch first. Take the next free number, or, where the branch is your own' -ForegroundColor Red
                 Write-Host "          work to resume, hand it over deliberately: claim-issue.ps1 $number -Tag -TakeOver" -ForegroundColor Red
+                Write-Host "          Where a person named this issue and the branch is someone else's: claim-issue.ps1 $number -Tag -TakeOver -OwnerWord `"<who, when>`"" -ForegroundColor Red
                 Write-Host "          $($facts.url)" -ForegroundColor Red
                 exit 1
             }
@@ -2373,7 +2426,7 @@ if ($Tag) {
     if ($takeOverBranch) {
         # THE RECORD A PERSON READS, written after the claim is settled so it never announces a handover
         # the race read-back went on to reverse. Its failure is a warning: the claim is the marker.
-        $note = Format-HandoverComment -OldTags $takeOverFrom -NewTag $claimTag.Tag -Branch $takeOverBranch -Issue ([int]$number) -Authors $takeOverAuthors
+        $note = Format-HandoverComment -OldTags $takeOverFrom -NewTag $claimTag.Tag -Branch $takeOverBranch -Issue ([int]$number) -Authors $takeOverAuthors -OwnerWord $takeOverOwnerWord -OpenPull $takeOverOpenPull
         $posted = Invoke-NativeCapture -FilePath 'gh' -Arguments (@('issue', 'comment', $number) + $repoArgs + @('--body', $note)) -Utf8 `
                                        -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
         if (-not $posted -or -not (Test-NativeExitMeasured -Capture $posted) -or $posted.ExitCode -ne 0) {
@@ -2381,7 +2434,11 @@ if ($Tag) {
         }
         $fromText = if ($takeOverFrom.Count -gt 0) { $takeOverFrom -join ', ' } else { "an untagged branch by $($takeOverAuthors -join ', ')" }
         Write-Host "     Taken over from $(Format-ForConsole -Text $fromText). Resume the work where it is:" -ForegroundColor Green
-        Write-Host "       git fetch origin; git checkout $(Format-ForConsole -Text $takeOverBranch)" -ForegroundColor Green
+        if ($takeOverOpenPull -gt 0) {
+            Write-Host "     PR #$takeOverOpenPull holds that branch -- do not push onto it. Continue on a NEW branch (new-branch)." -ForegroundColor Yellow
+        } else {
+            Write-Host "       git fetch origin; git checkout $(Format-ForConsole -Text $takeOverBranch)" -ForegroundColor Green
+        }
         Write-Host "     $($facts.url)"
         exit 0
     }

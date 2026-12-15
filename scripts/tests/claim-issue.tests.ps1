@@ -2027,6 +2027,38 @@ Assert-True ($v.Code -eq 'closed') 'a closed issue is refused on its own code'
 $v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @($rival) -Url 'https://github.com/o/r/pull/2338' -Branches @('fix/2338-x')
 Assert-True ($v.Code -eq 'pull-request') 'a pull request''s number passes through on its own code, not as a take-over (#2609)'
 
+# -OwnerWord (#5161): a person's word turns a foreign-author refusal on an untagged branch into a take, and nothing else.
+$ow = 'DaveKJohn, 2026-12-15 in chat'
+function Get-OwnerVerdict { param([hashtable]$Over = @{}) $a = @{ Tag = 'DAVE/davekokbwj'; State = 'OPEN'; Records = @(); Branches = @('fix/5155-x'); SelfNames = @('DaveKJohn'); BranchAuthors = @('davekokbwj'); OwnerWord = '' }; foreach ($k in $Over.Keys) { $a[$k] = $Over[$k] }; Get-TakeOverVerdict @a }
+$v = Get-OwnerVerdict @{ OwnerWord = $ow }
+Assert-True ($v.Code -eq 'take-untagged-owner' -and @($v.Foreign) -contains 'davekokbwj' -and $v.Branch -eq 'fix/5155-x') 'owner word: foreign authors on the one untagged branch are taken, Foreign filled (#5161)'
+$v = Get-OwnerVerdict
+Assert-True ($v.Code -eq 'foreign-author') 'owner word: the same foreign authors without it still refuse'
+$v = Get-OwnerVerdict @{ OwnerWord = '   ' }
+Assert-True ($v.Code -eq 'foreign-author') 'owner word: a blank word is no word'
+$v = Get-OwnerVerdict @{ OwnerWord = $ow; SelfNames = @('davekokbwj') }
+Assert-True ($v.Code -eq 'take-untagged') 'owner word: all authors self stays take-untagged, the word is harmless'
+$v = Get-OwnerVerdict @{ OwnerWord = $ow; BranchAuthors = @() }
+Assert-True ($v.Code -eq 'unknown-author') 'owner word: unread authors still refuse, the handover must name who wrote it'
+$v = Get-OwnerVerdict @{ OwnerWord = $ow; Branches = @('fix/5155-a', 'feat/5155-b') }
+Assert-True ($v.Code -eq 'ambiguous-branch') 'owner word: several branches still refuse'
+$v = Get-OwnerVerdict @{ OwnerWord = $ow; Branches = @() }
+Assert-True ($v.Code -eq 'free') 'owner word: no branch still says there is nothing to take over'
+$v = Get-OwnerVerdict @{ OwnerWord = $ow; State = 'CLOSED' }
+Assert-True ($v.Code -eq 'closed') 'owner word: a closed issue stays refused'
+$v = Get-OwnerVerdict @{ OwnerWord = $ow; Records = @($colleague) }
+Assert-True ($v.Code -eq 'foreign-account') 'owner word: another account''s live marker stays refused'
+$v = Get-OwnerVerdict @{ OwnerWord = $ow; Records = @($colleague); Labels = @('feature') }
+Assert-True ($v.Code -eq 'foreign-account' -and $v.Code -notmatch 'take') 'owner word: not a way around a live co-owner claim without -Parked'
+$noteW = Format-HandoverComment -OldTags @() -NewTag 'DAVE/davekokbwj' -Branch 'fix/5155-x' -Issue 5155 -Authors @('davekokbwj') -OwnerWord $ow -OpenPull 5159
+Assert-True ($noteW -match [regex]::Escape("Taken over on the owner's word: $ow.") -and $noteW -match 'PR #5159') 'the untagged handover names the owner''s word and the open pull request'
+$noteP = Format-HandoverComment -OldTags @() -NewTag 'DAVE/davekokbwj' -Branch 'fix/5155-x' -Issue 5155 -Authors @('davekokbwj')
+Assert-True ($noteP -notmatch 'owner''s word' -and $noteP -notmatch 'PR #' -and $noteW.StartsWith($noteP)) 'without the word and the pull request the untagged handover is unchanged'
+$out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -OwnerWord 'x, today' 2>&1 | Out-String
+Assert-True ($LASTEXITCODE -eq 1 -and $out -match '-OwnerWord only qualifies -TakeOver' -and $out -match 'nothing was read or written') 'run: -OwnerWord without -TakeOver refuses before anything is read'
+$out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -TakeOver -OwnerWord '   ' 2>&1 | Out-String
+Assert-True ($LASTEXITCODE -eq 1 -and $out -match '-OwnerWord needs the record of the word' -and $out -match 'nothing was read or written') 'run: an empty -OwnerWord refuses before anything is read'
+
 $note = Format-HandoverComment -OldTags @('DESKTOP-X/davekokbwj') -NewTag 'DAVE/davekokbwj' -Branch 'fix/2338-x' -Issue 2338
 Assert-True ($note -match 'DESKTOP-X/davekokbwj' -and $note -match 'DAVE/davekokbwj' -and $note -match 'fix/2338-x' -and $note -match '2338 -Tag -Verify') `
     'the handover comment names the old tag, the new tag, the branch and the verify line'
