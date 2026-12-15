@@ -605,7 +605,10 @@ function Get-QualityRatchets {
   checkout with the trunk fetched (`fetch-depth: 0`). **Moving a `Baseline` path is not a way round it**
   (#5129): where the trunk has no file at the new path, the baseline is held against the trunk file it moved
   from (found by its `"check"` name, wherever that file stands). A new baseline beside a trunk baseline whose
-  check name no ratchet carries any more (a check moved *and* renamed) needs a `-Raise -Reason` of its own.
+  check name no ratchet carries any more (a check moved *and* renamed) needs a `-Raise -Reason` of its own. **Dropping a ratchet is not a way round it either**
+  (#5131): removing an entry from `Get-QualityRatchets` fails the gate unless its baseline stays as a tombstone
+  carrying `"dropped": "<reason>"`, which `-Drop -Reason '<why>'` writes from the trunk's copy and prints for
+  the PR body (removing the last ratchet included, and it costs one `git grep` per run).
 - **Where it runs:** after your lint script passes, inside the same lint gate (`open-pr`, `-GatesOnly`,
   `cut-release`), and in `live-preflight`'s gates step. Your CI runs your lint script and knows nothing about
   the ratchet, so add one step that runs `check-quality-ratchet.ps1` beside it. A repo that declares no

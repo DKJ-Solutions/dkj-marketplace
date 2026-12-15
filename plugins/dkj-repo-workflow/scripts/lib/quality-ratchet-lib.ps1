@@ -66,6 +66,21 @@
     path: reading data is enough, and running the trunk's code inside the gate adds risk without telling
     us anything the data cannot.
 
+    A DROPPED RATCHET NEEDS A REASON (issue #5131). The gate judges only the ratchets the branch declares,
+    so a PR that removed an entry from Get-QualityRatchets dropped the check and the trunk's baseline for it
+    was simply no longer read -- no raised ceiling, no moved path, nothing in the diff saying why; removing
+    the LAST entry made the script print [SKIP]. So the baseline of a dropped ratchet is not deleted: it is
+    rewritten as a TOMBSTONE, the trunk's file with "dropped": "<the reason>" between "check"/"raised" and
+    "files", which `check-quality-ratchet.ps1 -Drop -Reason '<why>'` writes. The gate holds every ORPHAN (a
+    trunk baseline no ratchet on the branch carries by check name, Get-RatchetOrphans) to that bar
+    (Get-RatchetDroppedVerdict): the trunk's copy already a tombstone is 'retired' (an accepted drop, kept
+    or deleted on the branch alike); a branch file at the orphan's path with the same check name and a
+    "dropped" reason the trunk's copy does not carry is 'dropped' (passes, the reason printed); anything
+    else is 'unrecorded' and fails. The reason is not proof of a good reason; it makes the loss of the check
+    a line in the diff a reviewer can argue with, the bar a raise meets. A tombstone is never a live
+    baseline: a declared ratchet whose own file carries "dropped" is an error until it is recorded again.
+    One git grep per run reads the trunk's baselines for this, also where no ratchet is declared.
+
     THE RULES, and which direction each protects:
       - A file above its baseline (or a file absent from it, with any count) is a RISE, and a rise fails.
       - A file below its baseline is a FALL. It passes and the report invites lowering the baseline, so the
@@ -195,6 +210,7 @@ function Read-RatchetBaseline {
                          that is not a whole number). An unreadable baseline is never overwritten by a
                          record: it is the only memory of where the repo has been.
           - Raised     : the "raised" reason a -Raise wrote, '' when there is none (#5125)
+          - Dropped    : the "dropped" reason of a tombstone, '' when there is none (#5131)
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Path,
@@ -209,13 +225,14 @@ function ConvertFrom-RatchetBaselineText {
     <#
         Parse a baseline file's TEXT -- the working copy's, or a git ref's (#5125). Returns the shape
         Read-RatchetBaseline documents, plus Raised: the "raised" reason, '' when there is none, and Check:
-        the "check" name the file was written for, '' when it names none (#5129).
+        the "check" name the file was written for, '' when it names none (#5129), and Dropped: the "dropped"
+        reason of a tombstone, '' when there is none (#5131).
     #>
     param(
         [AllowEmptyString()][string]$Text = '',
         [string]$Check = ''
     )
-    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why; Raised = ''; Check = '' } }
+    $unreadable = { param($why) [pscustomobject]@{ Counts = (New-RatchetCountTable); Unreadable = $why; Raised = ''; Check = ''; Dropped = '' } }
     # EVERY SHAPE A BAD MERGE LEAVES IS A REASON, NEVER A THROW (code review, #5115): an empty file, a literal
     # null, a schema that is not a number, a 'files' that is an array. Under a caller's StrictMode each of
     # those threw past this function and stopped every other ratchet with it.
@@ -243,6 +260,11 @@ function ConvertFrom-RatchetBaselineText {
         if ($json.raised -isnot [string]) { return (& $unreadable "its 'raised' is not a JSON string") }
         $raised = $json.raised.Trim()
     }
+    $dropped = ''
+    if ($json.PSObject.Properties['dropped'] -and $null -ne $json.dropped) {
+        if ($json.dropped -isnot [string]) { return (& $unreadable "its 'dropped' is not a JSON string") }
+        $dropped = $json.dropped.Trim()
+    }
     $counts = New-RatchetCountTable
     if ($json.PSObject.Properties['files'] -and $null -ne $json.files) {
         if ($json.files -isnot [System.Management.Automation.PSCustomObject]) {
@@ -258,7 +280,7 @@ function ConvertFrom-RatchetBaselineText {
     }
     $checkName = ''
     if ($json.PSObject.Properties['check'] -and $null -ne $json.check) { $checkName = [string]$json.check }
-    return [pscustomobject]@{ Counts = $counts; Unreadable = ''; Raised = $raised; Check = $checkName }
+    return [pscustomobject]@{ Counts = $counts; Unreadable = ''; Raised = $raised; Check = $checkName; Dropped = $dropped }
 }
 
 function Get-RatchetCeilingVerdict {
@@ -313,11 +335,9 @@ function Find-RatchetTrunkCounterpart {
         [AllowEmptyCollection()][object[]]$TrunkFiles = @(),
         [AllowEmptyCollection()][object[]]$Declared = @()
     )
-    $names = New-Object System.Collections.Generic.HashSet[string] ([System.StringComparer]::Ordinal)
-    foreach ($d in $Declared) { if ($d) { [void]$names.Add([string]$d.Name) } }
     $byPath = @{ Expression = { [string]$_.Path } }
     $files = @($TrunkFiles | Where-Object { $_ } | Sort-Object -Property $byPath -CaseSensitive)
-    $orphans = @($files | Where-Object { -not $names.Contains([string]$_.Baseline.Check) })
+    $orphans = @(Get-RatchetOrphans -TrunkFiles $files -Declared $Declared)
     $same = @($files | Where-Object { [string]$_.Baseline.Check -ceq $Name })
     if ($same.Count -gt 0) {
         return [pscustomobject]@{ Kind = 'moved'; Sources = $same; Orphans = $orphans }
@@ -326,6 +346,45 @@ function Find-RatchetTrunkCounterpart {
         return [pscustomobject]@{ Kind = 'unclaimed'; Sources = @(); Orphans = $orphans }
     }
     return [pscustomobject]@{ Kind = 'adopted'; Sources = @(); Orphans = @() }
+}
+
+function Get-RatchetOrphans {
+    <#
+        The trunk baselines whose check name no declared ratchet carries (#5129, #5131), sorted by path.
+        Pure. -TrunkFiles each @{ Path; Baseline }; -Declared each @{ Name }.
+    #>
+    param(
+        [AllowEmptyCollection()][object[]]$TrunkFiles = @(),
+        [AllowEmptyCollection()][object[]]$Declared = @()
+    )
+    $names = New-Object System.Collections.Generic.HashSet[string] ([System.StringComparer]::Ordinal)
+    foreach ($d in $Declared) { if ($d) { [void]$names.Add([string]$d.Name) } }
+    $byPath = @{ Expression = { [string]$_.Path } }
+    return @($TrunkFiles | Where-Object { $_ } | Sort-Object -Property $byPath -CaseSensitive | Where-Object { -not $names.Contains([string]$_.Baseline.Check) })
+}
+
+function Get-RatchetDroppedVerdict {
+    <#
+        The verdict on ONE orphaned trunk baseline (#5131; see "A DROPPED RATCHET NEEDS A REASON" above).
+        Pure. -Orphan is @{ Path; Baseline } as read from the trunk; -WorkingText is the text of the file at
+        the same path on the branch, $null where there is none. Returns @{ Kind; Reason }:
+          - 'retired'    the trunk's copy already carries "dropped": an accepted tombstone
+          - 'dropped'    the branch holds a tombstone for the same check with a reason the trunk's copy
+                         (its "raised" or "dropped") does not carry
+          - 'unrecorded' anything else: the ratchet is gone and nothing says why
+    #>
+    param(
+        [Parameter(Mandatory = $true)]$Orphan,
+        [AllowNull()][AllowEmptyString()][string]$WorkingText = $null
+    )
+    if ([string]$Orphan.Baseline.Dropped) { return [pscustomobject]@{ Kind = 'retired'; Reason = [string]$Orphan.Baseline.Dropped } }
+    $none = [pscustomobject]@{ Kind = 'unrecorded'; Reason = '' }
+    if ($null -eq $WorkingText) { return $none }
+    $w = ConvertFrom-RatchetBaselineText -Text $WorkingText
+    if ($w.Unreadable -or [string]$w.Check -cne [string]$Orphan.Baseline.Check) { return $none }
+    $why = [string]$w.Dropped
+    if ($why -and $why -cne [string]$Orphan.Baseline.Raised) { return [pscustomobject]@{ Kind = 'dropped'; Reason = $why } }
+    return $none
 }
 
 function Get-RatchetMovedVerdict {
@@ -427,7 +486,9 @@ function Format-RatchetBaseline {
         [Parameter(Mandatory = $true)][string]$Name,
         [Parameter(Mandatory = $true)][hashtable]$Counts,
         # The -Raise reason, written as "raised"; '' writes no such line.
-        [string]$Raised = ''
+        [string]$Raised = '',
+        # The -Drop reason, written as "dropped" after "raised": the file is a tombstone (#5131).
+        [string]$Dropped = ''
     )
     $keys = New-Object System.Collections.Generic.List[string]
     foreach ($k in $Counts.Keys) { if ([int]$Counts[$k] -gt 0) { $keys.Add([string]$k) } }
@@ -437,6 +498,7 @@ function Format-RatchetBaseline {
     [void]$sb.Append("  `"schema`": $($script:QualityRatchetSchema),`n")
     [void]$sb.Append("  `"check`": $(ConvertTo-RatchetJsonString -Value $Name),`n")
     if ($Raised.Trim()) { [void]$sb.Append("  `"raised`": $(ConvertTo-RatchetJsonString -Value $Raised.Trim()),`n") }
+    if ($Dropped.Trim()) { [void]$sb.Append("  `"dropped`": $(ConvertTo-RatchetJsonString -Value $Dropped.Trim()),`n") }
     if ($keys.Count -eq 0) {
         [void]$sb.Append("  `"files`": {}`n")
     } else {
