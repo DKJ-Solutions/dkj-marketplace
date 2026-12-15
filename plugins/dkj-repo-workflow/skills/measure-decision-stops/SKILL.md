@@ -55,10 +55,19 @@ interrupted call counts once, as declined:
 many took it unchanged. The report also prints the share with or without a note, the same share per
 project, and the number of sessions it could not read.
 
+## What it counts beside the stops: choices taken and reported
+
+A reversible choice a session took itself, and reported in the fixed line `Chose: <what> -- <why> --
+<cost if wrong>` (or `Gekozen: ...`), is the other half of the same question (#5163). The script counts
+those lines in the assistant's own text, one per line that **starts** with the prefix (a list marker or
+bold around it is allowed, a mention mid-sentence is not), and prints them next to the stops as
+**taken vs. asked**: the lines, the answered questions, and the share taken. The format itself is on
+the `orchestrator` skill's `working-profile.md`. Only the count leaves the script, never the line.
+
 ## What it does not count
 
 **Close-outs of shape B**, a decision written as a menu in prose. Telling a menu from an explanation
-means reading the message, and this script reads no message text. The report prints that line every
+means understanding the message, and this script only matches a fixed line prefix in it. The report prints that line every
 time, so the AskUserQuestion figure is never read as covering every decision stop.
 
 ## What it found on the day it was written
