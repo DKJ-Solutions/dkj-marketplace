@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**8 / 12 minor entries** <!-- pending-tally -->
+**9 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5176-uncarded-bwj-close-guard · 20261215-163928Z
+
+`ship-pr` and `open-pr` now refuse to close an issue that belongs on the Asana board while it has no card
+yet, so the card is made before the merge instead of the next session opening on a session-check error.
+In this repo a change to the BWJ extension counts as belonging on the board, because the backstop labels
+those issues only after the PR opens
+([#5176](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5176)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Whoever runs `dkj-repo-workflow-bwj` is stopped at the ship, with the way through, when an issue on the
+board's label has no card yet; the card no longer arrives after the work is done.
+
+**Score:** 2
+
+#### Pull Request
+
+A ship that closes a bwj issue with no Asana card is refused before the merge
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5183](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5183)
+
+---
 
 ### DEPLOY: fix/5181-intake-resolved-review · 20261215-162517Z
 
