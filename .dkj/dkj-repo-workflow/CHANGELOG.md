@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**7 / 11 minor entries** <!-- pending-tally -->
+**8 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5181-intake-resolved-review · 20261215-162517Z
+
+An intake that finds a ticket already resolved now moves its Asana card to the review section instead of
+leaving it untouched, and it reads the task's subtasks, so a parent is never judged done while a subtask
+under it is still open ([`asana-intake`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/skills/asana-intake/SKILL.md), #5181).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague's resolved ticket now shows up in the review section on the board, and an open subtask is no
+longer skipped. They see it the next time an intake finds work already done.
+
+**Score:** 3
+
+#### Pull Request
+
+asana-intake: an Already resolved ticket moves to review, and subtasks are read
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5182](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5182)
+
+---
 
 ### DEPLOY: fix/5177-born-after-close-comment · 20261215-160928Z
 
