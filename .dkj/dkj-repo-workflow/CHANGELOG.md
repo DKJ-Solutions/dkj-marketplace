@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**14 / 21 minor entries** <!-- pending-tally -->
+**15 / 22 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5137-pinned-template-baseline · 20261215-090000Z
+
+A store whose Asana workflow is the template of the release it pins no longer gets an `[ERROR]` saying it differs from the template, when the installed plugin carries a template change no release has shipped yet. `closed-message-sessioncheck` now holds such a copy to the template at its own pin ([#5137](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5137)); taking the newer template, as the error asked, would have handed the pinned script an event it rejects.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The error's own remedy would have broken the store's Asana messages, so the false alarm is gone before anyone follows it.
+
+**Score:** 2
+
+#### Pull Request
+
+closed-message-sessioncheck: a consumer is held to the template at its own pin
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5140](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5140)
+
+---
 
 ### DEPLOY: fix/5112-retry-transient-gh-in-closed-message · 20261215-084554Z
 
