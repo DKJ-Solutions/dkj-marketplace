@@ -68,4 +68,4 @@ A store's workflows are untouched: there `main` is still the fallback for an unr
 
 #### Pull Request
 
-fix: this repo's asana-closed-message workflow runs the trunk's scripts, not the last release's (#5139)
+this repo's asana-closed-message workflow runs the trunk's scripts, not the last release's (#5139)
