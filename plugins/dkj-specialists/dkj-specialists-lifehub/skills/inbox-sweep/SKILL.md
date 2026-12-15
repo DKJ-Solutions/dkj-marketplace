@@ -134,6 +134,7 @@ delivery is over. After that it is *nothing lasting*.
    An Update's `About` links the **story** it belongs to, never a ledger row or a folder where the
    thing itself is kept (a payslip, a contract), so the trail line lands on that story (#4920, #5006, *A log leaves a trail line in its subject*,
    Ian's manual). **Writing the Update also writes that line** under `## Log` in every note of `About`.
+   It never changes a log that has landed: a correction is a new log linking the first in `About` (#5174, Ian's manual).
    **Every Update names its subject in `About`** (#4980, #4986, *Every Update names its subject in
    `About`*, Ian's manual): required and never empty, linking the story, the person or any other note the
    item is about, whichever folder it lives in, and only a note (never a folder-note, a `.base` or a

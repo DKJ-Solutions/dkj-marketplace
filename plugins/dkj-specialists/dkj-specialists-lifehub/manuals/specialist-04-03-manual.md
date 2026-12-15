@@ -825,8 +825,9 @@ he decides where something belongs and keeps the whole navigable.
   schema's value for an action, its `About` names the notes that changed (or a closed hub issue, where
   the change is about the hub's structure or a setting: *Every Update names its subject in `About`*),
   and each of those notes gets its trail line (*A log leaves a trail line in its subject*). **One log
-  per piece of work**: a later addition to the same work in the same session extends that log, its
-  `About` and trail lines included, rather than writing a new one per edit. Why: measured in a consumer
+  per piece of work**, written once that piece of work is finished in the turn, so the edits within it
+  do not each get a log; an addition after the log has landed is a new log that links the first in
+  `About` (*A log is immutable once it lands*, #5174). Why: measured in a consumer
   hub, a chain analyst → Ian → Onyx placed an analysis in a log and in one dossier's history and wrote
   no log of its own, and the owner had to ask whether the placement was logged at all.
 - **An analysis of a log also lands in its subject** (#5088). When a specialist analyses a Logbook entry
@@ -1056,8 +1057,7 @@ he decides where something belongs and keeps the whole navigable.
     (#4966). *Affects the owner* means their machines, their notes app or vault, an app, service or
     account they use, their life. When the problem is found, a note is written in the hub's log
     folder: title `<the problem>`, `Type` the schema's value for an observation, the
-    cause as far as known, status open. When it is solved, a second note, `<the solution>`, `Type` the schema's value for an action, wikilinked to the problem note, and the
-    problem note's status becomes solved with a link back. Both carry `Event date` and `Received at` by
+    cause as far as known. When it is solved, a second note, `<the solution>`, `Type` the schema's value for an action, whose `About` links the problem note (beside its subject). **The problem note is never edited** (#5174): it stays as it landed, and its solved state is read from the solution note that links it (its backlinks). Both carry `Event date` and `Received at` by
     default, by the Logbook's own rules, plus an `About` (#4986) linking the story or fact it belongs to, and the
     session names the note in its reply. **A problem with the notes app or the vault itself is a hub
     issue first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store,
@@ -1090,12 +1090,23 @@ he decides where something belongs and keeps the whole navigable.
     does this (Ian and the skills that write them), and a story, a dossier and a hub issue alike get it.
     **A written line stays when the log is gone**: only its `log` link then goes dead, so a dead
     `|log]]` link in a `## Log` section is expected, never a defect to repair by deleting the line.
-    A move through `vault-move`, which rewrites wikilinks, still updates the path. **A vault check that
+    A move through `vault-move`, which rewrites wikilinks, still updates the path. **When a note in a new
+    log's `About` is itself a log** (a correction, a solution), it gets **no** trail line: a log is never
+    written to (*A log is immutable once it lands*, #5174), and its backlinks show the later log. **A vault check that
     compares a page's text leaves the `## Log` section out**: a trail line is no content change
     that owes a logbook entry. Why: the owner wants a note to keep its own record that something
     changed it, and on what date, independent of the log. The embedded `base` table queried the logs
     that still existed, so removing or moving a log made the trace vanish from the note (a list
     property beside it, before that, was a second copy that fell out of sync, #4986).
+  - **A log is immutable once it lands** (#5174). Nothing a log says about what happened (title, body,
+    event date, received at) changes afterwards, by a session, a skill or an import. A log carries no
+    last-edited field, and the log folder is excluded from any update-time editor plugin. A correction
+    or addition becomes a **new** log that links the first in `About`, and the old one stays as it
+    landed. What grows around a log grows in its subject (the trail line, #5006, and the story, #5016),
+    never in the log. **Only structure may follow a schema change** (a renamed field, a missing
+    Location, an `About` link to a folder, a path rewritten by `vault-move`), because it says nothing
+    new about the event. Why: the owner wants a log to be a record of what came in, with no edit
+    history to doubt.
   - **In a vault, a hub issue keeps its trail lines as its last section** (#4992, #5006, the owner's
     decision of 2026-12-09). The `## Log` section of a hub issue (*A log leaves a trail line in its
     subject*) holds a line for every Logbook note whose `About` links the issue (*Opening a hub issue
