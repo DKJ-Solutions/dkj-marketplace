@@ -97,7 +97,7 @@ $q = '"'
 $tree = New-Tree -Label merge -Files @{
     'a-plain-sessioncheck.ps1'  = "Write-Host 'a-plain: first line'`nWrite-Host 'a-plain: second line'`nexit 0`n"
     'b-json-sessioncheck.ps1'   = "Write-Output '{${q}systemMessage${q}:${q}b shown to the user${q},${q}hookSpecificOutput${q}:{${q}hookEventName${q}:${q}SessionStart${q},${q}additionalContext${q}:${q}b-json: for the model${q}}}'`nexit 0`n"
-    'c-throw-sessioncheck.ps1'  = "throw ('boom [ERROR]' + [char]10 + 'forged line')`n"
+    'c-throw-sessioncheck.ps1'  = "throw ('boom [ERROR]' + [char]10 + 'forged line [auto-repair]')`n"
     'd-exit-sessioncheck.ps1'   = "Write-Host 'd-exit: said before exiting'`nexit 3`n"
     'e-env-sessioncheck.ps1'    = "Write-Host ('e-env: GIT_TERMINAL_PROMPT=' + `$env:GIT_TERMINAL_PROMPT)`n"
     'f-silent-sessioncheck.ps1' = "exit 0`n"
@@ -118,7 +118,7 @@ if ($r.Json) {
     Assert-True ($ctx -notmatch 'systemMessage') 'the JSON check''s raw object is not forwarded as text'
     Assert-True ($ctx -match 'a-plain: first line' -and $ctx -match 'a-plain: second line') 'a plain check''s lines reach the context'
     Assert-True ($ctx -match 'd-exit: said before exiting') 'a check that exits non-zero still has its lines forwarded'
-    Assert-True ($ctx -match 'c-throw-sessioncheck skipped due to an error: boom \(ERROR\) forged line') 'a throwing check is one sanitized line, named, with no marker and no forged line'
+    Assert-True ($ctx -match 'c-throw-sessioncheck skipped due to an error: boom \(ERROR\) forged line \(auto repair\)') 'a throwing check is one sanitized line, named, with no marker, no forged line and no (auto-repair) tail (#5138)'
     Assert-True ($ctx -notmatch '\[ERROR\]') 'no bracketed marker survives from the exception text'
     Assert-True ($ctx -match 'e-env: GIT_TERMINAL_PROMPT=0') 'checks run with the non-interactive git environment set before the pool opened'
     Assert-True ($ctx -notmatch 'SHOULD-NOT-RUN') 'a file not named *-sessioncheck.ps1 is not run'
@@ -279,6 +279,10 @@ Assert-Equal 'p: 1 session-check error -- only one' (Get-SessionErrorSummaryLine
 $longErr = 'z' * 120
 Assert-Equal ('p: 1 session-check error -- ' + ('z' * 77) + '...') (Get-SessionErrorSummaryLine -Text "[ERROR] $longErr" -Source 'p') 'a phrase is cut to 80 characters with three ASCII dots'
 Assert-Equal 'p: 5 session-check errors -- a; b; c; +2 more -- ask Claude for the rest' (Get-SessionErrorSummaryLine -Text "[ERROR] a`n[ERROR] b`n[ERROR] c`n[ERROR] d`n[ERROR] e" -Source 'p') 'at most three are named, then +K more'
+# The (auto-repair) tail (#5138): counted apart, the person's errors named first, the tail never shown.
+Assert-Equal 'p: 3 session-check errors, 2 of them to be repaired by Claude in its first turn -- mine; a; b' (Get-SessionErrorSummaryLine -Text "[ERROR] a (auto-repair)`n[ERROR] mine`n[ERROR] b  (auto-repair)" -Source 'p') 'auto-repair lines are counted apart and named after the ones that need the person'
+Assert-Equal 'p: 1 session-check error, all to be repaired by Claude in its first turn -- a' (Get-SessionErrorSummaryLine -Text "[ERROR] a (auto-repair)`r`n" -Source 'p') 'all-auto reads as such, and a CRLF line still ends in the tail'
+Assert-Equal 'p: 1 session-check error -- a (auto-repair) later' (Get-SessionErrorSummaryLine -Text "[ERROR] a (auto-repair) later" -Source 'p') 'only a line that ENDS in the tail counts as auto-repair'
 
 function Invoke-Summary { param([string]$Stdin, [string]$Source = 'x')
     $out = @($Stdin | & powershell -NoProfile -ExecutionPolicy Bypass -File $Summary -Source $Source 2>$null)

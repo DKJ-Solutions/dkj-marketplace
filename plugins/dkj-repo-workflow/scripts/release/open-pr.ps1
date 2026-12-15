@@ -514,6 +514,9 @@ param(
     [string]$BodyFile = '',
     [switch]$SkipLint,
     [switch]$SkipTests,
+    # Skip the secret scan (issue #5116) -- an escape valve like the two above; a false positive goes
+    # in Get-SecretScanAllowlist or .gitleaksignore instead.
+    [switch]$SkipSecretScan,
     [string]$Resolves = '',
     [switch]$NoResolves,
     [switch]$Force,
@@ -548,6 +551,9 @@ if ($SeamRoot) {
     }
     $SkipLint = $true
     $SkipTests = $true
+    # The secret scan too (#5116): check-secrets.ps1 dot-sources the branch tree's repo-config.ps1 for
+    # its allowlist, which is the branch's own PowerShell this mode refuses to run.
+    $SkipSecretScan = $true
     # And the trusted tree is declared to the source-repo guard below (#3053) -- ship-pr.ps1's copy of
     # this block says why.
     $env:DKJ_GUARD_TRUSTED_ROOT = $SeamRoot
@@ -723,7 +729,7 @@ if ($GatesOnly) {
         Write-Warning ("-GatesOnly runs the gates and nothing else, so these were ignored: " + ($ignored -join ', ') + ".")
     }
 
-    if (-not (Invoke-WorkflowGates -RepoRoot $repoRoot -SkipLint:$SkipLint -SkipTests:$SkipTests -NoteTreeOnly:$NoteTreeOnly -MaxParallel $MaxParallel -Context 'the gate run' -FailureConsequence 'nothing else ran, nothing was written')) {
+    if (-not (Invoke-WorkflowGates -RepoRoot $repoRoot -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan -NoteTreeOnly:$NoteTreeOnly -MaxParallel $MaxParallel -Context 'the gate run' -FailureConsequence 'nothing else ran, nothing was written')) {
         exit 1
     }
     # AND THE NOTE'S FORM, where the caller says this is the release-notes step (issue #2812). -NoteTreeOnly
@@ -788,7 +794,7 @@ if (Test-Path -LiteralPath $openCloseoutLib -PathType Leaf) { . $openCloseoutLib
 # '' when it skipped nothing. The switch names come from Get-GateBypassNote -- the one copy the receipt
 # already reads -- so the body and the receipt cannot name a bypass differently. Behind the same guard as
 # the receipt: a mirror predating closeout-lib records nothing rather than failing to load.
-$bypassSkipped = if (Test-FunctionDefined 'Get-GateBypassNote') { Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests } else { '' }
+$bypassSkipped = if (Test-FunctionDefined 'Get-GateBypassNote') { Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan } else { '' }
 $bypassLine = New-GateBypassLine -Skipped $bypassSkipped -Reason $BypassNote
 if ($BypassNote -and -not $bypassSkipped) {
     Write-Warning '-BypassNote was given, but this run skipped no gate -- there is no bypass to record, so the note is ignored.'
@@ -2703,7 +2709,7 @@ if ($existingPr -and -not $SkipTests) {
 # THE SELECTION IS THE DEFAULT HERE AND NOWHERE ELSE (issue #3223): this is the one gate with a required
 # CI check behind it that runs every suite before the merge. -GatesOnly above and the release cut gate the
 # whole pool, because nothing runs after them.
-if (-not (Invoke-WorkflowGates -RepoRoot $repoRoot -SkipLint:$SkipLint -SkipTests:$SkipTests -MaxParallel $MaxParallel -Context 'the PR' -FailureConsequence 'branch not pushed, no PR opened' -TestsProvedByCi $testsProvedByCi -SelectSuites:(-not $AllSuites))) {
+if (-not (Invoke-WorkflowGates -RepoRoot $repoRoot -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan -MaxParallel $MaxParallel -Context 'the PR' -FailureConsequence 'branch not pushed, no PR opened' -TestsProvedByCi $testsProvedByCi -SelectSuites:(-not $AllSuites))) {
     exit 1
 }
 
@@ -3015,7 +3021,7 @@ if ($existingPr) {
     # THE RECEIPT SHAPE, LAST (issue #1884). This ending is the "branch waits for Dave" one -- the PR
     # is open and nothing merges -- which is close-out shape A or B and exactly where a report grows.
     if (Test-FunctionDefined 'Write-CloseOutReceipt') {
-        Write-CloseOutReceipt -Cite "PR #$($existingPr.number)" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests)
+        Write-CloseOutReceipt -Cite "PR #$($existingPr.number)" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan)
     }
     exit 0
 }
@@ -3312,7 +3318,7 @@ try {
                     }
                 }
                 if (Test-FunctionDefined 'Write-CloseOutReceipt') {
-                    Write-CloseOutReceipt -Cite "PR #$($recheckPr.number)" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests)
+                    Write-CloseOutReceipt -Cite "PR #$($recheckPr.number)" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan)
                 }
                 exit 0
             }
@@ -3344,5 +3350,5 @@ if (Test-FunctionDefined 'Write-CloseOutReceipt') {
     # routed a ref through Get-DisplayRef, so adding one here would be a 33rd site of #1623's class in
     # a run that has no need of it: what the receipt has to point at is the pull request, which the
     # create above has just printed the URL of.
-    Write-CloseOutReceipt -Cite 'the pull request just opened' -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests)
+    Write-CloseOutReceipt -Cite 'the pull request just opened' -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan)
 }

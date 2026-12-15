@@ -260,6 +260,9 @@
 .PARAMETER SkipTests
     Passed through to open-pr.ps1 (skip the test gate -- escape valve).
 
+.PARAMETER SkipSecretScan
+    Passed through to open-pr.ps1 (skip the secret scan, #5116 -- escape valve).
+
 .PARAMETER BypassNote
     Passed through to open-pr.ps1: why -SkipLint/-SkipTests was used, written into the PR body's
     'Gate bypass' section (issue #2361). Forwarded only when given.
@@ -412,6 +415,7 @@ param(
     [string]$Title = '',
     [switch]$SkipLint,
     [switch]$SkipTests,
+    [switch]$SkipSecretScan,
     [string]$BypassNote = '',
     [switch]$Force,
     [switch]$NoMerge,
@@ -452,6 +456,7 @@ if ($TrustedRoot) {
     }
     $SkipLint = $true
     $SkipTests = $true
+    $SkipSecretScan = $true
     # AND IT DECLARES THE TRUSTED TREE TO THE SOURCE-REPO GUARD (#3053), before that guard runs below and
     # for every child spawned from here (open-pr, the fold, verify-resolved-issues): this run executes the
     # trunk's code from $TrustedRoot on purpose, so the branch's own copy is not the one to run instead.
@@ -1077,6 +1082,7 @@ $openArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $P
 if ($Title) { $openArgs += @('-Title', $Title) }
 if ($SkipLint)    { $openArgs += '-SkipLint' }
 if ($SkipTests)   { $openArgs += '-SkipTests' }
+if ($SkipSecretScan) { $openArgs += '-SkipSecretScan' }
 # Forwarded only when given, as -Title is: an empty one would make open-pr record nothing anyway (#2361).
 if ($BypassNote)  { $openArgs += @('-BypassNote', $BypassNote) }
 # FORWARDED ONLY WHEN NON-ZERO, for the same reason -Title is (#506, and now #1443): open-pr's own
@@ -2599,7 +2605,7 @@ if ($HandOff -and $clearance.Clearable) {
     }
     if (Test-FunctionDefined 'Write-CloseOutReceipt') {
         # FILLED IN, not a template (#4654): the run knows the PR, the issues and the clearance.
-        Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests) `
+        Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan) `
             -Done (Get-ShipReceiptDone -Pr $pr -Outcome armed -Resolves $Resolves)
     }
     exit 0
@@ -4408,7 +4414,7 @@ PR that is already queued is a no-op gh reports on its own terms.
     # owes that fold, so it is told not to clear rather than handed the fixed 'can be cleared'.
     $queueHold = if ($ciFold.Recovered) { '' } else { "fold the entry by hand once PR #$pr lands (the command is above)" }
     if (Test-FunctionDefined 'Write-CloseOutReceipt') {
-        Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests) `
+        Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan) `
             -Done (Get-ShipReceiptDone -Pr $pr -Outcome queued -Resolves $Resolves) -HoldReason $queueHold
     }
     exit 0
@@ -5284,6 +5290,6 @@ if (-not $watchNarrowed) {
 # block above is conditional, so anything placed inside it would be absent from exactly the quiet,
 # everything-green ship that is most likely to be closed out from memory.
 if (Test-FunctionDefined 'Write-CloseOutReceipt') {
-    Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests) `
+    Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan) `
         -Done (Get-ShipReceiptDone -Pr $pr -Outcome merged -Resolves $Resolves)
 }

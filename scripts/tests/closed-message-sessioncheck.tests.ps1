@@ -74,11 +74,13 @@ function New-PullData {
 function Invoke-Hook {
     <# ONE secret name: -File does not split a comma list into a [string[]], so two names would arrive as one. #>
     # -PluginVersion defaults below every fixture pin, so only the #4829 cases see a pin behind the plugin.
-    param([string]$Root, [string]$Slug, [string]$Secret, [string]$Pulls = $script:NoPulls, [string]$PluginVersion = '7.0.0')
+    # -AtPin defaults to an unreadable template-at-pin (#5137), so no case reads the marketplace clone or gh.
+    param([string]$Root, [string]$Slug, [string]$Secret, [string]$Pulls = $script:NoPulls, [string]$PluginVersion = '7.0.0',
+          [string]$TemplateRoot = $Templates, [string]$AtPin = '<unreadable>')
     $hookArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Hook,
-        '-RepoRootOverride', $Root, '-TemplateRootOverride', $Templates, '-RepoSlugOverride', $Slug,
+        '-RepoRootOverride', $Root, '-TemplateRootOverride', $TemplateRoot, '-RepoSlugOverride', $Slug,
         '-SecretNamesOverride', $Secret, '-PullDataOverride', $Pulls, '-PrepWaitSeconds', '0',
-        '-PluginVersionOverride', $PluginVersion)
+        '-PluginVersionOverride', $PluginVersion, '-PinnedTemplateRootOverride', $AtPin)
     $out = & powershell @hookArgs 2>&1 | ForEach-Object { "$_" }
     return [pscustomobject]@{ Text = ($out -join "`n"); Code = $LASTEXITCODE }
 }
@@ -246,6 +248,7 @@ try {
     $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -Pulls $pulls
     Assert-True ($r.Text -match '\[ERROR\] dkj-repo-workflow-bwj: BWJ-Development/smartwatchbanden#1126 links an Asana task and is still open, though PR #1144') 'the measured case (#3945): an Asana-linked issue open after its -NoResolves PR merged is reported'
     Assert-True ($r.Text -match 'closes when its PR lands') 'and the finding states the rule'
+    Assert-True ($r.Text -match '(?m)#1126 links an Asana task[^\r\n]*\(auto-repair\)\r?$') 'and it ends in the (auto-repair) tail, a repair the session makes unprompted (#5138)'
     Assert-True ($r.Text -notmatch 'Ships #1126') 'and prints no PR body'
     Assert-True ($r.Code -eq 0) 'a finding still exits 0'
 
@@ -381,6 +384,7 @@ try {
     Assert-True ($r.Text -match "has 1 open issue\(s\) carrying more than one of the kind labels [^\n]*: #1377\.") 'and an issue carrying two kinds is its own finding'
     Assert-True ($r.Text -notmatch '#1376|#1378') 'one kind, matched case-insensitively, is silent, and an issue read without labels is left out'
     Assert-True ($r.Text -match 'gh issue edit <n> --add-label <kind>') 'and the finding prints the repair line'
+    Assert-True (@([regex]::Matches($r.Text, '(?m)kind labels[^\r\n]*\(auto-repair\)\r?$')).Count -eq 2) 'and both kind-label findings end in the (auto-repair) tail (#5138)'
     Assert-True ($r.Code -eq 0) 'the finding still exits 0'
 
     $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/phone-factory' -Secret 'ASANA_PAT' -Pulls $p
@@ -494,10 +498,39 @@ try {
             -PrepWaitSeconds 0 -PluginVersionOverride '7.0.0' 2>&1 | ForEach-Object { "$_" }) -join "`n"
         $con = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Hook -RepoRootOverride $consumer `
             -RepoSlugOverride 'DKJ-Solutions/dkj-marketplace' -SecretNamesOverride 'ASANA_PAT' -PullDataOverride $script:NoPulls `
-            -PrepWaitSeconds 0 -PluginVersionOverride '7.0.0' 2>&1 | ForEach-Object { "$_" }) -join "`n"
+            -PrepWaitSeconds 0 -PluginVersionOverride '7.0.0' -PinnedTemplateRootOverride '<unreadable>' 2>&1 | ForEach-Object { "$_" }) -join "`n"
     } finally { $env:CLAUDE_PLUGIN_ROOT = $savedRoot }
     Assert-True ($src -notmatch 'differs from the template') 'the measured case (#4979): in the source repo a template fix since the release is no drift'
     Assert-True ($con -match 'asana-closed-message\.yml in DKJ-Solutions/dkj-marketplace differs from the template') 'and a checkout without the tree''s templates still compares against the installed ones'
+
+    # A CONSUMER IS HELD TO THE TEMPLATE AT ITS OWN PIN (#5137). The measured case: xoxowildhearts placed the
+    # v8.14.0 template verbatim, the install (folder still '8.14.0') carries a template change since, and
+    # taking it would hand the pinned script an event it rejects.
+    $ahead = Join-Path $Fixture 'installed-ahead'
+    $released = Join-Path $Fixture 'released-at-pin'
+    New-Item -ItemType Directory -Force -Path $ahead, $released | Out-Null
+    Copy-Item -Path (Join-Path $Templates '*.yml') -Destination $ahead
+    Copy-Item -Path (Join-Path $Templates '*.yml') -Destination $released
+    [System.IO.File]::AppendAllText((Join-Path $ahead 'asana-closed-message.yml'), "`n# merged since the release, not released yet`n")
+    $exact = New-Store -Label 'exact-at-pin' -Copy -Pin '8ec8f578fce4e6488f25726b737414fcd5352227 # v8.14.0'
+    $r = Invoke-Hook -Root $exact -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -TemplateRoot $ahead -AtPin $released
+    Assert-True ($r.Text -notmatch 'differs from the template') 'the measured case (#5137): a copy exact at its own pin is no drift against an install ahead of it'
+    $r = Invoke-Hook -Root $exact -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -TemplateRoot $ahead
+    Assert-True ($r.Text -match 'asana-closed-message\.yml in BWJ-Development/xoxowildhearts differs from the template') 'a template at the pin that cannot be read keeps the finding'
+    $edited = New-Store -Label 'edited-at-pin' -Copy -Stale -Pin '8ec8f578fce4e6488f25726b737414fcd5352227 # v8.14.0'
+    $r = Invoke-Hook -Root $edited -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -TemplateRoot $ahead -AtPin $released
+    Assert-True ($r.Text -match 'asana-closed-message\.yml in BWJ-Development/xoxowildhearts differs from the template') 'a copy matching neither the install nor its pin is still stale'
+    $onMain = New-Store -Label 'main-at-pin' -Copy -Pin 'main'
+    $r = Invoke-Hook -Root $onMain -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -TemplateRoot $ahead -AtPin $released
+    Assert-True ($r.Text -match 'asana-closed-message\.yml in BWJ-Development/xoxowildhearts differs from the template') 'a copy pinned to main is held to the install, as it tracks the tree'
+
+    . (Join-Path $RepoRoot 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\scripts\lib\scripts-pin-rules.ps1')
+    $sha = '8ec8f578fce4e6488f25726b737414fcd5352227'
+    Assert-True ((Get-ScriptsPinRef -Text "  ref: $sha # v8.14.0`n  ref: $sha # v8.14.0`n") -ceq $sha) 'Get-ScriptsPinRef reads the SHA of a commented pin'
+    Assert-True ((Get-ScriptsPinRef -Text "  ref: v8.14.0`n") -ceq 'v8.14.0') 'and a bare tag'
+    Assert-True ((Get-ScriptsPinRef -Text "  ref: main`n") -ceq '') 'and nothing for main'
+    Assert-True ((Get-ScriptsPinRef -Text "  ref: @@SCRIPTS_REF@@`n") -ceq '') 'or the placeholder'
+    Assert-True ((Get-ScriptsPinRef -Text "  ref: $sha # v8.14.0`n  ref: v8.13.0`n") -ceq '') 'or pins naming two refs'
 
     # THIS REPO'S OWN COPY (#5074): every case above reads a fixture, so #5071 merged a template edit with
     # .github/workflows/asana-closed-message.yml left behind, green, and only the next session start said so.

@@ -1979,7 +1979,8 @@ Assert-Equal 'api|repos/BWJ-Development/xoxowildhearts/issues/383/comments|--pag
     'the comments are read through REST, every page, one JSON object per comment per line, with the author''s login and the time (#2968)'
 Assert-Throws { Get-IssueCommentsApiArgs -IssueRef 'o/r#1;x' } 'and an IssueRef that is not owner/repo#<n> never reaches the gh call'
 Assert-True ($cmSrc -notmatch '& gh issue view') 'the template no longer reads comments through gh issue view (GraphQL)'
-Assert-True ($cmSrc -match '& gh @ghArgs 2>&1' -and $cmSrc -notmatch '2>\$null') 'and gh''s stderr is captured, never discarded'
+$ghCaptureSrc = [System.IO.File]::ReadAllText((Join-Path $PluginRoot 'scripts\lib\gh-capture-lib.ps1'))
+Assert-True ($ghCaptureSrc -match '& gh @ghArgs 2>&1' -and $ghCaptureSrc -notmatch '2>\$null' -and $cmSrc -notmatch '2>\$null') 'and gh''s stderr is captured, never discarded (the runner lives in gh-capture-lib.ps1 since #5112)'
 # Two pages, as --paginate with --jq prints them: one line per comment, pages simply following each other.
 # gh's jq escapes < and > as JSON unicode escapes (backslash-u003c), so the marker arrives escaped and must come back whole.
 $cmJsonMarker = $cmLibMarker.Replace('<', ([string][char]92 + 'u003c')).Replace('>', ([string][char]92 + 'u003e'))
@@ -2491,10 +2492,6 @@ function Get-FunctionSourceText {
     $text = $fn.Extent.Text -replace "`r`n", "`n"
     return ([regex]::Replace($text, '(?s)<#.*?#>', '', 1) -replace '\s+', ' ').Trim()
 }
-$plGh = Get-FunctionSourceText -Path $plTemplate -Name 'Invoke-GhCapture'
-Assert-True ($null -ne $plGh) 'the prio template defines Invoke-GhCapture'
-Assert-Equal (Get-FunctionSourceText -Path $cmTemplate -Name 'Invoke-GhCapture') $plGh 'Invoke-GhCapture equals asana-closed-message.ps1''s'
-
 # THE SHARED HELPERS ARE LOADED, NOT COPIED (#4366). Every store runs the pinned workflow, whose
 # sparse-checkout fetches scripts/lib beside scripts/ci, so each CI script dot-sources its lib and
 # defines NONE of the functions the libs it loads define: a copy that came back would shadow the lib's
@@ -2506,15 +2503,19 @@ function Get-DefinedFunctionNames {
     return @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $false) | ForEach-Object { $_.Name })
 }
 $ciLibFns = @{}
-foreach ($lib in @('ref-print-lib', 'asana-task-lib', 'asana-section-lib')) {
+foreach ($lib in @('ref-print-lib', 'gh-capture-lib', 'asana-task-lib', 'asana-section-lib')) {
     $ciLibFns[$lib] = Get-DefinedFunctionNames -Path (Join-Path $PluginRoot "scripts\lib\$lib.ps1")
     Assert-True ($ciLibFns[$lib].Count -ge 1) "$lib.ps1 defines functions to hold the CI scripts against"
 }
+# gh-capture-lib holds Invoke-GhCapture since #5112, when its three copies left the CI scripts.
 $ciLoads = [ordered]@{
-    'asana-closed-message' = @('asana-section-lib', @('ref-print-lib', 'asana-task-lib', 'asana-section-lib'))
-    'asana-open-section'   = @('asana-section-lib', @('ref-print-lib', 'asana-task-lib', 'asana-section-lib'))
-    'asana-prio-label'     = @('asana-task-lib', @('ref-print-lib', 'asana-task-lib'))
+    'asana-closed-message' = @('asana-section-lib', @('ref-print-lib', 'gh-capture-lib', 'asana-task-lib', 'asana-section-lib'))
+    'asana-open-section'   = @('asana-section-lib', @('ref-print-lib', 'gh-capture-lib', 'asana-task-lib', 'asana-section-lib'))
+    'asana-prio-label'     = @('asana-task-lib', @('ref-print-lib', 'gh-capture-lib', 'asana-task-lib'))
 }
+Assert-True ($ciLibFns['gh-capture-lib'] -contains 'Invoke-GhCapture') 'gh-capture-lib.ps1 is where Invoke-GhCapture lives (#5112)'
+$taskLibSrc = [System.IO.File]::ReadAllText((Join-Path $PluginRoot 'scripts\lib\asana-task-lib.ps1'))
+Assert-True ($taskLibSrc -match "(?m)^\. \(Join-Path \`$PSScriptRoot 'gh-capture-lib\.ps1'\)\s*$") 'asana-task-lib.ps1 loads gh-capture-lib.ps1, so all three CI scripts get the retrying runner'
 foreach ($n in $ciLoads.Keys) {
     $ciPath = Join-Path $PluginRoot "scripts\ci\$n.ps1"
     $ciSrc  = [System.IO.File]::ReadAllText($ciPath)
@@ -2524,6 +2525,41 @@ foreach ($n in $ciLoads.Keys) {
     $dupes = @($ciLoads[$n][1] | ForEach-Object { $ciLibFns[$_] } | Where-Object { $own -contains $_ } | Sort-Object -Unique)
     Assert-Equal '' ($dupes -join ', ') "$n.ps1 defines none of the functions its libs define"
 }
+
+# A TRANSIENT gh FAILURE IS TRIED AGAIN, A REFUSAL IS NOT (#5112). One HTTP 503 on the comment read
+# sent "the result message follows" and a false result-owed while the go-live block sat on the issue.
+Assert-True  (Test-GhTransientFailure -Message 'gh: No server is currently available to service your request. Sorry about that. (HTTP 503)') '#5112: the measured 503 is transient'
+Assert-True  (Test-GhTransientFailure -Message 'HTTP 502: 502 Bad Gateway (https://api.github.com/graphql)') 'a 502 is transient'
+Assert-True  (Test-GhTransientFailure -Message 'non-200 OK status code: 500 Internal Server Error') 'a 500 status line is transient'
+Assert-True  (Test-GhTransientFailure -Message 'error connecting to api.github.com') 'gh''s own connection error is transient'
+Assert-True  (Test-GhTransientFailure -Message 'Post "https://api.github.com/graphql": read tcp 10.0.0.1:443: connection reset by peer') 'a reset connection is transient'
+Assert-True  (-not (Test-GhTransientFailure -Message 'HTTP 403: Resource not accessible by integration')) 'a 403 is an answer, not transient'
+Assert-True  (-not (Test-GhTransientFailure -Message 'HTTP 404: Not Found (https://api.github.com/repos/o/r/issues/503)')) 'a 404 is an answer, even with a 5xx-looking number in its URL'
+Assert-True  (-not (Test-GhTransientFailure -Message 'could not find issue #512')) 'an unrecognised message is not transient'
+Assert-True  (-not (Test-GhTransientFailure -Message '')) 'an empty stderr is not transient'
+
+$savedGh = Get-Item -LiteralPath 'function:gh' -ErrorAction SilentlyContinue
+function gh {
+    $script:ghCalls++
+    $next = $script:ghScript[[Math]::Min($script:ghCalls, $script:ghScript.Count) - 1]
+    if ($next -eq 'ok') { 'payload'; $global:LASTEXITCODE = 0 }
+    else { Write-Error $next; $global:LASTEXITCODE = 1 }
+}
+$script:ghScript = @('gh: No server is currently available to service your request. (HTTP 503)', 'ok'); $script:ghCalls = 0
+$r = Invoke-GhCapture -GhArgs @('api', 'x') -RetryDelaysSeconds @(0, 0, 0)
+Assert-True ($r.ExitCode -eq 0 -and $r.Out -contains 'payload' -and $r.Attempts -eq 2) '#5112: one 503 then success is a successful read, on the second attempt'
+$script:ghScript = @('HTTP 503: Service Unavailable'); $script:ghCalls = 0
+$r = Invoke-GhCapture -GhArgs @('api', 'x') -RetryDelaysSeconds @(0, 0, 0)
+Assert-True ($r.ExitCode -ne 0 -and $script:ghCalls -eq 4 -and $r.Error -match '\(after 4 attempts\)$') 'a 503 that keeps failing is reported after the retries are spent, saying how many'
+$script:ghScript = @('HTTP 403: Resource not accessible by integration'); $script:ghCalls = 0
+$r = Invoke-GhCapture -GhArgs @('api', 'x') -RetryDelaysSeconds @(0, 0, 0)
+Assert-True ($r.ExitCode -ne 0 -and $script:ghCalls -eq 1 -and $r.Error -eq 'HTTP 403: Resource not accessible by integration') 'a 403 is one attempt, and its error is gh''s own'
+$script:ghScript = @('HTTP 503: Service Unavailable'); $script:ghCalls = 0
+$r = Invoke-GhCapture -GhArgs @('api', 'x') -RetryDelaysSeconds @()
+Assert-True ($r.ExitCode -ne 0 -and $script:ghCalls -eq 1 -and $r.Error -eq 'HTTP 503: Service Unavailable') 'no delays is one attempt, the old behaviour'
+Remove-Item -LiteralPath 'function:gh'
+if ($savedGh) { Set-Item -LiteralPath 'function:gh' -Value $savedGh.ScriptBlock }
+
 Assert-True (Test-Path -LiteralPath 'function:Read-AsanaTaskScore') 'the prio script''s own task read is Read-AsanaTaskScore'
 Assert-True ([System.IO.File]::ReadAllText($plTemplate) -notmatch 'function Get-AsanaTaskState') 'and it no longer shadows the lib''s Get-AsanaTaskState'
 # #3070: the live message escapes its html_text by the closed message's rule, copied because the template ships standalone.
@@ -2604,7 +2640,7 @@ foreach ($rel in @('templates\asana-open-section.yml', 'scripts\ci\asana-open-se
 # THE HELPERS NO LIB HOLDS ARE STILL COPIES, AND EQUAL THEIR SOURCE (read before loading, so nothing
 # loaded can mask a drift). The matchers, the section rule and the move request are loaded from
 # asana-section-lib.ps1 since #4366, which the block above the prio section holds.
-foreach ($fn in @('Invoke-GhCapture', 'ConvertFrom-IssueListJson')) {
+foreach ($fn in @('ConvertFrom-IssueListJson')) {
     Assert-Equal (Get-FunctionSourceText -Path $plTemplate -Name $fn) (Get-FunctionSourceText -Path $osTemplate -Name $fn) "the open-section template's $fn equals asana-prio-label.ps1's"
 }
 foreach ($fn in @('Get-RepoStageCode', 'Get-RepoProjectGid', 'Read-AsanaTaskBoard', 'Invoke-AsanaWrite', 'Read-RepoConfigText')) {

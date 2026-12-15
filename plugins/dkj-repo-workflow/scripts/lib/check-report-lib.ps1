@@ -163,6 +163,9 @@ $script:CheckScopeLabel = ''
 # are what stop that, and this comment is what tells the next editor which pass they belong to.
 $script:CheckReportControlPattern = '\p{C}'
 $script:CheckReportMarkerPattern  = '[\[\]]'
+# THE (auto-repair) TAIL (#5138): an [ERROR] line ending in it is repaired by the session unasked, so a
+# foreign value must never supply it. Brackets become parentheses below, so '[auto-repair]' is caught too.
+$script:CheckReportAutoRepairPattern = '(?i)[\(\[]\s*auto-repair\s*[\)\]]'
 
 # AND "DID SANITIZING CHANGE ANYTHING" IS ASKED ORDINALLY, NEVER WITH '-ne'. PowerShell's string '-eq'
 # and '-ne' compare culture-sensitively, and an invariant-culture comparison treats format characters
@@ -239,7 +242,7 @@ function Format-SafePathToken {
        Everything else is kept, because everything else is what makes a path a path. Both classes come
        from the shared patterns above, so the prose sibling below argues about the same two things. #>
     param([AllowEmptyString()][string]$Value = '', [int]$MaxLength = 200)
-    $clean = (($Value -replace $script:CheckReportControlPattern, '') -replace $script:CheckReportMarkerPattern, '') -replace '\s+', ' '
+    $clean = ((($Value -replace $script:CheckReportAutoRepairPattern, '(auto repair)') -replace $script:CheckReportControlPattern, '') -replace $script:CheckReportMarkerPattern, '') -replace '\s+', ' '
     $clean = $clean.Trim()
     if ($clean.Length -gt $MaxLength) { $clean = $clean.Substring(0, $MaxLength - 3) + '...' }
     return $clean
@@ -293,7 +296,7 @@ function Format-SafeProseToken {
     $normalized = $Value -replace '\s+', ' '
     $stripped = $normalized -replace $script:CheckReportControlPattern, ''
     $hadControl = Test-TokenChanged -Before $normalized -After $stripped
-    $clean = (($stripped -replace '\[', '(') -replace '\]', ')').Trim()
+    $clean = ((($stripped -replace $script:CheckReportAutoRepairPattern, '(auto repair)') -replace '\[', '(') -replace '\]', ')').Trim()
     if ($clean.Length -gt $MaxLength) { $clean = $clean.Substring(0, $MaxLength - 3) + '...' }
     if ($hadControl) {
         if (-not $clean) { return "<unprintable> (the raw line held nothing displayable; $($Value.Length) character(s))" }

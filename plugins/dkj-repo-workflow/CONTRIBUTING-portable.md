@@ -557,14 +557,62 @@ CI check that had to fail on arrival. Measured in the source repo on September 3
 ([#1269](https://github.com/DKJ-Solutions/claude-code-specialists/issues/1269)); the
 [`open-pr` skill](skills/open-pr/SKILL.md) has why it commits rather than adding a fifth refusal.
 
-Then, before anything is pushed, the script runs two gates:
+Then, before anything is pushed, the script runs two gates with a secret scan between them:
 
 - **your lint gate**, whose path your repo declares in `Get-LintScript` (`scripts/repo-config.ps1`). Every
   repo has a different one, and this is the only repo-specific part of `open-pr`;
+- **the secret scan**: a pinned, checksum-verified gitleaks over the commits this branch adds, which is
+  what a push publishes (#5116). A finding blocks. A false positive is answered with `.gitleaksignore` or
+  `Get-SecretScanAllowlist`, and a real secret is rotated first. The details are in the
+  [`open-pr` skill](skills/open-pr/SKILL.md#the-secret-scan-a-pinned-gitleaks-over-the-branchs-own-commits);
 - **the test gate** — every `scripts/tests/*.tests.ps1`, plus whatever the optional `Get-TestCommands` in
   your `scripts/repo-config.ps1` names (an `npm test`, a `pytest`) for a repo whose tests are not all
   PowerShell. Each command fails the gate exactly like a failing suite; a repo that states nothing keeps
   the bare convention.
+
+**The lint gate also holds your quality ratchets, if you declare any** (#5115). A pass/fail product check
+(theme-check, a design-token lint, an accessibility scan) lets warnings pile up under a green gate. A
+ratchet commits how many findings each file has today and refuses any file that gets more, so existing
+debt can only shrink and new debt is refused at the PR that writes it. Declare one in the optional
+`Get-QualityRatchets` in `scripts/repo-config.ps1`:
+
+```powershell
+function Get-QualityRatchets {
+    return @(
+        @{ Name = 'theme-check'; Command = 'node scripts/count-theme-check.js'; Baseline = '.dkj/quality/theme-check.json' }
+    )
+}
+```
+
+- **The command** runs from the repo root and prints one line per file, `<path><TAB><count>` with a
+  repo-relative path, and nothing else on stdout. Paths compare case-sensitively. Only exit code 0 counts as
+  a measurement, so a counter that dies halfway fails instead of reading every file it never reached as a
+  fall. A tool that exits non-zero *because* it found something says so in the entry: `ExitCodes = @(0, 1)`.
+  A command that exits 0 and prints nothing has measured zero findings everywhere. A line that does not parse
+  fails, and so does an absolute path. A pipeline in the command (`tool | Out-String`) hides the tool's own
+  exit code, so let the tool's exit reach the end.
+- **Adopt it** by recording today's counts as the ceiling, then commit the baseline file:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File <plugin>/scripts/lint/check-quality-ratchet.ps1 -Record`.
+- **A file that falls** passes, and the report asks you to run `-Record` again so the gain is locked in.
+  `-Record` only ever lowers a ceiling. **A file that rises** fails the gate. Fix it, or where the rise is
+  deliberate, `-Raise -Reason '<why>'` writes the current counts, writes the reason into the baseline as
+  `"raised"`, and prints it for the PR body.
+- **A baseline raised by hand fails** (#5125). The gate holds each baseline against its version on the trunk
+  (at the branch's merge-base). A ceiling that went up there passes only when the baseline carries a
+  `"raised"` reason the trunk's does not, which is what `-Raise -Reason` writes. Without a trunk to compare
+  with (no `origin/<trunk>` or local trunk in the checkout, as in a shallow CI clone), the run says so in a
+  `[NOTE]` line and judges the counts alone. In CI (`CI=true`) that case fails instead, so give your CI step a
+  checkout with the trunk fetched (`fetch-depth: 0`). **Moving a `Baseline` path is not a way round it**
+  (#5129): where the trunk has no file at the new path, the baseline is held against the trunk file it moved
+  from (found by its `"check"` name, wherever that file stands). A new baseline beside a trunk baseline whose
+  check name no ratchet carries any more (a check moved *and* renamed) needs a `-Raise -Reason` of its own. **Dropping a ratchet is not a way round it either**
+  (#5131): removing an entry from `Get-QualityRatchets` fails the gate unless its baseline stays as a tombstone
+  carrying `"dropped": "<reason>"`, which `-Drop -Reason '<why>'` writes from the trunk's copy and prints for
+  the PR body (removing the last ratchet included, and it costs one `git grep` per run).
+- **Where it runs:** after your lint script passes, inside the same lint gate (`open-pr`, `-GatesOnly`,
+  `cut-release`), and in `live-preflight`'s gates step. Your CI runs your lint script and knows nothing about
+  the ratchet, so add one step that runs `check-quality-ratchet.ps1` beside it. A repo that declares no
+  ratchet pays nothing: the gate does not start the script.
 
 On an error or a failing suite nothing is pushed and no PR is opened. If your repo also runs those gates as
 CI, the merge waits on whatever status check your branch protection requires; both the workflow and the

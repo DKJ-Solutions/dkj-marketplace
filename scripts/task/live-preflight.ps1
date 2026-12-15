@@ -249,7 +249,7 @@ $seam = & {
     $answers = @{
         LiveThemeId = ''; StoreDomain = ''; TrunkIsLive = $true; Trunk = ''; SyncPrefix = ''
         LintScript = ''; TestCommands = @(); ChangelogPath = ''; DriftCheck = ''; DeleteMarker = ''
-        DeployBranch = ''; AppRoot = ''; ThemeLimit = $null
+        DeployBranch = ''; AppRoot = ''; ThemeLimit = $null; QualityRatchets = $false
     }
     $cfg = Join-Path $args[0] 'scripts\repo-config.ps1'
     if (Test-Path -LiteralPath $cfg -PathType Leaf) {
@@ -265,6 +265,11 @@ $seam = & {
     if (Test-FunctionDefined 'Get-ShopifySyncBranchPrefix') { $answers.SyncPrefix    = [string](Get-ShopifySyncBranchPrefix) }
     if (Test-FunctionDefined 'Get-LintScript')              { $answers.LintScript    = [string](Get-LintScript) }
     if (Test-FunctionDefined 'Get-TestCommands')            { $answers.TestCommands  = @(Get-TestCommands) }
+    # Only WHETHER the repo declares a quality ratchet (#5115): the ratchet script reads the seam itself.
+    # An empty answer is "none"; a seam that throws counts as declared, so the ratchet script reports it.
+    if (Test-FunctionDefined 'Get-QualityRatchets') {
+        try { $answers.QualityRatchets = @(Get-QualityRatchets).Count -gt 0 } catch { $answers.QualityRatchets = $true }
+    }
     if (Test-FunctionDefined 'Get-ChangelogPath')           { $answers.ChangelogPath = [string](Get-ChangelogPath) }
     if (Test-FunctionDefined 'Get-ShopifyThemeDeleteMarker'){ $answers.DeleteMarker  = [string](Get-ShopifyThemeDeleteMarker) }
     # THE ONE SEAM #2228 DID NOT HAVE, and it is named rather than smuggled in. That issue's second
@@ -435,7 +440,9 @@ if ($SkipGates) {
     $lintScript = ([string]$seam.LintScript).Trim()
     $testCommands = @(@($seam.TestCommands) | ForEach-Object { "$_" } | Where-Object { $_.Trim() })
 
-    if (-not $lintScript -and $testCommands.Count -eq 0) {
+    $hasRatchets = [bool]$seam.QualityRatchets
+
+    if (-not $lintScript -and $testCommands.Count -eq 0 -and -not $hasRatchets) {
         # NOT A REFUSAL. A repo with no gate seams answered is a repo whose gates run somewhere else --
         # normally CI on the merge that produced this trunk, which is the premise of step 1. Saying so
         # is the honest answer; refusing would be this plugin deciding a workflow question for a repo
@@ -460,6 +467,28 @@ if ($SkipGates) {
                 $lint = Invoke-NativeCapture -FilePath 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $lintPath) -TimeoutSeconds 1800
                 if (-not (Test-NativeExitMeasured -Capture $lint) -or $lint.ExitCode -ne 0) {
                     $gateFailed += "the lint gate: $(Get-NativeExitLabel -Capture $lint)"
+                }
+            }
+        }
+        # THE QUALITY RATCHET (#5115), beside the lint gate as open-pr runs it. The script ships in
+        # dkj-repo-workflow, not in this plugin, so it is found the way every consumer finds a workflow
+        # script: its scripts/lib/plugin-scripts.ps1 forwarder and Resolve-PluginScript. A declared ratchet
+        # that cannot be found is a gate failure, never a skip -- on a live push the safe direction.
+        if ($hasRatchets) {
+            $ratchetPath = & {
+                $forwarder = Join-Path $args[0] 'scripts\lib\plugin-scripts.ps1'
+                if (-not (Test-Path -LiteralPath $forwarder -PathType Leaf)) { return '' }
+                try { . $forwarder; return [string](Resolve-PluginScript -RelativePath 'scripts\lint\check-quality-ratchet.ps1') } catch { return '' }
+            } $repoRoot
+            if (-not $ratchetPath) {
+                $gateFailed += 'Get-QualityRatchets is answered, but check-quality-ratchet.ps1 could not be found through scripts/lib/plugin-scripts.ps1 (is dkj-repo-workflow current?)'
+            } else {
+                Write-Host '  running the quality ratchet...'
+                $ratchet = Invoke-NativeCapture -FilePath 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $ratchetPath, '-RootOverride', $repoRoot) -TimeoutSeconds 1800
+                if (-not (Test-NativeExitMeasured -Capture $ratchet) -or $ratchet.ExitCode -ne 0) {
+                    # Its report names the files that rose, which is the one thing the operator needs here.
+                    foreach ($line in @($ratchet.Output)) { Write-Host "    $line" }
+                    $gateFailed += "the quality ratchet: $(Get-NativeExitLabel -Capture $ratchet)"
                 }
             }
         }

@@ -2,7 +2,268 @@
 
 ## [Unreleased]
 
-**6 / 12 minor entries** <!-- pending-tally -->
+**16 / 23 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5138-sessioncheck-auto-repair · 20261215-091055Z
+
+A session-check `[ERROR]` can now end in `(auto-repair)`: a mechanical repair the session makes in its first turn without being asked, beside the first assignment. The summary line at session start says how many of the errors Claude will repair, and names the ones that need you first ([#5138](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5138)). `dkj-repo-workflow-bwj`'s closed-message check marks its card, label and go-live findings that way. A repair the safety rules keep for the owner never carries the tail.
+
+Every person who opens a session sees it, at almost every start.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+You no longer have to ask "fix the session-check errors" before starting work. What is left for you are the errors that need your judgement.
+**Score:** 2
+
+#### Pull Request
+
+Session start repairs the session-check errors it can
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #5141](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5141)
+
+---
+
+### DEPLOY: fix/5137-pinned-template-baseline · 20261215-090000Z
+
+A store whose Asana workflow is the template of the release it pins no longer gets an `[ERROR]` saying it differs from the template, when the installed plugin carries a template change no release has shipped yet. `closed-message-sessioncheck` now holds such a copy to the template at its own pin ([#5137](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5137)); taking the newer template, as the error asked, would have handed the pinned script an event it rejects.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The error's own remedy would have broken the store's Asana messages, so the false alarm is gone before anyone follows it.
+
+**Score:** 2
+
+#### Pull Request
+
+closed-message-sessioncheck: a consumer is held to the template at its own pin
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5140](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5140)
+
+---
+
+### DEPLOY: fix/5112-retry-transient-gh-in-closed-message · 20261215-084554Z
+
+The Asana CI scripts now try a `gh` call again when GitHub answers with a server error or the
+connection drops, and give up only when it keeps failing. Before this, one HTTP 503 on the comment
+read told the Asana task "the result message follows" and labelled the issue `result-owed`, while the
+go-live block was on the issue all along (#5112). `Invoke-GhCapture` now lives once, in
+`gh-capture-lib.ps1`, instead of in three copies.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A colleague on a store's Asana board gets the go-live block when an issue closes, instead of a promise
+of a message that never comes, on the day GitHub has a hiccup.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-closed-message retries a transient gh failure
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5113](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5113)
+
+---
+
+### DEPLOY: feat/5133-fresh-wake-waits · 20261215-082859Z
+
+A scheduled lifehub run (`agenda-sync`, `inbox-sync`, `task-phases`, `tasks-to-dossier`, `ai-radar`) that
+starts less than 15 minutes after the computer booted or woke now **waits** until it has been awake 15
+minutes and then takes its turn, instead of skipping it ([#5133](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5133)).
+A task missed during sleep fires right at the wake, so the skip stopped every scheduled run.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Every scheduled hub routine had stopped running since 8.14.0; this brings them back.
+
+**Score:** 3
+
+#### Pull Request
+
+A scheduled lifehub run waits out a fresh wake instead of skipping
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5136](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5136)
+
+---
+
+### DEPLOY: feat/5131-ratchet-dropped-check · 20261215-082240Z
+
+Removing a check from `Get-QualityRatchets` no longer drops its ceiling silently. `check-quality-ratchet.ps1` fails on a trunk baseline that no declared ratchet reads any more, even when it was the last one, unless the branch turns it into a tombstone with `-Drop -Reason '<why>'`, which writes the reason into the file ([#5131](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5131)).
+
+Closes the last loophole after #5125 and #5129. No repo has adopted a ratchet yet, so this only matters to someone who tries to stop holding a check without saying why.
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer can still retire a check it no longer wants; the one thing it owes is a sentence in the diff.
+**Score:** 1
+
+#### Pull Request
+
+Quality ratchet: a dropped check needs a recorded reason
+
+Plugins: dkj-repo-workflow
+
+[PR #5135](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5135)
+
+---
+
+### DEPLOY: fix/5129-ratchet-moved-baseline · 20261214-221856Z
+
+Moving a quality ratchet's `Baseline` path in `Get-QualityRatchets` no longer gets a hand-raised ceiling past the gate. Where the trunk has no baseline at the new path, `check-quality-ratchet.ps1` finds the trunk's baselines by content and holds the ratchet against the trunk baseline that carries the same check name; a new baseline beside a trunk baseline whose check name no ratchet carries any more (a check moved and renamed) passes only with a new `-Raise -Reason` ([#5129](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5129)).
+
+Closes the other half of the loophole #5125 began to close; no repo had adopted a ratchet yet, and it only matters to someone who tries to loosen a ceiling by moving its file.
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer that adopts the ratchet can move its baseline file freely; only a loosening that comes with it needs a reason.
+**Score:** 1
+
+#### Pull Request
+
+A moved ratchet baseline is compared with the trunk's old file
+
+Plugins: dkj-repo-workflow
+
+[PR #5132](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5132)
+
+---
+
+### DEPLOY: feat/5125-ratchet-raise-marker · 20261214-214035Z
+
+A quality-ratchet baseline edited upward by hand in a pull request no longer passes the gate. The ratchet now holds each baseline against its version on the trunk, and a ceiling that rose there passes only when the baseline carries a new `"raised"` reason, which `check-quality-ratchet.ps1 -Raise -Reason '<why>'` writes. A checkout with no trunk to compare with says so in one `[NOTE]` line and judges the counts alone, and in CI that case fails, so a ratchet CI step needs `fetch-depth: 0` ([#5125](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5125)).
+
+Closes a hole found in the security review of #5115 before any repo adopted a ratchet; nobody notices it unless they try to loosen a ceiling by hand.
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A consumer that adopts the ratchet gets a ceiling that can only go up with a reason in the diff; until then they see nothing.
+**Score:** 1
+
+#### Pull Request
+
+Quality ratchet: a raised ceiling needs a recorded reason
+
+Plugins: dkj-repo-workflow
+
+[PR #5130](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5130)
+
+---
+
+### DEPLOY: feat/5121-trunk-merge-base-lib · 20261214-172254Z
+
+The secret scan and the affected-suite selection now find the branch's merge-base with the trunk through one shared helper, `Resolve-TrunkMergeBase` in the new `scripts/lib/trunk-base-lib.ps1`, instead of two copies of the same rule that could drift apart. Behaviour is unchanged. The failure it prevents has not happened yet: a fix to one copy (a new trunk seam, a changed fallback) missing the other, so the secret scan would scan a different range than the suite selection measures.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Nothing a consumer notices: the gates resolve the same base as before.
+
+**Score:** N/A
+
+#### Pull Request
+
+One shared trunk merge-base helper for gate-lib and secret-scan-lib
+
+Plugins: dkj-repo-workflow
+
+[PR #5128](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5128)
+
+---
+
+### DEPLOY: feat/5115-quality-ratchet · 20261214-170936Z
+
+A repo can now hold a counted check of its own product to a baseline that may only go down (#5115).
+Declare it in the new optional `Get-QualityRatchets` in `scripts/repo-config.ps1`: a command that prints
+one `<path><TAB><count>` line per file, and a committed baseline file. The lint gate then fails any file
+whose count rises, while a file that falls passes and invites `check-quality-ratchet.ps1 -Record` to lock
+the gain in. It runs after your lint script in `open-pr`, `-GatesOnly` and `cut-release`, and in
+`live-preflight`. CI needs one step of your own beside the lint script. A repo that declares nothing pays
+nothing, and `script-contract-sessioncheck` lists the seam as unanswered until you define it,
+`return @()` included. The setup is on [`CONTRIBUTING-portable.md`](../../plugins/dkj-repo-workflow/CONTRIBUTING-portable.md).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store whose only product check is theme-check, pass or fail, can stop warnings from piling up under a
+green gate: existing debt shrinks at its own pace, and new debt is refused at the PR that writes it.
+
+**Score:** 3
+
+#### Pull Request
+
+Quality ratchet: a consumer's counted check held to a baseline that may only go down
+
+Plugins: dkj-repo-workflow, dkj-specialists-shopify
+
+[PR #5127](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5127)
+
+---
+
+### DEPLOY: feat/5116-gitleaks-secret-scan · 20261214-163121Z
+
+The PR gate now scans the branch's own commits for secrets, with [gitleaks](https://github.com/gitleaks/gitleaks) pinned at 8.30.1 and accepted only when its release archive matches the SHA-256 written in `secret-scan-lib.ps1`. `open-pr` runs the scan between the lint gate and the suites, and in this repo a `secrets` CI job, run `-Strict`, is now part of the required `lint-en-tests` check. A finding blocks the push and is printed without the secret. A false positive is answered in the repo with a `.gitleaksignore` fingerprint, a `gitleaks:allow` comment or a `Get-SecretScanAllowlist` entry with its reason, and `-SkipSecretScan` is the escape valve, recorded in the PR body (#5116).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Every consumer's `open-pr` now downloads gitleaks once per machine (from GitHub, about 8 MB) and scans the branch before pushing. A branch carrying something gitleaks reads as a secret is stopped until it is rotated, allowlisted or deliberately skipped. Offline, the scan warns and lets the push through. Consumers' own CI is not changed; adding a `-Strict` step there is up to each repo. See the [`open-pr` skill](../../plugins/dkj-repo-workflow/skills/open-pr/SKILL.md#the-secret-scan-a-pinned-gitleaks-over-the-branchs-own-commits).
+
+**Score:** 4
+
+#### Pull Request
+
+a pinned gitleaks secret scan of the branch's own commits in the PR gate
+
+Plugins: dkj-repo-workflow
+
+[PR #5124](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5124)
+
+---
+
+### DEPLOY: fix/sweep-takes-all-issues · 20261214-162116Z
+
+The sweep and its session check no longer steer a session to `-Author @me`. They say a sweep takes every
+open issue whoever filed it, and that `-Author @me` only narrows it when somebody asks for that. The
+filter itself is unchanged (#4337). The claim marker is what keeps two sweeps apart, not the author.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a tracker two people share, a sweep now picks up the other person's open issues too, rather than
+skipping them as `not authored by` because the session check pointed it at `-Author @me`.
+
+**Score:** 3
+
+#### Pull Request
+
+Sweep: steer to every open issue, -Author @me only as an opt-in narrowing
+
+Plugins: dkj-repo-workflow
+
+[PR #5123](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5123)
+
+---
 
 ### DEPLOY: fix/5118-takeover-self-email · 20261214-160626Z
 

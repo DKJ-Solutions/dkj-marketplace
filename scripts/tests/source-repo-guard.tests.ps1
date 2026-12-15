@@ -357,7 +357,10 @@ $guardExempt = @(
     # the three IS the released copy -- that is the whole delivery model -- so a guard here would refuse
     # the gate exactly where it is meant to run and pass it only in the repo that needs it least.
     'scripts\lint\check-always-on-budget.ps1',
-    # SessionStart: consumer-prose-sessioncheck (#1389 + #1415, merged by #1421). Same reason as the four
+    # The quality ratchet (#5115), on the same reasoning: the lint gate and live-preflight run it from the
+    # released copy against the current repo, so a guard would refuse it exactly where it is meant to run.
+    'scripts\lint\check-quality-ratchet.ps1',
+    # SessionStart: consumer-prose-sessioncheck (#1389 + #1415, merged by #1421). Same reason as the five
     # above, and it carries the answer the guard could not give it: what this repo needs here is not a
     # REFUSAL but a SKIP, and the check makes that decision itself on the guard's own condition 2 (a
     # .claude-plugin/marketplace.json exists). Refusing would take the hook down at every session start
