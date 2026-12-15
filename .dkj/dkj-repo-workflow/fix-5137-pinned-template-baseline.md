@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Inbound #5137, verified: in a consumer `$templates` is the install, whose folder carries the release number
+while its content can be ahead of it; the #4979 tree branch never fires there. The repair holds a copy that
+differs from the install to the template at its own pin. The source repo keeps its tree templates; its own
+live copy (main's template, v8.14.0 pin) is filed as #5139.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-ScriptsPinRef` in `scripts-pin-rules.ps1`: the SHA or tag a placed copy pins, '' for main or mixed
+- [x] `closed-message-sessioncheck.ps1`: in a consumer, a differing copy is compared with the template at its
+      pin (marketplace clone, else `gh api` contents), `-PinnedTemplateRootOverride` for tests
 
 ### TEST
 
+- [x] `closed-message-sessioncheck.tests.ps1`: 119 passed (exact at pin silent, unreadable keeps the
+      finding, edited still stale, main pin held to the install, `Get-ScriptsPinRef` cases)
+- [x] `move-scripts-pin.tests.ps1`: 22 passed
+- [x] live: `gh api` at `8ec8f578` returns the v8.14.0 template byte for byte
+
 ### DEPLOY: fix/5137-pinned-template-baseline
 
-**Score:**
+A store whose Asana workflow is the template of the release it pins no longer gets an `[ERROR]` saying it differs from the template, when the installed plugin carries a template change no release has shipped yet. `closed-message-sessioncheck` now holds such a copy to the template at its own pin ([#5137](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5137)); taking the newer template, as the error asked, would have handed the pinned script an event it rejects.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The error's own remedy would have broken the store's Asana messages, so the false alarm is gone before anyone follows it.
+
+**Score:** 2
 
 #### Pull Request
+
+closed-message-sessioncheck: a consumer is held to the template at its own pin
 
