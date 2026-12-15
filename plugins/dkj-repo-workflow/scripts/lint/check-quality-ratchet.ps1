@@ -38,8 +38,17 @@
     check name is the comparison; an unexplained new baseline beside an orphaned one needs a reason. The
     rules are in quality-ratchet-lib.ps1, under "A MOVED BASELINE IS NOT AN ADOPTION".
 
+    A DROPPED RATCHET NEEDS A REASON (issue #5131). A bare run also holds every trunk baseline that no
+    declared ratchet carries by check name (an orphan) to a tombstone: the baseline file rewritten with
+    "dropped": "<reason>", which -Drop -Reason '<why>' writes (and prints the reason for the PR body). An
+    orphan with no tombstone fails, and so does removing the LAST ratchet: where none is declared the script
+    still reads the trunk's baselines and judges those, and prints [SKIP] only when there is no orphan or no
+    trunk to compare with (CI included: there is no comparison to make). This costs one git grep per bare run
+    that has a trunk. -Check judges nothing about dropped ratchets. The rules are in quality-ratchet-lib.ps1,
+    under "A DROPPED RATCHET NEEDS A REASON".
+
 .PARAMETER Check
-    Run only the ratchet with this Name. Default: all of them.
+    Run only the ratchet with this Name. Default: all of them. A run with -Check does not judge dropped ratchets.
 
 .PARAMETER Record
     Write the baselines, lower-only (see above). A missing baseline is created.
@@ -49,6 +58,11 @@
 
 .PARAMETER Reason
     Why the ceiling goes up. Required with -Raise.
+
+.PARAMETER Drop
+    Write a tombstone for every ratchet that was dropped from Get-QualityRatchets: the trunk's baseline for
+    it, rewritten with "dropped": "<reason>". Needs -Reason and a trunk; cannot be combined with -Raise or
+    -Record. Works where no ratchet is declared any more.
 
 .PARAMETER RootOverride
     A fixture root, so the suite can judge a tree other than the checkout.
@@ -61,6 +75,7 @@ param(
     [string]$Check = '',
     [switch]$Record,
     [switch]$Raise,
+    [switch]$Drop,
     [string]$Reason = '',
     [string]$RootOverride = ''
 )
@@ -107,8 +122,14 @@ if (Test-Path -LiteralPath $repoConfig -PathType Leaf) {
 $trunkBaseLib = Join-Path $PSScriptRoot '..\lib\trunk-base-lib.ps1'
 if (Test-Path -LiteralPath $trunkBaseLib -PathType Leaf) { . $trunkBaseLib }
 
-if ($Raise -and -not $Reason.Trim()) {
-    Write-Host '[ERROR] -Raise needs -Reason: a raise is the one move that loosens the ratchet, so it has to' -ForegroundColor Red
+if ($Drop -and ($Raise -or $Record)) {
+    Write-Host '[ERROR] -Drop cannot be combined with -Raise or -Record: it writes tombstones for dropped ratchets and nothing else. Nothing was written.' -ForegroundColor Red
+    exit 1
+}
+if (($Raise -or $Drop) -and -not $Reason.Trim()) {
+    $what = if ($Drop) { '-Drop' } else { '-Raise' }
+    $why = if ($Drop) { 'a dropped ratchet is a check the gate stops holding' } else { 'a raise is the one move that loosens the ratchet' }
+    Write-Host "[ERROR] $what needs -Reason: $why, so it has to" -ForegroundColor Red
     Write-Host '        leave a sentence behind that a reviewer can argue with. Nothing was written.' -ForegroundColor Red
     exit 1
 }
@@ -118,46 +139,31 @@ $read = Get-QualityRatchetSpecs
 foreach ($e in $read.Errors) {
     Write-Host "[ERROR] Get-QualityRatchets: $(Format-SafeProseToken -Value $e)" -ForegroundColor Red
 }
-$specs = @($read.Specs)
+# Every ratchet the branch declares, -Check or not: a ratchet left out of this run still reads its file.
+$declaredSpecs = @($read.Specs)
+$specs = $declaredSpecs
 if ($Check) { $specs = @($specs | Where-Object { $_.Name -eq $Check }) }
 if (@($read.Errors).Count -gt 0) { exit 1 }
-if ($specs.Count -eq 0) {
-    if ($Check) {
-        Write-Host "[ERROR] no quality ratchet is named '$(Format-SafeToken -Value $Check)' in Get-QualityRatchets." -ForegroundColor Red
-        exit 1
-    }
-    Write-Host '[SKIP]  this repo declares no quality ratchet (Get-QualityRatchets in scripts/repo-config.ps1) -- nothing to hold.'
-    exit 0
-}
 
 $failed = $false
 # WHERE THE BRANCH LEFT THE TRUNK, resolved once for every ratchet (#5125). Only a bare run compares: a
-# record writes the baseline, and the gate run that follows it judges what was written.
+# record writes the baseline, and the gate run that follows it judges what was written. Resolved before the
+# "no ratchet declared" exit, because a dropped ratchet (#5131) is judged against the trunk even when it was
+# the last one; the notes about a missing trunk come after that exit.
 $trunkMergeBase = ''
+$trunkWhy = 'trunk-base-lib.ps1 is not loaded'
 if (-not $Record) {
-    $trunkWhy = 'trunk-base-lib.ps1 is not loaded'
     if (Test-FunctionDefined 'Resolve-TrunkMergeBase') {
         $resolvedTrunk = Resolve-TrunkMergeBase -RepoRoot $repoRoot
         $trunkMergeBase = $resolvedTrunk.MergeBase
         $trunkWhy = $resolvedTrunk.Reason
     }
-    if (-not $trunkMergeBase) {
-        # IN CI A MISSING TRUNK FAILS CLOSED (security review, #5125): a shallow PR checkout has no
-        # origin/<trunk>, and a [NOTE] there would skip the one check that run exists to make. Locally it
-        # stays a note, because a checkout with no trunk is a fixture or a fresh clone, not a PR.
-        if ("$env:CI" -eq 'true') {
-            Write-Host "[ERROR] no trunk to hold the baselines against ($(Format-SafeProseToken -Value $trunkWhy)), and this is a CI run -- give this step a checkout with the trunk fetched (actions/checkout with fetch-depth: 0)." -ForegroundColor Red
-            exit 1
-        }
-        Write-Host "[NOTE]  no trunk to hold the baselines against ($(Format-SafeProseToken -Value $trunkWhy)) -- a ceiling raised by hand is not detected in this run; the counts are still judged." -ForegroundColor Yellow
-    }
 }
-# THE TRUNK'S BASELINES, FOUND BY CONTENT (#5129): read at most once, and only when a ratchet has no trunk
-# file at its own Baseline path, so a moved path is compared with where it came from; a run where every
-# trunk file is in place spends nothing on it (code review). git grep narrows to the files naming all three
-# keys a baseline has; each candidate must then parse as one. A grep that could not be measured fails
-# every ratchet with no trunk file at its own path: "no trunk baselines" would read every moved path as an
-# adoption again.
+# THE TRUNK'S BASELINES, FOUND BY CONTENT (#5129, #5131): read at most once per run -- one git grep -- when a
+# ratchet has no trunk file at its own Baseline path (a moved path is compared with where it came from) and
+# in every bare run that has a trunk, to find the orphans a dropped ratchet leaves (#5131). git grep narrows
+# to the files naming all three keys a baseline has; each candidate must then parse as one. A grep that could
+# not be measured fails: "no trunk baselines" would read every moved or dropped baseline as nothing at all.
 $trunkFiles = @()
 $trunkScanError = ''
 $trunkScanned = $false
@@ -179,8 +185,114 @@ function Read-TrunkRatchetFiles {
         if (-not $hitBase.Unreadable -and $hitBase.Check) { $script:trunkFiles += [pscustomobject]@{ Path = $hitPath; Baseline = $hitBase } }
     }
 }
-# Every ratchet the branch declares, -Check or not: a ratchet left out of this run still reads its file.
-$declaredSpecs = @($read.Specs)
+function Resolve-RatchetRepoPath {
+    # The full path of a repo-relative path read from the trunk's tree, or '' where it would leave the repo.
+    param([string]$RelativePath)
+    $prefixFull = [System.IO.Path]::GetFullPath($repoRoot).TrimEnd('\') + '\'
+    $full = [System.IO.Path]::GetFullPath((Join-Path $repoRoot ($RelativePath -replace '/', '\')))
+    if (-not $full.StartsWith($prefixFull, [System.StringComparison]::OrdinalIgnoreCase)) { return '' }
+    return $full
+}
+function Invoke-DroppedJudgement {
+    # A DROPPED RATCHET NEEDS A REASON (#5131): hold every orphaned trunk baseline to
+    # Get-RatchetDroppedVerdict. Returns @{ Failed; Judged }, Judged being the orphans that were not
+    # already retired tombstones.
+    $result = [pscustomobject]@{ Failed = $false; Judged = 0 }
+    if (-not $script:trunkScanned) { Read-TrunkRatchetFiles }
+    if ($script:trunkScanError) {
+        Write-Host "[ERROR] the trunk's baselines could not be read ($(Format-SafeProseToken -Value $script:trunkScanError)), so a dropped ratchet cannot be ruled out." -ForegroundColor Red
+        $result.Failed = $true
+        return $result
+    }
+    foreach ($o in @(Get-RatchetOrphans -TrunkFiles $script:trunkFiles -Declared $script:declaredSpecs)) {
+        $full = Resolve-RatchetRepoPath -RelativePath $o.Path
+        $workingText = $null
+        if ($full -and (Test-Path -LiteralPath $full -PathType Leaf)) { $workingText = [System.IO.File]::ReadAllText($full) }
+        $v = Get-RatchetDroppedVerdict -Orphan $o -WorkingText $workingText
+        if ($v.Kind -eq 'retired') { continue }
+        $result.Judged++
+        $where = "$(Format-SafePathToken -Value $o.Path) (check '$(Format-SafeToken -Value $o.Baseline.Check)')"
+        if ($v.Kind -eq 'dropped') {
+            Write-Host "[OK]    quality ratchet dropped: $where is a tombstone on this branch, with the reason: $(Format-SafeProseToken -Value $v.Reason)" -ForegroundColor Yellow
+        } else {
+            Write-Host "[ERROR] quality ratchet dropped without a reason: the trunk holds a baseline at $where that no ratchet in Get-QualityRatchets reads any more." -ForegroundColor Red
+            Write-Host "        Dropping a ratchet stops the gate holding that check, so it has to leave a reason in the diff: run this script with" -ForegroundColor Red
+            Write-Host "        -Drop -Reason '<why>' and commit the tombstone it writes, or restore the entry in Get-QualityRatchets." -ForegroundColor Red
+            $result.Failed = $true
+        }
+    }
+    return $result
+}
+
+if ($Drop) {
+    if (-not $trunkMergeBase) {
+        Write-Host "[ERROR] -Drop needs a trunk to find the dropped baselines in ($(Format-SafeProseToken -Value $trunkWhy)). Nothing was written." -ForegroundColor Red
+        exit 1
+    }
+    Read-TrunkRatchetFiles
+    if ($trunkScanError) {
+        Write-Host "[ERROR] -Drop could not read the trunk's baselines ($(Format-SafeProseToken -Value $trunkScanError)). Nothing was written." -ForegroundColor Red
+        exit 1
+    }
+    $todo = @(Get-RatchetOrphans -TrunkFiles $trunkFiles -Declared $declaredSpecs | Where-Object { -not [string]$_.Baseline.Dropped })
+    if ($todo.Count -eq 0) {
+        Write-Host '[OK]    no trunk baseline is orphaned by Get-QualityRatchets -- there is nothing to drop; nothing written.' -ForegroundColor Green
+        exit 0
+    }
+    foreach ($o in $todo) {
+        $full = Resolve-RatchetRepoPath -RelativePath $o.Path
+        if (-not $full) {
+            Write-Host "[ERROR] the trunk baseline $(Format-SafePathToken -Value $o.Path) does not resolve to a plain file inside the repo; not written." -ForegroundColor Red
+            $failed = $true
+            continue
+        }
+        # A tombstone this branch already wrote for the same check keeps its own reason.
+        if (Test-Path -LiteralPath $full -PathType Leaf) {
+            if ((Get-RatchetDroppedVerdict -Orphan $o -WorkingText ([System.IO.File]::ReadAllText($full))).Kind -eq 'dropped') {
+                Write-Host "[OK]    $(Format-SafePathToken -Value $o.Path) is already a tombstone for '$(Format-SafeToken -Value $o.Baseline.Check)' -- left as it is." -ForegroundColor Green
+                continue
+            }
+        }
+        $text = Format-RatchetBaseline -Name $o.Baseline.Check -Counts $o.Baseline.Counts -Dropped $Reason
+        $dir = Split-Path -Parent $full
+        if (-not (Test-Path -LiteralPath $dir -PathType Container)) { [void](New-Item -ItemType Directory -Path $dir -Force) }
+        [System.IO.File]::WriteAllText($full, $text, (New-Object System.Text.UTF8Encoding $false))
+        Write-Host "[OK]    tombstone written at $(Format-SafePathToken -Value $o.Path) for the dropped check '$(Format-SafeToken -Value $o.Baseline.Check)'. Commit it." -ForegroundColor Yellow
+    }
+    Write-Host "        Reason, for the PR body: $(Format-SafeProseToken -Value $Reason)" -ForegroundColor Yellow
+    if ($failed) { exit 1 }
+    exit 0
+}
+
+if ($specs.Count -eq 0) {
+    if ($Check) {
+        Write-Host "[ERROR] no quality ratchet is named '$(Format-SafeToken -Value $Check)' in Get-QualityRatchets." -ForegroundColor Red
+        exit 1
+    }
+    # NO RATCHET DECLARED, but the last one may just have been dropped (#5131): with a trunk, judge its
+    # orphans. Without a trunk there is no comparison to make, so it stays a [SKIP], in CI too.
+    if ($trunkMergeBase) {
+        $dj = Invoke-DroppedJudgement
+        if ($dj.Failed) { exit 1 }
+        if ($dj.Judged -gt 0) { exit 0 }
+    }
+    Write-Host '[SKIP]  this repo declares no quality ratchet (Get-QualityRatchets in scripts/repo-config.ps1) -- nothing to hold.'
+    exit 0
+}
+
+if (-not $Record -and -not $trunkMergeBase) {
+    # IN CI A MISSING TRUNK FAILS CLOSED (security review, #5125): a shallow PR checkout has no
+    # origin/<trunk>, and a [NOTE] there would skip the one check that run exists to make. Locally it
+    # stays a note, because a checkout with no trunk is a fixture or a fresh clone, not a PR.
+    if ("$env:CI" -eq 'true') {
+        Write-Host "[ERROR] no trunk to hold the baselines against ($(Format-SafeProseToken -Value $trunkWhy)), and this is a CI run -- give this step a checkout with the trunk fetched (actions/checkout with fetch-depth: 0)." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "[NOTE]  no trunk to hold the baselines against ($(Format-SafeProseToken -Value $trunkWhy)) -- a ceiling raised by hand or a ratchet dropped is not detected in this run; the counts are still judged." -ForegroundColor Yellow
+}
+# Set when a declared ratchet's new baseline was accepted as a moved-and-renamed one (#5129): that ratchet
+# accounts for the orphans, so the dropped judgement (#5131) leaves them alone.
+$orphansAccounted = $false
 # THE ROOT REACHES THE CHILD THROUGH THE ENVIRONMENT, never interpolated into the command text: PowerShell
 # also ends a single-quoted literal on U+2018..U+201B, so doubling "'" alone let a checkout folder with a
 # typographic apostrophe end the literal early and run the rest of its name (security review, #5115).
@@ -220,6 +332,11 @@ foreach ($spec in $specs) {
     $baseline = Read-RatchetBaseline -Path $baselinePath -Check $spec.Name
     if ($baseline -and $baseline.Unreadable) {
         Write-Host "[ERROR] ${label}: the baseline at $($spec.Baseline) cannot be read: $($baseline.Unreadable). It is not overwritten -- it is the only record of where the repo has been." -ForegroundColor Red
+        $failed = $true
+        continue
+    }
+    if ($baseline -and $baseline.Dropped -and -not $Record) {
+        Write-Host "[ERROR] ${label}: the baseline at $($spec.Baseline) is a tombstone (dropped: $(Format-SafeProseToken -Value $baseline.Dropped)), and a declared ratchet cannot be one. Record it again with -Record to restore it, or remove the entry from Get-QualityRatchets." -ForegroundColor Red
         $failed = $true
         continue
     }
@@ -284,6 +401,7 @@ foreach ($spec in $specs) {
                 Write-Host "        -Raise -Reason '<why>' (it must differ from the reasons in the baselines listed above), or keep the trunk's name or path." -ForegroundColor Red
                 $failed = $true
             } elseif ($verdict.Kind -eq 'raised') {
+                if ($counterpart -and $counterpart.Kind -eq 'unclaimed') { $orphansAccounted = $true }
                 $what = if (@($verdict.Rises).Count -gt 0) { "$(@($verdict.Rises).Count) ceiling(s) raised against the trunk" } else { 'a new baseline beside a trunk baseline no ratchet carries any more' }
                 Write-Host "[OK]    ${label}: $what, with the reason: $(Format-SafeProseToken -Value $verdict.Reason)" -ForegroundColor Yellow
             } elseif ($verdict.Kind -eq 'unrecorded') {
@@ -346,6 +464,11 @@ foreach ($spec in $specs) {
     if (-not $Record -and $falls.Count -gt 0) {
         Write-Host "        $($falls.Count) file(s) fell below the baseline. Lock that in: run this script with -Record and commit $($spec.Baseline)." -ForegroundColor Cyan
     }
+}
+
+# A DROPPED RATCHET NEEDS A REASON (#5131): only a whole bare run judges it, with a trunk to read.
+if (-not $Record -and -not $Check -and $trunkMergeBase -and -not $orphansAccounted) {
+    if ((Invoke-DroppedJudgement).Failed) { $failed = $true }
 }
 
 if ($failed) { exit 1 }

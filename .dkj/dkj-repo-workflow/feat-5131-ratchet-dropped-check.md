@@ -20,19 +20,31 @@
 
 ### PLAN
 
+A ratchet removed from `Get-QualityRatchets` must leave a reason in the diff, the same bar a raise meets:
+its trunk baseline is rewritten as a tombstone carrying `"dropped": "<reason>"`. No owner word beyond the
+normal PR. The gate callers that skip an empty seam are #5134.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `quality-ratchet-lib.ps1`: `"dropped"` in the baseline format, `Get-RatchetOrphans`, `Get-RatchetDroppedVerdict`
+- [x] `check-quality-ratchet.ps1`: `-Drop -Reason`, the dropped judgement on a bare run (also with no ratchet declared)
+- [x] plugin mirrors copied; one sentence in `CONTRIBUTING-portable.md`
 
 ### TEST
 
+- [x] `quality-ratchet.tests.ps1`: verdict cases plus end to end -- a dropped ratchet fails, the last one dropped fails, `-Drop` makes it pass, a trunk tombstone may be deleted, `-Drop` without `-Reason` is refused (148 passed)
+
 ### DEPLOY: feat/5131-ratchet-dropped-check
 
-**Score:**
+Removing a check from `Get-QualityRatchets` no longer drops its ceiling silently. `check-quality-ratchet.ps1` fails on a trunk baseline that no declared ratchet reads any more, even when it was the last one, unless the branch turns it into a tombstone with `-Drop -Reason '<why>'`, which writes the reason into the file ([#5131](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5131)).
+
+Closes the last loophole after #5125 and #5129. No repo has adopted a ratchet yet, so this only matters to someone who tries to stop holding a check without saying why.
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A consumer can still retire a check it no longer wants; the one thing it owes is a sentence in the diff.
+**Score:** 1
 
 #### Pull Request
 

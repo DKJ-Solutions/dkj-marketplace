@@ -151,6 +151,27 @@ try {
     Assert-Equal 'unclaimed' (Get-RatchetUnclaimedVerdict -Working (& $mk @{ 'a' = 1 } 'old why') -Orphans $orph).Kind "the orphan's own reason: unclaimed"
     Assert-Equal 'raised' (Get-RatchetUnclaimedVerdict -Working (& $mk @{ 'a' = 1 } 'split') -Orphans $orph).Kind 'a new reason passes'
 
+    Write-Host 'tombstone / Get-RatchetDroppedVerdict (#5131)' -ForegroundColor Cyan
+    $tomb = Format-RatchetBaseline -Name 'demo' -Counts @{ 'a' = 1 } -Dropped 'check retired'
+    Assert-Equal 'check retired' (ConvertFrom-RatchetBaselineText -Text $tomb).Dropped 'a drop reason survives the round trip'
+    Assert-Equal '' (ConvertFrom-RatchetBaselineText -Text $raisedText).Dropped 'a baseline with no drop reads Dropped as empty'
+    Assert-True ($tomb.IndexOf('"check"') -lt $tomb.IndexOf('"dropped"') -and $tomb.IndexOf('"dropped"') -lt $tomb.IndexOf('"files"')) 'the reason is written between check and files'
+    Assert-True ([bool](ConvertFrom-RatchetBaselineText -Text '{ "schema": 1, "dropped": 3, "files": {} }').Unreadable) "a 'dropped' that is not a string is unreadable"
+    $dOrph = & $tf 'q/old.json' 'demo' 'old why'
+    Assert-Equal 'unrecorded' (Get-RatchetDroppedVerdict -Orphan $dOrph -WorkingText $null).Kind 'no file on the branch: unrecorded (TOO LOOSE guard)'
+    Assert-Equal 'unrecorded' (Get-RatchetDroppedVerdict -Orphan $dOrph -WorkingText (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a' = 1 })).Kind 'a file with no drop reason: unrecorded'
+    Assert-Equal 'unrecorded' (Get-RatchetDroppedVerdict -Orphan $dOrph -WorkingText 'not json').Kind 'an unreadable file: unrecorded'
+    Assert-Equal 'unrecorded' (Get-RatchetDroppedVerdict -Orphan $dOrph -WorkingText (Format-RatchetBaseline -Name 'other' -Counts @{ 'a' = 1 } -Dropped 'x')).Kind 'a tombstone for another check: unrecorded'
+    Assert-Equal 'unrecorded' (Get-RatchetDroppedVerdict -Orphan $dOrph -WorkingText (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a' = 1 } -Dropped 'old why')).Kind "a drop that reuses the trunk's raised reason: unrecorded"
+    $v = Get-RatchetDroppedVerdict -Orphan $dOrph -WorkingText $tomb
+    Assert-Equal 'dropped' $v.Kind 'a tombstone with a new reason passes'
+    Assert-Equal 'check retired' $v.Reason 'and carries that reason'
+    $retired = & $tf 'q/old.json' 'demo' ''
+    $retired.Baseline | Add-Member -NotePropertyName Dropped -NotePropertyValue 'gone'
+    Assert-Equal 'retired' (Get-RatchetDroppedVerdict -Orphan $retired -WorkingText $null).Kind 'a trunk tombstone is retired, the file deleted on the branch'
+    Assert-Equal 'retired' (Get-RatchetDroppedVerdict -Orphan $retired -WorkingText $tomb).Kind 'and kept on the branch alike'
+    Assert-Equal 1 @(Get-RatchetOrphans -TrunkFiles $trunkSet -Declared (& $decl @('demo=q/old.json'))).Count 'Get-RatchetOrphans names the baseline no ratchet carries'
+
     Write-Host 'Get-QualityRatchetSpecs' -ForegroundColor Cyan
     $s = Get-QualityRatchetSpecs
     Assert-Equal 0 @($s.Specs).Count 'no seam: no specs'
@@ -340,6 +361,83 @@ try {
     Assert-Equal 0 $r.Exit 'a new check beside an unchanged one is a plain adoption (TOO TIGHT guard)'
     $r = & $run @('-Check', 'second')
     Assert-Equal 0 $r.Exit '-Check still counts the paths of the ratchets it skips, so demo.json is no orphan'
+
+    Write-Host 'check-quality-ratchet.ps1: a dropped ratchet (#5131)' -ForegroundColor Cyan
+    $fx = Join-Path $tmp 'repo-drop'
+    New-Item -ItemType Directory -Path (Join-Path $fx 'scripts') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $fx 'q') -Force | Out-Null
+    $counts = Join-Path $fx 'counts.txt'
+    $cfg = Join-Path $fx 'scripts\repo-config.ps1'
+    $demoSpec = "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = 'q/demo.json' }"
+    $keepSpec = "@{ Name = 'keep'; Command = 'Get-Content counts.txt'; Baseline = 'q/keep.json' }"
+    $setCfg = { param([string]$Body) [System.IO.File]::WriteAllText($cfg, "function Get-QualityRatchets { @( $Body ) }`n") }
+    $demoF = Join-Path $fx 'q\demo.json'
+    $keepF = Join-Path $fx 'q\keep.json'
+    [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`n")
+    & $setCfg "$demoSpec, $keepSpec"
+    [System.IO.File]::WriteAllText($demoF, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 3 }))
+    [System.IO.File]::WriteAllText($keepF, (Format-RatchetBaseline -Name 'keep' -Counts @{ 'a.liquid' = 3 }))
+    Invoke-FixtureGitIn $fx init -q -b main
+    Invoke-FixtureGitIn $fx config user.email 'tests@example.invalid'
+    Invoke-FixtureGitIn $fx config user.name 'tests'
+    Invoke-FixtureGitIn $fx config commit.gpgsign false
+    Invoke-FixtureGitIn $fx add -A
+    Invoke-FixtureGitIn $fx commit -q -m 'trunk'
+    Invoke-FixtureGitIn $fx checkout -q -b feat/d
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'two ratchets matching the trunk pass'
+
+    & $setCfg $keepSpec
+    Remove-Item -LiteralPath $demoF
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a ratchet removed from the seam with its baseline deleted fails (the #5131 hole)'
+    Assert-True ($r.Out -match 'q/demo\.json' -and $r.Out -match "check 'demo'") 'and names the baseline and the check'
+    $r = & $run @('-Drop')
+    Assert-Equal 1 $r.Exit '-Drop without -Reason is refused'
+    $r = & $run @('-Drop', '-Reason', 'x', '-Record')
+    Assert-Equal 1 $r.Exit '-Drop cannot be combined with -Record'
+    $r = & $run @('-Drop', '-Reason', 'x', '-Raise')
+    Assert-Equal 1 $r.Exit '-Drop cannot be combined with -Raise'
+    Assert-True (-not (Test-Path -LiteralPath $demoF)) 'a refused -Drop writes nothing'
+    $r = & $run @('-Drop', '-Reason', 'demo is superseded by keep')
+    Assert-Equal 0 $r.Exit '-Drop -Reason succeeds'
+    Assert-Equal 'demo is superseded by keep' (Read-RatchetBaseline -Path $demoF).Dropped 'the tombstone carries the reason'
+    Assert-Equal 3 (Read-RatchetBaseline -Path $demoF).Counts['a.liquid'] 'and the trunk counts'
+    Assert-True (-not (Test-Path -LiteralPath $keepF) -or (Read-RatchetBaseline -Path $keepF).Dropped -eq '') 'a declared ratchet is no orphan and is not dropped'
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'after -Drop the bare run passes'
+    Assert-True ($r.Out -match 'demo is superseded by keep') 'and prints the reason'
+
+    & $setCfg "$demoSpec, $keepSpec"
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'a declared ratchet whose baseline is a tombstone fails: a live ratchet cannot be one'
+    & $setCfg $keepSpec
+
+    & $setCfg ''
+    Remove-Item -LiteralPath $keepF
+    $r = & $run
+    Assert-Equal 1 $r.Exit 'the LAST ratchet removed fails instead of [SKIP]'
+    Assert-True ($r.Out -notmatch '\[SKIP\]') 'and does not say [SKIP]'
+    $r = & $run @('-Drop', '-Reason', 'no counted check is left')
+    Assert-Equal 0 $r.Exit '-Drop works with no ratchet declared'
+    Assert-Equal 'demo is superseded by keep' (Read-RatchetBaseline -Path $demoF).Dropped 'a tombstone this branch already wrote keeps its own reason'
+    Assert-Equal 'no counted check is left' (Read-RatchetBaseline -Path $keepF).Dropped 'and the other orphan takes the new one'
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'with every orphan tombstoned the bare run passes with no ratchet declared'
+    Assert-True ($r.Out -notmatch '\[SKIP\]') 'by judging the orphans, not by skipping'
+
+    Invoke-FixtureGitIn $fx add -A
+    Invoke-FixtureGitIn $fx commit -q -m 'drop'
+    Invoke-FixtureGitIn $fx checkout -q main
+    Invoke-FixtureGitIn $fx merge -q --ff-only feat/d
+    Invoke-FixtureGitIn $fx checkout -q -b feat/e
+    Remove-Item -LiteralPath $demoF, $keepF
+    $r = & $run
+    Assert-Equal 0 $r.Exit 'tombstones already on the trunk may be deleted on the branch (TOO TIGHT guard)'
+    Assert-True ($r.Out -match '\[SKIP\]') 'and with nothing to judge, no ratchet declared is a [SKIP]'
+    $r = & $run @('-Drop', '-Reason', 'z')
+    Assert-Equal 0 $r.Exit '-Drop with nothing orphaned writes nothing and succeeds'
+    Assert-True (-not (Test-Path -LiteralPath $demoF)) 'a retired tombstone is not rewritten'
 } finally {
     $env:CI = $savedCi
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
