@@ -30,7 +30,13 @@
          each reported on its own line with what its absence costs;
       2. each is identical to its template, line endings and the shared-scripts 'ref:' pin aside -- git
          may check a file out with CRLF, and the pin names the release it was placed from (#4351). Beside
-         it, a .github/scripts/asana-*.ps1 copy the pre-#4351 workflow ran is reported as left behind;
+         it, a .github/scripts/asana-*.ps1 copy the pre-#4351 workflow ran is reported as left behind. In a
+         consumer, a copy that differs from the installed template is then held to the template AT ITS OWN
+         PIN (#5137): the installed copy can be ahead of the release its folder is named for, and a copy
+         matching its pinned release is exact. Measured in xoxowildhearts, December 15, 2026: the v8.14.0
+         template verbatim read as drift against an install carrying #5093, and taking it would have passed
+         'linked' to the v8.14.0 script, which rejects it. Read from the marketplace clone, else with one gh
+         call; a template it cannot read keeps the finding;
       2b. the pin itself names no release older than this plugin's own version (#4829). Measured in
          smartwatchbanden, December 4, 2026: all three workflows still pinned v7.3.0 under plugin v8.5.0,
          so the renamed automation header never reached its closed messages. Dependabot does not move a
@@ -106,7 +112,8 @@
     IT NEVER BLOCKS. Always exit 0, and silent when everything is in place, like every session check in
     this family. A finding is an [ERROR] line because that is what the family forwards to the transcript.
 
-    Read-only: it reads up to three workflows, their templates, this plugin's own plugin.json, three retired script paths, scripts/repo-config.ps1 as TEXT for finding 4, the
+    Read-only: it reads up to three workflows, their templates (and, for a copy that differs, that template
+    at the copy's pin), this plugin's own plugin.json, three retired script paths, scripts/repo-config.ps1 as TEXT for finding 4, the
     origin URL and (through gh) two secret NAME lists, two pull-request lists and the open issues. The one
     exception to reading the config as text is finding 6's reach label, read through asana-mirror-gate's
     Get-ProjectMirrorLabel (Get-AsanaMirrorLabel, else Get-ReachLabel, #4665) -- the definition guard-asana-mirror and asana-link-pickupcheck already run on
@@ -147,6 +154,11 @@
 .PARAMETER PluginVersionOverride
     (For tests) This plugin's version ('X.Y.Z') instead of the one in its own plugin.json (#4829).
 
+.PARAMETER PinnedTemplateRootOverride
+    (For tests) A folder whose '<template>.yml' stands for that template at whatever ref a placed copy
+    pins (#5137), instead of reading it from the marketplace clone or GitHub. '<unreadable>' stands for a
+    read that failed.
+
     Pure ASCII (repo convention for .ps1).
 #>
 [CmdletBinding()]
@@ -159,7 +171,8 @@ param(
     [ValidateRange(0, 50)][int]$PrepWaitSeconds = 20,
     [string]$SessionIdOverride = '',
     [string]$SessionCacheRootOverride = '',
-    [string]$PluginVersionOverride = ''
+    [string]$PluginVersionOverride = '',
+    [string]$PinnedTemplateRootOverride = ''
 )
 
 Set-StrictMode -Version Latest
@@ -213,6 +226,35 @@ function Get-RunningPluginVersion {
         $m = [regex]::Match([string]$raw, '^\s*(\d+\.\d+\.\d+)\s*$')
         if ($m.Success) { return [version]$m.Groups[1].Value }
     } catch { }
+    return $null
+}
+
+function Get-TemplateAtPin {
+    <#
+        A template's text at the ref a placed copy pins, LF line endings, or $null where it cannot be read
+        (#5137). The local marketplace clone first, which costs no network but is often shallow, then the
+        GitHub contents API. The ref is a 40-hex SHA or a 'vX.Y.Z' tag (Get-ScriptsPinRef), so it is never
+        an option or a path.
+    #>
+    param([string]$Ref, [string]$Template, [string]$Override)
+    if ($Override) {
+        if ($Override -eq $Unreadable) { return $null }
+        $file = Join-Path $Override $Template
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $null }
+        return (Get-NormalizedText $file)
+    }
+    if ($Ref -notmatch '^(?:[0-9a-f]{40}|v\d+\.\d+\.\d+)$' -or $Template -notmatch '^[a-z-]+\.yml$') { return $null }
+    $path = "plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/templates/$Template"
+    $userHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
+    $clone = Join-Path $userHome '.claude\plugins\marketplaces\dkj-marketplace'
+    if (Test-Path -LiteralPath (Join-Path $clone '.git')) {
+        $out = @(& git -C $clone show "$($Ref):$path" 2>$null)
+        if ($LASTEXITCODE -eq 0 -and $out.Count -gt 0) { return (($out -join "`n") + "`n") }
+    }
+    if (Get-Command gh -ErrorAction SilentlyContinue) {
+        $out = @(& gh api -H 'Accept: application/vnd.github.raw+json' "repos/DKJ-Solutions/dkj-marketplace/contents/$($path)?ref=$Ref" 2>$null)
+        if ($LASTEXITCODE -eq 0 -and $out.Count -gt 0) { return (($out -join "`n") + "`n") }
+    }
     return $null
 }
 
@@ -386,8 +428,9 @@ try {
     # In the plugin's own source repo the tree's templates are the truth (#4979): the installed copy is the
     # last release, so a template fixed since then would read as drift, and the remedy would revert the fix.
     $treeTemplates = Join-Path $root 'plugins\dkj-repo-workflow\extensions\dkj-repo-workflow-bwj\templates'
+    $isSourceRepo = Test-Path -LiteralPath $treeTemplates -PathType Container
     $templates = if ($TemplateRootOverride) { $TemplateRootOverride }
-                 elseif (Test-Path -LiteralPath $treeTemplates -PathType Container) { $treeTemplates }
+                 elseif ($isSourceRepo) { $treeTemplates }
                  elseif ($env:CLAUDE_PLUGIN_ROOT) { Join-Path $env:CLAUDE_PLUGIN_ROOT 'templates' }
                  else { Join-Path $PSScriptRoot '..\templates' }
 
@@ -437,7 +480,20 @@ try {
             if (-not (Test-Path -LiteralPath $templateFile -PathType Leaf)) { continue }
             # The pin line is the store's own (#4351): the template cannot know which release it was placed from.
             $placed = Get-NormalizedText $repoFile
-            if ((Get-PinNeutralText $placed) -cne (Get-PinNeutralText (Get-NormalizedText $templateFile))) { $stale += $p.Repo }
+            $differs = (Get-PinNeutralText $placed) -cne (Get-PinNeutralText (Get-NormalizedText $templateFile))
+            # In a consumer the installed template can be ahead of the release whose number it carries, and a
+            # placed copy runs the scripts of the release it PINS (#5137). So a copy that matches the template at
+            # its own pin is not stale: taking the installed one would hand that release's script an input it
+            # does not know. A pin older than the plugin is finding 2b's, and moving it brings the drift back
+            # here against the new pin. The source repo keeps its tree's templates (#4979).
+            if ($differs -and -not $isSourceRepo) {
+                $pinRef = Get-ScriptsPinRef -Text $placed
+                if ($pinRef) {
+                    $atPin = Get-TemplateAtPin -Ref $pinRef -Template $p.Template -Override $PinnedTemplateRootOverride
+                    if ($null -ne $atPin -and (Get-PinNeutralText $placed) -ceq (Get-PinNeutralText $atPin)) { $differs = $false }
+                }
+            }
+            if ($differs) { $stale += $p.Repo }
             # FINDING 2b (#4829): the pin itself. Nothing else moves it, so a pin older than this plugin means
             # the store's CI still runs the scripts of that older release. A pin naming no release is not judged.
             $pinned = Get-ScriptsPinVersion -Text $placed
