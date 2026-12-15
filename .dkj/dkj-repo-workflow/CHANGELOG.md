@@ -2,7 +2,54 @@
 
 ## [Unreleased]
 
-**18 / 27 minor entries** <!-- pending-tally -->
+**19 / 29 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5126-one-trusted-block-verdict · 20261215-114940Z
+
+The `asana-closed-message` workflow judges a go-live block in one place for both of its closes (#5126). The
+close after a `-NoResolves` merge and the closed message share one trust check and one reopen check, so
+they can no longer disagree about whether an issue carries this round's block. The merged run now also
+logs a repo permission or reopen time it could not read, as the closed message already did.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+One trusted-block judgement for both closes of asana-closed-message
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5152](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5152)
+
+---
+
+### DEPLOY: feat/5120-secret-scan-base-ref · 20261215-112525Z
+
+In this repo's CI, the `secrets` job now runs the trunk's copy of the scan: the gitleaks pin, `check-secrets.ps1`, `secret-scan-lib.ps1`, `Get-SecretScanAllowlist` and `.gitleaksignore` all come from a worktree of `origin/main`. Before this, a branch could loosen its own scan with an allowlist entry or a fingerprint and still pass. `check-secrets.ps1` gains `-TrustedRoot` for this. Everywhere, locally too, the scan now reads `git log -p --text`, because before this a committed `.gitattributes` marking a file `-diff` hid its content from gitleaks. Two things still come from the branch and stay with the reviewer: the workflow file and inline `gitleaks:allow` comments.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A consumer's local gate now sees through a `-diff` attribute, which was a quiet hole in its secret scan. A consumer that wants the same guarantee in its own CI can now pass `-TrustedRoot`, and the open-pr skill describes how.
+
+**Score:** 2
+
+#### Pull Request
+
+CI secret scan reads its trusted half from the base ref
+
+Plugins: dkj-repo-workflow
+
+[PR #5149](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5149)
+
+---
 
 ### DEPLOY: fix/5122-noresolves-ship-needs-golive-block · 20261215-111434Z
 
