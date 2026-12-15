@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**0 / 1 patch entry** <!-- pending-tally -->
+**1 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5155-auto-repair-tail-session-checks · 20261215-131205Z
+
+A plugin that is behind no longer reads as something the person must handle: `consumer-sessioncheck`'s
+"behind" errors, on both the consumer path (`plugin-versions -Brief`) and the source-repo path
+(`check-consumers`), now end in `(auto-repair)` and name the `update-plugins` skill. Per the
+constitution's rule on session-check errors (#5138), the session runs that update in its first turn
+unasked, and the session-start summary counts these errors as Claude's to repair (#5155, first step).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The most common session-start error, a plugin one release behind, is now repaired by the session instead of waiting on the person to read it and act.
+
+**Score:** 3
+
+#### Pull Request
+
+Session checks: auto-repair tail on mechanically repairable errors
+
+Plugins: dkj-repo-workflow
+
+[PR #5159](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5159)
+
+---
 
 ### DEPLOY: fix/5154-inbox-sweep-future-event-date · 20261215-125928Z
 
