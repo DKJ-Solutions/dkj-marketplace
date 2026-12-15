@@ -56,7 +56,9 @@ the other way round. `move-scripts-pin` (which `update-plugins` step 2b runs her
 
 This repo's own `asana-closed-message` workflow now loads the shared scripts from `main` rather than the last release, so a `bwj` issue that gains its Asana link no longer fails parameter binding on the `linked` event. `move-scripts-pin` leaves a `main` pin alone in the plugin's source repo only, so a plugin update does not undo this.
 
-**Score:** N/A
+The failure was live: every run of that workflow that resolved to `linked` failed until now.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
