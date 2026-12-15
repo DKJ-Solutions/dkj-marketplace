@@ -933,9 +933,19 @@ September 17, 2026: of 14 open issues, **13** carried an Asana link and **6** ca
 **How this interacts with `dkj-repo-workflow`'s resolves gate, which is the half a consumer cannot infer.**
 `open-pr.ps1 -Resolves` writes `Closes #<n>` into the pull request body, so GitHub closes the issue at
 the **merge** -- before anybody has written a block, and with nobody's confirmation. So an Asana-linked
-issue ships with **`-NoResolves`** and cites the issue as context, and the shipping session closes it as
-completed once the PR has landed and the block is on it -- **as soon as the PR lands, never later** (#3945,
-above), and never handed to the owner or the task's assignee (#4478). A third flag that declares the citation deliberately without a closing keyword is named
+issue ships with **`-NoResolves`** and cites the issue as context, and it closes as completed once the
+PR has landed and the block is on it -- **as soon as the PR lands, never later** (#3945, above), and never
+handed to the owner or the task's assignee (#4478).
+
+**Since [#5122](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5122) both halves are held by
+tooling rather than by memory.** Before the merge, `guard-stale-paste-block` refuses a `ship-pr -NoResolves`
+run that can merge while the issue its branch is cut for (`<prefix>/<n>-`) links an Asana task and carries
+no block for this round; open the PR with `open-pr -NoResolves` (or `ship-pr -NoMerge`), post the block,
+then ship. After the merge, the `asana-closed-message` workflow's `close-after-merge` job closes that issue
+as completed and posts the closed message in the same run. It leaves the issue open where another open PR
+is still cut for it, or where no trusted block for this round is on it, and then
+`closed-message-sessioncheck` still names it at the next session start. Measured on #5108: it shipped
+with `-NoResolves`, merged with no block, and stayed open until a session repaired it by hand. A third flag that declares the citation deliberately without a closing keyword is named
 in #2049 as a larger change and is not assumed here.
 
 **And since inbound
@@ -1196,7 +1206,8 @@ colleague with an open question in front of them reads as finished.
   reads the tasks with, from the session's environment, and an imported ticket often lives in the
   requester's own Asana organisation rather than the board's.
 - **Closing an Asana-linked issue, once the go-live block is on it.** Step 4's order: the session writes
-  the block while the issue is open, and closes it as completed once the PR has landed (#4478). That is why such a branch ships
+  the block while the issue is open, before the merge, and the `asana-closed-message` workflow closes it as
+  completed once the PR has landed (#4478, #5122). That is why such a branch ships
   with `-NoResolves` -- a `Closes #<n>` would have GitHub close the issue at the merge, with nobody having
   confirmed anything. Where the repo has stated `Get-ResolvesExemptMatchers` (inbound #2120), the
   resolves gate refuses that `-Resolves` instead of leaving it to memory.

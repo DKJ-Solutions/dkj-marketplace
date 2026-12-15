@@ -44,6 +44,12 @@
     open for the current branch (gh pr view --json closingIssuesReferences, same repo only) -- a re-ship
     carries no -Resolves and still closes what the PR body says. -NoResolves is the declared "closes no
     issue", so the existing PR is not consulted then.
+    AND THE -NoResolves MERGE, SINCE #5122. That declared route is the one an Asana-linked issue ships on,
+    so it was exactly where nothing checked: #5108 merged with no block and stayed open. A ship-pr run that
+    can merge (no -NoMerge; open-pr only opens the PR) with -NoResolves reads the issue its BRANCH is cut
+    for ('<prefix>/<n>-', the number closed-message-sessioncheck's FINDING 5 judges by) and refuses while
+    that issue is open, links one Asana task, and has no block for this round ('none' or 'stale'). The
+    asana-closed-message workflow closes it after the merge once the block is there (its 'merged' run).
 
     THE PASS IS NOT PROOF. The hook judges every comment that carries a block, trusted author or not,
     where the workflow carries only a trusted author's (Select-TrustedCommentBodies). An untrusted newer
@@ -52,7 +58,7 @@
 
     WHAT IT BLOCKS: an issue whose newest block (Get-AsanaPasteBlockVerdict) is 'stale', i.e. posted at
     or before its last reopen. Silent where the issue was never reopened, has no block, or has one newer
-    than the reopen. The refusal names the fix on one line.
+    than the reopen -- for the issues a PR CLOSES; the -NoResolves merge above refuses 'none' as well. The refusal names the fix on one line.
 
     HOW IT READS: Read-AsanaIssueBlockState, ONE bounded gh api graphql call per issue that returns the
     last REOPENED_EVENT and the last 100 comments together, instead of the two paginated REST reads the
@@ -242,7 +248,24 @@ if ($null -eq $ship) { Exit-Allow }
 # A ship that names no issue and may not consult the open PR needs no read at all.
 $numbers = New-Object System.Collections.Generic.List[int]
 foreach ($n in $ship.Resolves) { $numbers.Add([int]$n) }
-$needRepo = $numbers.Count -gt 0 -or -not $ship.NoResolves
+
+# THE -NoResolves MERGE (#5122). An Asana-linked issue ships with -NoResolves, so no PR closes it, and until
+# #5122 nothing held the merge to its go-live block: #5108 merged without one, stayed open, and the next
+# session opened on closed-message-sessioncheck's [ERROR]. So a ship-pr run that can merge (no -NoMerge)
+# reads the issue its branch is cut for -- '<prefix>/<n>-', the same number that session check judges by --
+# and refuses while that issue is open, links one Asana task and carries no block for this round. The
+# asana-closed-message workflow closes it after the merge once the block is there.
+$branchIssue = 0
+if ($ship.NoResolves -and $ship.Merges) {
+    $prev = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $branchName = [string](& git -C $projectDir branch --show-current 2>$null)
+    } finally { $ErrorActionPreference = $prev }
+    if ($branchName.Trim() -match '\A[^/\s]+/(\d{1,9})-') { $branchIssue = [int]$Matches[1] }
+}
+
+$needRepo = $numbers.Count -gt 0 -or -not $ship.NoResolves -or $branchIssue -gt 0
 if (-not $needRepo) { Exit-Allow }
 
 $repoRun = Invoke-GhBounded -Arguments 'repo view --json nameWithOwner -q .nameWithOwner'
@@ -253,6 +276,30 @@ if (-not $repoRun.Ok -or $nameWithOwner -notmatch '\A([A-Za-z0-9][A-Za-z0-9-]*)/
 }
 $owner = $Matches[1]
 $repo  = $Matches[2]
+
+if ($branchIssue -gt 0) {
+    $leftMs = [int]($deadline - [DateTime]::UtcNow).TotalMilliseconds
+    $bState = if ($leftMs -gt 1000) { Read-AsanaIssueBlockState -Owner $owner -Repo $repo -Number $branchIssue -TimeoutMs ([Math]::Min(20000, $leftMs)) -WorkingDirectory $projectDir } else { $null }
+    if ($null -eq $bState -or -not $bState.Ok) {
+        Add-NotChecked "guard-stale-paste-block: could not read #$branchIssue, the issue this branch is cut for -- its go-live block was NOT checked before this -NoResolves merge. Confirm by hand that it carries one for this round."
+    } elseif ([string]$bState.State -ne 'CLOSED' -and (Resolve-AsanaTaskRef -IssueBody ([string]$bState.Body)).Gid) {
+        $bVerdict = Get-AsanaPasteBlockVerdict -Comments $bState.Comments -LastReopenedAt $bState.LastReopenedAt
+        if ($bVerdict -eq 'unknown' -or ($bVerdict -eq 'none' -and $bState.Truncated)) {
+            Add-NotChecked "guard-stale-paste-block: could not judge the go-live block of #$branchIssue -- not checked before this -NoResolves merge. Confirm by hand that it carries one for this round."
+        } elseif ($bVerdict -eq 'none' -or $bVerdict -eq 'stale') {
+            $whatB = if ($bVerdict -eq 'none') { 'carries no go-live block' } else { 'carries only a go-live block from before its last reopen' }
+            [Console]::Error.WriteLine("BLOCKED (guard-stale-paste-block): $owner/$repo#$branchIssue links an Asana task and $whatB, so this -NoResolves merge would leave it open with nothing for the requester (#5122).")
+            [Console]::Error.WriteLine(@(
+                '  Post the block first, then ship again; the asana-closed-message workflow closes the issue after the merge:',
+                "    no pull request yet:  open-pr.ps1 -NoResolves (or ship-pr.ps1 -NoResolves -NoMerge), then the line below",
+                "    the block:            build-golive-block.ps1 -Issue $branchIssue -Link <result url> -ProseFile <prose> -Post",
+                '                          (or -NoStorefrontResult / -Research / -Measure: see the golive-block skill)',
+                '  Another pull request still changes code for this issue? Ship this one with -NoMerge and merge it by hand.'
+            ) -join "`n")
+            exit 2
+        }
+    }
+}
 
 if (-not $ship.NoResolves) {
     $prRun = Invoke-GhBounded -Arguments 'pr view --json closingIssuesReferences'

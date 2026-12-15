@@ -1804,6 +1804,24 @@ Assert-True ((Get-ClosedMessageDecision -IssueBody $cmSamples[0] -Event 'closed'
 Assert-True (Test-SupersededEvent -Event 'linked' -State 'closed') 'a linked event on an issue that is closed now is superseded: nothing is written'
 Assert-True (-not (Test-SupersededEvent -Event 'linked' -State 'open')) 'on one still open it is not'
 Assert-True (-not (Test-SupersededEvent -Event 'linked' -State '')) 'and an unread state is not superseded, as for the other events'
+
+# THE MERGED RUN (#5122): a merged -NoResolves PR closes the issue its branch is cut for, once its block is there.
+$noneBody = "Refs #7.`n`n<!-- resolves: none -->"
+Assert-Equal 7 (Get-MergedCloseIssueNumber -HeadRef 'fix/7-the-repair' -PullBody $noneBody) 'a merged -NoResolves PR names the issue its branch is cut for'
+Assert-Equal 0 (Get-MergedCloseIssueNumber -HeadRef 'fix/7-the-repair' -PullBody 'Closes #7') 'a PR that closes its issue itself leaves nothing to close'
+Assert-Equal 0 (Get-MergedCloseIssueNumber -HeadRef 'feat/no-number' -PullBody $noneBody) 'and a branch that names no issue leaves nothing either'
+Assert-Equal 0 (Get-MergedCloseIssueNumber -HeadRef '' -PullBody '') 'nor does an empty event'
+$mcv = { param($s, $t, $o, $v, $p = $false) (Select-MergedCloseVerdict -State $s -HasTask $t -OtherOpenPull $o -BlockVerdict $v -IsPull $p).Close }
+Assert-True (& $mcv 'open' $true $false 'not-reopened') 'an open Asana-linked issue with its block closes'
+Assert-True (& $mcv 'open' $true $false 'fresh') 'and so does one with a block for this round after a reopen'
+Assert-True (-not (& $mcv 'open' $true $false 'none')) 'no trusted block: it stays open for the session check'
+Assert-True (-not (& $mcv 'open' $true $false 'stale')) 'a block from an earlier round: it stays open'
+Assert-True (-not (& $mcv 'open' $true $false 'unknown')) 'a block that could not be judged: it stays open'
+Assert-True (-not (& $mcv 'open' $true $true 'fresh')) 'another open PR still cut for the issue keeps it open'
+Assert-True (-not (& $mcv 'closed' $true $false 'fresh')) 'an issue that is already closed is left alone'
+Assert-True (-not (& $mcv 'open' $false $false 'fresh')) 'an issue that links no task is left alone'
+Assert-True (-not (& $mcv 'open' $true $false 'fresh' $true)) 'and a number that is a pull request is never closed'
+Assert-True ((Select-MergedCloseVerdict -State 'open' -HasTask $true -BlockVerdict 'none').Why -match 'golive-block') 'a missing block says how to write one'
 Assert-True (Test-SupersededEvent -Event 'reopened' -State 'closed' ) 'the reopen rule is unchanged'
 # THE LINK LINE: directly after <body>, everything else unchanged, and idempotent.
 $lkLine = "<strong>Tracked on GitHub:</strong> <a href=`"$lkUrl`">$lkUrl</a>"
@@ -2060,10 +2078,17 @@ Assert-True ($cmYml -match "ISSUE_EVENT:\s*\$\{\{\s*github\.event\.action == 'ed
 # any job holds ASANA_PAT, and an edit is judged whatever the issue's state, where it was closed-only.
 Assert-True ($cmGate -match "github\.event\.action == 'opened'" -and $cmGate -match "github\.event\.action == 'edited' && github\.event\.changes\.body" -and $cmGate -notmatch "issue\.state == 'closed'") 'the gate runs for an opened issue and for any edit that changes the body'
 Assert-True ($cmYml -notmatch '(?m)^concurrency:' -and $cmYml -match '(?m)^\s{4}concurrency:\s*\r?\n\s+group:\s*asana-closed-message-') 'the concurrency group is the job''s, not the workflow''s'
-Assert-True ($cmYml -notmatch '(?m)^\s*(schedule|workflow_dispatch|pull_request|push):') 'with no schedule, manual or other trigger -- and the types line above names no label event'
+Assert-True ($cmYml -notmatch '(?m)^\s*(schedule|workflow_dispatch|pull_request_target|push):') 'with no schedule, manual or other trigger -- and the types line above names no label event'
+# THE ONE PULL-REQUEST TRIGGER (#5122): a merged -NoResolves PR, and only its close -- never pull_request_target,
+# which would hand ASANA_PAT to a fork's run.
+Assert-True ($cmYml -match '(?m)^  pull_request:\s*\r?\n\s+types:\s*\[closed\]') 'the pull_request trigger is the close alone (#5122)'
+Assert-True ($cmYml -match "github\.event\.pull_request\.merged == true" -and $cmYml -match 'github\.event\.pull_request\.head\.repo\.full_name == github\.repository') 'and its job runs only for a merged PR from this repo''s own branch'
+Assert-True ($cmYml -match "!cancelled\(\) && github\.event_name == 'issues'") 'the issue job never runs on the pull-request event'
+Assert-True ($cmYml -match 'PR_BODY:\s*\$\{\{\s*github\.event\.pull_request\.body' -and $cmYml -notmatch 'run:[^\n]*github\.event\.pull_request\.body') 'the PR body reaches the script through the environment, never the command line'
 Assert-True ($cmYml -match 'github\.event\.action' -and $cmYml -match '-Event \$env:ISSUE_EVENT') 'it hands the event to the script, which picks the message'
 Assert-True ($cmYml -match 'secrets\.ASANA_PAT' -and $cmYml -notmatch 'GH_PROJECT_TOKEN|ASANA_PROJECT_GID') 'and needs ASANA_PAT alone'
-Assert-True ($cmYml -match 'issues:\s*write' -and $cmYml -notmatch 'contents:\s*write|pull-requests:') 'and writes on GitHub only to issues -- the result-owed label (#4267)'
+Assert-True ($cmYml -match 'issues:\s*write' -and $cmYml -notmatch 'contents:\s*write|pull-requests:\s*write') 'and writes on GitHub only to issues -- the result-owed label (#4267) and the close after a merge (#5122)'
+Assert-True ($cmYml -match 'pull-requests:\s*read') 'and reads the open pull requests, for the one still cut for the same issue (#5122)'
 Assert-True ($cmYml -match 'state_reason') 'it hands the close reason to the script, which decides'
 Assert-True ($cmYml -match 'ISSUE_LABELS:\s*\$\{\{\s*toJSON\(github\.event\.issue\.labels\.\*\.name\)\s*\}\}') 'and the labels as JSON, which make a not-planned close the on-hold message (#2902)'
 Assert-True ($cmYml -match 'ISSUE_ASSIGNEES:\s*\$\{\{\s*toJSON\(github\.event\.issue\.assignees\.\*\.login\)\s*\}\}') 'and the assignees, not the event sender, which name who did the work (#4664)'
