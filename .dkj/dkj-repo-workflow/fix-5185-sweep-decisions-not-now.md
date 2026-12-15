@@ -24,17 +24,30 @@ A Not-now answer leaves a comment on the issue, the next pass skips an issue who
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `github-issues-sweep-decisions` step 3: a Not-now is recorded on the issue as a one-line comment
+- [x] Step 1: an issue whose newest comment is a Not-now record is skipped and listed as deferred
+- [x] Step 3: a second Not-now asks what the issue waits on and re-parks it under that `awaiting-*` label
+- [x] Step 4 close-out names the re-parked and deferred issues; step 1's check count corrected (five, not three)
 
 ### TEST
 
+Docs-only change to one skill page; the lint and test gates run through `open-pr`.
+
 ### DEPLOY: fix/5185-sweep-decisions-not-now
 
-**Score:**
+`github-issues-sweep-decisions` now records a **Not now** answer on the issue, skips that issue on the next
+pass until its thread moves, and on a second Not-now asks what the issue really waits on and re-parks it
+under that label, so the owner is no longer asked the same decision on every pass
+([`github-issues-sweep-decisions`](../../plugins/dkj-repo-workflow/skills/github-issues-sweep-decisions/SKILL.md), [#5185](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5185)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+An owner who runs the decisions sweep is no longer asked again about an issue they already deferred, and an
+issue deferred twice moves to the label it actually waits on.
+
+**Score:** 3
 
 #### Pull Request
 
