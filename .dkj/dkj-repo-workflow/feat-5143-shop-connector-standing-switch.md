@@ -57,4 +57,4 @@ mismatch is the `/mcp` login. Unanswered, nothing changes.
 
 #### Pull Request
 
-feat: check-shop-connector switches by itself where the repo carries a standing approval
+check-shop-connector switches by itself where the repo carries a standing approval
