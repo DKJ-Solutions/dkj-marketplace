@@ -79,6 +79,11 @@ than one account**, declare the others in `DKJ_OWN_ACCOUNTS` (the `env` block of
 `~/.claude/settings.json`) -- a branch on origin written by one of your declared accounts is then
 resumable through `-TakeOver`, and an undeclared author still stops you.
 
+**`-OwnerWord "<who, when>"`** ([#5161](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5161)) lets
+that same marker-less resume go through on a branch a co-owner's account wrote. **A sweep never passes it on
+its own choice** from `-Candidates`: it is for an issue a person named, and it records their word, it does not
+stand in for it.
+
 ## Leaving a machine on purpose
 
 **Leaving a machine on purpose, you can tidy first** -- `claim-issue.ps1 -Tag -ReleaseAll` lists every

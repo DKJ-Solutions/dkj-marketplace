@@ -318,6 +318,8 @@ try {
     $r = Invoke-Script -Dir $gd -Branch 'main'
     Assert-True ($r.Code -eq 1 -and $r.Out -match '\[ERROR\]' -and $r.Out -match 'feat/alpha' -and $r.Out -match 'fold-changelog-entry\.ps1 -Branch feat/alpha') `
         'leftover present, -Branch main -- [ERROR] exit 1, names the file, the branch and the fold command'
+    Assert-True ($r.Out -cmatch '(?m)^\[ERROR\] the trunk carries .*\(auto-repair\)\r?$') `
+        'leftover present -- the [ERROR] headline the hook forwards ends in the (auto-repair) tail (#5155)'
 
     $r = Invoke-Script -Dir $gd -Branch 'feat/alpha'
     Assert-True ($r.Code -eq 0 -and $r.Out -match '\[OK\]') `

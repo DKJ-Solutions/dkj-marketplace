@@ -101,6 +101,16 @@ here"* when there is. The offer is still an offer: no act before the yes, and on
 session can still be cleared. It is also no fourth shape. It is the one line after A's receipt,
 and only where the fix is within this session's reach. Work that waits on somebody else is shape C.
 
+**Why a reversible choice the session took is one fixed line in the receipt.** Where the requester's
+working profile lets a session take a reversible choice with a clear recommendation and report it
+afterwards, the receipt carries that report as `Chose: <what> -- <why> -- <cost if wrong>` (or
+`Gekozen: ...` in a Dutch reply), one line per choice (#5163). It is part of shape A, not a fourth
+shape and not shape B: the choice is already made, and the line is there so the requester can object
+in one glance. The format, and why it is fixed rather than prose, is on the `orchestrator` skill's
+`working-profile.md` beside the **Decisions** field; `measure-decision-stops` counts the lines next to
+the stops it already counts. A choice whose cost-if-wrong is not small was never the session's to take,
+so it is shape B instead.
+
 ## Why step 6 prints itself — and why not to repair it in prose again
 
 ### The rule's own history, before the mechanism

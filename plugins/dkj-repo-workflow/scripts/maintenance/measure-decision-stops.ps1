@@ -31,23 +31,33 @@
 
     WHAT IT DOES NOT COUNT, AND SAYS SO. #4005 also names the close-out of shape B -- a decision written
     as a menu in prose. That shape leaves no structured trace: telling a menu from an explanation means
-    reading the message, and this script reads no message text (below). So shape B is NOT measured, and
+    reading the message, and this script reads no message text beyond the fixed prefix line (below). So shape B is NOT measured, and
     the report prints that line every time rather than letting the AskUserQuestion figure stand in for
     all decision stops.
+
+    WHAT IT ALSO COUNTS: DECISIONS TAKEN AND REPORTED (issue #5163). The other half of the ratio is the
+    reversible choice a session took itself and reported afterwards in one fixed line, which starts with
+    "Chose:" (English) or "Gekozen:" (Dutch), shape "Chose: <what> -- <why> -- <cost if wrong>", with an
+    optional list marker and optional bold around the prefix. Each such line in an assistant text block
+    counts once. Set against the questions that were really asked (all questions minus the declined
+    ones), that gives TakenPct: of the decisions that were either asked or taken-and-reported, how many
+    were taken. These lines never enter the stop figures above.
 
     IT IS A MEASUREMENT, NOT A GATE. It always exits 0, reads only, and reaches no verdict about any
     single question -- the same boundary as measure-closeouts.ps1 and retro.ps1.
 
     THE TRANSCRIPTS IT READS ARE THIS MACHINE'S OWN, under ~/.claude/projects, read in place and never
     written to. Only counts leave this script: no question text, no option label, no answer, no note --
-    which is what makes it safe to quote in a public repo while the sessions stay private. A project is
+    which is what makes it safe to quote in a public repo while the sessions stay private. The one place
+    it reads assistant text is to count lines that start with the fixed Chose:/Gekozen: prefix; the line
+    itself is never kept, quoted or emitted, only the count. A project is
     reported by the part of its directory name after '-GitHub-', and one stored anywhere else is reported
     as '(other)', because the rest of that name encodes a local path with a user name in it.
 
     ONLY THE LINES THAT CAN CARRY A STOP ARE PARSED. A transcript is mostly tool output, and parsing every
     line of ~200 sessions as JSON is minutes of work for a figure that lives in a handful of lines per
-    session. A line is parsed only when it names AskUserQuestion, or carries a tool result for a call
-    this file already saw.
+    session. A line is parsed only when it names AskUserQuestion, carries a tool result for a call
+    this file already saw, or is an assistant record whose raw text could hold the fixed prefix.
 
 .PARAMETER TranscriptRoot
     Where the session transcripts live. Defaults to ~/.claude/projects.
@@ -56,8 +66,8 @@
     Limit to project directories whose name matches this wildcard. Default: all of them.
 
 .PARAMETER Since
-    Count only stops answered on or after this date (yyyy-MM-dd, read as UTC midnight). A stop whose
-    timestamp cannot be read is left out under -Since. Default: everything recorded.
+    Count only stops answered, and ruling lines written, on or after this date (yyyy-MM-dd, read as UTC
+    midnight). A record whose timestamp cannot be read is left out under -Since. Default: everything recorded.
 
 .PARAMETER Json
     Emit the result as JSON on stdout instead of the human report.
@@ -156,8 +166,27 @@ function Get-QuestionVerdict {
     return 'other'
 }
 
+# A ruling line: optional indent, optional list marker, optional bold, the prefix, optional bold, a colon.
+$script:RulingLine = [regex]::new('^\s*(?:[-*]\s+)?(?:\*\*)?(?:Chose|Gekozen)(?:\*\*)?:')
+# The raw-line prefilter: covers Chose: / Gekozen: and the bold variant Chose**: / Gekozen**:.
+$script:RulingHint = [regex]::new('(?:Chose|Gekozen)(?:\*\*)?:')
+
+function Test-RecordInScope {
+    <# True when no -Since is set, or the record's UTC timestamp is on or after it. Unreadable: out. #>
+    param($Rec)
+    if (-not $sinceDate) { return $true }
+    $when = [datetime]::MinValue
+    $stamp = if ($Rec.PSObject.Properties.Name -contains 'timestamp') { [string]$Rec.timestamp } else { '' }
+    $ok = [datetime]::TryParse($stamp, [System.Globalization.CultureInfo]::InvariantCulture,
+            ([System.Globalization.DateTimeStyles]::AdjustToUniversal -bor [System.Globalization.DateTimeStyles]::AssumeUniversal), [ref]$when)
+    return ($ok -and $when -ge $sinceDate)
+}
+
 function Measure-OneTranscript {
-    <# The stops in one session, as a list of verdicts (one per question, or one 'declined' per call). #>
+    <#
+    The stops in one session, as a list of verdicts (one per question, or one 'declined' per call), plus
+    one 'taken' entry per ruling line. The caller splits 'taken' off: it is never a stop.
+    #>
     param([string]$Path)
 
     $verdicts = New-Object System.Collections.Generic.List[string]
@@ -172,7 +201,8 @@ function Measure-OneTranscript {
         if (-not $isAsk -and $pending.Count -gt 0 -and $line.Contains('"tool_result"')) {
             foreach ($id in @($pending.Keys)) { if ($line.Contains($id)) { $isAnswer = $true; break } }
         }
-        if (-not ($isAsk -or $isAnswer)) { continue }
+        $isRuling = $line.Contains('"assistant"') -and $script:RulingHint.IsMatch($line)
+        if (-not ($isAsk -or $isAnswer -or $isRuling)) { continue }
 
         try { $rec = $line | ConvertFrom-Json } catch { continue }
         if (-not ($rec.PSObject.Properties.Name -contains 'type')) { continue }
@@ -184,6 +214,14 @@ function Measure-OneTranscript {
         if ($rec.type -eq 'assistant') {
             foreach ($block in @($content)) {
                 if ($block.type -eq 'tool_use' -and $block.name -eq 'AskUserQuestion' -and $block.id) { $pending[[string]$block.id] = $true }
+            }
+            if ($isRuling -and (Test-RecordInScope -Rec $rec)) {
+                foreach ($block in @($content)) {
+                    if ($block.type -ne 'text' -or -not ($block.PSObject.Properties.Name -contains 'text')) { continue }
+                    foreach ($textLine in ([string]$block.text -split "`r?`n")) {
+                        if ($script:RulingLine.IsMatch($textLine)) { $verdicts.Add('taken') }
+                    }
+                }
             }
             continue
         }
@@ -197,13 +235,7 @@ function Measure-OneTranscript {
 
             # -Since is a UTC midnight, compared with the record's UTC timestamp. A record whose date
             # cannot be read is left out under -Since rather than counted on a guess.
-            if ($sinceDate) {
-                $when = [datetime]::MinValue
-                $stamp = if ($rec.PSObject.Properties.Name -contains 'timestamp') { [string]$rec.timestamp } else { '' }
-                $ok = [datetime]::TryParse($stamp, [System.Globalization.CultureInfo]::InvariantCulture,
-                        ([System.Globalization.DateTimeStyles]::AdjustToUniversal -bor [System.Globalization.DateTimeStyles]::AssumeUniversal), [ref]$when)
-                if (-not $ok -or $when -lt $sinceDate) { continue }
-            }
+            if (-not (Test-RecordInScope -Rec $rec)) { continue }
 
             # The structured answer: toolUseResult.questions (with their options) and .answers, keyed by
             # question text. A rejected or interrupted call carries a string there, or nothing.
@@ -253,6 +285,9 @@ $total = New-Tally
 $byProject = [ordered]@{}
 $sessions = 0
 $sessionsWithStop = 0
+$sessionsWithRuling = 0
+$takenTotal = 0
+$takenByProject = @{}
 # Counted and PRINTED rather than swallowed: the first run of this script read 0 stops in 225 sessions
 # because every session holding one threw inside the classifier, and nothing said so.
 $unreadable = 0
@@ -268,10 +303,14 @@ foreach ($dir in Get-ChildItem -LiteralPath $TranscriptRoot -Directory -ErrorAct
         $v = @()
         try { $v = @(Measure-OneTranscript -Path $file.FullName) } catch { $unreadable++; $v = @() }
         if ($v.Count -eq 0) { continue }
+        if (-not $byProject.Contains($label)) { $byProject[$label] = New-Tally; $takenByProject[$label] = 0 }
+        $nTaken = @($v | Where-Object { $_ -eq 'taken' }).Count
+        if ($nTaken -gt 0) { $sessionsWithRuling++; $takenTotal += $nTaken; $takenByProject[$label] += $nTaken }
+        $stops = @($v | Where-Object { $_ -ne 'taken' })
+        if ($stops.Count -eq 0) { continue }
         $sessionsWithStop++
-        $stopsPerSession.Add($v.Count)
-        if (-not $byProject.Contains($label)) { $byProject[$label] = New-Tally }
-        foreach ($x in $v) { $total[$x]++; $byProject[$label][$x]++ }
+        $stopsPerSession.Add($stops.Count)
+        foreach ($x in $stops) { $total[$x]++; $byProject[$label][$x]++ }
     }
 }
 
@@ -289,6 +328,9 @@ function Get-Share {
 
 $share = Get-Share -Tally $total
 $questions = 0; foreach ($k in $kinds) { $questions += $total[$k] }
+# Taken vs asked: a declined call asked nothing that was answered, so it is not in the denominator.
+$askedAnswered = $questions - $total['declined']
+$takenPct = if (($takenTotal + $askedAnswered) -eq 0) { $null } else { [math]::Round(100 * $takenTotal / ($takenTotal + $askedAnswered)) }
 $sorted = @($stopsPerSession | Sort-Object)
 $median = if ($sorted.Count) { $sorted[[int][math]::Floor(0.5 * ($sorted.Count - 1))] } else { 0 }
 
@@ -299,13 +341,14 @@ $median = if ($sorted.Count) { $sorted[[int][math]::Floor(0.5 * ($sorted.Count -
 if ($Json) {
     $projects = @(foreach ($p in $byProject.Keys) {
         $s = Get-Share -Tally $byProject[$p]
-        [pscustomobject]@{ Project = $p; ThisCheckout = ($p -eq $thisLabel); Counts = [pscustomobject]$byProject[$p]; Offered = $s.Offered; AsIsPct = $s.AsIsPct; AnyRecPct = $s.AnyRecPct }
+        [pscustomobject]@{ Project = $p; ThisCheckout = ($p -eq $thisLabel); Counts = [pscustomobject]$byProject[$p]; Offered = $s.Offered; AsIsPct = $s.AsIsPct; AnyRecPct = $s.AnyRecPct; Taken = $takenByProject[$p] }
     })
     [pscustomobject]@{
         MeasuredUtc       = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
         Since             = $Since
         Sessions          = $sessions
         SessionsWithStop  = $sessionsWithStop
+        SessionsWithRuling = $sessionsWithRuling
         Unreadable        = $unreadable
         Questions         = $questions
         MedianPerSession  = $median
@@ -313,6 +356,8 @@ if ($Json) {
         Offered           = $share.Offered
         AsIsPct           = $share.AsIsPct
         AnyRecPct         = $share.AnyRecPct
+        Taken             = $takenTotal
+        TakenPct          = $takenPct
         ShapeBMeasured    = $false
         Projects          = $projects
     } | ConvertTo-Json -Depth 6
@@ -344,6 +389,15 @@ Write-Host ("  own words (matched no option)   : {0}" -f $total['own'])
 Write-Host ("  declined / interrupted          : {0}" -f $total['declined'])
 Write-Host ("  no Recommended offered          : {0} option, {1} own words" -f $total['norec-option'], $total['norec-own'])
 
+Write-Host ''
+Write-Host 'Taken and reported (Chose:/Gekozen: lines)' -ForegroundColor Cyan
+Write-Host ("  ruling lines                    : {0}   in {1} session(s)" -f $takenTotal, $sessionsWithRuling)
+if ($null -eq $takenPct) {
+    Write-Host '  taken vs asked                  : (nothing taken and nothing asked)' -ForegroundColor DarkGray
+} else {
+    Write-Host ("  taken vs asked: {0} taken, {1} asked ({2}% taken)" -f $takenTotal, $askedAnswered, $takenPct)
+}
+
 if ($byProject.Count -gt 0) {
     Write-Host ''
     Write-Host '  per project (questions that offered a Recommended)' -ForegroundColor Cyan
@@ -351,7 +405,7 @@ if ($byProject.Count -gt 0) {
     foreach ($r in ($rows | Sort-Object { $_.S.Offered } -Descending)) {
         $pct = if ($null -eq $r.S.AsIsPct) { '-' } else { "$($r.S.AsIsPct)%" }
         $mark = if ($thisLabel -and $r.P -eq $thisLabel) { '  <- this checkout' } else { '' }
-        Write-Host ("    {0,-42} n={1,-5} as-is={2}{3}" -f $r.P, $r.S.Offered, $pct, $mark)
+        Write-Host ("    {0,-42} n={1,-5} as-is={2} taken={4}{3}" -f $r.P, $r.S.Offered, $pct, $mark, $takenByProject[$r.P])
     }
 }
 

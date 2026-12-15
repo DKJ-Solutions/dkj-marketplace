@@ -2,7 +2,73 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**3 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5163-decision-ruling-line · 20261215-141127Z
+
+A session that takes a reversible choice itself now reports it in one fixed line, `Chose: <what> -- <why> -- <cost if wrong>` (`Gekozen: ...` in Dutch), described beside the **Decisions** field of the working profile and in Chris's manual. `measure-decision-stops` counts those lines next to the `AskUserQuestion` stops and prints taken vs. asked, so whether a decision dial pays off (#4005) can be reopened on data. Which choices a session may take is unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Decisions: a fixed line for a reversible choice a session takes itself
+
+Plugins: dkj-repo-workflow, dkj-specialists-alpha
+
+[PR #5165](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5165)
+
+---
+
+### DEPLOY: feat/5155-auto-repair-tail-fold-and-contract · 20261215-134326Z
+
+Four more session-check errors no longer wait on the person. They now end in `(auto-repair)`, so per the constitution's rule (#5138) the session repairs them in its first turn: an unfolded changelog entry on the trunk (`unfolded-entry-sessioncheck`, which runs the fold), and three `script-contract-sessioncheck` errors (the workflow folder under its old name, a branch-prefix table that differs from the shared one, and a `Get-TriageLabels` that lags behind the canonical set), each repaired by an existing adopt step or a blueprint record. Errors whose repair needs a judgement keep no tail (#5155, second step).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A skipped fold or a stale seam lib used to sit at session start until the person read it and acted on it. Now the session carries out the repair itself, before the first assignment.
+
+**Score:** 2
+
+#### Pull Request
+
+Auto-repair tail on the fold and script-contract errors (#5155 step 2)
+
+Plugins: dkj-repo-workflow
+
+[PR #5164](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5164)
+
+---
+
+### DEPLOY: fix/5158-inbox-research-to-dossier · 20261215-132237Z
+
+Inbound #5158 from a consumer hub: an inbox thread asking for research about a repository was filed as an issue there and had to be moved into a dossier by hand.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's inbox sweep now files a note asking for research, a comparison or advice about a repository as a research dossier in the hub, and keeps issues for threads that ask for a change (#5158).
+
+**Score:** 3
+
+#### Pull Request
+
+inbox-sweep: research about a repo is a hub dossier, not an issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5160](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5160)
+
+---
 
 ### DEPLOY: feat/5155-auto-repair-tail-session-checks · 20261215-131205Z
 

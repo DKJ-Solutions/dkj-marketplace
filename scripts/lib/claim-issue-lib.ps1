@@ -2532,6 +2532,13 @@ function Get-TakeOverVerdict {
             (#3846) -- github-issues-sweep-reviews' path. Honoured only when -Labels carries -ReviewLabel;
             without it a colleague's claim refuses as 'not-parked'. Without -Parked nothing changes.
 
+        .PARAMETER OwnerWord
+            The record of a PERSON's word that this issue is theirs to take (#5161), e.g.
+            'DaveKJohn, 2026-12-15 in chat'. Only the untagged path reads it: when non-empty and the
+            branch's authors include foreign ones, the verdict is 'take-untagged-owner' instead of
+            'foreign-author'. Unread authors ('unknown-author'), several branches, another tag's live
+            marker and a closed issue refuse exactly as without it.
+
         .PARAMETER Labels
             The issue's label names. Read only under -Parked.
 
@@ -2543,15 +2550,15 @@ function Get-TakeOverVerdict {
             Code     -- Get-TagClaimVerdict's code for anything not 'held' or untagged-with-a-branch;
                         otherwise 'foreign-account' | 'not-parked' | 'no-branch' | 'ambiguous-branch' |
                         'take' for a held issue, and 'ambiguous-branch' | 'unknown-author' |
-                        'foreign-author' | 'take-untagged' for an untagged one.
+                        'foreign-author' | 'take-untagged' | 'take-untagged-owner' (#5161) for an untagged one.
             Colleagues -- on a -Parked 'take' (or its branch refusals), the other accounts' tags it
                         takes over from. Always an array; empty on every other path.
             Holders  -- the tags that are not this one. Always an array.
-            Branch   -- the one branch to resume, on 'take' / 'take-untagged'. '' otherwise.
+            Branch   -- the one branch to resume, on 'take' / 'take-untagged' / 'take-untagged-owner'. '' otherwise.
             Branches -- every branch that matched. Always an array.
             Rivals   -- the marker records the take-over removes, on 'take'. Always an array.
             Authors  -- the distinct branch authors, on the untagged path. Always an array.
-            Foreign  -- the authors that are not self, on 'foreign-author'. Always an array.
+            Foreign  -- the authors that are not self, on 'foreign-author' / 'take-untagged-owner'. Always an array.
     #>
     param(
         [string]$Tag = '',
@@ -2565,7 +2572,8 @@ function Get-TakeOverVerdict {
         [AllowNull()][string[]]$SelfEmails = @(),
         [switch]$Parked,
         [AllowNull()][string[]]$Labels = @(),
-        [string]$ReviewLabel = 'awaiting-review-dev'
+        [string]$ReviewLabel = 'awaiting-review-dev',
+        [string]$OwnerWord = ''
     )
 
     $base = Get-TagClaimVerdict -Tag $Tag -State $State -Records $Records -Url $Url
@@ -2613,7 +2621,9 @@ function Get-TakeOverVerdict {
                 $foreignSeen[$e.Name.ToLowerInvariant()] = $true; $e.Name
             }
         })
-        $result.Code = if ($result.Foreign.Count -gt 0) { 'foreign-author' } else { 'take-untagged' }
+        $result.Code = if ($result.Foreign.Count -eq 0) { 'take-untagged' }
+                       elseif ($OwnerWord.Trim()) { 'take-untagged-owner' }
+                       else { 'foreign-author' }
         return $result
     }
     if ($base.Code -ne 'held') { return $result }
@@ -2660,20 +2670,30 @@ function Format-HandoverComment {
             WITH NO OLD TAG IT NAMES THE AUTHORS INSTEAD (#2394). An untagged branch had no holder, so
             the record says whose commits it was resumed from -- that is what the other machine, or the
             owner reading the issue later, needs to recognise.
+
+            -OwnerWord and -OpenPull (#5161) extend that untagged text only: the person's word the
+            take-over rests on, and the open pull request that holds the branch. Neither passed, the
+            text is unchanged.
     #>
     param(
         [AllowNull()][AllowEmptyCollection()][string[]]$OldTags = @(),
         [Parameter(Mandatory = $true)][string]$NewTag,
         [Parameter(Mandatory = $true)][string]$Branch,
         [Parameter(Mandatory = $true)][int]$Issue,
-        [AllowNull()][AllowEmptyCollection()][string[]]$Authors = @()
+        [AllowNull()][AllowEmptyCollection()][string[]]$Authors = @(),
+        [string]$OwnerWord = '',
+        [int]$OpenPull = 0
     )
     $old = (@($OldTags) | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ }) -join ', '
     if (-not $old) {
         $by = (@($Authors) | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ }) -join ', '
-        return "Resumed by $NewTag from ``$Branch``, which is on origin and carried no claim marker " +
+        $text = "Resumed by $NewTag from ``$Branch``, which is on origin and carried no claim marker " +
             "(commits off the trunk by $by). A session still working that branch elsewhere should stop " +
             "and pull before it pushes again."
+        # THE OWNER'S WORD AND THE OPEN PULL (#5161): added only when given, so the plain text is unchanged.
+        if ($OwnerWord.Trim()) { $text += " Taken over on the owner's word: $($OwnerWord.Trim())." }
+        if ($OpenPull -gt 0) { $text += " PR #$OpenPull is open on that branch, so the work continues on a new branch." }
+        return $text
     }
     "Handed over from $old to $NewTag -- the work continues on ``$Branch``, which is on origin. " +
         "A session under $old that runs ``claim-issue.ps1 $Issue -Tag -Verify`` now reads [NO] and stops."
