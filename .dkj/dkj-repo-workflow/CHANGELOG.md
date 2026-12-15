@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**19 / 28 minor entries** <!-- pending-tally -->
+**19 / 29 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5126-one-trusted-block-verdict · 20261215-114940Z
+
+The `asana-closed-message` workflow judges a go-live block in one place for both of its closes (#5126). The
+close after a `-NoResolves` merge and the closed message share one trust check and one reopen check, so
+they can no longer disagree about whether an issue carries this round's block. The merged run now also
+logs a repo permission or reopen time it could not read, as the closed message already did.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+One trusted-block judgement for both closes of asana-closed-message
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5152](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5152)
+
+---
 
 ### DEPLOY: feat/5120-secret-scan-base-ref · 20261215-112525Z
 
