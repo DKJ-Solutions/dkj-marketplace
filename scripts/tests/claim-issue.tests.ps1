@@ -1966,6 +1966,27 @@ Assert-True ($v.Code -eq 'unknown-author') 'and so is an empty self -- Test-Self
 $v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @() -Branches @('fix/2338-a', 'feat/2338-b') -SelfNames $self -BranchAuthors @('davekokbwj')
 Assert-True ($v.Code -eq 'ambiguous-branch') 'two untagged branches -- refused rather than guessed, like the held case'
 
+# --- the author's email counts as well as the name (#5118) ---
+$us = [string][char]0x001F
+$v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @() -Branches @('fix/5112-x') -SelfNames $self -SelfEmails @('me@example.com') `
+                         -BranchAuthors @("Dave Kok${us}ME@example.com", "davekokbwj${us}me@example.com")
+Assert-True ($v.Code -eq 'take-untagged' -and @($v.Authors).Count -eq 2) 'a display name that differs, under this checkout''s own email (case-insensitive), is self -- the #5112 refusal'
+$v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @() -Branches @('fix/5112-x') -SelfNames $self -SelfEmails @('me@example.com') `
+                         -BranchAuthors @("Dave Kok${us}someone@example.com")
+Assert-True ($v.Code -eq 'foreign-author' -and $v.Foreign[0] -eq 'Dave Kok') 'the same display name under another address stays foreign'
+$v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @() -Branches @('fix/5112-x') -SelfNames $self -SelfEmails @('me@example.com') `
+                         -BranchAuthors @("davekokbwj${us}me@example.com", "davekokbwj${us}other@example.com")
+Assert-True ($v.Code -eq 'take-untagged') 'a self name under any address is self, as before -- the email only widens'
+$v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @() -Branches @('fix/5112-x') -SelfNames @() -SelfEmails @('me@example.com') `
+                         -BranchAuthors @("Dave Kok${us}me@example.com")
+Assert-True ($v.Code -eq 'take-untagged') 'an email alone is enough self to judge on -- no name configured is not unknown when the address matches'
+$v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @() -Branches @('fix/5112-x') -SelfNames @() -SelfEmails @('me@example.com') `
+                         -BranchAuthors @("maikel-bwj${us}maikel@example.com")
+Assert-True ($v.Code -eq 'foreign-author') 'and with no self name, an author under another address is foreign rather than waved through by Test-SelfAuthored''s empty-list "no verdict"'
+$v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @() -Branches @('fix/5112-x') -SelfNames $self -SelfEmails @() `
+                         -BranchAuthors @("Dave Kok${us}me@example.com")
+Assert-True ($v.Code -eq 'foreign-author') 'with no self email the names alone decide, as before'
+
 $otherAccount = [pscustomobject]@{ Tag = 'OFFICE/DaveKJohn'; CreatedAt = '2026-09-23T10:00:00Z'; Id = 'IC_4' }
 $v = Get-TakeOverVerdict -Tag 'DAVE/davekokbwj' -State 'OPEN' -Records @($otherAccount) -Branches @('fix/2338-x')
 Assert-True ($v.Code -eq 'foreign-account') 'an undeclared other account still holds the issue as a colleague would'

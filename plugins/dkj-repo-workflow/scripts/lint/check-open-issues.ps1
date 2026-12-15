@@ -8,8 +8,8 @@
     a one-line receipt. Someone who does not know the workflow never notices that receipt, so the
     issues pile up unseen and another person ends up clearing them (measured November 19, 2026, in a
     shared consumer: 13 open issues opened by one account, unknown to its owner). The sweep can only
-    help once the person knows there is something to sweep, and `claim-issue.ps1 -Candidates -Author
-    @me` (#4337) lets that person sweep only their own.
+    help once the person knows there is something to sweep. The sweep takes every open issue by default;
+    `claim-issue.ps1 -Candidates -Author @me` (#4337) is an opt-in narrowing to their own, never the steer.
 
     ONE NETWORK CALL. The login comes from the keyring (Get-ActiveGhAccount reads `gh auth status`),
     and the count from one `gh issue list --author @me --json number`. The repo is the checkout's own
@@ -132,5 +132,5 @@ if ($count -eq 0) {
 }
 
 $shown = if ($count -ge $Limit) { "$Limit+" } else { "$count" }
-Write-Host "[OPEN] $shown open issue(s) were opened by $safeLogin -- sweep only your own with /dkj-repo-workflow:github-issues-sweep -Author @me (#4337)."
+Write-Host "[OPEN] $shown open issue(s) were opened by $safeLogin -- /dkj-repo-workflow:github-issues-sweep takes every open issue; add -Author @me only to narrow it to your own (#4337)."
 exit 0

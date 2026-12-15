@@ -2518,8 +2518,14 @@ function Get-TakeOverVerdict {
             and the declared own accounts. Compared against the branch's authors (Test-SelfAuthored).
 
         .PARAMETER BranchAuthors
-            The author names of the one branch's commits off the trunk, as git wrote them. Read by the
-            caller only for an untagged issue with exactly one branch; empty means unread.
+            The authors of the one branch's commits off the trunk, as git wrote them: a bare name, or
+            name and email joined by U+001F (`%an%x1f%ae`). Read by the caller only for an untagged issue
+            with exactly one branch; empty means unread.
+
+        .PARAMETER SelfEmails
+            The emails this checkout commits under (git user.email). An author whose email matches one
+            is self whatever its display name says (#5118) -- the name drifts per tool and machine, the
+            address does not. Empty leaves the judgement to the names alone, as before.
 
         .PARAMETER Parked
             Asks to take a CO-OWNER's claim over because the issue is parked for the owner's look
@@ -2556,6 +2562,7 @@ function Get-TakeOverVerdict {
         [AllowNull()][string[]]$OwnAccounts = @(),
         [AllowNull()][string[]]$SelfNames = @(),
         [AllowNull()][string[]]$BranchAuthors = @(),
+        [AllowNull()][string[]]$SelfEmails = @(),
         [switch]$Parked,
         [AllowNull()][string[]]$Labels = @(),
         [string]$ReviewLabel = 'awaiting-review-dev'
@@ -2577,17 +2584,35 @@ function Get-TakeOverVerdict {
     if ($base.Code -eq 'free' -and $found.Count -gt 0) {
         if ($found.Count -gt 1) { $result.Code = 'ambiguous-branch'; return $result }
         $result.Branch = $found[0]
+        # NAME AND EMAIL, SPLIT ON THE UNIT SEPARATOR (#5118). A bare name still parses: no separator,
+        # no email, and the verdict falls back to the names exactly as it did before.
+        $unit = [string][char]0x001F
+        $entries = @(foreach ($a in @($BranchAuthors)) {
+            $parts = ([string]$a) -split [regex]::Escape($unit), 2
+            $name = $parts[0].Trim()
+            $mail = if ($parts.Count -ge 2) { $parts[1].Trim() } else { '' }
+            if ($name) { [pscustomobject]@{ Name = $name; Email = $mail } }
+        })
         $seen = @{}
-        $authors = @(foreach ($a in @($BranchAuthors)) {
-            $name = ([string]$a).Trim()
-            if ($name -and -not $seen.ContainsKey($name.ToLowerInvariant())) { $seen[$name.ToLowerInvariant()] = $true; $name }
+        $authors = @(foreach ($e in $entries) {
+            if (-not $seen.ContainsKey($e.Name.ToLowerInvariant())) { $seen[$e.Name.ToLowerInvariant()] = $true; $e.Name }
         })
         $result.Authors = $authors
         # UNREAD IS NOT CLEAN. Test-SelfAuthored says $true for an empty author, which is right for a
         # warning that must not speak without a measurement and wrong for a write: no authors, no take.
         $self = @(@($SelfNames) | Where-Object { $_ -and ([string]$_).Trim() })
-        if ($authors.Count -eq 0 -or $self.Count -eq 0) { $result.Code = 'unknown-author'; return $result }
-        $result.Foreign = @($authors | Where-Object { -not (Test-SelfAuthored -Author $_ -SelfNames $self) })
+        $selfMail = @(@($SelfEmails) | Where-Object { $_ -and ([string]$_).Trim() } | ForEach-Object { ([string]$_).Trim() })
+        if ($authors.Count -eq 0 -or ($self.Count -eq 0 -and $selfMail.Count -eq 0)) { $result.Code = 'unknown-author'; return $result }
+        # PER COMMIT, THEN PER NAME: one name under a self address and under a foreign one is foreign,
+        # because the foreign commit is the one a take-over would trample.
+        $foreignSeen = @{}
+        $result.Foreign = @(foreach ($e in $entries) {
+            $byMail = $e.Email -and (@($selfMail | Where-Object { $_ -ieq $e.Email }).Count -gt 0)
+            $byName = $self.Count -gt 0 -and (Test-SelfAuthored -Author $e.Name -SelfNames $self)
+            if (-not ($byMail -or $byName) -and -not $foreignSeen.ContainsKey($e.Name.ToLowerInvariant())) {
+                $foreignSeen[$e.Name.ToLowerInvariant()] = $true; $e.Name
+            }
+        })
         $result.Code = if ($result.Foreign.Count -gt 0) { 'foreign-author' } else { 'take-untagged' }
         return $result
     }

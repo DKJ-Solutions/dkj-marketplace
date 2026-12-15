@@ -208,10 +208,10 @@ function Get-GitUserName {
         plain call, which then reads the global config -- the right answer for a session with no
         checkout.
     #>
-    param([string]$RepoRoot)
+    param([string]$RepoRoot, [string]$Key = 'user.name')
     $gitArgs = @()
     if ($RepoRoot) { $gitArgs += @('-C', $RepoRoot) }
-    $gitArgs += @('config', 'user.name')
+    $gitArgs += @('config', $Key)
     $res = $null
     try {
         $res = Invoke-NativeCapture -FilePath 'git' -Arguments $gitArgs -Utf8 -DiscardStderr
@@ -233,6 +233,17 @@ function Get-GitUserName {
     $value = (@($res.Output) | Where-Object { $_ -and ([string]$_).Trim() } | Select-Object -First 1)
     if (-not $value) { return '' }
     return ([string]$value).Trim()
+}
+
+function Get-GitUserEmail {
+    <#
+        `git config user.email` for the checkout -- Get-GitUserName's read with the other key, and the
+        same fallthrough. The take-over judges a branch's authors on it as well as on the name (#5118):
+        the email is what a committer keeps across tools and machines, while the display name drifts
+        ("Dave Kok" from one client, "davekokbwj" from another, one address behind both).
+    #>
+    param([string]$RepoRoot)
+    return (Get-GitUserName -RepoRoot $RepoRoot -Key 'user.email')
 }
 
 function Test-GitCanCommit {

@@ -177,6 +177,13 @@ if (Test-Path -LiteralPath $gateCloseoutLib -PathType Leaf) { . $gateCloseoutLib
 $gatePorcelainLib = Join-Path $PSScriptRoot 'git-porcelain-lib.ps1'
 if (Test-Path -LiteralPath $gatePorcelainLib -PathType Leaf) { . $gatePorcelainLib }
 
+# AND THE TRUNK MERGE-BASE (issue #5121), the one resolution Get-GateChangedPaths and the secret scan's
+# range share. A leaf, loaded GUARDED on the porcelain lib's grounds: a consumer's mirror that predates
+# it must not crash on LOAD of the file that gates their push. Both libs ship in one release, so the
+# guard only covers a half-updated cache.
+$gateTrunkBaseLib = Join-Path $PSScriptRoot 'trunk-base-lib.ps1'
+if (Test-Path -LiteralPath $gateTrunkBaseLib -PathType Leaf) { . $gateTrunkBaseLib }
+
 # How long a recorded pass is allowed to stand in for a fresh run. Not a content property -- the
 # fingerprint already covers content exactly -- but a bound on the environment drifting underneath
 # it. Four hours comfortably covers the measured case (open-pr and ship-pr minutes apart) while
@@ -2064,22 +2071,15 @@ function Get-GateChangedPaths {
     param([Parameter(Mandatory)][string]$RepoRoot)
 
     $result = [pscustomobject]@{ Known = $false; Paths = @(); Base = ''; MergeBase = ''; Reason = '' }
-    $trunk = 'main'
-    if (Test-FunctionDefined 'Get-TrunkBranchName') {
-        try { $named = "$(Get-TrunkBranchName)".Trim(); if ($named) { $trunk = $named } } catch { }
-    }
-    $base = ''
-    foreach ($candidate in @("origin/$trunk", $trunk)) {
-        if ($null -ne (Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('rev-parse', '--verify', '--quiet', "$candidate^{commit}"))) { $base = $candidate; break }
-    }
-    if (-not $base) { $result.Reason = "no trunk ref ('origin/$trunk' or '$trunk') to compare the branch with"; return $result }
-    $result.Base = $base
+    # The base and merge-base rule is trunk-base-lib's (#5121), shared with the secret scan's range.
+    if (-not (Test-FunctionDefined 'Resolve-TrunkMergeBase')) { $result.Reason = 'trunk-base-lib.ps1 is not loaded'; return $result }
+    $resolved = Resolve-TrunkMergeBase -RepoRoot $RepoRoot
+    if (-not $resolved.Base) { $result.Reason = "$($resolved.Reason) to compare the branch with"; return $result }
+    $result.Base = $resolved.Base
+    if (-not $resolved.MergeBase) { $result.Reason = $resolved.Reason; return $result }
 
-    $mergeBase = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('merge-base', 'HEAD', $base)
-    if (-not $mergeBase -or -not "$($mergeBase[0])".Trim()) { $result.Reason = "HEAD and $base share no merge-base"; return $result }
-
-    $result.MergeBase = "$($mergeBase[0])".Trim()
-    $diffed = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'diff', '--name-only', '--no-renames', "$($mergeBase[0])".Trim())
+    $result.MergeBase = $resolved.MergeBase
+    $diffed = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'diff', '--name-only', '--no-renames', $resolved.MergeBase)
     $untracked = Invoke-GitRead -RepoRoot $RepoRoot -GitArgs @('-c', 'core.quotePath=true', 'ls-files', '--others', '--exclude-standard')
     if ($null -eq $diffed -or $null -eq $untracked) { $result.Reason = 'git could not list what this branch changes'; return $result }
 
@@ -2613,6 +2613,10 @@ function Invoke-WorkflowGates {
         [Parameter(Mandatory)][string]$RepoRoot,
         [switch]$SkipLint,
         [switch]$SkipTests,
+        # Skips the secret scan (issue #5116), the step between the lint gate and the suites. It is an
+        # escape valve like the two above, never the answer to a finding: a false positive goes in the
+        # repo's allowlist or .gitleaksignore, which check-secrets.ps1 names when it reports one.
+        [switch]$SkipSecretScan,
         # What Invoke-TestSuiteGate calls the thing being gated in its own output ('the PR', 'the gate run').
         [string]$Context = 'the gate',
         # What a failure costs at THIS point in the chain, e.g. 'branch not pushed, no PR opened'.
@@ -2696,6 +2700,35 @@ function Invoke-WorkflowGates {
             Write-Warning "the gates below run against a DIRTY tree - $gateDirtyCount file(s) differ from HEAD, and what lands is HEAD. A green result proves the working copy, not what merges."
         }
 
+        # THE QUALITY RATCHET RIDES THE LINT GATE (issue #5115), so a repo that declares one is held to it on
+        # every route that runs this gate, with no gate of its own to forget. Returns $true when it held or
+        # was not declared. Only where the repo answers Get-QualityRatchets with at least one entry (its
+        # repo-config is in scope here): an unanswered or empty seam costs no child process at all, and a
+        # seam that THROWS counts as declared, so the script reports it. FAIL-CLOSED on a missing script,
+        # as live-preflight is: a declared ratchet nobody ran is not a ratchet that held.
+        $invokeQualityRatchet = {
+            $declared = $false
+            if (Test-FunctionDefined 'Get-QualityRatchets') {
+                try { $declared = @(Get-QualityRatchets).Count -gt 0 } catch { $declared = $true }
+            }
+            if (-not $declared) { return $true }
+            $ratchetScript = Join-Path $PSScriptRoot '..\lint\check-quality-ratchet.ps1'
+            if (-not (Test-Path -LiteralPath $ratchetScript -PathType Leaf)) {
+                Write-Error "lint gate: Get-QualityRatchets is answered but this copy of the workflow ships no check-quality-ratchet.ps1 - $FailureConsequence. Update the plugin, or run with -SkipLint to skip the gate." -ErrorAction Continue
+                return $false
+            }
+            Write-Host "lint gate: quality ratchet for $Context..." -ForegroundColor Cyan
+            $ratchetRun = Start-Process -FilePath 'powershell' `
+                -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $ratchetScript + '"'), '-RootOverride', ('"' + $RepoRoot.TrimEnd('\') + '"')) `
+                -NoNewWindow -Wait -PassThru -WorkingDirectory $RepoRoot
+            if ($ratchetRun.ExitCode -ne 0) {
+                Write-Host "lint gate: quality ratchet FAILED." -ForegroundColor Red
+                Write-Error "lint gate: a quality ratchet rose or could not measure - $FailureConsequence. Fix the findings, or run with -SkipLint to skip the gate." -ErrorAction Continue
+                return $false
+            }
+            return $true
+        }
+
         # Lint gate: catch invalid manifests/frontmatter/dead links before they land on the trunk. The lint
         # script is repo-specific (via repo-config); errors block. -SkipLint deliberately skips the gate.
         if (-not $SkipLint) {
@@ -2764,6 +2797,9 @@ function Invoke-WorkflowGates {
                         return $false
                     }
                     Write-Host ("lint gate: integrity check passed in {0}s." -f $lintSeconds) -ForegroundColor Green
+                    # Inside the real-run branch on purpose: a lint pass on this exact tree is recorded only
+                    # after the ratchet held too, so the evidence covers both.
+                    if (-not (& $invokeQualityRatchet)) { return $false }
                     # Recorded only on a real pass. -SkipLint records nothing, deliberately: skipping a gate
                     # proves nothing about the tree, and writing evidence there would make the escape valve
                     # silently suppress the NEXT run's gate too.
@@ -2780,6 +2816,34 @@ function Invoke-WorkflowGates {
                 }
             } else {
                 Write-Warning "lint script not found at '$lintPath' - lint gate skipped."
+                # A repo with no lint script of its own may still declare a ratchet, and is held to it here
+                # exactly as live-preflight holds it -- the two routes must not be two different gates.
+                if (-not (& $invokeQualityRatchet)) { return $false }
+            }
+        }
+
+        # SECRET SCAN (issue #5116): a pinned gitleaks over the branch's own commits, merge-base..HEAD.
+        # Between the two gates because it is as cheap as the lint (under a second once the binary is
+        # cached) and a finding must stop the push before the suites spend minutes on it. It reads
+        # COMMITS, not the working tree -- what a push publishes -- so the gate evidence above, which
+        # fingerprints the tree, is not consulted. The script ships beside this lib (../lint), in the
+        # source repo and in the plugin payload alike, so a consumer needs no seam to run it. Started
+        # with Start-Process for the lint gate's own reason above: a child's output must not become
+        # this function's return value. Without a verified binary (offline, say) the script warns and
+        # exits 0; CI runs it -Strict.
+        if (-not $SkipSecretScan) {
+            $secretScript = Join-Path $PSScriptRoot '..\lint\check-secrets.ps1'
+            if (Test-Path -LiteralPath $secretScript -PathType Leaf) {
+                Write-Host "secret scan: gitleaks over $Context's own commits..." -ForegroundColor Cyan
+                $secretRun = Start-Process -FilePath 'powershell' `
+                    -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $secretScript + '"'), '-RootOverride', ('"' + $RepoRoot + '"')) `
+                    -NoNewWindow -Wait -PassThru -WorkingDirectory $RepoRoot
+                if ($secretRun.ExitCode -ne 0) {
+                    Write-Error "secret scan found a problem - $FailureConsequence. Fix what it names (a false positive goes in .gitleaksignore or Get-SecretScanAllowlist); -SkipSecretScan is the escape valve, recorded in the PR body." -ErrorAction Continue
+                    return $false
+                }
+            } else {
+                Write-Warning "secret scan script not found at '$(Get-DisplayPath -Path $secretScript)' - secret scan skipped."
             }
         }
 

@@ -181,7 +181,13 @@
     HOW THE TASK IS FOUND -- Resolve-AsanaTaskRef, the same three matchers, in this order: the
     '<!-- asana-task: <gid> -->' marker report-issue writes; the '| **Asana** | ... |' header row of an
     imported ticket; exactly one Asana task URL anywhere else. Several different tasks is 'ambiguous'
-    and skipped: this script never guesses which ticket an issue belongs to.
+    and skipped: this script never guesses which ticket an issue belongs to. A task found only by that
+    last matcher (the sole URL, Source 'sole-url') is the issue's own only while no OTHER issue of the
+    repo carries the '<!-- asana-task: <gid> -->' marker for it (#5104): a sibling that merely cites the
+    owner's task in prose would otherwise promise the requester a result message on a task whose owner
+    is still open, and label itself result-owed. Such an issue posts nothing, moves no card and labels
+    nothing, on the close, the reopen and the linked event alike; Read-MarkerOwnerIssues finds the owner,
+    and a failed read carries on as before.
 
     THE SHARED HELPERS ARE LOADED, NOT COPIED (#4366). The matchers, the block's markers and freshness
     judgement, the section rule and the move request come from dkj-repo-workflow-bwj's
@@ -799,7 +805,7 @@ function Get-ClosedMessageDecision {
         $info   = @($names | Where-Object { (Get-OnHoldLabelNames) -contains $_ }).Count -gt 0
         $other  = @($names | Where-Object { Test-ParkedLabelName -Name $_ }).Count -gt 0
         if ($reason -ne 'not_planned') {
-            return [pscustomobject]@{ Post = $false; Gid = $null; Kind = $null; Parked = $false; Why = "closed as '$reason' -- nothing was built, so the task is told nothing (#2765)." }
+            return [pscustomobject]@{ Post = $false; Gid = $null; Kind = $null; Parked = $false; Source = $null; Why = "closed as '$reason' -- nothing was built, so the task is told nothing (#2765)." }
         }
         if ($info -or $other) {
             $kind   = 'on-hold'
@@ -811,12 +817,12 @@ function Get-ClosedMessageDecision {
     }
     $ref = Resolve-AsanaTaskRef -IssueBody $IssueBody
     if ($ref.Source -eq 'ambiguous') {
-        return [pscustomobject]@{ Post = $false; Gid = $null; Kind = $null; Parked = $false; Why = "the body links several different Asana tasks ($($ref.Candidates -join ', ')) -- refusing to guess. Add an explicit <!-- asana-task: GID --> marker to settle it." }
+        return [pscustomobject]@{ Post = $false; Gid = $null; Kind = $null; Parked = $false; Source = $null; Why = "the body links several different Asana tasks ($($ref.Candidates -join ', ')) -- refusing to guess. Add an explicit <!-- asana-task: GID --> marker to settle it." }
     }
     if (-not $ref.Gid) {
-        return [pscustomobject]@{ Post = $false; Gid = $null; Kind = $null; Parked = $false; Why = 'no Asana task is linked from the issue -- nothing to tell.' }
+        return [pscustomobject]@{ Post = $false; Gid = $null; Kind = $null; Parked = $false; Source = $null; Why = 'no Asana task is linked from the issue -- nothing to tell.' }
     }
-    return [pscustomobject]@{ Post = $true; Gid = $ref.Gid; Kind = $kind; Parked = $parked; Why = "matched by $($ref.Source)" }
+    return [pscustomobject]@{ Post = $true; Gid = $ref.Gid; Kind = $kind; Parked = $parked; Source = $ref.Source; Why = "matched by $($ref.Source)" }
 }
 
 function ConvertFrom-IssueLabelList {
@@ -926,6 +932,82 @@ function Read-CollaboratorPermission {
         return [pscustomobject]@{ Ok = $false; Permission = ''; ExitCode = $run.ExitCode; Error = $run.Error }
     }
     return [pscustomobject]@{ Ok = $true; Permission = (@($run.Out) -join '').Trim(); ExitCode = 0; Error = '' }
+}
+
+function ConvertFrom-IssueListJson {
+    <#
+        Pure: the issues out of 'gh issue list --json' text, as a list. Empty text and '[]' are an EMPTY
+        list (Count 0) on Windows PowerShell 5.1 as well as 7: 5.1 hands a parsed '[]' down a pipeline as
+        one object, so the array is read with -InputObject and unrolled with foreach.
+    #>
+    param([AllowEmptyString()][string]$Text = '')
+
+    if (-not ([string]$Text).Trim()) { return @() }
+    $parsed = ConvertFrom-Json -InputObject ([string]$Text)
+    return @(foreach ($x in $parsed) { $x })
+}
+
+function Get-MarkerOwnerIssueNumbers {
+    <#
+        Pure (#5104): the numbers of the issues, other than -Exclude, whose body carries the
+        asana-task marker for exactly this task GID. Those issues OWN the task; an issue that only
+        cites its URL does not. -Issues are objects with number and body (a null body is no marker).
+    #>
+    param(
+        [AllowEmptyCollection()][object[]]$Issues = @(),
+        [Parameter(Mandatory = $true)][string]$Gid,
+        [int]$Exclude = 0
+    )
+    if ($Gid -notmatch '\A[0-9]+\z') { throw "Refusing to look for the owner of a non-numeric task GID: '$Gid'." }
+    $pattern = '<!--\s*asana-task:\s*' + $Gid + '\s*-->'
+    $found = New-Object System.Collections.Generic.List[int]
+    foreach ($issue in @($Issues)) {
+        if ($null -eq $issue) { continue }
+        $n = [int]$issue.number
+        if ($n -eq $Exclude) { continue }
+        if (([string]$issue.body) -match $pattern) { $found.Add($n) }
+    }
+    return @($found.ToArray() | Sort-Object)
+}
+
+function Get-MarkerOwnerSearchApiArgs {
+    <#
+        Pure (#5104): the gh arguments that list the repo's issues (open and closed) whose text mentions
+        the task GID, with their bodies, so the marker owner can be picked out of them. A non-numeric
+        GID and a malformed IssueRef are refused before they reach the command line.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [Parameter(Mandatory = $true)][string]$Gid
+    )
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
+    $repo = "$($Matches[1])/$($Matches[2])"
+    if ($Gid -notmatch '\A[0-9]+\z') { throw "Refusing to search for a non-numeric task GID: '$Gid'." }
+    return @('issue', 'list', '--repo', $repo, '--state', 'all', '--search', $Gid, '--limit', '100', '--json', 'number,body')
+}
+
+function Read-MarkerOwnerIssues {
+    <#
+        The issues of this repo that carry the asana-task marker for -Gid, other than the issue itself
+        (#5104), read through gh: Ok, Numbers, ExitCode, Error. A failed read is reported, never taken
+        as "no owner": the caller decides what a failed read costs.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [Parameter(Mandatory = $true)][string]$Gid
+    )
+
+    $run = Invoke-GhCapture -GhArgs (Get-MarkerOwnerSearchApiArgs -IssueRef $IssueRef -Gid $Gid)
+    if ($run.ExitCode -ne 0) {
+        return [pscustomobject]@{ Ok = $false; Numbers = @(); ExitCode = $run.ExitCode; Error = $run.Error }
+    }
+    try {
+        $issues = @(ConvertFrom-IssueListJson -Text ([string]($run.Out -join "`n")))
+    } catch {
+        return [pscustomobject]@{ Ok = $false; Numbers = @(); ExitCode = 0; Error = "the issue listing could not be parsed: $($_.Exception.Message)" }
+    }
+    $self = [int]($IssueRef -replace '\A.*#', '')
+    return [pscustomobject]@{ Ok = $true; Numbers = @(Get-MarkerOwnerIssueNumbers -Issues $issues -Gid $Gid -Exclude $self); ExitCode = 0; Error = '' }
 }
 
 function Select-TrustedCommentBodies {
@@ -1994,6 +2076,19 @@ function Invoke-Main {
     if (-not $decision.Post) {
         Write-Host "$IssueRef -- $($decision.Why)"
         return
+    }
+    # A TASK ONLY CITED BY URL, WHOSE MARKER SITS ON ANOTHER ISSUE, IS NOT THIS ISSUE'S (#5104). Read only
+    # for a sole-url match: a marker or a header row is this issue's own claim. A failed read carries on as
+    # before -- a message that never goes out is the costlier mistake (the same philosophy as #3995).
+    if ($decision.Source -eq 'sole-url') {
+        $owners = Read-MarkerOwnerIssues -IssueRef $IssueRef -Gid $decision.Gid
+        if (-not $owners.Ok) {
+            Write-Host "$IssueRef -- who owns Asana task $($decision.Gid) could not be read (gh exit $($owners.ExitCode): $($owners.Error)); carrying on as if this issue owns it."
+        } elseif (@($owners.Numbers).Count -gt 0) {
+            $list = (@($owners.Numbers) | ForEach-Object { "#$_" }) -join ', '
+            Write-Host "$IssueRef -- Asana task $($decision.Gid) belongs to $list (its asana-task marker); this issue only cites the task's URL, so its result rides on that issue's message -- nothing posted, no card moved (#5104)."
+            return
+        }
     }
     if (-not $AsanaPat) { throw 'ASANA_PAT is not set.' }
 

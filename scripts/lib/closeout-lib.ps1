@@ -376,12 +376,14 @@ function Get-GateBypassNote {
     [CmdletBinding()]
     param(
         [bool]$SkipLint = $false,
-        [bool]$SkipTests = $false
+        [bool]$SkipTests = $false,
+        [bool]$SkipSecretScan = $false
     )
 
     $skipped = @()
     if ($SkipLint)  { $skipped += '-SkipLint' }
     if ($SkipTests) { $skipped += '-SkipTests' }
+    if ($SkipSecretScan) { $skipped += '-SkipSecretScan' }
     if ($skipped.Count -eq 0) { return '' }
     return ($skipped -join ' and ')
 }

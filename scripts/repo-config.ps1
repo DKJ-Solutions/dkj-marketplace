@@ -1469,6 +1469,11 @@ function Get-TestCommands {
     return @()
 }
 
+function Get-QualityRatchets {
+    <# No ratchet (#5115): this repo ships the workflow and has no product of its own for one to hold. #>
+    return @()
+}
+
 function Get-ResolvesExemptMatchers {
     <# Since #4665 this repo mirrors its 'bwj' issues to Asana, so an issue linked to a task is closed by
        the shipping session after the merge, once the go-live block is on it -- never by `Closes #<n>`.
@@ -1618,3 +1623,15 @@ function Get-AsanaDefaultAssignee {
 }
 
 function Get-AsanaReviewFollowers { $null }
+
+# THE SECRET SCAN'S ALLOWLIST (issue #5116) -- read by secret-scan-lib.ps1 through check-secrets.ps1, the
+# gate open-pr and CI run. gitleaks' asana-client-id rule matches any 16-digit number beside the word
+# "asana", which is the shape of every Asana task and field gid this workflow writes into its scripts,
+# fixtures and docs (measured: all 7 findings over the trunk's last 468 commits were such gids). An Asana
+# client id is not a credential either -- the client SECRET is, and gitleaks' asana-client-secret rule
+# stays on.
+function Get-SecretScanAllowlist {
+    @(
+        @{ DisableRule = 'asana-client-id'; Reason = 'matches every Asana task and field gid this workflow writes; a client id is public, and asana-client-secret stays on' }
+    )
+}

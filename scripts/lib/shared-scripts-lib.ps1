@@ -512,6 +512,16 @@ function Get-SharedScriptPairs {
             LibOnly = $true
         },
         @{
+            # The quality ratchet's decisions (issue #5115): the Get-QualityRatchets seam, the count format,
+            # the baseline file and the comparison. It travels because its one caller, the check script
+            # below, is mirrored and runs in consumers -- the ratchet holds a consumer's PRODUCT, which this
+            # repo has none of.
+            Name    = 'quality-ratchet-lib'
+            Source  = 'scripts\lib\quality-ratchet-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
             # THE INSTRUMENT SHIPS TO THE REPOS IT MEASURES WORST (issue #2051). It landed in #2048 as a
             # source-repo maintenance script, which is the wrong way round for what it measures: per repo,
             # close-outs over the three-line ceiling ran smartwatchbanden 97%, xoxowildhearts 88%,
@@ -1079,6 +1089,38 @@ function Get-SharedScriptPairs {
             Source  = 'scripts\lib\gate-lib.ps1'
             Plugin = 'dkj-repo-workflow'
             LibOnly = $true
+        },
+        @{
+            # THE TRUNK MERGE-BASE (issue #5121): merge-base of HEAD with origin/<trunk>, else the local
+            # trunk. A leaf that gate-lib.ps1 and secret-scan-lib.ps1 both dot-source as siblings, so it
+            # ships wherever they do. NO CONTRACT ROW FOLLOWS: the only seam it probes,
+            # Get-TrunkBranchName, is optional and already has its row.
+            Name    = 'trunk-base-lib'
+            Source  = 'scripts\lib\trunk-base-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
+            # THE SECRET SCAN'S LIB (issue #5116): the gitleaks pin, the verified fetch, the range and the
+            # allowlist seam. Mirrored because check-secrets.ps1, the entry Invoke-WorkflowGates runs in a
+            # consumer, dot-sources it as a sibling of its own lib directory. Its one seam,
+            # Get-SecretScanAllowlist, is optional and has its contract row.
+            Name    = 'secret-scan-lib'
+            Source  = 'scripts\lib\secret-scan-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
+            # THE SECRET SCAN ITSELF (issue #5116). gate-lib.ps1 starts it from ..\lint beside its own
+            # directory, so a consumer's open-pr runs this mirror; CI runs the source copy -Strict.
+            # Documented on the open-pr page, the gate it is a step of.
+            Name   = 'check-secrets'
+            Source = 'scripts\lint\check-secrets.ps1'
+            Plugin = 'dkj-repo-workflow'
+            Skill  = 'open-pr'
+            # A fixture root and a fixture binary, so the suite can scan scratch repos offline. A
+            # consumer types neither.
+            SkillParamsExempt = @('RootOverride', 'BinaryOverride')
         },
         @{
             # THE SHA-256 RENDERING (issue #2058, September 17, 2026) -- bytes or text in, lowercase
@@ -2152,6 +2194,24 @@ function Get-SharedScriptPairs {
             SkillParamsExempt = @('RootOverride', 'RootDocument')
             # Timeable with no arguments: it walks the always-on closure and reports. A bare run writes
             # nothing -- the write is behind -Record and -Raise, neither of which is passed here.
+            MeasureArgs = @()
+        },
+        @{
+            # The quality ratchet (issue #5115): a consumer's own counted check held to a committed per-file
+            # baseline that may only go down. THREE CALLERS -- the lint gate in gate-lib's
+            # Invoke-WorkflowGates, live-preflight's gates step, and a consumer's CI step -- and every
+            # decision in quality-ratchet-lib, the pattern check-always-on-budget set.
+            #
+            # NO SKILL, on check-always-on-budget's reasoning: the callers are automatic, and the one manual
+            # act, -Record / -Raise when adopting or lowering a baseline, is documented where the seam is,
+            # on CONTRIBUTING-portable and the adoption page.
+            Name   = 'check-quality-ratchet'
+            Source = 'scripts\lint\check-quality-ratchet.ps1'
+            Plugin = 'dkj-repo-workflow'
+            Skill  = ''
+            # A fixture root, so the suite can judge a tree other than the checkout. A consumer never types it.
+            SkillParamsExempt = @('RootOverride')
+            # Timeable with no arguments: a bare run writes nothing, and in a repo with no seam it skips.
             MeasureArgs = @()
         },
         @{
