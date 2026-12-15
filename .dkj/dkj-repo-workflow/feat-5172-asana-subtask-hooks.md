@@ -20,23 +20,39 @@
 
 ### PLAN
 
-Two context hooks so a session reads a task's subtasks before scoping it or completing it.
+Two context hooks so a session reads a task's subtasks before scoping it or completing it (#5172):
+one script, `asana-subtask-context.ps1` in `dkj-repo-workflow-bwj`, registered PostToolUse on
+`get_tasks` and PreToolUse on `update_tasks`; never blocks. Plus one line in `WORKFLOW-portable.md`.
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `hooks/asana-subtask-context.ps1` and its two `hooks.json` entries
+- [x] `WORKFLOW-portable.md` chapter 8: a card's subtasks are part of its scope
+- [x] the extension README names the hook (ten hooks -> eleven)
 
 ### TEST
 
+- [x] `scripts/tests/asana-subtask-context.tests.ps1`: 28 passed -- the context on `get_tasks` and on a
+      completing `update_tasks`, silence on `get_task`, a reopen and a rename, a BOM-led payload, and the
+      matchers
+- [x] `guard-asana-mirror.tests.ps1` still green (86 passed) beside the new `hooks.json` entries
+
 ### DEPLOY: feat/5172-asana-subtask-hooks
 
-**Score:**
+A session that lists Asana tasks with `get_tasks` is now told that the listing shows no subtasks, and
+one that completes a task is asked first whether every subtask is done. The new hook
+`asana-subtask-context` in `dkj-repo-workflow-bwj` adds that context and never blocks. It answers a
+measured case in which a session built from a parent's notes alone and closed two parents with five
+subtasks still open
+([#5172](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5172)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+**Score:** N/A
 
 #### Pull Request
 
-Asana subtask hooks
+Asana subtask hooks: read a task's subtasks before scoping or completing it
 

@@ -12,6 +12,16 @@
         ]
       },
       {
+        "matcher": "mcp__.*[Aa]sana.*__update_tasks?",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/asana-subtask-context.ps1\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
         "matcher": "Bash|PowerShell",
         "hooks": [
           {
@@ -73,6 +83,16 @@
       }
     ],
     "PostToolUse": [
+      {
+        "matcher": "mcp__.*[Aa]sana.*__get_tasks",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/asana-subtask-context.ps1\"",
+            "timeout": 30
+          }
+        ]
+      },
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
