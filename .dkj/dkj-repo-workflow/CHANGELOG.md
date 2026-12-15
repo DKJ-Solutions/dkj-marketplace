@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**5 / 8 minor entries** <!-- pending-tally -->
+**6 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5172-asana-subtask-hooks · 20261215-153407Z
+
+A session that lists Asana tasks with `get_tasks` is now told that the listing shows no subtasks, and
+one that completes a task is asked first whether every subtask is done. The new hook
+`asana-subtask-context` in `dkj-repo-workflow-bwj` adds that context and never blocks. It answers a
+measured case in which a session built from a parent's notes alone and closed two parents with five
+subtasks still open
+([#5172](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5172)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Whoever runs `dkj-repo-workflow-bwj` sees the subtask reminder in their sessions after the next plugin
+update, at the two moments a task's subtasks were measured being missed. Nothing to configure, and it
+never stops a call.
+
+**Score:** 2
+
+#### Pull Request
+
+Asana subtask hooks: read a task's subtasks before scoping or completing it
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5173](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5173)
+
+---
 
 ### DEPLOY: feat/5162-robot-machine · 20261215-152227Z
 
