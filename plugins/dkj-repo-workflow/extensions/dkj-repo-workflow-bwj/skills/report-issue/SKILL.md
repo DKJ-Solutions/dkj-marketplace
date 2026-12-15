@@ -445,8 +445,28 @@ closed issue:
   workflow. A store whose placed workflow predates #4480 has no such run, and
   `closed-message-sessioncheck` reports its copy as differing from the template.
 - **a NEW card created for an already-closed issue, or once the pull request that closes it is open, gets no
-  closed message from the workflow** (#5058, #5066): it was born after the work, so nobody waits on it. The session writes that card's result itself, as done
-  or in review, in its first comment.
+  closed message from the workflow** (#5058, #5066): it was born after the work, so nobody waits on it. Its
+  first and only comment is **one of the workflow's own fixed forms, word for word** -- never a wording of
+  the session's own (#5177):
+  - **the issue is closed**: place the card in the `InReview` section and post the closed line, the intro
+    `asana-closed-message` writes on every completed close (`Get-ClosedMessageIntroTail`):
+
+    ```text
+    — Claude Code automation 🤖
+
+    GitHub issue <owner>/<repo>#<n> is closed: this Asana task is now in review.
+    ```
+
+    as `html_text`: `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>closed</strong>: this Asana task is now in review.</body>`.
+  - **the issue is still open** (its pull request is): the card goes to `Filed` and gets the `created:`
+    comment below, because "closed" would be false.
+
+  Where the issue has assignees, the workflow's header line ends ` by <login>, <login>`
+  (`Get-ClosedMessageHeader`, #4664); write it the same way. `<owner>/<repo>`, `<n>` and the URL come from
+  the resolved issue, never from its title or body text. Measured December 15, 2026: two sessions given
+  "as done or in review" wrote two different improvised comments, one of them "is done:", a word no
+  workflow form uses, and the owner read it as an unknown automation. The Asana MCP cannot edit or delete
+  a comment, so a wrong wording stays.
 
 On an open issue:
 
