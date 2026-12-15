@@ -20,21 +20,35 @@
 
 ### PLAN
 
+The first step of #5155: `consumer-sessioncheck`, the check the issue names first. The walk over the
+other seven `[ERROR]`-emitting checks stays on #5155 (shipped with `-NoResolves`).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `plugin-versions.ps1 -Brief` (both copies): a `behind` row whose action is a paste-ready `claude plugin update` / `claude plugin marketplace update` ends in `-- run the update-plugins skill. (auto-repair)`. Rows without a command, and `not-installed`, keep no tail.
+- [x] `check-consumers.ps1`: "machine record is on vX, source on vY" now names `update-plugins -AllCheckouts` and ends in `(auto-repair)`. The disagreeing-records failure keeps no tail (a judgement).
 
 ### TEST
 
+- [x] `Get-SessionErrorSummaryLine` on a grouped consumer line and a brief `behind` line: both count as auto-repair ("all to be repaired by Claude in its first turn"). The grouping in `consumer-sessioncheck` keeps the message last, so the tail survives the fold.
+- [x] The two `plugin-versions.ps1` copies are byte-identical. No test pins the changed message text; the full gate runs in `ship-pr`.
+
 ### DEPLOY: feat/5155-auto-repair-tail-session-checks
 
-**Score:**
+A plugin that is behind no longer reads as something the person must handle: `consumer-sessioncheck`'s
+"behind" errors, on both the consumer path (`plugin-versions -Brief`) and the source-repo path
+(`check-consumers`), now end in `(auto-repair)` and name the `update-plugins` skill. Per the
+constitution's rule on session-check errors (#5138), the session runs that update in its first turn
+unasked, and the session-start summary counts these errors as Claude's to repair (#5155, first step).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+The most common session-start error, a plugin one release behind, is now repaired by the session instead of waiting on the person to read it and act.
+
+**Score:** 3
 
 #### Pull Request
 
 Session checks: auto-repair tail on mechanically repairable errors
-
