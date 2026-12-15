@@ -63,8 +63,9 @@
     NO TIMING LINE. From #3659 the dispatcher ended its systemMessage with a line timing the prep steps
     and the slowest checks. The owner retired it (Dave, November 13, 2026): what a session start shows
     the person is the release check's line, the dev-preview hook's server ports and, since #4942, a
-    one-line count of the [ERROR] lines the checks reported (sessioncheck-summary.ps1, dot-sourced
-    below; the full text stays in additionalContext, and zero errors add no line).
+    one-line count of the [ERROR] lines the checks reported, with how many end in '(auto-repair)' and
+    are to be repaired by Claude in its first turn (#5138) (sessioncheck-summary.ps1, dot-sourced below;
+    the full text stays in additionalContext, and zero errors add no line).
     A slow start still shows up -- a check past the deadline is named in additionalContext -- and the
     timing can be re-measured by running this script by hand. The spinner text while this runs is
     hooks.json's statusMessage.
@@ -89,7 +90,8 @@ Set-StrictMode -Version Latest
 # can forge a line, then control characters, then brackets, so no marker can form. A check's exception
 # text is foreign -- a consumer's path, their file's own line -- and it is forwarded into session context.
 function Format-DispatchSafeText([string]$Text) {
-    return ((((($Text) -replace '\s+', ' ') -replace '\p{C}', '') -replace '\[', '(') -replace '\]', ')').Trim()
+    # And no (auto-repair) tail (#5138): a line ending in it is repaired unasked, so foreign text never supplies it.
+    return (((((($Text) -replace '\s+', ' ') -replace '\p{C}', '') -replace '(?i)[\(\[]\s*auto-repair\s*[\)\]]', '(auto repair)') -replace '\[', '(') -replace '\]', ')').Trim()
 }
 
 . (Join-Path $PSScriptRoot 'sessioncheck-summary.ps1') -LibraryOnly

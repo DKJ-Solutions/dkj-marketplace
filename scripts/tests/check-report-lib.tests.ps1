@@ -260,6 +260,9 @@ try {
     Assert-True (-not ($forged -match '\[')) 'no square bracket survives, so no marker of ours can be forged'
     Assert-Equal 'we keep development.md here and also (ERROR) forged' $forged 'and the forged token is still legible as text -- substituted, not deleted'
     Assert-True (-not ($forged -match 'shown sanitized')) 'the substitution carries NO note: it is a display convention, not a claim about this line'
+    # Nor can a foreign value supply the (auto-repair) tail, which makes the session act unasked (#5138).
+    Assert-Equal 'create the card (auto repair)' (Format-SafeProseToken -Value 'create the card [Auto-Repair]') 'a bracketed or recased tail in prose is rewritten, not turned into the tail (#5138)'
+    Assert-Equal 'C:/x/(auto repair)' (Format-SafePathToken -Value 'C:/x/(auto-repair)') 'and so is one at the end of a path (#5138)'
 
     # A control character IS a claim about this line, so it is stripped AND said out loud -- this line is
     # echoed because somebody is about to edit it, and a silently altered preview sends them hunting for

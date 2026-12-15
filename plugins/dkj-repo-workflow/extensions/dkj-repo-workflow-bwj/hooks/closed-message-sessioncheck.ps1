@@ -564,7 +564,7 @@ try {
                 "PR #$($f.Pull), shipped with -NoResolves, merged on $($f.MergedAt.ToString('yyyy-MM-dd')). An issue " +
                 "closes when its PR lands -- 'open until live' is not a state. Post its go-live block if it has " +
                 "none (the 'golive-block' skill), then close it as completed; notify-live tells the task once it " +
-                "is live. Only another PR that still changes code for it keeps it open.")
+                "is live. Only another PR that still changes code for it keeps it open. (auto-repair)")
         }
 
         # FINDING 6 (#4053): the label -> card direction. A config that cannot be read leaves it out, since
@@ -577,14 +577,14 @@ try {
                 Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug has $($bare.Count) open issue(s) carrying the reach label " +
                     "'$($reach.Label)' with no Asana task linked: $(Format-IssueNumbers $bare). The label means a colleague " +
                     "follows the issue on the board, and none of these has a card there. Run the 'report-issue' skill's " +
-                    "steps 2-3 for each, or take the label off where it was wrong.")
+                    "steps 2-3 for each, or take the label off where it was wrong. (auto-repair)")
             }
             $bareClosed = @(Get-ReachWithoutCardFindings -Issues $pullData.recent -ReachLabel $reach.Label)
             if ($bareClosed.Count -gt 0) {
                 Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug has $($bareClosed.Count) issue(s) closed in the last $RecentClosedDays days " +
                     "that carried the reach label '$($reach.Label)' with no Asana task linked: $(Format-IssueNumbers $bareClosed). " +
                     "Closed before any session start saw them open (#4726), so the colleague who follows the label never got " +
-                    "a card. Run the 'report-issue' skill's steps 2-3 for each, or take the label off where it was wrong.")
+                    "a card. Run the 'report-issue' skill's steps 2-3 for each, or take the label off where it was wrong. (auto-repair)")
             }
 
             # FINDING 6b (#4230): the label -> reason direction, after the fact. guard-reach-reason (#4057)
@@ -596,7 +596,7 @@ try {
                     "label '$($reach.Label)' with no '## Why $($reach.Label)' section in the body: " +
                     "$(Format-IssueNumbers $unreasoned). The section says why management or the commissioner would " +
                     "notice, so the label can be checked afterwards. Add it to each body ('report-issue' step 1), or " +
-                    "take the label off where it was wrong.")
+                    "take the label off where it was wrong. (auto-repair)")
             }
         }
 
@@ -608,12 +608,12 @@ try {
             if ($kinds.None.Count -gt 0) {
                 Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug has $($kinds.None.Count) open issue(s) carrying none of the " +
                     "kind labels $($kindList): $(Format-IssueNumbers $kinds.None). Every issue carries exactly one; " +
-                    "add it with 'gh issue edit <n> --add-label <kind>'.")
+                    "add it with 'gh issue edit <n> --add-label <kind>'. (auto-repair)")
             }
             if ($kinds.Several.Count -gt 0) {
                 Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug has $($kinds.Several.Count) open issue(s) carrying more than " +
                     "one of the kind labels $($kindList): $(Format-IssueNumbers $kinds.Several). Every issue carries " +
-                    "exactly one; take the others off with 'gh issue edit <n> --remove-label <kind>'.")
+                    "exactly one; take the others off with 'gh issue edit <n> --remove-label <kind>'. (auto-repair)")
             }
         }
 

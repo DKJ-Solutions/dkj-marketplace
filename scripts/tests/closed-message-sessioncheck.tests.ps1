@@ -248,6 +248,7 @@ try {
     $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -Pulls $pulls
     Assert-True ($r.Text -match '\[ERROR\] dkj-repo-workflow-bwj: BWJ-Development/smartwatchbanden#1126 links an Asana task and is still open, though PR #1144') 'the measured case (#3945): an Asana-linked issue open after its -NoResolves PR merged is reported'
     Assert-True ($r.Text -match 'closes when its PR lands') 'and the finding states the rule'
+    Assert-True ($r.Text -match '(?m)#1126 links an Asana task[^\r\n]*\(auto-repair\)\r?$') 'and it ends in the (auto-repair) tail, a repair the session makes unprompted (#5138)'
     Assert-True ($r.Text -notmatch 'Ships #1126') 'and prints no PR body'
     Assert-True ($r.Code -eq 0) 'a finding still exits 0'
 
@@ -383,6 +384,7 @@ try {
     Assert-True ($r.Text -match "has 1 open issue\(s\) carrying more than one of the kind labels [^\n]*: #1377\.") 'and an issue carrying two kinds is its own finding'
     Assert-True ($r.Text -notmatch '#1376|#1378') 'one kind, matched case-insensitively, is silent, and an issue read without labels is left out'
     Assert-True ($r.Text -match 'gh issue edit <n> --add-label <kind>') 'and the finding prints the repair line'
+    Assert-True (@([regex]::Matches($r.Text, '(?m)kind labels[^\r\n]*\(auto-repair\)\r?$')).Count -eq 2) 'and both kind-label findings end in the (auto-repair) tail (#5138)'
     Assert-True ($r.Code -eq 0) 'the finding still exits 0'
 
     $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/phone-factory' -Secret 'ASANA_PAT' -Pulls $p
