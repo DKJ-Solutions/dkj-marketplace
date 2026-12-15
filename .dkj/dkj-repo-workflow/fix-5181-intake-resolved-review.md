@@ -39,7 +39,7 @@ owner added the subtask half in the same session.
 
 ### DEPLOY: fix/5181-intake-resolved-review
 
-An intake that finds a ticket already resolved now moves its Asana card to the review stage instead of
+An intake that finds a ticket already resolved now moves its Asana card to the review section instead of
 leaving it untouched, and it reads the task's subtasks, so a parent is never judged done while a subtask
 under it is still open ([`asana-intake`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/skills/asana-intake/SKILL.md), #5181).
 
@@ -47,7 +47,7 @@ under it is still open ([`asana-intake`](../../plugins/dkj-repo-workflow/extensi
 
 #### What makes this deploy extra special
 
-A colleague's resolved ticket now shows up in the review column on the board, and an open subtask is no
+A colleague's resolved ticket now shows up in the review section on the board, and an open subtask is no
 longer skipped. They see it the next time an intake finds work already done.
 
 **Score:** 3
