@@ -20,21 +20,36 @@
 
 ### PLAN
 
+Phase 2 of the robot experiment (one central PC running Claude Code that works a queue of GitHub issues
+colleagues file). Phase 1 decided the route (a GitHub issue queue, worked by `github-issues-sweep`) and the
+authentication (a Console API key, never one person's subscription, per Anthropic's Claude Code legal
+page). This branch delivers phase 2's first task: the requirements a robot machine must meet, as a check
+any PC can run. The queue label, the intake format, approval rules and the scheduled task are later phases.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/task/check-robot-machine.ps1`: six read-only checks (API key, claude, gh, git identity, marketplace clone, sleep on AC), never prints the key; `-FactsFile` test seam
+- [x] registered as a shared script (`shared-scripts-lib.ps1`), mirrored into `dkj-repo-workflow`, row in the plugin's `scripts/README.md`
+- [x] `robot-machine` skill page: the requirements table, why an API key and never a subscription, how to run the check
 
 ### TEST
 
+- [x] `scripts/tests/check-robot-machine.tests.ps1`: 24 asserts, every verdict through the facts seam plus one real run that sets a fake key and asserts it is never printed
+- [x] real run on this machine: `[ERROR]` api-key (no key set), `[INFO]` sleeps after 120 minutes, the other four `[OK]`
+- [x] `shared-scripts.tests.ps1` green (1469 asserts), `check-plugin-integrity.ps1` green after the README row
+
 ### DEPLOY: feat/5162-robot-machine
 
-**Score:**
+This repo's developers gain a tested, mirrored check script and a skill page; nothing existing changes.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+**There is now a check for the robot machine.** Which PC becomes the central Claude Code robot is still open, so the requirements are written as a list any machine can be checked against in one run. The new `robot-machine` skill names six of them: a Console API key (`ANTHROPIC_API_KEY`), Claude Code, a signed-in `gh`, a git identity, the `dkj-marketplace` clone, and no sleep on AC power. `check-robot-machine.ps1` reports a verdict per requirement and never prints the key. The page also says why the robot runs on an API key and never on one person's subscription: Anthropic's terms allow a key used by a company's own people, and rule out a personal plan acting for others.
+
+**Score:** 3
 
 #### Pull Request
 
 robot-machine skill: requirements and a check for a central Claude Code robot PC
-
