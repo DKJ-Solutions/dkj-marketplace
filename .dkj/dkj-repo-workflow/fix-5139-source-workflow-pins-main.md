@@ -29,6 +29,18 @@ the other way round. `move-scripts-pin` (which `update-plugins` step 2b runs her
 `main` back into a SHA, so it now leaves a `main` pin alone in the source repo only. In a consumer,
 `main` is still the fallback for an unread release and moves.
 
+#### Review
+
+- Victor #19: no correctness bug. Applied: the pin regex now runs once. Noted: until a release carries
+  this, the INSTALLED `move-scripts-pin` (v8.14.0) lacks the guard, so an `update-plugins` run here
+  before then would open a PR moving `main` back to a SHA. Do not merge such a PR; the next release
+  closes the window.
+- Sebastian #23: no blocking finding. `main` widens nothing here, because whoever can land on `main` can
+  already edit the workflow that holds `ASANA_PAT`, and `main` is ruleset-gated (PR + `lint-en-tests`).
+  His advice to annotate the workflow's "Pinned by SHA" comment was declined: the copy must equal the
+  template apart from its pin (#5074), and a template edit would raise a "differs from the template"
+  error in every store for a comment. The pin-rules docstring and Sylvester's lens carry the reason.
+
 ### CREATE
 
 - [x] `.github/workflows/asana-closed-message.yml`: both scripts pins `ref: main`.

@@ -135,8 +135,8 @@ foreach ($n in $Workflows) {
     # THE SOURCE REPO TRACKS ITS OWN TRUNK (#5139). There the copy is held to the TREE's template (#5074),
     # so a template change lands at once while a release pin keeps naming the last cut: a run then hands
     # the released script an input it lacks. 'main' pairs the copy with the script it was written for.
-    if ($isSourceRepo -and @([regex]::Matches($text, $script:ScriptsPinPattern) | Where-Object { $_.Groups[2].Value.Trim() -cne 'main' }).Count -eq 0 -and
-        [regex]::IsMatch($text, $script:ScriptsPinPattern)) {
+    $pinMatches = @([regex]::Matches($text, $script:ScriptsPinPattern))
+    if ($isSourceRepo -and $pinMatches.Count -gt 0 -and @($pinMatches | Where-Object { $_.Groups[2].Value.Trim() -cne 'main' }).Count -eq 0) {
         $current++
         Write-Host "  [OK]    $rel -- pinned to main, which the plugin's own source repo tracks (#5139); not moved."
         continue
