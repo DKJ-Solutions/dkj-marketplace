@@ -20,7 +20,7 @@
 
 ### PLAN
 
-A Not-now answer leaves a comment on the issue, the next pass skips an issue whose newest owner comment is an unanswered Not-now, and a second Not-now asks what the issue really waits on and re-parks it under that label.
+A Not-now answer leaves a record comment on the issue; the next pass skips an issue whose newest comment is such a record, written by the session's or an owner's account; and a second Not-now asks what the issue really waits on and re-parks it under that label.
 
 ### CREATE
 
@@ -28,6 +28,7 @@ A Not-now answer leaves a comment on the issue, the next pass skips an issue who
 - [x] Step 1: an issue whose newest comment is a Not-now record is skipped and listed as deferred
 - [x] Step 3: a second Not-now asks what the issue waits on and re-parks it under that `awaiting-*` label
 - [x] Step 4 close-out names the re-parked and deferred issues; step 1's check count corrected (five, not three)
+- [x] Review: a Not-now record counts only when its author is the session's or an owner's account (a public tracker lets anybody post the fixed format); copy-edit fixes
 
 ### TEST
 
