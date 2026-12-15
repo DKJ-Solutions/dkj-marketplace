@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**15 / 22 minor entries** <!-- pending-tally -->
+**16 / 23 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5138-sessioncheck-auto-repair · 20261215-091055Z
+
+A session-check `[ERROR]` can now end in `(auto-repair)`: a mechanical repair the session makes in its first turn without being asked, beside the first assignment. The summary line at session start says how many of the errors Claude will repair, and names the ones that need you first ([#5138](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5138)). `dkj-repo-workflow-bwj`'s closed-message check marks its card, label and go-live findings that way. A repair the safety rules keep for the owner never carries the tail.
+
+Every person who opens a session sees it, at almost every start.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+You no longer have to ask "fix the session-check errors" before starting work. What is left for you are the errors that need your judgement.
+**Score:** 2
+
+#### Pull Request
+
+Session start repairs the session-check errors it can
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-developers, dkj-specialists-shopify
+
+[PR #5141](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5141)
+
+---
 
 ### DEPLOY: fix/5137-pinned-template-baseline · 20261215-090000Z
 
