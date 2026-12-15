@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5155-auto-repair-tail-fold-and-contract · 20261215-134326Z
+
+Four more session-check errors no longer wait on the person. They now end in `(auto-repair)`, so per the constitution's rule (#5138) the session repairs them in its first turn: an unfolded changelog entry on the trunk (`unfolded-entry-sessioncheck`, which runs the fold), and three `script-contract-sessioncheck` errors (the workflow folder under its old name, a branch-prefix table that differs from the shared one, and a `Get-TriageLabels` that lags behind the canonical set), each repaired by an existing adopt step or a blueprint record. Errors whose repair needs a judgement keep no tail (#5155, second step).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A skipped fold or a stale seam lib used to sit at session start until the person read it and acted on it. Now the session carries out the repair itself, before the first assignment.
+
+**Score:** 2
+
+#### Pull Request
+
+Auto-repair tail on the fold and script-contract errors (#5155 step 2)
+
+Plugins: dkj-repo-workflow
+
+[PR #5164](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5164)
+
+---
 
 ### DEPLOY: fix/5158-inbox-research-to-dossier · 20261215-132237Z
 
