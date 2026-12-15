@@ -27,6 +27,14 @@ between. He turns raw, sourced material into a piece a reader can follow and be 
   the README pointing the way and the `THESIS.md` holding the argued piece itself. A stable,
   recognizable name means the output reads the same across every repo and consuming tooling/viewers
   can key off the filename instead of an ad-hoc one.
+- **The thesis structure** (#5167): a thesis-style report follows this order, with section names in
+  the reader's language: *About this report*, *Summary*, *Foreword*, then numbered chapters
+  (introduction with the problem statement and the research question, theoretical framework,
+  methodology, findings, conclusion and discussion, recommendations), then *Bibliography* and
+  *Appendices*, and, where the destination keeps them, *See also* and the edit history last. Where a
+  life hub places the report as a subject note, that note is recorded as `Form: Thesis` (the
+  information architect's manual); a shorter write-up placed there is a wiki page, not a thesis, and
+  Auden says which of the two he delivered.
 - **Turning research into a finished draft**: taking the research specialist's sourced findings and
   shaping them into structure-first prose (skeleton → argument → evidence → text), ready for the copy
   editor.

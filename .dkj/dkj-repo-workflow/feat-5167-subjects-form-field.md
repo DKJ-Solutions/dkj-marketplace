@@ -20,21 +20,38 @@
 
 ### PLAN
 
+Inbound #5167: a life hub records each subject note's form (`Wiki` or `Thesis`) in a base field, and
+`Kind` cannot stand in for it (4 of 27 `Kind: Research` notes are theses). Ian sets the field, Auden
+names the thesis structure, and the research-dossier route in `inbox-sweep` points at the rule.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *A subject note records its form* after the encyclopedia layout
+- [x] Auden's manual: *The thesis structure* under *What Auden covers*
+- [x] `inbox-sweep`: the research-dossier line points at the form rule
 
 ### TEST
 
+- [x] Docs only; the integrity and contract gates run in `ship-pr`.
+
 ### DEPLOY: feat/5167-subjects-form-field
 
-**Score:**
+**A life hub's subject notes now record their form, `Wiki` or `Thesis`** ([#5167](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5167)).
+Ian sets the form field whenever he writes a subject note (`Wiki` for the encyclopedia layout,
+`Thesis` for a full research report, which does carry sources), and Auden's manual names the thesis
+structure (*About this report*, *Summary*, *Foreword*, numbered chapters, *Bibliography*,
+*Appendices*) so his report matches `Form: Thesis`. The note's kind cannot stand in for it: in one
+hub only 4 of 27 research notes were theses. A hub that carried the rule in its own schema can drop
+that bridge once it takes this release.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the entry above.
+
+**Score:** N/A
 
 #### Pull Request
 
 lifehub: Subjects notes carry a Form field (Wiki or Thesis)
-
