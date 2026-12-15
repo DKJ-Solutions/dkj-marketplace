@@ -32,7 +32,9 @@
     session-check errors); every other [ERROR] needs the person. The prefix stays '[ERROR]', so every
     reader that matches it (Select-CheckMarkerLine, the consumer dashboard, sync-roster) is unaffected.
     The summary counts the two apart and names the ones that need the person first, because those are
-    what the person must act on; the tail itself is not shown in a phrase.
+    what the person must act on; the tail is stripped from the named phrases. A foreign value can never
+    supply the tail: the sanitizers (check-report-lib.ps1, the dispatcher's own) rewrite it to
+    '(auto repair)', so only a check's own literal text carries it.
 
 .PARAMETER Source
     Whose report this is (a plugin name); it leads the summary line.
@@ -62,17 +64,17 @@ function Get-SessionErrorSummaryLine {
     $needYou = @(); $auto = @()
     foreach ($m in $found) {
         $t = ([string]$m.Groups[1].Value -replace '\s+', ' ').Trim()
-        if ($t -match '\(auto-repair\)$') { $auto += ($t -replace '\s*\(auto-repair\)$', '') } else { $needYou += $t }
+        if ($t -cmatch '\(auto-repair\)$') { $auto += ($t -creplace '\s*\(auto-repair\)$', '') } else { $needYou += $t }
     }
     $phrases = @()
-    foreach ($p in @(@($needYou + $auto) | Select-Object -First 3)) {
+    foreach ($p in @(($needYou + $auto) | Select-Object -First 3)) {
         if ($p.Length -gt 80) { $p = $p.Substring(0, 77).TrimEnd() + '...' }
         if ($p) { $phrases += $p }
     }
     $noun = $(if ($n -eq 1) { 'error' } else { 'errors' })
     $line = "${Source}: $n session-check $noun"
-    if ($auto.Count -eq $n) { $line += ', all repaired by Claude in its first turn' }
-    elseif ($auto.Count -gt 0) { $line += ", $($auto.Count) of them repaired by Claude in its first turn" }
+    if ($auto.Count -eq $n) { $line += ', all to be repaired by Claude in its first turn' }
+    elseif ($auto.Count -gt 0) { $line += ", $($auto.Count) of them to be repaired by Claude in its first turn" }
     if ($phrases.Count -gt 0) { $line += ' -- ' + ($phrases -join '; ') }
     if ($n -gt 3) { $line += "; +$($n - 3) more -- ask Claude for the rest" }
     return $line

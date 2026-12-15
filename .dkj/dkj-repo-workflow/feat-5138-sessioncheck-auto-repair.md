@@ -25,13 +25,15 @@ Mark each session-check [ERROR] the session may repair unprompted, count those a
 ### CREATE
 
 - [x] `sessioncheck-summary.ps1` (all four byte-identical copies): an `[ERROR]` line ending in `(auto-repair)` is counted apart, and the person-visible line reads "N errors, M of them repaired by Claude in its first turn", naming the errors that need the person first.
-- [x] `closed-message-sessioncheck.ps1`: the tail on its mechanical findings, measured as the most frequent: an Asana-linked issue open after its -NoResolves merge (5), reach-labelled issues with no card, open and closed (6), with no Why section (6b), and the kind labels (7). FINDING 8, the result message on the task, stays without: that text goes to a person.
-- [x] The constitution: the rule that the first turn makes those repairs unasked, inside the safety rules.
+- [x] `closed-message-sessioncheck.ps1`: the tail on the findings measured as the most frequent. These are an Asana-linked issue open after its -NoResolves merge (5), reach-labelled issues with no card, open and closed (6), with no Why section (6b), and the kind labels (7). FINDING 8 gets no tail, because its repair is a message to a person.
+- [x] The constitution: the rule that the first turn makes those repairs unasked, inside the safety rules. The finding is verified first, and a case that needs a choice stays reported.
+- [x] Review (security): a foreign value could have supplied the tail. `Format-SafePathToken`, `Format-SafeProseToken` (all four copies of `check-report-lib.ps1`) and the dispatcher's `Format-DispatchSafeText` now rewrite it to `(auto repair)`.
 
 ### TEST
 
 - [x] `sessioncheck-dispatch.tests.ps1`: three asserts on the split count, a CRLF line, and a tail that does not end the line.
 - [x] `closed-message-sessioncheck.tests.ps1`: findings 5 and 7 end in the tail.
+- [x] `check-report-lib.tests.ps1` and the dispatcher's throwing-check case: a bracketed, recased or path-ending tail from a foreign value is rewritten.
 
 ### DEPLOY: feat/5138-sessioncheck-auto-repair
 

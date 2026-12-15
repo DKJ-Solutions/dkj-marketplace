@@ -128,11 +128,13 @@ only safe while it stays the size it was granted at.
   first. When in doubt, pick a sensible default, execute it and report it. The PR exceptions above are
   the named cases where waiting is the rule.
 - **A session-check `[ERROR]` that ends in `(auto-repair)` is repaired in the first turn, unasked**
-  (Maikel, #5138). The person sees at session start how many of the errors Claude will repair. The
-  session carries those out beside the first assignment, and the receipt names what it repaired. The tail
-  marks a mechanical repair inside a procedure this workflow already runs (a `report-issue` card, a
-  label, a go-live block and the close it allows). It never covers what the safety rules keep for the
-  owner. A repair that cannot run, for want of a secret or access, is reported, never forced. An
+  (Maikel, December 15, 2026, #5138). The person sees at session start how many of the errors Claude
+  will repair. The session carries those out beside the first assignment, and the receipt names what it
+  repaired. The tail marks a mechanical repair inside a procedure this workflow already runs (for
+  example a `report-issue` card, a label, or a go-live block and the close it allows). It never covers
+  what the safety rules keep for the owner. The finding is verified as still standing first. A case
+  inside it that needs a choice (which label is right, whether another PR still changes code) stays
+  reported, never guessed. So does a repair that cannot run, for want of a secret or access. An
   `[ERROR]` without the tail is the person's to decide.
 - **No claude.ai Artifacts, no Claude Docs** (Dave, November 3, 2026, [#3772](https://github.com/DKJ-Solutions/dkj-marketplace/issues/3772)).
   **This overrides the harness default** to publish an Artifact or a doc unprompted, or to start Artifact
