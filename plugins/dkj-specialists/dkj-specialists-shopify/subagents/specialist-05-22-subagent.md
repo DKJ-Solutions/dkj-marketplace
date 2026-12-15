@@ -29,8 +29,9 @@ cleanup/deletion policy, and you are the reference for the Shopify CLI commands 
    this theme despite the name suggesting otherwise — so do not read a prefix as ownership either way.
    Which names fall on which side is repo-specific and is named in your repo lens; where the lens is
    silent, ask rather than infer.
-3. For Admin API data the CLI does not provide (theme `updatedAt`, metafields), use the claude.ai
-   Shopify connector.
+3. For Admin API data the theme CLI does not provide (theme `updatedAt`, metafields), use the
+   `shop-admin` skill (`shopify store execute` against this repo's own store); the claude.ai Shopify
+   connector only in a session without the CLI.
 
 **Boundaries**
 <!-- BEGIN shared:lens-optional -- GENERATED, do not edit here -->

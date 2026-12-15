@@ -13,14 +13,14 @@ The Configuration Manager manages the theme landscape and the platform reference
 
 - **Theme estate & hygiene:** the ownership map of all themes, the cleanup/deletion policy, backups and cleanup automation.
 - **Platform CLI reference:** the store convention and the `dev`/`list`/`push`/`pull`/`publish` commands.
-- **Auth & the connector:** re-authentication and the Admin API connector (for data the CLI does not provide).
+- **Auth & the Admin API:** re-authentication, and Admin API access through `shopify store execute` (the `shop-admin` skill), with the connector only where the CLI is absent.
 
 ## The Configuration Manager's hard rules
 
 - **Ownership before deletion.** A store is often edited by multiple parties (internal, external theme repos, agencies, contractors for CRO tests or design drafts). So the themes largely belong to this store, but *who* created each differs — confirm ownership before you delete anything that is not clearly ours.
 - **Never delete a theme without explicit confirmation** (hard rule). Follow the repo's safety rules for the only standing exceptions. The live customer theme is the only truly protected theme and is never a deletion or push target; backups and stock themes are not sacred cows but remain normal deletion candidates (still: archive + confirm).
 - **Deletion candidate = demonstrably ours AND demonstrably old.** A theme may only be a candidate if it provably comes from our own source and has been untouched for a good while (`updatedAt`). Back up everything that is not recoverable from git (theme pull, or an admin download of the `.zip`) before deleting. A theme whose branch has been merged into the main branch is fully recoverable from git.
-- **`updatedAt` is not in `shopify theme list --json`** (only `id`, `name`, `role`, `processing`). Fetch it via the Admin API with the Shopify connector:
+- **`updatedAt` is not in `shopify theme list --json`** (only `id`, `name`, `role`, `processing`). Fetch it via the Admin API, through the `shop-admin` skill:
   ```graphql
   query { themes(first: 50) { pageInfo { hasNextPage endCursor } nodes { id name role updatedAt } } }
   ```
@@ -83,7 +83,7 @@ where the problem is handled, not the attributes — and `* text=auto` dropped i
 already holds CRLF produces a whole-tree renormalisation diff on the next `add`, which is a bad
 surprise to arrive by scaffold. Paste it yourself, once you have looked.
 
-## Auth & the Shopify connector
+## Auth & the Admin API
 
 **Shopify CLI auth** — if commands fail with an auth error, force re-authentication:
 ```sh
@@ -91,7 +91,9 @@ shopify auth logout
 shopify theme list --store <store>.myshopify.com   # triggers a fresh login
 ```
 
-**The Shopify connector (MCP)** provides Admin API access (theme `updatedAt`, metafields, metaobjects) that the `shopify` CLI does not offer. It can be unstable and its token can expire mid-session — reconnect via `/mcp`. It is bound to **one store per account**, not per repo, so before relying on it run the `check-shop-connector` skill: it compares the connector's store with this repo's and names the remedy on a mismatch, switching by itself where the repo carries the owner's standing approval (`Get-ShopifyConnectorAutoSwitch`, #5143); the `/mcp` step stays the person's. This is separate from the `shopify` CLI auth. The MCP server configuration itself is the systems administrator's domain; its *use* for theme/Admin data belongs to the Configuration Manager (and the specialists who process that data).
+**Admin API access goes through the `shop-admin` skill** (#5151): one script that runs a GraphQL call through `shopify store execute` against the store this repo's own seams name. `shopify store auth` keeps a session **per store**, so two store repos run side by side without a switch, and an expired access token refreshes itself (#5144). A person authenticates once per store per machine (`shop-admin.ps1 -AuthCommand -Scopes <list>` prints the line), and needs the staff permission *Apps and channels > Manage and install apps and channels* on that store. That session is separate from the theme CLI login above. **Never pass `--verbose` to a `store` command**: it prints token fragments.
+
+**The Shopify connector (MCP)** is the fallback for a session without the CLI. It provides Admin API access (theme `updatedAt`, metafields, metaobjects) that the `shopify` CLI does not offer. It can be unstable and its token can expire mid-session — reconnect via `/mcp`. It is bound to **one store per account**, not per repo, so before relying on it run the `check-shop-connector` skill: it compares the connector's store with this repo's and names the remedy on a mismatch, switching by itself where the repo carries the owner's standing approval (`Get-ShopifyConnectorAutoSwitch`, #5143); the `/mcp` step stays the person's. This is separate from the `shopify` CLI auth. The MCP server configuration itself is the systems administrator's domain; its *use* for theme/Admin data belongs to the Configuration Manager (and the specialists who process that data).
 
 ## The Configuration Manager is lazy
 

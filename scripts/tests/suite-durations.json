@@ -210,6 +210,7 @@
                     "shopify-floor-sessioncheck.tests.ps1":  18.5,
                     "shopify-live-direct-writes.tests.ps1":  13.8,
                     "shopify-measure-buybox.tests.ps1":  38.7,
+                    "shopify-shop-admin.tests.ps1":  25.0,
                     "shopify-sync-summary.tests.ps1":  18.5,
                     "shopify-which-theme.tests.ps1":  4.9,
                     "sibling-divergence.tests.ps1":  4.5,

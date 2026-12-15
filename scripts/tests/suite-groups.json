@@ -337,6 +337,7 @@
                                       "push-preview.tests.ps1",
                                       "shopify-cli.tests.ps1",
                                       "shopify-which-theme.tests.ps1",
+                                      "shopify-shop-admin.tests.ps1",
                                       "shopify-check-jsonld.tests.ps1",
                                       "shopify-check-sitemap.tests.ps1",
                                       "shopify-measure-buybox.tests.ps1",
