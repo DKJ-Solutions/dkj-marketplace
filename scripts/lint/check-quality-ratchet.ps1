@@ -13,7 +13,9 @@
     THREE CALLERS, ONE ANSWER. The lint gate in gate-lib's Invoke-WorkflowGates runs it after the repo's
     own lint script passes (open-pr, -GatesOnly, cut-release), live-preflight runs it in its gates step,
     and a consumer's CI runs it as one step beside its lint script. A repo that answers no
-    Get-QualityRatchets gets a one-line [SKIP] and exit 0 from every one of them.
+    Get-QualityRatchets gets a one-line [SKIP] and exit 0 from every one of them, unless the trunk still
+    holds a baseline no ratchet reads any more (#5131): the gate and live-preflight start this script on an
+    empty seam too (#5134), so the last ratchet dropped without a tombstone is judged.
 
     EXIT CODES: 0 nothing rose (falls are reported and invite a record); 1 a file rose, a check could not
     be measured, a baseline is missing or unreadable, or the seam is malformed.

@@ -20,19 +20,31 @@
 
 ### PLAN
 
+Issue #5134: the gate and live-preflight started `check-quality-ratchet.ps1` only when `Get-QualityRatchets` declared at least one entry, so a dropped LAST ratchet (#5131) passed them silently. Two shapes were weighed. An empty seam alone does not cover a deleted function, because the seam is optional. A trunk-baseline pre-check would copy the script's trunk resolution into both callers. Starting the script on every route costs ~0.9-1.0 s per gate run on an empty seam (measured three times in this repo), against gate runs of minutes, so that is the shape taken.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `gate-lib.ps1` `$invokeQualityRatchet`: runs the script whenever it exists. Fail-closed on a missing script only where a ratchet is declared.
+- [x] `live-preflight.ps1`: resolves the script before the no-gates skip and runs it whenever it resolves. "Could not be found" fails only where a ratchet is declared.
+- [x] Prose that stated the old behaviour updated: the script's help, the contract's `Default` (blueprint regenerated) and `CONTRIBUTING-portable.md`. Mirrors regenerated.
 
 ### TEST
 
+- [x] `gate-lib.tests.ps1` case 15d-ratchet. An emptied seam and a deleted seam, each with an untombstoned trunk baseline, now fail `Invoke-WorkflowGates`, and a repo with neither still passes. `quality-ratchet`, `script-contract`, `trusted-tree-seam` and `config-blueprint` suites are green. No suite exercises live-preflight's ratchet block, so that route rests on reading the code.
+
 ### DEPLOY: fix/5134-ratchet-runs-on-empty-seam
 
-**Score:**
+The lint gate (`open-pr`, `ship-pr -GatesOnly`) and `live-preflight` now start the quality ratchet on every run, also when `Get-QualityRatchets` is empty or not defined at all. Dropping the last ratchet without a `-Drop -Reason` tombstone therefore fails those gates as it already failed the script itself (#5131). Previously it passed them silently. A repo that declares no ratchet pays about one second per gate run, and is still never failed for an older plugin copy that lacks the script.
+
+A consumer's maintainer only notices this when they drop their last ratchet without a tombstone, which is exactly the case that used to slip through. It prevents a failure that has not been seen in practice.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 

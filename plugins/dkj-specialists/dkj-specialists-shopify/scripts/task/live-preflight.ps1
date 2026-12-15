@@ -267,6 +267,7 @@ $seam = & {
     if (Test-FunctionDefined 'Get-TestCommands')            { $answers.TestCommands  = @(Get-TestCommands) }
     # Only WHETHER the repo declares a quality ratchet (#5115): the ratchet script reads the seam itself.
     # An empty answer is "none"; a seam that throws counts as declared, so the ratchet script reports it.
+    # It decides only the fail-closed case (#5134): the script runs either way, so a dropped last ratchet is judged.
     if (Test-FunctionDefined 'Get-QualityRatchets') {
         try { $answers.QualityRatchets = @(Get-QualityRatchets).Count -gt 0 } catch { $answers.QualityRatchets = $true }
     }
@@ -442,7 +443,16 @@ if ($SkipGates) {
 
     $hasRatchets = [bool]$seam.QualityRatchets
 
-    if (-not $lintScript -and $testCommands.Count -eq 0 -and -not $hasRatchets) {
+    # THE RATCHET SCRIPT RUNS WHENEVER IT RESOLVES (#5134), declared ratchet or not: with none declared it
+    # still judges the trunk's baselines, so a last ratchet dropped without a tombstone is caught (~1 s).
+    # Resolved here so the "no gate seams answered" skip below can see whether it has anything to run.
+    $ratchetPath = & {
+        $forwarder = Join-Path $args[0] 'scripts\lib\plugin-scripts.ps1'
+        if (-not (Test-Path -LiteralPath $forwarder -PathType Leaf)) { return '' }
+        try { . $forwarder; return [string](Resolve-PluginScript -RelativePath 'scripts\lint\check-quality-ratchet.ps1') } catch { return '' }
+    } $repoRoot
+
+    if (-not $lintScript -and $testCommands.Count -eq 0 -and -not $hasRatchets -and -not $ratchetPath) {
         # NOT A REFUSAL. A repo with no gate seams answered is a repo whose gates run somewhere else --
         # normally CI on the merge that produced this trunk, which is the premise of step 1. Saying so
         # is the honest answer; refusing would be this plugin deciding a workflow question for a repo
@@ -472,14 +482,10 @@ if ($SkipGates) {
         }
         # THE QUALITY RATCHET (#5115), beside the lint gate as open-pr runs it. The script ships in
         # dkj-repo-workflow, not in this plugin, so it is found the way every consumer finds a workflow
-        # script: its scripts/lib/plugin-scripts.ps1 forwarder and Resolve-PluginScript. A declared ratchet
-        # that cannot be found is a gate failure, never a skip -- on a live push the safe direction.
-        if ($hasRatchets) {
-            $ratchetPath = & {
-                $forwarder = Join-Path $args[0] 'scripts\lib\plugin-scripts.ps1'
-                if (-not (Test-Path -LiteralPath $forwarder -PathType Leaf)) { return '' }
-                try { . $forwarder; return [string](Resolve-PluginScript -RelativePath 'scripts\lint\check-quality-ratchet.ps1') } catch { return '' }
-            } $repoRoot
+        # script: its scripts/lib/plugin-scripts.ps1 forwarder and Resolve-PluginScript (resolved above). A
+        # DECLARED ratchet that cannot be found is a gate failure, never a skip -- on a live push the safe
+        # direction. With none declared, an unresolvable script is skipped silently (#5134).
+        if ($hasRatchets -or $ratchetPath) {
             if (-not $ratchetPath) {
                 $gateFailed += 'Get-QualityRatchets is answered, but check-quality-ratchet.ps1 could not be found through scripts/lib/plugin-scripts.ps1 (is dkj-repo-workflow current?)'
             } else {

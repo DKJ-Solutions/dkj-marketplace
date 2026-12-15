@@ -86,7 +86,7 @@
                         "adopt":  "decide",
                         "adoptWhy":  "which counted check holds a repo\u0027s product (theme-check warnings, a design-token lint, accessibility findings) and how it prints one count per file is a fact about that repo\u0027s stack. The source answers none because it has no product, so there is nothing to copy",
                         "optional":  true,
-                        "default":  "no ratchet: check-quality-ratchet prints one [SKIP] line, and the lint gate and live-preflight do not start it",
+                        "default":  "no ratchet: check-quality-ratchet prints one [SKIP] line (after judging the trunk for a dropped last ratchet, #5134), and the lint gate and live-preflight still start it",
                         "returns":  "one hashtable per counted check, @{ Name = \u0027\u003clabel\u003e\u0027; Command = \u0027\u003cPowerShell command line\u003e\u0027; Baseline = \u0027\u003crepo-relative path of the committed JSON baseline\u003e\u0027 }. The command runs from the repo root and prints one \u0027\u003cpath\u003e\u003cTAB\u003e\u003ccount\u003e\u0027 line per file, and only an exit code in the optional ExitCodes (default @(0)) counts as a measurement; a file whose count rises above its baseline fails the lint gate, and a fall invites check-quality-ratchet.ps1 -Record",
                         "declared":  true,
                         "text":  "function Get-QualityRatchets {\n    \u003c# No ratchet (#5115): this repo ships the workflow and has no product of its own for one to hold. #\u003e\n    return @()\n}"

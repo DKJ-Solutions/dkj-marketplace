@@ -2702,18 +2702,22 @@ function Invoke-WorkflowGates {
 
         # THE QUALITY RATCHET RIDES THE LINT GATE (issue #5115), so a repo that declares one is held to it on
         # every route that runs this gate, with no gate of its own to forget. Returns $true when it held or
-        # was not declared. Only where the repo answers Get-QualityRatchets with at least one entry (its
-        # repo-config is in scope here): an unanswered or empty seam costs no child process at all, and a
-        # seam that THROWS counts as declared, so the script reports it. FAIL-CLOSED on a missing script,
-        # as live-preflight is: a declared ratchet nobody ran is not a ratchet that held.
+        # was not declared. The script runs WHENEVER IT EXISTS, on an empty or unanswered seam too (#5134):
+        # it judges the trunk's baselines against the seam, so the LAST ratchet dropped without a
+        # -Drop -Reason tombstone (seam emptied, or the Get-QualityRatchets function deleted) is only
+        # caught if it runs. Cost on an empty seam is ~1 s per gate run (child powershell + git grep,
+        # measured), against gate runs of minutes. $declared (at least one entry; a seam that THROWS
+        # counts as declared, so the script reports it) now decides one thing only: FAIL-CLOSED on a
+        # missing script, as live-preflight is, because a declared ratchet nobody ran is not a ratchet
+        # that held. A repo that declares nothing is never failed for an older copy lacking the script.
         $invokeQualityRatchet = {
             $declared = $false
             if (Test-FunctionDefined 'Get-QualityRatchets') {
                 try { $declared = @(Get-QualityRatchets).Count -gt 0 } catch { $declared = $true }
             }
-            if (-not $declared) { return $true }
             $ratchetScript = Join-Path $PSScriptRoot '..\lint\check-quality-ratchet.ps1'
             if (-not (Test-Path -LiteralPath $ratchetScript -PathType Leaf)) {
+                if (-not $declared) { return $true }
                 Write-Error "lint gate: Get-QualityRatchets is answered but this copy of the workflow ships no check-quality-ratchet.ps1 - $FailureConsequence. Update the plugin, or run with -SkipLint to skip the gate." -ErrorAction Continue
                 return $false
             }
