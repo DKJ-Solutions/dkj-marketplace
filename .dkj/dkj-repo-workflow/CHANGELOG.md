@@ -2,7 +2,39 @@
 
 ## [Unreleased]
 
-**16 / 24 minor entries** <!-- pending-tally -->
+**17 / 25 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5143-shop-connector-standing-switch · 20261215-093758Z
+
+`check-shop-connector` gets a **standing switch approval**. A store repo whose `scripts/repo-config.ps1`
+answers `Get-ShopifyConnectorAutoSwitch` with `$true` lets the session call `switch-shop` itself when the
+Shopify connector is bound to the other store, and asks the person only for the `/mcp` re-authentication,
+where they pick this repo's store; the session then runs the check again and goes on only on a match.
+Unanswered, a mismatch still waits for a yes. The mismatch message now describes the switch correctly:
+`switch-shop` takes no store argument and comes **before** `/mcp`, where the store is chosen
+([#5143](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5143),
+[#5142](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5142)).
+
+Tier 1: the skill text, its README row and the manual change, and the Shopify plugin documents a new
+optional seam. No script or gate is touched.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+For someone working two Shopify stores side by side, a connector bound to the wrong store no longer
+costs a round trip for permission: one line in each store repo's config, and the only thing left on a
+mismatch is the `/mcp` login. Unanswered, nothing changes.
+**Score:** 3
+
+#### Pull Request
+
+check-shop-connector switches by itself where the repo carries a standing approval
+
+Plugins: dkj-specialists-shopify
+
+[PR #5147](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5147)
+
+---
 
 ### DEPLOY: fix/5139-source-workflow-pins-main · 20261215-092342Z
 
