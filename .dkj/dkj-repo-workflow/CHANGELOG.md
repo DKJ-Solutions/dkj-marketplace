@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**10 / 10 minor entries** <!-- pending-tally -->
+**11 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5206-plans-note-tension · 20261216-153032Z
+
+A life hub can now give **every** plans note its story's colour, not only a quest. Where the settings name
+a **colour property** (`Tension`, say), [`agenda-sync`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/SKILL.md)
+and [`inbox-sync`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/inbox-sync/SKILL.md)
+write it empty on a new row or card, so it shows up as incomplete until the owner picks one; a birthday
+gets none. A task placed on a quest's route copies the quest's colour, in Ian's and Quinn's manuals. No
+writer ever invents a colour, and a hub that names no colour property is unchanged
+([#5206](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5206)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner sees at a glance which of their tasks and appointments still lack the "why" colour, and a task on a quest gets its colour for free.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: every plans note carries Tension; a task on a quest's route inherits it
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5211](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5211)
+
+---
 
 ### DEPLOY: feat/5205-agenda-sync-event-type · 20261216-145717Z
 

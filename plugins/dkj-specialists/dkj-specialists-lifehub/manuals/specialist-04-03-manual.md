@@ -256,6 +256,14 @@ he decides where something belongs and keeps the whole navigable.
     game fields** (Quinn's manual, #4958, #5057). **Its `Type` is the story kind Quinn chose from the
     Quests schema's ladder**, never `Quest` (#5204). Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
+  - **Every plans note carries its story's colour** (#5206, the owner's decision of 2026-12-16). Where
+    the hub's settings name a colour property (`Tension`, say: one or two of the open colours of the
+    colour model, a list of links to the colour-model notes), it is a core property of **every** note on
+    the plans side, task, calendar item and quest alike, not of a quest alone. **The owner picks the
+    colour.** A task card placed on a quest's route (the quest's `Tasks`) copies the quest's colour; any
+    other new plans note gets an empty list and shows up as incomplete until the owner picks one. **A
+    birthday carries none**: it recurs every year and opens no colour that asks for a reaction, so the
+    incomplete view does not ask for it there. **A writer never invents a colour.**
   - **A core field must still tell the notes of a folder apart** (#5204, the owner's decision of
     2026-12-16). A field the hub fills on every note (a core `Type`, say) carries no information in a
     folder where every note would get the same value: the folder already says it. So for each folder
