@@ -145,10 +145,12 @@ Send every message below in the language the settings page names.
    - the follow-up of the previous moment, if there was one: *Rest van de dag*, *Daarna nog iets gedaan*,
      *Nameting open* off, and tick that moment's reminder card done;
    - **a reminder card in Tasks**, so a forgotten follow-up stays visible. Title `Nameting vastloopmoment
-     YYYY-MM-DD HH:mm` (the same stamp as the moment), type Reminder, deadline 21:30 the same day (one
+     YYYY-MM-DD HH:mm` (the same stamp as the moment), deadline 21:30 the same day (one
      hour from now if that is later), linked to the main dossier, and in its note the follow-up question
-     with a link to the moment. Take property names from the Tasks schema, and set a phase or priority for
-     reminders only where the settings name one. If the owner did not do the activity (*Niet gedaan*), no
+     with a link to the moment. Take property names from the Tasks schema, and set a type, phase or
+     priority for reminders only where the settings name one and the Tasks schema has that field. **No
+     type is hard-coded** (*A task card carries a Type only where the hub's Tasks schema has one*, Ian's
+     manual, #5226): a hub may rename its task types or drop the field. If the owner did not do the activity (*Niet gedaan*), no
      card. When it goes undone, the daily board routine moves the card to overdue the next morning.
 10. **Patterns.** Once Momenten holds at least the threshold number of rows, rewrite the **Patterns**
     heading in the main dossier: average predicted against actual, average mood before against after,

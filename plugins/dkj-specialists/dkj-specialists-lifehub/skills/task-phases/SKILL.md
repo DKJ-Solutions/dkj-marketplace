@@ -96,7 +96,9 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    or any card with the same title and the new deadline. If either exists, do nothing.
 2. **Create the copy**: the same title, the yearly box on, the Dossier and the other properties of the
    original, **except** the done box (off), and the short text property, any completion or
-   processing property (empty). A copy that is a chapter of a book is a chapter of **the book of its
+   processing property (empty), and a property the Tasks schema no longer has, such as a task `Type`
+   a hub dropped (not copied: *A task card carries a Type only where the hub's Tasks schema has one*,
+   Ian's manual, #5226). A copy that is a chapter of a book is a chapter of **the book of its
    new deadline's year**, not of the original's (*A book for cyclic work carries the year in its
    title*, Ian's manual, #4917): where that year's book does not exist yet, create it beside the
    original's book, under the same container and with the same colour (Tension), titled as the

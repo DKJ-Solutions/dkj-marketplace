@@ -30,8 +30,8 @@ first, then Notion) and read it before anything else. It names:
 - the **hub page**, and the page with the hub's **conventions**, to read before writing;
 - where the **Dossiers**, the **Agenda** and the **tasks** live, each *either* a Notion data source
   *or* a vault folder: for Notion, the Agenda with a **view** that shows every row; for a vault folder,
-  the file-name pattern a new file gets; and for tasks, the values a new task card gets (its type and
-  its inbox priority);
+  the file-name pattern a new file gets; and for tasks, the values a new task card gets (its inbox
+  priority, and a type only where the settings name one and the Tasks schema has that field, #5226);
 - the Gmail **labels**: the one a processed thread gets, and the one for a thread that waits on the
   owner's decision;
 - where **AI posts** go: the AI dossier (in Notion or in the vault), and the skill that collects them, if the consumer has one;
@@ -88,7 +88,7 @@ processed as they decided, and the label comes off. Without a new decision it st
 | Kind | Recognised by | Specialist | Destination in the hub |
 |---|---|---|---|
 | Appointment or date | An appointment, a move, an event, a concert ticket, a drinks evening | Astrid | **Google Calendar first**, then an **Agenda** row (Wat, Datum with time, Notitie with place and source) |
-| Action for the owner | Something to fill in, sign up for, pay or return, with or without a deadline | Astrid | A card in the **task** data source (the type and inbox priority from the settings, a deadline if there is one, a dossier if one fits) |
+| Action for the owner | Something to fill in, sign up for, pay or return, with or without a deadline | Astrid | A card in the **task** data source (the inbox priority from the settings, a type only where the Tasks schema has one (#5226), a deadline if there is one, a dossier if one fits) |
 | Official document | Policy, government, contract, terms, annual statement | Astrid (+ Fiona for amounts) | The dossier of that subject |
 | Money | Invoice, premium, hours, subscription, refund | Fiona | The dossier of that subject (amount, period, counterparty) |
 | Health, sport, habits | Sports club, training, nutrition, sleep | Hugo | The dossier of that subject. A medical **appointment** is Astrid's |

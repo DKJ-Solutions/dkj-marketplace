@@ -20,19 +20,39 @@
 
 ### PLAN
 
+Inbound #5226 and its same-day widening: `log-mental-block` hard-coded the task type `Reminder`, which
+a consumer hub renamed and then dropped from its Tasks schema altogether. No skill script writes a task
+type (the four skills have no `.ps1` that does), so the change is prose: no type is hard-coded, and a
+type is written only where the settings name one and the Tasks schema has the field. Events, quests and
+Logbook entries keep their `Type`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *A task card carries a Type only where the hub's Tasks schema has one*.
+- [x] `log-mental-block`: the reminder card no longer writes `type Reminder`.
+- [x] `inbox-sync` and `inbox-sweep`: the type from the settings only where the Tasks schema has it.
+- [x] `task-phases`: the yearly copy does not copy a property the Tasks schema no longer has.
 
 ### TEST
 
+Doc-only; the gates prove links and structure. Searched the lifehub plugin for `Reminder` and for a
+task or card `type`: the remaining hits are Events types and the prose word "reminder".
+
 ### DEPLOY: fix/5226-task-card-type-only-where-schema-has-it
 
-**Score:**
+A life hub's task card carries a `Type` only where the hub's Tasks schema has that field (#5226).
+`log-mental-block` no longer hard-codes the type `Reminder` on its follow-up card, `inbox-sync` and
+`inbox-sweep` write the type from their settings only where the schema has it, and `task-phases`'
+yearly copy drops a property the schema no longer names, so a hub that renames or removes its task
+types gets no cards that `vault-check` reports as outside the pick list.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub that dropped the task `Type` stops getting follow-up cards with a stale `Reminder` value.
+
+**Score:** 2
 
 #### Pull Request
 

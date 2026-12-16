@@ -874,6 +874,15 @@ he decides where something belongs and keeps the whole navigable.
   body, newest first (#4379), or in the linked dossier where the hub's conventions say so, and a later
   addition goes there too, never into the property. A card has one free-text property and it shows on
   the board, so anything longer than a line makes the board unreadable.
+- **A task card carries a Type only where the hub's Tasks schema has one** (#5226). Whoever writes a
+  card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `log-mental-block`, `task-phases`' yearly copy)
+  reads from the Tasks schema whether the field exists and which values it allows, and writes a type
+  only where the settings name one from that list. No skill hard-codes a task type. A hub may rename a
+  type or drop the field: measured in a consumer hub, the owner renamed `Reminder` (every task reminds
+  of something) and then dropped the task Type altogether, because with a verb-first title it only
+  repeated the verb, and a skill that kept writing `Reminder` left cards that `vault-check` reports as
+  outside the pick list. Events, quests and Logbook entries keep their `Type`: a card moved into the
+  Logbook takes the Logbook's action value there (*Every Update carries a `Type`*).
 - **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
   by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
   other. So whoever writes a card with a Dossier into a vault (the Tasks folder, or beside its dossier under #4839) (Ian, `inbox-sync`,
