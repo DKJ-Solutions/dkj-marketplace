@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**11 / 11 minor entries** <!-- pending-tally -->
+**12 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5208-agenda-sync-todo-to-tasks · 20261216-195804Z
+
+[`agenda-sync`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/SKILL.md) can
+now put a Google reminder to act in the hub's Tasks store instead of the Agenda. Where the settings say
+**to-do in Tasks**, an event the #5205 test marks as a to-do links or updates the open task card that
+already plans it (by Google ID, or by title), writes nothing when that work is already done, and
+otherwise creates a new card. An existing Agenda row stays where it stands, and a hub that names
+nothing keeps #5205's behaviour ([#5208](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5208)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who plans to-dos in Google Calendar no longer finds the same work twice, once in the calendar and once on the task board.
+
+**Score:** 3
+
+#### Pull Request
+
+agenda-sync: put a Google reminder to act in Tasks, not in Calendar/Events
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5212](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5212)
+
+---
 
 ### DEPLOY: feat/5206-plans-note-tension · 20261216-153032Z
 
