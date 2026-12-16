@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**8 / 8 minor entries** <!-- pending-tally -->
+**9 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5204-quest-type-story-kind · 20261216-144953Z
+
+In a flat life hub, a quest's `Type` is now its story kind, chosen top to bottom from the short list in
+the vault's Quests schema (`<Quests>/_rules.md`, first fit wins), never `Quest` on every quest. Ian's
+manual adds the general rule behind it: a core field filled on every note must still tell a folder's
+notes apart, or it is left out of that folder's schema
+([Quinn's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-35-manual.md),
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md),
+[#5204](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5204)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner's quest list can now be sorted and filtered by what kind of story each quest is.
+
+**Score:** 2
+
+#### Pull Request
+
+Quinn/Ian: a quest's Type is a story kind from the vault's Quests schema
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5207](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5207)
+
+---
 
 ### DEPLOY: feat/5202-recurrence-text-property · 20261216-142301Z
 
