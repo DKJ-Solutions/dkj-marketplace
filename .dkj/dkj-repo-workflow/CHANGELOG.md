@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5194-logbook-carrier · 20261216-111949Z
+
+The life hub's Logbook property that records what brought a log into the hub is now the carrier
+property (`Carrier` by default, formerly `Origin`), in Ian's manual and every skill that writes a
+Logbook note; the values are unchanged (#5194).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub still on `Origin` renames the property once and keeps its values; new logs then fill `Carrier`.
+
+**Score:** 2
+
+#### Pull Request
+
+Logbook field Origin is renamed Carrier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5198](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5198)
+
+---
 
 ### DEPLOY: docs/5192-logbook-action-event-source · 20261216-103119Z
 
