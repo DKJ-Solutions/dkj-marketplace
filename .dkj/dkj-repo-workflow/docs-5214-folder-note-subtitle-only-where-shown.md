@@ -20,19 +20,35 @@
 
 ### PLAN
 
+Inbound #5214: narrow the folder-note `Subtitle`/`Summary` rule (#4852) to folder notes something
+actually shows. No skill script checks for a `Subtitle` (searched the lifehub plugin's `.ps1` files),
+so only the manual changes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a folder note carries `Subtitle` and `Summary` only where a `.base` column or the
+  parent page's `##` heading shows them; the "new folder gets its Subtitle" line follows the same
+  condition.
 
 ### TEST
 
+Doc-only; the gates prove links and structure. Read back: the #4868 rule and the dossier-page rule
+(#5065) are untouched.
+
 ### DEPLOY: docs/5214-folder-note-subtitle-only-where-shown
 
-**Score:**
+Ian's manual: a folder note carries `Subtitle` and `Summary` only where something shows them (#5214),
+a column in a `.base` view or the folder's `##` heading on the page above. A folder note nobody's view
+reads, such as the task and event folders of a plans area, gets neither, so no Summary goes stale
+unseen.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can drop the two fields from folder notes no view shows, and Ian stops writing them there.
+
+**Score:** 2
 
 #### Pull Request
 

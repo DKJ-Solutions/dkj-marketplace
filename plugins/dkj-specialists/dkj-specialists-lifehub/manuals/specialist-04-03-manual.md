@@ -359,15 +359,20 @@ he decides where something belongs and keeps the whole navigable.
     in a consumer vault where `Folder` was the rule with exceptions, 28 containers used `Folder` and 22
     used `Parent` for the same relation, and a new container got the wrong one even under the written rule.
   - **A folder note carries a one-line `Subtitle`, and the overview shows it, not the summary** (#4852).
-    Every folder note gets a property `Subtitle`: a short description of its title, at most one line.
-    Its summary stays on the folder note itself, capped at three lines. On a folder note that bundles
+    A folder note gets a property `Subtitle`: a short description of its title, at most one line.
+    Its summary stays on the folder note itself, capped at three lines. **Both only where something
+    shows them** (#5214): a column in a `.base` view, or the `##` heading for that folder on the page
+    above. A folder note nothing shows (the task and event folders of a plans area, say) carries
+    neither field: there they sat only in the property panel, and a `Summary` that named single items
+    went stale as soon as those were done, upkeep without a reader. Where they are shown, the rules
+    below hold unchanged. On a folder note that bundles
     other folders, each child's `Subtitle` stands as plain text directly under that child's `##`
     heading, above its embedded table; the `Containers` view of a database (one row per child folder)
     shows the `Subtitle` column in place of the summary, and the table under each child heading carries
     a `Container` column: the row's `Parent` when set, otherwise the folder above the row (a link to its
     folder note where one exists, plain text otherwise), empty for a row directly in the child folder.
     A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
-    folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
+    folder that something shows gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
     **The `Summary` never begins with the `Subtitle`** (#4868): it is read right after it, so it starts
     where the `Subtitle` stops and goes on about what the reader finds there (the content, with real
