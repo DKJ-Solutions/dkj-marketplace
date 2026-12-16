@@ -20,21 +20,37 @@
 
 ### PLAN
 
+Small-change lane: one manual bullet, no script, skill or guardrail. Inbound #5213 verified: the manual
+held no width rule for pages with an embedded base, and the plugin ships no CSS, so the class is the hub's
+own and the manual names it as such.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet after the #4890/#4892 table rule -- every page that embeds a base table carries the hub's wide class in `cssclasses`, set in frontmatter and never derived by CSS from what renders.
 
 ### TEST
 
+- [x] Read back: the bullet sits in the page-layout rules, names no repo or person, and cites #5213.
+
 ### DEPLOY: docs/5213-base-table-pages-wide
 
-**Score:**
+Ian's manual in [`dkj-specialists-lifehub`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md)
+now says that **every page that embeds a table from a base is wide**: a folder note, a dossier or a list
+page carrying `![[<name>.base#<view>]]` or a `base` code block gets the hub's wide class in its
+`cssclasses` frontmatter. The width is set in frontmatter, never derived by CSS from what renders, since a
+`:has(.bases-embed)` rule made a page change width while scrolling
+([#5213](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5213)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner gets every new page with a table laid out full width, without having to widen it by hand.
+
+**Score:** 2
 
 #### Pull Request
 
 Ian's manual: every page that embeds a base table is wide
 
+Plugins: dkj-specialists-lifehub
