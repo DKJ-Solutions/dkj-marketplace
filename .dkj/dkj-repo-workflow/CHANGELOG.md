@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**7 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5197-logbook-type-ladder · 20261216-133802Z
+
+Every Logbook note now carries a `Type`, chosen top to bottom on a decision ladder where the first yes wins: decision, conversation, document, action, state, observation, each the hub schema's own value. A finished task is an action, a moment an observation, a payslip or purchase a document. Ian's manual states the rule, and the Logbook Stop hook, `tasks-to-dossier`, `log-mental-block`, `inbox-sweep` and `obsidian-issues-sweep` fill it ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), [#5197](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5197)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner's log table no longer shows the same kind of log under different types, or a kind without one.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: Type required on every Logbook note, chosen with a decision ladder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5200](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5200)
+
+---
 
 ### DEPLOY: docs/5195-log-about-never-log · 20261216-132010Z
 
