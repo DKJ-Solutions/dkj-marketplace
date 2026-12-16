@@ -35,6 +35,8 @@ first, then Notion) and read it before anything else. It names:
   the settings, or from the data source's schema or the existing card files where the settings leave one
   out. Never assume them;
 - with Tasks in a vault: the **frontmatter key on a dossier file** that lists its tasks;
+- optionally, a **colour property** (#5206): the core field of every plans note that holds its story's
+  open colour (`Tension`, say). Absent, no colour is written;
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
   declare the flat, question-driven shape*, Ian's manual); absent is the container tree, and the steps
   below read as written;
@@ -84,6 +86,9 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      mail's or the owner's, never this run's (#4399, both in
      [Ian's manual](../../manuals/specialist-04-03-manual.md));
    - its **Mail ID**, and the type, priority and phase from the settings;
+   - where the settings name a colour property, **an empty list** (`Tension: []`), or the quest's colour
+     copied where the card is placed on a quest's route. **Never an invented colour**: the owner picks it
+     (*Every plans note carries its story's colour*, Ian's manual, #5206);
    - a **Dossier** only where one clearly fits, found by name in the Dossiers store (in a vault, the folder and its subfolders as deep as the store's grouping goes, skipping a task card placed there, #4839). In a vault, the
      card is then also added to the task list on that dossier file (the key the settings name): a vault
      relation is one-way, and the dossier's formulas see only the cards it lists (*In a vault, a relation
