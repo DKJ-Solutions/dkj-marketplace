@@ -31,7 +31,8 @@ first, then Notion) and read it before anything else. It names:
 - **where Tasks lives**: a Notion data source with a **view** that shows every card, *or* a vault
   **folder** and the file-name pattern a new card gets; and where the **Dossiers** live, the same way;
 - the **property names** of a card: its Mail ID, its Dossier relation, its deadline and its short text
-  property, and the **values a new card gets** (its type, its inbox priority, its phase). Take names from
+  property, and the **values a new card gets** (its inbox priority, its phase, and a type only where the
+  settings name one and the Tasks schema has that field, #5226). Take names from
   the settings, or from the data source's schema or the existing card files where the settings leave one
   out. Never assume them;
 - with Tasks in a vault: the **frontmatter key on a dossier file** that lists its tasks;
@@ -91,7 +92,9 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    - its **deadline** only where the mail states a date. Otherwise it stays empty: a deadline is the
      mail's or the owner's, never this run's (#4399, both in
      [Ian's manual](../../manuals/specialist-04-03-manual.md));
-   - its **Mail ID**, and the type, priority and phase from the settings;
+   - its **Mail ID**, and the priority and phase from the settings, and a type only where the settings
+     name one and the Tasks schema has the field (*A task card carries a Type only where the hub's Tasks
+     schema has one*, Ian's manual, #5226);
    - where the settings name a colour property, **an empty list** (`Tension: []`), or the quest's colour
      copied where the card is placed on a quest's route. **Never an invented colour**: the owner picks it
      (*Every plans note carries its story's colour*, Ian's manual, #5206);

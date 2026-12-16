@@ -14,8 +14,9 @@ nearly two thirds of the task cards sat in that phase, and the real tasks drowne
 
 **It is interactive, never unattended: nothing is written without the owner's answer for that card.**
 Run it once a quarter, by hand or from a quarterly reminder the owner keeps. A run with no owner to
-answer (a scheduled task) only lists the cards and writes nothing. A quarterly recurring card cannot be
-that reminder: `task-phases` copies only yearly cards.
+answer (a scheduled task) only lists the cards and writes nothing. A quarterly recurring card can be
+that reminder only where the `task-phases` settings map the quarterly value to an interval (#5218);
+without one, `task-phases` copies only yearly cards.
 
 It works directly in the hub's own store, with no branch or PR: that content is visible and reversible at
 once. Tasks lives in a **Notion data source** or a **folder in a markdown vault**, as in `task-phases`;

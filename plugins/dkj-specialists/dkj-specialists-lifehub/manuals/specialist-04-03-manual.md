@@ -219,9 +219,16 @@ he decides where something belongs and keeps the whole navigable.
     holds only subfolders needs no `_rules.md`, having no notes to describe. The views live in **one
     `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
     folder notes embed. **An endpoint folder shows its notes as a view and is collapsed in the
-    explorer** (#4953). An endpoint is a folder whose decision question is *None*: notes land there
-    directly. Its folder note shows, under the decision question, the view of the shared `.base` named
-    after the folder (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note. One CSS snippet
+    explorer** (#4953). An endpoint is a folder with no subfolders, so it asks no decision question:
+    notes land there directly. **Its folder note shows, right under its h1, the view of the shared `.base`
+    named after the folder** (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note, and
+    **nothing stands between the h1 and that table** (#5217): no decision-question heading (#5215, which
+    on an endpoint could only say "None."), no introduction. The owner opens an endpoint to read its
+    table, and text above it pushes the table down. What explains the folder goes in its `_rules.md`, or
+    under that folder's `##` heading on the folder note above it, read once when deciding where something
+    belongs. A decision-question heading appears only on a folder note that has answers to choose
+    between. Whether a folder is an endpoint follows from its structure, never from a heading, and that
+    is how `vault-check` detects one. One CSS snippet
     lists the endpoint paths and hides their children in the file explorer
     (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
     and **a new endpoint folder is added to that snippet in the same turn as its view**. The hub's
@@ -348,6 +355,14 @@ he decides where something belongs and keeps the whole navigable.
     fit, so its folder note embeds a view of its own instead of headings, and the page above shows that
     folder as its `##` heading with its `Subtitle`, no table, or at most a short view (a `limit`, or a
     count). The rule holds both ways: one full table, never on both pages.
+  - **Every page that embeds a table from a base is wide** (#5213, the owner's decision of 2026-12-16).
+    A page carrying `![[<name>.base#<view>]]`, or a `base` code block, gets the hub's wide class in its
+    `cssclasses` frontmatter (the class the hub's CSS snippet widens to the full page; `breed` in the
+    consumer hub that asked for it), so the table uses the whole width. That holds for a folder note,
+    a dossier and a list page alike, and Ian sets it in the same turn as he embeds the table. **The width
+    is set in frontmatter, never derived by CSS from what is rendered**: measured in a consumer hub, a
+    `:has(.bases-embed)` rule made the page change width while scrolling, because Obsidian renders only
+    what is in view. A table squeezed into the readable line width is hard to scan.
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
     `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
     tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is
@@ -359,15 +374,20 @@ he decides where something belongs and keeps the whole navigable.
     in a consumer vault where `Folder` was the rule with exceptions, 28 containers used `Folder` and 22
     used `Parent` for the same relation, and a new container got the wrong one even under the written rule.
   - **A folder note carries a one-line `Subtitle`, and the overview shows it, not the summary** (#4852).
-    Every folder note gets a property `Subtitle`: a short description of its title, at most one line.
-    Its summary stays on the folder note itself, capped at three lines. On a folder note that bundles
+    A folder note gets a property `Subtitle`: a short description of its title, at most one line.
+    Its summary stays on the folder note itself, capped at three lines. **Both only where something
+    shows them** (#5214): a column in a `.base` view, or the `##` heading for that folder on the page
+    above. A folder note nothing shows (the task and event folders of a plans area, say) carries
+    neither field: there they sat only in the property panel, and a `Summary` that named single items
+    went stale as soon as those were done, upkeep without a reader. Where they are shown, the rules
+    below hold unchanged. On a folder note that bundles
     other folders, each child's `Subtitle` stands as plain text directly under that child's `##`
     heading, above its embedded table; the `Containers` view of a database (one row per child folder)
     shows the `Subtitle` column in place of the summary, and the table under each child heading carries
     a `Container` column: the row's `Parent` when set, otherwise the folder above the row (a link to its
     folder note where one exists, plain text otherwise), empty for a row directly in the child folder.
     A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
-    folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
+    folder that something shows gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
     **The `Summary` never begins with the `Subtitle`** (#4868): it is read right after it, so it starts
     where the `Subtitle` stops and goes on about what the reader finds there (the content, with real
@@ -819,8 +839,9 @@ he decides where something belongs and keeps the whole navigable.
 - **A task card's Deadline and SMART answers come from the owner or a source, never from the writer**
   (#4399). Whoever creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`) fills the
   deadline only with a date the owner gave or a source states (a mail, a letter, an official date), and
-  the SMART fields only with answers the owner or that source supplies. (`task-phases`' yearly copy takes
-  the original's deadline one year on: the owner set that occurrence by ticking the yearly box.) Where none does, the field stays
+  the SMART fields only with answers the owner or that source supplies. (`task-phases`' recurring copy takes
+  the original's deadline one interval on: the owner set that occurrence by marking the card recurring,
+  #5218.) Where none does, the field stays
   empty: a derived deadline puts a card in the overdue column the owner never set, and a generic answer
   ("Yes.") reads as filled while it says nothing. A later step that wants them filled asks the owner.
 - **Creating a task card writes a Logbook entry** (#4982). Where the hub keeps an updates store, whoever
@@ -883,6 +904,15 @@ he decides where something belongs and keeps the whole navigable.
   Why: measured in a consumer hub, cards were titled as nouns ("Payslip November 2026") with a body that
   opened on context, so the instruction sat in an alias or in the SMART S field, where the owner does not
   read it first.
+- **A task card carries a Type only where the hub's Tasks schema has one** (#5226). Whoever writes a
+  card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `log-mental-block`, `task-phases`' yearly copy)
+  reads from the Tasks schema whether the field exists and which values it allows, and writes a type
+  only where the settings name one from that list. No skill hard-codes a task type. A hub may rename a
+  type or drop the field: measured in a consumer hub, the owner renamed `Reminder` (every task reminds
+  of something) and then dropped the task Type altogether, because with a verb-first title it only
+  repeated the verb, and a skill that kept writing `Reminder` left cards that `vault-check` reports as
+  outside the pick list. Events, quests and Logbook entries keep their `Type`: a card moved into the
+  Logbook takes the Logbook's action value there (*Every Update carries a `Type`*).
 - **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
   by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
   other. So whoever writes a card with a Dossier into a vault (the Tasks folder, or beside its dossier under #4839) (Ian, `inbox-sync`,
