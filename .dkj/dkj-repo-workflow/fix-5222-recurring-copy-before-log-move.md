@@ -44,7 +44,7 @@ In a life hub of the flat shape, a recurring task card no longer loses its next 
 runs before [`task-phases`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/task-phases/SKILL.md).
 A finished recurring card now stays in the Tasks folder, untouched and named in the report, until its open
 copy exists, and `task-phases` copies only from a finished card in the Tasks store, never from a log note
-whose date and kind were already rewritten. The two scheduled tasks start together after a wake-up, so
+whose `Date` and `Type` were already rewritten. The two scheduled tasks start together after a wake-up, so
 their order was never fixed ([#5222](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5222)).
 
 **Score:** 2
