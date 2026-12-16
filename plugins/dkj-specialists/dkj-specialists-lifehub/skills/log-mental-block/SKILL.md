@@ -122,7 +122,7 @@ Send every message below in the language the settings page names.
      default) is the stuck moment's own local `"YYYY-MM-DDTHH:mm:ss"`, and the received property
      (`Received at` by default) the moment of writing in the same form, both filled by the skill
      itself (#4988, Ian's manual); the file name carries no date, the day going at the end only where the name is taken (#5008);
-   - an **origin**, where the row sits in a Logbook whose store has an origin property: its own skill
+   - a **carrier**, where the row sits in a Logbook whose store has a carrier property: its own skill
      name, `log-mental-block` (#4985, Ian's manual);
    - a **location**, where the log folder's notes have a location property (`Location` by default): the
      Logbook subfolder's value (#4990, Ian's manual);

@@ -813,7 +813,7 @@ he decides where something belongs and keeps the whole navigable.
   creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, any skill that
   turns a finding into a card) also writes one action Update for that event in the same step: titled
   *task added: \<card title\>* in the hub's own language, its event datetime the moment the card was created,
-  with its received and origin properties filled (the Update rules below), and its subject the card itself in
+  with its received and carrier properties filled (the Update rules below), and its subject the card itself in
   `About` (#4986), by its full path in a vault, and a trail line in the card (*A log leaves a trail line
   in its subject*, #5006). When `tasks-to-dossier` later moves the card, it moves
   through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
@@ -974,25 +974,31 @@ he decides where something belongs and keeps the whole navigable.
     arrived, and the announced date belongs in the Agenda and the text, never in the event datetime.
     Measured in a consumer hub: a mail about a phone appointment months ahead was logged at the
     appointment's date, filed in next year's folder, and sorted above everything that had happened.
-  - **An Update records how it was written, in an origin property** (#4985, #5192, the owner's decision of
-    2026-12-09; the companion of the received property above). Where the updates store has an **origin**
-    property (text, one value, `Origin` by default; the name and the choice list are the hub's, from its
-    schema file or settings), every writer fills it **at write time**, like the received property: a skill
-    writes its own skill name, a session outside any skill writes the hub's value for a Claude session
-    (in a consumer hub, `Claude-sessie`), and an import or a hand-made entry takes its own value from
-    the hub's choice list. **A new kind of writer adds its value to the schema's choice list first.** An
-    existing entry gets a value only where its origin is certain, and otherwise stays empty, which reads
-    as unknown. The property is not called `Source`, because the Moment kind already carries `Sources`
-    (multitext, another meaning) and a vault has one type per property name. Why: the owner wants to see
-    where each log came from, a session, an import or a skill; a body line such as *source: mail from
-    ...* names the evidence, not the writer, and the file's creation time says nothing about the writer.
+  - **An Update records what carried it into the hub, in a carrier property** (#4985, #5192, #5194, the
+    owner's decisions of 2026-12-09 and 2026-12-16; the companion of the received property above). Where
+    the updates store has a **carrier** property (text, one value, `Carrier` by default; the name and the
+    choice list are the hub's, from its schema file or settings), every writer fills it **at write time**,
+    like the received property: a skill writes its own skill name, a session outside any skill writes the
+    hub's value for a Claude session (in a consumer hub, `Claude-sessie`), and an import or a hand-made
+    entry takes its own value from the hub's choice list. **A new kind of writer adds its value to the
+    schema's choice list first.** An existing entry gets a value only where its carrier is certain, and
+    otherwise stays empty, which reads as unknown. The pairs read: event date and event source for the
+    event itself, received at and carrier for its arrival in the hub. Often one Claude session is both,
+    so a session's event source beside the session's carrier on one log is expected, not a duplicate; with
+    `inbox-sweep` they differ (event source the mail service, carrier `inbox-sweep`). The property was
+    called `Origin` until #5194; the meaning is sharpened, not changed, and the values stay the same, so a
+    hub still on `Origin` renames the property and keeps its values. It is not called `Source`, because the
+    Moment kind already carries `Sources` (multitext, another meaning) and a vault has one type per
+    property name. Why: the owner wants to see what brought each log in, a session, an import or a skill;
+    a body line such as *source: mail from ...* names the evidence, not the carrier, and the file's
+    creation time says nothing about the carrier.
   - **An Update names its event source, where the store has that property** (#5192, #5196). Where the
     Logbook's schema file names an **event-source** property (text, one value from a choice list,
     `Event source` by default), every writer fills it **at write time**, choosing the value from the
     choice list the schema file gives and never from a list of its own: the event source is where
-    the event happened or came in (in a consumer hub, `Gmail` for a mail, `Claude Code` for a session's
-    own work). **The event source is not the origin or the location**: the origin says how the log was
-    written, the location where it is filed, the event source where the event itself took place. Where
+    the event happened or came in (in a consumer hub, `Gmail` for a mail, `Claude` for a session's
+    own work). **The event source is not the carrier or the location**: the carrier says what brought the
+    log into the hub, the location where it is filed, the event source where the event itself took place. Where
     no value on the list fits, the property stays empty rather than taking a near miss, and where the
     schema does not name it the writer leaves it out. Why: the owner reads where an event came from
     beside when (*Event date*); a list kept in each writer would drift from the schema, which
