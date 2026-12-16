@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Inbound #5205: agenda-sync sets a core `Type` on a new Events row with the test "does it happen even if
+the owner does nothing?" (appointment, deadline, to-do). Opt-in through the settings, like #5202.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync` SKILL.md: optional **type property** setting (values read from the Agenda's schema where it lists them), the creation rule with its test and the under-doubt default, the column list, and the type added to what the sync never overwrites.
 
 ### TEST
 
+- [x] Skill prose only, no script reads the setting; the gates in `ship-pr` cover links and integrity.
+
 ### DEPLOY: feat/5205-agenda-sync-event-type
 
-**Score:**
+[`agenda-sync`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/SKILL.md) can
+now give each new calendar row a type. Where a life hub's settings name a **type property**, a new row
+gets one test: *does it happen even if the owner does nothing?* Yes is an appointment (or a deadline,
+for a hard last date that comes anyway), no is a to-do, and under doubt an appointment. The values come
+from the Agenda's schema where it lists them. An existing row keeps its type, and a hub that names
+nothing gets no type, unchanged ([#5205](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5205)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner can now tell the to-dos they parked in Google Calendar apart from real appointments in the calendar view.
+
+**Score:** 2
 
 #### Pull Request
 

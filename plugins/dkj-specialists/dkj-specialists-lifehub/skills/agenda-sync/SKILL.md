@@ -51,7 +51,12 @@ Notion) and read it before anything else. It names:
   that would tick or clear the checkbox writes the value instead. A hub names it when it wants one
   "does this come back?" property shared with its task cards, because a vault keeps one type per
   property name and a checkbox and a text cannot share one. **Absent, the checkbox stays the default**,
-  and the steps below read as written.
+  and the steps below read as written;
+- optionally, a **type property** (#5205): the core field a new row's kind goes in (`Type`, say), with
+  its values for an **appointment**, a **deadline** and a **to-do** (in a consumer hub `Afspraak`,
+  `Deadline` and `Doen`). Where the Agenda's schema file lists that property's choices and the test
+  behind them, those are read from there and the settings only name the property. **Absent, no type is
+  written.**
 
 **No settings found, no Google Calendar connector, or no access to the store they name (no Notion
 connector, or a vault folder that is not there): stop and say so in one line.** Never guess a database
@@ -60,8 +65,8 @@ or a folder.
 ## The Agenda columns
 
 Wat (title), Datum, **Tijd** (vault; step 2), Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, **Google ID**,
-**Vervallen** and **Gesignaleerd** (text, step 4), plus the **person field** where the settings name
-one (#4820). **Jaarlijks is the recurrence property instead, where the settings name one** (#5202); this
+**Vervallen** and **Gesignaleerd** (text, step 4), plus the **person field** and the **type property**
+where the settings name them (#4820, #5205). **Jaarlijks is the recurrence property instead, where the settings name one** (#5202); this
 page says "Jaarlijks on" for "the yearly value" there. In Notion they are the database's properties. In the
 vault they are the **frontmatter keys** of one file per row, named as the settings name them. If Gesignaleerd is missing, add it once, as
 a text property in Notion or as a key in the files that need it. Adding a column or key deletes nothing.
@@ -152,6 +157,13 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
   only a listed value is written ([`vault-schema.md`](vault-schema.md)).
 - **Notitie** on creation: the Google description and location, plus the closing text from the
   settings.
+- **The type property** on creation, where the settings name one (step 0, #5205), set with one test:
+  **does it happen even if the owner does nothing?** Yes: the appointment value, or the deadline value
+  for a hard last date that comes anyway (a tax deadline, a contract end). No (a reminder to *do*
+  something, such as "file the VAT return" or "buy presents"): the to-do value. **Under doubt, the
+  appointment value**, and a birthday is always one. Why: owners put tasks in Google Calendar too, and
+  in a consumer hub about 20 of 45 Events rows were tasks, so without a type the line between the task
+  list and the calendar ran along the source rather than along what a row is.
 
 **Under the flat shape** (*A hub may declare the flat, question-driven shape*, Ian's manual, #4947): a new
 row goes to **one of the two folders the settings name**, the birthday one for a birthday and the other
@@ -161,8 +173,8 @@ moved**, whether its date, its recurrence or a lapse (Vervallen) changes.
 **An update in the vault edits frontmatter keys only.** The body of the file, where Notitie may live
 after creation, is never rewritten. Before a vault file is created or a key changed, read the Agenda's schema file where there is one, as [`vault-schema.md`](vault-schema.md) says (#4656).
 
-**The sync never overwrites** Notitie (after creation), Dossier, the person field (#4820), Vooraf
-(dagen) or Wie. The owner or another skill fills those in the Agenda, and they do not exist in Google.
+**The sync never overwrites** Notitie (after creation), the type property (#5205: an existing row keeps
+its type, whoever set it), Dossier, the person field (#4820), Vooraf (dagen) or Wie. The owner or another skill fills those in the Agenda, and they do not exist in Google.
 A new row leaves the person field empty: the sync does not infer a person from a title.
 
 ## 3. What only the Agenda still has
