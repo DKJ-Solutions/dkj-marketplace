@@ -26,7 +26,7 @@ own and the manual names it as such.
 
 ### CREATE
 
-- [x] Ian's manual: a new bullet after the #4890/#4892 table rule -- every page that embeds a base table carries the hub's wide class in `cssclasses`, set in frontmatter and never derived by CSS from what renders.
+- [x] Ian's manual: a new bullet after the rule that keeps one full table off two pages -- every page that embeds a base table carries the hub's wide class in `cssclasses`, set in frontmatter and never derived by CSS from what renders.
 
 ### TEST
 
@@ -52,5 +52,3 @@ A hub owner gets every new page with a table laid out full width, without having
 #### Pull Request
 
 Ian's manual: every page that embeds a base table is wide
-
-Plugins: dkj-specialists-lifehub
