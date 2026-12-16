@@ -20,19 +20,30 @@
 
 ### PLAN
 
+Inbound #5196: the consumer hub dropped the Logbook field `Action` a day after adding it. Take the
+action property out of Ian's manual and the five skills #5192 gave it to; `Event source` stays.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the rule names the event source alone, and says why there is no action property
+- [x] `inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `tasks-to-dossier` fill the event source only
 
 ### TEST
 
+- [x] No `Action` property reference left under `plugins/` outside the manual's note on why it went
+
 ### DEPLOY: docs/5196-drop-logbook-action
 
-**Score:**
+The life hub's Logbook writers no longer fill an `Action` property; `Event source` stays, and a log
+that already carries an `Action` value keeps it (#5196, reverting that part of #5192).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner who dropped the `Action` column no longer sees skills write a field the schema lacks.
+
+**Score:** 2
 
 #### Pull Request
 

@@ -986,19 +986,21 @@ he decides where something belongs and keeps the whole navigable.
     (multitext, another meaning) and a vault has one type per property name. Why: the owner wants to see
     where each log came from, a session, an import or a skill; a body line such as *source: mail from
     ...* names the evidence, not the writer, and the file's creation time says nothing about the writer.
-  - **An Update names its action and its event source, where the store has those properties** (#5192).
-    Where the Logbook's schema file names an **action** property (text, one value from a choice list,
-    `Action` by default) and an **event-source** property (the same shape, `Event source` by default),
-    every writer fills both **at write time**, choosing each value from the choice list the schema file
-    gives and never from a list of its own: the action is which kind of act the log records, across
-    subjects (in a consumer hub, `Update`, `Fix`, `Onderzoek` and so on), and the event source is where
+  - **An Update names its event source, where the store has that property** (#5192, #5196). Where the
+    Logbook's schema file names an **event-source** property (text, one value from a choice list,
+    `Event source` by default), every writer fills it **at write time**, choosing the value from the
+    choice list the schema file gives and never from a list of its own: the event source is where
     the event happened or came in (in a consumer hub, `Gmail` for a mail, `Claude Code` for a session's
     own work). **The event source is not the origin or the location**: the origin says how the log was
     written, the location where it is filed, the event source where the event itself took place. Where
     no value on the list fits, the property stays empty rather than taking a near miss, and where the
-    schema names neither property the writer writes neither. Why: the owner groups a recurring action
-    whatever its subject, and reads where an event came from beside when (*Event date*); a list kept in
-    each writer would drift from the schema, which `vault-check` already holds the values to.
+    schema does not name it the writer leaves it out. Why: the owner reads where an event came from
+    beside when (*Event date*); a list kept in each writer would drift from the schema, which
+    `vault-check` already holds the values to. **There is no action property** (#5196): #5192 added one
+    to group a recurring act across subjects, and the owner dropped it a day later, because it overlapped
+    with `Type` and confused more than it helped. A log that already carries an `Action` value keeps it,
+    since a log is final once it lands (#5174); a writer no longer fills it. A grouping across subjects
+    may come back, as a new design.
   - **A log note names its own subfolder in a location property** (#4990, the owner's decision of
     2026-12-09). Where the log folder's notes have a **location** property (text, one value, `Location`
     by default; the name and the values are the hub's, from its schema file or settings), every writer
