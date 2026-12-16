@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5195-log-about-never-log · 20261216-132010Z
+
+A Logbook note's `About` now lists only the subject it is about, never another log: a solution, correction or follow-up links the earlier log in its body and carries the same subject in `About`, so both logs show up under that subject's `## Log` trail. Ian's manual states it as *A log is never the subject of a log*, and the Logbook Stop hook and the skills that write a follow-up log (`inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `tasks-to-dossier`) follow it ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), [#5195](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5195)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner's follow-up logs no longer drop out of a subject's trail by hanging on the earlier log instead.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a log never links another log in About
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5199](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5199)
+
+---
 
 ### DEPLOY: docs/5196-drop-logbook-action · 20261216-114051Z
 
