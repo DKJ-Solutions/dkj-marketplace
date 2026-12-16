@@ -348,6 +348,14 @@ he decides where something belongs and keeps the whole navigable.
     fit, so its folder note embeds a view of its own instead of headings, and the page above shows that
     folder as its `##` heading with its `Subtitle`, no table, or at most a short view (a `limit`, or a
     count). The rule holds both ways: one full table, never on both pages.
+  - **Every page that embeds a table from a base is wide** (#5213, the owner's decision of 2026-12-16).
+    A page carrying `![[<name>.base#<view>]]`, or a `base` code block, gets the hub's wide class in its
+    `cssclasses` frontmatter (the class the hub's CSS snippet widens to the full page; `breed` in the
+    consumer hub that asked for it), so the table uses the whole width. That holds for a folder note,
+    a dossier and a list page alike, and Ian sets it in the same turn as he embeds the table. **The width
+    is set in frontmatter, never derived by CSS from what is rendered**: measured in a consumer hub, a
+    `:has(.bases-embed)` rule made the page change width while scrolling, because Obsidian renders only
+    what is in view. A table squeezed into the readable line width is hard to scan.
   - **A container points up with `Parent`, never `Folder`** (#4860). A container, the folder note
     `<folder>/<folder>.md`, links to the container above it with **`Parent`**, everywhere: in a dossier
     tree, in a life-area tree and in a database alike. **`Folder` never appears on a container**: it is
