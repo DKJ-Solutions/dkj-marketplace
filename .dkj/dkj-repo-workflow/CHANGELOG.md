@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**20 / 20 minor entries** <!-- pending-tally -->
+**21 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5222-recurring-copy-before-log-move · 20261216-233115Z
+
+In a life hub of the flat shape, a recurring task card no longer loses its next occurrence when
+[`tasks-to-dossier`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/tasks-to-dossier/SKILL.md)
+runs before [`task-phases`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/task-phases/SKILL.md).
+A finished recurring card now stays in the Tasks folder, untouched and named in the report, until its open
+copy exists, and `task-phases` copies only from a finished card in the Tasks store, never from a log note
+whose `Date` and `Type` were already rewritten. The two scheduled tasks start together after a wake-up, so
+their order was never fixed ([#5222](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5222)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner's yearly and monthly tasks come back on the right date, whichever of the two morning runs starts first.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a recurring card moves to the log only once its next copy exists
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5231](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5231)
+
+---
 
 ### DEPLOY: feat/5225-task-card-title-is-instruction · 20261216-231531Z
 
