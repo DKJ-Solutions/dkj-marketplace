@@ -866,6 +866,23 @@ he decides where something belongs and keeps the whole navigable.
   body, newest first (#4379), or in the linked dossier where the hub's conventions say so, and a later
   addition goes there too, never into the property. A card has one free-text property and it shows on
   the board, so anything longer than a line makes the board unreadable.
+- **A task card's title and first body line are the instruction, not a subject description** (#5225).
+  Whoever writes a card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `task-phases`' yearly copy) writes
+  it as an order to the owner, not as a dossier entry:
+  1. **The title starts with the verb, as an infinitive**, and says what exactly to do: `Indienen
+     BTW-aangifte Q4 2026`, not `BTW-aangifte Q4 2026 indienen`, and never the bare noun `BTW-aangifte
+     Q4 2026`. Every row of the task list then begins with what to do. A recurring card keeps its period
+     (month, quarter, year) in the title after the verb, and `task-phases`' yearly copy keeps the
+     verb-first title and moves only the year.
+  2. **The body opens with one line `**Opdracht:**`** (in the hub's language): what to do precisely,
+     taken from the SMART S answer, or from the title where S is empty, followed by when it is done
+     (`Klaar als …`, from the SMART M answer or a source's "done when"). Where neither M nor a source
+     says when it is done, the line names the instruction alone: the done-condition is the owner's or a
+     source's, never the writer's (#4399). Context (where the document is, the source mail, the subject
+     link) follows below that line.
+  Why: measured in a consumer hub, cards were titled as nouns ("Payslip November 2026") with a body that
+  opened on context, so the instruction sat in an alias or in the SMART S field, where the owner does not
+  read it first.
 - **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
   by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
   other. So whoever writes a card with a Dossier into a vault (the Tasks folder, or beside its dossier under #4839) (Ian, `inbox-sync`,

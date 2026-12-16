@@ -20,21 +20,44 @@
 
 ### PLAN
 
+Inbound #5225 plus the owner's addition on the thread: a task card's title starts with the verb as an
+infinitive, and its body opens with one `**Opdracht:**` line. No skill under `inbox-sync`,
+`task-phases` or `inbox-sweep` has a script that writes a card's title or body (searched for `.ps1`),
+so the change is prose in the three places the issue names. The vault schema names no task-body
+layout (its body rules are about dossier pages and folder notes), so it stays untouched.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *A task card's title and first body line are the instruction, not a
+  subject description*, beside the short-text-property rule (#4497), naming every card writer.
+- [x] `inbox-sync`: the title starts with the verb; the body opens with the `**Opdracht:**` line, with
+  `Klaar als …` only where the mail states it, and the source line below it.
+- [x] `task-phases`: the yearly copy keeps the verb-first title and moves only the year; the duplicate
+  check reads the copy's title rather than the original's; the copy's body is the `**Opdracht:**` line.
 
 ### TEST
 
+Doc-only; the gates prove links and structure. Read back: the #4399 rule (no invented SMART answers)
+still holds, since `Klaar als …` is written only from an M answer or a source.
+
 ### DEPLOY: feat/5225-task-card-title-is-instruction
 
-**Score:**
+A life hub's task card now reads as an instruction (#5225): its title starts with the verb as an
+infinitive (`Indienen BTW-aangifte Q4 2026`), and its body opens with one `**Opdracht:**` line saying
+what to do and, where known, when it is done, with the context below. Ian's manual carries the rule,
+`inbox-sync` writes cards that way, and `task-phases`' yearly copy keeps the verb-first title and moves
+only the year.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub's owner sees every new task row begin with what to do, and a card written from mail opens
+on the instruction instead of the mail's context.
+
+**Score:** 3
 
 #### Pull Request
 
-lifehub: a task card's title and first line are the instruction
+lifehub: a task card's title starts with the verb and its body opens with the instruction
 

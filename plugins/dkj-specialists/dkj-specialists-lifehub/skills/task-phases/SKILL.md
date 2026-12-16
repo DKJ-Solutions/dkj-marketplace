@@ -92,9 +92,11 @@ marked for the owner.
 
 A card that is **done** and **yearly** gets one open copy for its next occurrence:
 
-1. **Check that the copy does not exist yet**: an open card with the same title and the yearly box on,
-   or any card with the same title and the new deadline. If either exists, do nothing.
-2. **Create the copy**: the same title, the yearly box on, the Dossier and the other properties of the
+1. **Check that the copy does not exist yet**: an open card with the copy's title (step 2) and the
+   yearly box on, or any card with the copy's title and the new deadline. If either exists, do nothing.
+2. **Create the copy**: the same title, verb first as the original has it, with a year in it moved to
+   the new deadline's year and nothing else changed (*A task card's title and first body line are the
+   instruction*, Ian's manual, #5225), the yearly box on, the Dossier and the other properties of the
    original, **except** the done box (off), and the short text property, any completion or
    processing property (empty). A copy that is a chapter of a book is a chapter of **the book of its
    new deadline's year**, not of the original's (*A book for cyclic work carries the year in its
@@ -106,7 +108,8 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    assignments it carries `Quest` of the assignment it hangs off there, per Quinn's manual (#4930). Its
    deadline is the original's deadline one year on, day and month unchanged (29 February becomes
    28 February). Its phase comes from the table in step 2. The page body of the original is not copied:
-   its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern
+   its facts belong to that occurrence. The copy's body is the one `**Opdracht:**` line alone, from
+   the copied SMART S and M answers, or from the title where S is empty (#5225). In a vault the copy is a new file named by the settings' pattern
    from the title and the new date, and it lands directly in the Tasks folder, or in the folder the store's grouping selects for the copy's own
    (reset) state where the settings declare a grouping table (*A store may declare a grouping*, Ian's manual,
    #4803), or, where the Tasks settings declare a placement beside the first dossier, in the book folder of its year's book (a copy is always a chapter of a book, never directly under a container or beside a page outside the Dossiers store, #4913), or is not written (*A vault
