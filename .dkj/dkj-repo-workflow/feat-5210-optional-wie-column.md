@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Inbound #5210: a life hub whose Agenda carries the person field (#4820) finds Wie redundant. Make Wie
+optional through a settings line, as the recurrence, type and colour properties already are.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync`: an optional **no Wie** settings line (step 0), needing the person field; the
+  column list, the row-creation rule and the never-overwrite list name Wie only where the hub has one.
+- [x] `agenda`: with no Wie, a row whose person field is empty is about the owner, not looked up by
+  Wie; a new row writes Wie only where the hub has one.
 
 ### TEST
 
+Doc-only change to two skill pages; the gates prove links and structure. Read back: every Wie mention
+in both pages is either conditioned on the hub having one or sits in the fallback path that only runs
+without the no-Wie line.
+
 ### DEPLOY: feat/5210-optional-wie-column
 
-**Score:**
+`agenda-sync` and `agenda` let a life hub drop the Wie column (#5210). A hub whose Agenda links the
+person in the person field (#4820) can say in **Instellingen agenda-sync** that it keeps no Wie: the
+sync then writes none, and `agenda` treats a row with an empty person field as the owner's instead of
+looking it up by Wie. Without that line nothing changes.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub that already dropped Wie and bridged it in its own settings can remove that bridge once it takes
+this release.
+
+**Score:** 2
 
 #### Pull Request
 

@@ -44,6 +44,12 @@ Notion) and read it before anything else. It names:
   People store (Ian's manual, #4819). Dossier then holds the story, the person field the person. The
   **People store** itself (a data source or a folder) may be named beside it; this skill does not read
   it, [`agenda`](../agenda/SKILL.md) does;
+- optionally, **no Wie** (#5210): a line saying the hub keeps no Wie column, because the person field
+  above carries the person. Wie then held either the person that field links or the owner as a default,
+  which says nothing: one consumer measured that on 62 rows and dropped the column. It needs the person
+  field. **Where it is set, no row gets a Wie**, and every mention of Wie below falls away, and
+  [`agenda`](../agenda/SKILL.md) falls back to the owner, not to Wie, on a row whose person field is
+  empty. **Absent, Wie stays a column** and the steps below read as written;
 - optionally, a **recurrence property** (#5202): a **text** property, with its **value for yearly** and,
   where the hub uses them, its values for **monthly**, **quarterly** and **weekly** (for example
   `Jaarlijks`, `Maandelijks`, `Per kwartaal`, `Wekelijks`). Where it is named, it **replaces the
@@ -75,7 +81,8 @@ or a folder.
 
 Wat (title), Datum, **Tijd** (vault; step 2), Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, **Google ID**,
 **Vervallen** and **Gesignaleerd** (text, step 4), plus the **person field**, the **type property** and the **colour property**
-where the settings name them (#4820, #5205, #5206). **Jaarlijks is the recurrence property instead, where the settings name one** (#5202); this
+where the settings name them (#4820, #5205, #5206). **Wie is left out where the settings say the hub has
+no Wie** (#5210). **Jaarlijks is the recurrence property instead, where the settings name one** (#5202); this
 page says "Jaarlijks on" for "the yearly value" there. In Notion they are the database's properties. In the
 vault they are the **frontmatter keys** of one file per row, named as the settings name them. If Gesignaleerd is missing, add it once, as
 a text property in Notion or as a key in the files that need it. Adding a column or key deletes nothing.
@@ -144,7 +151,8 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
 **How a Google event becomes a row:**
 
 - **Wat** = the Google title, **Wie** = the owner, unless the title names someone else; the settings
-  page says how a birthday title splits into Wat and Wie.
+  page says how a birthday title splits into Wat and Wie. **With no Wie** (step 0, #5210) only Wat is
+  written.
 - **Datum and Tijd** (#4739). **In the vault, Datum is always a date without a time**, and a timed
   event's start time goes into the time property the settings name (default `Tijd`) as `"HH:MM"`, in
   local time in the settings' time zone; an all-day event leaves that key out (and an update removes it
@@ -214,7 +222,7 @@ moved**, whether its date, its recurrence or a lapse (Vervallen) changes.
 after creation, is never rewritten. Before a vault file is created or a key changed, read the Agenda's schema file where there is one, as [`vault-schema.md`](vault-schema.md) says (#4656).
 
 **The sync never overwrites** Notitie (after creation), the type property (#5205: an existing row keeps
-its type, whoever set it), the colour property (#5206), Dossier, the person field (#4820), Vooraf (dagen) or Wie. The owner or another skill fills those in the Agenda, and they do not exist in Google.
+its type, whoever set it), the colour property (#5206), Dossier, the person field (#4820), Vooraf (dagen) or Wie (where the hub has one). The owner or another skill fills those in the Agenda, and they do not exist in Google.
 A new row leaves the person field empty: the sync does not infer a person from a title.
 
 ## 3. What only the Agenda still has
