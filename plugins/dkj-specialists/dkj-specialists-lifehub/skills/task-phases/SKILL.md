@@ -99,6 +99,11 @@ A card that is **done** and **recurring** gets one open copy for its next occurr
 recurring when it is yearly (the yearly box on, or the recurrence property holding the yearly value), or
 when its recurrence property holds a value the settings map an interval for (step 0, #5218). Its
 **interval** is +1 year for yearly and the mapped one otherwise. Any other card is left alone here.
+**The original is always a finished card read in step 1, never a note in the log folder** (#5222):
+under the flat shape a card [`tasks-to-dossier`](../tasks-to-dossier/SKILL.md) has moved there carries
+the completion date in place of its `Date` and an action's `Type`, so a copy made from it would take
+the wrong deadline and the wrong `Type`. `tasks-to-dossier` leaves a recurring card in the Tasks folder until
+this step has made its copy.
 
 1. **Check that the copy does not exist yet**: an open card with the copy's title (step 2) and the same
    recurrence (the yearly box on, or the same recurrence value), or any card with the copy's title and

@@ -37,6 +37,10 @@ vault first, then Notion) and read it before anything else. It names:
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
   declare the flat, question-driven shape*, Ian's manual), and then also the **log folder** a finished
   task goes to; absent is the container tree, and the steps below read as written;
+- under the flat shape, **what makes a card recurring**: the yearly checkbox, or the recurrence
+  property with its yearly value and the intervals mapped to its other values (#5222). Take them from
+  **Instellingen task-phases** where these settings leave them out, since `task-phases` makes the copy
+  that a recurring card waits for;
 - the **language** the lines and the report are written in.
 
 **No settings found, or no access to a store they name (no Notion connector where a database is in
@@ -48,7 +52,7 @@ folder.
 **Where the settings declare `hub shape: flat`** (*A hub may declare the flat, question-driven shape*,
 Ian's manual, #4947), a finished task is not logged as a line on a dossier. It **becomes a log note**: step 1
 reads only files that carry the done-property (any other file in the Tasks folder is not a card), step 2
-sets the completion date as written, and then the file is moved through the
+sets the completion date as written (except on a recurring card still waiting for its copy, below), and then the file is moved through the
 [`vault-move`](../vault-move/SKILL.md) skill's script (an agent without a shell names `move <from> -> <to>`
 in its deliverable) to `<log folder>/<year>/<title>.md` (for example
 `Log/Logbook/<year>/...`), with the log folder as the settings name it and the year taken from the
@@ -65,6 +69,18 @@ on the story or dossier**: steps 3.1 to 3.3 and 3.5 and the container rule do no
 processed-box bookkeeping on a dossier, and the book, `Order` and archive-folder moves of step 3.4 do not
 apply. A destination that exists is reported and the card stays. The hard limits below hold, the move
 being the one write besides the completion date and the key rename.
+
+**A finished recurring card waits for its next copy** (#5222). A card is recurring as
+[`task-phases`](../task-phases/SKILL.md) step 3 reads it (the yearly box on, or a recurrence value with
+an interval, and a deadline to count it from: a card without one gets no copy, so it is logged as any
+other card). Before anything is written to such a card, look in the Tasks folder for the copy `task-phases`
+step 3.1 looks for, the one match both skills share: an open card with the same title and the same
+recurrence, or any card with the same title and the card's deadline one interval on. **Where none exists yet, the card is left untouched**, with no completion date and no move,
+and the report names it as waiting for its copy; a later run, after `task-phases` has made the copy,
+moves it. The two skills run as scheduled tasks that both wait until the computer has been awake 15
+minutes ([`fresh-wake.md`](../agenda-sync/fresh-wake.md)), so after a wake-up they start together and
+their order is not fixed. Moved first, the card has left the store `task-phases` copies from, its
+`Date` has been replaced by the completion date, and its `Type` set to an action.
 
 ## 1. Fetch the finished cards
 
@@ -147,6 +163,6 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## 4. Report
 
 Short, in the language the settings name: the cards logged, per dossier; the cards moved, each with its new folder; the cards that only got their
-completion date; the cards ticked without a line because their dossier is a container, in one clause; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
+completion date; under the flat shape, the recurring cards left waiting for their copy; the cards ticked without a line because their dossier is a container, in one clause; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 a dossier over the split threshold; every issue the run filed or updated, by number; and the start and end time of the run. With nothing to do, the
 report is one line.
