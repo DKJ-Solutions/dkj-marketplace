@@ -219,9 +219,16 @@ he decides where something belongs and keeps the whole navigable.
     holds only subfolders needs no `_rules.md`, having no notes to describe. The views live in **one
     `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
     folder notes embed. **An endpoint folder shows its notes as a view and is collapsed in the
-    explorer** (#4953). An endpoint is a folder whose decision question is *None*: notes land there
-    directly. Its folder note shows, under the decision question, the view of the shared `.base` named
-    after the folder (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note. One CSS snippet
+    explorer** (#4953). An endpoint is a folder with no subfolders, so it asks no decision question:
+    notes land there directly. **Its folder note shows, right under its h1, the view of the shared `.base`
+    named after the folder** (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note, and
+    **nothing stands between the h1 and that table** (#5217): no decision-question heading (#5215, which
+    on an endpoint could only say "None."), no introduction. The owner opens an endpoint to read its
+    table, and text above it pushes the table down. What explains the folder goes in its `_rules.md`, or
+    under that folder's `##` heading on the folder note above it, read once when deciding where something
+    belongs. A decision-question heading appears only on a folder note that has answers to choose
+    between. Whether a folder is an endpoint follows from its structure, never from a heading, and that
+    is how `vault-check` detects one. One CSS snippet
     lists the endpoint paths and hides their children in the file explorer
     (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
     and **a new endpoint folder is added to that snippet in the same turn as its view**. The hub's
@@ -367,15 +374,20 @@ he decides where something belongs and keeps the whole navigable.
     in a consumer vault where `Folder` was the rule with exceptions, 28 containers used `Folder` and 22
     used `Parent` for the same relation, and a new container got the wrong one even under the written rule.
   - **A folder note carries a one-line `Subtitle`, and the overview shows it, not the summary** (#4852).
-    Every folder note gets a property `Subtitle`: a short description of its title, at most one line.
-    Its summary stays on the folder note itself, capped at three lines. On a folder note that bundles
+    A folder note gets a property `Subtitle`: a short description of its title, at most one line.
+    Its summary stays on the folder note itself, capped at three lines. **Both only where something
+    shows them** (#5214): a column in a `.base` view, or the `##` heading for that folder on the page
+    above. A folder note nothing shows (the task and event folders of a plans area, say) carries
+    neither field: there they sat only in the property panel, and a `Summary` that named single items
+    went stale as soon as those were done, upkeep without a reader. Where they are shown, the rules
+    below hold unchanged. On a folder note that bundles
     other folders, each child's `Subtitle` stands as plain text directly under that child's `##`
     heading, above its embedded table; the `Containers` view of a database (one row per child folder)
     shows the `Subtitle` column in place of the summary, and the table under each child heading carries
     a `Container` column: the row's `Parent` when set, otherwise the folder above the row (a link to its
     folder note where one exists, plain text otherwise), empty for a row directly in the child folder.
     A database whose rows hang on a dossier (tasks, agenda, a logbook) takes no `Container` column. A new
-    folder gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
+    folder that something shows gets its `Subtitle` and its line on the overview in the same turn. A summary under each heading
     ran to a paragraph and pushed the tables off screen; one line keeps the overview scannable.
     **The `Summary` never begins with the `Subtitle`** (#4868): it is read right after it, so it starts
     where the `Subtitle` stops and goes on about what the reader finds there (the content, with real
@@ -827,8 +839,9 @@ he decides where something belongs and keeps the whole navigable.
 - **A task card's Deadline and SMART answers come from the owner or a source, never from the writer**
   (#4399). Whoever creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`) fills the
   deadline only with a date the owner gave or a source states (a mail, a letter, an official date), and
-  the SMART fields only with answers the owner or that source supplies. (`task-phases`' yearly copy takes
-  the original's deadline one year on: the owner set that occurrence by ticking the yearly box.) Where none does, the field stays
+  the SMART fields only with answers the owner or that source supplies. (`task-phases`' recurring copy takes
+  the original's deadline one interval on: the owner set that occurrence by marking the card recurring,
+  #5218.) Where none does, the field stays
   empty: a derived deadline puts a card in the overdue column the owner never set, and a generic answer
   ("Yes.") reads as filled while it says nothing. A later step that wants them filled asks the owner.
 - **Creating a task card writes a Logbook entry** (#4982). Where the hub keeps an updates store, whoever

@@ -28,8 +28,8 @@ appointments**, **official documents** (municipal matters, contracts, insurance,
   the owner's hub rather than here, found the same way (#4206, #4765). Between sweeps, the [`inbox-sync`](../skills/inbox-sync/SKILL.md)
   skill makes one task card per mail that asks the owner to act, without touching Gmail (#4638).
 - Keeping the task board current. The [`task-phases`](../skills/task-phases/SKILL.md) skill moves the
-  task cards forward along the Fase timeline by their deadline and copies a finished yearly card to next
-  year, unattended (#4638). Once a quarter, the [`someday-round`](../skills/someday-round/SKILL.md)
+  task cards forward along the Fase timeline by their deadline and copies a finished recurring card to its
+  next occurrence (yearly, and every other interval the settings map), unattended (#4638, #5218). Once a quarter, the [`someday-round`](../skills/someday-round/SKILL.md)
   skill puts the someday cards older than the settings' threshold to the owner one at a time (keep, plan,
   or move to its dossier), and writes nothing without their answer (#4781).
 

@@ -2,7 +2,86 @@
 
 ## [Unreleased]
 
-**14 / 14 minor entries** <!-- pending-tally -->
+**17 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5218-task-phases-recurrence-intervals · 20261216-222341Z
+
+A life hub's [`task-phases`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/task-phases/SKILL.md)
+now continues weekly, monthly and quarterly series too, not only yearly ones. Where the settings map a
+recurrence value to an interval (`Maandelijks` = +1 month, say), a finished card holding it gets one open
+copy at its next occurrence, with the same duplicate check and reset as the yearly copy. A value the
+settings map no interval for is left alone, as before, so a hub that adds nothing sees no change
+([#5218](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5218)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A monthly or quarterly task in a vault hub no longer silently stops repeating once it is ticked off: one settings line per interval keeps the series going.
+
+**Score:** 3
+
+#### Pull Request
+
+task-phases: copy a finished card by its recurrence interval, not only yearly
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5224](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5224)
+
+---
+
+### DEPLOY: docs/5214-folder-note-subtitle-only-where-shown · 20261216-221730Z
+
+Ian's manual: a folder note carries `Subtitle` and `Summary` only where something shows them (#5214),
+a column in a `.base` view or the folder's `##` heading on the page above. A folder note nobody's view
+reads, such as the task and event folders of a plans area, gets neither, so no Summary goes stale
+unseen.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub can drop the two fields from folder notes no view shows, and Ian stops writing them there.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a folder note carries Subtitle and Summary only where something shows them
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5223](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5223)
+
+---
+
+### DEPLOY: docs/5217-endpoint-folder-note-title-then-table · 20261216-221045Z
+
+In a flat life hub, Ian now writes an endpoint folder's note as its title followed directly by its table:
+no `## Decision question` heading saying only "None.", and no introduction above the table. What explains
+the folder goes in its `_rules.md` or on the folder note above it. A decision-question heading stays on
+folder notes that have subfolders to choose between
+([#5217](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5217),
+[#5215](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5215)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who opens an endpoint folder sees its table at once, instead of scrolling past a heading that said nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: an endpoint folder note shows its table right under its title
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5221](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5221)
+
+---
 
 ### DEPLOY: docs/5213-base-table-pages-wide · 20261216-215932Z
 
