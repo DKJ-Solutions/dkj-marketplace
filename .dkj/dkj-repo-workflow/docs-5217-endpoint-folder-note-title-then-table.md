@@ -20,21 +20,39 @@
 
 ### PLAN
 
+Resolves #5217 and #5215 together: both rewrite the same sentence of Ian's manual ("shows, under the
+decision question, the view"), so two branches would conflict on it, and #5217's rule (nothing between
+the h1 and the table) already rules out #5215's heading.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`, the flat-shape paragraph): an endpoint folder note shows
+      its view right under its h1, nothing between (#5217); no decision-question heading on an endpoint,
+      only on a folder note with answers (#5215); explanation goes in `_rules.md` or on the parent folder note.
+- [x] `vault-check` SKILL.md: the endpoint definition no longer speaks of a decision question that is *None*.
 
 ### TEST
 
+- [x] Docs only; no script reads the heading (`check-links.ps1` finds endpoints by structure, #4955), so
+      no check changes. Grep over the lifehub plugin finds no other writer of a decision-question heading.
+
 ### DEPLOY: docs/5217-endpoint-folder-note-title-then-table
 
-**Score:**
+In a flat life hub, Ian now writes an endpoint folder's note as its title followed directly by its table:
+no `## Decision question` heading saying only "None.", and no introduction above the table. What explains
+the folder goes in its `_rules.md` or on the folder note above it. A decision-question heading stays on
+folder notes that have subfolders to choose between
+([#5217](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5217),
+[#5215](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5215)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner who opens an endpoint folder sees its table at once, instead of scrolling past a heading that said nothing.
+
+**Score:** 2
 
 #### Pull Request
 
 Ian's manual: an endpoint folder note shows its table right under its title
-

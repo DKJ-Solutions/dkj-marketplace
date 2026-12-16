@@ -48,7 +48,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
   database's page, not a row. A branch's folder note deeper down (`Body/Body.md`) is a node as before.
 - With `-FlatRoot`, the endpoint folders of *A hub may declare the flat, question-driven shape* in Ian's
   manual (#4953, #4955). An **endpoint** is a folder under the flat root with no subfolder of its own:
-  its decision question is *None*, so it has no answers. Dot-folders are not read.
+  it has no answers, so it asks no decision question, and its folder note carries no heading for one
+  (#5215). Dot-folders are not read.
   - `endpoint-view: <folder>`: its folder note (`<folder>/<folder>.md`) is missing, or embeds no view
     named after the folder from a `.base` file (`![[<root>/<root>.base#<folder>]]`, outside fenced code).
   - `endpoint-snippet-missing: <folder>` (with `-EndpointSnippet`): an endpoint the snippet does not
