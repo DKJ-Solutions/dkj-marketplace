@@ -296,6 +296,14 @@ he decides where something belongs and keeps the whole navigable.
     **A folder note is not a row**: every read of the store skips the file directly in the store folder
     whose name is the folder's own, the `.base` excludes it (`file.basename != "<folder>"`), and no
     writer creates or moves a row to that name.
+  - **A new folder note carries `folder-note` in its `cssclasses`** (#5216, the owner's decision of
+    2026-12-16). Ian, and any skill that creates a folder note in a markdown-vault hub, adds the class
+    in the same write, and the hub's CSS snippet uses it to hide the property list on folder notes. A
+    folder note's properties (`Subtitle`, `Summary`, `cssclasses`) are read by views and tables, not by
+    someone reading the page, so the list at the top is noise there. The class has to be in the note's
+    own frontmatter: a folder-notes plugin marks a folder note only in the file explorer, never on the
+    note view, so CSS cannot tell a folder note apart without it, and one created without the class
+    shows the list again.
   - **A folder note over subfolders gets one heading per subfolder, in explorer order** (#4846). It
     holds for the folder note of a folder whose subfolders are each a database with its own `.base`,
     and for the folder note of a single database whose rows sit in subfolders. **A root container is
@@ -887,6 +895,23 @@ he decides where something belongs and keeps the whole navigable.
   body, newest first (#4379), or in the linked dossier where the hub's conventions say so, and a later
   addition goes there too, never into the property. A card has one free-text property and it shows on
   the board, so anything longer than a line makes the board unreadable.
+- **A task card's title and first body line are the instruction, not a subject description** (#5225).
+  Whoever writes a card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `task-phases`' yearly copy) writes
+  it as an order to the owner, not as a dossier entry:
+  1. **The title starts with the verb, as an infinitive**, and says what exactly to do: `Indienen
+     BTW-aangifte Q4 2026`, not `BTW-aangifte Q4 2026 indienen`, and never the bare noun `BTW-aangifte
+     Q4 2026`. Every row of the task list then begins with what to do. A recurring card keeps its period
+     (month, quarter, year) in the title after the verb, and `task-phases`' yearly copy keeps the
+     verb-first title and moves only the year.
+  2. **The body opens with one line `**Opdracht:**`** (in the hub's language): what to do precisely,
+     taken from the SMART S answer, or from the title where S is empty, followed by when it is done
+     (`Klaar als …`, from the SMART M answer or a source's "done when"). Where neither M nor a source
+     says when it is done, the line names the instruction alone: the done-condition is the owner's or a
+     source's, never the writer's (#4399). Context (where the document is, the source mail, the subject
+     link) follows below that line.
+  Why: measured in a consumer hub, cards were titled as nouns ("Payslip November 2026") with a body that
+  opened on context, so the instruction sat in an alias or in the SMART S field, where the owner does not
+  read it first.
 - **A task card carries a Type only where the hub's Tasks schema has one** (#5226). Whoever writes a
   card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `log-mental-block`, `task-phases`' yearly copy)
   reads from the Tasks schema whether the field exists and which values it allows, and writes a type

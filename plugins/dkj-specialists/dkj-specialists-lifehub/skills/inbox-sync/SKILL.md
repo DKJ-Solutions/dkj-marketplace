@@ -79,10 +79,16 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
 
 1. **A card with that Mail ID exists**: do nothing, whatever its state.
 2. **Otherwise create one card**:
-   - its **title** is the action, in the language the settings name;
+   - its **title** is the action, in the language the settings name, **starting with the verb as an
+     infinitive** (`Indienen BTW-aangifte Q4 2026`, never the mail's subject as a noun; *A task card's
+     title and first body line are the instruction*, Ian's manual, #5225);
    - its **short text property** holds one line: what the owner has to do, or the one fact needed to do
-     it (#4497). The facts and a source line `Bron: mail van <sender>, <date>` (in the settings' language)
-     with the thread's `viewUrl` go in the card's page body, in the vault the file body;
+     it (#4497);
+   - its **body opens with one line `**Opdracht:**`** (in the settings' language): what to do precisely,
+     and `Klaar als …` only where the mail states when it is done (#5225, #4399). Below that line come
+     the facts and a source line `Bron: mail van <sender>, <date>` (in the settings' language) with the
+     thread's `viewUrl`, in the card's page body, in the vault the file body. The mail's context never
+     opens the body;
    - its **deadline** only where the mail states a date. Otherwise it stays empty: a deadline is the
      mail's or the owner's, never this run's (#4399, both in
      [Ian's manual](../../manuals/specialist-04-03-manual.md));
