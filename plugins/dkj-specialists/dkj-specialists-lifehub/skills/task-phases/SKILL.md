@@ -100,10 +100,12 @@ recurring when it is yearly (the yearly box on, or the recurrence property holdi
 when its recurrence property holds a value the settings map an interval for (step 0, #5218). Its
 **interval** is +1 year for yearly and the mapped one otherwise. Any other card is left alone here.
 
-1. **Check that the copy does not exist yet**: an open card with the same title and the same recurrence
-   (the yearly box on, or the same recurrence value), or any card with the same title and the new
-   deadline. If either exists, do nothing.
-2. **Create the copy**: the same title, the same recurrence, the Dossier and the other properties of the
+1. **Check that the copy does not exist yet**: an open card with the copy's title (step 2) and the same
+   recurrence (the yearly box on, or the same recurrence value), or any card with the copy's title and
+   the new deadline. If either exists, do nothing.
+2. **Create the copy**: the same title, verb first as the original has it, with a year in it moved to
+   the new deadline's year and nothing else changed (*A task card's title and first body line are the
+   instruction*, Ian's manual, #5225), the same recurrence, the Dossier and the other properties of the
    original, **except** the done box (off), and the short text property, any completion or
    processing property (empty), and a property the Tasks schema no longer has, such as a task `Type`
    a hub dropped (not copied: *A task card carries a Type only where the hub's Tasks schema has one*,
@@ -121,8 +123,9 @@ when its recurrence property holds a value the settings map an interval for (ste
    It is counted from the original's deadline, never from the day the card was ticked off, and a
    copy whose deadline is already past is still just this one copy, never a run of them to catch up.
    Its phase comes from the table in step 2 (Verlopen, for a deadline already past). The page body of
-   the original is not copied:
-   its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern
+   the original is not copied: its facts belong to that occurrence. The copy's body is the one
+   `**Opdracht:**` line alone, from the copied SMART S and M answers, or from the title where S is
+   empty (#5225). In a vault the copy is a new file named by the settings' pattern
    from the title and the new date, and it lands directly in the Tasks folder, or in the folder the store's grouping selects for the copy's own
    (reset) state where the settings declare a grouping table (*A store may declare a grouping*, Ian's manual,
    #4803), or, where the Tasks settings declare a placement beside the first dossier, in the book folder of its year's book (a copy is always a chapter of a book, never directly under a container or beside a page outside the Dossiers store, #4913), or is not written (*A vault
