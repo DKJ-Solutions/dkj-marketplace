@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**16 / 16 minor entries** <!-- pending-tally -->
+**17 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5218-task-phases-recurrence-intervals · 20261216-222341Z
+
+A life hub's [`task-phases`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/task-phases/SKILL.md)
+now continues weekly, monthly and quarterly series too, not only yearly ones. Where the settings map a
+recurrence value to an interval (`Maandelijks` = +1 month, say), a finished card holding it gets one open
+copy at its next occurrence, with the same duplicate check and reset as the yearly copy. A value the
+settings map no interval for is left alone, as before, so a hub that adds nothing sees no change
+([#5218](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5218)).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A monthly or quarterly task in a vault hub no longer silently stops repeating once it is ticked off: one settings line per interval keeps the series going.
+
+**Score:** 3
+
+#### Pull Request
+
+task-phases: copy a finished card by its recurrence interval, not only yearly
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5224](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5224)
+
+---
 
 ### DEPLOY: docs/5214-folder-note-subtitle-only-where-shown · 20261216-221730Z
 
