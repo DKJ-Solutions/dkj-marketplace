@@ -153,7 +153,7 @@ delivery is over. After that it is *nothing lasting*.
    actually happened. **And it carries when it was written** in the received property (`Received at`
    by default; #4962, #4988, Ian's manual): the local time of writing in the same form, filled by the
    sweep itself, always filled, never in the event datetime and never left to the file's own creation time.
-   **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own
+   **It also fills the carrier property** where the store has one (#4985, #5194, Ian's manual), with its own
    skill name, `inbox-sweep`. **And the location property** (`Location` by default) with the Logbook
    subfolder's value (#4990, Ian's manual). **And, where the Logbook's schema names them, the action and
    event-source properties** (`Action` and `Event source` by default; #5192, Ian's manual), each with a
@@ -174,7 +174,7 @@ delivery is over. After that it is *nothing lasting*.
    **A new task card gets one Logbook entry in the same run**, where the hub keeps an updates store
    (#5090, *Creating a task card writes a Logbook entry*, Ian's manual, #4982, #4986): an action Update
    *task added: \<card title\>* in the settings' language, its event datetime and received property both
-   now (#4988), its subject the card in `About`, by its full path in a vault. It fills the origin
+   now (#4988), its subject the card in `About`, by its full path in a vault. It fills the carrier
    property, where the store has one, with this skill's name, `inbox-sweep`, never a session's (#4985),
    and the location property with the Logbook subfolder's value (#4990), and the action and event-source
    properties as above (#5192). It also adds the trail line to

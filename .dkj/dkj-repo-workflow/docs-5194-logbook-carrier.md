@@ -20,19 +20,32 @@
 
 ### PLAN
 
+Inbound #5194: a consumer hub renamed the Logbook field `Origin` to `Carrier`. Rename it in Ian's
+manual and the five skills that write Logbook notes; same values.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the origin rule becomes the carrier rule, with the event/arrival pairs and the old name
+- [x] Ian's manual: the event-source example reads `Claude`, the consumer's current value (#5192 follow-up)
+- [x] `inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `tasks-to-dossier` write the carrier property
 
 ### TEST
 
+- [x] No `origin` property reference left in `dkj-specialists-lifehub` outside the manual's note on the old name
+
 ### DEPLOY: docs/5194-logbook-carrier
 
-**Score:**
+The life hub's Logbook property that records what brought a log into the hub is now the carrier
+property (`Carrier` by default, formerly `Origin`), in Ian's manual and every skill that writes a
+Logbook note; the values are unchanged (#5194).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub still on `Origin` renames the property once and keeps its values; new logs then fill `Carrier`.
+
+**Score:** 2
 
 #### Pull Request
 
