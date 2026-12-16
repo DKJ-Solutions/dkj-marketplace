@@ -253,8 +253,14 @@ he decides where something belongs and keeps the whole navigable.
     phase change**: a phase run changes properties only. **A quest is placed as a note of its own on the
     plans side, linking its lemma-named subject page, and its goals as task cards in route order in the
     quest's `Tasks` list, each card's `Dossier` linking the subject page, with no `Quest` property and no
-    game fields** (Quinn's manual, #4958, #5057). Each skill says what it does under the shape,
+    game fields** (Quinn's manual, #4958, #5057). **Its `Type` is the story kind Quinn chose from the
+    Quests schema's ladder**, never `Quest` (#5204). Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
+  - **A core field must still tell the notes of a folder apart** (#5204, the owner's decision of
+    2026-12-16). A field the hub fills on every note (a core `Type`, say) carries no information in a
+    folder where every note would get the same value: the folder already says it. So for each folder
+    Ian either gives the field real values there, kept as a list in that folder's `_rules.md`, or
+    leaves it out of that folder's schema. Measured in a consumer hub: every quest carried `Type: Quest`.
   - **A folder with a single sub-folder is a signal for the owner, not a ban** (#5063, the owner's
     decision). A folder whose only content, besides its folder note, its `_rules.md` and its `.base`,
     is one sub-folder sorts nothing and makes every path below it one step longer. It is not always

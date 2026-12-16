@@ -20,19 +20,35 @@
 
 ### PLAN
 
+Inbound #5204: a flat-hub quest's `Type` is a story kind from the vault's Quests schema, chosen as a
+ladder, not the folder name; plus the general rule that a core field must discriminate within a folder.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Quinn's manual (04-35): flat-variant bullet *A quest's `Type` is its story kind*, pointing at the Quests schema for the list.
+- [x] Ian's manual (04-03): the quest-placement sentence names the story-kind `Type`; new bullet *A core field must still tell the notes of a folder apart*.
 
 ### TEST
 
+- [x] Docs only: no script or skill reads a quest's `Type`; the gates in `ship-pr` cover links and integrity.
+
 ### DEPLOY: feat/5204-quest-type-story-kind
 
-**Score:**
+In a flat life hub, a quest's `Type` is now its story kind, chosen top to bottom from the short list in
+the vault's Quests schema (`<Quests>/_rules.md`, first fit wins), never `Quest` on every quest. Ian's
+manual adds the general rule behind it: a core field filled on every note must still tell a folder's
+notes apart, or it is left out of that folder's schema
+([Quinn's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-35-manual.md),
+[Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md),
+[#5204](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5204)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner's quest list can now be sorted and filtered by what kind of story each quest is.
+
+**Score:** 2
 
 #### Pull Request
 
