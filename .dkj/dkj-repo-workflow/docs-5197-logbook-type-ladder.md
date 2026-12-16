@@ -22,17 +22,25 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *Every Update carries a `Type`, chosen top to bottom on a decision ladder* (#5197), the six rungs in the shared core's own words with the consumer's values as the example; the trail-line rule reads the kind from `Type` first
+- [x] The Logbook Stop hook prompt (`hooks/hooks.json`) fills Type by the ladder
+- [x] `tasks-to-dossier` (action), `log-mental-block` (observation), `inbox-sweep` (the ladder; a payslip or confirmation is a document) and `obsidian-issues-sweep` (closing is an action) name the Type they write
 
 ### TEST
 
+- [x] `hooks.json` still parses as JSON; the edits are prose only. The gates run in `ship-pr`.
+
 ### DEPLOY: docs/5197-logbook-type-ladder
 
-**Score:**
+Every Logbook note now carries a `Type`, chosen top to bottom on a decision ladder where the first yes wins: decision, conversation, document, action, state, observation, each the hub schema's own value. A finished task is an action, a moment an observation, a payslip or purchase a document. Ian's manual states the rule, and the Logbook Stop hook, `tasks-to-dossier`, `log-mental-block`, `inbox-sweep` and `obsidian-issues-sweep` fill it ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), [#5197](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5197)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner's log table no longer shows the same kind of log under different types, or a kind without one.
+
+**Score:** 2
 
 #### Pull Request
 

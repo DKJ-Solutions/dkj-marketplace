@@ -158,7 +158,8 @@ Name the specialist per issue.
 4. **Write the closing Logbook note** in the same step, where the hub keeps an updates store (#4975,
    *Opening a hub issue writes a Logbook note*, Ian's manual): an action Update whose event datetime (`Event date` by default) and received property (`Received at` by default) are both now, in the form Ian's manual gives (#4988), whose `About`
    links this issue with its id as the link text (#4986, #5052) and whose text names it with what was done. An issue
-   closed as *not planned* or *duplicate* gets one too, saying why. Every Logbook note this sweep
+   closed as *not planned* or *duplicate* gets one too, saying why. Its `Type` is the schema's value
+   for an action, as closing an issue always is (*Every Update carries a `Type`*, Ian's manual, #5197). Every Logbook note this sweep
    writes fills the origin property, where the store has one, with its own skill name,
    `obsidian-issues-sweep` (#4985, Ian's manual), and the location property, where the log folder's notes
    have one, with the Logbook subfolder's value (#4990, Ian's manual), and, where the Logbook's schema

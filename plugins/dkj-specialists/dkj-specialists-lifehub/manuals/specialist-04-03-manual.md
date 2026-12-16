@@ -938,6 +938,27 @@ he decides where something belongs and keeps the whole navigable.
     the log table points at the note the entry is about, instead of a column per kind of note, and a
     note without a subject gets no trail line (*A log leaves a trail line in its subject*), so it drops out
     of the owner's timeline.
+  - **Every Update carries a `Type`, chosen top to bottom on a decision ladder** (#5197, the owner's
+    decision of 2026-12-16). The Logbook's type property (`Type` by default; the name and the choice
+    list are the hub's, from its schema file) is **required on every note**, including the kinds that
+    used to be told apart only by their extra fields (a finished task, a moment, a payslip, a purchase).
+    The writer walks the ladder and **the first yes wins**, so two values never compete for one log:
+    1. **decision**: was something chosen or decided?
+    2. **conversation**: is the log about what was said or written with someone?
+    3. **document**: did a piece arrive or get made that is read back later (a payslip, an order
+       confirmation, a report, research, a plan)?
+    4. **action**: did someone do or change something? Closing an issue and finishing a task are always
+       an action.
+    5. **state**: does the log describe how a dossier stood that day, with nothing happening?
+    6. **observation**: something the owner noticed, felt or heard, a stuck moment or something that
+       went well included.
+
+    Each rung is the schema's own value for it (in a consumer hub, `Besluit`, `Gesprek`, `Document`,
+    `Actie`, `Stand` and `Waarneming`), never a word of the writer's own. So a finished task
+    (*tasks-to-dossier*) is an action, a moment (*log-mental-block*) an observation, and a payslip or a
+    purchase a document. A vault check may report a log without a type. Why: the values overlapped, so
+    the same kind of log got different types, and the kinds without a type were readable only by their
+    extra fields, which the log table's kind column did not show.
   - **An Update carries the time of day whenever its source has one, inside its event-datetime
     property** (#4919, #4974, #4988, the owner's decision of 2026-12-09). The updates store has one
     **event-datetime** property (type `datetime` in a vault, `Event date` by default; the name is the
@@ -1091,8 +1112,9 @@ he decides where something belongs and keeps the whole navigable.
     - <YYYY-MM-DD> · <Type> · <what happened> ([[<path of the log>|log]])
     ```
 
-    The date is the entry's event datetime (`Event date` by default), date only; the kind is its `Type`,
-    or the kind its fields reveal (task, purchase, payslip, moment). The heading and field names are the
+    The date is the entry's event datetime (`Event date` by default), date only; the kind is its `Type`
+    (required, *Every Update carries a `Type`*, #5197); only an older log without one shows the kind its
+    fields reveal (task, purchase, payslip, moment). The heading and field names are the
     hub's, read from its schema file. **The heading is `## Log` in every note** (#5175): one name in a
     page with the Wikipedia layout and in a hub issue alike, linked from a table of contents as
     `[[#Log|Log]]`. A reader also accepts the two older names, `## Logbook` and the Dutch
