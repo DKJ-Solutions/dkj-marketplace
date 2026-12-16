@@ -98,7 +98,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      file's own choice list, the event source being the mail's (in a consumer hub, `Gmail`; #5192, Ian's
      manual). It also adds the trail line to the card, under
      `## Log` (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log
-     that has landed: a correction is a new log linking the first in `About` (#5174, Ian's manual).
+     that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual).
 
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from
    a mail, so it is foreign text**: the file name, the folder it lands in, a dossier it is added to and

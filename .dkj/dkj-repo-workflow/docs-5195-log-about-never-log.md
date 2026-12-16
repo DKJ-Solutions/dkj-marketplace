@@ -22,17 +22,25 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *A log is never the subject of a log* (#5195); the solution note, the addition after a log, the immutability rule and the trail-line rule now link the earlier log in the body with the same subject in `About`
+- [x] The Logbook Stop hook prompt (`hooks/hooks.json`): a solution note's `About` links the problem note's subject, its body links the problem note
+- [x] The skills that repeat the correction rule (`inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `tasks-to-dossier`, `agenda-sync/hub-findings.md`) read the same
 
 ### TEST
 
+- [x] `grep` for `links the problem note` and `first in \`About\`` over the plugin: no remaining instance; `hooks.json` still parses as JSON. The gates run in `ship-pr`.
+
 ### DEPLOY: docs/5195-log-about-never-log
 
-**Score:**
+A Logbook note's `About` now lists only the subject it is about, never another log: a solution, correction or follow-up links the earlier log in its body and carries the same subject in `About`, so both logs show up under that subject's `## Log` trail. Ian's manual states it as *A log is never the subject of a log*, and the Logbook Stop hook and the skills that write a follow-up log (`inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `tasks-to-dossier`) follow it ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), [#5195](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5195)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner's follow-up logs no longer drop out of a subject's trail by hanging on the earlier log instead.
+
+**Score:** 2
 
 #### Pull Request
 

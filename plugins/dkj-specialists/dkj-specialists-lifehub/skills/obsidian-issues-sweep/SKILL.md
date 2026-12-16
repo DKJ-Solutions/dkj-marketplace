@@ -167,7 +167,7 @@ Name the specialist per issue.
    a cleanup), and the event source is where the work took place (#5192, Ian's manual). **It also adds the trail line
    under `## Log` at the end of this issue's note**, in the same step (*A log leaves a trail line in
    its subject*, Ian's manual, #5006). It never changes a log that has landed: a correction is a new log
-   linking the first in `About` (#5174, Ian's manual).
+   linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual).
 
 **A new problem found while fixing is filed as its own issue** (search first, closed issues included),
 not folded into the issue at hand: one problem per issue, the same bar as #4566's filing rule. In the
