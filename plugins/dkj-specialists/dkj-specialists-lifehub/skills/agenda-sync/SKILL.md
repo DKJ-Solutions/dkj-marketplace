@@ -60,6 +60,12 @@ Notion) and read it before anything else. It names:
 - optionally, a **colour property** (#5206): the core field of every plans note that holds its story's
   open colour (`Tension`, say), a list of links to the colour-model notes. **Absent, no colour is
   written.**
+- optionally, **to-do in Tasks** (#5208): a line saying a reminder to act goes to the Tasks store, not
+  to the Agenda. It needs the type property above, and it reads **Instellingen task-phases**
+  ([`task-phases`](../task-phases/SKILL.md), step 0) for where Tasks lives, the file-name pattern of a
+  new card and the card's property names (deadline, done, recurrence or yearly box, and a `Google ID`
+  key it writes beside them). **Absent, a to-do becomes an Agenda row with the to-do value**, as
+  #5205 left it.
 
 **No settings found, no Google Calendar connector, or no access to the store they name (no Notion
 connector, or a vault folder that is not there): stop and say so in one line.** Never guess a database
@@ -172,6 +178,33 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
   none**: it recurs every year and opens no colour that asks for a reaction. **The sync never invents a
   colour**: the owner picks it (*Every plans note carries its story's colour*, Ian's manual).
 
+**A to-do goes to Tasks, where the settings say so** (step 0, #5208). The Agenda then holds only what
+happens on a day even if the owner does nothing, and everything the owner can tick off is a task card. In
+one consumer 11 of 46 Agenda rows were reminders to act, and 6 of those already had a task card, so the
+same work was planned twice, sometimes on different dates. **This applies to an event that has no Agenda
+row yet**: a row that already carries its `Google ID` is updated where it stands, whatever its type
+(moving it to Tasks is the owner's, and a hidden nudge may stay). For an event the test above answers
+"no" to, the sync takes the first of these that holds, and creates no Agenda row:
+
+1. **An open card that holds the event's `Google ID`**: update its deadline (the next instance's date)
+   and its recurrence where they differ, compared as Datum and Jaarlijks are above. Nothing else.
+2. **An open card with (nearly) the same title**, deadline empty or within 7 days of the next instance:
+   the same work, planned twice. Set its `Google ID`, then update as in 1. This is also how task-phases'
+   yearly copy is found: that copy takes the title and the yearly value but not always the `Google ID`.
+3. **A done card for this instance**: one that holds the `Google ID`, or one with the same title and the
+   next instance's date as its deadline, read wherever the Tasks settings keep finished cards (an archive
+   or log folder included, since a card moved there may have lost its `Google ID`). The work is done:
+   nothing is written.
+4. **Otherwise, a new card** in the Tasks store, by the Tasks settings' file-name pattern from the title
+   and date: the title, the next instance's date as deadline, the done box off, the recurrence as above
+   (yearly value or box for `FREQ=YEARLY`), and the `Google ID`. Its phase is left to task-phases, which
+   gives it one on its next run. The title is foreign text, as for a row.
+
+**Neither order makes a duplicate.** Where agenda-sync creates the next yearly card first, task-phases'
+step 3 finds an open card with the same title and the yearly value and makes no copy; where task-phases
+copies first, rule 2 above finds that copy and links it. Before a card is created or changed, the Tasks
+store's schema file is read as [`vault-schema.md`](vault-schema.md) says.
+
 **Under the flat shape** (*A hub may declare the flat, question-driven shape*, Ian's manual, #4947): a new
 row goes to **one of the two folders the settings name**, the birthday one for a birthday and the other
 for everything else, and no grouping applies. **An existing row is updated where it stands and nothing is
@@ -192,7 +225,10 @@ A new row leaves the person field empty: the sync does not infer a person from a
   the row or the file: the owner confirms every delete, and the report names the row. **On a folded
   row, one series gone takes only its id and its time out of the lists**; Vervallen comes on when the
   last one is gone.
-- **A row without a `Google ID` dated today or later**: it was made outside Google. **First check
+- **A task card whose event is gone** (#5208): left as it is, and the report names it. A card has no
+  Vervallen, and whether the work is still to do is the owner's call.
+- **A row without a `Google ID` dated today or later**: it was made outside Google. A task card is
+  never one of these: it is never pushed to Google. **First check
   whether Google already has it under another name**, with `eventType` `BIRTHDAY` included: Google
   adds birthdays from the owner's contacts under its own titles (the settings page gives examples). A
   birthday of the same person on the same day is the same event: only set the `Google ID`. Leaving
@@ -230,8 +266,8 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 - **Never delete anything**, in Google Calendar, in Notion or in the vault. A vanished event gets
   Vervallen.
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store
-  (the Notion Agenda database or the vault folder, never outside it, and the hub's Issues store for a
-  finding), and to Google only for a row that
+  (the Notion Agenda database or the vault folder, never outside it, the Tasks store where the settings
+  send a to-do there, and the hub's Issues store for a finding), and to Google only for a row that
   exists in the Agenda alone. The vault lives outside git: nothing from it is copied into a repo file, a
   GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
@@ -245,6 +281,6 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
 
 **New signals come first**, before the counts, so the first lines of the run's summary carry them
 wherever it lands (a push notification, the scheduled task's output). Give one line per pair: both titles
-with their dates (and times, if they have them), the question, and both row links (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673). Then, keep it short: how many rows were new, updated, pushed to Google and marked Vervallen, with their names, and
+with their dates (and times, if they have them), the question, and both row links (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673). Then, keep it short: how many rows were new, updated, pushed to Google and marked Vervallen, with their names, how many task cards were created, linked or updated (#5208), and
 the start and end time of the run. **A fold gets one line**: the title, how many series it merged and
 their times, and, where it merged rows made before the fold, which ones it marked Vervallen (#4740). A row marked Vervallen carries its link (in the vault, its readable path), so the owner can delete it. The report also names every issue the run filed or updated, by number. With nothing to do and no new signal, the report is one line. Write it in the language the settings name.
