@@ -296,6 +296,14 @@ he decides where something belongs and keeps the whole navigable.
     **A folder note is not a row**: every read of the store skips the file directly in the store folder
     whose name is the folder's own, the `.base` excludes it (`file.basename != "<folder>"`), and no
     writer creates or moves a row to that name.
+  - **A new folder note carries `folder-note` in its `cssclasses`** (#5216, the owner's decision of
+    2026-12-16). Ian, and any skill that creates a folder note in a markdown-vault hub, adds the class
+    in the same write, and the hub's CSS snippet uses it to hide the property list on folder notes. A
+    folder note's properties (`Subtitle`, `Summary`, `cssclasses`) are read by views and tables, not by
+    someone reading the page, so the list at the top is noise there. The class has to be in the note's
+    own frontmatter: a folder-notes plugin marks a folder note only in the file explorer, never on the
+    note view, so CSS cannot tell a folder note apart without it, and one created without the class
+    shows the list again.
   - **A folder note over subfolders gets one heading per subfolder, in explorer order** (#4846). It
     holds for the folder note of a folder whose subfolders are each a database with its own `.base`,
     and for the folder note of a single database whose rows sit in subfolders. **A root container is
