@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**14 / 14 minor entries** <!-- pending-tally -->
+**15 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5217-endpoint-folder-note-title-then-table · 20261216-221045Z
+
+In a flat life hub, Ian now writes an endpoint folder's note as its title followed directly by its table:
+no `## Decision question` heading saying only "None.", and no introduction above the table. What explains
+the folder goes in its `_rules.md` or on the folder note above it. A decision-question heading stays on
+folder notes that have subfolders to choose between
+([#5217](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5217),
+[#5215](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5215)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who opens an endpoint folder sees its table at once, instead of scrolling past a heading that said nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: an endpoint folder note shows its table right under its title
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5221](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5221)
+
+---
 
 ### DEPLOY: docs/5213-base-table-pages-wide · 20261216-215932Z
 
