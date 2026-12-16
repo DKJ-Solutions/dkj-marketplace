@@ -20,21 +20,33 @@
 
 ### PLAN
 
+Inbound #5192: a consumer life hub's Logbook schema gained `Action` and `Event source`. The writers of
+Logbook notes fill both from the schema's own choice lists. The follow-up comment (Origin says *how*,
+a skill writes its own name) already held in Ian's manual; only its heading said *who*.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet, *An Update names its action and its event source*, beside origin and location; the origin bullet's heading now says *how it was written*.
+- [x] `inbox-sweep`, `inbox-sync`, `obsidian-issues-sweep`, `tasks-to-dossier` and `log-mental-block` fill both properties where the schema names them, from its choice list, and leave one empty where no value fits.
 
 ### TEST
 
+- [x] Doc-only change; the gates run in `ship-pr`. `vault-check` already checks choice lists from the schema, so no script changes.
+
 ### DEPLOY: docs/5192-logbook-action-event-source
 
-**Score:**
+The life hub's Logbook writers (Ian, `inbox-sweep`, `inbox-sync`, `obsidian-issues-sweep`,
+`tasks-to-dossier`, `log-mental-block`) now fill the `Action` and `Event source` properties where a
+hub's Logbook schema names them, each from that schema's own choice list (#5192).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner who added the two fields sees them filled in every new log a skill writes, instead of empty.
+
+**Score:** 3
 
 #### Pull Request
 
 Logbook notes carry Action and Event source
-

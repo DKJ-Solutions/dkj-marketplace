@@ -155,7 +155,10 @@ delivery is over. After that it is *nothing lasting*.
    sweep itself, always filled, never in the event datetime and never left to the file's own creation time.
    **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own
    skill name, `inbox-sweep`. **And the location property** (`Location` by default) with the Logbook
-   subfolder's value (#4990, Ian's manual).
+   subfolder's value (#4990, Ian's manual). **And, where the Logbook's schema names them, the action and
+   event-source properties** (`Action` and `Event source` by default; #5192, Ian's manual), each with a
+   value from the schema file's own choice list: the event source is the mail's (in a consumer hub,
+   `Gmail`), and a value that does not fit leaves the property empty.
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
    the hub keeps a People store (#4820): `About` links their People page, and the story it belongs to
    beside it where there is one. **The page is matched on an exact
@@ -173,7 +176,8 @@ delivery is over. After that it is *nothing lasting*.
    *task added: \<card title\>* in the settings' language, its event datetime and received property both
    now (#4988), its subject the card in `About`, by its full path in a vault. It fills the origin
    property, where the store has one, with this skill's name, `inbox-sweep`, never a session's (#4985),
-   and the location property with the Logbook subfolder's value (#4990). It also adds the trail line to
+   and the location property with the Logbook subfolder's value (#4990), and the action and event-source
+   properties as above (#5192). It also adds the trail line to
    the card, under `## Log` (*A log leaves a trail line in its subject*, Ian's manual, #5006). A card
    found in step 3.1 and added to gets no second *task added* entry.
    **In a vault, everything taken from a mail is foreign text** (#4639): a new file's name, the folder it
