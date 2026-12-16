@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**19 / 19 minor entries** <!-- pending-tally -->
+**20 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5225-task-card-title-is-instruction · 20261216-231531Z
+
+A life hub's task card now reads as an instruction (#5225): its title starts with the verb as an
+infinitive (`Indienen BTW-aangifte Q4 2026`), and its body opens with one `**Opdracht:**` line saying
+what to do and, where known, when it is done, with the context below. Ian's manual carries the rule,
+`inbox-sync` writes cards that way, and `task-phases`' yearly copy keeps the verb-first title and moves
+only the year.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A life hub's owner sees every new task row begin with what to do, and a card written from mail opens
+on the instruction instead of the mail's context.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: a task card's title starts with the verb and its body opens with the instruction
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5227](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5227)
+
+---
 
 ### DEPLOY: docs/5216-folder-note-cssclass · 20261216-225903Z
 
