@@ -126,9 +126,9 @@ Send every message below in the language the settings page names.
      name, `log-mental-block` (#4985, Ian's manual);
    - a **location**, where the log folder's notes have a location property (`Location` by default): the
      Logbook subfolder's value (#4990, Ian's manual);
-   - an **action** and an **event source**, where the Logbook's schema names those properties (`Action`
-     and `Event source` by default): each a value from the schema file's own choice list, or empty where
-     none fits (#5192, Ian's manual);
+   - an **event source**, where the Logbook's schema names that property (`Event source` by
+     default): a value from the schema file's own choice list, or empty where none fits (#5192, #5196,
+     Ian's manual);
    - the row's page body, the chapter, with these headings:
      - **Context**: day and time, what the Agenda held yesterday, today and tomorrow, and how many days
        since the previous moment;
