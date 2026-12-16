@@ -839,8 +839,9 @@ he decides where something belongs and keeps the whole navigable.
 - **A task card's Deadline and SMART answers come from the owner or a source, never from the writer**
   (#4399). Whoever creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`) fills the
   deadline only with a date the owner gave or a source states (a mail, a letter, an official date), and
-  the SMART fields only with answers the owner or that source supplies. (`task-phases`' yearly copy takes
-  the original's deadline one year on: the owner set that occurrence by ticking the yearly box.) Where none does, the field stays
+  the SMART fields only with answers the owner or that source supplies. (`task-phases`' recurring copy takes
+  the original's deadline one interval on: the owner set that occurrence by marking the card recurring,
+  #5218.) Where none does, the field stays
   empty: a derived deadline puts a card in the overdue column the owner never set, and a generic answer
   ("Yes.") reads as filled while it says nothing. A later step that wants them filled asks the owner.
 - **Creating a task card writes a Logbook entry** (#4982). Where the hub keeps an updates store, whoever
