@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**12 / 12 minor entries** <!-- pending-tally -->
+**13 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5210-optional-wie-column · 20261216-215237Z
+
+`agenda-sync` and `agenda` let a life hub drop the Wie column (#5210). A hub whose Agenda links the
+person in the person field (#4820) can say in **Instellingen agenda-sync** that it keeps no Wie: the
+sync then writes none, and `agenda` treats a row with an empty person field as the owner's instead of
+looking it up by Wie. Without that line nothing changes.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub that already dropped Wie and bridged it in its own settings can remove that bridge once it takes
+this release.
+
+**Score:** 2
+
+#### Pull Request
+
+agenda-sync, agenda: let a hub drop the Wie column once the person field carries it
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5219](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5219)
+
+---
 
 ### DEPLOY: feat/5208-agenda-sync-todo-to-tasks · 20261216-195804Z
 
