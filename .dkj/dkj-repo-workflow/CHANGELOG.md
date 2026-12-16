@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**15 / 15 minor entries** <!-- pending-tally -->
+**16 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5214-folder-note-subtitle-only-where-shown · 20261216-221730Z
+
+Ian's manual: a folder note carries `Subtitle` and `Summary` only where something shows them (#5214),
+a column in a `.base` view or the folder's `##` heading on the page above. A folder note nobody's view
+reads, such as the task and event folders of a plans area, gets neither, so no Summary goes stale
+unseen.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub can drop the two fields from folder notes no view shows, and Ian stops writing them there.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a folder note carries Subtitle and Summary only where something shows them
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5223](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5223)
+
+---
 
 ### DEPLOY: docs/5217-endpoint-folder-note-title-then-table · 20261216-221045Z
 
