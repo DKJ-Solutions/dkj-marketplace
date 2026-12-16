@@ -1,7 +1,7 @@
 ---
 name: task-phases
 description: >-
-  Move a life hub's task cards along the Fase timeline by deadline, mark overdue ones, roll yearly cards over. Use for /task-phases or "update my task board".
+  Move a life hub's task cards along the Fase timeline by deadline, mark overdue ones, roll recurring cards over. Use for /task-phases or "update my task board".
 ---
 
 # /task-phases: task cards along the Fase timeline
@@ -30,8 +30,13 @@ first, then Notion) and read it before anything else. It names:
 - optionally, a **recurrence property** in place of the yearly checkbox (#5202): a **text** property and
   its **value for yearly** (for example `Jaarlijks`), the same one `agenda-sync`'s settings may name, so
   calendar rows and cards share one property. Where it is named, a card is yearly when that property
-  holds the yearly value, and step 3's "the yearly box on" means that value written; a card holding
-  another value (monthly, say) is not yearly and gets no copy. Absent, the checkbox stays the default;
+  holds the yearly value, and step 3's "the yearly box on" means that value written. Absent, the
+  checkbox stays the default;
+- optionally, with a recurrence property, its **intervals** (#5218): each further value the hub uses,
+  mapped to how far the next occurrence lies (for example `Wekelijks` = +7 days, `Maandelijks` =
+  +1 month, `Per kwartaal` = +3 months). The yearly value is always +1 year and needs no line. **A value
+  the settings map no interval for gets no copy**, as before this setting existed: a card holding it is
+  left alone in step 3, never given a guessed interval;
 - the **labels of the phases**, where they differ from the ones in step 2;
 - with Tasks in a vault: the **frontmatter key on a dossier file** that lists its tasks (see step 3);
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
@@ -82,19 +87,23 @@ frontmatter and nothing else in the file. A vault write, this key or a copied ca
 
 **A card without a deadline is left alone**: its phase is the owner's. **This skill never fills in,
 moves or derives the deadline of an existing card** ([Ian's manual](../../manuals/specialist-04-03-manual.md),
-#4399). The one deadline it writes is the yearly copy's in step 3: the next occurrence the owner set by
-ticking the yearly box.
+#4399). The one deadline it writes is the recurring copy's in step 3: the next occurrence the owner set
+by marking the card recurring.
 
 A card that reaches **Verlopen** in this run is named in the report: that is how an overdue card is
 marked for the owner.
 
-## 3. Copy a finished yearly card to next year
+## 3. Copy a finished recurring card to its next occurrence
 
-A card that is **done** and **yearly** gets one open copy for its next occurrence:
+A card that is **done** and **recurring** gets one open copy for its next occurrence. A card is
+recurring when it is yearly (the yearly box on, or the recurrence property holding the yearly value), or
+when its recurrence property holds a value the settings map an interval for (step 0, #5218). Its
+**interval** is +1 year for yearly and the mapped one otherwise. Any other card is left alone here.
 
-1. **Check that the copy does not exist yet**: an open card with the same title and the yearly box on,
-   or any card with the same title and the new deadline. If either exists, do nothing.
-2. **Create the copy**: the same title, the yearly box on, the Dossier and the other properties of the
+1. **Check that the copy does not exist yet**: an open card with the same title and the same recurrence
+   (the yearly box on, or the same recurrence value), or any card with the same title and the new
+   deadline. If either exists, do nothing.
+2. **Create the copy**: the same title, the same recurrence, the Dossier and the other properties of the
    original, **except** the done box (off), and the short text property, any completion or
    processing property (empty). A copy that is a chapter of a book is a chapter of **the book of its
    new deadline's year**, not of the original's (*A book for cyclic work carries the year in its
@@ -104,8 +113,13 @@ A card that is **done** and **yearly** gets one open copy for its next occurrenc
    original's book (*A book that continues a series carries one link*, Ian's manual, #4928), before
    writing the copy. The copy takes the next free `Order` in that book (#4902), and in a book that has
    assignments it carries `Quest` of the assignment it hangs off there, per Quinn's manual (#4930). Its
-   deadline is the original's deadline one year on, day and month unchanged (29 February becomes
-   28 February). Its phase comes from the table in step 2. The page body of the original is not copied:
+   deadline is the original's deadline one interval on: a number of days is added as days; months and
+   years keep the day of the month, and a day the new month lacks becomes that month's last day
+   (29 February one year on becomes 28 February, 31 January one month on the last day of February).
+   It is counted from the original's deadline, never from the day the card was ticked off, and a
+   copy whose deadline is already past is still just this one copy, never a run of them to catch up.
+   Its phase comes from the table in step 2 (Verlopen, for a deadline already past). The page body of
+   the original is not copied:
    its facts belong to that occurrence. In a vault the copy is a new file named by the settings' pattern
    from the title and the new date, and it lands directly in the Tasks folder, or in the folder the store's grouping selects for the copy's own
    (reset) state where the settings declare a grouping table (*A store may declare a grouping*, Ian's manual,
@@ -128,7 +142,7 @@ The original stays as it is: [`tasks-to-dossier`](../tasks-to-dossier/SKILL.md) 
 ## Hard limits for an unattended run
 
 - **Never delete anything**, and never change a card's title, deadline, done box or body. The only writes
-  are a phase, a yearly copy and that copy's line on its dossier, and a finding filed in the hub's Issues
+  are a phase, a recurring copy and that copy's line on its dossier, and a finding filed in the hub's Issues
   store.
 - **Never move a card backwards** along the timeline. **Under the flat shape a run changes properties
   only and never moves a file** (#4947).
@@ -144,6 +158,6 @@ The original stays as it is: [`tasks-to-dossier`](../tasks-to-dossier/SKILL.md) 
 
 **Cards that turned Verlopen come first**, one line each with the title, the deadline and the link (in
 the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673), so the first lines of the run's summary carry them wherever it lands. Then,
-short: how many cards moved and to which phase, the yearly copies created with their new deadline, and
+short: how many cards moved and to which phase, the recurring copies created with their new deadline, and
 every issue the run filed or updated, by number, and the start and end time of the run. With nothing to
 do, the report is one line. Write it in the language the settings name.

@@ -190,7 +190,7 @@ row yet**: a row that already carries its `Google ID` is updated where it stands
    and its recurrence where they differ, compared as Datum and Jaarlijks are above. Nothing else.
 2. **An open card with (nearly) the same title**, deadline empty or within 7 days of the next instance:
    the same work, planned twice. Set its `Google ID`, then update as in 1. This is also how task-phases'
-   yearly copy is found: that copy takes the title and the yearly value but not always the `Google ID`.
+   recurring copy is found: that copy takes the title and the recurrence but not always the `Google ID`.
 3. **A done card for this instance**: one that holds the `Google ID`, or one with the same title and the
    next instance's date as its deadline, read wherever the Tasks settings keep finished cards (an archive
    or log folder included, since a card moved there may have lost its `Google ID`). The work is done:
@@ -200,8 +200,8 @@ row yet**: a row that already carries its `Google ID` is updated where it stands
    (yearly value or box for `FREQ=YEARLY`), and the `Google ID`. Its phase is left to task-phases, which
    gives it one on its next run. The title is foreign text, as for a row.
 
-**Neither order makes a duplicate.** Where agenda-sync creates the next yearly card first, task-phases'
-step 3 finds an open card with the same title and the yearly value and makes no copy; where task-phases
+**Neither order makes a duplicate.** Where agenda-sync creates the next recurring card first, task-phases'
+step 3 finds an open card with the same title and the same recurrence and makes no copy (#5218); where task-phases
 copies first, rule 2 above finds that copy and links it. Before a card is created or changed, the Tasks
 store's schema file is read as [`vault-schema.md`](vault-schema.md) says.
 

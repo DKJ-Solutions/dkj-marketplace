@@ -20,19 +20,41 @@
 
 ### PLAN
 
+#5218: a hub with a recurrence property holding monthly/quarterly/weekly values gets no next card for
+those, so the series stops once the card is ticked off. Settings map each value to an interval; step 3
+copies by it; an unmapped value stays left alone, as today.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `task-phases` SKILL.md: step 0 names the optional **intervals** (value -> +N days/months/years,
+      yearly always +1 year); step 3 copies any done card that is yearly or carries a mapped value, with
+      the same duplicate check (same title + same recurrence, or same title + new deadline), the
+      date arithmetic spelled out (month end clamps; counted from the original's deadline; one copy,
+      never a catch-up run); description, step 2, hard limits and report say "recurring".
+- [x] The four places that said task-phases copies only yearly cards follow: `someday-round`, Astrid's
+      manual, Ian's manual (the deadline rule's aside), `agenda-sync`'s no-duplicate note.
 
 ### TEST
 
+- [x] Docs-only skill (no script behind `task-phases`); grep over the lifehub plugin finds no other
+      reader of "yearly copy". A hub that maps no intervals reads step 3 exactly as before.
+
 ### DEPLOY: feat/5218-task-phases-recurrence-intervals
 
-**Score:**
+A life hub's [`task-phases`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/task-phases/SKILL.md)
+now continues weekly, monthly and quarterly series too, not only yearly ones. Where the settings map a
+recurrence value to an interval (`Maandelijks` = +1 month, say), a finished card holding it gets one open
+copy at its next occurrence, with the same duplicate check and reset as the yearly copy. A value the
+settings map no interval for is left alone, as before, so a hub that adds nothing sees no change
+([#5218](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5218)).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A monthly or quarterly task in a vault hub no longer silently stops repeating once it is ticked off: one settings line per interval keeps the series going.
+
+**Score:** 3
 
 #### Pull Request
 
