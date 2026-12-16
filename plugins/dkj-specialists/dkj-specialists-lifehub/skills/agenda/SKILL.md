@@ -34,7 +34,9 @@ skipped, said in one line.
 [Ian's manual](../../manuals/specialist-04-03-manual.md), #4819), the person a row is about is the
 **People page that field links**, not a dossier found by name: steps 2 and 3 follow that link, whether
 or not the People store itself is named. Without the field, or on a row whose person field is empty,
-the person is looked up by `Wie` as before.
+the person is looked up by `Wie` as before. **Where `agenda-sync`'s settings say the hub has no Wie**
+(its step 0, #5210), a row whose person field is empty is about the **owner** the settings name: there is
+no `Wie` to look up, and the Wie lookups below fall away.
 
 **The Agenda lives in a Notion database or in a markdown vault folder** (one file per row, the columns
 as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings found, or no access to the
@@ -100,7 +102,7 @@ back at once, without asking first:
   a new file named by `agenda-sync`'s file-name pattern, following
   *A vault write stays in its folder, and foreign text stays one value* in
   [Ian's manual](../../manuals/specialist-04-03-manual.md), #4639), with Wat,
-  Datum, Jaarlijks, Wie and where known Vooraf (dagen), Dossier, the person field and Notitie. A row with a time or a
+  Datum, Jaarlijks, Wie (where the hub has one) and where known Vooraf (dagen), Dossier, the person field and Notitie. A row with a time or a
   place belongs in Google Calendar first; that is `agenda-sync`'s, so say so rather than writing both.
 - **A present idea, or what was given:** in that row's `Notitie`, or on the person's page (the People
   page the person field links, #4820; otherwise their dossier), at the top of the heading it belongs to
