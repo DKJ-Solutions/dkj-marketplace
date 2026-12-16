@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**18 / 18 minor entries** <!-- pending-tally -->
+**19 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5216-folder-note-cssclass · 20261216-225903Z
+
+Ian's manual in [`dkj-specialists-lifehub`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md)
+now says that **a new folder note carries `folder-note` in its `cssclasses`**, written by Ian or any skill
+that creates one, so the hub's CSS snippet can hide the property list there. A folder-notes plugin marks a
+folder note only in the file explorer, so without the class in its own frontmatter the note shows the list
+again ([#5216](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5216)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner's new folder notes open on their content, without a property list at the top.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a new folder note carries cssclasses: folder-note
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5230](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5230)
+
+---
 
 ### DEPLOY: fix/5226-task-card-type-only-where-schema-has-it · 20261216-223740Z
 
