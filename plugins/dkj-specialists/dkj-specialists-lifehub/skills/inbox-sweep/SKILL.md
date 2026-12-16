@@ -131,6 +131,9 @@ delivery is over. After that it is *nothing lasting*.
    with the thread's `viewUrl`. Attachments are not copied; name them in the source line. Where a
    source line lists several mails, the newest comes first. A fact from a mail goes into its dossier
    (or the hub's updates store) on its own: no task card has to exist first (#4468, Ian's manual).
+   **Every Update carries a `Type`**, the first yes on the ladder in Ian's manual (decision, conversation,
+   document, action, state, observation; #5197), from the schema's own choice list: a payslip, an order
+   confirmation or another piece read back later is a document.
    An Update's `About` links the **story** it belongs to, never a ledger row or a folder where the
    thing itself is kept (a payslip, a contract), so the trail line lands on that story (#4920, #5006, *A log leaves a trail line in its subject*,
    Ian's manual). **Writing the Update also writes that line** under `## Log` in every note of `About`.

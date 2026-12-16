@@ -114,6 +114,8 @@ Send every message below in the language the settings page names.
    - *Story* (#4929), only when the owner names the story the moment belongs to: a link to that story's
      page in Motivation. Never guessed from the context, and left absent otherwise, because a stuck moment
      does not always belong to one story;
+   - a **type**, where the row sits in a Logbook (an updates store): the schema's value for an observation
+     (*Every Update carries a `Type`*, Ian's manual, #5197), required like the subject;
    - a **subject**, where the row sits in a Logbook (an updates store): the `About` field (required, never empty) links the main
      dossier, so the note is never subject-less (#4980, #4986, *Every Update
      names its subject in `About`*, Ian's manual), and the skill adds one trail line under `## Log` in
