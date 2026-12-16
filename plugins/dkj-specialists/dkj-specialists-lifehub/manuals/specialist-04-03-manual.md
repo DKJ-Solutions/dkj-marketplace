@@ -219,9 +219,16 @@ he decides where something belongs and keeps the whole navigable.
     holds only subfolders needs no `_rules.md`, having no notes to describe. The views live in **one
     `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
     folder notes embed. **An endpoint folder shows its notes as a view and is collapsed in the
-    explorer** (#4953). An endpoint is a folder whose decision question is *None*: notes land there
-    directly. Its folder note shows, under the decision question, the view of the shared `.base` named
-    after the folder (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note. One CSS snippet
+    explorer** (#4953). An endpoint is a folder with no subfolders, so it asks no decision question:
+    notes land there directly. **Its folder note shows, right under its h1, the view of the shared `.base`
+    named after the folder** (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note, and
+    **nothing stands between the h1 and that table** (#5217): no decision-question heading (#5215, which
+    on an endpoint could only say "None."), no introduction. The owner opens an endpoint to read its
+    table, and text above it pushes the table down. What explains the folder goes in its `_rules.md`, or
+    under that folder's `##` heading on the folder note above it, read once when deciding where something
+    belongs. A decision-question heading appears only on a folder note that has answers to choose
+    between. Whether a folder is an endpoint follows from its structure, never from a heading, and that
+    is how `vault-check` detects one. One CSS snippet
     lists the endpoint paths and hides their children in the file explorer
     (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
     and **a new endpoint folder is added to that snippet in the same turn as its view**. The hub's
