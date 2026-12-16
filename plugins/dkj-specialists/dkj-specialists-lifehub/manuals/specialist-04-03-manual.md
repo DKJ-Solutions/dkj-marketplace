@@ -813,7 +813,7 @@ he decides where something belongs and keeps the whole navigable.
   creates a card in the hub's task store (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, any skill that
   turns a finding into a card) also writes one action Update for that event in the same step: titled
   *task added: \<card title\>* in the hub's own language, its event datetime the moment the card was created,
-  with its received and origin properties filled (the Update rules below), and its subject the card itself in
+  with its received and carrier properties filled (the Update rules below), and its subject the card itself in
   `About` (#4986), by its full path in a vault, and a trail line in the card (*A log leaves a trail line
   in its subject*, #5006). When `tasks-to-dossier` later moves the card, it moves
   through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
@@ -827,7 +827,8 @@ he decides where something belongs and keeps the whole navigable.
   and each of those notes gets its trail line (*A log leaves a trail line in its subject*). **One log
   per piece of work**, written once that piece of work is finished in the turn, so the edits within it
   do not each get a log; an addition after the log has landed is a new log that links the first in
-  `About` (*A log is immutable once it lands*, #5174). Why: measured in a consumer
+  its body, with the same subject in `About` (*A log is immutable once it lands*, #5174; *A log is never
+  the subject of a log*, #5195). Why: measured in a consumer
   hub, a chain analyst → Ian → Onyx placed an analysis in a log and in one dossier's history and wrote
   no log of its own, and the owner had to ask whether the placement was logged at all.
 - **An analysis of a log also lands in its subject** (#5088). When a specialist analyses a Logbook entry
@@ -995,31 +996,39 @@ he decides where something belongs and keeps the whole navigable.
     arrived, and the announced date belongs in the Agenda and the text, never in the event datetime.
     Measured in a consumer hub: a mail about a phone appointment months ahead was logged at the
     appointment's date, filed in next year's folder, and sorted above everything that had happened.
-  - **An Update records how it was written, in an origin property** (#4985, #5192, the owner's decision of
-    2026-12-09; the companion of the received property above). Where the updates store has an **origin**
-    property (text, one value, `Origin` by default; the name and the choice list are the hub's, from its
-    schema file or settings), every writer fills it **at write time**, like the received property: a skill
-    writes its own skill name, a session outside any skill writes the hub's value for a Claude session
-    (in a consumer hub, `Claude-sessie`), and an import or a hand-made entry takes its own value from
-    the hub's choice list. **A new kind of writer adds its value to the schema's choice list first.** An
-    existing entry gets a value only where its origin is certain, and otherwise stays empty, which reads
-    as unknown. The property is not called `Source`, because the Moment kind already carries `Sources`
-    (multitext, another meaning) and a vault has one type per property name. Why: the owner wants to see
-    where each log came from, a session, an import or a skill; a body line such as *source: mail from
-    ...* names the evidence, not the writer, and the file's creation time says nothing about the writer.
-  - **An Update names its action and its event source, where the store has those properties** (#5192).
-    Where the Logbook's schema file names an **action** property (text, one value from a choice list,
-    `Action` by default) and an **event-source** property (the same shape, `Event source` by default),
-    every writer fills both **at write time**, choosing each value from the choice list the schema file
-    gives and never from a list of its own: the action is which kind of act the log records, across
-    subjects (in a consumer hub, `Update`, `Fix`, `Onderzoek` and so on), and the event source is where
-    the event happened or came in (in a consumer hub, `Gmail` for a mail, `Claude Code` for a session's
-    own work). **The event source is not the origin or the location**: the origin says how the log was
-    written, the location where it is filed, the event source where the event itself took place. Where
+  - **An Update records what carried it into the hub, in a carrier property** (#4985, #5192, #5194, the
+    owner's decisions of 2026-12-09 and 2026-12-16; the companion of the received property above). Where
+    the updates store has a **carrier** property (text, one value, `Carrier` by default; the name and the
+    choice list are the hub's, from its schema file or settings), every writer fills it **at write time**,
+    like the received property: a skill writes its own skill name, a session outside any skill writes the
+    hub's value for a Claude session (in a consumer hub, `Claude-sessie`), and an import or a hand-made
+    entry takes its own value from the hub's choice list. **A new kind of writer adds its value to the
+    schema's choice list first.** An existing entry gets a value only where its carrier is certain, and
+    otherwise stays empty, which reads as unknown. The pairs read: event date and event source for the
+    event itself, received at and carrier for its arrival in the hub. Often one Claude session is both,
+    so a session's event source beside the session's carrier on one log is expected, not a duplicate; with
+    `inbox-sweep` they differ (event source the mail service, carrier `inbox-sweep`). The property was
+    called `Origin` until #5194; the meaning is sharpened, not changed, and the values stay the same, so a
+    hub still on `Origin` renames the property and keeps its values. It is not called `Source`, because the
+    Moment kind already carries `Sources` (multitext, another meaning) and a vault has one type per
+    property name. Why: the owner wants to see what brought each log in, a session, an import or a skill;
+    a body line such as *source: mail from ...* names the evidence, not the carrier, and the file's
+    creation time says nothing about the carrier.
+  - **An Update names its event source, where the store has that property** (#5192, #5196). Where the
+    Logbook's schema file names an **event-source** property (text, one value from a choice list,
+    `Event source` by default), every writer fills it **at write time**, choosing the value from the
+    choice list the schema file gives and never from a list of its own: the event source is where
+    the event happened or came in (in a consumer hub, `Gmail` for a mail, `Claude` for a session's
+    own work). **The event source is not the carrier or the location**: the carrier says what brought the
+    log into the hub, the location where it is filed, the event source where the event itself took place. Where
     no value on the list fits, the property stays empty rather than taking a near miss, and where the
-    schema names neither property the writer writes neither. Why: the owner groups a recurring action
-    whatever its subject, and reads where an event came from beside when (*Event date*); a list kept in
-    each writer would drift from the schema, which `vault-check` already holds the values to.
+    schema does not name it the writer leaves it out. Why: the owner reads where an event came from
+    beside when (*Event date*); a list kept in each writer would drift from the schema, which
+    `vault-check` already holds the values to. **There is no action property** (#5196): #5192 added one
+    to group a recurring act across subjects, and the owner dropped it a day later, because it overlapped
+    with `Type` and confused more than it helped. A log that already carries an `Action` value keeps it,
+    since a log is final once it lands (#5174); a writer no longer fills it. A grouping across subjects
+    may come back, as a new design.
   - **A log note names its own subfolder in a location property** (#4990, the owner's decision of
     2026-12-09). Where the log folder's notes have a **location** property (text, one value, `Location`
     by default; the name and the values are the hub's, from its schema file or settings), every writer
@@ -1091,7 +1100,7 @@ he decides where something belongs and keeps the whole navigable.
     (#4966). *Affects the owner* means their machines, their notes app or vault, an app, service or
     account they use, their life. When the problem is found, a note is written in the hub's log
     folder: title `<the problem>`, `Type` the schema's value for an observation, the
-    cause as far as known. When it is solved, a second note, `<the solution>`, `Type` the schema's value for an action, whose `About` links the problem note (beside its subject). **The problem note is never edited** (#5174): it stays as it landed, and its solved state is read from the solution note that links it (its backlinks). Both carry `Event date` and `Received at` by
+    cause as far as known. When it is solved, a second note, `<the solution>`, `Type` the schema's value for an action, whose `About` links the same subject as the problem note and whose body links the problem note (#5195). **The problem note is never edited** (#5174): it stays as it landed, and its solved state is read from the solution note that links it (its backlinks). Both carry `Event date` and `Received at` by
     default, by the Logbook's own rules, plus an `About` (#4986) linking the story or fact it belongs to, and the
     session names the note in its reply. **A problem with the notes app or the vault itself is a hub
     issue first** (the owner's decision of 2026-12-09): the session files it in the hub's Issues store,
@@ -1125,9 +1134,10 @@ he decides where something belongs and keeps the whole navigable.
     does this (Ian and the skills that write them), and a story, a dossier and a hub issue alike get it.
     **A written line stays when the log is gone**: only its `log` link then goes dead, so a dead
     `|log]]` link in a `## Log` section is expected, never a defect to repair by deleting the line.
-    A move through `vault-move`, which rewrites wikilinks, still updates the path. **When a note in a new
-    log's `About` is itself a log** (a correction, a solution), it gets **no** trail line: a log is never
-    written to (*A log is immutable once it lands*, #5174), and its backlinks show the later log. **A vault check that
+    A move through `vault-move`, which rewrites wikilinks, still updates the path. **A log is never in a new
+    log's `About`** (*A log is never the subject of a log*, #5195), so a log never gets a trail line: it is
+    never written to (*A log is immutable once it lands*, #5174), and its backlinks show the later log that
+    links it in its body. **A vault check that
     compares a page's text leaves the `## Log` section out**: a trail line is no content change
     that owes a logbook entry. Why: the owner wants a note to keep its own record that something
     changed it, and on what date, independent of the log. The embedded `base` table queried the logs
@@ -1136,12 +1146,20 @@ he decides where something belongs and keeps the whole navigable.
   - **A log is immutable once it lands** (#5174). Nothing a log says about what happened (title, body,
     event date, received at) changes afterwards, by a session, a skill or an import. A log carries no
     last-edited field, and the log folder is excluded from any update-time editor plugin. A correction
-    or addition becomes a **new** log that links the first in `About`, and the old one stays as it
+    or addition becomes a **new** log that links the first in its body and carries the same subject in
+    `About` (*A log is never the subject of a log*, #5195), and the old one stays as it
     landed. What grows around a log grows in its subject (the trail line, #5006, and the story, #5016),
     never in the log. **Only structure may follow a schema change** (a renamed field, a missing
     Location, an `About` link to a folder, a path rewritten by `vault-move`), because it says nothing
     new about the event. Why: the owner wants a log to be a record of what came in, with no edit
     history to doubt.
+  - **A log is never the subject of a log** (#5195, the owner's decision of 2026-12-16). A Logbook
+    note's `About` lists only the subjects the note is about (an issue, a story, a person, a fact),
+    **never another log**. A solution, correction or follow-up links the earlier log **in its body** and
+    carries the **same** subject in `About`, so both logs show up under that subject's `## Log` trail. A
+    vault check may report a log in another log's `About`. Why: a log linked in `About` hung the
+    follow-up on the log instead of on the subject, so the subject's trail missed it, and a log cannot
+    take a trail line (*A log is immutable once it lands*).
   - **In a vault, a hub issue keeps its trail lines as its last section** (#4992, #5006, the owner's
     decision of 2026-12-09). The `## Log` section of a hub issue (*A log leaves a trail line in its
     subject*) holds a line for every Logbook note whose `About` links the issue (*Opening a hub issue

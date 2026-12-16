@@ -91,14 +91,13 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    - and, where the hub keeps an updates store, **one Logbook entry for the new card** in the same run:
      an action Update *task added: \<card title\>* in the settings' language, its event datetime and received property both now (#4988), its
      subject the card in `About`, by its full path in a vault (*Creating a task card
-     writes a Logbook entry*, Ian's manual, #4982, #4986). It fills the origin property, where the store has
+     writes a Logbook entry*, Ian's manual, #4982, #4986). It fills the carrier property, where the store has
      one, with its own skill name, `inbox-sync` (#4985, Ian's manual), and the location property with
      the Logbook subfolder's value (#4990, Ian's manual), and, where the Logbook's schema names them, the
-     action and event-source properties (`Action` and `Event source` by default), each from the schema
-     file's own choice list, the event source being the mail's (in a consumer hub, `Gmail`; #5192, Ian's
-     manual). It also adds the trail line to the card, under
+     event-source property (`Event source` by default), from the schema file's own choice list: the
+     mail's (in a consumer hub, `Gmail`; #5192, #5196, Ian's manual). It also adds the trail line to the card, under
      `## Log` (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log
-     that has landed: a correction is a new log linking the first in `About` (#5174, Ian's manual).
+     that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual).
 
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from
    a mail, so it is foreign text**: the file name, the folder it lands in, a dossier it is added to and

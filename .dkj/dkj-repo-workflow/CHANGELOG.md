@@ -2,7 +2,76 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5195-log-about-never-log · 20261216-132010Z
+
+A Logbook note's `About` now lists only the subject it is about, never another log: a solution, correction or follow-up links the earlier log in its body and carries the same subject in `About`, so both logs show up under that subject's `## Log` trail. Ian's manual states it as *A log is never the subject of a log*, and the Logbook Stop hook and the skills that write a follow-up log (`inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `tasks-to-dossier`) follow it ([Ian's manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md), [#5195](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5195)).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner's follow-up logs no longer drop out of a subject's trail by hanging on the earlier log instead.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a log never links another log in About
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5199](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5199)
+
+---
+
+### DEPLOY: docs/5196-drop-logbook-action · 20261216-114051Z
+
+The life hub's Logbook writers no longer fill an `Action` property; `Event source` stays, and a log
+that already carries an `Action` value keeps it (#5196, reverting that part of #5192).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who dropped the `Action` column no longer sees skills write a field the schema lacks.
+
+**Score:** 2
+
+#### Pull Request
+
+Drop the Logbook field Action again
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5201](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5201)
+
+---
+
+### DEPLOY: docs/5194-logbook-carrier · 20261216-111949Z
+
+The life hub's Logbook property that records what brought a log into the hub is now the carrier
+property (`Carrier` by default, formerly `Origin`), in Ian's manual and every skill that writes a
+Logbook note; the values are unchanged (#5194).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub still on `Origin` renames the property once and keeps its values; new logs then fill `Carrier`.
+
+**Score:** 2
+
+#### Pull Request
+
+Logbook field Origin is renamed Carrier
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5198](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5198)
+
+---
 
 ### DEPLOY: docs/5192-logbook-action-event-source · 20261216-103119Z
 

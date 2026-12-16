@@ -137,7 +137,7 @@ delivery is over. After that it is *nothing lasting*.
    An Update's `About` links the **story** it belongs to, never a ledger row or a folder where the
    thing itself is kept (a payslip, a contract), so the trail line lands on that story (#4920, #5006, *A log leaves a trail line in its subject*,
    Ian's manual). **Writing the Update also writes that line** under `## Log` in every note of `About`.
-   It never changes a log that has landed: a correction is a new log linking the first in `About` (#5174, Ian's manual).
+   It never changes a log that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual).
    **Every Update names its subject in `About`** (#4980, #4986, *Every Update names its subject in
    `About`*, Ian's manual): required and never empty, linking the story, the person or any other note the
    item is about, whichever folder it lives in, and only a note (never a folder-note, a `.base` or a
@@ -156,12 +156,12 @@ delivery is over. After that it is *nothing lasting*.
    actually happened. **And it carries when it was written** in the received property (`Received at`
    by default; #4962, #4988, Ian's manual): the local time of writing in the same form, filled by the
    sweep itself, always filled, never in the event datetime and never left to the file's own creation time.
-   **It also fills the origin property** where the store has one (#4985, Ian's manual), with its own
+   **It also fills the carrier property** where the store has one (#4985, #5194, Ian's manual), with its own
    skill name, `inbox-sweep`. **And the location property** (`Location` by default) with the Logbook
-   subfolder's value (#4990, Ian's manual). **And, where the Logbook's schema names them, the action and
-   event-source properties** (`Action` and `Event source` by default; #5192, Ian's manual), each with a
-   value from the schema file's own choice list: the event source is the mail's (in a consumer hub,
-   `Gmail`), and a value that does not fit leaves the property empty.
+   subfolder's value (#4990, Ian's manual). **And, where the Logbook's schema names it, the event-source
+   property** (`Event source` by default; #5192, #5196, Ian's manual), with a value from the schema
+   file's own choice list: the mail's (in a consumer hub, `Gmail`), and a value that does not fit
+   leaves the property empty.
    **An Update about a person** (a contact moment, a message from someone in the owner's circle), where
    the hub keeps a People store (#4820): `About` links their People page, and the story it belongs to
    beside it where there is one. **The page is matched on an exact
@@ -177,10 +177,10 @@ delivery is over. After that it is *nothing lasting*.
    **A new task card gets one Logbook entry in the same run**, where the hub keeps an updates store
    (#5090, *Creating a task card writes a Logbook entry*, Ian's manual, #4982, #4986): an action Update
    *task added: \<card title\>* in the settings' language, its event datetime and received property both
-   now (#4988), its subject the card in `About`, by its full path in a vault. It fills the origin
+   now (#4988), its subject the card in `About`, by its full path in a vault. It fills the carrier
    property, where the store has one, with this skill's name, `inbox-sweep`, never a session's (#4985),
-   and the location property with the Logbook subfolder's value (#4990), and the action and event-source
-   properties as above (#5192). It also adds the trail line to
+   and the location property with the Logbook subfolder's value (#4990), and the event-source
+   property as above (#5192, #5196). It also adds the trail line to
    the card, under `## Log` (*A log leaves a trail line in its subject*, Ian's manual, #5006). A card
    found in step 3.1 and added to gets no second *task added* entry.
    **In a vault, everything taken from a mail is foreign text** (#4639): a new file's name, the folder it
