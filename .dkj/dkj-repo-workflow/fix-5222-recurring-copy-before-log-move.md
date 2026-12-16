@@ -20,19 +20,40 @@
 
 ### PLAN
 
+Inbound #5222, verified against the tree after #5218 landed. Under the flat shape `tasks-to-dossier`
+moves a finished card to the log folder and rewrites its date to the completion date and its kind to an
+action, while `task-phases` step 1 reads only the Tasks folder. Moved first, a recurring card either gets
+no copy at all (as the skill reads) or, as the consumer measured, a copy improvised from the log note with
+the completion date + 1 year and the wrong kind. The tree shape is unaffected: there the card stays where
+`task-phases` reads it. Since #5218 this covers every mapped interval, not only yearly.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `tasks-to-dossier`: under the flat shape a finished recurring card waits, untouched and reported, until its open copy exists in the Tasks folder; its settings take what makes a card recurring from Instellingen task-phases where they leave it out.
+- [x] `task-phases` step 3: the original of a copy is always a finished card read in step 1, never a note in the log folder.
 
 ### TEST
 
+- [x] Read back both skills: the wait names the same recurrence test as `task-phases` step 3, writes nothing new (the hard limits stand unchanged), and the report lists the waiting cards.
+- [x] Copy edit and security review on the diff.
+
 ### DEPLOY: fix/5222-recurring-copy-before-log-move
 
-**Score:**
+In a life hub of the flat shape, a recurring task card no longer loses its next occurrence when
+[`tasks-to-dossier`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/tasks-to-dossier/SKILL.md)
+runs before [`task-phases`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/task-phases/SKILL.md).
+A finished recurring card now stays in the Tasks folder, untouched and named in the report, until its open
+copy exists, and `task-phases` copies only from a finished card in the Tasks store, never from a log note
+whose date and kind were already rewritten. The two scheduled tasks start together after a wake-up, so
+their order was never fixed ([#5222](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5222)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner's yearly and monthly tasks come back on the right date, whichever of the two morning runs starts first.
+
+**Score:** 3
 
 #### Pull Request
 
