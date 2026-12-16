@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**7 / 7 minor entries** <!-- pending-tally -->
+**8 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5202-recurrence-text-property · 20261216-142301Z
+
+A life hub can now give its calendar rows and its task cards one shared "does this come back?" property.
+Where the settings of [`agenda-sync`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/SKILL.md)
+name a **recurrence property** (a text property and its value for yearly, plus optional values for
+monthly, quarterly and weekly), `agenda-sync` writes that value from the event's RRULE instead of
+ticking the `Jaarlijks` checkbox, and `agenda` reads it to tell a yearly row. `task-phases` takes the
+same optional setting for its yearly copy. A hub that names nothing keeps the checkbox, unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Before this, a vault hub could not use one recurrence property for calendar rows and task cards: Obsidian
+gives a property name one type, and the skills needed a checkbox. Hubs that adopt it switch over in their
+settings, with no fixed date.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: agenda, agenda-sync and task-phases may read the yearly flag from a text recurrence property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5203](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5203)
+
+---
 
 ### DEPLOY: docs/5197-logbook-type-ladder · 20261216-133802Z
 
