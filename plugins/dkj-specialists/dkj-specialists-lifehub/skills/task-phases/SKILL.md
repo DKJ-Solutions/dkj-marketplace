@@ -27,6 +27,11 @@ first, then Notion) and read it before anything else. It names:
 - the **property names** of a card: its phase (Fase), its deadline, its done checkbox, its yearly
   checkbox (Jaarlijks) and its Dossier relation. Take them from the settings, or from the data source's
   schema or the existing card files where the settings leave one out. Never assume them;
+- optionally, a **recurrence property** in place of the yearly checkbox (#5202): a **text** property and
+  its **value for yearly** (for example `Jaarlijks`), the same one `agenda-sync`'s settings may name, so
+  calendar rows and cards share one property. Where it is named, a card is yearly when that property
+  holds the yearly value, and step 3's "the yearly box on" means that value written; a card holding
+  another value (monthly, say) is not yearly and gets no copy. Absent, the checkbox stays the default;
 - the **labels of the phases**, where they differ from the ones in step 2;
 - with Tasks in a vault: the **frontmatter key on a dossier file** that lists its tasks (see step 3);
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may

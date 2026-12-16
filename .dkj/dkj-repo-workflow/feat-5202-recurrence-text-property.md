@@ -20,19 +20,42 @@
 
 ### PLAN
 
+Resolves #5202. The issue says `task-phases` already reads a text repetition property; the plugin's
+`task-phases` actually names a yearly **checkbox**, so a shared text property would break its yearly
+copy. It takes the same optional setting here.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync`: optional **recurrence property** setting (text, yearly value plus optional
+  monthly/quarterly/weekly values) that replaces the Jaarlijks checkbox; the RRULE-to-value mapping in
+  step 2; checkbox stays the default.
+- [x] `agenda`: reads the same setting from `agenda-sync`'s settings, for yearly detection and new rows.
+- [x] `task-phases`: the same optional setting for its yearly check and yearly copy.
 
 ### TEST
 
+- [x] Procedure text only, no script touched; the gates run in `ship-pr`.
+- [x] Read back: every "Jaarlijks on/ticked" and "yearly box on" in the three skills resolves through
+  the one alias each step 0 / column list declares.
+
 ### DEPLOY: feat/5202-recurrence-text-property
 
-**Score:**
+A life hub can now give its calendar rows and its task cards one shared "does this come back?" property.
+Where the settings of [`agenda-sync`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/SKILL.md)
+name a **recurrence property** (a text property and its value for yearly, plus optional values for
+monthly, quarterly and weekly), `agenda-sync` writes that value from the event's RRULE instead of
+ticking the `Jaarlijks` checkbox, and `agenda` reads it to tell a yearly row. `task-phases` takes the
+same optional setting for its yearly copy. A hub that names nothing keeps the checkbox, unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Before this, a vault hub could not use one recurrence property for calendar rows and task cards: Obsidian
+gives a property name one type, and the skills needed a checkbox. Hubs that adopt it switch over in their
+settings, with no fixed date.
+
+**Score:** 2
 
 #### Pull Request
 

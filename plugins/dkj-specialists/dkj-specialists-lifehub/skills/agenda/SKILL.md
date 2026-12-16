@@ -47,7 +47,10 @@ default name and exists only where the settings name it. **Each is read and writ
 the name the settings give it, the same contract `agenda-sync` uses** (#4747); a column the settings do
 not name keeps its default name. This page uses the default names throughout. **A column that no row
 carries under its name is said in one line** rather than read as empty, so a renamed lead-time column
-never falls back to 21 days silently for every row.
+never falls back to 21 days silently for every row. **Where the settings name a recurrence property**
+(`agenda-sync`'s step 0, #5202), it stands in for the Jaarlijks checkbox: a row is yearly when that text
+property holds the yearly value the settings name, and a new row (step 3) gets that value instead of a
+ticked box, or no value when it does not repeat. Below, "Jaarlijks ticked" reads that way.
 
 ## 1. Fetch the dates
 

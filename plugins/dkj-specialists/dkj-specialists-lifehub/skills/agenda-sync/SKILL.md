@@ -43,7 +43,15 @@ Notion) and read it before anything else. It names:
   page of the person a row is about (a birthday, a contact moment), where the hub keeps people in a
   People store (Ian's manual, #4819). Dossier then holds the story, the person field the person. The
   **People store** itself (a data source or a folder) may be named beside it; this skill does not read
-  it, [`agenda`](../agenda/SKILL.md) does.
+  it, [`agenda`](../agenda/SKILL.md) does;
+- optionally, a **recurrence property** (#5202): a **text** property, with its **value for yearly** and,
+  where the hub uses them, its values for **monthly**, **quarterly** and **weekly** (for example
+  `Jaarlijks`, `Maandelijks`, `Per kwartaal`, `Wekelijks`). Where it is named, it **replaces the
+  Jaarlijks checkbox**: a row is yearly when that property holds the yearly value, and every write below
+  that would tick or clear the checkbox writes the value instead. A hub names it when it wants one
+  "does this come back?" property shared with its task cards, because a vault keeps one type per
+  property name and a checkbox and a text cannot share one. **Absent, the checkbox stays the default**,
+  and the steps below read as written.
 
 **No settings found, no Google Calendar connector, or no access to the store they name (no Notion
 connector, or a vault folder that is not there): stop and say so in one line.** Never guess a database
@@ -53,7 +61,8 @@ or a folder.
 
 Wat (title), Datum, **Tijd** (vault; step 2), Jaarlijks, Wie, Sinds, Vooraf (dagen), Dossier, Notitie, **Google ID**,
 **Vervallen** and **Gesignaleerd** (text, step 4), plus the **person field** where the settings name
-one (#4820). In Notion they are the database's properties. In the
+one (#4820). **Jaarlijks is the recurrence property instead, where the settings name one** (#5202); this
+page says "Jaarlijks on" for "the yearly value" there. In Notion they are the database's properties. In the
 vault they are the **frontmatter keys** of one file per row, named as the settings name them. If Gesignaleerd is missing, add it once, as
 a text property in Notion or as a key in the files that need it. Adding a column or key deletes nothing.
 
@@ -134,6 +143,13 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
   first instance.
 - **Any other recurrence** (monthly, every 4 months): Jaarlijks off, Datum = the next instance, and a
   Notitie saying how it repeats in Google (wording from the settings). Every run moves the date on.
+- **With a recurrence property** (step 0, #5202): it holds the yearly value for `FREQ=YEARLY` or a
+  `BIRTHDAY`; the monthly value for `FREQ=MONTHLY` with an interval of 1, the quarterly value for
+  `FREQ=MONTHLY;INTERVAL=3`, and the weekly value for `FREQ=WEEKLY` with an interval of 1, each only
+  where the settings name that value; and it is **left out** for a single event and for any rule the
+  settings name no value for (every 4 months, every 2 weeks), which keeps its Notitie as above. An update
+  compares and writes it like Jaarlijks. Where the Agenda's schema file lists the property's choices,
+  only a listed value is written ([`vault-schema.md`](vault-schema.md)).
 - **Notitie** on creation: the Google description and location, plus the closing text from the
   settings.
 
