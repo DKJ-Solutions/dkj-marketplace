@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Small-change lane: one manual bullet, no script, skill or guardrail. Inbound #5216 verified: the manual
+named no class for folder notes, and the plugin ships no CSS, so the class is the hub's snippet's own.
+The issue's optional vault-check finding for a folder note without the class is filed as #5229.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new bullet after the folder-note definition -- a new folder note carries `folder-note` in its `cssclasses`, written in the same write by Ian or any skill that creates one.
 
 ### TEST
 
+- [x] Read back: the bullet sits beside the folder-note definition, names no repo or person, and cites #5216.
+
 ### DEPLOY: docs/5216-folder-note-cssclass
 
-**Score:**
+Ian's manual in [`dkj-specialists-lifehub`](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md)
+now says that **a new folder note carries `folder-note` in its `cssclasses`**, written by Ian or any skill
+that creates one, so the hub's CSS snippet can hide the property list there. A folder-notes plugin marks a
+folder note only in the file explorer, so without the class in its own frontmatter the note shows the list
+again ([#5216](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5216)).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner's new folder notes open on their content, without a property list at the top.
+
+**Score:** 2
 
 #### Pull Request
 
