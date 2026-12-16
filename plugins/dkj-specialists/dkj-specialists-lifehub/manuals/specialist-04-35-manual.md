@@ -61,6 +61,13 @@ role places it.
     the page "X"), and several quests may point at one page. **The wanting lives on the quest**: its why,
     its how, its route (`Tasks`) and its agenda, never on the subject page. Its **goals** (the
     assignments above) are task cards on that route; a card's `Dossier` still links the subject page.
+  - **A quest's `Type` is its story kind, never the folder's name** (#5204, the owner's decision of
+    2026-12-16). Where the hub's plans side has a core `Type` field, a quest takes a kind from the short
+    list in the Quests schema (`<Quests>/_rules.md`, its `Type` section), read as a ladder: **the first
+    kind that fits wins**. The list is the hub's own, so the manual names none of it (in a consumer hub
+    it runs from a gift for someone else, through something broken, a purchase, money and paperwork, to
+    building, finding out, a relationship and growing oneself). Why: `Quest` on every quest says what the
+    folder already says (Ian's manual, *A core field must still tell the notes of a folder apart*).
   - **The route's order is the order of the quest's `Tasks` list.** The first goal not yet done is the
     next one; no `Order`, no dates.
   - **A goal's note opens with "Done when:" and one measurable sentence**, and its 15-30 minute steps are
