@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**17 / 17 minor entries** <!-- pending-tally -->
+**18 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5226-task-card-type-only-where-schema-has-it · 20261216-223740Z
+
+A life hub's task card carries a `Type` only where the hub's Tasks schema has that field (#5226).
+`log-mental-block` no longer hard-codes the type `Reminder` on its follow-up card, `inbox-sync` and
+`inbox-sweep` write the type from their settings only where the schema has it, and `task-phases`'
+yearly copy drops a property the schema no longer names, so a hub that renames or removes its task
+types gets no cards that `vault-check` reports as outside the pick list.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub that dropped the task `Type` stops getting follow-up cards with a stale `Reminder` value.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a task card carries a Type only where the Tasks schema has one
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5228](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5228)
+
+---
 
 ### DEPLOY: feat/5218-task-phases-recurrence-intervals · 20261216-222341Z
 
