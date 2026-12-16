@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5192-logbook-action-event-source · 20261216-103119Z
+
+The life hub's Logbook writers (Ian, `inbox-sweep`, `inbox-sync`, `obsidian-issues-sweep`,
+`tasks-to-dossier`, `log-mental-block`) now fill the `Action` and `Event source` properties where a
+hub's Logbook schema names them, each from that schema's own choice list (#5192).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub owner who added the two fields sees them filled in every new log a skill writes, instead of empty.
+
+**Score:** 3
+
+#### Pull Request
+
+Logbook notes carry Action and Event source
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5193](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5193)
+
+---
 
 ### DEPLOY: fix/5190-readable-error-summary · 20261215-215908Z
 
