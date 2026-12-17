@@ -20,19 +20,32 @@
 
 ### PLAN
 
+Inbound #5244: a life-hub owner split each person into a profile in the knowledge layer and a chapter of
+the owner's biography in Subjects. Replace the one-place rule of #4755/#4819 in Ian's manual.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the person rule, the gift view and its no-store fallback, the aliases line, the empty-dossier carve-out, "People are their own store" with its ring rule, and the Update's `About` link now speak of a profile plus a relationship chapter (#5244).
+- [~] Onyx's manual and the agenda, agenda-sync and inbox-sweep skills: read, and left as they are; they name the People store page, which the profile still is.
 
 ### TEST
 
+- [x] The gates run in `ship-pr`.
+
 ### DEPLOY: docs/5244-person-profile-plus-chapter
 
-**Score:**
+In a life hub, a person now has a profile in the knowledge layer with only what holds without the owner,
+and their meaning to the owner (ring, contact, how they met, gifts, quotes) lives in a chapter of the
+owner's biography in Subjects, such as *<Owner>'s friends*, with a table of the people in it. Ian's manual
+replaces the one-place rule of #4755 and #4819 with this split.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub's file names now tell which layer a person's note belongs to.
+
+**Score:** 2
 
 #### Pull Request
 
