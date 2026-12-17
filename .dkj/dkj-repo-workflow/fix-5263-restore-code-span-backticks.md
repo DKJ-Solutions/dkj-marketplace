@@ -22,17 +22,27 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: `Subjects` and `Mine` are code spans again, and the over-long line is reflowed
+- [x] `CHANGELOG.md`: the pending entries of #5259 and #5260 carry `Wiki` and `Subjects` as code again
 
 ### TEST
 
+- [x] Read back by line: the four code spans are present, and no control byte was introduced (the edits went through the Edit tool, not a PowerShell string)
+
 ### DEPLOY: fix/5263-restore-code-span-backticks
 
-**Score:**
+The lifehub information architect's manual shows the layer folder names `Subjects` and `Mine` as code
+again; a PowerShell string had dropped their backticks.
+
+Cosmetic; it prevents a reader taking the folder names for prose words.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 

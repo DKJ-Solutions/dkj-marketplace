@@ -9,7 +9,7 @@
 In a life hub, a page in the owner's own layer is now named in the first person, in the hub's language:
 *My <topic>* (*Mijn <topic>* in a Dutch hub), always, instead of *<Owner>'s <topic>*; a relation with a
 person is *My relationship with <name>*. The layer's folder name is read from the hub's settings or rules,
-no longer hard-coded as Subjects. The old name stays as an alias.
+no longer hard-coded as `Subjects`. The old name stays as an alias.
 
 **Score:** 3
 
@@ -34,7 +34,7 @@ Plugins: dkj-specialists-lifehub
 In a life hub, a page in the owner's Subjects layer is now written as a chapter of the owner's biography,
 not as an encyclopedia article: the same layout, with a lead that says what the topic is in the owner's
 life, a chapter-or-passage test for whether a part gets its own page, and a Subtitle like the line under a
-chapter title. The Wiki form keeps its name, the library keeps the encyclopedic form, and existing pages
+chapter title. The `Wiki` form keeps its name, the library keeps the encyclopedic form, and existing pages
 move along when they are next edited.
 
 **Score:** 3
