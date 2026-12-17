@@ -48,5 +48,5 @@ A page's structure now agrees with its biography-chapter name.
 
 #### Pull Request
 
-docs: a Subjects page is written as a chapter of the owner's biography
+A Subjects page is written as a chapter of the owner's biography
 
