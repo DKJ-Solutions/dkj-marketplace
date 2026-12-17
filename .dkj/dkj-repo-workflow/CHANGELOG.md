@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**10 / 10 minor entries** <!-- pending-tally -->
+**11 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5250-thesis-in-library-tree · 20261217-195354Z
+
+In a flat life hub, a Thesis page now lives in the library tree's `Theses/` folder instead of a
+subjects folder of its own: a research report answers a question that stands without the owner, so it
+is knowledge. The library decision question asks for the form first, and the report's `Parent` points
+at the owner's chapter page it concerns. Ian's and Auden's manuals both carry it (#5250, moving #5234).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner who keeps theses under Subjects sees Ian and Auden place new reports in the library
+instead, so their own folder has to move once (the consumer that asked already moved it).
+
+**Score:** 3
+
+#### Pull Request
+
+Ian and Auden: a Thesis page lives in the library tree, not under Subjects
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5253](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5253)
+
+---
 
 ### DEPLOY: docs/5249-library-page-wikipedia-form · 20261217-193655Z
 
