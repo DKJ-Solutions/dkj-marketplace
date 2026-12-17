@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**13 / 13 minor entries** <!-- pending-tally -->
+**14 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5256-owner-layer-first-person · 20261217-205556Z
+
+In a life hub, a page in the owner's own layer is now named in the first person, in the hub's language:
+*My <topic>* (*Mijn <topic>* in a Dutch hub), always, instead of *<Owner>'s <topic>*; a relation with a
+person is *My relationship with <name>*. The layer's folder name is read from the hub's settings or rules,
+no longer hard-coded as Subjects. The old name stays as an alias.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The owner reads their own layer as their own chapters.
+
+**Score:** 2
+
+#### Pull Request
+
+A page in the owner's own layer is named in the first person: My <topic>
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5260](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5260)
+
+---
 
 ### DEPLOY: docs/5254-subjects-page-written-as-chapter · 20261217-204339Z
 
