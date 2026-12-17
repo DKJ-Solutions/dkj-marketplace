@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**7 / 7 minor entries** <!-- pending-tally -->
+**8 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5244-person-profile-plus-chapter · 20261217-143950Z
+
+In a life hub, a person now has a profile in the knowledge layer with only what holds without the owner,
+and their meaning to the owner (ring, contact, how they met, gifts, quotes) lives in a chapter of the
+owner's biography in Subjects, such as *<Owner>'s friends*, with a table of the people in it. Ian's manual
+replaces the one-place rule of #4755 and #4819 with this split.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub's file names now tell which layer a person's note belongs to.
+
+**Score:** 2
+
+#### Pull Request
+
+A person is a profile in the knowledge layer plus a biography chapter in the owner's layer
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5247](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5247)
+
+---
 
 ### DEPLOY: fix/5243-anatomy-note-path · 20261217-143029Z
 
