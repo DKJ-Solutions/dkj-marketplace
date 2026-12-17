@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**9 / 9 minor entries** <!-- pending-tally -->
+**10 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5249-library-page-wikipedia-form · 20261217-193655Z
+
+Ian's manual now carries a five-point form test for a page in a life hub's reference library: one
+thing under its own name, a lead that says what it is, neutral and without the owner, no how-to, and
+content of its own. Wikipedia's notability bar is left out, so a person, a product or a book still
+belongs there. A page that fails changes or moves, like a subject page that fails the encyclopedia
+test (#5249).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner sees Ian stop filing research reports, how-tos and empty stubs into the library once they
+take the release; until then their own rules page carries the test.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian: a library page has the form of a Wikipedia page, without notability
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5252](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5252)
+
+---
 
 ### DEPLOY: docs/5245-subjects-page-biography-chapter · 20261217-145459Z
 
