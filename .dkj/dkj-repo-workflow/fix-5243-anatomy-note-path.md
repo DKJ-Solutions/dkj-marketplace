@@ -20,19 +20,35 @@
 
 ### PLAN
 
+Inbound #5243: the anatomy note moved in the lifehub vault from `dave/Dossiers/` to the vault's machine folder
+`claude/plugins/`. Verified on this machine: the old path is gone, the new one exists. Point the page at the
+new path through one constant that both the path and the footer read. The issue's optional half (a seam in the
+lifehub repo instead of a path here) is not built: the page reads a vault, not the lifehub checkout, so a seam
+there would need that checkout on every machine that serves Admin.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lib/dev-pages-lib.ps1`: `$script:SpecialistAnatomyNoteRel` = `claude/plugins/Specialist-anatomie.md`, read by `Get-SpecialistAnatomyNotePath` and by the page footer.
+- [x] `scripts/tests/dev-pages.tests.ps1`: the two path asserts follow the move, and a new assert pins the footer to the same path.
 
 ### TEST
 
+- [x] The running product server renders `/plugins/dkj-specialists/anatomy` from the real vault note (its four `##` sections) with the new footer path, where it showed the "could not be read" warning before.
+- [x] The suite runs in `ship-pr`'s gate.
+
 ### DEPLOY: fix/5243-anatomy-note-path
 
-**Score:**
+The Specialist-anatomie page under Plugins > dkj-specialists read its vault note at `dave/Dossiers/`, a folder
+the lifehub vault no longer has, so it showed "could not be read" on every machine. It now reads
+`claude/plugins/Specialist-anatomie.md`, and its footer names that same path from one constant.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A page that only ever showed a warning shows its text again.
+
+**Score:** 2
 
 #### Pull Request
 
