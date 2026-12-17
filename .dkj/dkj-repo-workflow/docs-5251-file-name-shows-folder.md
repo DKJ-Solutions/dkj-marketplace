@@ -20,21 +20,35 @@
 
 ### PLAN
 
+Inbound #5251: a consumer hub adopted "a note's file name shows which folder it is in". Verified on
+pickup: Ian's manual has naming rules per kind of page and *No path holds the same name twice*, but no
+rule that ties a naming form to one folder. The issue's optional vault-check report is left out of
+this branch: it is script work, and the manual rule stands without it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (specialist-04-03): a bullet after *No path holds the same name twice*, with the
+  folder-creation and note-placement checks.
 
 ### TEST
 
+- [x] Doc-only change; `ship-pr`'s gates (plugin integrity, links) judge it.
+
 ### DEPLOY: docs/5251-file-name-shows-folder
 
-**Score:**
+Ian's manual now carries the rule that a note's file name shows which folder it is in: each folder
+names its own naming form in its `_rules.md`, a new folder's form is checked against the others before
+it takes notes, and a note whose name fits another folder's form is misplaced or misnamed (#5251).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner sees Ian ask for a naming form when he creates a folder, and flag a note whose name
+belongs to another folder.
+
+**Score:** 3
 
 #### Pull Request
 
 Ian: a note's file name shows which folder it is in
-
