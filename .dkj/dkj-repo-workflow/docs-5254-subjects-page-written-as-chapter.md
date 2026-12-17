@@ -22,17 +22,29 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the dossier layout of #5020 is now written as a chapter of the owner's biography (lead says what the topic is in the owner's life), the knowledge layer keeps the encyclopedic form, existing pages move along on their next edit
+- [x] Ian's manual: the article-or-section test (#5235) becomes the chapter-or-passage test; the Subtitle reads like the line under a chapter title (#5065); `Wiki` keeps its name and names the chapter layout; the #5031 test asks for a chapter
+- [x] Ian's subagent and the `dossier-audit` skill follow the same wording; Auden's manual only says "wiki page", which still holds, so it is unchanged
 
 ### TEST
 
+- [x] No Wikipedia or encyclopedia wording is left for the owner's Subjects layer in the lifehub plugin; the library rule (#5249) keeps it, deliberately
+
 ### DEPLOY: docs/5254-subjects-page-written-as-chapter
 
-**Score:**
+In a life hub, a page in the owner's Subjects layer is now written as a chapter of the owner's biography,
+not as an encyclopedia article: the same layout, with a lead that says what the topic is in the owner's
+life, a chapter-or-passage test for whether a part gets its own page, and a Subtitle like the line under a
+chapter title. The Wiki form keeps its name, the library keeps the encyclopedic form, and existing pages
+move along when they are next edited.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A page's structure now agrees with its biography-chapter name.
+
+**Score:** 2
 
 #### Pull Request
 

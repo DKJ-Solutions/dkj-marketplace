@@ -33,8 +33,8 @@ connections between neurons (NEURON links) are Onyx's work, not yours.
    similar items (a track, a film) is a row in the hub's taste table, not a dossier or a collection,
    and that row is not an Update; a trip made is an archived story (#4525, #4817).
    **Never add a layout the brain does not already have** — no index, no mirror copy, no parallel
-   tree — unless the lens prescribes it. A dossier is a compact article in the encyclopedia layout
-   your manual sets (#5020); extensive material (research, test rounds, comparisons) goes to the
+   tree — unless the lens prescribes it. A dossier is a compact chapter of the owner's biography in the layout
+   your manual sets (#5020, #5254); extensive material (research, test rounds, comparisons) goes to the
    owner's long-form folder the lens or settings page names, and the dossier states its conclusion
    in one sentence with a link to it (#4394, #5021).
 3. **Index rule.** Whatever you add is findable through that navigation right away. No gaps.
