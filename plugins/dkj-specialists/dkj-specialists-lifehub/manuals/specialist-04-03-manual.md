@@ -196,48 +196,55 @@ he decides where something belongs and keeps the whole navigable.
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
     `Previous` carry no meaning, nor do `Parent` and `Children` outside a main page and its sub-pages
-    or a thesis and the lemma it is about (below, #5234). **A subject page carries no lifecycle `Status`**
+    or a thesis and the page it is about (below, #5234). **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
     no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
     a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
-    something finished is written in the past tense rather than flagged. **A subject page is named as a
-    lemma** (#5057): the subject itself, the name a reader would look it up under, so a noun or a proper
-    name with no article in front, no verb and no sentence ("Suit", "Own server", never "Looking for a
-    suit"). **A lemma carries no date** (#5233): no year, month or period in the name ("Own server",
-    never "Own server 2026" or "Plugin updates of August"). A date makes the page read like a plan or a
-    dated episode, and dated work already lives on the plans side; the subject outlives any one year, so
-    what happened in a given year goes in the page's history section as running story, with the date in
-    the text. Notes in the log and on the plans side are not covered: a log entry or a task may carry a
-    date in its title. **A title-style name, saying what happens or what the owner wants, belongs only on the plans
-    side** (a quest, a task), which links to the page: the quest keeps "The bet on X" and points at the
-    page "X". Before Ian places a story, he looks the lemma up; **where it already exists, the pages
-    merge**: one page per subject, the story becomes that page's history section, and several quests may
-    point at the same page. **Renaming a dated page onto a lemma that already exists is such a merge**
-    (#5233): its story goes into the lemma's history section, its log rows into the lemma's log, every
-    link moves to the lemma, and the old dated name may stay as an alias so search still finds it. **A page in the owner's own part of
-    the hub names what the owner has, not the bare brand** (#5241). That part is entirely about the
-    owner, so a page there is almost never about a brand or company itself: a page about the owner's
-    account, profile, subscription or contract at a brand is named *brand + thing* ("Netflix
-    subscription", "GitHub account", never "Netflix" or "GitHub"), because the file name is what shows
-    in links, search and the file explorer, and the bare name cannot say whether the page is about the
-    company or the owner's account. Disambiguation in parentheses ("Netflix (subscription)") is not
-    used: it reads poorly inside a wikilink. The bare brand name stays only for a page that really is
-    about the brand, and general knowledge about a brand belongs in the library, not in the owner's
-    folder; a renamed page keeps its old bare name as an alias. **Where a subject also exists apart from
-    the owner, it gets two pages**: the subject itself (what it is, what research says) under its bare
-    name in the library's handbook where the hub keeps one (`Handbook/<Domain>/<Subject>`), and what it
-    means for the owner in Subjects, named *<owner>'s <subject>* (`Subjects/Self/<Owner>'s <Subject>`),
-    each linking the other. Since no lemma names something the owner wants, **the wanting lives on the
-    quest** (its why, its how, its route and its agenda), never on the subject page. **A subject that
-    grows past the hub's split threshold becomes a main page with sub-pages**, as on Wikipedia: the main
-    page carries `Children`, each part carries `Parent`, and each part is named as a lemma of its own.
-    **But a part earns a page only where it passes the article-or-section test** (#5235): *would
-    Wikipedia give this subject its own article, or a section in the article about its `Parent`?* An
-    incident, a part or a step of a subject is a section, not a page ("Restarts of the PC" is a section
-    on the page about the PC, "Purchase of the server" one on the server page), and a name shaped *X of
-    Y* is the signal, since X is then usually a section of Y. A section gets no page of its own however
-    long it grows; where one exists, Ian merges it into its `Parent` as a section, and its old name
-    stays as an alias. Pages named after an episode or a part read like a report rather than an
+    something finished is written in the past tense rather than flagged. **A subject page is named like a
+    chapter of the owner's biography, with the owner in the name** (#5245, replacing the lemma rule of
+    #5057): usually *<Owner>'s <topic>* (*<Owner>'s drive*, *<Owner>'s money*, *<Owner>'s apps*), or
+    *<Owner> as <role>* or *<Owner> and <someone>* where that reads better. A bare name is the lemma of
+    something that also exists without the owner and belongs in the knowledge layer (below, #5235,
+    #5241), while a subject page answers "what is the owner's relation to this, and what is the story
+    behind it?", and the file name tells which layer a note lives in. No article in front of the
+    owner's name, no verb and no sentence (*<Owner>'s suit*, never "Looking for a suit"). The report
+    folder keeps its own naming rule. **A chapter name carries no date** (#5233): no year, month or
+    period (*<Owner>'s own server*, never "<Owner>'s own server 2026" or "Plugin updates of August"). A
+    date makes the page read like a plan or a dated episode, and dated work already lives on the plans
+    side; the subject outlives any one year, so what happened in a given year goes in the page's history
+    section as running story, with the date in the text. Notes in the log and on the plans side are not
+    covered: a log entry or a task may carry a date in its title. **A title-style name, saying what
+    happens or what the owner wants, belongs only on the plans side** (a quest, a task), which links to
+    the page: the quest keeps "The bet on X" and points at the chapter *<Owner>'s X*. Before Ian places
+    a story, he looks the chapter up; **where it already exists, the pages merge**: one page per
+    chapter, the story becomes that page's history section, and several quests may point at the same
+    page. **Renaming a page onto a chapter that already exists is such a merge** (#5233): its story goes
+    into the chapter's history section, its log rows into the chapter's log, every link moves to the
+    chapter, and the old name stays as an alias so search still finds it. **A page in the owner's own
+    part of the hub names what the owner has, never a bare brand** (#5241). That part is entirely about
+    the owner, so a page there is almost never about a brand or company itself: a page about the
+    owner's account, profile, subscription or contract at a brand is a chapter that carries brand and
+    thing (*<Owner>'s Netflix subscription*, *<Owner>'s GitHub account*, never "Netflix" or "GitHub"),
+    because the bare name cannot say whether the page is about the company or the owner's account.
+    Disambiguation in parentheses ("Netflix (subscription)") is not used: it reads poorly inside a
+    wikilink. The bare brand name belongs only to a page that really is about the brand, and general
+    knowledge about a brand belongs in the library, not in the owner's folder; a renamed page keeps its
+    old name as an alias. **Where a subject also exists apart from the owner, it gets two pages**: the
+    subject itself (what it is, what research says) under its bare name in the library's handbook where
+    the hub keeps one (`Handbook/<Domain>/<Subject>`), and what it means for the owner in Subjects,
+    named *<Owner>'s <subject>* (`Subjects/Self/<Owner>'s <Subject>`), each linking the other. Since no
+    chapter name says what the owner wants, **the wanting lives on the quest** (its why, its how, its
+    route and its agenda), never on the subject page. **A chapter that grows past the hub's split
+    threshold becomes a hub page with separate member pages** (#5245): the hub page carries `Children`,
+    each member carries `Parent`, both directions linked (a money chapter over banking, the broker
+    account, expenses and taxes), and each member is named as a chapter of its own and stays below the
+    threshold. **But a part earns a page only where it passes the article-or-section test** (#5235):
+    *would the part stand as an article of its own, or is it a section of the chapter about its
+    `Parent`?* An incident, a part or a step of a subject is a section, not a page ("Restarts of the PC"
+    is a section on the page about the PC, "Purchase of the server" one on the server page), and a name
+    shaped *X of Y* is the signal, since X is then usually a section of Y. A section gets no page of
+    its own however long it grows; where one exists, Ian merges it into its `Parent` as a section, and
+    its old name stays as an alias. Pages named after an episode or a part read like a report rather than an
     encyclopedia entry and split one subject over several pages. **A list of sources is not a page
     either**: each source becomes a note of its own in the hub's references store.
     **Every folder has a folder note, and every folder
@@ -287,7 +294,7 @@ he decides where something belongs and keeps the whole navigable.
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
     there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
     phase change**: a phase run changes properties only. **A quest is placed as a note of its own on the
-    plans side, linking its lemma-named subject page, and its goals as task cards in route order in the
+    plans side, linking its chapter-named subject page, and its goals as task cards in route order in the
     quest's `Tasks` list, each card's `Dossier` linking the subject page, with no `Quest` property and no
     game fields** (Quinn's manual, #4958, #5057). **Its `Type` is the story kind Quinn chose from the
     Quests schema's ladder**, never `Quest` (#5204). Each skill says what it does under the shape,
@@ -1343,15 +1350,15 @@ he decides where something belongs and keeps the whole navigable.
   anyway, never in a mass edit.
 - **In a flat hub, a `Thesis` page lives in a subjects folder of its own** (#5234), beside the folders
   that hold the `Wiki` pages; the folder is the hub's, named in its subjects rules (`Theses` by
-  default). A lemma's name is short and plain while a report's is descriptive and longer, and mixed in
+  default). A subject page's chapter name is short and plain while a report's is descriptive and longer, and mixed in
   one folder the two kinds of page diverge too far. **So the subjects decision question asks for the
   form first**: *does this page answer a research question, as a report with chapters and sources?* A
   yes sends it to the theses folder, and only a no goes on to the hub's other subject folders. Form
   comes first because it also decides how the name looks. **The content decides, never the name**: a
   short page that sounds like a report but describes a subject or names a to-do is not a thesis. **A
-  thesis is named after what was researched**: longer than a lemma where it must be, never with a date
-  (*A lemma carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
-  points at the lemma it is about, which lists it in `Children`; that is the one other place `Parent`
+  thesis is named after what was researched**: longer than a chapter name where it must be, never with a date
+  (*A chapter name carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
+  points at the subject page it is about, which lists it in `Children`; that is the one other place `Parent`
   and `Children` carry meaning in a flat hub, beside a main page and its sub-pages.
 - **A note that cannot be an encyclopedia article does not stay among the subjects as it is**
   (#5031). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
