@@ -206,9 +206,9 @@ he decides where something belongs and keeps the whole navigable.
     money*, *My apps*), with no *<Owner> as ...* or *<Owner> and ...* variant. A relation with a person
     is *My relationship with <name>*, a family-in-law page *My in-laws*. The owner reads and searches the
     hub as themselves, so the name reads as their own chapter, and the prefix tells at a glance that the
-    page lives in the owner's layer. **The layer's folder name is the hub's** (Subjects in older hubs,
-    Mine in the hub that filed #5256): read it from the hub's settings or rules, never from this manual. A bare name is the lemma of
-    something that also exists without the owner and belongs in the knowledge layer (below, #5235,
+    page lives in the owner's layer. **The layer's folder name is the hub's** (`Subjects` in older hubs,
+    `Mine` in the hub that filed #5256): read it from the hub's settings or rules, never from this
+    manual. A bare name is the lemma of something that also exists without the owner and belongs in the knowledge layer (below, #5235,
     #5241), while a subject page answers "what is the owner's relation to this, and what is the story
     behind it?", and the file name tells which layer a note lives in. No article after *My*, no verb
     and no sentence (*My suit*, never "Looking for a suit"). The report
