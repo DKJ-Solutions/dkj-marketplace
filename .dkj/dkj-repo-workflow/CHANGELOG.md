@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**15 / 16 minor entries** <!-- pending-tally -->
+**15 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5261-event-name-prefix · 20261217-214456Z
+
+In a life hub, `agenda-sync` can give every Agenda row a fixed name prefix per kind (for example `🎂` for
+a birthday and `📅` for every other event), named in its settings. The update rule ignores that prefix
+when it compares a row with the Google title, so a prefixed row is never renamed back, and a row without
+it gets it on the next run.
+
+A hub that wanted a per-folder naming form for its events had to wait on this; it can rename them now.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+agenda-sync: a fixed file-name prefix per kind of event that the update rule keeps
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5265](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5265)
+
+---
 
 ### DEPLOY: fix/5263-restore-code-span-backticks · 20261217-213018Z
 
