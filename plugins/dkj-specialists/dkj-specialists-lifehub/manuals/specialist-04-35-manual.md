@@ -56,8 +56,8 @@ role places it.
   **Which variant applies is read from the declared shape, never guessed from the folders.** In the
   flat variant:
   - **A quest is a note of its own on the plans side, linking the subject page it is about** (#5057).
-    The subject page is named as a lemma (*A subject page is named as a lemma*, Ian's manual), so **the
-    quest takes the title-style name**, what happens or what the owner wants ("The bet on X", linking
+    The subject page is named as a lemma, with no date in it (*A subject page is named as a lemma* and
+    *A lemma carries no date*, Ian's manual, #5233), so **the quest takes the title-style name**, what happens or what the owner wants ("The bet on X", linking
     the page "X"), and several quests may point at one page. **The wanting lives on the quest**: its why,
     its how, its route (`Tasks`) and its agenda, never on the subject page. Its **goals** (the
     assignments above) are task cards on that route; a card's `Dossier` still links the subject page.

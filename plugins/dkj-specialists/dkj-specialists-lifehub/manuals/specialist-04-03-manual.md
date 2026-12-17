@@ -203,11 +203,18 @@ he decides where something belongs and keeps the whole navigable.
     something finished is written in the past tense rather than flagged. **A subject page is named as a
     lemma** (#5057): the subject itself, the name a reader would look it up under, so a noun or a proper
     name with no article in front, no verb and no sentence ("Suit", "Own server", never "Looking for a
-    suit"). **A title-style name, saying what happens or what the owner wants, belongs only on the plans
+    suit"). **A lemma carries no date** (#5233): no year, month or period in the name ("Own server",
+    never "Own server 2026" or "Plugin updates of August"). A date makes the page read like a plan or a
+    dated episode, and dated work already lives on the plans side; the subject outlives any one year, so
+    what happened in a given year goes in the page's history section as running story, with the date in
+    the text. Notes in the log and on the plans side are not covered: a log entry or a task may carry a
+    date in its title. **A title-style name, saying what happens or what the owner wants, belongs only on the plans
     side** (a quest, a task), which links to the page: the quest keeps "The bet on X" and points at the
     page "X". Before Ian places a story, he looks the lemma up; **where it already exists, the pages
     merge**: one page per subject, the story becomes that page's history section, and several quests may
-    point at the same page. Since no lemma names something the owner wants, **the wanting lives on the
+    point at the same page. **Renaming a dated page onto a lemma that already exists is such a merge**
+    (#5233): its story goes into the lemma's history section, its log rows into the lemma's log, every
+    link moves to the lemma, and the old dated name may stay as an alias so search still finds it. Since no lemma names something the owner wants, **the wanting lives on the
     quest** (its why, its how, its route and its agenda), never on the subject page. **A subject that
     grows past the hub's split threshold becomes a main page with sub-pages**, as on Wikipedia: the main
     page carries `Children`, each part carries `Parent`, and each part is named as a lemma of its own.
