@@ -31,6 +31,11 @@ Notion) and read it before anything else. It names:
 - which Google calendars **do not count** (the primary calendar is the source);
 - the **row conventions**: the language rows are written in, how a birthday title becomes Wat and
   Wie, how Google names birthdays imported from contacts, and the closing text of a new row's Notitie;
+- optionally, a **name prefix per kind** (#5261): a fixed text, usually one emoji, that every row of a
+  kind starts with, one for a **birthday** and one for **every other event** (in a consumer hub `🎂` and
+  `📅`). It sets the Agenda's file names apart from the other folders of the hub, which a Google title
+  alone does not (*Pay the quarterly VAT* reads like a task card). **Absent, no prefix is written**, and
+  a birthday keeps whatever the row conventions above give it;
 - optionally, **words that do not count** for the near-duplicate signal (step 4): common title words in
   the owner's language, such as "bij" or "verjaardag";
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
@@ -127,7 +132,7 @@ Per Google event (or series):
 
 | What the Agenda has | What you do |
 |---|---|
-| A row with the same `Google ID` | Update what differs: Wat, Datum, Tijd and Jaarlijks, compared in the form below (so a run never flips a date back to a datetime). Leave the rest. **In the vault, Wat is compared without a same-title suffix** (below): a file named `<Google title> <suffix>` already matches and is never renamed back to the bare title, which would collide with its siblings |
+| A row with the same `Google ID` | Update what differs: Wat, Datum, Tijd and Jaarlijks, compared in the form below (so a run never flips a date back to a datetime). Leave the rest. **In the vault, Wat is compared without a same-title suffix and without the kind's name prefix** (both below): a file named `<prefix> <Google title> <suffix>` already matches and is never renamed back to the bare title, which would collide with its siblings |
 | A folded set (step 1) whose ids sit on **several** rows, made before the fold | Keep the row with the earliest Datum, write the whole list into its `Google ID` and time property, and switch **Vervallen** on for the others (never delete them). The report names the fold (step 5) |
 | No row with that ID, but a row without an ID on the same date with (nearly) the same name | The same event: set its `Google ID` and update as above |
 | No row | Create one (below). In the vault that is a **new file**, named by the settings' pattern from the title and date alone. **The title is foreign text**: the name, the folder and every frontmatter value follow *A vault write stays in its folder, and foreign text stays one value* in [Ian's manual](../../manuals/specialist-04-03-manual.md) (#4639) |
@@ -148,9 +153,18 @@ the names as identical. Where the suffix still collides, the next rule down is a
 chose by hand counts too** (`vervallen` on an expired duplicate, say): a row is found by `Google ID`,
 so the update rule above leaves any `<Google title> <suffix>` name standing.
 
+**The name prefix per kind** (#5261, where the settings name one). A new row's Wat and file name start
+with its kind's prefix and a space (`📅 <Google title>`, `🎂 <name>`); a suffix, where one is needed,
+still goes at the end. **The update rule strips the prefix before it compares Wat with the Google
+title**, the way it ignores a suffix, so a prefixed row is never renamed back to the bare title. **A row
+that lacks its kind's prefix gets it on the next run**: it is renamed to `<prefix> <its current name>`
+(the suffix kept), and the wikilinks to its old path are updated as a move updates them, through
+`vault-move`. That rename is the one-off migration; a row already carrying the prefix is left alone. A
+birthday whose row conventions already write the prefix (*Wat = 🎂 <name>*) is not given it twice.
+
 **How a Google event becomes a row:**
 
-- **Wat** = the Google title, **Wie** = the owner, unless the title names someone else; the settings
+- **Wat** = the Google title, behind its kind's name prefix where the settings name one (above), **Wie** = the owner, unless the title names someone else; the settings
   page says how a birthday title splits into Wat and Wie. **With no Wie** (step 0, #5210) only Wat is
   written.
 - **Datum and Tijd** (#4739). **In the vault, Datum is always a date without a time**, and a timed
