@@ -307,6 +307,13 @@ he decides where something belongs and keeps the whole navigable.
     other new plans note gets an empty list and shows up as incomplete until the owner picks one. **A
     birthday carries none**: it recurs every year and opens no colour that asks for a reaction, so the
     incomplete view does not ask for it there. **A writer never invents a colour.**
+  - **A hidden recurring reminder needs no `Dossier`** (#5258, the owner's decision of 2026-12-17).
+    Where the hub asks every plans note for a subject page or a person, a calendar item marked hidden
+    (`Hidden: true`, such as an hourly exercise nudge) is the exception: Ian creates **no subject page**
+    for it and leaves its `Dossier` empty, and its explanation goes in the event's own body. Such a
+    reminder recurs every day, carries no tension and would never be a chapter of the owner's biography,
+    so a page made for it is not a real subject. The hub's incomplete view does not ask for a `Dossier`
+    while `Hidden` is on.
   - **A core field must still tell the notes of a folder apart** (#5204, the owner's decision of
     2026-12-16). A field the hub fills on every note (a core `Type`, say) carries no information in a
     folder where every note would get the same value: the folder already says it. So for each folder

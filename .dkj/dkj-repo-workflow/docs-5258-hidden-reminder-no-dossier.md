@@ -22,17 +22,26 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new rule beside the plans-colour rule, a hidden recurring reminder (`Hidden: true`) needs no `Dossier` and gets no subject page; its explanation goes in the event body
+- [x] `agenda-sync`: a hidden row keeps `Dossier` empty and the sync creates no subject page for it
 
 ### TEST
 
+- [x] The two passages cite each other by rule name; no other lifehub page made a subject page for a reminder
+
 ### DEPLOY: docs/5258-hidden-reminder-no-dossier
 
-**Score:**
+In a life hub, a hidden recurring reminder (an event marked Hidden: true, such as an hourly exercise
+nudge) no longer needs a subject page: Ian and genda-sync leave its Dossier empty and put its
+explanation in the event itself, so no fake chapter is created for a daily nudge.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+No subject page exists only to satisfy a required field.
+
+**Score:** 2
 
 #### Pull Request
 

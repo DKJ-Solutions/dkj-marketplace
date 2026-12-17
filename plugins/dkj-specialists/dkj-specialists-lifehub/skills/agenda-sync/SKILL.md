@@ -185,6 +185,9 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
   (`Tension: []`), so the row shows up as incomplete until the owner picks its colour. **A birthday gets
   none**: it recurs every year and opens no colour that asks for a reaction. **The sync never invents a
   colour**: the owner picks it (*Every plans note carries its story's colour*, Ian's manual).
+- **No `Dossier` for a hidden reminder** (#5258): a row marked hidden (`Hidden: true`, a recurring nudge)
+  keeps `Dossier` empty, and the sync creates **no subject page** for it; its explanation lives in the
+  row's own body (*A hidden recurring reminder needs no `Dossier`*, Ian's manual).
 
 **A to-do goes to Tasks, where the settings say so** (step 0, #5208). The Agenda then holds only what
 happens on a day even if the owner does nothing, and everything the owner can tick off is a task card. In
