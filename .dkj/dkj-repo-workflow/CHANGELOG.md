@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5235-article-or-section-test · 20261217-103545Z
+
+Ian's manual now tests a subject page in a life hub against Wikipedia (#5235): would this subject get
+its own article, or a section in the article about its `Parent`? An incident, a part or a step of a
+subject is a section, a name shaped *X of Y* is the signal, a page that is really a section is merged
+into its `Parent` with its old name kept as an alias, and a list of sources becomes separate notes in
+the hub's references store.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose subjects have split into episode pages ("Purchase of the server") gets one page
+per subject again, the next time the librarian places or tidies one.
+**Score:** 2
+
+#### Pull Request
+
+dkj-specialists-lifehub: a Wiki page in Subjects passes the article-or-section test
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5239](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5239)
+
+---
 
 ### DEPLOY: docs/5234-thesis-folder · 20261217-101143Z
 
