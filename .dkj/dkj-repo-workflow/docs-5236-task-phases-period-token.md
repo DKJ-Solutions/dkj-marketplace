@@ -20,19 +20,31 @@
 
 ### PLAN
 
+A skill page, so the full doc chain rather than the small-change lane: Tessa writes, Edith and
+Sebastian review the diff. No script sits behind `task-phases`; the procedure is the page.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `task-phases` step 0: the optional period tokens setting (a quarter pattern and a month list)
+- [x] `task-phases` step 3 item 2: a period token in the title moves with the interval, read from the new deadline; absent the setting only a year moves, as before
 
 ### TEST
 
+- [x] Copy edit (Edith) and security look (Sebastian) on the diff; the gates run in ship-pr.
+
 ### DEPLOY: docs/5236-task-phases-period-token
 
-**Score:**
+`task-phases` now moves a quarter or month in a recurring card's title along with its interval (#5236).
+Where the hub's settings name period tokens (a quarter pattern such as `Q<n>`, a month list such as
+`JAN … DEC`), the copy of `… Q1 2027` becomes `… Q2 2027` and the copy of `… DEC 2026` becomes
+`… JAN 2027`, read from the new deadline. Without the setting only a year moves, as before.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub user who names monthly or quarterly cards by their period gets copies with the next period
+in the title, instead of a duplicate title or the wrong month, once they add the setting.
+**Score:** 2
 
 #### Pull Request
 
