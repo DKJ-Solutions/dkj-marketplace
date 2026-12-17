@@ -31,8 +31,8 @@
 
 ### DEPLOY: docs/5258-hidden-reminder-no-dossier
 
-In a life hub, a hidden recurring reminder (an event marked Hidden: true, such as an hourly exercise
-nudge) no longer needs a subject page: Ian and genda-sync leave its Dossier empty and put its
+In a life hub, a hidden recurring reminder (an event marked `Hidden: true`, such as an hourly exercise
+nudge) no longer needs a subject page: Ian and `agenda-sync` leave its `Dossier` empty and put its
 explanation in the event itself, so no fake chapter is created for a daily nudge.
 
 **Score:** 2
