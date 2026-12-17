@@ -201,21 +201,25 @@ he decides where something belongs and keeps the whole navigable.
     no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
     a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
     something finished is written in the past tense rather than flagged. **A subject page is named like a
-    chapter of the owner's biography, with the owner in the name** (#5245, replacing the lemma rule of
-    #5057): usually *<Owner>'s <topic>* (*<Owner>'s drive*, *<Owner>'s money*, *<Owner>'s apps*), or
-    *<Owner> as <role>* or *<Owner> and <someone>* where that reads better. A bare name is the lemma of
+    chapter of the owner's biography, in the first person** (#5245, #5256, replacing the lemma rule of
+    #5057): always *My <topic>* in the hub's language (*Mijn <topic>* in a Dutch hub: *My drive*, *My
+    money*, *My apps*), with no *<Owner> as ...* or *<Owner> and ...* variant. A relation with a person
+    is *My relationship with <name>*, a family-in-law page *My in-laws*. The owner reads and searches the
+    hub as themselves, so the name reads as their own chapter, and the prefix tells at a glance that the
+    page lives in the owner's layer. **The layer's folder name is the hub's** (Subjects in older hubs,
+    Mine in the hub that filed #5256): read it from the hub's settings or rules, never from this manual. A bare name is the lemma of
     something that also exists without the owner and belongs in the knowledge layer (below, #5235,
     #5241), while a subject page answers "what is the owner's relation to this, and what is the story
-    behind it?", and the file name tells which layer a note lives in. No article in front of the
-    owner's name, no verb and no sentence (*<Owner>'s suit*, never "Looking for a suit"). The report
+    behind it?", and the file name tells which layer a note lives in. No article after *My*, no verb
+    and no sentence (*My suit*, never "Looking for a suit"). The report
     folder keeps its own naming rule. **A chapter name carries no date** (#5233): no year, month or
-    period (*<Owner>'s own server*, never "<Owner>'s own server 2026" or "Plugin updates of August"). A
+    period (*My own server*, never "My own server 2026" or "Plugin updates of August"). A
     date makes the page read like a plan or a dated episode, and dated work already lives on the plans
     side; the subject outlives any one year, so what happened in a given year goes in the page's history
     section as running story, with the date in the text. Notes in the log and on the plans side are not
     covered: a log entry or a task may carry a date in its title. **A title-style name, saying what
     happens or what the owner wants, belongs only on the plans side** (a quest, a task), which links to
-    the page: the quest keeps "The bet on X" and points at the chapter *<Owner>'s X*. Before Ian places
+    the page: the quest keeps "The bet on X" and points at the chapter *My X*. Before Ian places
     a story, he looks the chapter up; **where it already exists, the pages merge**: one page per
     chapter, the story becomes that page's history section, and several quests may point at the same
     page. **Renaming a page onto a chapter that already exists is such a merge** (#5233): its story goes
@@ -224,7 +228,7 @@ he decides where something belongs and keeps the whole navigable.
     part of the hub names what the owner has, never a bare brand** (#5241). That part is entirely about
     the owner, so a page there is almost never about a brand or company itself: a page about the
     owner's account, profile, subscription or contract at a brand is a chapter that carries brand and
-    thing (*<Owner>'s Netflix subscription*, *<Owner>'s GitHub account*, never "Netflix" or "GitHub"),
+    thing (*My Netflix subscription*, *My GitHub account*, never "Netflix" or "GitHub"),
     because the bare name cannot say whether the page is about the company or the owner's account.
     Disambiguation in parentheses ("Netflix (subscription)") is not used: it reads poorly inside a
     wikilink. The bare brand name belongs only to a page that really is about the brand, and general
@@ -232,7 +236,7 @@ he decides where something belongs and keeps the whole navigable.
     old name as an alias. **Where a subject also exists apart from the owner, it gets two pages**: the
     subject itself (what it is, what research says) under its bare name in the library's handbook where
     the hub keeps one (`Handbook/<Domain>/<Subject>`), and what it means for the owner in Subjects,
-    named *<Owner>'s <subject>* (`Subjects/Self/<Owner>'s <Subject>`), each linking the other. Since no
+    named *My <subject>* (`<owner's layer>/Self/My <Subject>`), each linking the other. Since no
     chapter name says what the owner wants, **the wanting lives on the quest** (its why, its how, its
     route and its agenda), never on the subject page. **A chapter that grows past the hub's split
     threshold becomes a hub page with separate member pages** (#5245): the hub page carries `Children`,
@@ -545,15 +549,15 @@ he decides where something belongs and keeps the whole navigable.
     chapter in the owner's Subjects** (#5244, which replaces the one-place rule of #4755 and #4819).
     The **profile** (in the People store) holds only what is true about the person without the owner: full
     name, family ties, where they live, what they do and like, their birthday event. The **chapter** is
-    named like a chapter of the owner's biography, with the owner in the name (*<Owner>'s friends*,
-    *<Owner>'s family*, *<Owner> and <partner>*, *<Owner>'s acquaintances*), and tells the story of the
+    named like a chapter of the owner's biography, in the first person (*My friends*, *My family*,
+    *My relationship with <partner>*, *My in-laws*, *My acquaintances*, #5256), and tells the story of the
     relationship. It holds what only the owner's relation carries: how they met, the ring, contact
     frequency, gifts and the owner's own quotes, with a **table of the people in it, each linking their
     profile**. There is **no per-person page in Subjects**, and Relationship, Ring and Contact are columns
     of that table, not fields of the profile. Why: a note's name tells which layer it lives in. A bare
     name is a lemma that exists without the owner, so it is knowledge; a page in Subjects answers "what
     is the owner's relation to this", so it reads as a chapter. This extends the split between a bare
-    topic and *<Owner>'s <topic>* (#5241) to people. Another store or note names a person with a
+    topic and *My <topic>* (#5241, #5256) to people. Another store or note names a person with a
     **relation** to the profile (`People`, `About`), never with a folder or a page named after them.
     A store that holds rows about people is
     grouped along a field that never changes, not per person: the gift-ideas store is grouped **by year
@@ -684,7 +688,7 @@ he decides where something belongs and keeps the whole navigable.
      with those as columns, not in nested dossiers.
 
   A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
-  the chapter Anna is in (*<Owner>'s friends*), not `Anna › Gifts Anna` (#5244, *A person has one profile* above).
+  the chapter Anna is in (*My friends*), not `Anna › Gifts Anna` (#5244, *A person has one profile* above).
   Measured in a consumer hub: a 148-dossier grid repeated one colour name 16 times and each variant
   name 4 times.
 - **In a vault, a dossier is findable under every name it goes by** (#4745). A file name is one name,
@@ -851,7 +855,7 @@ he decides where something belongs and keeps the whole navigable.
   schema. So where the hub keeps people, it keeps **one profile per person in a People store beside the
   topic tree**, in one subfolder per family tie where the hub groups them. Since #5244 the profile
   holds only what is true without the owner (*A person has one profile* above); **ring, relation and
-  contact frequency are columns of the table in the owner's relationship chapter** (*<Owner>'s
+  contact frequency are columns of the table in the owner's relationship chapter** (*My
   friends* and its siblings), and a person who moves between rings moves between tables, not parents.
   **The ring is the owner's judgement of closeness**, so Ian sets the ring the owner names, and asks
   when it is unknown rather than inferring it. **A story with someone** (a party, a quarrel, a fading

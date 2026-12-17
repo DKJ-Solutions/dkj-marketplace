@@ -59,7 +59,7 @@ role places it.
     The subject page is named like a chapter of the owner's biography, with no date in it (*A subject page
     is named like a chapter of the owner's biography* and *A chapter name carries no date*, Ian's manual,
     #5245, #5233), so **the quest takes the title-style name**, what happens or what the owner wants ("The bet on X", linking
-    the chapter "<Owner>'s X"), and several quests may point at one page. **The wanting lives on the quest**: its why,
+    the chapter "My X", in the hub's language, #5256), and several quests may point at one page. **The wanting lives on the quest**: its why,
     its how, its route (`Tasks`) and its agenda, never on the subject page. Its **goals** (the
     assignments above) are task cards on that route; a card's `Dossier` still links the subject page.
   - **A quest's `Type` is its story kind, never the folder's name** (#5204, the owner's decision of
