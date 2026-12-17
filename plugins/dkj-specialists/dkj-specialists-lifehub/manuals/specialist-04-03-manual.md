@@ -196,7 +196,7 @@ he decides where something belongs and keeps the whole navigable.
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
     `Previous` carry no meaning, nor do `Parent` and `Children` outside a main page and its sub-pages
-    or a thesis and the page it is about (below, #5234). **A subject page carries no lifecycle `Status`**
+    or a thesis and the chapter it concerns (below, #5234, #5250). **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
     no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
     a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
@@ -1348,17 +1348,21 @@ he decides where something belongs and keeps the whole navigable.
   `Wiki`. **The subject's kind cannot stand in for the form**: measured in one hub, of 27 notes of
   kind *Research*, only 4 had the thesis structure. An existing note gets its form when Ian touches it
   anyway, never in a mass edit.
-- **In a flat hub, a `Thesis` page lives in a subjects folder of its own** (#5234), beside the folders
-  that hold the `Wiki` pages; the folder is the hub's, named in its subjects rules (`Theses` by
-  default). A subject page's chapter name is short and plain while a report's is descriptive and longer, and mixed in
-  one folder the two kinds of page diverge too far. **So the subjects decision question asks for the
-  form first**: *does this page answer a research question, as a report with chapters and sources?* A
-  yes sends it to the theses folder, and only a no goes on to the hub's other subject folders. Form
-  comes first because it also decides how the name looks. **The content decides, never the name**: a
+- **In a flat hub, a `Thesis` page lives in the library tree, not under Subjects** (#5250, which moves
+  the subjects folder of #5234). Its folder is the library's `Theses/` (the name is the hub's, read
+  from its library rules), and the owner's Subjects keep only `Wiki`-form pages. Why: the vault's top
+  question is *would it exist without the owner?*, and a research report answers a question that
+  stands on its own (a comparison of frameworks, an audit of an app, a contract comparison), so it is
+  knowledge; what the report means for the owner stays on the owner's chapter page. A chapter name is
+  short and plain while a report's is descriptive and longer, so the two never shared a folder well
+  either (#5234). **So the library decision question gains a branch, and it asks for the form first**:
+  *does this page answer a research question, as a report with chapters and sources?* A yes sends it
+  to `Theses/`, beside the library's other answers (a source, a mechanism, a track, a thing), and only
+  a no goes on to those. Form comes first because it also decides how the name looks. **The content decides, never the name**: a
   short page that sounds like a report but describes a subject or names a to-do is not a thesis. **A
   thesis is named after what was researched**: longer than a chapter name where it must be, never with a date
   (*A chapter name carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
-  points at the subject page it is about, which lists it in `Children`; that is the one other place `Parent`
+  points at the owner's chapter page it concerns, which lists it in `Children` across the two trees; that is the one other place `Parent`
   and `Children` carry meaning in a flat hub, beside a main page and its sub-pages.
 - **A note that cannot be an encyclopedia article does not stay among the subjects as it is**
   (#5031). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
