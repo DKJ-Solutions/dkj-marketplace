@@ -197,10 +197,10 @@ he decides where something belongs and keeps the whole navigable.
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
     `Previous` carry no meaning, nor do `Parent` and `Children` outside a main page and its sub-pages
     or a thesis and the chapter it concerns (below, #5234, #5250). **A subject page carries no lifecycle `Status`**
-    (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
-    no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
-    a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
-    something finished is written in the past tense rather than flagged. **A subject page is named like a
+    (#5047): Ian never writes one when he places or updates a page among the subjects. Its state is
+    its **`Tension`** (below, #5257), which is a scale and not a status field: a wait is recorded on
+    the task that waits, and a page about something finished is written in the past tense rather than
+    flagged. **A subject page is named like a
     chapter of the owner's biography, in the first person** (#5245, #5256, replacing the lemma rule of
     #5057): always *My <topic>* in the hub's language (*Mijn <topic>* in a Dutch hub: *My drive*, *My
     money*, *My apps*), with no *<Owner> as ...* or *<Owner> and ...* variant. A relation with a person
@@ -218,13 +218,13 @@ he decides where something belongs and keeps the whole navigable.
     side; the subject outlives any one year, so what happened in a given year goes in the page's history
     section as running story, with the date in the text. Notes in the log and on the plans side are not
     covered: a log entry or a task may carry a date in its title. **A title-style name, saying what
-    happens or what the owner wants, belongs only on the plans side** (a quest, a task), which links to
-    the page: the quest keeps "The bet on X" and points at the chapter *My X*. Before Ian places
+    happens or what the owner wants, belongs only on the plans side** (a task), which links to the
+    page: the task keeps "Place the bet on X" and points at the chapter *My X*. Before Ian places
     a story, he looks the chapter up; **where it already exists, the pages merge**: one page per
-    chapter, the story becomes that page's history section, and several quests may point at the same
-    page. **Renaming a page onto a chapter that already exists is such a merge** (#5233): its story goes
-    into the chapter's history section, its log rows into the chapter's log, every link moves to the
-    chapter, and the old name stays as an alias so search still finds it. **A page in the owner's own
+    chapter, and the story becomes that page's history section. **Renaming a page onto a chapter that
+    already exists is such a merge** (#5233): its story goes into the chapter's history section, its
+    log rows into the chapter's log, every link moves to the chapter, and the old name stays as an
+    alias so search still finds it. **A page in the owner's own
     part of the hub names what the owner has, never a bare brand** (#5241). That part is entirely about
     the owner, so a page there is almost never about a brand or company itself: a page about the
     owner's account, profile, subscription or contract at a brand is a chapter that carries brand and
@@ -236,9 +236,9 @@ he decides where something belongs and keeps the whole navigable.
     old name as an alias. **Where a subject also exists apart from the owner, it gets two pages**: the
     subject itself (what it is, what research says) under its bare name in the library's handbook where
     the hub keeps one (`Handbook/<Domain>/<Subject>`), and what it means for the owner in Subjects,
-    named *My <subject>* (`<owner's layer>/Self/My <Subject>`), each linking the other. Since no
-    chapter name says what the owner wants, **the wanting lives on the quest** (its why, its how, its
-    route and its agenda), never on the subject page. **A chapter that grows past the hub's split
+    named *My <subject>* (`<owner's layer>/Self/My <Subject>`), each linking the other. No
+    chapter name says what the owner wants, so **the wanting lives in the subject page's properties**
+    (`Why`, `How` and the route `Tasks`, below), never in its name. **A chapter that grows past the hub's split
     threshold becomes a hub page with separate member pages** (#5245): the hub page carries `Children`,
     each member carries `Parent`, both directions linked (a money chapter over banking, the broker
     account, expenses and taxes), and each member is named as a chapter of its own and stays below the
@@ -297,20 +297,38 @@ he decides where something belongs and keeps the whole navigable.
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
     there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
-    phase change**: a phase run changes properties only. **A quest is placed as a note of its own on the
-    plans side, linking its chapter-named subject page, and its goals as task cards in route order in the
-    quest's `Tasks` list, each card's `Dossier` linking the subject page, with no `Quest` property and no
-    game fields** (Quinn's manual, #4958, #5057). **Its `Type` is the story kind Quinn chose from the
-    Quests schema's ladder**, never `Quest` (#5204). Each skill says what it does under the shape,
+    phase change**: a phase run changes properties only. Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
+  - **A quest is the state of its subject page, never a note of its own** (#5257, the owner's decision
+    of 2026-12-17, replacing the quest note of #4958, #5057 and #5204). Measured in a consumer hub: 63
+    of 75 quest notes belonged to exactly one subject page, 68 had no text of their own and 26 had no
+    task, and a quest that was finished and later reopened lost its first outcome, because a note holds
+    one outcome. So placing a quest means setting, **on the subject page**:
+    - **`Tension`**, a scale from `tension-1` to `tension-8`, 8 the highest. **`tension-5` to
+      `tension-8`** means the subject asks something of the owner, and the page shows on the hub's
+      Tension board on the plans side; **`tension-1` to `tension-4`** means it is fulfilled and at rest.
+      When it flares up again, Tension goes back above 4, and the earlier round stays in the page's
+      history section rather than being overwritten. Tension is the state, not a status field, so *a
+      subject page carries no lifecycle `Status`* still holds;
+    - **`Colour`**, the colour from the colour model: an open colour at `tension-5` and above, an
+      outcome colour at `tension-4` and below (it replaces the quest's old pair of an open-colour
+      `Tension` and an outcome-colour `Fulfilled`). **The owner picks it**, and Ian never invents one;
+    - **`Why`, `How` and `Tasks`**: the route, as links to task cards in route order, each card's
+      `Dossier` linking the subject page, with no `Quest` property and no game fields (Quinn's manual).
+      **The first unfinished task in `Tasks` is the next step.**
+
+    No note is created in a quests folder. Where the hub still keeps one, its notes are merged into
+    their subject pages (the merge above), and the hub's own schema says what remains of the folder.
+    The property names are the hub's own, read from its settings and schemas where they differ.
   - **Every plans note carries its story's colour** (#5206, the owner's decision of 2026-12-16). Where
-    the hub's settings name a colour property (`Tension`, say: one or two of the open colours of the
+    the hub's settings name a colour property (`Colour`, say: one or two of the open colours of the
     colour model, a list of links to the colour-model notes), it is a core property of **every** note on
-    the plans side, task, calendar item and quest alike, not of a quest alone. **The owner picks the
-    colour.** A task card placed on a quest's route (the quest's `Tasks`) copies the quest's colour; any
-    other new plans note gets an empty list and shows up as incomplete until the owner picks one. **A
-    birthday carries none**: it recurs every year and opens no colour that asks for a reaction, so the
-    incomplete view does not ask for it there. **A writer never invents a colour.**
+    the plans side, task and calendar item alike. It is named `Colour` rather than `Tension` so that
+    `Tension` means one thing everywhere: the subject page's scale (#5257). **The owner picks the
+    colour.** A task card placed on a quest's route (the subject page's `Tasks`) copies that page's
+    `Colour`; any other new plans note gets an empty list and shows up as incomplete until the owner
+    picks one. **A birthday carries none**: it recurs every year and opens no colour that asks for a
+    reaction, so the incomplete view does not ask for it there. **A writer never invents a colour.**
   - **A hidden recurring reminder needs no `Dossier`** (#5258, the owner's decision of 2026-12-17).
     Where the hub asks every plans note for a subject page or a person, a calendar item marked hidden
     (`Hidden: true`, such as an hourly exercise nudge) is the exception: Ian creates **no subject page**
@@ -988,7 +1006,7 @@ he decides where something belongs and keeps the whole navigable.
   type or drop the field: measured in a consumer hub, the owner renamed `Reminder` (every task reminds
   of something) and then dropped the task Type altogether, because with a verb-first title it only
   repeated the verb, and a skill that kept writing `Reminder` left cards that `vault-check` reports as
-  outside the pick list. Events, quests and Logbook entries keep their `Type`: a card moved into the
+  outside the pick list. Events and Logbook entries keep their `Type`: a card moved into the
   Logbook takes the Logbook's action value there (*Every Update carries a `Type`*).
 - **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
   by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
