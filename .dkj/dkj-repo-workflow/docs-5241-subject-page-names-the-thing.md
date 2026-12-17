@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Issue #5241 (and its comment, the owner's extension the same day): extend the lemma rule in Ian's
+manual so a page in the owner's part of the hub names the owner's thing (brand + thing), not the
+bare brand, and a subject that exists apart from the owner gets a handbook page plus an
+*owner's subject* page, linked both ways.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): the brand + thing rule, the rejected parentheses,
+  the alias, and the two-page split for a subject that exists apart from the owner, beside the
+  lemma rules of #5057 and #5233.
 
 ### TEST
 
+- [x] Doc-only change; the rule sits in the same paragraph as the lemma and no-date rules it extends,
+  and cites #5241. The gates run in ship-pr.
+
 ### DEPLOY: docs/5241-subject-page-names-the-thing
 
-**Score:**
+Ian's manual now says a page in the owner's own part of a life hub names what the owner has, not the
+bare brand (#5241): "Netflix subscription" or "GitHub account", never "Netflix", with the old bare
+name kept as an alias and no disambiguation in parentheses. A subject that also exists apart from the
+owner gets two linked pages: the subject itself under its bare name in the library's handbook, and
+*owner's subject* in Subjects.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub user whose personal pages carry bare brand names now has the librarian name them by what
+the owner holds there, so links and search say at a glance whether a page is about the company or the
+owner's account. Noticed when such a page is next placed or renamed.
+**Score:** 2
 
 #### Pull Request
 

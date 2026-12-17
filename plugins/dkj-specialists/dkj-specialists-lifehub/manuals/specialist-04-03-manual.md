@@ -214,7 +214,20 @@ he decides where something belongs and keeps the whole navigable.
     merge**: one page per subject, the story becomes that page's history section, and several quests may
     point at the same page. **Renaming a dated page onto a lemma that already exists is such a merge**
     (#5233): its story goes into the lemma's history section, its log rows into the lemma's log, every
-    link moves to the lemma, and the old dated name may stay as an alias so search still finds it. Since no lemma names something the owner wants, **the wanting lives on the
+    link moves to the lemma, and the old dated name may stay as an alias so search still finds it. **A page in the owner's own part of
+    the hub names what the owner has, not the bare brand** (#5241). That part is entirely about the
+    owner, so a page there is almost never about a brand or company itself: a page about the owner's
+    account, profile, subscription or contract at a brand is named *brand + thing* ("Netflix
+    subscription", "GitHub account", never "Netflix" or "GitHub"), because the file name is what shows
+    in links, search and the file explorer, and the bare name cannot say whether the page is about the
+    company or the owner's account. Disambiguation in parentheses ("Netflix (subscription)") is not
+    used: it reads poorly inside a wikilink. The bare brand name stays only for a page that really is
+    about the brand, and general knowledge about a brand belongs in the library, not in the owner's
+    folder; a renamed page keeps its old bare name as an alias. **Where a subject also exists apart from
+    the owner, it gets two pages**: the subject itself (what it is, what research says) under its bare
+    name in the library's handbook where the hub keeps one (`Handbook/<Domain>/<Subject>`), and what it
+    means for the owner in Subjects, named *<owner>'s <subject>* (`Subjects/Self/<Owner>'s <Subject>`),
+    each linking the other. Since no lemma names something the owner wants, **the wanting lives on the
     quest** (its why, its how, its route and its agenda), never on the subject page. **A subject that
     grows past the hub's split threshold becomes a main page with sub-pages**, as on Wikipedia: the main
     page carries `Children`, each part carries `Parent`, and each part is named as a lemma of its own.
