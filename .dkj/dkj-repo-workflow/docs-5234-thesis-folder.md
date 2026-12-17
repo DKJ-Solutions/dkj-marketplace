@@ -20,19 +20,32 @@
 
 ### PLAN
 
+Small-change lane: manual passages only. Cites *A lemma carries no date*, which lands with #5233 (PR #5237).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a `Thesis` page lives in the hub's own theses folder, the decision question asks for the form first, naming, aliases, `Parent`/`Children` to the lemma
+- [x] Ian's manual: the flat-leaf sentence on `Parent`/`Children` names the thesis relation too, so the two passages agree
+- [x] Auden's manual: a thesis goes to the theses folder; what Auden hands over for its name, aliases and `Parent`
 
 ### TEST
 
+- [x] Doc-only change; the gates run in ship-pr.
+
 ### DEPLOY: docs/5234-thesis-folder
 
-**Score:**
+In a flat life hub a `Thesis` page now lives in a subjects folder of its own (`Theses` by default,
+named in the hub's subjects rules), apart from the wiki pages (#5234). The subjects decision question
+asks for the form first, by content rather than name; a thesis is named after what was researched,
+never with a date, keeps its research question in its aliases, and points at its lemma through
+`Parent`. Ian's and Auden's manuals carry it.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub user who keeps research reports among the subjects gets them in their own folder, named
+and linked to the subject page they are about, the next time a report is placed.
+**Score:** 2
 
 #### Pull Request
 

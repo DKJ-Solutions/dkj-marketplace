@@ -196,7 +196,7 @@ he decides where something belongs and keeps the whole navigable.
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
     `Previous` carry no meaning, nor do `Parent` and `Children` outside a main page and its sub-pages
-    (below). **A subject page carries no lifecycle `Status`**
+    or a thesis and the lemma it is about (below, #5234). **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
     no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
     a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
@@ -1300,6 +1300,18 @@ he decides where something belongs and keeps the whole navigable.
   `Wiki`. **The subject's kind cannot stand in for the form**: measured in one hub, of 27 notes of
   kind *Research*, only 4 had the thesis structure. An existing note gets its form when Ian touches it
   anyway, never in a mass edit.
+- **In a flat hub, a `Thesis` page lives in a subjects folder of its own** (#5234), beside the folders
+  that hold the `Wiki` pages; the folder is the hub's, named in its subjects rules (`Theses` by
+  default). A lemma's name is short and plain while a report's is descriptive and longer, and mixed in
+  one folder the two kinds of page diverge too far. **So the subjects decision question asks for the
+  form first**: *does this page answer a research question, as a report with chapters and sources?* A
+  yes sends it to the theses folder, and only a no goes on to the hub's other subject folders. Form
+  comes first because it also decides how the name looks. **The content decides, never the name**: a
+  short page that sounds like a report but describes a subject or names a to-do is not a thesis. **A
+  thesis is named after what was researched**: longer than a lemma where it must be, never with a date
+  (*A lemma carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
+  points at the lemma it is about, which lists it in `Children`; that is the one other place `Parent`
+  and `Children` carry meaning in a flat hub, beside a main page and its sub-pages.
 - **A note that cannot be an encyclopedia article does not stay among the subjects as it is**
   (#5031). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
   written as an encyclopedia article in the layout above?* A no is one of two problems, never a
