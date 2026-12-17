@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5241-subject-page-names-the-thing · 20261217-105645Z
+
+Ian's manual now says a page in the owner's own part of a life hub names what the owner has, not the
+bare brand (#5241): "Netflix subscription" or "GitHub account", never "Netflix", with the old bare
+name kept as an alias and no disambiguation in parentheses. A subject that also exists apart from the
+owner gets two linked pages: the subject itself under its bare name in the library's handbook, and
+*owner's subject* in Subjects.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose personal pages carry bare brand names now has the librarian name them by what
+the owner holds there, so links and search say at a glance whether a page is about the company or the
+owner's account. Noticed when such a page is next placed or renamed.
+**Score:** 2
+
+#### Pull Request
+
+dkj-specialists-lifehub: a page in Subjects about the owner's account names the thing, not the bare brand
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5242](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5242)
+
+---
 
 ### DEPLOY: docs/5236-task-phases-period-token · 20261217-104142Z
 
