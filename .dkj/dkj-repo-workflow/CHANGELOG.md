@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**15 / 17 minor entries** <!-- pending-tally -->
+**16 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5257-quest-on-subject-page · 20261217-215618Z
+
+In a flat life hub, a quest is no longer a note of its own: it is the state of its subject page.
+`Tension` (`tension-1` to `tension-8`) says whether the subject asks something of the owner (5 and up)
+or is at rest (4 and below), `Colour` holds its colour, and `Why`, `How` and `Tasks` carry the route.
+Reopening a quest raises Tension again and keeps the earlier round in the page's history. On tasks and
+events the colour property is now `Colour`. `tasks-to-dossier` never changes Tension or Colour and
+reports subject pages at tension 5 or higher with no open task left.
+
+**Score:** 4
+
+#### What makes this deploy extra special
+
+One page per subject: a quest that comes back keeps its first outcome.
+
+**Score:** 3
+
+#### Pull Request
+
+Lifehub: a quest is the state of its subject page (Tension 1-8, Colour)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5266](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5266)
+
+---
 
 ### DEPLOY: docs/5261-event-name-prefix · 20261217-214456Z
 
