@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**14 / 14 minor entries** <!-- pending-tally -->
+**15 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5258-hidden-reminder-no-dossier · 20261217-211309Z
+
+In a life hub, a hidden recurring reminder (an event marked `Hidden: true`, such as an hourly exercise
+nudge) no longer needs a subject page: Ian and `agenda-sync` leave its `Dossier` empty and put its
+explanation in the event itself, so no fake chapter is created for a daily nudge.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+No subject page exists only to satisfy a required field.
+
+**Score:** 2
+
+#### Pull Request
+
+A hidden recurring reminder needs no Dossier page
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5262](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5262)
+
+---
 
 ### DEPLOY: docs/5256-owner-layer-first-person · 20261217-205556Z
 
