@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**7 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5243-anatomy-note-path · 20261217-143029Z
+
+The Specialist-anatomie page under Plugins > dkj-specialists read its vault note at `dave/Dossiers/`, a folder
+the lifehub vault no longer has, so it showed "could not be read" on every machine. It now reads
+`claude/plugins/Specialist-anatomie.md`, and its footer names that same path from one constant.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A page that only ever showed a warning shows its text again.
+
+**Score:** 2
+
+#### Pull Request
+
+Specialist anatomy page reads a vault path that no longer exists
+
+[PR #5246](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5246)
+
+---
 
 ### DEPLOY: docs/5241-subject-page-names-the-thing · 20261217-105645Z
 
