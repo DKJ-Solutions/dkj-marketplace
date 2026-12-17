@@ -1372,6 +1372,25 @@ he decides where something belongs and keeps the whole navigable.
   *The advice*, which said nothing without their book; and a script's note was one sentence and a code
   block, while everything an article about the script would say lived in its problem's dossier, so
   the fix split by subject.
+- **A page in the library has the form of a Wikipedia page, without notability** (#5249, the owner's
+  decision). The library here is the hub's reference library of one page per thing (a handbook,
+  people, books, products, each its own database), not the source rows of *A source goes to the
+  library*. Wikipedia's notability bar does not apply: a person, a product or a book still belongs
+  there, as long as the page passes **all five** of these points, which Ian checks before he places a
+  page in the library or keeps one there:
+  1. **One thing, under its own name**: never named after its relation to the owner (*Mum*, *Aunt*)
+     or after an action (*Sharing a password*). One thing has one page across the library's databases.
+  2. **A lead sentence that says what it is** (*X is a …*), not an author with a date and not a question.
+  3. **Neutral and without the owner**: every sentence still holds if the owner did not exist. No
+     advice, no conclusion for the owner, no research cut-off date.
+  4. **No how-to**: how something works is fine, how you do it (steps, instructions) is not.
+  5. **Content of its own**: more than a name, a birthday or one sentence.
+
+  A page that fails is one of the two problems of the rule above, never a page to keep: it changes
+  until it passes, or it moves where its form fits. This is the
+  subjects' encyclopedia test (#5020, #5031, #5235) extended to the library, minus notability. Why:
+  without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
+  into the library, and nothing said they did not belong.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
   its lead (#5020; under the h1 where a dossier has no lead yet): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),

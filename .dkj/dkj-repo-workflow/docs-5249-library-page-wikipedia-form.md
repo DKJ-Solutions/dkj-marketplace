@@ -20,21 +20,36 @@
 
 ### PLAN
 
+Inbound #5249: a consumer hub's reference library had no test for what a page there must look like.
+Verified on pickup: Ian's manual carries the encyclopedia test for subject pages (#5020, #5031, #5235)
+but none for the library, and no lifehub skill writes a library page, so the manual is the one place.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (specialist-04-03): a new bullet after *A note that cannot be an encyclopedia
+  article*, carrying the five-point form test for a library page, without notability.
 
 ### TEST
 
+- [x] Doc-only change; `ship-pr`'s gates (plugin integrity, links) judge it.
+
 ### DEPLOY: docs/5249-library-page-wikipedia-form
 
-**Score:**
+Ian's manual now carries a five-point form test for a page in a life hub's reference library: one
+thing under its own name, a lead that says what it is, neutral and without the owner, no how-to, and
+content of its own. Wikipedia's notability bar is left out, so a person, a product or a book still
+belongs there. A page that fails changes or moves, like a subject page that fails the encyclopedia
+test (#5249).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner sees Ian stop filing research reports, how-tos and empty stubs into the library once they
+take the release; until then their own rules page carries the test.
+
+**Score:** 3
 
 #### Pull Request
 
 Ian: a library page has the form of a Wikipedia page, without notability
-
