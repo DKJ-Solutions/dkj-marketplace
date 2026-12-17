@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Inbound #5245: a life-hub owner accepted that every page in the owner's Subjects layer is named as a chapter
+of the owner's biography. Replace #5057's lemma rule in Ian's and Quinn's texts, keeping its other halves.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a subject page is named like a chapter of the owner's biography (*<Owner>'s <topic>*, *<Owner> as <role>*, *<Owner> and <someone>*), the date, merge, bare-brand and two-pages rules restated against it, and a large chapter becomes a hub page with member pages through `Parent` and `Children` (#5245).
+- [x] Quinn's manual and subagent: the quest links its chapter-named subject page.
 
 ### TEST
 
+- [x] The gates run in `ship-pr`.
+
 ### DEPLOY: docs/5245-subjects-page-biography-chapter
 
-**Score:**
+In a life hub, a page in the owner's Subjects layer is now named like a chapter of the owner's biography,
+with the owner in the name (*<Owner>'s money*, *<Owner> as <role>*), its old name kept as an alias. It
+replaces the lemma rule of #5057, while a title-style name stays on the quest and an existing chapter still
+merges. A chapter past the split threshold becomes a hub page with member pages linked through `Parent`
+and `Children`.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A page's name now says which layer of the hub it lives in.
+
+**Score:** 2
 
 #### Pull Request
 
