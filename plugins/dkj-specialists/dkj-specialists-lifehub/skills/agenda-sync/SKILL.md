@@ -64,7 +64,7 @@ Notion) and read it before anything else. It names:
   behind them, those are read from there and the settings only name the property. **Absent, no type is
   written.**
 - optionally, a **colour property** (#5206): the core field of every plans note that holds its story's
-  open colour (`Tension`, say), a list of links to the colour-model notes. **Absent, no colour is
+  open colour (`Colour`, say), a list of links to the colour-model notes. **Absent, no colour is
   written.**
 - optionally, **to-do in Tasks** (#5208): a line saying a reminder to act goes to the Tasks store, not
   to the Agenda. It needs the type property above, and it reads **Instellingen task-phases**
@@ -182,7 +182,7 @@ so the update rule above leaves any `<Google title> <suffix>` name standing.
   in a consumer hub about 20 of 45 Events rows were tasks, so without a type the line between the task
   list and the calendar ran along the source rather than along what a row is.
 - **The colour property** on creation, where the settings name one (step 0, #5206): **an empty list**
-  (`Tension: []`), so the row shows up as incomplete until the owner picks its colour. **A birthday gets
+  (`Colour: []`), so the row shows up as incomplete until the owner picks its colour. **A birthday gets
   none**: it recurs every year and opens no colour that asks for a reaction. **The sync never invents a
   colour**: the owner picks it (*Every plans note carries its story's colour*, Ian's manual).
 

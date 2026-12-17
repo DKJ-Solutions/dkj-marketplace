@@ -82,6 +82,15 @@ minutes ([`fresh-wake.md`](../agenda-sync/fresh-wake.md)), so after a wake-up th
 their order is not fixed. Moved first, the card has left the store `task-phases` copies from, its
 `Date` has been replaced by the completion date, and its `Type` set to an action.
 
+**A subject page's `Tension` and `Colour` are the owner's, never this skill's** (#5257, *A quest is the
+state of its subject page*, Ian's manual). A finished last task does not lower Tension and does not
+change Colour: whether the subject is fulfilled, and in which colour, the owner decides. What the run
+does instead is **report**: after the moves, it reads the subject pages in the Dossiers store and names
+every page whose tension property (`Tension` by default, valued `tension-1` to `tension-8`) is
+`tension-5` or higher and whose `Tasks` list links no open card any more (every link resolves to a
+moved log note, or to nothing). Those are quests with no next step, so the owner either adds a task or
+lowers the tension. A page whose `Tension` is missing or not on that scale is skipped, not reported.
+
 ## 1. Fetch the finished cards
 
 Every card whose done box is ticked and whose completion date is empty **or** whose processed box is off.
@@ -152,7 +161,8 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   step 3.4, into a grouping table's folder (#4803) or a placed store's archive folder (#4896), and a
   finding filed in the hub's Issues store. Under the flat shape the writes are the completion date, the
   swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location
-  property and the move to the log folder (#4947, #4988, #4990).
+  property and the move to the log folder (#4947, #4988, #4990). **A subject page's `Tension` and
+  `Colour` are never written** (#5257).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
@@ -163,6 +173,6 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## 4. Report
 
 Short, in the language the settings name: the cards logged, per dossier; the cards moved, each with its new folder; the cards that only got their
-completion date; under the flat shape, the recurring cards left waiting for their copy; the cards ticked without a line because their dossier is a container, in one clause; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
+completion date; under the flat shape, the recurring cards left waiting for their copy, and the subject pages at `tension-5` or higher with no open task left (#5257); the cards ticked without a line because their dossier is a container, in one clause; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 a dossier over the split threshold; every issue the run filed or updated, by number; and the start and end time of the run. With nothing to do, the
 report is one line.
