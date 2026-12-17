@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**5 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5236-task-phases-period-token · 20261217-104142Z
+
+`task-phases` now moves a quarter or month in a recurring card's title along with its interval (#5236).
+Where the hub's settings name period tokens (a quarter pattern such as `Q<n>`, a month list such as
+`JAN … DEC`), the copy of `… Q1 2027` becomes `… Q2 2027` and the copy of `… DEC 2026` becomes
+`… JAN 2027`, read from the new deadline. Without the setting only a year moves, as before.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user who names monthly or quarterly cards by their period gets copies with the next period
+in the title, instead of a duplicate title or the wrong month, once they add the setting.
+**Score:** 2
+
+#### Pull Request
+
+task-phases: a copy's title moves its quarter or month along with the interval
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5240](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5240)
+
+---
 
 ### DEPLOY: docs/5235-article-or-section-test · 20261217-103545Z
 
