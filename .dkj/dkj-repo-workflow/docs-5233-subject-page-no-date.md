@@ -20,21 +20,33 @@
 
 ### PLAN
 
+Small-change lane: two manual passages, no script, hook, skill or manifest.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: *A lemma carries no date*, beside the lemma rule of #5057, plus the merge that a rename onto an existing lemma triggers (alias kept)
+- [x] Quinn's manual: the flat-hub quest bullet names the no-date rule beside the lemma rule
 
 ### TEST
 
+- [x] Doc-only change; the gates run in ship-pr.
+
 ### DEPLOY: docs/5233-subject-page-no-date
 
-**Score:**
+Ian's manual now says a subject page in a life hub carries no date in its name (#5233): no year,
+month or period, so "Own server", never "Own server 2026". What happened in a given year goes in the
+page's history section, and renaming a dated page onto an existing lemma merges the two, with the old
+name kept as an alias. Log and plans notes may still carry a date. Quinn's manual points at the rule.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub user whose subject pages drift into dated names now has the librarian name them by the
+subject alone and fold the dated ones into it. Noticed when such a page is next placed or renamed.
+**Score:** 2
 
 #### Pull Request
 
 dkj-specialists-lifehub: a page in Subjects carries no date in its name
 
+Plugins: dkj-specialists-lifehub
