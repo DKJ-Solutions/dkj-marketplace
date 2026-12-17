@@ -22,17 +22,29 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync` step 0: an optional name prefix per kind (birthday, every other event) in the settings
+- [x] Step 2: the update rule compares Wat without the prefix as it already does without a suffix; a new row is created behind its prefix; a row lacking it is renamed on the next run through `vault-move`, which is the one-off migration; a birthday the row conventions already prefix is not prefixed twice
 
 ### TEST
 
+- [x] Read back: the four passages cite #5261 and agree; `vault-move` exists; the settings pages beside the skill list no fields, so nothing else names the settings
+
 ### DEPLOY: docs/5261-event-name-prefix
 
-**Score:**
+In a life hub, `agenda-sync` can give every Agenda row a fixed name prefix per kind (for example `🎂` for
+a birthday and `📅` for every other event), named in its settings. The update rule ignores that prefix
+when it compares a row with the Google title, so a prefixed row is never renamed back, and a row without
+it gets it on the next run.
+
+A hub that wanted a per-folder naming form for its events had to wait on this; it can rename them now.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
