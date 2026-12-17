@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**11 / 11 minor entries** <!-- pending-tally -->
+**12 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5251-file-name-shows-folder · 20261217-200900Z
+
+Ian's manual now carries the rule that a note's file name shows which folder it is in: each folder
+names its own naming form in its `_rules.md`, a new folder's form is checked against the others before
+it takes notes, and a note whose name fits another folder's form is misplaced or misnamed (#5251).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub owner sees Ian ask for a naming form when he creates a folder, and flag a note whose name
+belongs to another folder.
+
+**Score:** 3
+
+#### Pull Request
+
+Ian: a note's file name shows which folder it is in
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5255](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5255)
+
+---
 
 ### DEPLOY: docs/5250-thesis-in-library-tree · 20261217-195354Z
 
