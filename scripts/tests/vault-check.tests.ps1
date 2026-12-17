@@ -219,6 +219,26 @@ try {
     Assert-Equal 1 $r.Code 'a logbook folder missing from the vault is refused'
     $r = Invoke-Checker @('-VaultRoot', $v, '-LogbookFolder', 'Log', '-IssuesFolder', 'Nope')
     Assert-Equal 1 $r.Code 'an issues folder missing from the vault is refused'
+
+    # A folder note without the hub's folder-note class (#5229, the #5216 rule): opt-in, every folder note.
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Home/Home.md' "---`ncssclasses: folder-note`n---`n# Home`n"
+    Write-Note $v 'Home/Trips/Trips.md' "---`ncssclasses: [wide, `"Folder-Note`"]`n---`n"
+    Write-Note $v 'Home/Cars/Cars.md' "---`ncssclasses:`n  - wide`n  - folder-note`n---`n"
+    Write-Note $v 'Home/Bare/Bare.md' "# no frontmatter`n"
+    Write-Note $v 'Home/Other/Other.md' "---`ncssclasses: [wide]`nSubtitle: folder-note`n---`n"
+    Write-Note $v 'Home/Listed/Listed.md' "---`ncssclasses:`n  - wide`ntitle: x`n---`n"
+    Write-Note $v 'Home/Trips/Paris.md' "# a row, no folder note`n"
+    Write-Note $v '.obsidian/x/x.md' "# not walked`n"
+    $before = Get-Snapshot $v
+
+    $r = Invoke-Checker @('-VaultRoot', $v)
+    Assert-Equal '' (Get-Found $r 'folder-note-class-missing') 'without -FolderNoteClass no folder-note-class check runs'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FolderNoteClass', 'folder-note')
+    Assert-Equal 0 $r.Code 'the folder-note-class check exits 0 with findings'
+    Assert-Equal 'folder-note-class-missing: Home/Bare/Bare | folder-note-class-missing: Home/Listed/Listed | folder-note-class-missing: Home/Other/Other' (Get-Found $r 'folder-note-class-missing') 'a folder note lacking the class in cssclasses is named (inline, list and case-insensitive forms pass; another property holding the value does not count); a row and a dot-folder are no folder notes'
+    Assert-Equal $true ((@($r.Lines)[-1]) -like '*, 6 folder note(s), 3 without the class') 'the summary counts folder notes and the ones without the class'
+    Assert-Equal $before (Get-Snapshot $v) 'the folder-note-class check changes nothing'
 }
 finally {
     foreach ($m in $made) { if (Test-Path -LiteralPath $m) { Remove-Item -LiteralPath $m -Recurse -Force } }
