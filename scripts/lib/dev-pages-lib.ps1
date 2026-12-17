@@ -472,17 +472,22 @@ function Get-SpecialistsFooter {
     return 'The specialists are read from this checkout''s <code>plugins/dkj-specialists/</code> and <code>.dkj/dkj-specialists/lenses/</code> on every request. Bytes are measured (hover a cell); tokens are an estimate at ' + $factor + ' characters per token, the factor in <code>scripts/lib/measure-context-lib.ps1</code>.'
 }
 
+# The anatomy note's place inside the lifehub vault (#4713, moved under #5243): one constant for the path and the footer.
+$script:SpecialistAnatomyNoteRel = 'claude/plugins/Specialist-anatomie.md'
+
 function Get-SpecialistAnatomyNotePath {
     <#
         Pure: where the anatomy wiki note lives (#4713). The lifehub vault is found the way the lifehub repo's own
         vault scripts find it (scripts/vault/lib.mjs there): LIFEHUB_VAULT when it is set, else the Obsidian vault
-        under the user's Documents folder. The note is dave/Dossiers/Specialist-anatomie.md in it. No path is stored
-        in this public repo beyond that folder convention; -VaultEnv and -UserHome are passed in, so a test reads
-        neither the real environment nor the real home.
+        under the user's Documents folder. The note is $script:SpecialistAnatomyNoteRel in it: the vault's machine
+        folder since December 17, 2026 (#5243; it was dave/Dossiers/ until the owner's folder was replaced). The page
+        footer names the same constant, so the two cannot drift. No path is stored in this public repo beyond that
+        folder convention; -VaultEnv and -UserHome are passed in, so a test reads neither the real environment nor
+        the real home.
     #>
     param([AllowEmptyString()][string]$VaultEnv = '', [Parameter(Mandatory = $true)][string]$UserHome)
     $vault = if ($VaultEnv -and $VaultEnv.Trim()) { $VaultEnv.Trim() } else { Join-Path $UserHome 'Documents\Obsidian\dkj-solutions\dkj-lifehub' }
-    return Join-Path $vault 'dave\Dossiers\Specialist-anatomie.md'
+    return Join-Path $vault ($script:SpecialistAnatomyNoteRel -replace '/', '\')
 }
 
 function Format-SpecialistAnatomyPageHtml {
@@ -501,7 +506,7 @@ function Format-SpecialistAnatomyPageHtml {
     param([Parameter(Mandatory = $true)][string]$Path)
     $e = { param($v) ConvertTo-GeneralPageText $v }
     $crumbs = @(@{ Label = 'Plugins'; Href = '/plugins' }, @{ Label = 'dkj-specialists'; Href = '/plugins/dkj-specialists' })
-    $foot = 'Read on every request from the note <code>dave/Dossiers/Specialist-anatomie.md</code> in the lifehub vault, the one source: change the text there, never here.'
+    $foot = 'Read on every request from the note <code>' + $script:SpecialistAnatomyNoteRel + '</code> in the lifehub vault, the one source: change the text there, never here.'
     $style = '.an-card > * + *, .an-body > * + * { margin-top: var(--spacing-3); }' + "`n" +
         '.an-body li + li { margin-top: var(--spacing-1); }' + "`n" +
         '.an-body pre { overflow-x: auto; }' + "`n" +

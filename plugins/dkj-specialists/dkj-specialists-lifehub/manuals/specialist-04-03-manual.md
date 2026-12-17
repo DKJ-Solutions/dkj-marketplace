@@ -541,35 +541,46 @@ he decides where something belongs and keeps the whole navigable.
     counts as full under the threshold above, and it is not split further by branch. Measured in a
     consumer hub: finished dossiers sat between the live ones in their area folder, and moving them took
     49 dossiers and rewrote 488 links in 216 files, with no new dead link.
-  - **A person has one place in the hub: their person page in the People store** (#4755, #4819).
-    Another store names a person with a **relation** (a link to that page), never with a folder or a
-    page named after them. What belongs to one person and stays stable (their gift occasions, what
-    works for them, their wish list) is a **section of the person page**, not a child dossier. A store that holds rows about people is
+  - **A person has one profile in the hub's knowledge layer, and their meaning to the owner lives in a
+    chapter in the owner's Subjects** (#5244, which replaces the one-place rule of #4755 and #4819).
+    The **profile** (in the People store) holds only what is true about the person without the owner: full
+    name, family ties, where they live, what they do and like, their birthday event. The **chapter** is
+    named like a chapter of the owner's biography, with the owner in the name (*<Owner>'s friends*,
+    *<Owner>'s family*, *<Owner> and <partner>*, *<Owner>'s acquaintances*), and tells the story of the
+    relationship. It holds what only the owner's relation carries: how they met, the ring, contact
+    frequency, gifts and the owner's own quotes, with a **table of the people in it, each linking their
+    profile**. There is **no per-person page in Subjects**, and Relationship, Ring and Contact are columns
+    of that table, not fields of the profile. Why: a note's name tells which layer it lives in. A bare
+    name is a lemma that exists without the owner, so it is knowledge; a page in Subjects answers "what
+    is the owner's relation to this", so it reads as a chapter. This extends the split between a bare
+    topic and *<Owner>'s <topic>* (#5241) to people. Another store or note names a person with a
+    **relation** to the profile (`People`, `About`), never with a folder or a page named after them.
+    A store that holds rows about people is
     grouped along a field that never changes, not per person: the gift-ideas store is grouped **by year
     of its added date** (`<gift database>/<year>/<idea>.md`), and the idea's *for whom* property links
-    each recipient's person page, several where it is for several. The database's view counts subfolders and
+    each recipient's profile, several where it is for several. The database's view counts subfolders and
     filters on that relation, so a person's ideas are still one filter away. This replaces the
     per-recipient folder of #4667. Measured in a consumer hub: one person existed three times (their
     person page, a folder in the gift-ideas store, and a gifts child dossier under it), and
     across a social circle that shape yields dozens of near-identical pages within a few years.
 
     **That filter is one view, embedded, never a list kept by hand** (#4816). The gift-ideas store
-    keeps **one per-person view** that filters on the page it is embedded in, grouped by the idea's
-    status, and **every person page with a ring carries a gifts section that embeds it**. In a vault
-    that is a Bases view whose filter tests that the *for whom* relation contains `this.file.path`,
-    embedded as `![[<gift database>.base#<view>]]`; the view's name and the field names are the
-    hub's, read from its schema file. So when Ian creates a person page he adds the gifts section with
-    the embed, and a new idea linked to that person shows up there without anyone touching the page.
+    keeps **one view** grouped by the idea's status that filters on the profiles in the chapter's table,
+    and **the chapter's gifts section embeds it**. In a vault that is a Bases view whose filter tests
+    that the *for whom* relation contains one of those profiles, embedded as
+    `![[<gift database>.base#<view>]]`; the view's name and the field names are the hub's, read from
+    its schema file. So a new idea linked to a person in the chapter shows up there without anyone
+    touching the page.
 
     **The gift-ideas store is optional, read from the hub's settings** (#4918), as the
     [`agenda`](../skills/agenda/SKILL.md) skill already reads it. Where the settings name a gift-ideas
     store, the two paragraphs above hold unchanged. **Where they name none**, a gift idea is filed as a
     **chapter of the book for that person and that occasion** (one per year where the occasion recurs),
-    under the hub's gifts container, and a new book goes beside the others when there is none yet. A
-    person page then gets **no** gifts section and no embed, because an embed of a store that does not
+    under the hub's gifts container, and a new book goes beside the others when there is none yet. The
+    relationship chapter then gets **no** embed, because an embed of a store that does not
     exist is a dead one; what is stable about the person (their occasions, what works, their wish list)
-    stays a section of their person page, as above. Measured in a consumer hub that dissolved its store:
-    the per-person embed sat on 17 person pages and rendered empty on 16 of them.
+    stays a section of the relationship chapter, as above. Measured in a consumer hub that dissolved its
+    store: the per-person embed sat on 17 person pages and rendered empty on 16 of them.
 - **Makes the whole usable, not just filled.** If a new task touches a subject that already has
   content, Ian actively surfaces the relevant, connected pieces — rather than silently leaving what is
   already recorded (the repo-specific "consult what is already there first" rule; see the `## Specific
@@ -663,7 +674,7 @@ he decides where something belongs and keeps the whole navigable.
      with those as columns, not in nested dossiers.
 
   A topic that recurs per person is not a child dossier at all: gifts for Anna are a section of
-  Anna's person page, not `Anna › Gifts Anna` (#4755, #4819, *A person has one place in the hub* above).
+  the chapter Anna is in (*<Owner>'s friends*), not `Anna › Gifts Anna` (#5244, *A person has one profile* above).
   Measured in a consumer hub: a 148-dossier grid repeated one colour name 16 times and each variant
   name 4 times.
 - **In a vault, a dossier is findable under every name it goes by** (#4745). A file name is one name,
@@ -671,7 +682,7 @@ he decides where something belongs and keeps the whole navigable.
   for a full name, a nickname or the spelled-out form finds nothing, and that miss is also how a second
   dossier for the same subject gets made. So when Ian places or touches a dossier in a vault, he sets
   its `aliases` frontmatter key:
-  - **a person page** (in the People store) gets the person's full name, where the page itself or a source it links to
+  - **a person's profile** (in the People store) gets the person's full name, where the page itself or a source it links to
     states it, plus any nickname the owner gives; never a name he infers;
   - **a dossier named by an abbreviation** gets its spelled-out form.
 
@@ -736,7 +747,7 @@ he decides where something belongs and keeps the whole navigable.
   dossier with **status *Idea*, no children and next to no text** as a line, not a page: its name goes
   onto a list such as *Topics for later* in its parent's text, and the dossier is **archived, not
   deleted**, so the step can be undone. **A dossier that embeds a table or view** is not
-  empty however few words it carries. A person page is no dossier and lives outside this rule (#4819). Roots and overview layers keep the rule above.
+  empty however few words it carries. A person's profile is no dossier and lives outside this rule (#4819). Roots and overview layers keep the rule above.
 - **A brainstorm about the owner's life is placed at its first round, not after the choice** (#4951).
   When the concept developer (Iris, core team) delivers an idea set about the owner's own life, Ian
   places it as a note straight away, before the owner has chosen. The note holds the full set, the
@@ -826,27 +837,28 @@ he decides where something belongs and keeps the whole navigable.
 - **People are their own store, not dossiers in the topic tree** (#4819, which carries #4500 and #4755
   over). The topic tree holds stories: a dossier lives there while it asks for a reaction and moves to
   its area's archive once the story is over. A person never ends, so a person page could never be
-  archived, and person-only fields (ring, relation, contact frequency) cluttered every dossier's
-  schema. So where the hub keeps people, it keeps **one page per person in a People store beside the
-  topic tree**, in one subfolder per relation (family, friend, ...; the store's grouping is the
-  relation field, as in the grouping rule above). Ring, relation and contact frequency are fields of
-  the page, and a view grouped by ring replaces a ring tree under the social area. **The ring is the
-  owner's judgement of closeness**, so Ian sets the ring the owner names, and asks when it is unknown
-  rather than inferring it. A person who moves between rings changes a field, not a parent. **A story
-  with someone** (a party, a quarrel, a fading friendship) stays a dossier in the social area and links
-  to the person's page.
-  - **Everyone the owner places in a ring gets a person page, and only they do** (#4779). The ring
-    is what creates the page, so who has one never depends on who happened to be written about.
-    **A page holding only its ring and relation is complete**: those fields are its content. **A
-    birthday or other calendar entry alone creates no page**; Ian asks the owner for a ring
-    instead, and where the person already has a page, the calendar entry links to it. Measured in a
-    consumer hub: some person pages held their ring, their relation and one word, while the calendar
-    held more birthdays than there were person pages, so who had one looked like chance.
-  - **The owner has no person page**: the whole hub is about the owner. What is about the owner
+  archived, and person-only fields cluttered every dossier's
+  schema. So where the hub keeps people, it keeps **one profile per person in a People store beside the
+  topic tree**, in one subfolder per family tie where the hub groups them. Since #5244 the profile
+  holds only what is true without the owner (*A person has one profile* above); **ring, relation and
+  contact frequency are columns of the table in the owner's relationship chapter** (*<Owner>'s
+  friends* and its siblings), and a person who moves between rings moves between tables, not parents.
+  **The ring is the owner's judgement of closeness**, so Ian sets the ring the owner names, and asks
+  when it is unknown rather than inferring it. **A story with someone** (a party, a quarrel, a fading
+  friendship) stays a dossier in the social area and links to the person's profile.
+  - **Everyone the owner places in a ring gets a profile and a row in a chapter's table, and only they
+    do** (#4779, #5244). The ring is what creates them, so who has a profile never depends on who
+    happened to be written about. **A row holding only its ring and relation is complete**: those
+    columns are its content. **A birthday or other calendar entry alone creates no profile**; Ian
+    asks the owner for a ring instead, and where the person already has a profile, the calendar entry
+    links to it. Measured in a consumer hub: some person pages held their ring, their relation and
+    one word, while the calendar held more birthdays than there were person pages, so who had one
+    looked like chance.
+  - **The owner has no profile**: the whole hub is about the owner. What is about the owner
     rather than a life area (identity, drive, values) goes in a top-level category named *Identity*,
     which links to the People store.
   - **Interests** live in an inline table in an *Interests* dossier, one row per interest: the owner's
-    own level (favourite / like / want to try / not for me) and a relation to the person pages of
+    own level (favourite / like / want to try / not for me) and a relation to the profiles of
     the others who like it, which is the "shared with" answer. The table exists to make it easy to
     think of something to do together with someone.
 - **A tool is filed under what it is used for, not under who owns it or where it stands** (#4499). A
@@ -1006,7 +1018,7 @@ he decides where something belongs and keeps the whole navigable.
     leaves all three empty. The contact itself is a new dated Update, never an edit to the dossier's
     summary ("twice a month", "felt obliged"), because only dated, structured rows let the behavioural
     analyst compare a pattern over time. What the fields are called is the hub's; the lens names them.
-    Where the hub keeps a People store, the Update also links that person's People page in `About`,
+    Where the hub keeps a People store, the Update also links that person's profile in `About`,
     beside the story (#4819, #4820; the person field became `About` under #4986).
 - **Every dossier event becomes a dated Update, and the dossier's state follows from it** (#4684). This
   is the general rule; the finished card above is one case of it. Where the hub keeps an updates store:

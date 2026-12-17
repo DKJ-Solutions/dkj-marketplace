@@ -901,8 +901,8 @@ Assert-True ($tg.Contains('href="/plugins/dkj-specialists/anatomy"') -and $tg.In
 Write-Host '-- the anatomy wiki page, /plugins/dkj-specialists/anatomy (#4713)' -ForegroundColor Cyan
 $anRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('anatomy-' + [guid]::NewGuid().ToString('N'))
 $anNote = Get-SpecialistAnatomyNotePath -VaultEnv $anRoot -UserHome 'C:\nobody'
-Assert-Equal (Join-Path $anRoot 'dave\Dossiers\Specialist-anatomie.md') $anNote 'LIFEHUB_VAULT names the vault when it is set'
-Assert-Equal 'C:\nobody\Documents\Obsidian\dkj-solutions\dkj-lifehub\dave\Dossiers\Specialist-anatomie.md' (Get-SpecialistAnatomyNotePath -VaultEnv '  ' -UserHome 'C:\nobody') 'else the Obsidian vault under Documents, as the lifehub''s own vault scripts find it'
+Assert-Equal (Join-Path $anRoot 'claude\plugins\Specialist-anatomie.md') $anNote 'LIFEHUB_VAULT names the vault when it is set, and the note is in its machine folder (#5243)'
+Assert-Equal 'C:\nobody\Documents\Obsidian\dkj-solutions\dkj-lifehub\claude\plugins\Specialist-anatomie.md' (Get-SpecialistAnatomyNotePath -VaultEnv '  ' -UserHome 'C:\nobody') 'else the Obsidian vault under Documents, as the lifehub''s own vault scripts find it'
 New-Item -ItemType Directory -Force -Path (Split-Path $anNote) | Out-Null
 $anText = "---`nStatus: `"Lopend`"`n---`n`n# Specialist-anatomie`n`n> **Status:** lopend.`n`n## Elk bestand`n`n| Bestand | Wat |`n|---|---|`n| **Subagent** | kort |`n`n## Verschillen`n`n1. een`n"
 [System.IO.File]::WriteAllText($anNote, $anText, (New-Object System.Text.UTF8Encoding($false)))
@@ -912,6 +912,7 @@ Assert-True ($anPage.Contains('<h1>Specialist-anatomie</h1>') -and $anPage.Conta
 Assert-True ($anPage.Contains('card an-card grid__full"><h2>Elk bestand</h2>') -and $anPage.Contains('<h2>Verschillen</h2>') -and $anPage -notmatch 'Status:') 'each section is a card, the first across the row, and the frontmatter and status quote stay off the page'
 $anGone = Format-SpecialistAnatomyPageHtml -Path (Join-Path ([System.IO.Path]::GetTempPath()) ('no-anatomy-' + [guid]::NewGuid().ToString('N') + '.md'))
 Assert-True ($anGone.Contains('msg--warn') -and $anGone.Contains('could not be read')) 'a missing file is a warning on the page, never a throw'
+Assert-True ($anPage.Contains('<code>claude/plugins/Specialist-anatomie.md</code>') -and $anPage -notmatch 'dave/Dossiers') 'the footer names the same vault path the page reads (#5243)'
 
 Write-Host '-- a plugin''s own page, /plugins/<name> or /plugins/dkj-specialists/<team> (the owner, October 27, 2026)' -ForegroundColor Cyan
 $one = Format-MarketplacePluginsPageHtml -Plugins $market -Plugin 'dkj-repo-workflow'
