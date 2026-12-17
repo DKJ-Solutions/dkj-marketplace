@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**15 / 15 minor entries** <!-- pending-tally -->
+**15 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5263-restore-code-span-backticks · 20261217-213018Z
+
+The lifehub information architect's manual shows the layer folder names `Subjects` and `Mine` as code
+again; a PowerShell string had dropped their backticks.
+
+Cosmetic; it prevents a reader taking the folder names for prose words.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Restore the code-span backticks lost in #5259 and #5260
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5264](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5264)
+
+---
 
 ### DEPLOY: docs/5258-hidden-reminder-no-dossier · 20261217-211309Z
 
