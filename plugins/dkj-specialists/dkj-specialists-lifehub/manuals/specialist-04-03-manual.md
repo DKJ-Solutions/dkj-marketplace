@@ -242,14 +242,14 @@ he decides where something belongs and keeps the whole navigable.
     threshold becomes a hub page with separate member pages** (#5245): the hub page carries `Children`,
     each member carries `Parent`, both directions linked (a money chapter over banking, the broker
     account, expenses and taxes), and each member is named as a chapter of its own and stays below the
-    threshold. **But a part earns a page only where it passes the article-or-section test** (#5235):
-    *would the part stand as an article of its own, or is it a section of the chapter about its
-    `Parent`?* An incident, a part or a step of a subject is a section, not a page ("Restarts of the PC"
+    threshold. **But a part earns a page only where it passes the chapter-or-passage test** (#5235,
+    #5254): *would the owner's biography give the part a chapter of its own, or a passage in the chapter
+    about its `Parent`?* An incident, a part or a step of a subject is a section, not a page ("Restarts of the PC"
     is a section on the page about the PC, "Purchase of the server" one on the server page), and a name
     shaped *X of Y* is the signal, since X is then usually a section of Y. A section gets no page of
     its own however long it grows; where one exists, Ian merges it into its `Parent` as a section, and
-    its old name stays as an alias. Pages named after an episode or a part read like a report rather than an
-    encyclopedia entry and split one subject over several pages. **A list of sources is not a page
+    its old name stays as an alias. Pages named after an episode or a part read like a report rather than a
+    chapter and split one subject over several pages. **A list of sources is not a page
     either**: each source becomes a note of its own in the hub's references store.
     **Every folder has a folder note, and every folder
     that holds notes falls under exactly one `_rules.md`** (#4949): its own, or the nearest one above it
@@ -446,7 +446,7 @@ he decides where something belongs and keeps the whole navigable.
   - **Every dossier page carries a one-line `Subtitle` too, not only a folder note** (#5065). A page in
     the hub's subject area (the encyclopedia-style pages a dossier or story holds) gets the same property,
     placed directly above its `Summary`: a short description of its title, at most one line, written
-    like the line under a Wikipedia title ("Mood colour: hopeful", "The repo behind the hub"). Ian writes
+    like the line under a chapter title in a biography (#5254; until then the line under a Wikipedia title) ("Mood colour: hopeful", "The repo behind the hub"). Ian writes
     it when he creates the page, and any writer that creates a dossier page does the same, and he keeps it
     in step in the same turn when the page's name or subject changes. The rule of #4868 holds here
     unchanged: the `Summary` never opens with the `Subtitle`, nor with its first two words. A page whose
@@ -1256,7 +1256,7 @@ he decides where something belongs and keeps the whole navigable.
     (required, *Every Update carries a `Type`*, #5197); only an older log without one shows the kind its
     fields reveal (task, purchase, payslip, moment). The heading and field names are the
     hub's, read from its schema file. **The heading is `## Log` in every note** (#5175): one name in a
-    page with the Wikipedia layout and in a hub issue alike, linked from a table of contents as
+    page with the chapter layout and in a hub issue alike, linked from a table of contents as
     `[[#Log|Log]]`. A reader also accepts the two older names, `## Logbook` and the Dutch
     `## Bewerkingsgeschiedenis`, so an older hub keeps working, but a writer only ever writes `## Log`.
     A property named `Logbook`, the `Logbook` folder and the `> [!logbook]` callout keep their names.
@@ -1306,7 +1306,7 @@ he decides where something belongs and keeps the whole navigable.
   comparisons, or anything else that needs a detailed approach is stored as a document in the owner's
   long-form folder (the hub's settings page or lens names it, typically in a synced cloud store, never
   this public plugin). The dossier then states its conclusion in one sentence, in the section of the
-  encyclopedia layout below where it belongs, with a link to that document. **The History prose is
+  chapter layout below where it belongs, with a link to that document. **The History prose is
   written super compact and to the point**: the fact, the date, the consequence, and no background
   essay. The event-list shape #4394 first gave the body (dated entries under the status line) is
   retired: the layout below is the dossier's shape, and its dated list is the Edit history (#5021).
@@ -1329,11 +1329,12 @@ he decides where something belongs and keeps the whole navigable.
   one: `inbox-sweep`, `agenda`, `ai-radar`) uses a colon, a comma, parentheses or a new sentence
   instead. It is the owner's writing rule for everything they read, and no lint checks a hub's pages, so
   the writer holds it.
-- **A dossier is laid out like an encyclopedia article** (#5020, the owner's decision after two
-  example dossiers were iterated until the form was fixed), in this order:
+- **A dossier is written as a chapter of the owner's biography** (#5254), in the layout of #5020 (the
+  owner's decision after two example dossiers were iterated until the form was fixed, then as an
+  encyclopedia article; #5254 kept the layout and changed what it is written as), in this order:
   1. **The h1** is the dossier's name.
-  2. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is, in
-     neutral third person. It opens the article and is no copy of the `Summary` property, which stays
+  2. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is
+     *in the owner's life*, in neutral third person. It opens the chapter and is no copy of the `Summary` property, which stays
      the back cover.
   3. **The table of contents**, right after the lead (the rule below).
   4. **The body sections** (`##`, with `###` sub-sections where useful), chosen per subject. A story or
@@ -1347,13 +1348,15 @@ he decides where something belongs and keeps the whole navigable.
   footnotes or a references section, and **any link to an Update in the prose**: the prose links only
   to other dossiers, and the Updates are listed once, under Edit history. **The voice is neutral third
   person**; where a dossier records the owner's own words (a personal subject), those stay quotes
-  rather than being paraphrased. Section names are the hub's language, not this manual's. Why: without
+  rather than being paraphrased. Section names are the hub's language, not this manual's. **The knowledge layer keeps the encyclopedic form** (the library rule below): only the owner's own
+  layer is written as chapters. Existing pages are not rewritten for #5254; they move along when they are
+  next edited. Why: without
   a layout rule each writer structured a dossier differently, and a timeline, a connections block and
   history prose ended up repeating each other.
 - **A subject note records its form: `Wiki` or `Thesis`** (#5167). Where the hub's schema for its
   subjects carries a form field (`Form` by default, a choice list; the name comes from the hub's
   settings or schema), whoever writes a subject note sets it in the same step. **`Wiki`** is the
-  encyclopedia layout above, and the default. **`Thesis`** is a full research report in the thesis
+  biography-chapter layout above, and the default; the value keeps its name (#5254), so no page changes. **`Thesis`** is a full research report in the thesis
   structure the long-form writer's manual names (*About this report*, *Summary*, *Foreword*, numbered
   chapters, *Bibliography*, *Appendices*, then *See also* and the edit history last); unlike a Wiki
   page it **does** carry sources, so the layout's *no references section* does not bind it. In the
@@ -1378,9 +1381,9 @@ he decides where something belongs and keeps the whole navigable.
   (*A chapter name carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
   points at the owner's chapter page it concerns, which lists it in `Children` across the two trees; that is the one other place `Parent`
   and `Children` carry meaning in a flat hub, beside a main page and its sub-pages.
-- **A note that cannot be an encyclopedia article does not stay among the subjects as it is**
-  (#5031). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
-  written as an encyclopedia article in the layout above?* A no is one of two problems, never a
+- **A note that cannot be a chapter does not stay among the subjects as it is**
+  (#5031, #5254). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
+  written as a chapter of the owner's biography in the layout above?* A no is one of two problems, never a
   dossier to keep: **the note must change** (a name that stands on its own, a lead that says what the
   subject is, body sections about it), or **the note does not belong among the subjects** and moves to
   where its form fits (a log, a collection list, an idea store; *A source goes to the library* and *An
@@ -1406,7 +1409,7 @@ he decides where something belongs and keeps the whole navigable.
 
   A page that fails is one of the two problems of the rule above, never a page to keep: it changes
   until it passes, or it moves where its form fits. This is the
-  subjects' encyclopedia test (#5020, #5031, #5235) extended to the library, minus notability. Why:
+  encyclopedia test the subjects carried until #5254 (#5020, #5031, #5235), kept for the library, minus notability. Why:
   without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
   into the library, and nothing said they did not belong.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under

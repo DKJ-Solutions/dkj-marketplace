@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**12 / 12 minor entries** <!-- pending-tally -->
+**13 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5254-subjects-page-written-as-chapter · 20261217-204339Z
+
+In a life hub, a page in the owner's Subjects layer is now written as a chapter of the owner's biography,
+not as an encyclopedia article: the same layout, with a lead that says what the topic is in the owner's
+life, a chapter-or-passage test for whether a part gets its own page, and a Subtitle like the line under a
+chapter title. The Wiki form keeps its name, the library keeps the encyclopedic form, and existing pages
+move along when they are next edited.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A page's structure now agrees with its biography-chapter name.
+
+**Score:** 2
+
+#### Pull Request
+
+A Subjects page is written as a chapter of the owner's biography
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5259](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5259)
+
+---
 
 ### DEPLOY: docs/5251-file-name-shows-folder · 20261217-200900Z
 

@@ -58,8 +58,8 @@ The script measures; **the merge and notability calls are Ian's**, against his m
 flagged dossier before proposing anything about it. One proposal per line, most structural first, each
 with the evidence line that triggered it:
 
-1. **`sub-item:`** a stub another dossier lists as an item. Ask Ian's question (*can this be an
-   encyclopedia article?*): usually it merges into that dossier as a section or a list line.
+1. **`sub-item:`** a stub another dossier lists as an item. Ask Ian's question (*can this be a
+   chapter of its own?*): usually it merges into that dossier as a section or a list line.
 2. **`fork:`** titles that are the same but for a year. Propose one dossier with the years as sections,
    unless each year is a subject of its own.
 3. **`stub:` / `oversized:`** expand or merge a stub; for an oversized page, a split along a section that
