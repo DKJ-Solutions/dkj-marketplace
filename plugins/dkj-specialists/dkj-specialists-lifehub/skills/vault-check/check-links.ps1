@@ -56,6 +56,12 @@
         reported as no-subject links a note under the issues folder in its body (outside fenced
         code), so the link is there but in the wrong place.
 
+      - folder-note-class-missing (#5229), only with -FolderNoteClass. Every folder note in the vault
+        (<folder>/<folder>.md, never under a dot-folder) whose cssclasses property does not hold that
+        class: the hub's CSS snippet hides the property list on a folder note through it (#5216), so
+        one created without it shows the list again. cssclasses is read inline ("x", [x, y]) or as a
+        list on the lines below it; the class compares case-insensitively.
+
     Writes nothing. Exit 0 when the vault was read, whatever it found; exit 1 on a refusal (a vault
     root that is not an absolute folder, a node, flat-root, logbook or issues folder that is not in
     it, a snippet that is not a file in it, or a snippet without a flat root).
@@ -100,6 +106,11 @@
     Vault-relative folder of the Issues store. With -LogbookFolder, an About link into it must resolve
     to a note there, and a subject-less note linking one in its body is named.
 
+.PARAMETER FolderNoteClass
+    The cssclasses value every folder note must carry, 'folder-note' where the hub's CSS snippet uses
+    it (#5216). Turns on the folder-note-class check; empty (the default) leaves it off, so a hub that
+    does not use the class is not flooded.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File check-links.ps1 -VaultRoot 'D:\Vault' -NodeFolder 'Brein/Dossiers,Brein/Notities'
 #>
@@ -115,7 +126,8 @@ param(
     [string]$LogbookFolder = '',
     [string]$AboutProperty = 'About',
     [string]$RetiredProperty = 'Dossier,Issue,Person',
-    [string]$IssuesFolder = ''
+    [string]$IssuesFolder = '',
+    [string]$FolderNoteClass = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -444,6 +456,34 @@ if ($logbookFolders.Count -gt 0) {
     $logNoSubject = @($noSubject | Sort-Object)
 }
 
+# Folder notes without the hub's folder-note class (#5229, the #5216 rule): opt-in, every folder note.
+function Get-PropertyValues {
+    # The plain values of one top-level frontmatter key: inline ("x", [x, y]) or as a list below it.
+    param([string[]]$Lines, [string]$Key)
+    $keyRx = '^["'']?' + [regex]::Escape($Key) + '["'']?\s*:(.*)$'
+    $values = @()
+    for ($i = 0; $i -lt $Lines.Count; $i++) {
+        if ($Lines[$i] -notmatch $keyRx) { continue }
+        $parts = @($Matches[1].Trim().Trim('[', ']') -split ',')
+        for ($j = $i + 1; $j -lt $Lines.Count; $j++) {
+            if ($Lines[$j] -match '^\S' -and $Lines[$j] -notmatch '^-') { break }
+            $parts += ($Lines[$j].Trim() -replace '^-\s*', '')
+        }
+        foreach ($v in $parts) { $v = $v.Trim().Trim('"', "'").Trim(); if ($v -ne '') { $values += $v } }
+    }
+    return , $values
+}
+$folderNoteClass = $FolderNoteClass.Trim()
+$folderNotes = @()
+$classMissing = @()
+if ($folderNoteClass -ne '') {
+    $folderNotes = @($notes | Where-Object { Test-IsFolderNote $_.Rel })
+    $classMissing = @($folderNotes | Where-Object {
+            $classes = Get-PropertyValues (Split-Note ([System.IO.File]::ReadAllText($_.Full))).Front 'cssclasses'
+            @($classes | Where-Object { $_ -ieq $folderNoteClass }).Count -eq 0
+        } | ForEach-Object { $_.Rel } | Sort-Object)
+}
+
 $scope = if ($nodeFolders.Count -gt 0) { $nodeFolders -join ', ' } else { 'the whole vault' }
 Write-Host 'vault-check: read-only (nothing is changed)'
 Write-Host "  $($notes.Count) note(s) read, $($nodes.Count) node(s) under $scope, $strongCount strong and $weakCount weak link(s)"
@@ -467,11 +507,13 @@ foreach ($e in ($logIssueOutside | Sort-Object From, Target)) {
 foreach ($e in ($logIssueInBody | Sort-Object From, Target)) {
     Write-Host "logbook-issue-in-body: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]]"
 }
+foreach ($e in $classMissing) { Write-Host "folder-note-class-missing: $(Format-Safe (Format-Node $e))" }
 $summary = "summary: $($dead.Count) dead link(s), $($orphans.Count) orphan(s)"
 if ($flatRoots.Count -gt 0) {
     $summary += ", $($endpoints.Count) endpoint folder(s), $($endpointNoView.Count) without a view"
     if ($snippetRel -ne '') { $summary += ", $($snippetMissing.Count) missing from and $($snippetStale.Count) stale in the snippet" }
 }
 if ($logbookFolders.Count -gt 0) { $summary += ", $logCount logbook note(s), $($logNoSubject.Count) without a subject" }
+if ($folderNoteClass -ne '') { $summary += ", $($folderNotes.Count) folder note(s), $($classMissing.Count) without the class" }
 Write-Host $summary
 exit 0
