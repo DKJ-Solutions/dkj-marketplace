@@ -660,6 +660,16 @@ he decides where something belongs and keeps the whole navigable.
   not words: a word-level check over a consumer vault of 4,742 files returned about 4,000 hits, mostly
   dates and folder notes, while the name-level check returned none once folder notes were excluded,
   against one per database (25) under the old `_rules/<Folder>.md` layout.
+- **A note's file name shows which folder it is in** (#5251). Each folder gives its notes a **naming
+  form** of its own, written under *Name* in that folder's schema file (`_rules.md`), and that form
+  fits at most one folder: whoever sees only the name knows where the note lives. So **when Ian
+  creates a folder**, he defines its naming form in the schema file and checks it against the forms
+  of the other folders; a form that another folder's names would also fit is redesigned before the
+  folder takes notes. **When he places a note**, a name that fits another folder's form is a
+  misplacement or a misnaming, and one of the two is repaired. Measured in a consumer hub: of about
+  20 folders with a schema file, 7 named no form at all, and three pairs collided (imported calendar
+  events with task-like titles; issue sentences against article titles; people, products and books
+  all under a bare name).
 - **A dossier name occurs only once** (#4504). When Ian creates or renames a dossier, no other dossier
   in the hub carries the same name, compared case-insensitively. The path telling two of them apart is
   not enough: a name read on its own (in a search result, a link, a mention) has to identify one
