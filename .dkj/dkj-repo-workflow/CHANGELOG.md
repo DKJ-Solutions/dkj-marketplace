@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**8 / 8 minor entries** <!-- pending-tally -->
+**9 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5245-subjects-page-biography-chapter · 20261217-145459Z
+
+In a life hub, a page in the owner's Subjects layer is now named like a chapter of the owner's biography,
+with the owner in the name (*<Owner>'s money*, *<Owner> as <role>*), its old name kept as an alias. It
+replaces the lemma rule of #5057, while a title-style name stays on the quest and an existing chapter still
+merges. A chapter past the split threshold becomes a hub page with member pages linked through `Parent`
+and `Children`.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A page's name now says which layer of the hub it lives in.
+
+**Score:** 2
+
+#### Pull Request
+
+A page in Subjects is named as a chapter of the owner's biography
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5248](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5248)
+
+---
 
 ### DEPLOY: docs/5244-person-profile-plus-chapter · 20261217-143950Z
 
