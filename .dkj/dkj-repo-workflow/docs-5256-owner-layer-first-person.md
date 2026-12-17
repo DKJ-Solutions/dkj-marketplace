@@ -22,17 +22,28 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a page in the owner's own layer is named *My <topic>* in the hub's language, always, with no *<Owner> as/and* variants; *My relationship with <name>*, *My in-laws*; every example and the people-chapter passages follow
+- [x] Ian's manual: the layer's folder name is the hub's (`Subjects` or `Mine`), read from its settings or rules; the one hard-coded `Subjects/Self/...` path now reads `<owner's layer>/Self/...`
+- [x] Quinn's manual: the quest's example chapter reads "My X"
 
 ### TEST
 
+- [x] No `<Owner>'s` page-name example is left in the lifehub plugin; the one `<Owner>` left names the dropped variants
+
 ### DEPLOY: docs/5256-owner-layer-first-person
 
-**Score:**
+In a life hub, a page in the owner's own layer is now named in the first person, in the hub's language:
+*My <topic>* (*Mijn <topic>* in a Dutch hub), always, instead of *<Owner>'s <topic>*; a relation with a
+person is *My relationship with <name>*. The layer's folder name is read from the hub's settings or rules,
+no longer hard-coded as Subjects. The old name stays as an alias.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+The owner reads their own layer as their own chapters.
+
+**Score:** 2
 
 #### Pull Request
 
