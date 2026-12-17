@@ -48,5 +48,3 @@ subject alone and fold the dated ones into it. Noticed when such a page is next 
 #### Pull Request
 
 dkj-specialists-lifehub: a page in Subjects carries no date in its name
-
-Plugins: dkj-specialists-lifehub
