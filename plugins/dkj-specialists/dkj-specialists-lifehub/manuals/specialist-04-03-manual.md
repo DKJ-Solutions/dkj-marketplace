@@ -211,6 +211,15 @@ he decides where something belongs and keeps the whole navigable.
     quest** (its why, its how, its route and its agenda), never on the subject page. **A subject that
     grows past the hub's split threshold becomes a main page with sub-pages**, as on Wikipedia: the main
     page carries `Children`, each part carries `Parent`, and each part is named as a lemma of its own.
+    **But a part earns a page only where it passes the article-or-section test** (#5235): *would
+    Wikipedia give this subject its own article, or a section in the article about its `Parent`?* An
+    incident, a part or a step of a subject is a section, not a page ("Restarts of the PC" is a section
+    on the page about the PC, "Purchase of the server" one on the server page), and a name shaped *X of
+    Y* is the signal, since X is then usually a section of Y. A section gets no page of its own however
+    long it grows; where one exists, Ian merges it into its `Parent` as a section, and its old name
+    stays as an alias. Pages named after an episode or a part read like a report rather than an
+    encyclopedia entry and split one subject over several pages. **A list of sources is not a page
+    either**: each source becomes a note of its own in the hub's references store.
     **Every folder has a folder note, and every folder
     that holds notes falls under exactly one `_rules.md`** (#4949): its own, or the nearest one above it
     when that file states it applies to all of its subfolders (the lookup is

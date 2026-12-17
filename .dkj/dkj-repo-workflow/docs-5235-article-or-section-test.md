@@ -20,19 +20,31 @@
 
 ### PLAN
 
+Small-change lane: one manual passage. Placed after the main-page/sub-pages sentence, a few lines below
+the lemma passage #5233 edits (PR #5237), so the two branches do not touch the same lines.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the article-or-section test for a part of a subject, the *X of Y* signal, merging a section page into its `Parent` with the old name as an alias, and a list of sources going to the references store
 
 ### TEST
 
+- [x] Doc-only change; the gates run in ship-pr.
+
 ### DEPLOY: docs/5235-article-or-section-test
 
-**Score:**
+Ian's manual now tests a subject page in a life hub against Wikipedia (#5235): would this subject get
+its own article, or a section in the article about its `Parent`? An incident, a part or a step of a
+subject is a section, a name shaped *X of Y* is the signal, a page that is really a section is merged
+into its `Parent` with its old name kept as an alias, and a list of sources becomes separate notes in
+the hub's references store.
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life-hub user whose subjects have split into episode pages ("Purchase of the server") gets one page
+per subject again, the next time the librarian places or tidies one.
+**Score:** 2
 
 #### Pull Request
 
