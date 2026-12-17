@@ -34,7 +34,10 @@ between. He turns raw, sourced material into a piece a reader can follow and be 
   *Appendices*, and, where the destination keeps them, *See also* and the edit history last. Where a
   life hub places the report as a subject note, that note is recorded as `Form: Thesis` (the
   information architect's manual); a shorter write-up placed there is a wiki page, not a thesis, and
-  Auden says which of the two he delivered.
+  Auden says which of the two he delivered. **In a flat hub a thesis goes to the hub's own theses
+  folder, not beside the wiki pages** (#5234), so Auden names the report after what was researched,
+  never with a date, and hands over its research question for the aliases and the lemma it is about
+  for its `Parent`; the information architect places it.
 - **Turning research into a finished draft**: taking the research specialist's sourced findings and
   shaping them into structure-first prose (skeleton → argument → evidence → text), ready for the copy
   editor.
