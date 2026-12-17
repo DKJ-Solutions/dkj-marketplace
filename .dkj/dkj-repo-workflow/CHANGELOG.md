@@ -2,7 +2,81 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**5 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5236-task-phases-period-token · 20261217-104142Z
+
+`task-phases` now moves a quarter or month in a recurring card's title along with its interval (#5236).
+Where the hub's settings name period tokens (a quarter pattern such as `Q<n>`, a month list such as
+`JAN … DEC`), the copy of `… Q1 2027` becomes `… Q2 2027` and the copy of `… DEC 2026` becomes
+`… JAN 2027`, read from the new deadline. Without the setting only a year moves, as before.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user who names monthly or quarterly cards by their period gets copies with the next period
+in the title, instead of a duplicate title or the wrong month, once they add the setting.
+**Score:** 2
+
+#### Pull Request
+
+task-phases: a copy's title moves its quarter or month along with the interval
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5240](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5240)
+
+---
+
+### DEPLOY: docs/5235-article-or-section-test · 20261217-103545Z
+
+Ian's manual now tests a subject page in a life hub against Wikipedia (#5235): would this subject get
+its own article, or a section in the article about its `Parent`? An incident, a part or a step of a
+subject is a section, a name shaped *X of Y* is the signal, a page that is really a section is merged
+into its `Parent` with its old name kept as an alias, and a list of sources becomes separate notes in
+the hub's references store.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user whose subjects have split into episode pages ("Purchase of the server") gets one page
+per subject again, the next time the librarian places or tidies one.
+**Score:** 2
+
+#### Pull Request
+
+dkj-specialists-lifehub: a Wiki page in Subjects passes the article-or-section test
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5239](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5239)
+
+---
+
+### DEPLOY: docs/5234-thesis-folder · 20261217-101143Z
+
+In a flat life hub a `Thesis` page now lives in a subjects folder of its own (`Theses` by default,
+named in the hub's subjects rules), apart from the wiki pages (#5234). The subjects decision question
+asks for the form first, by content rather than name; a thesis is named after what was researched,
+never with a date, keeps its research question in its aliases, and points at its lemma through
+`Parent`. Ian's and Auden's manuals carry it.
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life-hub user who keeps research reports among the subjects gets them in their own folder, named
+and linked to the subject page they are about, the next time a report is placed.
+**Score:** 2
+
+#### Pull Request
+
+dkj-specialists-lifehub: a Thesis page lives in its own Subjects folder, Theses
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5238](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5238)
+
+---
 
 ### DEPLOY: docs/5233-subject-page-no-date · 20261217-095254Z
 
