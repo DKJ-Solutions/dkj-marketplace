@@ -206,9 +206,9 @@ he decides where something belongs and keeps the whole navigable.
     money*, *My apps*), with no *<Owner> as ...* or *<Owner> and ...* variant. A relation with a person
     is *My relationship with <name>*, a family-in-law page *My in-laws*. The owner reads and searches the
     hub as themselves, so the name reads as their own chapter, and the prefix tells at a glance that the
-    page lives in the owner's layer. **The layer's folder name is the hub's** (Subjects in older hubs,
-    Mine in the hub that filed #5256): read it from the hub's settings or rules, never from this manual. A bare name is the lemma of
-    something that also exists without the owner and belongs in the knowledge layer (below, #5235,
+    page lives in the owner's layer. **The layer's folder name is the hub's** (`Subjects` in older hubs,
+    `Mine` in the hub that filed #5256): read it from the hub's settings or rules, never from this
+    manual. A bare name is the lemma of something that also exists without the owner and belongs in the knowledge layer (below, #5235,
     #5241), while a subject page answers "what is the owner's relation to this, and what is the story
     behind it?", and the file name tells which layer a note lives in. No article after *My*, no verb
     and no sentence (*My suit*, never "Looking for a suit"). The report
@@ -311,6 +311,13 @@ he decides where something belongs and keeps the whole navigable.
     other new plans note gets an empty list and shows up as incomplete until the owner picks one. **A
     birthday carries none**: it recurs every year and opens no colour that asks for a reaction, so the
     incomplete view does not ask for it there. **A writer never invents a colour.**
+  - **A hidden recurring reminder needs no `Dossier`** (#5258, the owner's decision of 2026-12-17).
+    Where the hub asks every plans note for a subject page or a person, a calendar item marked hidden
+    (`Hidden: true`, such as an hourly exercise nudge) is the exception: Ian creates **no subject page**
+    for it and leaves its `Dossier` empty, and its explanation goes in the event's own body. Such a
+    reminder recurs every day, carries no tension and would never be a chapter of the owner's biography,
+    so a page made for it is not a real subject. The hub's incomplete view does not ask for a `Dossier`
+    while `Hidden` is on.
   - **A core field must still tell the notes of a folder apart** (#5204, the owner's decision of
     2026-12-16). A field the hub fills on every note (a core `Type`, say) carries no information in a
     folder where every note would get the same value: the folder already says it. So for each folder

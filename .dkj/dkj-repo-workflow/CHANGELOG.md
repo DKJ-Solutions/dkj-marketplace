@@ -2,14 +2,63 @@
 
 ## [Unreleased]
 
-**14 / 14 minor entries** <!-- pending-tally -->
+**15 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5263-restore-code-span-backticks · 20261217-213018Z
+
+The lifehub information architect's manual shows the layer folder names `Subjects` and `Mine` as code
+again; a PowerShell string had dropped their backticks.
+
+Cosmetic; it prevents a reader taking the folder names for prose words.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Restore the code-span backticks lost in #5259 and #5260
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5264](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5264)
+
+---
+
+### DEPLOY: docs/5258-hidden-reminder-no-dossier · 20261217-211309Z
+
+In a life hub, a hidden recurring reminder (an event marked `Hidden: true`, such as an hourly exercise
+nudge) no longer needs a subject page: Ian and `agenda-sync` leave its `Dossier` empty and put its
+explanation in the event itself, so no fake chapter is created for a daily nudge.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+No subject page exists only to satisfy a required field.
+
+**Score:** 2
+
+#### Pull Request
+
+A hidden recurring reminder needs no Dossier page
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5262](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5262)
+
+---
 
 ### DEPLOY: docs/5256-owner-layer-first-person · 20261217-205556Z
 
 In a life hub, a page in the owner's own layer is now named in the first person, in the hub's language:
 *My <topic>* (*Mijn <topic>* in a Dutch hub), always, instead of *<Owner>'s <topic>*; a relation with a
 person is *My relationship with <name>*. The layer's folder name is read from the hub's settings or rules,
-no longer hard-coded as Subjects. The old name stays as an alias.
+no longer hard-coded as `Subjects`. The old name stays as an alias.
 
 **Score:** 3
 
@@ -34,7 +83,7 @@ Plugins: dkj-specialists-lifehub
 In a life hub, a page in the owner's Subjects layer is now written as a chapter of the owner's biography,
 not as an encyclopedia article: the same layout, with a lead that says what the topic is in the owner's
 life, a chapter-or-passage test for whether a part gets its own page, and a Subtitle like the line under a
-chapter title. The Wiki form keeps its name, the library keeps the encyclopedic form, and existing pages
+chapter title. The `Wiki` form keeps its name, the library keeps the encyclopedic form, and existing pages
 move along when they are next edited.
 
 **Score:** 3
