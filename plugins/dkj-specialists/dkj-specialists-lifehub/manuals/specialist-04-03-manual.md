@@ -196,7 +196,7 @@ he decides where something belongs and keeps the whole navigable.
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
     `Previous` carry no meaning, nor do `Parent` and `Children` outside a main page and its sub-pages
-    or a thesis and the page it is about (below, #5234). **A subject page carries no lifecycle `Status`**
+    or a thesis and the chapter it concerns (below, #5234, #5250). **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. A wiki page has
     no status, so its state is read from elsewhere: open task cards linking to it mean it is running,
     a wait is recorded on the task that waits, a filled-in outcome means it is over, and a page about
@@ -1358,17 +1358,21 @@ he decides where something belongs and keeps the whole navigable.
   `Wiki`. **The subject's kind cannot stand in for the form**: measured in one hub, of 27 notes of
   kind *Research*, only 4 had the thesis structure. An existing note gets its form when Ian touches it
   anyway, never in a mass edit.
-- **In a flat hub, a `Thesis` page lives in a subjects folder of its own** (#5234), beside the folders
-  that hold the `Wiki` pages; the folder is the hub's, named in its subjects rules (`Theses` by
-  default). A subject page's chapter name is short and plain while a report's is descriptive and longer, and mixed in
-  one folder the two kinds of page diverge too far. **So the subjects decision question asks for the
-  form first**: *does this page answer a research question, as a report with chapters and sources?* A
-  yes sends it to the theses folder, and only a no goes on to the hub's other subject folders. Form
-  comes first because it also decides how the name looks. **The content decides, never the name**: a
+- **In a flat hub, a `Thesis` page lives in the library tree, not under Subjects** (#5250, which moves
+  the subjects folder of #5234). Its folder is the library's `Theses/` (the name is the hub's, read
+  from its library rules), and the owner's Subjects keep only `Wiki`-form pages. Why: the vault's top
+  question is *would it exist without the owner?*, and a research report answers a question that
+  stands on its own (a comparison of frameworks, an audit of an app, a contract comparison), so it is
+  knowledge; what the report means for the owner stays on the owner's chapter page. A chapter name is
+  short and plain while a report's is descriptive and longer, so the two never shared a folder well
+  either (#5234). **So the library decision question gains a branch, and it asks for the form first**:
+  *does this page answer a research question, as a report with chapters and sources?* A yes sends it
+  to `Theses/`, beside the library's other answers (a source, a mechanism, a track, a thing), and only
+  a no goes on to those. Form comes first because it also decides how the name looks. **The content decides, never the name**: a
   short page that sounds like a report but describes a subject or names a to-do is not a thesis. **A
   thesis is named after what was researched**: longer than a chapter name where it must be, never with a date
   (*A chapter name carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
-  points at the subject page it is about, which lists it in `Children`; that is the one other place `Parent`
+  points at the owner's chapter page it concerns, which lists it in `Children` across the two trees; that is the one other place `Parent`
   and `Children` carry meaning in a flat hub, beside a main page and its sub-pages.
 - **A note that cannot be an encyclopedia article does not stay among the subjects as it is**
   (#5031). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
@@ -1382,6 +1386,25 @@ he decides where something belongs and keeps the whole navigable.
   *The advice*, which said nothing without their book; and a script's note was one sentence and a code
   block, while everything an article about the script would say lived in its problem's dossier, so
   the fix split by subject.
+- **A page in the library has the form of a Wikipedia page, without notability** (#5249, the owner's
+  decision). The library here is the hub's reference library of one page per thing (a handbook,
+  people, books, products, each its own database), not the source rows of *A source goes to the
+  library*. Wikipedia's notability bar does not apply: a person, a product or a book still belongs
+  there, as long as the page passes **all five** of these points, which Ian checks before he places a
+  page in the library or keeps one there:
+  1. **One thing, under its own name**: never named after its relation to the owner (*Mum*, *Aunt*)
+     or after an action (*Sharing a password*). One thing has one page across the library's databases.
+  2. **A lead sentence that says what it is** (*X is a …*), not an author with a date and not a question.
+  3. **Neutral and without the owner**: every sentence still holds if the owner did not exist. No
+     advice, no conclusion for the owner, no research cut-off date.
+  4. **No how-to**: how something works is fine, how you do it (steps, instructions) is not.
+  5. **Content of its own**: more than a name, a birthday or one sentence.
+
+  A page that fails is one of the two problems of the rule above, never a page to keep: it changes
+  until it passes, or it moves where its form fits. This is the
+  subjects' encyclopedia test (#5020, #5031, #5235) extended to the library, minus notability. Why:
+  without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
+  into the library, and nothing said they did not belong.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
   its lead (#5020; under the h1 where a dossier has no lead yet): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
