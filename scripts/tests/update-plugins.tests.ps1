@@ -1342,6 +1342,33 @@ exit 0
         '42: cd to the record''s spelling, uninstall, cd back, restore settings.json, install -- in that order (#5267)'
     Assert-Has $r '1 plugin record(s) still behind the clone after the update' '42: the red summary names it'
     Assert-Lacks $r 'already at the latest version, 0 failed' '42: it is not counted as already current'
+    # #5291: a record that differs only in case is not handed to 'update --scope project', which would move
+    # ANOTHER checkout's record under a success line.
+    Assert-Lacks $r "CLAUDE-SHIM-CALLED plugin update $ID1" '42: the update is not run against a case-variant-only record (#5291)'
+    Assert-Has   $r 'would move ANOTHER checkout''s record (#5291)' '42: the held call says why'
+    Assert-Has   $r 'the update was not run, see above (#5291)' '42: the [STUCK] line says the update was held'
+
+    Write-Host "42a. -DryRun prints a held call as a comment, not as a command to paste (#5291)" -ForegroundColor Cyan
+    $r = Invoke-UP -Repo $c.Repo -UserHome $c.Home -BinDir $c.Bin -ReceiptPath $c.Receipt -DryRun
+    Assert-Has   $r "# claude plugin update $ID1 --scope project -- not run" '42a: the held line is commented out'
+    Assert-Lacks $r 'CLAUDE-SHIM-CALLED' '42a: -DryRun still runs nothing'
+
+    Write-Host "42c. a checkout with both spellings recorded still runs the update (#5291)" -ForegroundColor Cyan
+    $c = New-Case 'stuckboth'
+    New-ClaudeShim -BinDir $c.Bin -CurrentNeedle 'plugin update'
+    New-Receipt -Path $c.Receipt
+    Set-Enabled -RepoDir $c.Repo -Ids @($ID1)
+    Set-ResolveFixture -HomeDir $c.Home -RepoDir $c.Repo -Plugins @{ 'dkj-specialists-alpha' = @('9.1.0', '9.1.0') } -ExactCase
+    $regPath = Join-Path $c.Home '.claude\plugins\installed_plugins.json'
+    $reg = Get-Content -LiteralPath $regPath -Raw | ConvertFrom-Json
+    $exact = @($reg.plugins."$ID1")[0]
+    $lower = [pscustomobject]@{ scope = 'project'; projectPath = $c.Repo.ToLowerInvariant(); installPath = $exact.installPath; version = $exact.version }
+    $reg.plugins."$ID1" = @($exact, $lower)
+    [System.IO.File]::WriteAllText($regPath, ($reg | ConvertTo-Json -Depth 8), $Utf8)
+    $r = Invoke-UP -Repo $c.Repo -UserHome $c.Home -BinDir $c.Bin -ReceiptPath $c.Receipt
+    Assert-CleanExit -Run $r -Label '42c: exit 0'
+    Assert-Has   $r "CLAUDE-SHIM-CALLED plugin update $ID1 --scope project" '42c: an exact-case record keeps the update'
+    Assert-Lacks $r '(#5291)' '42c: nothing is held'
 
     Write-Host "42b. a stuck record under this checkout's own spelling keeps the plain uninstall + install pair" -ForegroundColor Cyan
     $c = New-Case 'stuckexact'
@@ -1367,6 +1394,7 @@ exit 0
     Assert-CleanExit -Run $r -Label '43: exit 0'
     Assert-Lacks $r '[STUCK]' '43: no [STUCK] line'
     Assert-Summary $r '1 already at the latest version' '43: counted as already current'
+    Assert-Lacks $r "CLAUDE-SHIM-CALLED plugin update $ID1" '43: held, not run (#5291) -- the second look still counts it current'
 
     # Steps 44-47 reuse the pin store (a clean trunk on main, origin a BWJ-Development URL).
     $IDBW = 'dkj-repo-workflow-bwj'
