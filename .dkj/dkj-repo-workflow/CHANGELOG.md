@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 10 minor entries** <!-- pending-tally -->
+**7 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5286-lane11-record-spelling · 20261218-115201Z
+
+`tidy-machine`'s lane 11 now hands over a retired-name uninstall with a `cd` to the record's own spelling
+and the `CLAUDE_PROJECT_DIR` line to set alongside it, whenever that spelling differs from the checkout's,
+a case-only difference included (#5286). The CLI matches the record case-sensitively, so the line it
+printed before failed with "not installed in project scope" for a checkout spelled `bwj-development`
+on disk but `BWJ-Development` in the record.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The uninstall `tidy-machine` hands over for a retired plugin name now works the first time, even when
+the folder's capitals differ from how the record spells it.
+
+**Score:** 2
+
+#### Pull Request
+
+tidy-machine lane 11 hands over the run-from lines in the record's own spelling
+
+Plugins: dkj-repo-workflow
+
+[PR #5289](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5289)
+
+---
 
 ### DEPLOY: docs/5274-no-decision-question-for-fact-folders · 20261218-113851Z
 
