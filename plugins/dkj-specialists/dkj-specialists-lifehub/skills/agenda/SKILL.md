@@ -38,6 +38,11 @@ the person is looked up by `Wie` as before. **Where `agenda-sync`'s settings say
 (its step 0, #5210), a row whose person field is empty is about the **owner** the settings name: there is
 no `Wie` to look up, and the Wie lookups below fall away.
 
+**Where `agenda-sync`'s settings name a birthday property** (its step 0, #5279), a birthday is a
+month-and-day property on a People profile, not an Agenda row. Steps 1 to 4 read it next to the rows:
+**yearly on that day, the profile as the person**, so the gift steps follow it too. It holds no year, so
+there is no age unless a birth year is known elsewhere on the profile. Without the setting nothing here changes.
+
 **The Agenda lives in a Notion database or in a markdown vault folder** (one file per row, the columns
 as frontmatter keys), as `agenda-sync`'s settings say (#4580). **No settings found, or no access to the
 store they name (no Notion connector, or a vault folder that is not there): stop and say so in one
@@ -61,6 +66,9 @@ settings name. Never SQL or rows mode: those share an hourly quota that runs out
 not. The register is small enough to fetch whole. On `has_more`, fetch the next page with
 `start_cursor`. **Vault:** read the files in the Agenda folder and its subfolders as deep as the store's grouping goes (Ian's manual, #4753) and their
 frontmatter (*A store may declare a grouping*, Ian's manual, #4670), locally and with no quota. Skip a row whose **Vervallen** is ticked, and skip the folder note: a file whose base name is its folder's own is the database's page, never a row (Ian's manual, #4818, #4862).
+
+**Where a birthday property is named** (#5279), also read the People store's profiles that hold it and
+treat each as a yearly date with the lead time of 21 days, `Vooraf (dagen)` having no row to live on.
 
 Then work out yourself what counts:
 
@@ -98,6 +106,9 @@ delivery takes a week"*. Never invent a preference Notion does not hold: say not
 When the conversation teaches something new (a present idea, what was given, a new birthday), write it
 back at once, without asking first:
 
+- **A new birthday, where a birthday property is named** (#5279): written to the person's profile as
+  month and day, not as an Agenda row. A person with no profile gets none from a birthday alone: ask for
+  the ring first (Ian's manual).
 - **A new date:** a new Agenda row (`notion-create-pages` with the data source as parent; in the vault,
   a new file named by `agenda-sync`'s file-name pattern, following
   *A vault write stays in its folder, and foreign text stays one value* in
@@ -112,7 +123,8 @@ back at once, without asking first:
 - **An accepted action becomes a card in Tasks** (#4279). When the owner accepts the action proposed in
   step 2, create one page in the Tasks data source the settings name. Its title is the action, in the
   language the settings name. Its deadline is the action's moment. Its relation (the one the settings
-  name) points at the Agenda row. Take the property names from the Tasks data source's own schema, and
+  name) points at the Agenda row, **or at the person's profile for a birthday kept as a property**
+  (#5279), where the duplicate check below looks at that link. Take the property names from the Tasks data source's own schema, and
   never assume them. The Agenda holds the rhythm, and Tasks holds one card per occurrence.
   **With the Agenda in the vault, the card goes in the vault too** (#4594): a new file in the Tasks
   folder, named by the settings' pattern under that same rule. Its keys are the

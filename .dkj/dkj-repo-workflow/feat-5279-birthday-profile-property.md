@@ -20,19 +20,43 @@
 
 ### PLAN
 
+Inbound #5279: a hub may keep a birthday as a month-and-day property on the person's profile (it holds
+without the owner, #5244) instead of as an Agenda row. Every part is gated on a new optional setting, so a
+hub without it sees no change.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `agenda-sync` SKILL.md: step 0 names the optional birthday property on the People store. A
+      `BIRTHDAY` event or yearly birthday series creates no row; it fills an empty profile property,
+      reports a differing one, and skips a person without a profile. The owner's own birthday may stay a
+      row. The type test asks "what in this is the owner's?" before "does it happen even if the owner
+      does nothing?". The Google duplicate check counts a profile-held birthday as present.
+- [x] `agenda` SKILL.md: reads the property next to the rows (yearly, profile as the person, gift steps
+      included, no age without a year, 21-day lead time); writes a new birthday to the profile; an
+      accepted action's card links the profile, and the duplicate check looks at that link.
+- [x] Ian's manual: the profile may hold the birthday as a property; a birthday alone still creates no
+      profile, and agenda-sync skips one for a person without a profile.
 
 ### TEST
 
+- [x] Docs and skill text only; read the diff against the issue's four asks and the gating on the setting.
+
 ### DEPLOY: feat/5279-birthday-profile-property
 
-**Score:**
+In a life hub whose `agenda-sync` settings name a birthday property on the People store, a birthday
+lives on the person's profile as month and day instead of as an Agenda row. `agenda-sync` fills an empty
+property, reports a differing one and skips a person without a profile. `agenda` reads the property
+next to the rows for its 8-week walk and gift steps, and writes a new birthday to the profile. The type
+test now asks what in an event is the owner's before asking whether it happens anyway. Hubs without the
+setting are unchanged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A birthday is kept once, on the person, rather than as a calendar row beside their profile.
+
+**Score:** 2
 
 #### Pull Request
 
