@@ -24,17 +24,30 @@ Let /robot-send file and read issues from a cloud session: accept the cloud GitH
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Every `gh issue` call in the skill replaced by its REST equivalent (`gh api repos/...`), since a cloud session refuses GraphQL
+- [x] Step 1 accepts the senders the robot's README lists (`DaveKJohn`, `davekokbwj`), the second being the account `gh` acts as in a cloud session
+- [x] The skill attaches `DKJ-Solutions/dkj-robot` itself when a cloud session cannot reach it yet
+- [x] The sender line has a cloud fallback where `claude auth status` cannot run
+- [x] "Repo-local" wording replaced: the skill runs as a personal skill on a desktop and as an account skill in the cloud
 
 ### TEST
 
+- [x] Measured in a cloud session: `gh api user` prints `davekokbwj`, `gh issue list` answers HTTP 403 (GraphQL closed), the REST list and view commands of the skill return the queue's issues
+- [~] Filing a real issue from the cloud: dropped here, the robot's README must accept `davekokbwj` first (its own PR in dkj-robot), else the robot skips it
+
 ### DEPLOY: fix/robot-send-cloud
 
-**Score:**
+`/robot-send` now works in a cloud session as well as on a desktop. It files and reads the queue through
+the REST API, since a cloud session closes GraphQL, accepts the GitHub account a cloud session acts as,
+and attaches the queue repo itself when the session cannot reach it yet.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: the skill is local to this repo and ships in no plugin.
+
+**Score:** N/A
 
 #### Pull Request
 
