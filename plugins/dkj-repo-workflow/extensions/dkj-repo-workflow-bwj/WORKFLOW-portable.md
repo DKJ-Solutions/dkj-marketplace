@@ -340,7 +340,10 @@ GitHub issue <owner>/<repo>#<n> is created: this Asana task is now in progress.
 ```
 
 Only the issue name varies. **It says *in progress*, not *in development*** (Dave, October 14, 2026,
-#3006): the same form goes on a `research` ticket, where nothing is being developed. It is posted as the link to the issue, with **created:** in bold. The CI
+#3006): the same form goes on a `research` ticket, where nothing is being developed. **An issue filed
+already parked on its requester** (the stage map's `NeedsInfoLabel`) leaves the card in `NeedsInfo`, and
+the comment ends *"this Asana task waits on more information."* instead (#5275), because "in progress"
+would be false there. It is posted as the link to the issue, with **created:** in bold. The CI
 mirror's CLOSED form came back as the `asana-closed-message` workflow (#2818,
 [step 4](#4-write-the-go-live-block-then-close-the-github-issue----the-closed-message-carries-it-into-asana));
 its REOPENED form came back beside it (#2854, October 6, 2026), and its CLOSED WHILE WAITING FOR

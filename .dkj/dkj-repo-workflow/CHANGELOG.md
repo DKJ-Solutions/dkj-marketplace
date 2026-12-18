@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**3 / 5 minor entries** <!-- pending-tally -->
+**4 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5275-parked-filing-created-comment · 20261218-103739Z
+
+A colleague's Asana ticket filed already parked on its requester (the stage map's `NeedsInfoLabel`) now
+keeps its card in `NeedsInfo`, and its `created:` comment says *"this Asana task waits on more
+information"* instead of *"now in progress"* (#5275). `report-issue`, `asana-intake`, the workflow page
+and `asana-closed-message`'s net all name the same form, so the card no longer claims work it is waiting
+to start.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A requester whose ticket waits on their own answer is no longer told it is in progress.
+
+**Score:** 2
+
+#### Pull Request
+
+report-issue: a ticket filed parked on its requester keeps NeedsInfo, with a waiting created: comment
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5281](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5281)
+
+---
 
 ### DEPLOY: fix/robot-send-dkj-robot · 20261218-100222Z
 

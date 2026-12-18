@@ -1970,11 +1970,19 @@ function New-LinkedCommentHtml {
         header with NO assignee (the form is fixed and carries none, #2656), two newlines, then 'GitHub
         issue <a href="<url>"><ref></a> is <strong>created:</strong> this Asana task is now in progress.'
         ('in progress', not 'in development': the same form goes on a research ticket, #3006).
+        -Waiting gives the waiting form, '... is <strong>created:</strong> this Asana task waits on more
+        information.' (#5275): an issue filed already parked on its requester (the stage map's NeedsInfo
+        label) keeps its card in NeedsInfo, so 'now in progress' would be false there. Both forms carry
+        the issue's URL and 'created:', so Test-CreatedCommentPresent finds either.
     #>
-    param([Parameter(Mandatory = $true)][string]$IssueRef)
+    param(
+        [Parameter(Mandatory = $true)][string]$IssueRef,
+        [switch]$Waiting
+    )
     $esc = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $url = Get-IssueUrlFromRef -IssueRef $IssueRef
-    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>created:</strong> this Asana task is now in progress.</body>"
+    $tail = if ($Waiting) { 'this Asana task waits on more information.' } else { 'this Asana task is now in progress.' }
+    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>created:</strong> $tail</body>"
 }
 
 function Select-LinkedPlacement {
@@ -2009,9 +2017,11 @@ function Invoke-LinkedWrites {
         the marker in its body) is caught: the requester's first sign of work was the closed message.
         IDEMPOTENT, so the normal route, whose session makes them BEFORE step 3 adds the marker, finds
         them done and writes nothing. In this order, as report-issue does: (1) the link line on top of the
-        description, (2) the card into Filed, (3) the 'created:' comment. A refused write fails the run; a
-        read that failed skips what it would have judged and fails the run at the end, so a transient
-        outage is red and re-runnable rather than silently missing. Prints nothing another person wrote.
+        description, (2) the card into Filed, (3) the 'created:' comment -- its waiting form where the
+        issue carries a NeedsInfo label, whose card the placement leaves in NeedsInfo (#5275). A refused
+        write fails the run; a read that failed skips what it would have judged and fails the run at the
+        end, so a transient outage is red and re-runnable rather than silently missing. Prints nothing
+        another person wrote.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Gid,
@@ -2043,11 +2053,13 @@ function Invoke-LinkedWrites {
     $codes = @{}
     foreach ($stage in $script:StageOrder) { $codes[$stage] = Get-RepoStageCode -ConfigText $config -Stage $stage }
     $homeBoard = Get-RepoProjectGid -ConfigText $config
+    $needsInfo = @(@((Get-RepoStageLabel -ConfigText $config), $script:NeedsInfoLabelDefault) | Where-Object { $_ } | Select-Object -Unique)
+    # Filed already parked on its requester (#5275): the card stays in NeedsInfo, and the comment says it waits.
+    $waiting = @(@($Labels) | Where-Object { $needsInfo -contains $_ }).Count -gt 0
     $board = Read-AsanaTaskBoard -Gid $Gid -Pat $AsanaPat -HomeProject $homeBoard
     if (-not $board.Ok) {
         Write-Host "The card was NOT moved: $($board.Why)."
     } else {
-        $needsInfo = @(@((Get-RepoStageLabel -ConfigText $config), $script:NeedsInfoLabelDefault) | Where-Object { $_ } | Select-Object -Unique)
         $target = Select-LinkedPlacement -Memberships $board.Memberships -Sections $board.Sections -StageCodes $codes `
             -Completed $board.Completed -Labels $Labels -NeedsInfoLabels $needsInfo -HomeProject $homeBoard
         if (-not $target.SectionGid) {
@@ -2068,7 +2080,7 @@ function Invoke-LinkedWrites {
     } elseif (Test-CreatedCommentPresent -Comments $comments.Comments -IssueUrl $issueUrl) {
         Write-Host "$IssueRef -- the created comment is already on Asana task ${Gid}: nothing posted."
     } else {
-        $noteReq = New-AsanaCommentRequest -Gid $Gid -Html (New-LinkedCommentHtml -IssueRef $IssueRef)
+        $noteReq = New-AsanaCommentRequest -Gid $Gid -Html (New-LinkedCommentHtml -IssueRef $IssueRef -Waiting:$waiting)
         $posted = Invoke-AsanaWrite -Request $noteReq -Pat $AsanaPat
         if (-not $posted.Ok) { throw "Asana refused the created comment for task $Gid ($($posted.Status))." }
         Write-Host "$IssueRef -- the created comment was posted on Asana task ${Gid}."
