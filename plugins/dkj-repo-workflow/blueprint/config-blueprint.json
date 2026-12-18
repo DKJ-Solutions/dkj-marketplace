@@ -445,6 +445,17 @@
                     },
                     {
                         "lib":  "scripts\\repo-config.ps1",
+                        "function":  "Get-SweepSkipLabels",
+                        "adopt":  "copy",
+                        "adoptWhy":  "silence IS the shared way: the default skip list is the workflow\u0027s own, and a repo with no queue of its own has nothing to say, so an unanswered repo is not rolled up as [UNANSWERED]. The source states no answer itself, so there is nothing to copy; a repo with a queue writes its own labels",
+                        "optional":  true,
+                        "default":  "no extra labels -- the sweep\u0027s default skip list stands exactly as it was before the seam existed. A seam that throws, or returns nothing usable, is the same",
+                        "returns":  "an array of label names (strings) ADDED to the default skip list whenever -SkipLabel is not passed, on both -Candidates and the single-issue route. Trimmed, empties dropped, duplicates of the defaults kept once. An issue carrying one reads \u0027skipped\u0027 with the reason \"label \u0027\u003cname\u003e\u0027\" on -Candidates and warns as parked on a claim. An explicit -SkipLabel still replaces the whole list, these included. An \u0027awaiting-*\u0027 name returned here may also be used with -Park; any other name, \u0027robot\u0027 for instance, never can",
+                        "declared":  false,
+                        "text":  ""
+                    },
+                    {
+                        "lib":  "scripts\\repo-config.ps1",
                         "function":  "Get-BranchClosingSteps",
                         "adopt":  "decide",
                         "adoptWhy":  "it states what this repo\u0027s branches OWE before their PR -- a step every branch here must resolve, which is a fact about the repo and not a default. Copying the source\u0027s answer would assert it about a consumer, and the source states nothing here itself: the one caller today is dkj-repo-workflow-bwj\u0027s preview question, whose reach is the two store repos and excludes the source (#2655). For those two, adopt-dkj-repo-workflow-bwj proposes it",

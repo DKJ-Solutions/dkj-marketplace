@@ -20,19 +20,40 @@
 
 ### PLAN
 
+Inbound #5295: `claim-issue`'s default skip list is hardcoded and `-SkipLabel` replaces it, so a consumer
+with a non-development queue label (`robot` in the robot queue repo) could hold those issues out only one
+number at a time. Add an optional repo-config seam whose labels are ADDED to the defaults.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-SweepSkipLabels`, an optional seam in `scripts/repo-config.ps1`, read once with the other seams (the repo-config read moved above the default list) in its own try/catch
+- [x] `Merge-SweepSkipLabels` in `claim-issue-lib.ps1`: defaults first, repo labels trimmed, empties dropped, case-insensitive de-duplication
+- [x] contract record (`Adopt = 'copy'`, so an unanswered repo is not rolled up), config blueprint regenerated, CONTRIBUTING-portable bullet, one clause in `github-issues-sweep` step 1
+- [x] repo-root mirrors of `claim-issue.ps1`, `claim-issue-lib.ps1` and `script-contract-lib.ps1` kept identical
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: 849 passed, 0 failed (repo label on both routes, `robot` reads `skipped`, explicit `-SkipLabel` replaces, merge normalisation, `-Park` still refuses a non-`awaiting-*` name, config read once and before the default list)
+- [x] `script-contract.tests.ps1`: 461 pass, 0 fail (counts raised by the one new optional seam)
+
 ### DEPLOY: feat/5295-repo-sweep-skip-labels
 
-**Score:**
+A repo can now add its own labels to the sweep's skip list: `Get-SweepSkipLabels` in
+`scripts/repo-config.ps1` returns label names that `claim-issue` adds to its default parking labels on
+`-Candidates` and on a single-issue claim, so such issues read `skipped` instead of `free`. An explicit
+`-SkipLabel` still replaces the whole list, and `-Park` still takes only `awaiting-*` names.
+
+Inside this repo: one more optional record in the script contract and the config blueprint.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo that keeps a queue of non-development issues (a robot's instructions, say) declares its label once,
+and no sweep takes those issues away from the machine that answers them. A repo that never states the seam
+keeps exactly the skip list it had.
+
+**Score:** 3
 
 #### Pull Request
 
