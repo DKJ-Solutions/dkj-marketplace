@@ -51,7 +51,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 
 Then, for a task placed for the first time, register it in Claude Desktop (**Scheduled -> New task**, or
 ask Claude in a Desktop session) under the **same name**, with the schedule and folder the run printed,
-and a permission mode that cannot push or publish, because otherwise the prompt is the run's only limit.
+and a permission mode that cannot push or publish, because otherwise the prompt is the run's only limit
+(`bwj-asana-sweep` is the exception, below).
 Registering it may write the app's own prompt over the file, so run the command with `-Apply` once more
 afterwards. That run puts the versioned prompt back.
 
@@ -81,15 +82,24 @@ wins: a change worth keeping is made in `tasks/`, through a branch.
 |---|---|---|---|
 | [`bwj-release-prep`](tasks/bwj-release-prep.md) | Friday 14:07 | each BWJ store repo | runs `prepare-release` read-only on the trunk (in a throwaway worktree when the checkout is busy) and reports the exit code, the flagged items and the runbook path |
 | [`bwj-release-prep-monday`](tasks/bwj-release-prep-monday.md) | Monday 08:07 | each BWJ store repo | re-runs it with `-SkipDrift` and names what moved since Friday's runbook |
+| [`bwj-asana-sweep`](tasks/bwj-asana-sweep.md) | Weekdays 08:37 and 13:37 | each BWJ store repo, on the robot machine | triages the robot account's `1. Todo` cards into issues, then builds the ready cards in `2. In Progress`: ships what no customer sees, parks the rest for the owner |
 | [`consumer-health-sweep`](tasks/consumer-health-sweep.md) | Monday 07:37 | the dkj-marketplace checkout | reads every registered consumer's plugin lag, CI pins, release cadence, unlabelled issues and red scheduled runs, and reports them; files only what this repo must repair |
 | [`machine-upkeep`](tasks/machine-upkeep.md) | Weekdays 07:17 | the dkj-marketplace checkout | runs `update-plugins -AllCheckouts` and `sync-trunk -AllCheckouts`, then `tidy-machine -DryRun`, and reports what each changed, skipped and found |
 
-**No task cuts, tags or pushes, and none posts anywhere but this repo's own tracker**, where
-`consumer-health-sweep` files or comments on a finding whose repair lives here. A release is cut only on a
+**No task cuts, tags or pushes to a store's live theme.** Apart from `bwj-asana-sweep`, none pushes a
+branch, and none posts anywhere but this repo's own tracker, where `consumer-health-sweep` files or
+comments on a finding whose repair lives here. A release is cut only on a
 person's explicit request, so a schedule prepares the release and never performs it. A task file states its own limits in its prompt,
 because the prompt is all the run reads.
 
-**`machine-upkeep` is the one task that changes state, and only on this machine** (decision on #4201,
+**`bwj-asana-sweep` is the one task that builds and ships** (decision on #5302, December 18, 2026). It
+runs on the [robot machine](../robot-machine/SKILL.md) only, files issues, moves cards, pushes branches
+and previews, and merges a change no customer sees once its gates pass. So its permission mode must let
+those commands through, or the run waits on a prompt nobody answers. Allow the commands it needs by
+rule, never a mode that bypasses permissions: the store repo's live guard and the safety rules stay in force.
+Two runs a day is a **Custom** schedule in the app, set with the cron expression the run prints.
+
+**`machine-upkeep` changes state only on this machine** (decision on #4201,
 November 16, 2026): it updates plugins and fast-forwards trunks, through two commands that each skip a
 checkout that is not clean on its trunk, and it runs `tidy-machine` with `-DryRun`, so nothing is
 deleted. Its permission mode may let those commands write locally, and still never push or publish.
@@ -100,5 +110,6 @@ A file `tasks/<name>.md`, its name in lowercase kebab-case and matching its `nam
 `name`, `description` (starting with a letter or digit, with no `: ` or ` #`, because it is written into
 YAML unquoted), and
 for the print `schedule` (as the app's presets word it), `cron` (5 fields, local time), `folder` and
-`requires` (a plugin the folder must enable). Only `name` and `description` reach the placed file. The
+`requires` (a plugin the folder must enable), and `permission` only where the task has to push: it replaces
+the printed advice to pick a mode that cannot push or publish. Only `name` and `description` reach the placed file. The
 prompt states what the run may not do, and reports facts in a few lines.

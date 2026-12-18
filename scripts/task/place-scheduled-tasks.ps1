@@ -16,7 +16,7 @@
     the working folder and the enabled state are NOT in the file: they live in the Desktop app and are
     set in its Edit form or by asking Claude in a Desktop session. So this command writes the prompt and
     PRINTS the schedule and folder for a person to set once; it cannot register a task, and does not
-    pretend to. The source file's extra frontmatter keys (schedule, cron, folder, requires) are for that
+    pretend to. The source file's extra frontmatter keys (schedule, cron, folder, requires, permission) are for that
     print and are not written to the placed file.
 
     ONE PROMPT, SEVERAL TASKS. A Desktop task has one folder, so a prompt meant for each store repo is
@@ -150,7 +150,9 @@ function Write-Schedule {
     if ($k.ContainsKey('schedule')) { Write-Host "             schedule: $($k['schedule'])$(if ($k.ContainsKey('cron')) { "  (custom cron: $($k['cron']))" })" }
     if ($k.ContainsKey('folder'))   { Write-Host "             folder:   $($k['folder'])" }
     if ($k.ContainsKey('requires')) { Write-Host "             requires: the '$($k['requires'])' plugin enabled in that folder" }
-    Write-Host "           Give it a permission mode that cannot push or publish: otherwise the prompt is the run's only limit."
+    # A task that has to push says so itself (bwj-asana-sweep); every other one gets the read-only advice.
+    if ($k.ContainsKey('permission')) { Write-Host "             permission mode: $($k['permission'])" }
+    else { Write-Host "           Give it a permission mode that cannot push or publish: otherwise the prompt is the run's only limit." }
     Write-Host "           Creating it there may write its own prompt over this file: run this command with -Apply again afterwards."
 }
 
