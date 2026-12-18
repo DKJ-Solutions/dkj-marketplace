@@ -581,6 +581,53 @@ foreach ($t in $targets) {
     }
 }
 
+# A RECORD SPELLED IN OTHER LETTER CASE IS NOT THIS CHECKOUT'S TO THE CLI (#5291). Get-InstallRecord matches
+# projectPath case-insensitively, so a record written as '...\bwj-development\<repo>' counts as this checkout's
+# and its scope reads 'project' -- but the CLI matches the working directory case-sensitively, so run from the
+# real spelling `update --scope project` found ANOTHER checkout's project record and moved that one, under
+# "updated ... for scope project (...\smartwatchbanden)" (measured December 18, 2026, v8.19.0; #2560's shape
+# through a case-differing record instead of a missing one). So where every record for this checkout at a
+# path-bound scope differs from its path only in case, the update is not run; the second look after step 2
+# judges it against the clone and prints #5267's repair when it is behind.
+$hereRoot = ([string]$repoRoot).TrimEnd('\', '/')
+function Get-CaseVariantRecords {
+    # This checkout's records for one plugin at one scope: the projectPaths that differ from its own only in
+    # letter case, and whether one spells it exactly. 'user' and 'managed' are path-less, so never variants.
+    param([string]$Id, [string]$Scope)
+    $none = [pscustomobject]@{ Variants = @(); HasExact = $false }
+    if ($Scope -ieq 'user' -or $Scope -ieq 'managed') { return $none }
+    if ($null -eq $install -or -not $install.Readable -or $null -eq $install.RecordsById -or -not $install.RecordsById.ContainsKey($Id)) { return $none }
+    $paths = @(@($install.RecordsById[$Id]) | Where-Object { [string]$_.Scope -ieq $Scope } | ForEach-Object {
+        ([string]$_.ProjectPath).TrimEnd('\', '/')
+    } | Where-Object { $_ -and $_ -ieq $hereRoot })
+    return [pscustomobject]@{
+        Variants = @($paths | Where-Object { $_ -cne $hereRoot } | Sort-Object -Unique)
+        HasExact = (@($paths | Where-Object { $_ -ceq $hereRoot }).Count -gt 0)
+    }
+}
+function Test-CaseVariantOnly {
+    param([object]$Target)
+    if ($Target.Verb -ne 'update') { return $false }
+    $cv = Get-CaseVariantRecords -Id $Target.Id -Scope $Target.Scope
+    return (@($cv.Variants).Count -gt 0 -and -not $cv.HasExact)
+}
+function Write-CaseVariantRepair {
+    # #5267's repair: the uninstall runs from the RECORD's spelling (the only one the CLI finds it from), and
+    # it also empties enabledPlugins in the committed .claude/settings.json (one folder on Windows), so the
+    # file is restored before the reinstall.
+    param([string]$Id, [string]$Scope, [string[]]$Paths)
+    Write-Host "    This checkout's record spells its projectPath in other letter case, and the CLI only finds it from that spelling. Run in PowerShell:" -ForegroundColor Red
+    foreach ($cp in $Paths) {
+        Write-Host "      Set-Location -LiteralPath '$($cp -replace "'", "''")'" -ForegroundColor Red
+        Write-Host "      claude plugin uninstall $Id --scope $Scope" -ForegroundColor Red
+    }
+    Write-Host "      Set-Location -LiteralPath '$($hereRoot -replace "'", "''")'" -ForegroundColor Red
+    Write-Host "      git checkout -- .claude/settings.json" -ForegroundColor Red
+    Write-Host "      claude plugin install $Id --scope $Scope" -ForegroundColor Red
+    Write-Host "    (the uninstall also empties enabledPlugins in .claude/settings.json, which the git checkout restores)" -ForegroundColor Red
+}
+$caseHeldNote = "not run -- this checkout's only record at this scope spells its path in other letter case, and the CLI matches case-sensitively, so from here it would move ANOTHER checkout's record (#5291)."
+
 if ($skipped.Count -gt 0) {
     Write-Host ""
     Write-Host "Skipped (not a valid plugin id, so not handed to the CLI): $($skipped -join ', ')" -ForegroundColor Yellow
@@ -632,8 +679,11 @@ if ($DryRun) {
     # into a terminal, so a trailing '(from the install record)' would turn every line into one that
     # has to be edited first. The provenance that matters -- the administration failing to answer --
     # is the $scopeNotes block above, which is prose and does not pretend to be a command.
-    foreach ($t in $targets) { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
-    foreach ($t in $siblings) { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
+    # A held call (#5291) is printed as a comment, so a pasted block cannot run it.
+    foreach ($t in ([object[]]$targets.ToArray() + [object[]]$siblings.ToArray())) {
+        if (Test-CaseVariantOnly -Target $t) { Write-Host "  # claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope) -- $caseHeldNote" }
+        else { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
+    }
     foreach ($t in $shadows) { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
     if (@($targets | Where-Object { $_.Name -eq 'dkj-repo-workflow-bwj' }).Count -gt 0 -and -not $SkipScriptsPin) {
         Write-Host "  (then step 2b: move-scripts-pin, and a branch + ship-pr -HandOff for any Asana scripts pin it moves -- #4941)"
@@ -780,6 +830,7 @@ function Compare-PluginVersion {
 
 $saidCurrent = @{}
 $failedCalls = @{}
+$heldCalls = @{}
 $stuckNames = @{}
 $stuckCount = 0
 # ONE LOOP FOR ALL THREE: this checkout's other-scope records (#3049) and the path-less user-scope
@@ -803,6 +854,18 @@ foreach ($t in ([object[]]$targets.ToArray() + [object[]]$siblings.ToArray() + [
     }
     Write-Host ""
     Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)"
+    if (Test-CaseVariantOnly -Target $t) {
+        Write-Host "    $caseHeldNote" -ForegroundColor Yellow
+        $heldCalls["$($t.Id)|$($t.Scope)"] = $true
+        # A target is judged by the second look below; a sibling has no second look, so its repair is
+        # printed here and it counts as a failed update -- nothing moved it.
+        if ($inShadows) {
+            $updateFailures++
+            $failedCalls["$($t.Id)|$($t.Scope)"] = $true
+            Write-CaseVariantRepair -Id $t.Id -Scope $t.Scope -Paths @((Get-CaseVariantRecords -Id $t.Id -Scope $t.Scope).Variants)
+        }
+        continue
+    }
     $r = Invoke-NativeCapture -FilePath 'claude' -Arguments @('plugin', $t.Verb, $t.Id, '--scope', $t.Scope) -Utf8 -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
     foreach ($line in @($r.Output)) { Write-Host "    $line" }
     if ($r.ExitCode -ne 0) {
@@ -818,42 +881,38 @@ foreach ($t in ([object[]]$targets.ToArray() + [object[]]$siblings.ToArray() + [
 # --- step 2, second look: does the copy this checkout resolves match the clone? (#5095) ------------
 foreach ($t in $targets.ToArray()) {
     if ($t.Verb -ne 'update' -or $failedCalls.ContainsKey("$($t.Id)|$($t.Scope)")) { continue }
+    $held = $heldCalls.ContainsKey("$($t.Id)|$($t.Scope)")
     $cloneVer = Get-CloneVersion -Name $t.Name -Marketplace $t.Marketplace
-    if (-not $cloneVer) { continue }
-    $resolvedVer = Get-ResolvedVersion -Name $t.Name -Marketplace $t.Marketplace
-    if (-not $resolvedVer) { continue }
-    $cmp = Compare-PluginVersion -A $resolvedVer -B $cloneVer
-    if ($null -eq $cmp -or $cmp -ge 0) { continue }
+    $resolvedVer = if ($cloneVer) { Get-ResolvedVersion -Name $t.Name -Marketplace $t.Marketplace } else { '' }
+    $cmp = if ($cloneVer -and $resolvedVer) { Compare-PluginVersion -A $resolvedVer -B $cloneVer } else { $null }
+    # A HELD CALL (#5291) is judged here rather than left silent: current is counted as current, and a
+    # version that cannot be read is the updater's conservative "no" -- nothing moved it.
+    if ($null -eq $cmp -and -not $held) { continue }
+    if ($null -ne $cmp -and $cmp -ge 0) {
+        if ($held) { $alreadyCurrent++ }
+        continue
+    }
     if ($saidCurrent.ContainsKey("$($t.Id)|$($t.Scope)")) { $alreadyCurrent-- }
     if ($stuckNames.ContainsKey($t.Name)) { continue }
     $stuckNames[$t.Name] = $true
     $stuckCount++
     Write-Host ""
-    Write-Host "  [STUCK] $($t.Id): this checkout resolves v$resolvedVer, the marketplace clone holds v$cloneVer -- the CLI's update did not move this checkout's record (#5095)." -ForegroundColor Red
+    if ($null -eq $cmp) {
+        Write-Host "  [STUCK] $($t.Id): the update was not run (see above), and the version this checkout resolves could not be read against the clone's (#5291)." -ForegroundColor Red
+    } elseif ($held) {
+        Write-Host "  [STUCK] $($t.Id): this checkout resolves v$resolvedVer, the marketplace clone holds v$cloneVer -- the update was not run, see above (#5291)." -ForegroundColor Red
+    } else {
+        Write-Host "  [STUCK] $($t.Id): this checkout resolves v$resolvedVer, the marketplace clone holds v$cloneVer -- the CLI's update did not move this checkout's record (#5095)." -ForegroundColor Red
+    }
     # THE UNINSTALL RUNS FROM THE RECORD'S OWN SPELLING (#5267). The CLI matches a record against the
     # working directory case-sensitively, so run from this checkout's spelling it refuses ("installed in
     # user scope, not project") and the install beside it adds a SECOND record -- measured December 18,
     # 2026. Run from the record's spelling it removes exactly the stale record, and also empties
     # enabledPlugins in the committed .claude/settings.json (the same folder on Windows), so the repair
     # restores that file before the reinstall. Where no record differs only in case, the plain pair stands.
-    $here = ([string]$repoRoot).TrimEnd('\', '/')
-    $casePaths = @()
-    if ($null -ne $install -and $install.Readable -and $null -ne $install.RecordsById -and $install.RecordsById.ContainsKey($t.Id)) {
-        $casePaths = @(@($install.RecordsById[$t.Id]) | Where-Object { [string]$_.Scope -ieq $t.Scope } | ForEach-Object {
-            $p = ([string]$_.ProjectPath).TrimEnd('\', '/')
-            if ($p -and $p -ieq $here -and $p -cne $here) { $p }
-        } | Sort-Object -Unique)
-    }
+    $casePaths = @((Get-CaseVariantRecords -Id $t.Id -Scope $t.Scope).Variants)
     if ($casePaths.Count -gt 0) {
-        Write-Host "    This checkout's record spells its projectPath in other letter case, and the CLI only finds it from that spelling. Run in PowerShell:" -ForegroundColor Red
-        foreach ($cp in $casePaths) {
-            Write-Host "      Set-Location -LiteralPath '$($cp -replace "'", "''")'" -ForegroundColor Red
-            Write-Host "      claude plugin uninstall $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
-        }
-        Write-Host "      Set-Location -LiteralPath '$($here -replace "'", "''")'" -ForegroundColor Red
-        Write-Host "      git checkout -- .claude/settings.json" -ForegroundColor Red
-        Write-Host "      claude plugin install $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
-        Write-Host "    (the uninstall also empties enabledPlugins in .claude/settings.json, which the git checkout restores)" -ForegroundColor Red
+        Write-CaseVariantRepair -Id $t.Id -Scope $t.Scope -Paths $casePaths
     } else {
         Write-Host "    A project record whose projectPath differs from this checkout's path only in letter case is the measured cause. Reinstall it at its own scope, run in this checkout:" -ForegroundColor Red
         Write-Host "      claude plugin uninstall $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
