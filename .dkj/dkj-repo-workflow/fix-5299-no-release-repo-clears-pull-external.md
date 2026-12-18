@@ -22,17 +22,33 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/task/claim-issue.ps1` (and its plugin mirror): a `norelease` read asks the upstream repo's
+  release list, and an `awaiting-pull-external` blocker that has landed in a repo with no releases is no
+  longer pending, so `-Candidates` prints `stale-park` instead of `relabel`.
+- [x] `scripts/tests/claim-issue.tests.ps1`: four asserts pin the list read, the empty-list answer, the
+  not-pending rule and the order (asked only after the blocker landed).
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: 840 passed, 0 failed.
+- [x] Live: `gh api repos/DKJ-Solutions/dkj-robot-bwj/releases?per_page=1 --jq length` answers `0`, and
+  this repo's answers `1`, the two cases the read tells apart.
+
 ### DEPLOY: fix/5299-no-release-repo-clears-pull-external
 
-**Score:**
+`github-issues-sweep` no longer parks a workable issue on a release that will never come. When an
+`awaiting-pull-external` issue's upstream pull request has merged in a repo that publishes no releases,
+`claim-issue -Candidates` now reads the wait as over (`stale-park`) instead of telling the sweep to move
+it to `awaiting-release-external`. Before, such an issue stayed skipped by every sweep after the move.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A consumer whose issues wait on a repo without releases sees those issues come back as workable after the
+merge, instead of staying parked until somebody notices.
+
+**Score:** 2
 
 #### Pull Request
 
