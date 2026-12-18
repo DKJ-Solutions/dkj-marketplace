@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 6 minor entries** <!-- pending-tally -->
+**4 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/robot-send-sender-line · 20261218-105627Z
+
+`/robot-send` now ends every instruction it files with a `Sent by:` line naming the Claude account
+signed in on the sending machine, read from `claude auth status`. It is a label for whoever reads the
+queue, not proof: the robot still decides by who filed the issue.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The skill is repo-local to this checkout and reaches no subscriber.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-send names the sending Claude account in the issue
+
+[PR #5283](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5283)
+
+---
 
 ### DEPLOY: fix/5275-parked-filing-created-comment · 20261218-103739Z
 
