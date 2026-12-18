@@ -2,7 +2,39 @@
 
 ## [Unreleased]
 
-**0 / 1 patch entry** <!-- pending-tally -->
+**0 / 2 patch entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5292-case-variant-uninstall-restore · 20261218-135809Z
+
+**`tidy-machine` reports a checkout recorded under two letter-case spellings, with a repair that no longer
+empties its committed settings** ([#5292](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5292)).
+New lane 14 names each stale case-variant install record, such as `...\bwj-development\<repo>` beside
+`...\BWJ-Development\<repo>`, and hands over its repair:
+
+1. Uninstall from the record's own spelling.
+2. Go back, and restore `.claude/settings.json` with `git checkout`, because the uninstall also drops the plugin from that file's
+   `enabledPlugins`.
+
+The consumer check's "records disagree" `[ERROR]` now points at that lane. Before, it named no route at
+all, and following the documented uninstall left a consumer with `"enabledPlugins": {}`.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Case-variant record removal: print the settings.json restore, name the route, give it a lane
+
+Plugins: dkj-repo-workflow
+
+[PR #5294](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5294)
+
+---
 
 ### DEPLOY: fix/5291-update-plugins-case-variant · 20261218-133515Z
 
