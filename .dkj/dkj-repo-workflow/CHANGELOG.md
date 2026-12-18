@@ -2,7 +2,37 @@
 
 ## [Unreleased]
 
-**1 / 6 minor entries** <!-- pending-tally -->
+**2 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5295-repo-sweep-skip-labels · 20261218-151653Z
+
+A repo can now add its own labels to the sweep's skip list: `Get-SweepSkipLabels` in
+`scripts/repo-config.ps1` returns label names that `claim-issue` adds to its default parking labels on
+`-Candidates` and on a single-issue claim, so a sweep reads such issues as `skipped` instead of `free` and a
+single-issue claim warns that they are parked. An explicit
+`-SkipLabel` still replaces the whole list, and `-Park` still takes only `awaiting-*` names.
+
+Inside this repo: one more optional record in the script contract and the config blueprint.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo that keeps a queue of non-development issues (a robot's instructions, say) declares its label once,
+and no sweep takes those issues away from the machine that answers them. A repo that never states the seam
+keeps exactly the skip list it had.
+
+**Score:** 3
+
+#### Pull Request
+
+A repo adds its own labels to the sweep's default skip list
+
+Plugins: dkj-repo-workflow
+
+[PR #5307](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5307)
+
+---
 
 ### DEPLOY: docs/5303-robot-setup-notes · 20261218-150420Z
 
