@@ -27,8 +27,12 @@ in three ways, and every command below is written for the stricter of the two:
   tool (owner `DKJ-Solutions`, repo `dkj-robot-bwj`, access `push`) and run the call again. Under a refusal,
   stop and relay the reason.
 
-**It is a test round**: the robot only reads and reports. Who may send is the README's list, and only that
-list: this skill mirrors it, and the robot enforces it.
+**The robot works under the safety rules of the `dkj-repo-workflow` constitution**
+([#5296](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5296)). It may make the writes the
+`dkj-repo-workflow` and `dkj-repo-workflow-bwj` skills make as part of their own procedure: issues, labels,
+branches, commits, branch pushes and pull requests in the BWJ store repos, and moving or linking Asana
+cards. The limits are the README's task text, step 4, and this skill mirrors them in step 2 below. Who may
+send is the README's list, and only that list: this skill mirrors it, and the robot enforces it.
 
 ## Send
 
@@ -36,8 +40,14 @@ list: this skill mirrors it, and the robot enforces it.
    today `DaveKJohn` or `davekokbwj`. Under any other account the robot skips the issue, so stop and say
    so.
 2. Take the instruction as the owner typed it, in their language. Add only what the other machine cannot
-   know: it sees neither this conversation nor this machine's files. If it asks the robot to change or send
-   something, say that this round is read-only and stop. Never put a password, key or token in it.
+   know: it sees neither this conversation nor this machine's files. Never put a password, key or token in
+   it. Stop, and say which limit it crosses, only where it asks the robot for something it may never do:
+   - a push to a live theme, a release, a version bump or a tag;
+   - a message or comment to a person, beyond a skill's own procedural comment;
+   - marking an Asana task or subtask complete;
+   - merging a change with a visible result before the owner has looked;
+   - showing passwords, keys, tokens or the contents of credential files;
+   - installing software or changing machine settings.
 3. Name the sender. On a desktop, read the Claude account signed in on this machine:
 
    ```powershell
