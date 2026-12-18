@@ -41,7 +41,7 @@ function New-Fixture {
     $home_ = Join-Path $base 'home'
     New-Item -ItemType Directory -Path $tasks, $home_ -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $tasks 'alpha.md'), "---`nname: alpha`ndescription: The alpha task.`nschedule: Weekly, Friday 14:07`ncron: 7 14 * * 5`nfolder: a store repo`nrequires: some-plugin`n---`n`nDo the alpha thing.`n", $Utf8)
-    [System.IO.File]::WriteAllText((Join-Path $tasks 'beta.md'), "---`nname: beta`ndescription: The beta task.`n---`n`nDo the beta thing.`n", $Utf8)
+    [System.IO.File]::WriteAllText((Join-Path $tasks 'beta.md'), "---`nname: beta`ndescription: The beta task.`npermission: may push a branch`n---`n`nDo the beta thing.`n", $Utf8)
     return [pscustomobject]@{ Base = $base; Tasks = $tasks; Home = $home_; Dir = (Join-Path $home_ '.claude\scheduled-tasks') }
 }
 
@@ -74,6 +74,9 @@ try {
     Assert-True ($placed -match '<!-- placed by dkj-repo-workflow scheduled-tasks: alpha -->') 'the marker names the source task'
     Assert-True ($r.Text -match 'name:\s+alpha-store1' -and $r.Text -match 'custom cron: 7 14 \* \* 5' -and $r.Text -match "requires: the 'some-plugin' plugin") 'prints the registration: name, schedule, cron, requirement'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $fx.Dir 'alpha'))) 'places nothing under the default name'
+    Assert-True ($r.Text -match 'cannot push or publish') 'a task without a permission key gets the cannot-push advice'
+    $r = Invoke-Place $fx @('-Task', 'beta')
+    Assert-True ($r.Text -match 'permission mode: may push a branch' -and $r.Text -notmatch 'cannot push or publish') 'a task that states its permission mode prints that instead'
 
     Write-Host 'Case 3: a second run finds the copy current'
     $r = Invoke-Place $fx @('-Apply')

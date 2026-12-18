@@ -35,6 +35,8 @@ function New-Facts {
         GitName          = 'robot-account'
         GitEmail         = 'robot@example.invalid'
         MarketplaceDir   = $true
+        MissingPlugins   = @()
+        AsanaMcp         = 'asana'
         IsWindows        = $true
         StandbyAcSeconds = 0
     }
@@ -56,7 +58,7 @@ try {
     $r = Invoke-Check @('-FactsFile', (New-Facts))
     Assert-True ($r.Exit -eq 0) 'exits 0'
     Assert-True ($r.Text -notmatch '\[ERROR\]|\[INFO\]') 'prints no error and no info signal'
-    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 6) 'prints one [OK] per requirement (six)'
+    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 8) 'prints one [OK] per requirement (eight)'
     Assert-True ($r.Text -match "gh: signed in as 'robot-account'") 'names the GitHub account the robot works under'
 
     Write-Host 'Case 2: no API key is an error, and the message points away from a subscription'
@@ -74,7 +76,9 @@ try {
             @{ Name = 'claude';  Override = @{ ClaudeVersion = '' } },
             @{ Name = 'gh';      Override = @{ GhLogin = '' } },
             @{ Name = 'git';     Override = @{ GitEmail = '' } },
-            @{ Name = 'plugins'; Override = @{ MarketplaceDir = $false } })) {
+            @{ Name = 'plugins'; Override = @{ MarketplaceDir = $false } },
+            @{ Name = 'sweep-plugins'; Override = @{ MissingPlugins = @('dkj-repo-workflow-bwj') } },
+            @{ Name = 'asana-mcp'; Override = @{ AsanaMcp = '' } })) {
         $r = Invoke-Check @('-FactsFile', (New-Facts $case.Override))
         Assert-True ($r.Exit -eq 1) "$($case.Name): exits 1"
         Assert-True (([regex]::Matches($r.Text, '\[ERROR\]')).Count -eq 1 -and $r.Text -match "\[ERROR\] $($case.Name):") "$($case.Name): is the one error"
@@ -101,9 +105,42 @@ try {
     Assert-True ($r.Text -match '\[OK\]\s+api-key: ANTHROPIC_API_KEY is set for this run') 'sees a key set for this run'
     Assert-True ($r.Text -notmatch "sk-test-$PID") 'does not print the key value'
     Assert-True ($r.Text -match 'Summary: \d+ error\(s\), \d+ info signal\(s\)\.') 'ends with the summary line'
+
+    Write-Host 'Case 7: the plugin and Asana reads, against a configuration folder of their own'
+    $cfg = Join-Path ([System.IO.Path]::GetTempPath()) ("robot-config-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 6))
+    $script:files += $cfg
+    New-Item -ItemType Directory -Path (Join-Path $cfg 'plugins') -Force | Out-Null
+    $savedCfg = $env:CLAUDE_CONFIG_DIR
+    $env:CLAUDE_CONFIG_DIR = $cfg
+    try {
+        $r = Invoke-Check
+        Assert-True ($r.Text -match '\[ERROR\] sweep-plugins: [^\n]*dkj-repo-workflow, dkj-repo-workflow-bwj') 'an empty configuration names both missing plugins'
+        Assert-True ($r.Text -match '\[ERROR\] asana-mcp:') 'an empty configuration has no Asana server'
+
+        $record = '[{"scope":"project","projectPath":"C:\\x","installPath":"C:\\y"}]'
+        [System.IO.File]::WriteAllText((Join-Path $cfg 'plugins\installed_plugins.json'), "{""version"":2,""plugins"":{""dkj-repo-workflow@dkj-marketplace"":$record}}", $Utf8)
+        # The same project path in two casings, which 5.1's ConvertFrom-Json refuses.
+        $projects = '"projects":{"C:/Repo":{},"c:/repo":{}}'
+        [System.IO.File]::WriteAllText((Join-Path $cfg '.claude.json'), "{$projects,""mcpServers"":{""other"":{""type"":""http"",""url"":""https://example.invalid/mcp""}}}", $Utf8)
+        $r = Invoke-Check
+        Assert-True ($r.Text -match '\[ERROR\] sweep-plugins: not installed on this machine: dkj-repo-workflow-bwj\.') 'names only the plugin without a record'
+        Assert-True ($r.Text -match '\[ERROR\] asana-mcp:') 'a server for something else is not Asana'
+
+        [System.IO.File]::WriteAllText((Join-Path $cfg '.claude.json'), "{$projects,""mcpServers"":{""board"":{""type"":""http"",""url"":""https://mcp.asana.com/v2/mcp""}}}", $Utf8)
+        $r = Invoke-Check
+        Assert-True ($r.Text -match "\[OK\]\s+asana-mcp: the user-scope server 'board'") 'finds the Asana server by its address, whatever its name'
+
+        [System.IO.File]::WriteAllText((Join-Path $cfg '.claude.json'), '{ not json', $Utf8)
+        $r = Invoke-Check
+        Assert-True ($r.Text -match '\[ERROR\] asana-mcp:' -and $r.Text -match 'Summary: ') 'an unreadable file is a miss, not a crash'
+    }
+    finally {
+        if ($null -eq $savedCfg) { Remove-Item -LiteralPath Env:\CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
+        else { $env:CLAUDE_CONFIG_DIR = $savedCfg }
+    }
 }
 finally {
-    foreach ($f in $script:files) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+    foreach ($f in $script:files) { Remove-Item -LiteralPath $f -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Host ''
