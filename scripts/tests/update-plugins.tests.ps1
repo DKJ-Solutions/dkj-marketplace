@@ -375,7 +375,10 @@ function Set-ResolveFixture {
         installed copy lives in the plugin cache with its own plugin.json, and the registry names it for this
         checkout under a LOWER-CASED projectPath (the measured shape: a path differing only in case).
     #>
-    param([Parameter(Mandatory = $true)][string]$HomeDir, [Parameter(Mandatory = $true)][string]$RepoDir, [Parameter(Mandatory = $true)][hashtable]$Plugins)
+    param([Parameter(Mandatory = $true)][string]$HomeDir, [Parameter(Mandatory = $true)][string]$RepoDir, [Parameter(Mandatory = $true)][hashtable]$Plugins,
+          # -ExactCase writes the record under the checkout's own spelling instead (#5267's fallback).
+          [switch]$ExactCase)
+    $recPath = if ($ExactCase) { $RepoDir } else { $RepoDir.ToLowerInvariant() }
     $mp = 'ccs-fixture'
     $clone = Join-Path $HomeDir ".claude\plugins\marketplaces\$mp"
     New-Item -ItemType Directory -Path (Join-Path $clone '.claude-plugin') -Force | Out-Null
@@ -391,7 +394,7 @@ function Set-ResolveFixture {
         $ip = Join-Path $HomeDir ".claude\plugins\cache\$mp\$n\$iv"
         New-Item -ItemType Directory -Path (Join-Path $ip '.claude-plugin') -Force | Out-Null
         [System.IO.File]::WriteAllText((Join-Path $ip '.claude-plugin\plugin.json'), (@{ name = $n; version = $iv } | ConvertTo-Json), $Utf8)
-        $recs["$n@$mp"] = @( @{ scope = 'project'; projectPath = $RepoDir.ToLowerInvariant(); installPath = $ip; version = $iv } )
+        $recs["$n@$mp"] = @( @{ scope = 'project'; projectPath = $recPath; installPath = $ip; version = $iv } )
     }
     [System.IO.File]::WriteAllText((Join-Path $clone '.claude-plugin\marketplace.json'),
         (@{ name = $mp; plugins = @($entries) } | ConvertTo-Json -Depth 6), $Utf8)
@@ -1305,11 +1308,32 @@ exit 0
     Assert-Equal 1 $r.Code '42: exit 1'
     Assert-Has $r "[STUCK] $ID1" '42: a [STUCK] line names the plugin'
     Assert-Has $r 'this checkout resolves v9.0.0, the marketplace clone holds v9.1.0' '42: both versions are named'
-    Assert-Has $r 'differs from this checkout''s path only in letter case' '42: the measured cause is named'
-    Assert-Has $r "claude plugin uninstall $ID1 --scope project" '42: the manual fix names the uninstall'
-    Assert-Has $r "claude plugin install $ID1 --scope project" '42: ...and the reinstall'
+    Assert-Has $r 'spells its projectPath in other letter case' '42: the measured cause is named'
+    # #5267: the uninstall runs from the RECORD's spelling, the settings file is restored, then the reinstall.
+    $lowerRepo = $c.Repo.TrimEnd('\', '/').ToLowerInvariant()
+    $iCd = $r.Text.IndexOf("Set-Location -LiteralPath '$lowerRepo'")
+    $iUn = $r.Text.IndexOf("claude plugin uninstall $ID1 --scope project")
+    $iBack = $r.Text.IndexOf("Set-Location -LiteralPath '$($c.Repo.TrimEnd('\', '/'))'")
+    $iGit = $r.Text.IndexOf('git checkout -- .claude/settings.json')
+    $iIn = $r.Text.IndexOf("claude plugin install $ID1 --scope project")
+    Assert-True ($iCd -ge 0 -and $iUn -gt $iCd -and $iBack -gt $iUn -and $iGit -gt $iBack -and $iIn -gt $iGit) `
+        '42: cd to the record''s spelling, uninstall, cd back, restore settings.json, install -- in that order (#5267)'
     Assert-Has $r '1 plugin record(s) still behind the clone after the update' '42: the red summary names it'
     Assert-Lacks $r 'already at the latest version, 0 failed' '42: it is not counted as already current'
+
+    Write-Host "42b. a stuck record under this checkout's own spelling keeps the plain uninstall + install pair" -ForegroundColor Cyan
+    $c = New-Case 'stuckexact'
+    New-ClaudeShim -BinDir $c.Bin -CurrentNeedle 'plugin update'
+    New-Receipt -Path $c.Receipt
+    Set-Enabled -RepoDir $c.Repo -Ids @($ID1)
+    Set-ResolveFixture -HomeDir $c.Home -RepoDir $c.Repo -Plugins @{ 'dkj-specialists-alpha' = @('9.1.0', '9.0.0') } -ExactCase
+    $r = Invoke-UP -Repo $c.Repo -UserHome $c.Home -BinDir $c.Bin -ReceiptPath $c.Receipt
+    Assert-Equal 1 $r.Code '42b: exit 1'
+    Assert-Has   $r "[STUCK] $ID1" '42b: still [STUCK]'
+    Assert-Has   $r "claude plugin uninstall $ID1 --scope project" '42b: the uninstall'
+    Assert-Has   $r "claude plugin install $ID1 --scope project" '42b: ...and the reinstall'
+    Assert-Lacks $r 'Set-Location -LiteralPath' '42b: no directory switch when no record differs in case'
+    Assert-Lacks $r 'git checkout -- .claude/settings.json' '42b: no settings restore either'
 
     Write-Host "43. a genuinely current plugin is still counted as already current" -ForegroundColor Cyan
     $c = New-Case 'notstuck'
