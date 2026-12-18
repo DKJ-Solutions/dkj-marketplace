@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**1 / 5 minor entries** <!-- pending-tally -->
+**1 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5303-robot-setup-notes · 20261218-150420Z
+
+**`robot-machine` now says how to set the robot up, not only what it must meet**
+([#5303](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5303)). A new "Setting it up" section
+carries the steps measured on the robot machine: installing and signing in `gh`, why the scheduled task
+must be a local task from the Code tab of the desktop app (a cloud task refuses GraphQL `gh` calls, and
+the Cowork side has no Windows `gh`), and allowing only the commands the first run needs. It also states
+that the API key pays for the runs, never the app's own sign-in. The `dkj-repo-workflow-bwj` README now
+names the account the BWJ robot works under.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: setup notes moved from a private repo into the plugin, with no behaviour change.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-machine: take over the robot setup notes from the queue repo's README
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5305](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5305)
+
+---
 
 ### DEPLOY: feat/5301-retire-robot-send · 20261218-145938Z
 
