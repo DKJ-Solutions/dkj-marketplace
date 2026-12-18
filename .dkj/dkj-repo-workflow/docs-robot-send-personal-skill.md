@@ -22,17 +22,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The skill's "repo-local" sentence now says it also runs elsewhere as a personal skill, and where the install line is
 
 ### TEST
 
+- [x] The install line in the dkj-robot README fetches this file from the public raw URL (HTTP 200)
+
 ### DEPLOY: docs/robot-send-personal-skill
 
-**Score:**
+`/robot-send` no longer calls itself repo-local: it says it also runs on another machine as a personal
+skill, installed with the one line in the queue repo's README.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+The skill is not shipped in a plugin and reaches no subscriber.
+
+**Score:** N/A
 
 #### Pull Request
 

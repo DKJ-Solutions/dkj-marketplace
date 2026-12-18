@@ -13,7 +13,8 @@ one's own account only. So the instruction becomes an issue in the private repo 
 and a scheduled task on the robot machine picks it up and answers in a comment. That task's text and the
 setup steps are in [that repo's README](https://github.com/DKJ-Solutions/dkj-robot#readme).
 
-**It is repo-local and a first test round**: the robot only reads and reports, and takes only issues the
+**It lives in this repo and runs on other machines as a personal skill**, installed with the one line
+under "Set up a sending machine" in that README. **And it is a first test round**: the robot only reads and reports, and takes only issues the
 `DaveKJohn` account filed. Colleagues' instructions wait for the approval step of the experiment.
 
 ## Send
