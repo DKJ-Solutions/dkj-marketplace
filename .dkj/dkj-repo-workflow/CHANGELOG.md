@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**3 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/robot-send-dkj-robot · 20261218-100222Z
+
+The robot's queue repo was renamed from `robot-queue` to `dkj-robot`, so `/robot-send` now files and
+reads its issues there by the new name instead of leaning on GitHub's rename redirect.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The skill is repo-local to this checkout and reaches no subscriber.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-send names the queue repo by its new name, dkj-robot
+
+[PR #5278](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5278)
+
+---
 
 ### DEPLOY: fix/5269-pin-judged-on-fetched-trunk · 20261218-094041Z
 
