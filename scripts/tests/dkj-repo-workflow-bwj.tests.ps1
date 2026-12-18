@@ -1851,6 +1851,11 @@ $lkXml.PreserveWhitespace = $true
 $lkXml.LoadXml($lkComment)
 Assert-True ($lkXml.DocumentElement.Name -eq 'body') 'and well-formed XML under <body>'
 Assert-True (Test-CreatedCommentPresent -Comments @('x', $lkComment) -IssueUrl $lkUrl) 'a comment with this issue''s URL and created: is found'
+# THE WAITING FORM (#5275): filed parked on its requester, the card stays in NeedsInfo, so the comment says it waits.
+$lkWaiting = New-LinkedCommentHtml -IssueRef $lkRef -Waiting
+Assert-Equal ("<body>$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))`n`nGitHub issue <a href=`"$lkUrl`">$lkRef</a> is <strong>created:</strong> this Asana task waits on more information.</body>") $lkWaiting 'the waiting form says the task waits, never that it is in progress'
+Assert-Equal $lkComment (New-LinkedCommentHtml -IssueRef $lkRef -Waiting:$false) 'without -Waiting the form is unchanged'
+Assert-True (Test-CreatedCommentPresent -Comments @($lkWaiting) -IssueUrl $lkUrl) 'the waiting form still counts as the created comment, so a re-run posts nothing twice'
 Assert-True (Test-CreatedCommentPresent -Comments @("by hand: $lkUrl created: yes") -IssueUrl $lkUrl) 'wherever it was written, by a session or an earlier run'
 Assert-True (-not (Test-CreatedCommentPresent -Comments @() -IssueUrl $lkUrl)) 'no comments, none found'
 Assert-True (-not (Test-CreatedCommentPresent -Comments @("see $lkUrl for details") -IssueUrl $lkUrl)) 'the URL without created: is another comment'
