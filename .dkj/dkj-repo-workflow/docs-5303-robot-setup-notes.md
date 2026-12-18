@@ -1,4 +1,4 @@
-## docs/5303-robot-setup-notes
+﻿## docs/5303-robot-setup-notes
 
 > **Marks:** `- [ ]` open, `- [x]` done, `- [~]` dropped with the reason on the line. open-pr and
 > ship-pr refuse while any step is still open, and there is no `-Force`.
