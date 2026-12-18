@@ -1626,10 +1626,11 @@ $claimAstDefault = [System.Management.Automation.Language.Parser]::ParseInput($b
 $defaultIf = @($claimAstDefault.FindAll({ param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and $n.Clauses[0].Item1.Extent.Text -match 'ContainsKey\(''SkipLabel''\)' }, $true))
 Assert-True ($defaultIf.Count -eq 1) 'the skip-list default is one findable if-block'
 $runDefault = {
-    param([string]$Set, [hashtable]$Bound, [string[]]$Given)
+    param([string]$Set, [hashtable]$Bound, [string[]]$Given, [string[]]$Repo = @())
     # $PSCmdlet and $PSBoundParameters are typed automatic variables, so the block reads plain ones instead.
     $ParameterSetName = $Set
     $SkipLabel = $Given
+    $repoSkipLabels = $Repo
     . ([scriptblock]::Create(($defaultIf[0].Extent.Text -replace '\$PSCmdlet\.ParameterSetName', '$ParameterSetName' -replace '\$PSBoundParameters', '$Bound')))
     , @($SkipLabel)
 }
@@ -1642,6 +1643,30 @@ Assert-True ($candGiven.Count -eq 1 -and $candGiven[0] -eq 'x') 'an explicit -Sk
 $releaseAll = & $runDefault 'ReleaseAll' @{} @()
 Assert-True ($releaseAll.Count -eq 0) 'and -ReleaseAll, which reads no labels, gets no default'
 Assert-True ($body -match "\`$SkipLabel = @\('awaiting-info-client', 'awaiting-decision-dev', 'awaiting-decision-client', 'awaiting-review-dev', 'awaiting-review-client', 'awaiting-pull', 'awaiting-pull-external', 'awaiting-action-external', 'awaiting-action-dev', 'awaiting-release', 'awaiting-release-external', 'awaiting-recurrences-first', 'awaiting-session-dev', 'awaiting-recurrences',\s+'awaiting-first-recurrence', 'awaiting-more-recurrences',\s+'awaiting-more-info', 'needs-info', 'needs-decision', 'awaiting-decision', 'awaiting-recurrence', 'record', 'dossier', 'awaiting-owner-act', 'awaiting-event'\)") 'and the default is the labels github-issues-sweep skips on -- blocked on the submitter, waiting on the owner (#2519) or the client (#2890), waiting on a first recurrence (#2587), and a record (September 30, 2026), under their current names (#2723, #2917) and every former one'
+# A REPO'S OWN QUEUE LABELS JOIN THE DEFAULT, THEY DO NOT REPLACE IT (#5295). The seam's answer is merged by
+# Merge-SweepSkipLabels, and the script's own default block is run again with a repo answer.
+$robotDefault = & $runDefault 'Candidates' @{} @() @('robot')
+Assert-True ($robotDefault -contains 'robot' -and $robotDefault -contains 'awaiting-pull') 'a repo queue label is ADDED to the default on -Candidates (#5295)'
+$robotIssue = & $runDefault 'Issue' @{} @() @('robot')
+Assert-True ($robotIssue -contains 'robot' -and $robotIssue -contains 'awaiting-decision-dev') 'and on the single-issue route, same as the defaults'
+$robotRow = @(Get-SweepCandidates -Json '[{"number":11,"title":"t","labels":[{"name":"robot"}],"comments":[]}]' -SkipLabel $robotDefault)
+Assert-True ($robotRow.Count -eq 1 -and $robotRow[0].Verdict -eq 'skipped' -and $robotRow[0].Reason -eq "label 'robot'") 'a robot-labelled issue reads skipped with the label as the reason'
+$robotGiven = & $runDefault 'Candidates' @{ SkipLabel = @('x') } @('x') @('robot')
+Assert-True ($robotGiven.Count -eq 1 -and $robotGiven[0] -eq 'x') 'an explicit -SkipLabel still replaces everything, the repo labels included'
+$robotRelease = & $runDefault 'ReleaseAll' @{} @() @('robot')
+Assert-True ($robotRelease.Count -eq 0) 'and -ReleaseAll still gets no default'
+$m = @(Merge-SweepSkipLabels -Defaults @('a', 'b') -RepoLabels @(' robot ', '', $null, 'B', 'robot', 7))
+Assert-True (($m -join ',') -eq 'a,b,robot,7') 'the seam output is trimmed, emptied, de-duplicated against the defaults (case-insensitively) and stringified'
+Assert-True ((@(Merge-SweepSkipLabels -Defaults @('a') -RepoLabels $null) -join ',') -eq 'a') 'a null seam answer leaves the defaults as they were'
+Assert-True ((@(Merge-SweepSkipLabels -Defaults @('a') -RepoLabels @()) -join ',') -eq 'a') 'an empty seam answer leaves the defaults as they were'
+Assert-True (-not (Test-ParkLabel -Label 'robot' -Allowed $robotDefault)) 'a queue label never becomes a -Park label: Test-ParkLabel still requires awaiting-*'
+Assert-True (Test-ParkLabel -Label 'awaiting-pull' -Allowed $robotDefault) 'and the awaiting-* defaults still park'
+# THE READ ORDER AND THE FAULT TOLERANCE are structural, because the seam is read from the config the script
+# dot-sources: once, before the default block consumes it, with its own try/catch around the seam.
+$cfgAt = $body.IndexOf('. $configPath')
+Assert-True ($cfgAt -gt 0 -and $cfgAt -lt $body.IndexOf("ContainsKey('SkipLabel')")) 'the repo config is read before the default skip list is applied (#5295)'
+Assert-True (([regex]::Matches($body, [regex]::Escape('. $configPath'))).Count -eq 1) 'and it is dot-sourced exactly once'
+Assert-True ($body -match "(?s)try \{\s+if \(Test-FunctionDefined 'Get-SweepSkipLabels'\) \{ \`$repoSkipLabels = @\(Get-SweepSkipLabels\) \}\s+\} catch \{\s+\`$repoSkipLabels = @\(\)") 'a seam that throws falls back to the defaults alone, in a try of its own'
 Assert-True ($body -match 'Select-ParkingLabels -Labels @\(Get-IssueLabelNames -Issue \$facts\) -SkipLabel \$SkipLabel') 'the view''s labels are held against the skip list'
 Assert-True ($body -match '\$opening\s*=\s*Format-ClaimOpening[^\r\n]*-Parked:\$parked') 'and the headline is told when the issue is parked'
 Assert-True ($body -match 'AND IT IS PARKED') 'the resume verdict carries it too'

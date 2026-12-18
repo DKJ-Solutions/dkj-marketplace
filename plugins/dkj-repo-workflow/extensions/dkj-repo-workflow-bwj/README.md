@@ -322,6 +322,15 @@ exist -- which is also why neither repo ever found the other's copy: only the ex
 matched, so the sibling check could see the pair only as `ALIASED`
 ([#1886](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/1886), candidate 1).
 
+## The BWJ robot
+
+**The BWJ robot works under the GitHub account `maikel-bwj`** (#5303). Every claim, branch, commit and
+comment it makes carries that account, so step 1 of
+[`robot-machine`'s setup](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-repo-workflow/skills/robot-machine/SKILL.md#setting-it-up) signs in as `maikel-bwj`,
+and its owner types the password and two-factor code. Which PC is the robot, and what it must meet,
+is `robot-machine`'s. Where it takes its work from is
+[#5302](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5302), and lands beside this paragraph.
+
 ## The skills
 
 <!-- skills:plugin -->

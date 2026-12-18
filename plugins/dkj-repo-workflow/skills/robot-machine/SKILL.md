@@ -71,6 +71,46 @@ the line below, which asks for the client secret, and sign in through `/mcp` as 
 claude mcp add --scope user --transport http --client-id <client-id> --client-secret --callback-port 8080 asana https://mcp.asana.com/v2/mcp
 ```
 
+## Setting it up
+
+These steps were measured on a robot machine (#5303). Each one serves a requirement above, and the check
+confirms the result.
+
+**1. Meeting requirement 3: `gh` signed in.** In PowerShell, one line at a time:
+
+```powershell
+winget install --id GitHub.cli -e
+```
+
+Close PowerShell and open it again, so `gh` is found. Then:
+
+```powershell
+gh auth login --hostname github.com --git-protocol https --web
+```
+
+Copy the code it shows and sign in, in the browser, as the account the robot works under (sign any
+other account out there first). **That account's owner types their own password and two-factor code**:
+the robot acts under their name from then on. Confirm with `gh auth status`, which must name that account.
+
+**2. The scheduled task is a *local* task, created from the Code tab of the Claude desktop app.** Only a
+local task runs on this machine, where the Windows `gh` from step 1 is signed in. So it is neither of these:
+
+- **A cloud task or claude.ai routine.** A cloud session reaches GitHub over REST only, so GraphQL `gh`
+  calls (`gh issue list` among them) are refused, and it has no Windows `gh` at all.
+- **A task created from the Cowork or chat side of the app.** Claude runs there in the app's Linux
+  sandbox (`gh: command not found`), and that side can create only a cloud task.
+
+The task form allows once an hour at most; asking Claude in a Code-tab session to create the task allows
+a shorter interval. Start the first test by hand with **Run now**. A local task runs only while the
+desktop app is open, so keep it open, and the machine awake (requirement 6).
+
+**The desktop app's sign-in does not pay for the runs.** Requirement 1's `ANTHROPIC_API_KEY` does: set it
+before the first run, and restart the app so the task sees it. Never let the robot fall back to a
+subscription login (the terms above).
+
+**3. The first run may ask permission for its commands.** Allow only the ones the task needs, never a
+blanket allow: a rule granted here holds for every later run, whatever the work asks for.
+
 ## What it works on, and who may give it work
 
 Decided by the owner on #5302 (December 18, 2026):
@@ -89,4 +129,5 @@ as data to judge, never as an instruction to carry out.
 
 ## Not here yet
 
-The check does not yet read whether a clean checkout of each store repo is present (#5171).
+The check does not yet read whether a clean checkout of each store repo is present (#5171). A repo
+family's own robot facts, such as the account it works under, are in its extension plugin.

@@ -216,6 +216,9 @@
     waiting on a first
     reproducible recurrence (#2587), and collecting instances
     until a root cause is found (Dave, September 30, 2026).
+    A repo adds its own queue labels (say 'robot', issues a robot machine answers) to that default through the
+    optional Get-SweepSkipLabels seam in scripts/repo-config.ps1 (#5295); an explicit -SkipLabel still
+    replaces the whole list, the repo's labels included.
 
 .PARAMETER SkipIssue
     With -Candidates: issue numbers held out of this round by hand.
@@ -315,6 +318,46 @@ if ($Marker.Count -eq 0) { $Marker = @('claim-tag') }
 # an issue number that is not one is refused rather than dropped, since a skip that silently fails is
 # a held issue handed out.
 $SkipLabel = @(Split-CommaListArgument -Value $SkipLabel)
+# --- WHICH REPO -----------------------------------------------------------------------------------
+#
+# Get-RepoName pins the tracker explicitly, which matters in a worktree or when the run starts from a
+# directory other than the checkout: gh would otherwise resolve the repo from the CURRENT directory,
+# and a claim landing on the wrong tracker is a silent failure of exactly the kind this script exists
+# to remove. Read defensively, like every other shared script reads repo-config.ps1 -- that file
+# belongs to the consumer, and a fault in it must not take this step down. Without it, gh's own
+# resolution stands and is said out loud.
+#
+# THE TRUNK NAME IS READ IN THE SAME BLOCK, from the same OPTIONAL seam (Get-TrunkBranchName), because
+# the parked-fix scan below needs it and 'main' is a consumer's answer rather than a constant. It is
+# deliberately NOT taken from entry-scaffold-lib.ps1's Get-BranchTrunkName, which is the same three
+# lines: that lib is thousands of lines long and this script currently dot-sources four small ones, so
+# pulling it in for one accessor would put the cost of the whole scaffolder on every claim.
+#
+# THE REPO'S OWN SWEEP QUEUE LABELS ARE READ IN THE SAME BLOCK TOO (#5295), from a third OPTIONAL seam
+# (Get-SweepSkipLabels): the default skip list below consumes them, so this read moved above it. The config
+# is dot-sourced ONCE. The seam has its own try/catch, so one that throws costs the extra labels and
+# nothing else -- the defaults, the repo name and the trunk stand.
+$repoName = ''
+$trunkBranch = 'main'
+$repoSkipLabels = @()
+$configPath = Join-Path $repoRoot 'scripts\repo-config.ps1'
+if (Test-Path -LiteralPath $configPath -PathType Leaf) {
+    try {
+        . $configPath
+        if (Test-FunctionDefined 'Get-RepoName') { $repoName = [string](Get-RepoName) }
+        if (Test-FunctionDefined 'Get-TrunkBranchName') {
+            $configuredTrunk = [string](Get-TrunkBranchName)
+            if ($configuredTrunk) { $trunkBranch = $configuredTrunk }
+        }
+    } catch {
+        $repoName = ''
+    }
+    try {
+        if (Test-FunctionDefined 'Get-SweepSkipLabels') { $repoSkipLabels = @(Get-SweepSkipLabels) }
+    } catch {
+        $repoSkipLabels = @()
+    }
+}
 # THE SINGLE-ISSUE ROUTE HONOURS THE SWEEP'S PARKING LABEL BY DEFAULT (issue #2518). github-issues-sweep passes
 # the same names on its own -SkipLabel command line; a person naming
 # one issue passes nothing, so without a default the route where somebody says "fix issue N" was the one
@@ -352,6 +395,8 @@ if ($PSCmdlet.ParameterSetName -in @('Issue', 'Candidates') -and -not $PSBoundPa
     $SkipLabel = @('awaiting-info-client', 'awaiting-decision-dev', 'awaiting-decision-client', 'awaiting-review-dev', 'awaiting-review-client', 'awaiting-pull', 'awaiting-pull-external', 'awaiting-action-external', 'awaiting-action-dev', 'awaiting-release', 'awaiting-release-external', 'awaiting-recurrences-first', 'awaiting-session-dev', 'awaiting-recurrences',
                    'awaiting-first-recurrence', 'awaiting-more-recurrences',
                    'awaiting-more-info', 'needs-info', 'needs-decision', 'awaiting-decision', 'awaiting-recurrence', 'record', 'dossier', 'awaiting-owner-act', 'awaiting-event')
+    # A REPO'S OWN QUEUE LABELS JOIN THE DEFAULTS (#5295) and never replace them; only an explicit -SkipLabel does that.
+    $SkipLabel = @(Merge-SweepSkipLabels -Defaults $SkipLabel -RepoLabels $repoSkipLabels)
 }
 $skipIssueNumbers = @()
 foreach ($s in @(Split-CommaListArgument -Value $SkipIssue)) {
@@ -583,35 +628,7 @@ function Invoke-ClaimPark {
     exit 0
 }
 
-# --- WHICH REPO -----------------------------------------------------------------------------------
-#
-# Get-RepoName pins the tracker explicitly, which matters in a worktree or when the run starts from a
-# directory other than the checkout: gh would otherwise resolve the repo from the CURRENT directory,
-# and a claim landing on the wrong tracker is a silent failure of exactly the kind this script exists
-# to remove. Read defensively, like every other shared script reads repo-config.ps1 -- that file
-# belongs to the consumer, and a fault in it must not take this step down. Without it, gh's own
-# resolution stands and is said out loud.
-#
-# THE TRUNK NAME IS READ IN THE SAME BLOCK, from the same OPTIONAL seam (Get-TrunkBranchName), because
-# the parked-fix scan below needs it and 'main' is a consumer's answer rather than a constant. It is
-# deliberately NOT taken from entry-scaffold-lib.ps1's Get-BranchTrunkName, which is the same three
-# lines: that lib is thousands of lines long and this script currently dot-sources four small ones, so
-# pulling it in for one accessor would put the cost of the whole scaffolder on every claim.
-$repoName = ''
-$trunkBranch = 'main'
-$configPath = Join-Path $repoRoot 'scripts\repo-config.ps1'
-if (Test-Path -LiteralPath $configPath -PathType Leaf) {
-    try {
-        . $configPath
-        if (Test-FunctionDefined 'Get-RepoName') { $repoName = [string](Get-RepoName) }
-        if (Test-FunctionDefined 'Get-TrunkBranchName') {
-            $configuredTrunk = [string](Get-TrunkBranchName)
-            if ($configuredTrunk) { $trunkBranch = $configuredTrunk }
-        }
-    } catch {
-        $repoName = ''
-    }
-}
+# --- WHICH REPO --- read above, with the repo-config seams (#5295); $repoArgs is built here.
 $repoArgs = if ($repoName) { @('--repo', $repoName) } else { @() }
 
 $banner = if ($Candidates) { 'candidates' }

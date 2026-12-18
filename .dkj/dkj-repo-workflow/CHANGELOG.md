@@ -2,7 +2,91 @@
 
 ## [Unreleased]
 
-**1 / 4 minor entries** <!-- pending-tally -->
+**2 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5295-repo-sweep-skip-labels · 20261218-151653Z
+
+A repo can now add its own labels to the sweep's skip list: `Get-SweepSkipLabels` in
+`scripts/repo-config.ps1` returns label names that `claim-issue` adds to its default parking labels on
+`-Candidates` and on a single-issue claim, so a sweep reads such issues as `skipped` instead of `free` and a
+single-issue claim warns that they are parked. An explicit
+`-SkipLabel` still replaces the whole list, and `-Park` still takes only `awaiting-*` names.
+
+Inside this repo: one more optional record in the script contract and the config blueprint.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo that keeps a queue of non-development issues (a robot's instructions, say) declares its label once,
+and no sweep takes those issues away from the machine that answers them. A repo that never states the seam
+keeps exactly the skip list it had.
+
+**Score:** 3
+
+#### Pull Request
+
+A repo adds its own labels to the sweep's default skip list
+
+Plugins: dkj-repo-workflow
+
+[PR #5307](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5307)
+
+---
+
+### DEPLOY: docs/5303-robot-setup-notes · 20261218-150420Z
+
+**`robot-machine` now says how to set the robot up, not only what it must meet**
+([#5303](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5303)). A new "Setting it up" section
+carries the steps measured on the robot machine: installing and signing in `gh`, why the scheduled task
+must be a local task from the Code tab of the desktop app (a cloud task refuses GraphQL `gh` calls, and
+the Cowork side has no Windows `gh`), and allowing only the commands the first run needs. It also states
+that the API key pays for the runs, never the app's own sign-in. The `dkj-repo-workflow-bwj` README now
+names the account the BWJ robot works under.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: setup notes moved from a private repo into the plugin, with no behaviour change.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-machine: take over the robot setup notes from the queue repo's README
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5305](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5305)
+
+---
+
+### DEPLOY: feat/5301-retire-robot-send · 20261218-145938Z
+
+**`robot-send` is retired** ([#5301](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5301)).
+Colleagues have no GitHub login, so a skill that files GitHub issues for the robot served only the owner.
+Work now reaches the robot as a card on the Asana board, a route tracked in
+[#5302](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5302). This removal supersedes the
+`feat/5296-robot-send-safety-rules` entry in this release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The skill lived in this repo's `.claude/skills/` and was installed by hand from `main`, not shipped in a
+plugin, so a plugin user sees no change. Copies installed by hand as a personal skill
+(`~/.claude/skills/robot-send/`) or in claude.ai are removed by hand.
+
+**Score:** N/A
+
+#### Pull Request
+
+Retire robot-send: work reaches the robot through the Asana board
+
+[PR #5304](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5304)
+
+---
 
 ### DEPLOY: fix/5299-no-release-repo-clears-pull-external · 20261218-143936Z
 

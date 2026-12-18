@@ -1891,6 +1891,42 @@ function Get-ClaimTag {
     }
 }
 
+function Merge-SweepSkipLabels {
+    <#
+        .SYNOPSIS
+            The default skip list plus the repo's own queue labels (#5295).
+
+        .DESCRIPTION
+            -Defaults come first, in order, then every label the repo's optional Get-SweepSkipLabels seam
+            returned that the list does not already hold. The seam's answer is TRACKER-SIDE TEXT FROM A
+            FILE THE CONSUMER OWNS, so it is normalised rather than trusted: each value is taken as a
+            string and trimmed, an empty or null one is dropped, and a name already present (compared
+            case-insensitively, as GitHub does) is kept once. Nothing is removed from -Defaults: a repo
+            ADDS labels here, and only an explicit -SkipLabel replaces the list.
+
+            A label added here is a skip label like any other, so Test-ParkLabel's `awaiting-*` rule still
+            decides what -Park accepts: a queue label such as 'robot' can never become a parking label,
+            while an `awaiting-*` name the seam returns may.
+
+        .OUTPUTS
+            The merged labels. A repo list that is $null or holds no usable value returns -Defaults as given.
+    #>
+    param(
+        [AllowNull()][object[]]$Defaults = @(),
+        [AllowNull()][object[]]$RepoLabels = @()
+    )
+    $out = New-Object System.Collections.Generic.List[string]
+    foreach ($candidate in @(@($Defaults) + @($RepoLabels))) {
+        if ($null -eq $candidate) { continue }
+        $name = ([string]$candidate).Trim()
+        if (-not $name) { continue }
+        $known = $false
+        foreach ($o in $out) { if ($o -ieq $name) { $known = $true; break } }
+        if (-not $known) { $out.Add($name) }
+    }
+    return @($out)
+}
+
 function Split-CommaListArgument {
     <#
         .SYNOPSIS
