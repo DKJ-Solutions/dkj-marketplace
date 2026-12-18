@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Inbound #5274 (owner decision 2026-12-18): a flat hub's folder note asks a decision question only where
+the boundaries can be vague. A folder whose subfolder a fixed fact settles (a year, a tempo) carries none.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the shape sentence names the exception; after the endpoint passage, the rule (a
+      decision question compares vague boundaries) and the fact-settled exemption (no question, no
+      shared-test embed, one `##` heading per subfolder with its description).
+- [x] `inbox-sync` SKILL.md: a folder note without a decision question is placed by the fact, not
+      reported as a crack.
+- [x] Checked `vault-check`: no check requires a decision question on a folder with subfolders, so no
+      script change.
 
 ### TEST
 
+- [x] Docs only; read the diff against the issue's three asks (rule, exemption, affected passages).
+
 ### DEPLOY: docs/5274-no-decision-question-for-fact-folders
 
-**Score:**
+In a hub with the flat, question-driven shape, a folder whose subfolder a fixed fact settles (the year
+of an event, the tempo in a playlist's name) no longer gets a decision question or the shared-test
+embed. Its folder note lists one `##` heading per subfolder, each with a one-line description, and
+`inbox-sync` places a card there by that fact instead of reporting a crack.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Year folders stop asking "which year?", and there is no new answer to add each January.
+
+**Score:** 2
 
 #### Pull Request
 
