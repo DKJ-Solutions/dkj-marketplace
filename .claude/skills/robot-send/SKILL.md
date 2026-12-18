@@ -23,14 +23,32 @@ setup steps are in [that repo's README](https://github.com/DKJ-Solutions/dkj-rob
 2. Take the instruction as the owner typed it, in their language. Add only what the other machine cannot
    know: it sees neither this conversation nor this machine's files. If it asks the robot to change or send
    something, say that this round is read-only and stop. Never put a password, key or token in it.
-3. Write the instruction to a file in the scratchpad with the Write tool, so no shell re-reads its quotes,
-   and file it:
+3. Name the sender. Read the Claude account signed in on this machine:
+
+   ```powershell
+   (claude auth status | Out-String | ConvertFrom-Json).email
+   ```
+
+   In the Claude desktop app's Code tab that is the account the app is signed in to. Where that differs
+   from the account this conversation was given, name both. Under no answer, write `unknown` and go on.
+   The line is a label for the reader, not proof: the robot's check is still who filed the issue.
+4. Write the instruction to a file in the scratchpad with the Write tool, so no shell re-reads its quotes,
+   ending with a rule and the sender line:
+
+   ```text
+   <instruction>
+
+   ---
+   Sent by: <email> (Claude account)
+   ```
+
+   Then file it:
 
    ```powershell
    gh issue create --repo DKJ-Solutions/dkj-robot --label robot --title "<short title>" --body-file "<file>"
    ```
 
-4. Report the issue link, and that the answer comes when the robot's task next runs. Do not wait for it.
+5. Report the issue link, and that the answer comes when the robot's task next runs. Do not wait for it.
 
 ## Read the answer -- `status [number]`
 
