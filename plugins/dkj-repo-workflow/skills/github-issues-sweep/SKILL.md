@@ -67,7 +67,7 @@ close-out, not taken over.
 
 The second prints every open issue as `free`, `mine`, `held`, `branch`, `stale-park`, `relabel`, `shelve` or `skipped` with
 the reason, a shelved one whose wait has cleared as `reopen`, and names the lowest free number. `-SkipLabel` defaults to every label that parks an issue with
-somebody else, former names included, so pass none; `-SkipIssue` holds numbers out by hand.
+somebody else, former names included, so pass none (a repo adds its own queue labels through `Get-SweepSkipLabels` in repo-config, #5295); `-SkipIssue` holds numbers out by hand.
 **The sweep takes every open issue, whoever's session filed it**, so run it without `-Author`. `-Author @me` is an opt-in narrowing for a person who asks to sweep only their own (#4337): it judges only issues their sessions filed, and the rest read `skipped`. It is never the default, because the claim marker, not the author, is what keeps two sweeps apart.
 
 - **`branch` is not free** -- somebody pushed work for it without a marker. Read that branch first.
