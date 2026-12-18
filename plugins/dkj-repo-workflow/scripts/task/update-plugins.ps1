@@ -830,9 +830,35 @@ foreach ($t in $targets.ToArray()) {
     $stuckCount++
     Write-Host ""
     Write-Host "  [STUCK] $($t.Id): this checkout resolves v$resolvedVer, the marketplace clone holds v$cloneVer -- the CLI's update did not move this checkout's record (#5095)." -ForegroundColor Red
-    Write-Host "    A project record whose projectPath differs from this checkout's path only in letter case is the measured cause. Reinstall it at its own scope, run in this checkout:" -ForegroundColor Red
-    Write-Host "      claude plugin uninstall $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
-    Write-Host "      claude plugin install $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
+    # THE UNINSTALL RUNS FROM THE RECORD'S OWN SPELLING (#5267). The CLI matches a record against the
+    # working directory case-sensitively, so run from this checkout's spelling it refuses ("installed in
+    # user scope, not project") and the install beside it adds a SECOND record -- measured December 18,
+    # 2026. Run from the record's spelling it removes exactly the stale record, and also empties
+    # enabledPlugins in the committed .claude/settings.json (the same folder on Windows), so the repair
+    # restores that file before the reinstall. Where no record differs only in case, the plain pair stands.
+    $here = ([string]$repoRoot).TrimEnd('\', '/')
+    $casePaths = @()
+    if ($null -ne $install -and $install.Readable -and $null -ne $install.RecordsById -and $install.RecordsById.ContainsKey($t.Id)) {
+        $casePaths = @(@($install.RecordsById[$t.Id]) | Where-Object { [string]$_.Scope -ieq $t.Scope } | ForEach-Object {
+            $p = ([string]$_.ProjectPath).TrimEnd('\', '/')
+            if ($p -and $p -ieq $here -and $p -cne $here) { $p }
+        } | Sort-Object -Unique)
+    }
+    if ($casePaths.Count -gt 0) {
+        Write-Host "    This checkout's record spells its projectPath in other letter case, and the CLI only finds it from that spelling. Run in PowerShell:" -ForegroundColor Red
+        foreach ($cp in $casePaths) {
+            Write-Host "      Set-Location -LiteralPath '$($cp -replace "'", "''")'" -ForegroundColor Red
+            Write-Host "      claude plugin uninstall $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
+        }
+        Write-Host "      Set-Location -LiteralPath '$($here -replace "'", "''")'" -ForegroundColor Red
+        Write-Host "      git checkout -- .claude/settings.json" -ForegroundColor Red
+        Write-Host "      claude plugin install $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
+        Write-Host "    (the uninstall also empties enabledPlugins in .claude/settings.json, which the git checkout restores)" -ForegroundColor Red
+    } else {
+        Write-Host "    A project record whose projectPath differs from this checkout's path only in letter case is the measured cause. Reinstall it at its own scope, run in this checkout:" -ForegroundColor Red
+        Write-Host "      claude plugin uninstall $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
+        Write-Host "      claude plugin install $($t.Id) --scope $($t.Scope)" -ForegroundColor Red
+    }
 }
 
 # --- step 2b: a bwj store's Asana scripts pin follows the update (issue #4941) ---------------------

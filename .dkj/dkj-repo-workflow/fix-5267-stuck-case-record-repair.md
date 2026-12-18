@@ -20,21 +20,44 @@
 
 ### PLAN
 
+#5267: `update-plugins`' `[STUCK]` repair (#5095) told the user to uninstall and reinstall from this
+checkout. Where the record's `projectPath` differs from the checkout's path only in letter case, the CLI
+does not find the record from this checkout's spelling. The uninstall is refused and the install adds a
+second record. The cause was verified against the tree: `Get-InstallRecord` matches records to the
+checkout case-insensitively and keeps the record's raw `ProjectPath`, so the run has both spellings.
+The fix prints the repair that worked in the measurement.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `update-plugins.ps1` (plugin copy and its root mirror, byte-identical): where this checkout's record
+  at the stuck scope spells its `projectPath` in other letter case, the `[STUCK]` block prints
+  `Set-Location` to the record's spelling, the uninstall, `Set-Location` back, `git checkout --
+  .claude/settings.json`, and then the install. Where no record differs only in case, the old pair stands.
+- [x] `update-plugins.tests.ps1`: test 42 asserts that order on the lower-cased fixture record. The new
+  test 42b covers an exact-case record, which keeps the plain pair with no directory switch and no
+  restore. `Set-ResolveFixture` gained `-ExactCase` for it.
 
 ### TEST
 
+- [x] Left to `ship-pr`'s gate (the full suite, `update-plugins.tests.ps1` included) and the required CI
+  check, as the sweep prescribes. No pre-run was made.
+
 ### DEPLOY: fix/5267-stuck-case-record-repair
 
-**Score:**
+`update-plugins` reports `[STUCK]` when this checkout's record did not move. If the record's path differs
+from the checkout's only in letter case, the repair it prints now works. It switches to the record's own
+spelling for the uninstall, restores `.claude/settings.json` (the uninstall empties its
+`enabledPlugins`), and then reinstalls from the checkout. Before, it printed an uninstall that the CLI
+refused and an install that left two conflicting records.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The `[STUCK]` repair now leaves one current record, not two conflicting ones.
+
+**Score:** 2
 
 #### Pull Request
 
 update-plugins [STUCK] repair for a case-differing record path
-
