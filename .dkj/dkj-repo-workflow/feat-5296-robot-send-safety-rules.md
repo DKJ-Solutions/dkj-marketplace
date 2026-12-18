@@ -42,6 +42,8 @@ credentials, changing the machine). That is what lets test round 5 send `asana-d
 
 **Score:** 3
 
+#### What makes this deploy extra special
+
 The skill lives in this repo's `.claude/skills/` and is installed by hand from `main`, not shipped in a
 plugin, so a plugin user does not see it change.
 
