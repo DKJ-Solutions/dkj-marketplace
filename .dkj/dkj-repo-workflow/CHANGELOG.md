@@ -2,7 +2,39 @@
 
 ## [Unreleased]
 
-**2 / 7 minor entries** <!-- pending-tally -->
+**3 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5302-bwj-asana-sweep · 20261218-153531Z
+
+**The robot can take its work from the Asana board** (#5302). The new scheduled task `bwj-asana-sweep`
+runs twice per workday in each BWJ store repo on the robot machine. It triages the cards assigned to the
+robot's Asana account into issues, then builds the ready ones. It merges only what no customer sees, and
+parks every visible result for the owner.
+
+`check-robot-machine` now also requires the two plugins the sweeps run from and an Asana MCP server set up
+on the machine itself, because a claude.ai connector does not load while an API key is set. The
+`robot-machine` page names the board as the only intake and says who can give the robot work.
+`place-scheduled-tasks` prints a task's own permission line where it has one.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague without a GitHub login can hand work to the robot by assigning a card, and nobody has to
+forward it. To use it, place and register the task once per store repo, and set up the Asana server the
+check asks for.
+
+**Score:** 3
+
+#### Pull Request
+
+Robot: take work from the Asana board on a schedule (bwj-asana-sweep)
+
+Plugins: dkj-repo-workflow
+
+[PR #5306](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5306)
+
+---
 
 ### DEPLOY: feat/5295-repo-sweep-skip-labels · 20261218-151653Z
 
