@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5270-pin-branch-merged-return-route · 20261218-085822Z
+
+When `update-plugins` finds a bwj store checkout still on a `fix/asana-scripts-pin-*` branch whose PR has
+already merged, step 2b now says so and gives the way back (`git checkout <trunk>`, then `prune-merged`).
+Before, it advised shipping the branch through a PR, and following that pushed the merged-and-deleted
+branch back to origin.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store maintainer whose update run left a checkout on a merged pin branch is no longer led into
+re-pushing that branch.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins step 2b: a pin branch whose PR merged gets the return route, not ship-pr
+
+Plugins: dkj-repo-workflow
+
+[PR #5271](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5271)
+
+---
 
 ### DEPLOY: fix/5267-stuck-case-record-repair · 20261218-083124Z
 
