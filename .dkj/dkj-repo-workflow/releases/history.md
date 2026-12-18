@@ -4,6 +4,7 @@
 
 | Version | Date | Type | Title |
 |---|---|---|---|
+| [8.18.0](audience/8.x/8.18.0.md) | 2026-12-18 | Minor | Life hub: a quest becomes the state of its subject page, and the library, thesis and subject pages take their written form. |
 | [8.17.0](audience/8.x/8.17.0.md) | 2026-12-17 | Minor | Minor release |
 | [8.16.0](audience/8.x/8.16.0.md) | 2026-12-15 | Minor | Minor release |
 | [8.15.0](audience/8.x/8.15.0.md) | 2026-12-15 | Minor | Minor release |
