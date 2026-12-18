@@ -961,6 +961,12 @@ function Invoke-ScriptsPinStep {
         trunk. A checkout on a branch or with tracked changes is told the command and left alone. [LEFT]
         (a workflow differing from its template beyond the pin) is reported, never -TakeTemplate'd: taking
         that difference is the maintainer's call, exactly as move-scripts-pin says.
+
+        FETCH FIRST (#5269). The probe reads the working tree, so a trunk behind origin judged a move origin
+        already carried and the step then failed on the branch that move had left. Before the probe the trunk
+        is fast-forwarded (Invoke-TrunkFastForward): fast-forwarded or current -> judge; origin unreachable ->
+        'warned', nothing written; on the trunk but dirty or diverged -> 'skipped', not judged on a stale
+        tree; off the trunk, or no origin/<trunk> to sync from -> unchanged (the later checks speak).
     #>
     param([object]$Bwj)
     Write-Host ""
@@ -1008,6 +1014,27 @@ function Invoke-ScriptsPinStep {
         } catch {
             Write-Host "  could not find move-scripts-pin in the installed $($Bwj.Name) -- nothing moved: $(Format-SafeProseToken -Value $_.Exception.Message)" -ForegroundColor Yellow
             return 'warned'
+        }
+    }
+    # THE TRUNK IS BROUGHT UP TO ORIGIN BEFORE THE PIN IS JUDGED (#5269). move-scripts-pin reads the working
+    # tree, so a trunk behind origin reported "pin moved" for a move origin already carried, then the step
+    # failed on the branch that move had left behind. Only a trunk checkout of one of the two organisations
+    # is fetched (the origin check below says why anything else is not moved); a checkout off its trunk
+    # keeps today's path, and an origin with no remote-tracking trunk ref has nothing to sync from.
+    $ffBranch = Get-GitLine -Path $repoRoot -GitArgs @('branch', '--show-current')
+    $ffOrigin = Get-GitLine -Path $repoRoot -GitArgs @('config', '--get', 'remote.origin.url')
+    if ($ffBranch -and $ffOrigin -match $PinOriginPattern) {
+        if (Test-ClaudeDirDirty -Path $repoRoot) { [void](Restore-NoMeaningClaudeChange -Path $repoRoot) }
+        $ff = Invoke-TrunkFastForward -RepoRoot $repoRoot -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+        $onTrunk = $ff.Trunk -and ($ffBranch -eq $ff.Trunk)
+        if ($ff.Outcome -eq 'synced') {
+            Write-Host "  trunk '$($ff.Trunk)' fast-forwarded by $($ff.Behind) commit(s) to origin before the pin is judged (#5269)."
+        } elseif ($ff.Outcome -eq 'failed') {
+            Write-Host "  the pin is not judged -- origin could not be fetched ($(Format-SafeProseToken -Value $ff.Detail)), and a stale trunk would report a move origin may already carry (#5269). Nothing written." -ForegroundColor Yellow
+            return 'warned'
+        } elseif ($ff.Outcome -eq 'skipped' -and $onTrunk -and $ff.Detail -match '^(uncommitted changes|diverged)') {
+            Write-Host "  the pin is not judged -- the trunk is behind origin and cannot be fast-forwarded ($(Format-SafeProseToken -Value $ff.Detail)); a stale tree would report a move origin may already carry (#5269). Nothing written." -ForegroundColor Yellow
+            return 'skipped'
         }
     }
     $pinArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $pinScript, '-RepoRoot', $repoRoot)
