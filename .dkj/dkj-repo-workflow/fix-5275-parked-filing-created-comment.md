@@ -20,19 +20,37 @@
 
 ### PLAN
 
+One rule for a colleague's ticket filed already parked on its requester (#5275): the card stays in
+`NeedsInfo` (the rule `asana-open-section` and the workflow's placement already follow), and the
+`created:` comment takes a waiting form instead of "now in progress".
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-closed-message.ps1`: `New-LinkedCommentHtml -Waiting` gives the waiting form; `Invoke-LinkedWrites` passes it when the issue carries a NeedsInfo label
+- [x] `report-issue` step 2: the parked-filing case (no move to `Filed`) and the waiting form, plain and as `html_text`
+- [x] `WORKFLOW-portable.md` names the waiting form beside the quoted one
+- [x] `asana-intake`: *Issue needed* + *not ready* names the result
+- [x] tests in `dkj-repo-workflow-bwj.tests.ps1`: the waiting form word for word, the default unchanged, and `Test-CreatedCommentPresent` still finds it
 
 ### TEST
 
+- [x] the new asserts sit beside the existing created-comment asserts; `ship-pr`'s gate runs the suite
+
 ### DEPLOY: fix/5275-parked-filing-created-comment
 
-**Score:**
+A colleague's Asana ticket filed already parked on its requester (the stage map's `NeedsInfoLabel`) now
+keeps its card in `NeedsInfo`, and its `created:` comment says *"this Asana task waits on more
+information"* instead of *"now in progress"* (#5275). `report-issue`, `asana-intake`, the workflow page
+and `asana-closed-message`'s net all name the same form, so the card no longer claims work it is waiting
+to start.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A requester whose ticket waits on their own answer is no longer told it is in progress.
+
+**Score:** 2
 
 #### Pull Request
 

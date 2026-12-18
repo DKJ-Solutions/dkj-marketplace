@@ -61,6 +61,9 @@ verify the reason, not only the symptom.
   is still open, the card stays where it is, and the receipt says what it waits on.
 - **Issue needed** -- run [`report-issue`](../report-issue/SKILL.md) on its *"On a ticket that came the
   other way"* path: the card already exists, so it is moved, linked and the issue gets the reach label.
+  **With a *not ready* verdict** (step 5) the issue is filed already parked on the requester, with the
+  stage map's `NeedsInfoLabel`: the card then **stays in `NeedsInfo`**, and its `created:` comment takes
+  the waiting form, *"this Asana task waits on more information"* (#5275).
   **Never a second task**, and never a second issue carrying its marker: a ticket with several subjects
   gets one owning issue, with a checklist or with unmarked siblings (that path says which, #5101).
 - **No repo change** -- no GitHub issue (#4339: an act outside the repo, or a decision that changes no

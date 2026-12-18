@@ -387,6 +387,14 @@ creating a second task. Leaving it in `Requests` is the failure inbound
 and the board still read `New`, so to the colleague waiting on it the request looked untouched, and
 they chased it in the one place that had no answer.
 
+**Unless the issue is filed already parked on its requester** (#5275) -- step 1's *"file it already
+parked"*, with the stage map's `NeedsInfoLabel` (e.g. `awaiting-info-client`). Then the card **stays in
+`NeedsInfo`**, where the requester's answer is awaited: `asana-open-section` and `asana-closed-message`
+never move a card out of it while the issue carries that label, so a move to `Filed` would be undone in
+spirit by every later run. It still gets the link line and the `created:` comment, in **the waiting form**
+below. Measured December 18, 2026: a colleague's ticket filed with `awaiting-info-client` stayed in
+`1. Todo` while its comment said *"now in progress"*, and the owner asked why the card was not moved.
+
 **And that issue is filed with the reach label**, whatever step 1's test would say of the defect on
 its own: the requester is the reader the label exists for, and they are already watching the card.
 `asana-link-pickupcheck` names a linked issue without it at pickup (#2940) -- the card -> issue half
@@ -498,19 +506,32 @@ On an open issue:
    *In progress*, not *in development* (#3006): the same form goes on a `research` ticket, where
    nothing is being developed.
 
-   It is the one fixed form this skill posts. The CI mirror's CLOSED and REOPENED forms came back as the
-   `asana-closed-message` workflow (#2818, #2854), and its CLOSED WHILE WAITING FOR INFORMATION form
+   **Filed already parked on its requester** (the `NeedsInfoLabel`, #5275), the card stays in
+   `NeedsInfo` and the comment takes **the waiting form**, the same in every other word:
+
+   ```text
+   — Claude Code automation 🤖
+
+   GitHub issue <owner>/<repo>#<n> is created: this Asana task waits on more information.
+   ```
+
+   as `html_text`: `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task waits on more information.</body>`.
+   The question itself is not in it: that goes to the requester from the owner, never from this comment.
+
+   It is the one fixed form this skill posts on a linked ticket, in its two tails. The CI mirror's
+   CLOSED and REOPENED forms came back as the `asana-closed-message` workflow (#2818, #2854), and its CLOSED WHILE WAITING FOR INFORMATION form
    (#2732) stays retired since October 5, 2026
    ([#2656](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2656) fixed the wording, superseding
    #2653's). The form is fixed and English on every board, whatever language the card is
    written in. Its header line is what tells a colleague that the account holder did not type it.
-   Post it after the move. A task this procedure creates itself gets the same comment, after its
-   placement (#3253, above).
+   Post it after the move (the waiting form, where the move would have been). A task this procedure
+   creates itself gets the same comment, after its placement (#3253, above).
 
 **The workflow now makes these three writes too, as a net** (#5093). For an issue whose body carries the
 `asana-task` marker while it is **open**, `asana-closed-message` runs on `opened` and on an edit that adds
 the marker, and writes the link line, places the card in `Filed` (only on the repo's own board, only out of
-an earlier section) and posts the `created:` comment -- each **only where it is not already there**. So a
+an earlier section, never out of `NeedsInfo` while the issue carries its label) and posts the `created:`
+comment, in its waiting form for such an issue (#5275) -- each **only where it is not already there**. So a
 route that skipped this step (a plain `gh issue create` carrying the marker) no longer leaves the task
 untouched until the closed message. **Your own writes stay as they are**: you make them before step 3
 appends the marker, so the workflow finds them done and writes nothing twice. A task linked after the issue
