@@ -1,6 +1,6 @@
 ---
 name: robot-send
-description: Send an instruction to Claude on the robot machine, through the private queue repo DKJ-Solutions/robot-queue, or read back its answer. Only the owner types it, e.g. /robot-send report your machine name.
+description: Send an instruction to Claude on the robot machine, through the private queue repo DKJ-Solutions/dkj-robot, or read back its answer. Only the owner types it, e.g. /robot-send report your machine name.
 argument-hint: "<instruction> | status [number]"
 disable-model-invocation: true
 ---
@@ -9,9 +9,9 @@ disable-model-invocation: true
 
 **The route is a queue, not a direct message** ([#5272](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5272)).
 The robot machine is signed in to another claude.ai account, and cross-session messaging is documented for
-one's own account only. So the instruction becomes an issue in the private repo `DKJ-Solutions/robot-queue`,
+one's own account only. So the instruction becomes an issue in the private repo `DKJ-Solutions/dkj-robot`,
 and a scheduled task on the robot machine picks it up and answers in a comment. That task's text and the
-setup steps are in [that repo's README](https://github.com/DKJ-Solutions/robot-queue#readme).
+setup steps are in [that repo's README](https://github.com/DKJ-Solutions/dkj-robot#readme).
 
 **It is repo-local and a first test round**: the robot only reads and reports, and takes only issues the
 `DaveKJohn` account filed. Colleagues' instructions wait for the approval step of the experiment.
@@ -27,7 +27,7 @@ setup steps are in [that repo's README](https://github.com/DKJ-Solutions/robot-q
    and file it:
 
    ```powershell
-   gh issue create --repo DKJ-Solutions/robot-queue --label robot --title "<short title>" --body-file "<file>"
+   gh issue create --repo DKJ-Solutions/dkj-robot --label robot --title "<short title>" --body-file "<file>"
    ```
 
 4. Report the issue link, and that the answer comes when the robot's task next runs. Do not wait for it.
@@ -37,10 +37,10 @@ setup steps are in [that repo's README](https://github.com/DKJ-Solutions/robot-q
 Without a number, list the last ten and their state:
 
 ```powershell
-gh issue list --repo DKJ-Solutions/robot-queue --state all --label robot --limit 10 --json number,title,state,createdAt
+gh issue list --repo DKJ-Solutions/dkj-robot --state all --label robot --limit 10 --json number,title,state,createdAt
 ```
 
-With one, read it: `gh issue view <number> --repo DKJ-Solutions/robot-queue --json title,state,comments`.
+With one, read it: `gh issue view <number> --repo DKJ-Solutions/dkj-robot --json title,state,comments`.
 
 | what the comments show | what it means |
 |---|---|

@@ -22,17 +22,24 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Every `DKJ-Solutions/robot-queue` in the robot-send skill and its pending changelog entry now reads `DKJ-Solutions/dkj-robot`
 
 ### TEST
 
+- [x] No `robot-queue` left in the tree (grep), and `gh api repos/DKJ-Solutions/dkj-robot` answers
+
 ### DEPLOY: fix/robot-send-dkj-robot
 
-**Score:**
+The robot's queue repo was renamed from `robot-queue` to `dkj-robot`, so `/robot-send` now files and
+reads its issues there by the new name instead of leaning on GitHub's rename redirect.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The skill is repo-local to this checkout and reaches no subscriber.
+
+**Score:** N/A
 
 #### Pull Request
 

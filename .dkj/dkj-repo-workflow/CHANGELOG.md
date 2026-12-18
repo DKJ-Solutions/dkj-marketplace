@@ -32,7 +32,7 @@ Plugins: dkj-repo-workflow
 ### DEPLOY: feat/5272-robot-send · 20261218-091252Z
 
 A repo-local `robot-send` skill sends an instruction to Claude on the robot machine through the private
-queue repo `DKJ-Solutions/robot-queue`, and reads the answer back (#5272). It is a first test round: the
+queue repo `DKJ-Solutions/dkj-robot`, and reads the answer back (#5272). It is a first test round: the
 robot reads and reports only, and takes only the owner's own issues.
 
 **Score:** 2
