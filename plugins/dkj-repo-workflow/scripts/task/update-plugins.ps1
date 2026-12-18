@@ -923,6 +923,23 @@ function Set-PinBranchDocument {
 
 $PinOriginPattern = '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)(DKJ-Solutions|BWJ-Development)/[A-Za-z0-9._-]+?(\.git)?/?$'
 
+function Get-PinBranchPrs {
+    <#
+        The PRs GitHub holds for head $Name in origin's repo, any state (#5001): an array of objects with
+        number and state, or $null where GitHub could not be asked or its answer could not be read.
+    #>
+    param([string]$Origin, [string]$Name)
+    $slug = [regex]::Match($Origin, '(DKJ-Solutions|BWJ-Development)/([A-Za-z0-9._-]+?)(\.git)?/?$')
+    if (-not $slug.Success) { return $null }
+    $repoSlug = "$($slug.Groups[1].Value)/$($slug.Groups[2].Value)"
+    $prRead = Invoke-NativeCapture -FilePath 'gh' -Arguments @('pr', 'list', '--repo', $repoSlug, '--head', $Name, '--state', 'all', '--json', 'number,state', '--limit', '20') -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+    if (-not ((Test-NativeExitMeasured -Capture $prRead) -and $prRead.ExitCode -eq 0)) { return $null }
+    try {
+        $parsed = (@($prRead.Output) -join "`n") | ConvertFrom-Json
+        return ,@(foreach ($p in $parsed) { $p })
+    } catch { return $null }
+}
+
 function Invoke-ScriptsPinStep {
     <#
         THE PIN FOLLOWS THE RELEASE WITHOUT A PERSON (issue #4941, recurrence of #4829). A store's placed
@@ -961,6 +978,25 @@ function Invoke-ScriptsPinStep {
         if ($resolvedVer -and $resolvedVer -ne $cloneVer) {
             Write-Host "  not run -- this checkout resolves $($Bwj.Name) v$resolvedVer but the marketplace clone holds v$cloneVer, and step 2b does not run a stale copy of move-scripts-pin (#5095). Nothing written." -ForegroundColor Yellow
             return 'warned'
+        }
+    }
+
+    # A PIN BRANCH WHOSE PR ALREADY MERGED IS LEFT, NOT FINISHED (#5270). A checkout still standing on
+    # fix/asana-scripts-pin-* after its PR merged was told the off-trunk route ("on a branch, then ship it
+    # through the PR"), and following it pushed the merged-and-deleted branch back to origin. So that one
+    # case is asked of GitHub before the probe -- which would read the branch's own tree, not the trunk's --
+    # and gets the way back instead. Any other answer, an unanswered one included, falls through unchanged.
+    $here = Get-GitLine -Path $repoRoot -GitArgs @('branch', '--show-current')
+    if ($here -match '^fix/asana-scripts-pin-') {
+        $hereOrigin = Get-GitLine -Path $repoRoot -GitArgs @('config', '--get', 'remote.origin.url')
+        $herePrs = if ($hereOrigin -match $PinOriginPattern) { Get-PinBranchPrs -Origin $hereOrigin -Name $here } else { $null }
+        $hereMerged = @(@($herePrs) | Where-Object { $_ -and $_.state -eq 'MERGED' })
+        if ($hereMerged.Count -gt 0) {
+            $hereTrunk = (Get-GitLine -Path $repoRoot -GitArgs @('symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD')) -replace '^origin/', ''
+            if (-not $hereTrunk) { $hereTrunk = '<trunk>' }
+            Write-Host "  not moved -- the checkout is still on '$here', whose PR #$($hereMerged[0].number) already merged. Do not ship it again: that pushes the deleted branch back to origin (#5270)." -ForegroundColor Yellow
+            Write-Host "    Go back: git checkout $hereTrunk, then prune-merged.ps1 to drop the merged branch, and run this again." -ForegroundColor Yellow
+            return 'skipped'
         }
     }
 
@@ -1023,20 +1059,9 @@ function Invoke-ScriptsPinStep {
         # A BRANCH IS NOT A PR (#5001). A run that parked the branch and stopped before ship-pr leaves the
         # name behind with no PR at all, and 'likely still open' then sent every later run past it while
         # the pin stayed behind under a clean receipt. So GitHub is asked which it is before a line is chosen.
-        $slug = [regex]::Match($origin, '(DKJ-Solutions|BWJ-Development)/([A-Za-z0-9._-]+?)(\.git)?/?$')
-        $repoSlug = "$($slug.Groups[1].Value)/$($slug.Groups[2].Value)"
-        $prRead = Invoke-NativeCapture -FilePath 'gh' -Arguments @('pr', 'list', '--repo', $repoSlug, '--head', $name, '--state', 'all', '--json', 'number,state', '--limit', '20') -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
-        $prsRead = $false
-        $prs = @()
-        if ((Test-NativeExitMeasured -Capture $prRead) -and $prRead.ExitCode -eq 0) {
-            try {
-                $parsed = (@($prRead.Output) -join "`n") | ConvertFrom-Json
-                $prs = @(foreach ($p in $parsed) { $p })
-                $prsRead = $true
-            } catch { $prsRead = $false }
-        }
-        if (-not $prsRead) {
-            Write-Host "  not moved -- '$name' already exists, and GitHub could not be asked whether it has a PR ($(Get-NativeExitLabel -Capture $prRead)). Re-run when it answers." -ForegroundColor Yellow
+        $prs = Get-PinBranchPrs -Origin $origin -Name $name
+        if ($null -eq $prs) {
+            Write-Host "  not moved -- '$name' already exists, and GitHub could not be asked whether it has a PR. Re-run when it answers." -ForegroundColor Yellow
             return 'skipped'
         }
         $open = @($prs | Where-Object { $_.state -eq 'OPEN' })
