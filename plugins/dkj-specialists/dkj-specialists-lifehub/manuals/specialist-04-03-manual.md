@@ -580,7 +580,8 @@ he decides where something belongs and keeps the whole navigable.
   - **A person has one profile in the hub's knowledge layer, and their meaning to the owner lives in a
     chapter in the owner's Subjects** (#5244, which replaces the one-place rule of #4755 and #4819).
     The **profile** (in the People store) holds only what is true about the person without the owner: full
-    name, family ties, where they live, what they do and like, their birthday event. The **chapter** is
+    name, family ties, where they live, what they do and like, their birthday (an Agenda event, or a
+    month-and-day property on the profile where the hub's settings name one, #5279). The **chapter** is
     named like a chapter of the owner's biography, in the first person (*My friends*, *My family*,
     *My relationship with <partner>*, *My in-laws*, *My acquaintances*, #5256), and tells the story of the
     relationship. It holds what only the owner's relation carries: how they met, the ring, contact
@@ -897,7 +898,9 @@ he decides where something belongs and keeps the whole navigable.
     happened to be written about. **A row holding only its ring and relation is complete**: those
     columns are its content. **A birthday or other calendar entry alone creates no profile**; Ian
     asks the owner for a ring instead, and where the person already has a profile, the calendar entry
-    links to it. Measured in a consumer hub: some person pages held their ring, their relation and
+    links to it. Where the birthday lives on the profile (#5279), an `agenda-sync` event for a person
+    without a profile is skipped, not turned into one. Measured in a consumer hub: some person pages held
+    their ring, their relation and
     one word, while the calendar held more birthdays than there were person pages, so who had one
     looked like chance.
   - **The owner has no profile**: the whole hub is about the owner. What is about the owner

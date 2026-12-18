@@ -68,6 +68,11 @@ Notion) and read it before anything else. It names:
   `Deadline` and `Doen`). Where the Agenda's schema file lists that property's choices and the test
   behind them, those are read from there and the settings only name the property. **Absent, no type is
   written.**
+- optionally, a **birthday property** (#5279): a month-and-day property on the **People store**'s
+  profile (a birthday passes *"does this hold if the owner did not exist?"*, Ian's manual, #5244). Month
+  and day, because the birth year is often unknown and a date property always needs one. **Where it is
+  named, a birthday lives on the profile and not in the Agenda** (step 2). **Absent, a birthday stays an
+  Agenda row** and the steps below read as written;
 - optionally, a **colour property** (#5206): the core field of every plans note that holds its story's
   open colour (`Colour`, say), a list of links to the colour-model notes. **Absent, no colour is
   written.**
@@ -162,6 +167,15 @@ that lacks its kind's prefix gets it on the next run**: it is renamed to `<prefi
 `vault-move`. That rename is the one-off migration; a row already carrying the prefix is left alone. A
 birthday whose row conventions already write the prefix (*Wat = 🎂 <name>*) is not given it twice.
 
+**A birthday goes to the profile, where the settings name a birthday property** (step 0, #5279). For an
+event with `eventType` `BIRTHDAY`, or a yearly series that is a birthday, **no row is created** (an
+existing row with its `Google ID` is updated where it stands). The person is the one the title names, found
+in the People store by name or alias, and the sync takes the first that holds: **a profile with the property
+empty** gets month and day, written as the settings' property takes them; **a profile whose value
+differs** is reported (step 5) and changed nowhere; **no profile** skips the event silently, because a
+birthday alone creates no profile (Ian's manual). **The owner's own birthday may stay a row.** The agenda
+skill reads the property next to the rows, so nothing is lost.
+
 **How a Google event becomes a row:**
 
 - **Wat** = the Google title, behind its kind's name prefix where the settings name one (above), **Wie** = the owner, unless the title names someone else; the settings
@@ -189,7 +203,9 @@ birthday whose row conventions already write the prefix (*Wat = 🎂 <name>*) is
 - **Notitie** on creation: the Google description and location, plus the closing text from the
   settings.
 - **The type property** on creation, where the settings name one (step 0, #5205), set with one test:
-  **does it happen even if the owner does nothing?** Yes: the appointment value, or the deadline value
+  first **what in this is the owner's?** (are they there, does someone count on them, does it change their
+  day?), then **does it happen even if the owner does nothing?** The first comes first because a birthday
+  wrongly passes the second (#5279). Yes to the second: the appointment value, or the deadline value
   for a hard last date that comes anyway (a tax deadline, a contract end). No (a reminder to *do*
   something, such as "file the VAT return" or "buy presents"): the to-do value. **Under doubt, the
   appointment value**, and a birthday is always one. Why: owners put tasks in Google Calendar too, and
@@ -204,7 +220,8 @@ birthday whose row conventions already write the prefix (*Wat = 🎂 <name>*) is
   row's own body (*A hidden recurring reminder needs no `Dossier`*, Ian's manual).
 
 **A to-do goes to Tasks, where the settings say so** (step 0, #5208). The Agenda then holds only what
-happens on a day even if the owner does nothing, and everything the owner can tick off is a task card. In
+is the owner's and happens on a day even if the owner does nothing (a birthday kept as a profile property
+is not the owner's), and everything the owner can tick off is a task card. In
 one consumer 11 of 46 Agenda rows were reminders to act, and 6 of those already had a task card, so the
 same work was planned twice, sometimes on different dates. **This applies to an event that has no Agenda
 row yet**: a row that already carries its `Google ID` is updated where it stands, whatever its type
@@ -256,7 +273,9 @@ A new row leaves the person field empty: the sync does not infer a person from a
   never one of these: it is never pushed to Google. **First check
   whether Google already has it under another name**, with `eventType` `BIRTHDAY` included: Google
   adds birthdays from the owner's contacts under its own titles (the settings page gives examples). A
-  birthday of the same person on the same day is the same event: only set the `Google ID`. Leaving
+  birthday of the same person on the same day is the same event: only set the `Google ID`. **A birthday
+  kept as a profile property** (#5279) has no row to look for: it counts as present when the profile
+  holds it, and is never pushed to Google from here. Leaving
   `BIRTHDAY` out of that search once produced duplicate birthdays. Only when it is really missing,
   create it in Google once (`create_event`; yearly with `RRULE:FREQ=YEARLY`; an all-day event with
   `allDay`; a reminder or deadline as `AVAILABILITY_FREE`), then set the `Google ID` on the row.
