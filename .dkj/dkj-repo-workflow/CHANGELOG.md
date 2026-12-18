@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**0 / 3 patch entries** <!-- pending-tally -->
+**1 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5299-no-release-repo-clears-pull-external · 20261218-143936Z
+
+`github-issues-sweep` no longer parks a workable issue on a release that will never come. When an
+`awaiting-pull-external` issue's upstream pull request has merged in a repo that publishes no releases,
+`claim-issue -Candidates` now reads the wait as over (`stale-park`) instead of telling the sweep to move
+it to `awaiting-release-external`. Before, such an issue stayed skipped by every sweep after the move.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A consumer whose issues wait on a repo without releases sees those issues come back as workable after the
+merge, instead of staying parked until somebody notices.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue -Candidates: a merged upstream PR in a repo with no releases clears awaiting-pull-external
+
+Plugins: dkj-repo-workflow
+
+[PR #5300](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5300)
+
+---
 
 ### DEPLOY: feat/5296-robot-send-safety-rules · 20261218-142132Z
 
