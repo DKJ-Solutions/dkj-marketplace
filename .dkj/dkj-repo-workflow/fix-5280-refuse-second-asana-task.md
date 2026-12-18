@@ -20,19 +20,35 @@
 
 ### PLAN
 
+#5275 was mirrored to two Asana tasks twelve seconds apart, and nothing in report-issue refused the
+second. `guard-asana-mirror` already reads every cited issue on each create-task call, so it takes the
+body in the same read and refuses where a marker already names a task.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-mirror-gate.ps1`: `ConvertFrom-GhIssueTaskMarkers`, the body's task GIDs or `$null` when unread
+- [x] `guard-asana-mirror.ps1`: one `gh issue view --json labels,body` read, a refusal for an issue already linked
+- [x] `report-issue` step 2: one issue, one task; read the body before creating
+- [x] tests in `guard-asana-mirror.tests.ps1`: the parser on the measured body, empty vs unknown, and the hook's read
 
 ### TEST
 
+- [x] Victor's code review and Sebastian's security review on the diff; `ship-pr`'s gate runs the suite
+
 ### DEPLOY: fix/5280-refuse-second-asana-task
 
-**Score:**
+`guard-asana-mirror` now refuses an Asana create-task call for a GitHub issue whose body already links a
+task (an `asana-task` marker), and `report-issue` step 2 says to use that task instead (#5280). One issue
+was mirrored twice on December 18, 2026, and then neither its go-live block nor its merge would run
+until a card was removed by hand.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store session can no longer give one issue two Asana cards, which left the issue unshippable.
+
+**Score:** 2
 
 #### Pull Request
 
