@@ -194,7 +194,8 @@
     or for an awaiting-pull-external / awaiting-release-external issue whose upstream release is out (#3572),
     or for an awaiting-decision-dev / awaiting-decision-client issue with a 'Decision (' comment after its park (#4186).
     'relabel' is an awaiting-pull-external issue whose upstream has merged but not yet been released: it waits on
-    a release now, and the line it prints moves it with -Park awaiting-release-external (#4226).
+    a release now, and the line it prints moves it with -Park awaiting-release-external (#4226). Where that
+    upstream repo publishes no releases at all, the merge was the whole wait, so it reads 'stale-park' (#5299).
     A plan-goal tree reads as skipped except each goal's Now task (#3961). Takes no issue number and WRITES NOTHING: choosing is a separate step from
     claiming, because between the two a session may still find the issue is not this repo's work.
 
@@ -998,6 +999,18 @@ if ($Candidates) {
                     $parts = ((@($q.Output) -join '').TrimEnd("`r`n")) -split "`t"
                     if ($parts.Count -gt 1 -and $parts[1]) { $answer = @{ Tag = $parts[0]; Published = $parts[1] } }
                 }
+            } elseif ($Kind -eq 'norelease') {
+                # A REPO THAT PUBLISHES NO RELEASES (#5299). releases/latest answers 404 there, the same as for an
+                # unreachable repo, so the list is asked instead: an empty list from a readable repo answers $true,
+                # any release $false, an unread repo $null. Measured December 18, 2026: DKJ-Solutions/dkj-robot-bwj
+                # publishes none, its README on main is the live rule, and #5297 was moved to
+                # awaiting-release-external on a release that would never come.
+                $q = Invoke-NativeCapture -FilePath 'gh' -Utf8 -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds `
+                    -Arguments @('api', "repos/$Ref/releases?per_page=1", '--jq', 'length')
+                if ($q -and (Test-NativeExitMeasured -Capture $q) -and $q.ExitCode -eq 0) {
+                    $count = (@($q.Output) -join '').Trim()
+                    if ($count -match '^\d+$') { $answer = ([int]$count -eq 0) }
+                }
             } else {
                 $q = Invoke-NativeCapture -FilePath 'gh' -Utf8 -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds `
                     -Arguments (@('pr', 'list') + $repoArgs + @('--head', $Ref, '--state', 'merged', '--json', 'number', '--jq', 'length'))
@@ -1030,16 +1043,22 @@ if ($Candidates) {
                 # asked about only once the blocker has landed. A local #<n> or branch named beside it is
                 # read by neither half here, so it keeps the issue skipped rather than clearing unread.
                 $unlanded = @($refs.External | Where-Object { (& $isLanded 'issue' $_) -isnot [string] })
+                # A repo that publishes no releases has nothing further to wait for once the blocker landed (#5299).
+                $noRelease = @($refs.External | Where-Object {
+                    ((& $isLanded 'issue' $_) -is [string]) -and ((& $isLanded 'norelease' ($_ -replace '#\d+$', '')) -eq $true)
+                })
                 $pending = @($refs.External | Where-Object {
                     $at = & $isLanded 'issue' $_
                     if ($at -isnot [string]) { return $true }
+                    if ($noRelease -contains $_) { return $false }
                     $rel = & $isLanded 'release' ($_ -replace '#\d+$', '')
                     -not ($rel -and (Test-PublishedSince -Published $rel.Published -Since $at))
                 })
                 if ($refs.Issues.Count -eq 0 -and $refs.Branches.Count -eq 0) {
                     if ($pending.Count -eq 0) {
                         $c.Verdict = 'stale-park'
-                        $c.Reason = "label 'awaiting-pull-external', but what it waits on has merged and been released upstream: $($refs.External -join ', ')"
+                        $how = if ($noRelease.Count -gt 0) { 'has merged upstream, and been released or lives in a repo that publishes no releases' } else { 'has merged and been released upstream' }
+                        $c.Reason = "label 'awaiting-pull-external', but what it waits on $($how): $($refs.External -join ', ')"
                     } elseif ($unlanded.Count -eq 0) {
                         # MERGED, NOT YET RELEASED (#4226): the wait is a release now, and the label says otherwise.
                         $c.Verdict = 'relabel'

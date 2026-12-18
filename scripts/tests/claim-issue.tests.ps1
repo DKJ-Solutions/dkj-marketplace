@@ -2258,6 +2258,11 @@ Assert-True ((@($movedRefs.Repos) -join ',') -eq 'DKJ-Solutions/dkj-marketplace'
 Assert-True (Test-ParkReasonNamesBlocker -Label 'awaiting-release-external' -Reason 'DKJ-Solutions/dkj-marketplace, BWJ-Development/x''s next release') 'the reason -Candidates prints for two repos passes the blocker check'
 Assert-True ($cand -match "\`$c\.Verdict = 'relabel'" -and $cand -match '\$unlanded\.Count -eq 0') '-Candidates reads merged-but-unreleased as relabel, only once every blocker has landed'
 Assert-True ($cand -match '-Park awaiting-release-external -Reason') 'and prints the one-step move rather than a hand swap'
+# --- a repo that publishes no releases clears on the merge alone (#5299) ---
+Assert-True ($cand -match "elseif \(\`$Kind -eq 'norelease'\)" -and $cand -match 'releases\?per_page=1') 'the no-release read asks the release LIST, since releases/latest 404s for an unreachable repo too'
+Assert-True ($cand -match '\$answer = \(\[int\]\$count -eq 0\)') 'and only an empty list from a readable repo answers $true'
+Assert-True ($cand -match "if \(\`$noRelease -contains \`$_\) \{ return \`$false \}") 'a landed blocker in a no-release repo is not pending, so it reads stale-park instead of relabel'
+Assert-True ($cand -match "\(& \`$isLanded 'issue' \`$_\) -is \[string\]\) -and \(\(& \`$isLanded 'norelease'") 'and the release list is asked only once the blocker has landed'
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -Park awaiting-pull -SkipLabel awaiting-pull -Reason '. the earlier steps' 2>&1 | Out-String
 Assert-True ($LASTEXITCODE -eq 1 -and $out -match 'needs -Reason to name its blocker as #<n> or a branch' -and $out -match 'nothing was read or written') 'run: an awaiting-pull park with no blocker refuses before anything is read'
 
