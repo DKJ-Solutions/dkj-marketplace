@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**4 / 8 minor entries** <!-- pending-tally -->
+**5 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5280-refuse-second-asana-task · 20261218-113254Z
+
+`guard-asana-mirror` now refuses an Asana create-task call for a GitHub issue whose body already links a
+task (an `asana-task` marker), and `report-issue` step 2 says to use that task instead (#5280). One issue
+was mirrored twice on December 18, 2026, and then neither its go-live block nor its merge would run
+until a card was removed by hand.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store session can no longer give one issue two Asana cards, which left the issue unshippable.
+
+**Score:** 2
+
+#### Pull Request
+
+guard-asana-mirror refuses a second Asana task for an issue that already links one
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5282](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5282)
+
+---
 
 ### DEPLOY: docs/robot-send-personal-skill · 20261218-111248Z
 
