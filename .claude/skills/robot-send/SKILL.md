@@ -1,6 +1,6 @@
 ---
 name: robot-send
-description: Send an instruction to Claude on the robot machine, through the private queue repo DKJ-Solutions/dkj-robot, or read back its answer. Works on a desktop and in a cloud session. Only the owner types it, e.g. /robot-send report your machine name.
+description: Send an instruction to Claude on the robot machine, through the private queue repo DKJ-Solutions/dkj-robot-bwj, or read back its answer. Works on a desktop and in a cloud session. Only the owner types it, e.g. /robot-send report your machine name.
 argument-hint: "<instruction> | status [number]"
 disable-model-invocation: true
 ---
@@ -9,10 +9,10 @@ disable-model-invocation: true
 
 **The route is a queue, not a direct message** ([#5272](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5272)).
 The robot machine is signed in to another claude.ai account, and cross-session messaging is documented for
-one's own account only. So the instruction becomes an issue in the private repo `DKJ-Solutions/dkj-robot`,
+one's own account only. So the instruction becomes an issue in the private repo `DKJ-Solutions/dkj-robot-bwj`,
 and a scheduled task on the robot machine picks it up and answers in a comment. That task's text, the setup
 steps and the list of accounts it takes work from are in
-[that repo's README](https://github.com/DKJ-Solutions/dkj-robot#readme).
+[that repo's README](https://github.com/DKJ-Solutions/dkj-robot-bwj#readme).
 
 **It runs in two places, and one set of commands serves both.** On a desktop it is a personal skill (the
 README's install line); in a cloud session it is a skill of the claude.ai account. A cloud session differs
@@ -23,8 +23,8 @@ in three ways, and every command below is written for the stricter of the two:
 - **`gh` acts as the session's own GitHub account**, not the one signed in on a desktop. The robot takes
   work only from the accounts its README lists, so step 1 checks the account against that list.
 - **The queue repo is reachable only once attached.** When a call answers that GitHub access to
-  `DKJ-Solutions/dkj-robot` is not enabled for this session, attach it with the session's add-repository
-  tool (owner `DKJ-Solutions`, repo `dkj-robot`, access `push`) and run the call again. Under a refusal,
+  `DKJ-Solutions/dkj-robot-bwj` is not enabled for this session, attach it with the session's add-repository
+  tool (owner `DKJ-Solutions`, repo `dkj-robot-bwj`, access `push`) and run the call again. Under a refusal,
   stop and relay the reason.
 
 **It is a test round**: the robot only reads and reports. Who may send is the README's list, and only that
@@ -62,7 +62,7 @@ list: this skill mirrors it, and the robot enforces it.
    Then file it. `-F body=@<file>` reads the body from the file; the reply's `html_url` is the issue link:
 
    ```shell
-   gh api repos/DKJ-Solutions/dkj-robot/issues -f title="<short title>" -F body=@<file> -f "labels[]=robot" --jq .html_url
+   gh api repos/DKJ-Solutions/dkj-robot-bwj/issues -f title="<short title>" -F body=@<file> -f "labels[]=robot" --jq .html_url
    ```
 
 5. Report the issue link, and that the answer comes when the robot's task next runs. Do not wait for it.
@@ -72,14 +72,14 @@ list: this skill mirrors it, and the robot enforces it.
 Without a number, list the last ten and their state:
 
 ```shell
-gh api "repos/DKJ-Solutions/dkj-robot/issues?state=all&labels=robot&per_page=10" --jq '.[] | "#\(.number) \(.state) \(.created_at) \(.title)"'
+gh api "repos/DKJ-Solutions/dkj-robot-bwj/issues?state=all&labels=robot&per_page=10" --jq '.[] | "#\(.number) \(.state) \(.created_at) \(.title)"'
 ```
 
 With one, read the issue and its comments:
 
 ```shell
-gh api repos/DKJ-Solutions/dkj-robot/issues/<number> --jq '"\(.title) -- \(.state)"'
-gh api repos/DKJ-Solutions/dkj-robot/issues/<number>/comments --jq '.[] | "\(.user.login): \(.body)"'
+gh api repos/DKJ-Solutions/dkj-robot-bwj/issues/<number> --jq '"\(.title) -- \(.state)"'
+gh api repos/DKJ-Solutions/dkj-robot-bwj/issues/<number>/comments --jq '.[] | "\(.user.login): \(.body)"'
 ```
 
 | what the comments show | what it means |

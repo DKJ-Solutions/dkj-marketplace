@@ -28,6 +28,7 @@ Let /robot-send file and read issues from a cloud session: accept the cloud GitH
 - [x] Step 1 accepts the senders the robot's README lists (`DaveKJohn`, `davekokbwj`), the second being the account `gh` acts as in a cloud session
 - [x] The skill attaches `DKJ-Solutions/dkj-robot` itself when a cloud session cannot reach it yet
 - [x] The sender line has a cloud fallback where `claude auth status` cannot run
+- [x] The queue repo named by its new name, `DKJ-Solutions/dkj-robot-bwj`: a cloud session refuses the redirect from the old name
 - [x] "Repo-local" wording replaced: the skill runs as a personal skill on a desktop and as an account skill in the cloud
 
 ### TEST
@@ -39,7 +40,8 @@ Let /robot-send file and read issues from a cloud session: accept the cloud GitH
 
 `/robot-send` now works in a cloud session as well as on a desktop. It files and reads the queue through
 the REST API, since a cloud session closes GraphQL, accepts the GitHub account a cloud session acts as,
-and attaches the queue repo itself when the session cannot reach it yet.
+and attaches the queue repo itself when the session cannot reach it yet. It names the queue repo by its
+new name, `dkj-robot-bwj`, since a cloud session does not follow the redirect from the old one.
 
 **Score:** 3
 

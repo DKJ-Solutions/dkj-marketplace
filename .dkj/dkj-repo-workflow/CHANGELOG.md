@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**4 / 7 minor entries** <!-- pending-tally -->
+**4 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/robot-send-personal-skill · 20261218-111248Z
+
+`/robot-send` no longer calls itself repo-local: it says it also runs on another machine as a personal
+skill, installed with the one line in the queue repo's README.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+The skill is not shipped in a plugin and reaches no subscriber.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-send says it also runs as a personal skill
+
+[PR #5284](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5284)
+
+---
 
 ### DEPLOY: feat/robot-send-sender-line · 20261218-105627Z
 
