@@ -20,19 +20,42 @@
 
 ### PLAN
 
+#5270: a store checkout left on `fix/asana-scripts-pin-*` after that branch's PR merged was told step
+2b's off-trunk route ("on a branch, then ship it through the PR"), and following it pushed the deleted
+branch back to origin. The fix recognises that one case and prints the way back instead. The stale-trunk
+half is #5269's.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `update-plugins.ps1` (plugin copy and its root mirror, byte-identical): before the probe, a checkout
+  on `fix/asana-scripts-pin-*` asks GitHub for that head's PRs; where one is MERGED, step 2b skips with
+  the merged PR's number and `git checkout <trunk>`, then `prune-merged`, and never runs the probe (which
+  would judge the branch's own tree). Any other answer, an unanswered one included, falls through
+  unchanged. The PR read the #5001 check already made is now one helper, `Get-PinBranchPrs`, shared by both.
+- [x] `update-plugins.tests.ps1`: 36b (merged PR: the way back, no ship route, no probe, checkout not
+  switched) and 36c (open PR: the ordinary off-trunk line stands).
+- [x] `skills/update-plugins/SKILL.md`: step 2b names the case.
 
 ### TEST
 
+- [x] `update-plugins.tests.ps1` run once while writing the new scenarios: 278 pass, 0 fail. The full
+  gate is left to `ship-pr` and the required CI check.
+
 ### DEPLOY: fix/5270-pin-branch-merged-return-route
 
-**Score:**
+When `update-plugins` finds a bwj store checkout still on a `fix/asana-scripts-pin-*` branch whose PR has
+already merged, step 2b now says so and gives the way back (`git checkout <trunk>`, then `prune-merged`).
+Before, it advised shipping the branch through a PR, and following that pushed the merged-and-deleted
+branch back to origin.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store maintainer whose update run left a checkout on a merged pin branch is no longer led into
+re-pushing that branch.
+
+**Score:** 2
 
 #### Pull Request
 

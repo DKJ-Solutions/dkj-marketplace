@@ -1252,6 +1252,28 @@ exit 0
     Assert-Has   $r 'the Asana scripts pin not moved (see step 2b)' '36: the summary points at step 2b'
     Get-PinGit @('checkout', '-q', 'main') | Out-Null
 
+    Write-Host "36b. a checkout left on a pin branch whose PR merged is sent back to the trunk, not to ship-pr (#5270)" -ForegroundColor Cyan
+    Get-PinGit @('checkout', '-q', 'fix/asana-scripts-pin-9-1-0') | Out-Null
+    Set-GhDouble -Json '[{"number":79,"state":"MERGED"}]'
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '36b: exit 0 -- a stranded checkout is a skip, not a failure'
+    Assert-Has   $r "still on 'fix/asana-scripts-pin-9-1-0', whose PR #79 already merged" '36b: the merged PR is named'
+    Assert-Has   $r 'git checkout main, then prune-merged.ps1' '36b: the way back is named'
+    Assert-Lacks $r 'then ship it through the PR' '36b: the ship route is not advised'
+    Assert-Lacks $r 'PIN-DOUBLE' '36b: the probe does not judge the branch tree'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '36b: no branch is cut'
+    Assert-Lacks $r 'SHIP-DOUBLE' '36b: nothing is shipped'
+    Assert-Equal 'fix/asana-scripts-pin-9-1-0' (Get-PinGit @('branch', '--show-current')) '36b: the checkout is not switched for the owner'
+
+    Write-Host "36c. a pin branch whose PR is still open keeps the ordinary off-trunk line" -ForegroundColor Cyan
+    Set-GhDouble -Json '[{"number":80,"state":"OPEN"}]'
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '36c: exit 0'
+    Assert-Has   $r 'not moved -- the checkout is not on its trunk' '36c: the off-trunk line stands'
+    Assert-Lacks $r 'already merged' '36c: no merged claim'
+    Get-PinGit @('checkout', '-q', 'main') | Out-Null
+    Set-GhDouble
+
     Write-Host "37. a workflow left for the maintainer is reported, and nothing is cut" -ForegroundColor Cyan
     Set-PinDouble -Mode 'left'
     $r = Invoke-UPPin
