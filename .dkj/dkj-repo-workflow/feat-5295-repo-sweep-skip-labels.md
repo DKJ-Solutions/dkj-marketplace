@@ -40,7 +40,8 @@ number at a time. Add an optional repo-config seam whose labels are ADDED to the
 
 A repo can now add its own labels to the sweep's skip list: `Get-SweepSkipLabels` in
 `scripts/repo-config.ps1` returns label names that `claim-issue` adds to its default parking labels on
-`-Candidates` and on a single-issue claim, so such issues read `skipped` instead of `free`. An explicit
+`-Candidates` and on a single-issue claim, so a sweep reads such issues as `skipped` instead of `free` and a
+single-issue claim warns that they are parked. An explicit
 `-SkipLabel` still replaces the whole list, and `-Park` still takes only `awaiting-*` names.
 
 Inside this repo: one more optional record in the script contract and the config blueprint.
