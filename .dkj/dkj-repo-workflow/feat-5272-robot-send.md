@@ -20,21 +20,33 @@
 
 ### PLAN
 
+Issue #5272: the first test round of the robot experiment needs a way to send an instruction from this
+machine to Claude on another one, signed in to another account. The route is a private queue repo.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `.claude/skills/robot-send/SKILL.md`: files the instruction in `DKJ-Solutions/robot-queue` and reads the answer back
+- [x] The robot's task text and setup steps, in that repo's README
 
 ### TEST
 
+- [x] The task's queue query runs against the new repo and returns an empty list
+- [~] A full round through the robot machine: its scheduled task is set up by the owner, after this lands
+
 ### DEPLOY: feat/5272-robot-send
 
-**Score:**
+A repo-local `robot-send` skill sends an instruction to Claude on the robot machine through the private
+queue repo `DKJ-Solutions/robot-queue`, and reads the answer back (#5272). It is a first test round: the
+robot reads and reports only, and takes only the owner's own issues.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: the skill is local to this repo and ships in no plugin.
+
+**Score:** N/A
 
 #### Pull Request
 
 robot-send skill: send an instruction to the robot machine
-
