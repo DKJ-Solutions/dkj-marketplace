@@ -17,6 +17,13 @@
     alone pass by construction -- a ticket that came FROM Asana already has its card and creates none,
     and an issue that gains the label later is mirrored after it has it.
 
+    AND A SECOND TASK FOR AN ISSUE THAT ALREADY HAS ONE (#5280). The same read takes the issue's body, and
+    where it carries an '<!-- asana-task: <gid> -->' marker the card exists, so a create whose 'Tracked on
+    GitHub:' line names that issue is refused whatever its labels say. An issue the task only cites (a
+    'Related:' link) is not held to it (Victor's review). Measured on dkj-marketplace#5275, December 18,
+    2026: one issue was mirrored twice, twelve seconds apart, and then build-golive-block and the
+    -NoResolves merge refused it.
+
     AND A MIRROR WITHOUT A PRIO-SCORE (#4054). Where the project's Get-AsanaPrioFieldGid names the
     board's Prio-Score field, a mirror whose custom_fields leaves that field unset is refused too --
     before the tracker is asked, because that check needs no tracker. The owner's rule (Dave, November
@@ -110,13 +117,13 @@ if ($reach.ReadFailed) {
 }
 
 # --- Ask the tracker, bounded -----------------------------------------------------------------------
-function Get-IssueLabelsBounded {
-    <# The issue's label names, or $null when gh did not answer within the bound. #>
+function Get-IssueViewBounded {
+    <# The issue's `gh issue view --json labels,body` reply, or $null when gh did not answer within the bound. #>
     param([int]$Number, [string]$Owner, [string]$Repo, [int]$TimeoutMs = 20000)
     try {
         $psi = New-Object System.Diagnostics.ProcessStartInfo
         $psi.FileName = 'gh'
-        $psi.Arguments = "issue view $Number --repo $Owner/$Repo --json labels"
+        $psi.Arguments = "issue view $Number --repo $Owner/$Repo --json labels,body"
         $psi.UseShellExecute = $false
         $psi.RedirectStandardOutput = $true
         $psi.RedirectStandardError = $true
@@ -129,7 +136,7 @@ function Get-IssueLabelsBounded {
             return $null
         }
         if ($p.ExitCode -ne 0) { return $null }
-        return (ConvertFrom-GhIssueLabels -Json $outTask.Result)
+        return [string]$outTask.Result
     } catch {
         return $null
     }
@@ -141,21 +148,43 @@ function Get-IssueLabelsBounded {
 $deadline = [DateTime]::UtcNow.AddSeconds(25)
 $refused = @()
 $unknown = @()
+$linked = @()
+# Only the issue a task MIRRORS -- its 'Tracked on GitHub:' line -- is held to one task; a citation is not (#5280).
+$tracked = @(Get-TrackedIssueRefs -Text $toolInput)
 foreach ($r in $refs) {
     # The label is the target repo's, not the session's (#4944).
     $refLabel = Get-RepoMirrorLabel -Repo $r.Repo -SessionLabel $reachLabel
     $leftMs = [int]($deadline - [DateTime]::UtcNow).TotalMilliseconds
-    $labels = if ($leftMs -gt 1000) {
-        Get-IssueLabelsBounded -Number $r.Number -Owner $r.Owner -Repo $r.Repo -TimeoutMs ([Math]::Min(20000, $leftMs))
+    $view = if ($leftMs -gt 1000) {
+        Get-IssueViewBounded -Number $r.Number -Owner $r.Owner -Repo $r.Repo -TimeoutMs ([Math]::Min(20000, $leftMs))
     } else { $null }
+    $labels = ConvertFrom-GhIssueLabels -Json $view
     switch (Get-AsanaMirrorVerdict -Labels $labels -ReachLabel $refLabel) {
         'refuse'  { $refused += "$($r.Ref) ('$refLabel')" }
         'unknown' { $unknown += "$($r.Ref) ('$refLabel')" }
+    }
+    # ALREADY MIRRORED (#5280): a body that names a task means the card exists. Only GIDs are printed.
+    $markers = ConvertFrom-GhIssueTaskMarkers -Json $view
+    if ($tracked -contains $r.Ref.ToLowerInvariant() -and $null -ne $markers -and $markers.Count -gt 0) {
+        $shown = (@($markers) | Select-Object -First 3) -join ', '
+        if ($markers.Count -gt 3) { $shown += " +$($markers.Count - 3) more" }
+        $linked += "$($r.Ref) (task $shown)"
     }
 }
 
 if ($unknown.Count -gt 0) {
     [Console]::Error.WriteLine("guard-asana-mirror: could not read the labels of $($unknown -join ', ') -- the reach-label gate did NOT check them. Confirm by hand that each carries the label named beside it before this card stays on the board.")
+}
+if ($linked.Count -gt 0) {
+    [Console]::Error.WriteLine("BLOCKED (guard-asana-mirror): $($linked -join ', ') already links an Asana task, so it gets no second one.")
+    [Console]::Error.WriteLine(@(
+        '  One issue has exactly one card (report-issue step 2, #5280): with two, build-golive-block refuses',
+        '  the issue and asana-closed-message carries nothing into Asana at the close. Use the task the',
+        '  marker names -- step 2''s writes on an existing task -- and append no second marker in step 3.',
+        '  Was that task deleted? Remove its Asana: line and marker from the issue body first, then create',
+        '  the task again.'
+    ) -join "`n")
+    exit 2
 }
 if ($refused.Count -eq 0) { exit 0 }
 

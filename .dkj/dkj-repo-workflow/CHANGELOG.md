@@ -2,7 +2,57 @@
 
 ## [Unreleased]
 
-**4 / 8 minor entries** <!-- pending-tally -->
+**6 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5274-no-decision-question-for-fact-folders · 20261218-113851Z
+
+In a hub with the flat, question-driven shape, a folder whose subfolder a fixed fact settles (the year
+of an event, the tempo in a playlist's name) no longer gets a decision question or the shared-test
+embed. Its folder note lists one `##` heading per subfolder, each with a one-line description, and
+`inbox-sync` places a card there by that fact instead of reporting a crack.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Year folders stop asking "which year?", and there is no new answer to add each January.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian's manual: a decision question only where the boundary can be vague
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5285](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5285)
+
+---
+
+### DEPLOY: fix/5280-refuse-second-asana-task · 20261218-113254Z
+
+`guard-asana-mirror` now refuses an Asana create-task call for a GitHub issue whose body already links a
+task (an `asana-task` marker), and `report-issue` step 2 says to use that task instead (#5280). One issue
+was mirrored twice on December 18, 2026, and then neither its go-live block nor its merge would run
+until a card was removed by hand.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store session can no longer give one issue two Asana cards, which left the issue unshippable.
+
+**Score:** 2
+
+#### Pull Request
+
+guard-asana-mirror refuses a second Asana task for an issue that already links one
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5282](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5282)
+
+---
 
 ### DEPLOY: docs/robot-send-personal-skill · 20261218-111248Z
 

@@ -123,7 +123,9 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    container, book or chapter placement applies: no `Book`, `Order` or `Quest`, and no book is found or
    created. Placement follows the **decision question** of the folder notes and the shared test note: read
    only the note, look at its form rather than its topic, count the answers. One answer: the card goes in
-   that folder. **Zero or two answers is a crack**: the card is not placed by guesswork and no rule is
+   that folder. A folder note without a decision question (a fixed fact settles the subfolder, such as
+   the year of an event: *A hub may declare the flat, question-driven shape*, Ian's manual, #5274) is
+   placed by the fact itself, and is no crack. **Zero or two answers is a crack**: the card is not placed by guesswork and no rule is
    added to patch it. It is reported and filed as a hub finding
    ([`hub-findings.md`](../agenda-sync/hub-findings.md)), and the run goes on.
 3. **Read the card back** (and in a vault the dossier file it was added to) before counting it.

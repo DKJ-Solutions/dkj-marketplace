@@ -191,7 +191,7 @@ he decides where something belongs and keeps the whole navigable.
     inferred from the folder layout alone**: an undeclared hub is the container tree, whatever its
     folders look like. **The shape**: a few
     fixed top folders, each with a folder note that opens with one **decision question**, its answers
-    being the subfolders; one shared **test note** says how the question is asked (read only the note,
+    being the subfolders (except where a fixed fact settles the subfolder, below, #5274); one shared **test note** says how the question is asked (read only the note,
     look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
@@ -267,7 +267,14 @@ he decides where something belongs and keeps the whole navigable.
     table, and text above it pushes the table down. What explains the folder goes in its `_rules.md`, or
     under that folder's `##` heading on the folder note above it, read once when deciding where something
     belongs. A decision-question heading appears only on a folder note that has answers to choose
-    between. Whether a folder is an endpoint follows from its structure, never from a heading, and that
+    between. **A decision question compares boundaries that can be vague** (#5274): it belongs only
+    where a note could plausibly fit more than one answer, so the choice takes weighing and is often
+    subjective. **Where a fixed fact already settles the subfolder** (the year of an event, the tempo in
+    a playlist's name), the folder note carries **no decision question and no shared-test embed**: one
+    `##` heading per subfolder, linking to it, with that subfolder's one-line description below. "In
+    which year did it happen?" with the answers "2025 -> 2025" tells the reader nothing, and makes the
+    folder note something to maintain every new year without helping anyone place a note. Ian places
+    such a note by the fact itself. Whether a folder is an endpoint follows from its structure, never from a heading, and that
     is how `vault-check` detects one. One CSS snippet
     lists the endpoint paths and hides their children in the file explorer
     (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
