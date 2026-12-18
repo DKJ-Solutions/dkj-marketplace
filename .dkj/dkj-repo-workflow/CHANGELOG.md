@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**1 / 4 minor entries** <!-- pending-tally -->
+**1 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5301-retire-robot-send · 20261218-145938Z
+
+**`robot-send` is retired** ([#5301](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5301)).
+Colleagues have no GitHub login, so a skill that files GitHub issues for the robot served only the owner.
+Work now reaches the robot as a card on the Asana board, a route tracked in
+[#5302](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5302). This removal supersedes the
+`feat/5296-robot-send-safety-rules` entry in this release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The skill lived in this repo's `.claude/skills/` and was installed by hand from `main`, not shipped in a
+plugin, so a plugin user sees no change. Copies installed by hand as a personal skill
+(`~/.claude/skills/robot-send/`) or in claude.ai are removed by hand.
+
+**Score:** N/A
+
+#### Pull Request
+
+Retire robot-send: work reaches the robot through the Asana board
+
+[PR #5304](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5304)
+
+---
 
 ### DEPLOY: fix/5299-no-release-repo-clears-pull-external · 20261218-143936Z
 
