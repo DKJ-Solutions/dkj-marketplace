@@ -1369,6 +1369,51 @@ exit 0
     Assert-Lacks $r 'NEWBRANCH-DOUBLE' '45: nothing was written'
     Assert-Summary $r 'the Asana scripts pin not judged (see step 2b)' '45: the summary says it was not judged'
 
+    # --- 48-49. #5269: the pin is judged on a trunk brought up to origin ----------------------------------
+    Set-ResolveFixture -HomeDir $pinHome -RepoDir $pinCo -Plugins @{ 'dkj-specialists-alpha' = @('9.5.0', '9.5.0'); $IDBW = @('9.5.0', '9.5.0') }
+    # A double that WOULD move until the marker file (the move origin already carries) is in the tree.
+    $originCarries = @'
+param([string]$RepoRoot = '', [switch]$DryRun, [string]$Version = '')
+Write-Host "PIN-DOUBLE dry=$DryRun version=$Version"
+if (Test-Path -LiteralPath (Join-Path $RepoRoot 'pin-moved-on-origin.txt')) { Write-Host '  [OK]    already pinned.'; exit 0 }
+Write-Host '  [WOULD] .github/workflows/asana-prio-label.yml -- pin moved, v8.6.0 -> v9.5.0 (abc).'
+exit 0
+'@
+    [System.IO.File]::WriteAllText((Join-Path $pinDbl 'pin.ps1'), $originCarries, $Utf8Ascii)
+    Set-ShipDouble
+    $pinSide = Join-Path $pinRoot 'side'
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('clone', '-q', $pinBare, $pinSide) -DiscardStderr | Out-Null
+    foreach ($kv in @(@('user.name', 't'), @('user.email', 't@example.invalid'), @('commit.gpgsign', 'false'))) {
+        Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinSide, 'config', $kv[0], $kv[1]) -DiscardStderr | Out-Null
+    }
+    [System.IO.File]::WriteAllText((Join-Path $pinSide 'pin-moved-on-origin.txt'), "moved`n", $Utf8)
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinSide, 'add', '-A') -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinSide, 'commit', '-q', '-m', 'the pin move, merged on origin') -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinSide, 'push', '-q', 'origin', 'main') -DiscardStderr | Out-Null
+
+    Write-Host "48. a trunk behind an origin that already carries the pin move is fast-forwarded first, and nothing is cut (#5269)" -ForegroundColor Cyan
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '48: exit 0'
+    Assert-Has   $r "trunk 'main' fast-forwarded by 1 commit(s) to origin before the pin is judged (#5269)" '48: the fast-forward is said out loud'
+    Assert-Lacks $r '[WOULD]' '48: the stale tree never reported a move'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '48: no branch is cut'
+    Assert-Lacks $r 'FAILED' '48: no failure'
+    Assert-True (Test-Path -LiteralPath (Join-Path $pinCo 'pin-moved-on-origin.txt')) '48: the trunk now holds origin''s commit'
+
+    Write-Host "49. an origin that cannot be fetched means the pin is not judged: warned, nothing written (#5269)" -ForegroundColor Cyan
+    [System.IO.File]::WriteAllText((Join-Path $pinSide 'pin-moved-on-origin-2.txt'), "x`n", $Utf8)
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinSide, 'add', '-A') -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinSide, 'commit', '-q', '-m', 'later') -DiscardStderr | Out-Null
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $pinSide, 'push', '-q', 'origin', 'main') -DiscardStderr | Out-Null
+    $pinGone = "$pinBare-gone"
+    Move-Item -LiteralPath $pinBare -Destination $pinGone
+    try { $r = Invoke-UPPin } finally { Move-Item -LiteralPath $pinGone -Destination $pinBare }
+    Assert-CleanExit -Run $r -Label '49: exit 0 -- a warning is not a failure'
+    Assert-Has   $r 'the pin is not judged -- origin could not be fetched' '49: the warning says why'
+    Assert-Lacks $r 'PIN-DOUBLE' '49: no pin script ran'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '49: nothing was written'
+    Assert-Summary $r 'the Asana scripts pin not judged (see step 2b)' '49: the summary says it was not judged'
+
     Write-Host "46. a bwj record flagged [STUCK] skips step 2b" -ForegroundColor Cyan
     Set-ResolveFixture -HomeDir $pinHome -RepoDir $pinCo -Plugins @{ 'dkj-specialists-alpha' = @('9.5.0', '9.5.0'); $IDBW = @('9.5.0', '9.4.0') }
     $r = Invoke-UPPin
