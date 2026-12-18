@@ -22,17 +22,30 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `.claude/skills/robot-send/SKILL.md`: the "test round, read-only" paragraph now states the robot's
+  new rule (the constitution's safety rules plus the skills' own procedural writes), and Send step 2 stops
+  only on the six things the robot may never do, mirrored from the queue README's task text, step 4.
 
 ### TEST
 
+- [x] Read against the queue README on `main` (DKJ-Solutions/dkj-robot-bwj#18, merged): the six limits
+  in step 2 match its step 4 line for line. The repo publishes no releases, so `main` is the live rule.
+
 ### DEPLOY: feat/5296-robot-send-safety-rules
 
-**Score:**
+`robot-send` no longer refuses an instruction that asks the robot to change something. It mirrors the
+queue's new rule: the robot follows the `dkj-repo-workflow` constitution's safety rules and may make the
+skills' own procedural writes, and the skill stops only on what the robot may never do (a live push, a
+release, a message to a person, marking an Asana task complete, merging a visible change unseen, showing
+credentials, changing the machine). That is what lets test round 5 send `asana-dave-todo-sweep` and
+`asana-dave-inprogress-sweep` to the robot.
 
-#### What makes this deploy extra special
+**Score:** 3
 
-**Score:**
+The skill lives in this repo's `.claude/skills/` and is installed by hand from `main`, not shipped in a
+plugin, so a plugin user does not see it change.
+
+**Score:** N/A
 
 #### Pull Request
 
