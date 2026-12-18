@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**7 / 11 minor entries** <!-- pending-tally -->
+**7 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/robot-send-cloud · 20261218-121233Z
+
+`/robot-send` now works in a cloud session as well as on a desktop. It files and reads the queue through
+the REST API, since a cloud session closes GraphQL, accepts the GitHub account a cloud session acts as,
+and attaches the queue repo itself when the session cannot reach it yet. It names the queue repo by its
+new name, `dkj-robot-bwj`, since a cloud session does not follow the redirect from the old one.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A: the skill is local to this repo and ships in no plugin.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-send works in a cloud session
+
+[PR #5288](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5288)
+
+---
 
 ### DEPLOY: fix/5286-lane11-record-spelling · 20261218-115201Z
 
