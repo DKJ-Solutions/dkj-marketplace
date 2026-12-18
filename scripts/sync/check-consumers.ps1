@@ -1504,7 +1504,7 @@ foreach ($mf in $manifestFiles) {
                     # Deliberately a failure, not an INFO: as long as the records disagree, every other
                     # version statement about this consumer is unreliable, and that is exactly what the
                     # reader must not take on trust.
-                    Write-Failure "$($recordMatches.Count) machine records for this consumer disagree (v$($recordVersions -join ', v')) -- cannot determine which version is running here, so the source comparison (v$sourceVersion) is withheld. Clean up the duplicate project records for this checkout, then re-run."
+                    Write-Failure "$($recordMatches.Count) machine records for this consumer disagree (v$($recordVersions -join ', v')) -- cannot determine which version is running here, so the source comparison (v$sourceVersion) is withheld. Clean up the duplicate project records for this checkout, then re-run -- tidy-machine's lane 14 names each one with its repair; the uninstall also drops the plugin from .claude/settings.json, so restore it with 'git checkout -- .claude/settings.json' (#5292)."
                 } elseif ($recordVersions[0] -eq $sourceVersion) {
                     Write-Ok "machine record is on the source version (v$sourceVersion)"
                 } else {

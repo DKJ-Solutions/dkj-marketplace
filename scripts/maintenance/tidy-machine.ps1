@@ -1069,6 +1069,65 @@ if ($runMachine) {
 }
 
 # ===================================================================================================
+# LANE 14 -- one checkout recorded under two letter-case spellings of its path (#5292).
+#
+# NUMBERED 14, NOT SLOTTED BESIDE LANE 11, for the reason lane 11's header gives: lane numbers are
+# quoted in the changelog, the skill page and a sibling suite. It is lane 11's cousin in what it hands
+# over (an uninstall at the record's own spelling) and differs in why: the plugin is live and the folder
+# is here, but the machine holds one record per spelling, at different versions, and consumer-sessioncheck
+# reports them as disagreeing. Lane 8 cannot see it (the lowercase spelling still opens the folder) and
+# lane 11 is for retired names only.
+#
+# THE UNINSTALL HAS A SIDE EFFECT THE HANDOVER MUST NAME. On Windows both spellings are one folder, so
+# the uninstall also drops the plugin's key from that folder's committed .claude/settings.json
+# enabledPlugins, which the surviving record relies on. Measured December 18, 2026: the file ended at {}.
+# `git checkout -- .claude/settings.json` restores it, so the handover ends with that line.
+# REPORTS ONLY, runs nothing.
+# ===================================================================================================
+
+if ($runMachine) {
+    Write-Lane '14' 'Case-variant duplicate install records -- one checkout recorded under two spellings (#5292)'
+    $install14 = Get-InstallRecord -RepoRoot $recordRoot -UserHomeOverride $UserHomeOverride
+    if (-not $install14.Exists) {
+        Write-Item 'no install administration on this machine -- nothing to check.' 'DarkGray'
+    } elseif (-not $install14.Readable) {
+        Write-Item "the install administration could not be read: $($install14.Error)" 'Red'
+    } else {
+        $recs14 = @($install14.AllRecords)
+        $disk14 = @{}
+        foreach ($rec in $recs14) {
+            $sc = [string]$rec.Scope
+            if ($sc -ne 'project' -and $sc -ne 'local') { continue }
+            $pp = ([string]$rec.ProjectPath).Replace('/', '\').TrimEnd('\')
+            if (-not $pp) { continue }
+            $k14 = $pp.ToLowerInvariant()
+            if ($disk14.ContainsKey($k14)) { continue }
+            $disk14[$k14] = Get-OnDiskSpelling -Path $pp
+        }
+        $dups14 = @(Get-CaseVariantDuplicateRecords -Records $recs14 -OnDiskSpelling $disk14)
+        if ($dups14.Count -eq 0) { Write-Item 'None.' 'DarkGray' }
+        foreach ($d in $dups14) {
+            $reportedTotal++
+            Write-Item "$(Format-SuspectToken -Value ([string]$d.Id)) v$($d.Version) -> $(Get-DisplayPath $d.ProjectPath)" 'Yellow'
+            Write-Item "    The same folder as $(Get-DisplayPath $d.KeptPath) (the spelling on disk, whose record is kept), recorded under another letter case -- the stale duplicate." 'DarkGray'
+            Write-Item '    The uninstall matches the record''s spelling case-sensitively, so run it from that spelling.' 'DarkGray'
+            Write-PathHandover -Prefix 'cd' -Path ([string]$d.ProjectPath) -Placeholder '<that checkout>'
+            $projDir14 = Get-PasteableRef -Ref ([string]$d.ProjectPath) -Kind Path -Placeholder '<that checkout>'
+            if ($projDir14.IsSafe) {
+                Write-Item "    and set CLAUDE_PROJECT_DIR to that exact spelling for the command -- PowerShell: `$env:CLAUDE_PROJECT_DIR = '$([string]$d.ProjectPath)'  bash: export CLAUDE_PROJECT_DIR='$([string]$d.ProjectPath)'" 'DarkGray'
+            } else {
+                Write-Item '    and set CLAUDE_PROJECT_DIR to the record''s exact spelling for the command (a session sets it to the checkout as spelled on disk).' 'DarkGray'
+            }
+            Write-PluginHandover -Prefix $d.Command -Plugin $d.Plugin -Marketplace $d.Marketplace -Scope $d.Scope
+            Write-Item '    then go back to the spelling on disk and restore the committed settings -- the uninstall also drops this plugin from that folder''s .claude/settings.json enabledPlugins, which the surviving record still relies on:' 'DarkGray'
+            Write-PathHandover -Prefix 'cd' -Path ([string]$d.KeptPath) -Placeholder '<that checkout>'
+            Write-Handover 'git checkout -- .claude/settings.json'
+        }
+        Write-Item (Get-TidySummaryLine -Lane 'Case-variant duplicate records' -Reported $dups14.Count) 'White'
+    }
+}
+
+# ===================================================================================================
 
 Write-Host ''
 if ($DryRun) {

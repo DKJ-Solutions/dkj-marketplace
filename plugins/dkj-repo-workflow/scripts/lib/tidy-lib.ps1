@@ -1027,3 +1027,104 @@ function Test-RecordSpellingDiffers {
     $fold = { param($p) ([string]$p).Replace('/', '\').TrimEnd('\') }
     return (& $fold $RecordPath) -cne (& $fold $RootPath)
 }
+
+function Get-OnDiskSpelling {
+    <#
+    .SYNOPSIS
+        A folder's spelling AS IT IS ON DISK, case included, or '' when any segment is missing (#5292).
+
+    .DESCRIPTION
+        Windows treats `...\BWJ-Development\x` and `...\bwj-development\x` as one folder, so a path that
+        resolves says nothing about which spelling the folder carries. Each segment is matched against its
+        parent's real child names (case-insensitively, to find it) and the child's own Name is kept.
+        The drive or root segment is kept as given.
+    #>
+    param([AllowEmptyString()][AllowNull()][string]$Path)
+    if ([string]::IsNullOrEmpty($Path)) { return '' }
+    $p = $Path.Replace('/', '\').TrimEnd('\')
+    $m = [regex]::Match($p, '^(?<root>[A-Za-z]:|\\\\[^\\]+\\[^\\]+)(?<rest>(\\.*)?)$')
+    if (-not $m.Success) { return '' }
+    $cur = $m.Groups['root'].Value
+    $segs = @($m.Groups['rest'].Value -split '\\' | Where-Object { $_ })
+    foreach ($seg in $segs) {
+        $parent = $cur + '\'
+        $hit = $null
+        try {
+            $hit = @(Get-ChildItem -LiteralPath $parent -Force -ErrorAction Stop | Where-Object { $_.Name -ieq $seg }) | Select-Object -First 1
+        } catch { return '' }
+        if ($null -eq $hit) { return '' }
+        $cur = $cur + '\' + [string]$hit.Name
+    }
+    return $cur
+}
+
+function Get-CaseVariantDuplicateRecords {
+    <#
+    .SYNOPSIS
+        Install records for ONE checkout held under two letter-case spellings of its path (#5292).
+
+    .DESCRIPTION
+        `claude plugin uninstall` matches a record's projectPath case-sensitively, while Windows reads
+        `...\bwj-development\x` and `...\BWJ-Development\x` as one folder, so a machine can hold one record
+        per spelling for the same plugin and scope, at different versions. consumer-sessioncheck then
+        reports the records as disagreeing. The duplicate is the record whose spelling is NOT the one on disk.
+
+        A GROUP IS A DUPLICATE ONLY WHEN THE ON-DISK SPELLING IS KNOWN AND A RECORD MATCHES IT EXACTLY. With
+        the spelling unknown there is no telling which record to keep; with no record matching it, the
+        single-variant case is update-plugins' [STUCK] repair (#5267, #5291), not this lane's.
+
+    .PARAMETER Records
+        Get-InstallRecord's AllRecords projection.
+
+    .PARAMETER OnDiskSpelling
+        Hashtable from the lowercased, separator-folded path to its on-disk spelling ('' when unknown).
+    #>
+    param(
+        $Records = @(),
+        [hashtable]$OnDiskSpelling = @{}
+    )
+    $fold = { param($p) ([string]$p).Replace('/', '\').TrimEnd('\') }
+    $groups = @{}
+    foreach ($r in @($Records)) {
+        if ($null -eq $r) { continue }
+        $scope = [string]$r.Scope
+        if ($scope -ne 'project' -and $scope -ne 'local') { continue }
+        $path = & $fold $r.ProjectPath
+        if (-not $path) { continue }
+        $key = ([string]$r.Id) + '|' + $scope + '|' + $path.ToLowerInvariant()
+        if (-not $groups.ContainsKey($key)) { $groups[$key] = @() }
+        $groups[$key] += $r
+    }
+    $dups = @()
+    foreach ($key in @($groups.Keys | Sort-Object)) {
+        $members = @($groups[$key])
+        # ORDINAL: Sort-Object -Unique and a hashtable are case-insensitive and would fold the very
+        # difference this function looks for.
+        $spellings = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+        foreach ($mm in $members) { [void]$spellings.Add([string](& $fold $mm.ProjectPath)) }
+        if ($spellings.Count -lt 2) { continue }
+        $lower = (& $fold $members[0].ProjectPath).ToLowerInvariant()
+        if (-not $OnDiskSpelling.ContainsKey($lower)) { continue }
+        $disk = [string]$OnDiskSpelling[$lower]
+        if (-not $disk) { continue }
+        $disk = & $fold $disk
+        $matching = @($members | Where-Object { [string]::Equals((& $fold $_.ProjectPath), $disk, [System.StringComparison]::Ordinal) })
+        if ($matching.Count -eq 0) { continue }
+        foreach ($m in $members) {
+            if ([string]::Equals((& $fold $m.ProjectPath), $disk, [System.StringComparison]::Ordinal)) { continue }
+            $id = [string]$m.Id
+            $parts = $id -split '@'
+            $dups += [pscustomobject]@{
+                Id          = $id
+                Plugin      = if ($parts.Count -eq 2) { [string]$parts[0] } else { [string]$m.Plugin }
+                Marketplace = if ($parts.Count -eq 2) { [string]$parts[1] } else { [string]$m.Marketplace }
+                Scope       = [string]$m.Scope
+                ProjectPath = [string]$m.ProjectPath
+                Version     = [string]$m.Version
+                KeptPath    = $disk
+                Command     = 'claude plugin uninstall'
+            }
+        }
+    }
+    return @($dups)
+}
