@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5272-robot-send · 20261218-091252Z
+
+A repo-local `robot-send` skill sends an instruction to Claude on the robot machine through the private
+queue repo `DKJ-Solutions/robot-queue`, and reads the answer back (#5272). It is a first test round: the
+robot reads and reports only, and takes only the owner's own issues.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: the skill is local to this repo and ships in no plugin.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-send skill: send an instruction to the robot machine
+
+[PR #5273](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5273)
+
+---
 
 ### DEPLOY: fix/5270-pin-branch-merged-return-route · 20261218-085822Z
 
