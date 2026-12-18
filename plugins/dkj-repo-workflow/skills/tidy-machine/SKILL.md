@@ -184,6 +184,11 @@ Three things about what it prints:
 - **Most findings belong to another checkout on this machine**, and the run says so per line. An
   uninstall is keyed on the directory it runs in, so those commands have to be run *there*. The register
   is machine-wide; visiting another repository is not something this script does.
+- **The run-from lines are in the record's own spelling, case included** (#5286). The CLI matches
+  `projectPath` case-sensitively, against the directory it runs in and against `CLAUDE_PROJECT_DIR`,
+  while Windows treats `BWJ-Development` and `bwj-development` as one folder. So wherever the record's
+  spelling differs from this checkout's, the uninstall comes with a `cd` to that spelling and the
+  `CLAUDE_PROJECT_DIR` line to set alongside it, this checkout included.
 
 ### Lane 1 runs first, and the order is load-bearing
 
