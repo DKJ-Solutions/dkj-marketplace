@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**0 / 2 patch entries** <!-- pending-tally -->
+**0 / 3 patch entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5296-robot-send-safety-rules · 20261218-142132Z
+
+`robot-send` no longer refuses an instruction that asks the robot to change something. It mirrors the
+queue's new rule: the robot follows the `dkj-repo-workflow` constitution's safety rules and may make the
+skills' own procedural writes, and the skill stops only on what the robot may never do (a live push, a
+release, a message to a person, marking an Asana task complete, merging a visible change unseen, showing
+credentials, changing the machine). That is what lets test round 5 send `asana-dave-todo-sweep` and
+`asana-dave-inprogress-sweep` to the robot.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The skill lives in this repo's `.claude/skills/` and is installed by hand from `main`, not shipped in a
+plugin, so a plugin user does not see it change.
+
+**Score:** N/A
+
+#### Pull Request
+
+robot-send: mirror the robot's new safety-rules limit instead of read-only
+
+[PR #5298](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5298)
+
+---
 
 ### DEPLOY: fix/5292-case-variant-uninstall-restore · 20261218-135809Z
 
