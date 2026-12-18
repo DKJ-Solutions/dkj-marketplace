@@ -4,7 +4,7 @@ description: >-
   Clear workflow clutter on this machine: merged branches, stale worktrees, old stashes, stale plugin records, leftover fixtures and processes. Use when branches pile up, or to tidy at session end.
 ---
 
-# tidy-machine -- the whole-machine tidy, in thirteen lanes
+# tidy-machine -- the whole-machine tidy, in fourteen lanes
 
 `prune-merged` answers one question extremely well: **was this branch merged?** This command answers
 the ones next to it, and calls `prune-merged` for that one rather than re-deciding it.
@@ -76,7 +76,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 | `-MinFixtureAgeHours <n>` | how old a scratch tree must be before its dead pid counts. Default 24 |
 | `-Remote <name>` | the remote `prune-merged` fetches and prunes. Default `origin` |
 
-## The thirteen lanes
+## The fourteen lanes
 
 **Per checkout:**
 
@@ -100,8 +100,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 | 11 | **install records under a plugin name the marketplace has retired** | reports, with the uninstall |
 | 12 | **extracted plugin payload no install record points at** | reports -- **no command, nothing removed** |
 | 13 | **Admin servers and watchers that outlived the run that started them** (#3620) | → `check-admin-processes.ps1 -Stop`; **stops orphan and stale ones** (#4657, these two process kinds only), a survivor gets a `Stop-Process` line; `-DryRun` lists them |
+| 14 | **one checkout recorded under two letter-case spellings of its path** (#5292) | reports, with the uninstall, the run-from lines and the `git checkout -- .claude/settings.json` that restores what the uninstall drops |
 
-Seven of the thirteen are a call into a script that already exists and already has its own suite. Only six
+Seven of the fourteen are a call into a script that already exists and already has its own suite. Only seven
 carry new logic, and that logic is pure and lives in `tidy-lib.ps1`, which is what lets its suite drive
 the classifier over states no machine here has ever been in.
 
@@ -117,7 +118,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 ```
 
 **Six of the seven lanes need no repo, and that was measured rather than assumed.** Lane 7 delegates to a
-script that already resolves its root tolerantly, and lane 13 to one that reads only the process table; lanes 8, 11 and 12 hand `Get-InstallRecord` a root only
+script that already resolves its root tolerantly, and lane 13 to one that reads only the process table; lanes 8, 11, 12 and 14 hand `Get-InstallRecord` a root only
 to read the one field of its answer that is not filtered by it; lane 10 walks the scratch root. **The
 seventh is lane 9, and it is the exception**: its question is how far behind *this checkout's* plugins are,
 so with no checkout it is skipped by name and says so, rather than being left to refuse inside
@@ -315,6 +316,20 @@ with its `Stop-Process` line for each that survived. A `-DryRun` of the lane pas
 lists them. Live and unreadable processes are never touched. Without a readable install register nothing
 is called stale, so only orphans are stopped. The fixtures-only parameter `-SurvivingPidsForTest` (with
 `-ProcessTableJson`) names the pids a test treats as surviving; no real process is ever killed there.
+
+### Lane 14 names the case-variant duplicate, and the side effect of removing it (#5292)
+
+Measured December 18, 2026: `consumer-sessioncheck` reported machine records for one checkout disagreeing
+(8.18.0, 8.19.0). The records differed only in the letter case of `projectPath` (`...\bwj-development\x`
+beside `...\BWJ-Development\x`). The CLI matches that path case-sensitively while Windows reads both as one
+folder, so lane 8 sees nothing (the folder exists) and lane 11 is for retired names only. Lane 14 groups
+project and local records by id, scope and case-folded path. Where the folder's on-disk spelling is known
+and one record matches it exactly, each other spelling is the stale duplicate. It prints the run-from
+lines in that record's spelling and the uninstall, then **a `cd` back and `git checkout -- .claude/settings.json`**:
+the uninstall also removes the plugin's key from that folder's committed `enabledPlugins`, which the
+surviving record relies on. A group where no record matches the on-disk spelling is not reported here; that
+is `update-plugins`' repair (#5267, #5291). Reports only.
+
 
 ## What it never touches
 

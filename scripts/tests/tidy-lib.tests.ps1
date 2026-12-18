@@ -289,6 +289,39 @@ Assert-True (Test-RecordSpellingDiffers -RecordPath 'C:\GitHub\x' -RootPath 'C:\
 Assert-True (Test-RecordSpellingDiffers -RecordPath '' -RootPath 'C:\GitHub\x') 'an empty side differs, so the run-from lines are printed rather than omitted'
 Assert-True ((Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'scripts/maintenance/tidy-machine.ps1')) -match 'Test-RecordSpellingDiffers') 'lane 11 asks the spelling question before its uninstall handover'
 
+
+# --- 6d. Case-variant duplicate records (#5292) ---------------------------------------------------
+Write-Host '-- 6d. case-variant duplicate records --' -ForegroundColor Cyan
+
+$cvA = [pscustomobject]@{ Id = 'p@m'; Plugin = 'p'; Marketplace = 'm'; Scope = 'project'; ProjectPath = 'C:\GitHub\bwj-development\x'; Version = '8.18.0' }
+$cvB = [pscustomobject]@{ Id = 'p@m'; Plugin = 'p'; Marketplace = 'm'; Scope = 'project'; ProjectPath = 'C:\GitHub\BWJ-Development\x'; Version = '8.19.0' }
+$cvDisk = @{ 'c:\github\bwj-development\x' = 'C:\GitHub\BWJ-Development\x' }
+$cv = @(Get-CaseVariantDuplicateRecords -Records @($cvA, $cvB) -OnDiskSpelling $cvDisk)
+Assert-Equal 1 $cv.Count 'two spellings, one matching disk: the other is the duplicate'
+Assert-Equal 'C:\GitHub\bwj-development\x' $cv[0].ProjectPath 'the duplicate is the spelling that differs from disk'
+Assert-Equal 'C:\GitHub\BWJ-Development\x' $cv[0].KeptPath 'and it names the on-disk spelling as the kept one'
+Assert-Equal '8.18.0' $cv[0].Version 'with its version'
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvB) -OnDiskSpelling $cvDisk).Count 'one spelling only is not a duplicate'
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvA, $cvB) -OnDiskSpelling @{}).Count 'unknown on-disk spelling: nothing reported'
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvA, $cvB) -OnDiskSpelling @{ 'c:\github\bwj-development\x' = '' }).Count 'an empty on-disk spelling is unknown too'
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvA, $cvB) -OnDiskSpelling @{ 'c:\github\bwj-development\x' = 'C:\GitHub\Bwj-Development\x' }).Count 'no record matches the on-disk spelling: update-plugins'' repair, not this lane'
+$cvOther = [pscustomobject]@{ Id = 'q@m'; Plugin = 'q'; Marketplace = 'm'; Scope = 'project'; ProjectPath = 'C:\GitHub\bwj-development\x'; Version = '1.0.0' }
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvOther, $cvB) -OnDiskSpelling $cvDisk).Count 'different plugin ids are not grouped'
+$cvLocal = [pscustomobject]@{ Id = 'p@m'; Plugin = 'p'; Marketplace = 'm'; Scope = 'local'; ProjectPath = 'C:\GitHub\bwj-development\x'; Version = '8.18.0' }
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvLocal, $cvB) -OnDiskSpelling $cvDisk).Count 'different scopes are not grouped'
+$cvUser = [pscustomobject]@{ Id = 'p@m'; Plugin = 'p'; Marketplace = 'm'; Scope = 'user'; ProjectPath = ''; Version = '8.18.0' }
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvUser, $cvUser) -OnDiskSpelling $cvDisk).Count 'path-less user records are ignored'
+$cvTrail = [pscustomobject]@{ Id = 'p@m'; Plugin = 'p'; Marketplace = 'm'; Scope = 'project'; ProjectPath = 'C:\GitHub\BWJ-Development\x\'; Version = '8.19.0' }
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords -Records @($cvTrail, $cvB) -OnDiskSpelling $cvDisk).Count 'a trailing separator is not a second spelling'
+Assert-Equal 0 @(Get-CaseVariantDuplicateRecords).Count 'no records at all is silence'
+$cvTmp = Join-Path ([System.IO.Path]::GetTempPath()) ('cvdir-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path (Join-Path $cvTmp 'MixedCase\Sub') -Force | Out-Null
+try {
+    Assert-Equal (Join-Path $cvTmp 'MixedCase\Sub') (Get-OnDiskSpelling -Path (Join-Path $cvTmp 'mixedcase\SUB')) 'the on-disk spelling comes back with the folder''s real case'
+    Assert-Equal '' (Get-OnDiskSpelling -Path (Join-Path $cvTmp 'MixedCase\Missing')) 'a missing segment gives an empty answer'
+} finally { Remove-Item -LiteralPath $cvTmp -Recurse -Force -ErrorAction SilentlyContinue }
+Assert-True ((Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'scripts/maintenance/tidy-machine.ps1')) -match "Write-Lane '14'") 'lane 14 is wired into the run'
+
 # --- 7. Scratch attribution -----------------------------------------------------------------------
 Write-Host '-- 7. scratch attribution --' -ForegroundColor Cyan
 
