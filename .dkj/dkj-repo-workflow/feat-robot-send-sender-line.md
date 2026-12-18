@@ -22,17 +22,25 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] robot-send gains a step that reads the signed-in Claude account and ends the issue body with a `Sent by:` line
 
 ### TEST
 
+- [x] `claude auth status` on this machine prints JSON with an `email` field, which the step reads
+
 ### DEPLOY: feat/robot-send-sender-line
 
-**Score:**
+`/robot-send` now ends every instruction it files with a `Sent by:` line naming the Claude account
+signed in on the sending machine, read from `claude auth status`. It is a label for whoever reads the
+queue, not proof: the robot still decides by who filed the issue.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The skill is repo-local to this checkout and reaches no subscriber.
+
+**Score:** N/A
 
 #### Pull Request
 
