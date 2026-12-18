@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**7 / 12 minor entries** <!-- pending-tally -->
+**8 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5279-birthday-profile-property · 20261218-122733Z
+
+In a life hub whose `agenda-sync` settings name a birthday property on the People store, a birthday
+lives on the person's profile as month and day instead of as an Agenda row. `agenda-sync` fills an empty
+property, reports a differing one and skips a person without a profile. `agenda` reads the property
+next to the rows for its 8-week walk and gift steps, and writes a new birthday to the profile. The type
+test now asks what in an event is the owner's before asking whether it happens anyway. Hubs without the
+setting are unchanged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A birthday is kept once, on the person, rather than as a calendar row beside their profile.
+
+**Score:** 2
+
+#### Pull Request
+
+agenda-sync, agenda: birthdays as a profile property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5290](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5290)
+
+---
 
 ### DEPLOY: fix/robot-send-cloud · 20261218-121233Z
 
