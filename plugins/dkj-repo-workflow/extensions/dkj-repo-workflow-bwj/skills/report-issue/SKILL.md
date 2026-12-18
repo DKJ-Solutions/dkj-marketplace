@@ -231,6 +231,15 @@ what was missing: add it, then create the task again. Where `gh` cannot answer, 
 through with a warning naming the issue it could not check. A wrong card is cheap to remove, while a
 board that stalls whenever the tracker is unreachable costs the whole colleague-facing half.
 
+**And one issue gets one task, never a second** (#5280). Before creating, read the issue body: an
+`asana-task` marker there means the card exists, so make step 2's writes on **that** task and append no
+second marker in step 3. The same hook refuses a create whose `Tracked on GitHub:` line names an issue
+whose body already carries a marker; an issue the task only cites is not held to it. Measured on dkj-marketplace#5275, December 18, 2026: one issue was mirrored twice, twelve
+seconds apart, so its body named two tasks, and `build-golive-block` and the `-NoResolves` merge then
+refused it. Where the linked task was deleted, take its `Asana:` line and marker out of the body first.
+The hook reads the raw body, so a marker quoted as an example, inside a code fence too, counts: quote
+one with a placeholder GID, never a real one.
+
 **The other direction -- a reach label with no card -- is caught after the fact, not at the call**
 ([#4053](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4053)). A hook can only stop a call
 that is made, and a skipped step 2 makes none. So `closed-message-sessioncheck` lists, at every session
