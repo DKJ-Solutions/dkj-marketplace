@@ -113,6 +113,27 @@ Assert-True ($null -eq (ConvertFrom-GhIssueLabels -Json 'not json')) 'an unparse
 Assert-True ($null -eq (ConvertFrom-GhIssueLabels -Json '{"state":"OPEN"}')) 'a reply without a labels field is unknown'
 Assert-True ($null -eq (ConvertFrom-GhIssueLabels -Json '{"labels":null}')) 'a JSON null for labels is unknown, not an empty list (#2482 review)'
 
+# ALREADY MIRRORED (#5280): the body's asana-task markers, out of the same reply.
+$twice = ConvertFrom-GhIssueTaskMarkers -Json '{"labels":[{"name":"bwj"}],"body":"text\n<!-- asana-task: 1221650349736984 -->\nmore\n<!--asana-task:1221650176691652-->"}'
+Assert-Equal '1221650349736984,1221650176691652' ($twice -join ',') 'both markers of the measured #5275 body are read, in order'
+Assert-Equal '7' ((ConvertFrom-GhIssueTaskMarkers -Json '{"body":"<!-- asana-task: 7 --> again <!-- asana-task: 7 -->"}') -join ',') 'one task named twice is one task'
+$none = ConvertFrom-GhIssueTaskMarkers -Json '{"labels":[],"body":"Asana: none yet, and asana-task without a marker"}'
+Assert-True ($null -ne $none -and @($none).Count -eq 0) 'a body with no marker is an EMPTY list: not yet mirrored, so the create may go on'
+Assert-True ($null -eq (ConvertFrom-GhIssueTaskMarkers -Json '{"labels":[]}')) 'a reply without a body field is unknown, never read as not mirrored'
+Assert-True ($null -eq (ConvertFrom-GhIssueTaskMarkers -Json 'not json')) 'and so is an unparseable reply'
+# Assigned first, as the hook does: the function returns its list wrapped, and @() around the call re-collects the wrapper.
+$abc = ConvertFrom-GhIssueTaskMarkers -Json '{"body":"<!-- asana-task: abc -->"}'
+Assert-True ($null -ne $abc -and @($abc).Count -eq 0) 'a marker that is not a numeric GID names no task'
+$long = '9' * 21
+$longGid = ConvertFrom-GhIssueTaskMarkers -Json "{`"body`":`"<!-- asana-task: $long -->`"}"
+Assert-True ($null -ne $longGid -and @($longGid).Count -eq 0) 'nor does a digit run longer than a GID, so a body cannot flood stderr (Sebastian''s review, #5280)'
+
+# THE ISSUE A TASK MIRRORS is its 'Tracked on GitHub:' line, not every URL it cites (Victor's review, #5280).
+$trk = Get-TrackedIssueRefs -Text ('<body><strong>Tracked on GitHub:</strong> <a href="https://github.com/DKJ-Solutions/dkj-marketplace/issues/5275">x</a>' + "`n`nRelated: https://github.com/DKJ-Solutions/dkj-marketplace/issues/5274</body>")
+Assert-Equal 'dkj-solutions/dkj-marketplace#5275' (@($trk) -join ',') 'the skeleton''s line names the mirrored issue across its markup, and a Related: link is not it'
+Assert-Equal 'a/smartwatchbanden#9' (@(Get-TrackedIssueRefs -Text 'Tracked on GitHub: https://github.com/a/smartwatchbanden/issues/9') -join ',') 'the plain-text form too'
+Assert-Equal 0 @(Get-TrackedIssueRefs -Text 'Related: https://github.com/a/smartwatchbanden/issues/9').Count 'a payload with no Tracked line tracks nothing, so a citation is never refused as a second task'
+
 $ti = Get-AsanaMirrorToolInputText -Raw '{"tool_name":"x","tool_input":{"tasks":[{"notes":"https:\/\/github.com\/a\/smartwatchbanden\/issues\/9"}]}}'
 Assert-Equal 1 @(Get-MirroredIssueRefs -Text $ti).Count 'an escaped URL in the payload is matched in its decoded form'
 Assert-Equal '' (Get-AsanaMirrorToolInputText -Raw '{broken') 'an unparseable payload yields no text to search'
@@ -201,6 +222,9 @@ Assert-True ($preGate -ne '') 'the hook carries a raw-payload pre-gate'
 Assert-True ('"notes":"https:\/\/github.com\/a\/smartwatchbanden\/issues\/9"' -match $preGate) 'the pre-gate lets a JSON-escaped issue URL through to the lib (#2482 review)'
 Assert-True ('"notes":"https://github.com/a/smartwatchbanden/issues/9"' -match $preGate) 'and a plain one'
 Assert-True (-not ('"notes":"see github.com for details"' -match $preGate)) 'and still stops a payload naming no issue'
+# The second-task refusal (#5280) rides the one gh read: the reply must carry the body, and be judged.
+Assert-True ($hookText -match '--json labels,body') 'the hook asks gh for the body beside the labels, in the same one read'
+Assert-True ($hookText -match 'ConvertFrom-GhIssueTaskMarkers -Json') 'and judges its asana-task markers'
 
 # --- 3. The registration ----------------------------------------------------------------------------
 Write-Host 'hooks.json registration' -ForegroundColor Cyan

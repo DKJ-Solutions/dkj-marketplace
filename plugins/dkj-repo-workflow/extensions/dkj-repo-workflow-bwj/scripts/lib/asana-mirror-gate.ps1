@@ -112,6 +112,27 @@ function Get-MirroredIssueRefs {
     return @($refs.Values)
 }
 
+function Get-TrackedIssueRefs {
+    <#
+        The issues $Text names on a 'Tracked on GitHub:' line -- the skeleton's first line, which names the
+        issue a task MIRRORS (#5280) -- as lower-case 'owner/repo#n' keys, the form Get-MirroredIssueRefs'
+        Ref takes lower-cased. Only the first issue URL after each label counts, within 200 characters, so
+        markup between them (<strong>, an <a href>) is crossed and a 'Related:' link further down is not.
+        A payload without the line tracks nothing, so the second-task refusal never fires on a mere citation.
+    #>
+    param([string]$Text)
+    if (-not $Text) { return @() }
+    $keys = @()
+    $pattern = '(?s)Tracked on GitHub:(?:(?!github\.com/).){0,200}?github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9._-]+)/issues/([0-9]+)'
+    foreach ($m in [regex]::Matches($Text, $pattern)) {
+        $number = 0
+        if (-not [int]::TryParse($m.Groups[3].Value, [ref]$number) -or $number -lt 1) { continue }
+        $key = ("$($m.Groups[1].Value)/$($m.Groups[2].Value)#$number").ToLowerInvariant()
+        if ($keys -notcontains $key) { $keys += $key }
+    }
+    return $keys
+}
+
 function Get-AsanaMirrorToolInputText {
     <#
         The tool_input of a PreToolUse payload as one string to search, or '' when the payload does not
@@ -289,4 +310,24 @@ function ConvertFrom-GhIssueLabels {
     # read as 'refuse' (Victor's review, #2482).
     if ($null -eq $obj.labels) { return $null }
     return ,([string[]]@($obj.labels | ForEach-Object { [string]$_.name }))
+}
+
+function ConvertFrom-GhIssueTaskMarkers {
+    <#
+        The Asana task GIDs the issue body's '<!-- asana-task: <gid> -->' markers name, out of `gh issue
+        view --json body` output (#5280), distinct and in order, or $null when the reply carries no body
+        field. An issue whose body names none is an EMPTY array, a real answer: it is not yet mirrored.
+        The marker pattern is Resolve-AsanaTaskRef's (asana-task-lib.ps1), with the GID bounded to 20
+        digits: the hook prints the GIDs, and an unbounded digit run in a body would reach stderr whole.
+    #>
+    param([string]$Json)
+    if (-not $Json) { return $null }
+    try { $obj = $Json | ConvertFrom-Json } catch { return $null }
+    if ($null -eq $obj -or -not ($obj.PSObject.Properties.Name -contains 'body')) { return $null }
+    $gids = @()
+    foreach ($m in [regex]::Matches([string]$obj.body, '<!--\s*asana-task:\s*([0-9]{1,20})\s*-->')) {
+        $g = $m.Groups[1].Value
+        if ($gids -notcontains $g) { $gids += $g }
+    }
+    return ,([string[]]$gids)
 }
