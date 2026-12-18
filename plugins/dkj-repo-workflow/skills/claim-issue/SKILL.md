@@ -61,7 +61,7 @@ The script:
   **who holds an issue without taking it**.
 - **`-SkipLabel`** -- the labels that park an issue with somebody else. On this route it defaults to
   `awaiting-info-client,awaiting-decision-dev,awaiting-decision-client,awaiting-review-dev,awaiting-review-client,awaiting-pull,awaiting-pull-external,awaiting-action-external,awaiting-action-dev,awaiting-release,awaiting-release-external,awaiting-recurrences-first,awaiting-recurrences` and the eleven
-  former names `awaiting-first-recurrence,awaiting-more-recurrences,awaiting-more-info,needs-info,needs-decision,awaiting-decision,awaiting-recurrence,record,dossier,awaiting-owner-act,awaiting-event`; passing it replaces that default (below).
+  former names `awaiting-first-recurrence,awaiting-more-recurrences,awaiting-more-info,needs-info,needs-decision,awaiting-decision,awaiting-recurrence,record,dossier,awaiting-owner-act,awaiting-event`, plus any label a repo adds through `Get-SweepSkipLabels` in `scripts/repo-config.ps1` (#5295); passing it replaces that default, those repo labels included (below).
 
 ## And a second claim, for a backlog worked by several machines (`-Tag`)
 

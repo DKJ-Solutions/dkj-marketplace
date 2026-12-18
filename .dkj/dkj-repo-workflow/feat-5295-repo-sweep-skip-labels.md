@@ -35,6 +35,7 @@ number at a time. Add an optional repo-config seam whose labels are ADDED to the
 
 - [x] `claim-issue.tests.ps1`: 849 passed, 0 failed (repo label on both routes, `robot` reads `skipped`, explicit `-SkipLabel` replaces, merge normalisation, `-Park` still refuses a non-`awaiting-*` name, config read once and before the default list)
 - [x] `script-contract.tests.ps1`: 461 pass, 0 fail (counts raised by the one new optional seam)
+- [x] review (taken over from the sweep by davekokbwj): Victor, Sebastian clean; Edith's two copy fixes applied (claim-issue SKILL.md names the seam, DEPLOY wording)
 
 ### DEPLOY: feat/5295-repo-sweep-skip-labels
 
