@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5269-pin-judged-on-fetched-trunk · 20261218-094041Z
+
+`update-plugins` step 2b now fast-forwards a store's trunk to origin before it judges the Asana
+workflows' scripts pin. Before, a trunk behind origin reported a pin move that origin had already
+merged, then failed with "the branch already exists, but it has no PR at all" and exited 1. If origin
+cannot be fetched, or the trunk is dirty or has diverged, the step now says so and writes nothing.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+An `-AllCheckouts` run no longer fails on a store whose pin already moved on origin.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins step 2b judges the scripts pin on a fetched, fast-forwarded trunk
+
+Plugins: dkj-repo-workflow
+
+[PR #5276](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5276)
+
+---
 
 ### DEPLOY: feat/5272-robot-send · 20261218-091252Z
 
