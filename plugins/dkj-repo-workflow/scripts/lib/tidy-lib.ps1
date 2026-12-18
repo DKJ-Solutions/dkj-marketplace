@@ -994,3 +994,36 @@ function Get-TidySummaryLine {
     if ($total -eq 0) { return "$Lane -- nothing found." }
     return "$Lane -- $Acted acted on, $Reported handed over, $Untouched left alone, of $total."
 }
+
+function Test-RecordSpellingDiffers {
+    <#
+    .SYNOPSIS
+        Whether an install record's projectPath is spelled differently from the folder a handover would
+        be run in, CASE INCLUDED (#5286).
+
+    .DESCRIPTION
+        `claude plugin uninstall --scope project|local` finds its record by comparing the directory it
+        runs in, and CLAUDE_PROJECT_DIR above that, to the record's projectPath CASE-SENSITIVELY, while
+        Windows itself treats `...\BWJ-Development\x` and `...\bwj-development\x` as one folder. So a lane
+        that judges "is this the current checkout?" case-insensitively -- correctly, for the question of
+        which folder it is -- handed over an uninstall that, run from the checkout as spelled on disk,
+        answered "not installed in project scope". Measured December 18, 2026, plugin 8.18.0.
+
+        Separators and a trailing separator are folded, because those were never the CLI's question;
+        case is kept, because it is. An empty side is reported as differing, so the caller prints the
+        run-from lines rather than staying silent.
+
+    .PARAMETER RecordPath
+        The record's projectPath, exactly as the install administration holds it.
+
+    .PARAMETER RootPath
+        The folder the handover would otherwise be run from.
+    #>
+    param(
+        [AllowEmptyString()][AllowNull()][string]$RecordPath,
+        [AllowEmptyString()][AllowNull()][string]$RootPath
+    )
+    if ([string]::IsNullOrEmpty($RecordPath) -or [string]::IsNullOrEmpty($RootPath)) { return $true }
+    $fold = { param($p) ([string]$p).Replace('/', '\').TrimEnd('\') }
+    return (& $fold $RecordPath) -cne (& $fold $RootPath)
+}

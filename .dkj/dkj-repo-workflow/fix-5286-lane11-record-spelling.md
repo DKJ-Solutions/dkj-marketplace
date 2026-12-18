@@ -20,21 +20,42 @@
 
 ### PLAN
 
+Inbound #5286: lane 11 judged "is this record this checkout?" case-insensitively, which is right for
+the folder, but `claude plugin uninstall` matches `projectPath` case-sensitively (and against
+`CLAUDE_PROJECT_DIR`). So a record spelled `BWJ-Development` for a checkout on disk as `bwj-development`
+got an uninstall that answered "not installed in project scope". The repair prints the run-from lines in
+the record's own spelling whenever that spelling differs, this checkout included.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Test-RecordSpellingDiffers` in `tidy-lib.ps1` (and its plugin mirror): a case-sensitive compare
+  with separators folded
+- [x] Lane 11 in `tidy-machine.ps1` (and its mirror) prints `cd <record spelling>` and the
+  `CLAUDE_PROJECT_DIR` line before the uninstall, whenever the spelling differs or the record is elsewhere
+- [x] The `tidy-machine` skill page names the rule
 
 ### TEST
 
+- [x] `tidy-lib.tests.ps1` section 6c: a case-only difference counts, separators are folded, another
+  folder and an empty side differ, and lane 11 asks the question (149 passed, 0 failed)
+
 ### DEPLOY: fix/5286-lane11-record-spelling
 
-**Score:**
+`tidy-machine`'s lane 11 now hands over a retired-name uninstall with a `cd` to the record's own spelling
+and the `CLAUDE_PROJECT_DIR` line to set alongside it, whenever that spelling differs from the checkout's,
+a case-only difference included (#5286). The CLI matches the record case-sensitively, so the line it
+printed before failed with "not installed in project scope" for a checkout spelled `bwj-development`
+on disk but `BWJ-Development` in the record.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The uninstall `tidy-machine` hands over for a retired plugin name now works the first time, even when
+the folder's capitals differ from how the record spells it.
+
+**Score:** 2
 
 #### Pull Request
 
 tidy-machine lane 11 hands over the run-from lines in the record's own spelling
-

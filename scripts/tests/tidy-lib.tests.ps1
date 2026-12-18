@@ -278,6 +278,17 @@ Assert-Equal 0 $rn.Count 'an id that is not exactly <plugin>@<marketplace> is ne
 # An empty input is the normal state on a clean machine and must not fail on the single-element unwrap.
 Assert-Equal 0 @(Get-RetiredNameInstallRecords).Count 'no records at all is silence, not an error'
 
+# --- 6c. The record's own spelling, case included (#5286) -----------------------------------------
+Write-Host '-- 6c. record spelling vs. the run-from folder --' -ForegroundColor Cyan
+
+# The CLI matches projectPath case-sensitively while Windows does not, so a case-only difference is a
+# difference here: the uninstall run from the on-disk spelling answered "not installed in project scope".
+Assert-True (Test-RecordSpellingDiffers -RecordPath 'C:\GitHub\BWJ-Development\x' -RootPath 'C:\GitHub\bwj-development\x') 'a case-only difference counts -- the CLI compares case-sensitively (#5286)'
+Assert-True (-not (Test-RecordSpellingDiffers -RecordPath 'C:\GitHub\x' -RootPath 'C:/GitHub/x/')) 'separators and a trailing separator are folded -- never the CLI''s question'
+Assert-True (Test-RecordSpellingDiffers -RecordPath 'C:\GitHub\x' -RootPath 'C:\GitHub\y') 'another folder differs'
+Assert-True (Test-RecordSpellingDiffers -RecordPath '' -RootPath 'C:\GitHub\x') 'an empty side differs, so the run-from lines are printed rather than omitted'
+Assert-True ((Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'scripts/maintenance/tidy-machine.ps1')) -match 'Test-RecordSpellingDiffers') 'lane 11 asks the spelling question before its uninstall handover'
+
 # --- 7. Scratch attribution -----------------------------------------------------------------------
 Write-Host '-- 7. scratch attribution --' -ForegroundColor Cyan
 

@@ -899,13 +899,30 @@ if ($runMachine) {
             $reportedTotal++
             Write-Item "$(Format-SuspectToken -Value ([string]$d.Id)) -> $(Get-DisplayPath $d.ProjectPath)" 'Yellow'
             Write-Item "    $($d.Reason)" 'DarkGray'
-            Write-PluginHandover -Prefix $d.Command -Plugin $d.Plugin -Marketplace $d.Marketplace -Scope $d.Scope
             $recResolved = Resolve-Path -LiteralPath $d.ProjectPath -ErrorAction SilentlyContinue
             $recKey = if ($recResolved) { $recResolved.Path.TrimEnd('\', '/') } else { ([string]$d.ProjectPath).TrimEnd('\', '/') }
-            if ($recKey -ine $rootKey) {
+            $isElsewhere = ($recKey -ine $rootKey)
+            if ($isElsewhere) {
                 $elsewhere++
                 Write-Item '    Run it FROM that checkout -- an uninstall is keyed on the directory it runs in, so from here it would not reach this record.' 'DarkGray'
             }
+            # THE RECORD'S OWN SPELLING, CASE INCLUDED (#5286). The folder question above is rightly
+            # case-insensitive, but the CLI matches projectPath case-sensitively -- against the directory
+            # it runs in and against CLAUDE_PROJECT_DIR, which a session sets to the checkout as spelled
+            # on disk. So whenever the spelling differs, the run-from lines go first, in the record's own.
+            if ($isElsewhere -or (Test-RecordSpellingDiffers -RecordPath ([string]$d.ProjectPath) -RootPath $rootKey)) {
+                if (-not $isElsewhere) {
+                    Write-Item '    This checkout, spelled differently from the record -- the uninstall matches the record''s spelling case-sensitively, so run it from that spelling.' 'DarkGray'
+                }
+                Write-PathHandover -Prefix 'cd' -Path ([string]$d.ProjectPath) -Placeholder '<that checkout>'
+                $projDir = Get-PasteableRef -Ref ([string]$d.ProjectPath) -Kind Path -Placeholder '<that checkout>'
+                if ($projDir.IsSafe) {
+                    Write-Item "    and set CLAUDE_PROJECT_DIR to that exact spelling for the command -- PowerShell: `$env:CLAUDE_PROJECT_DIR = '$([string]$d.ProjectPath)'  bash: export CLAUDE_PROJECT_DIR='$([string]$d.ProjectPath)'" 'DarkGray'
+                } else {
+                    Write-Item '    and set CLAUDE_PROJECT_DIR to the record''s exact spelling for the command (a session sets it to the checkout as spelled on disk).' 'DarkGray'
+                }
+            }
+            Write-PluginHandover -Prefix $d.Command -Plugin $d.Plugin -Marketplace $d.Marketplace -Scope $d.Scope
         }
         if ($elsewhere -gt 0) {
             Write-Item "  $elsewhere of these belong to another checkout on this machine. They are reported, not acted on: this run reads the machine-wide register and does not visit another repository." 'DarkGray'
