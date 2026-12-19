@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**12 / 17 minor entries** <!-- pending-tally -->
+**13 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5327-hub-question-asked-at-once · 20261219-165111Z
+
+An interactive `obsidian-issues-sweep` now asks the owner every question it parks, as a menu, in the
+same turn as its report. It records each answer as the dated decision line, takes the decision label off
+and carries out the decided issue in that same run. The question and its label still go into the issue
+first, so a *Not now* or an unanswered menu leaves it parked as before. Unattended runs (a Desktop task,
+a schedule) keep parking and reporting, and `obsidian-issues-sweep-decisions` now walks only what those
+left behind.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The owner no longer has to start a second skill to answer a question asked while they were present.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: an interactive obsidian-issues-sweep asks the owner's question at once
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5328](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5328)
+
+---
 
 ### DEPLOY: feat/5322-chapter-notes-drop-properties · 20261219-164256Z
 
