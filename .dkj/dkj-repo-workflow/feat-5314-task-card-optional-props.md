@@ -55,5 +55,3 @@ A hub's cards stop carrying the same fact twice, in a property and in the body.
 
 lifehub: a task card's processed box, short text, SMART and person properties optional
 
-Plugins: dkj-specialists-lifehub
-
