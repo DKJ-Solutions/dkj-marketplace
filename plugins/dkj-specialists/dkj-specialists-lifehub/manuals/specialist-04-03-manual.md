@@ -195,10 +195,12 @@ he decides where something belongs and keeps the whole navigable.
     look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
-    `Previous` carry no meaning, nor do `Parent` and `Children` outside a group page and its members
-    (the group alone carries `Children`, a member no `Parent`, #5322) or a thesis and the chapter it
-    concerns (below, #5234, #5250). **A chapter-layer page carries no `Area`, `Kind`, `Form`, `Summary`,
-    `Why`, `How`, `Parent`, `Links (strong)` or `Links (weak)`** (#5322, the owner's decision of 2026-12-19);
+    `Previous` carry no meaning, nor does `Parent` outside a thesis and the chapter it concerns (below,
+    #5234, #5250). **`Children` carries none in the owner's chapter layer** (#5330): a chapter's parts
+    are sections of its one page (below). Another folder of the hub (its machine or inspiration folder,
+    say) may keep a group page whose `Children` lists its members, the group alone carrying it and a
+    member no `Parent` (#5322). **A chapter-layer page carries no `Area`, `Kind`, `Form`, `Summary`,
+    `Why`, `How`, `Parent`, `Children`, `Links (strong)` or `Links (weak)`** (#5322, #5330, the owner's decisions of 2026-12-19);
     a link between chapters is a wikilink under *See also* (*Zie ook* in a Dutch hub). Other folders keep
     their own `Links` and `Summary`. **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. Its state is
@@ -250,12 +252,18 @@ he decides where something belongs and keeps the whole navigable.
     named *My <subject>* (`<owner's layer>/Self/My <Subject>`), each linking the other. No
     chapter name says what the owner wants, so **the wanting lives in the subject page's body and in the
     route `Tasks`** (below), never in its name, and never in a `Why` or `How` property (#5322). **A
-    chapter that grows past the hub's split
-    threshold becomes a hub page with separate member pages** (#5245): the hub page carries `Children`
-    and links its members; a member carries no `Parent` (#5322), only a link back in its body (a money
-    chapter over banking, the broker
-    account, expenses and taxes), and each member is named as a chapter of its own and stays below the
-    threshold. **But a part earns a page only where it passes the chapter-or-passage test** (#5235,
+    chapter that grows past the hub's split threshold keeps its parts as sections on its one page**
+    (#5330, the owner's decision of 2026-12-19, reversing the hub page with member pages of #5245): one
+    page per chapter, never a chapter spread over a hub page and member pages linked through `Children`.
+    Each part is a `##` section of the chapter page (a money chapter with sections on banking, the broker
+    account, expenses and taxes), its own headings one level down; every link to a part points at its
+    section (`[[<chapter>#<part>]]`), and the part's name stays as an alias on the chapter so search
+    still finds it. **A part with two parents goes into one of them**, and the other chapter links to
+    that section under its *See also*. **A page that belongs to the chapter but lives outside the chapter
+    layer stays a page** (a report or a product in the knowledge layer, or a page that is the value of a
+    select-like field) and is listed under the chapter's *See also*. Where member pages already exist,
+    Ian merges each into its chapter as a section, rewrites every link to it as a section link, and
+    leaves no dead link. **A part earns a chapter of its own only where it passes the chapter-or-passage test** (#5235,
     #5254): *would the owner's biography give the part a chapter of its own, or a passage in the chapter
     about the larger subject?* An incident, a part or a step of a subject is a section, not a page ("Restarts of the PC"
     is a section on the page about the PC, "Purchase of the server" one on the server page), and a name
