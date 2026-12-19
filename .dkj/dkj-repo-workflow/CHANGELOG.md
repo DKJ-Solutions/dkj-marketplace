@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**9 / 14 minor entries** <!-- pending-tally -->
+**10 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5318-task-title-imperative-sentence · 20261219-144223Z
+
+A life hub's task cards are now titled as an imperative that reads as a sentence (`Dien de BTW-aangifte
+Q4 2026 in`), not as an infinitive followed by a noun phrase (`Indienen BTW-aangifte Q4 2026`). The card's
+`**Opdracht:**` line takes the same form, and a recurring copy keeps the whole sentence.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+New task titles read as plain language instead of telegram style.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a task title is an imperative that reads as a grammatical sentence
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5321](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5321)
+
+---
 
 ### DEPLOY: feat/5317-log-note-folder-property · 20261219-142451Z
 
