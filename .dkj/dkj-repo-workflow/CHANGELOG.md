@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**15 / 20 minor entries** <!-- pending-tally -->
+**16 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5333-obsidian-mine-audit · 20261219-234054Z
+
+A life hub's own-life folder gets one owner for its chapter rules: the new `obsidian-mine-audit` skill
+checks a proposed name, a written page or the whole folder for the prefix, a date, a replaceable word,
+exactly one need, the page shape and contents, a Wiki link, and tension with colour. It reports, never
+writes, and never grants an exception: a page that cannot meet a rule goes to the owner as a decision.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A writer in the Mine folder can now check a chapter before calling it done, instead of the owner
+pointing out the same misses after the session reported the folder finished.
+
+**Score:** 3
+
+#### Pull Request
+
+A lifehub obsidian-mine-audit skill owns every rule of the Mine folder
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5334](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5334)
+
+---
 
 ### DEPLOY: feat/5330-chapter-parts-are-sections · 20261219-210512Z
 
