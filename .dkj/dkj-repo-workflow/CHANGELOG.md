@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**10 / 15 minor entries** <!-- pending-tally -->
+**11 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5324-check-links-see-also · 20261219-152745Z
+
+A life hub's vault check can now read a chapter page's links from its *See also* section: pass
+`-SeeAlsoFolder` with the chapter folder (and `-SeeAlsoHeading 'Zie ook'` in a Dutch hub), and a page
+linked there is no longer reported as an orphan, while a dead link under that heading is named. Without
+the flag nothing changes.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The orphan check stops flagging every chapter page once chapters lose their link properties.
+
+**Score:** 1
+
+#### Pull Request
+
+vault-check: check-links reads the See-also section of a chapter-layer page
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5326](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5326)
+
+---
 
 ### DEPLOY: feat/5318-task-title-imperative-sentence · 20261219-144223Z
 
