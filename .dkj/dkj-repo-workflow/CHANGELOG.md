@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**5 / 10 minor entries** <!-- pending-tally -->
+**6 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5310-task-card-no-colour · 20261219-110901Z
+
+A life-hub task card no longer carries a colour: no writer gives a card `Tension`, `Colour` or `Fulfilled`,
+because its deadline already sets the tension. `inbox-sync` drops its colour setting, and a goal placed on
+a quest's route no longer copies the page's colour. Calendar items keep `Colour` (`agenda-sync` is
+unchanged in behaviour), and subject pages keep `Tension` and `Colour`.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub's new task cards stop showing up as incomplete for a colour nobody needs to pick.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a task card carries no colour, its deadline sets the tension
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5315](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5315)
+
+---
 
 ### DEPLOY: feat/5309-finished-card-stays · 20261219-105454Z
 
