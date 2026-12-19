@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**3 / 8 minor entries** <!-- pending-tally -->
+**4 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5308-log-trail-heading-setting · 20261219-103634Z
+
+The heading above a note's log trail is now a hub setting: the lifehub writers (Ian and the skills that
+write Logbook entries) write the name the hub's Logbook schema file or settings give, `## Log` by default,
+instead of a fixed `## Log`. Readers accept that name plus the older `## Log`, `## Logbook` and
+`## Bewerkingsgeschiedenis`, and a writer that finds one of those in a note adds its line there rather than
+starting a second heading. A hub that names nothing keeps `## Log`.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub can rename its trail heading in its own settings without waiting for a plugin release, and a hub
+already on `## Logbook` no longer risks a plugin writer adding a second `## Log` heading beside it.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: the log-trail heading is a hub setting, ## Log by default
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5311](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5311)
+
+---
 
 ### DEPLOY: feat/5302-bwj-asana-sweep · 20261218-153531Z
 
