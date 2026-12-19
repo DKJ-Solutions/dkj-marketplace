@@ -64,7 +64,7 @@ completion date. The file name carries no date (#5008); where `<title>.md` alrea
 folder, the completion day goes at the end, `<title> YYYY-MM-DD.md`. In the moved file the card's `Date` becomes the
 event-datetime property (`Event date` by default): the completion date, with the task's time where it has one
 and the day alone where it has none. The received property (`Received at` by
-default) is set to the moment of the move, the location property (`Location` by default, where the log folder's notes have one) to the Logbook subfolder's value (#4990), and the card's own `Date`, `Time` and `Created` are dropped (#4988, Ian's manual).
+default) is set to the moment of the move, the location property (`Location` by default, where the log folder's notes have one) to the Logbook subfolder's value (#4990), or, where the schema declares a folder property, that property is rewritten first to the Logbook folder note's link and no location property is written (#5317, Ian's manual), and the card's own `Date`, `Time` and `Created` are dropped (#4988, Ian's manual).
 Every other field is kept, while the card's `Dossier` is moved into `About`. **The log note always
 names its subject in `About`** (required, never empty), here the card's dossier, so it never lands
 subject-less (#4980, #4986, *Every Update names its subject in `About`*, Ian's manual). **The moved note's `Type` is the schema's value for an action** (a finished task is always one; *Every Update carries a `Type`*, Ian's manual, #5197), set even where the card had none. **Where the store has a carrier
@@ -186,7 +186,7 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   step 3.4, into a grouping table's folder (#4803) or a placed store's archive folder (#4896), and a
   finding filed in the hub's Issues store. Under the flat shape the writes are the completion date, the
   swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location
-  property and the move to the log folder (#4947, #4988, #4990). Under `finished card: stays` the card
+  property and the move to the log folder (#4947, #4988, #4990, #5317). Under `finished card: stays` the card
   writes are the completion date, the processed box and its trail line alone, and the one added file is the closing log
   note (#5309). **No skill sets a done box** (#5309). **A subject page's `Tension` and
   `Colour` are never written** (#5257).

@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Inbound #5317: a consumer hub replaced the log notes' location text with a folder property (a link to
+the folder note, first key) in its log stores, task cards and subject pages. The writers read the
+store's schema and follow it; without a folder property, #4990 holds unchanged.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *Where the schema declares a folder property, it replaces the location property* after #4990, a task-card bullet, and the two #4990 mentions extended (folder notes keep `Parent`, #4860)
+- [x] Skills point to the rule: inbox-sweep, inbox-sync, log-mental-block, obsidian-issues-sweep, tasks-to-dossier, agenda, agenda-sync, task-phases
 
 ### TEST
 
+- [x] Diff read: every writer of the location property and every task-card writer in the lifehub plugin now names the folder-property alternative; no other plugin touched; `ship-pr` runs the gates
+
 ### DEPLOY: feat/5317-log-note-folder-property
 
-**Score:**
+A life hub whose store schema declares a folder property now gets it from every writer: a log note, a
+moved task and a new or copied task card carry a link to their folder's folder note as their first
+property, and no location text where the schema dropped it. A hub without a folder property sees no
+change.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A note stops naming its folder twice, once as text and once as a link.
+
+**Score:** 2
 
 #### Pull Request
 

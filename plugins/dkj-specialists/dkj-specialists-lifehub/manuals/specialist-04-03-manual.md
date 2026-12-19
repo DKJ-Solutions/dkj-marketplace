@@ -299,7 +299,7 @@ he decides where something belongs and keeps the whole navigable.
     that name is taken, #5008), and in the note the card's event-datetime property
     (`Event date`: the completion day, with the task's time where it has one, #4988) replacing
     its date, time and created properties, its received property (`Received at`) the moment of
-    the move, its location property (`Location`) the Logbook subfolder's value (#4990), with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
+    the move, its location property (`Location`) the Logbook subfolder's value (#4990), or the folder property's link where the schema declares one (#5317), with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
     Update names its subject in `About`*) and no line written on the story
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
     the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
@@ -1053,6 +1053,12 @@ he decides where something belongs and keeps the whole navigable.
   repeated the verb, and a skill that kept writing `Reminder` left cards that `vault-check` reports as
   outside the pick list. Events and Logbook entries keep their `Type`: a card moved into the
   Logbook takes the Logbook's action value there (*Every Update carries a `Type`*).
+- **A new task card writes the folder property first where the Tasks schema declares one** (#5317).
+  Whoever writes a card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `agenda-sync`, `log-mental-block`,
+  `task-phases`' yearly copy) reads the Tasks schema file, and where it declares a folder property
+  writes it as the card's first frontmatter key, a list with one wikilink to the folder note of the folder
+  the card lands in, by *Where the schema declares a folder property, it replaces the location property*.
+  Without one, nothing is written.
 - **A task card links a subject page where the hub requires it** (#5312). A hub may set
   `subject page required: yes` in its Tasks settings (optional; absent, a card's subject relation, `Dossier` by default (#5314), is filled as before).
   Under it, whoever places a task card (Ian, `inbox-sync`, `inbox-sweep`, any skill that makes a card) puts at least one **subject
@@ -1251,6 +1257,22 @@ he decides where something belongs and keeps the whole navigable.
     the same step. Why: a real property shows on the table and in a filter, where a `.base` formula of
     the same name only computed it from the path, and one table over the whole log folder then tells its
     rows apart.
+  - **Where the schema declares a folder property, it replaces the location property** (#5317, a consumer
+    hub's request of 2026-12-19, refining #4990). A writer reads the store's schema file (`_rules.md`
+    beside the store) for whether it declares a **folder property** (`Folder` by default; the schema may
+    name it otherwise) and whether it still declares a location property, the way the schema already decides
+    which other properties a note carries (#4656). Where it declares the folder property, the writer
+    writes it as the **first** frontmatter key: a list with **one wikilink to the folder note of the
+    nearest folder that is not a year folder**, so a note in `<Log>/Logbook/<year>/` links the `Logbook`
+    folder note. It writes **no** location property where the schema no longer declares one. A note moved
+    between folders, or into the log folder (*tasks-to-dossier*), gets its new folder's link in the same
+    step, as the location value does. Where the schema declares no folder property, #4990 holds unchanged.
+    The same applies to a new note in any other store whose schema declares it (a task card, a subject
+    page). A copy of an existing note keeps the property as it keeps its other fields, pointing at the
+    folder the copy lands in. **A folder note (a container) keeps `Parent`, never `Folder`** (#4860):
+    `Folder` is for a non-container note linking to the folder it belongs to. Why: a text property naming
+    the folder and a link to the folder note say the same thing; the link also shows the note in the graph
+    and lets a table group on it, and keeping both makes every writer fill two values that can drift.
   - **Opening a hub issue writes a Logbook note, and closing it writes another** (#4975, the owner's
     decisions of 2026-12-09 on #4966). Where the hub keeps both an Issues store and an updates store,
     whoever **opens** an issue (a session, `obsidian-issues-sweep`, an unattended routine filing a
@@ -1278,7 +1300,8 @@ he decides where something belongs and keeps the whole navigable.
   - **A transaction note in the log folder uses the same event-datetime property** (#4988, the owner's
     decision of 2026-12-09): a note written there by a bank import carries `Event date` (the day only,
     `"YYYY-MM-DD"`, as a bank gives no time) instead of a `Date` property of its own, and the location
-    property with the transactions subfolder's value (#4990). Why: one table over
+    property with the transactions subfolder's value (#4990), or the folder property where the schema
+    declares one (#5317). Why: one table over
     the whole log folder then shows one property for when each row happened, instead of two columns that
     are each half empty.
   - **Then the dossier's summary is refreshed** in the same step, and **a `Summary` is the back cover of
