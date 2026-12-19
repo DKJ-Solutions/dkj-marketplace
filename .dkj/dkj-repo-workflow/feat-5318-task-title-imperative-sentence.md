@@ -20,19 +20,31 @@
 
 ### PLAN
 
+Inbound #5318, as revised in its same-day comment: the consumer's owner moved from the infinitive to the
+imperative, read as a grammatical sentence, for the title and the `**Opdracht:**` line.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual, task-card title rule: imperative, grammatical sentence, separable particle at the end, examples swapped; the `**Opdracht:**` line takes the same form
+- [x] inbox-sync title bullet and task-phases copy step follow (the copy keeps the whole sentence)
 
 ### TEST
 
+- [x] No mention of the infinitive form left in the plugins besides the rule's own Why; `ship-pr` runs the gates
+
 ### DEPLOY: feat/5318-task-title-imperative-sentence
 
-**Score:**
+A life hub's task cards are now titled as an imperative that reads as a sentence (`Dien de BTW-aangifte
+Q4 2026 in`), not as an infinitive followed by a noun phrase (`Indienen BTW-aangifte Q4 2026`). The card's
+`**Opdracht:**` line takes the same form, and a recurring copy keeps the whole sentence.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+New task titles read as plain language instead of telegram style.
+
+**Score:** 2
 
 #### Pull Request
 

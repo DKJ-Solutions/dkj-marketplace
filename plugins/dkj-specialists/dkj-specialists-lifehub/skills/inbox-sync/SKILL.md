@@ -84,9 +84,10 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
 
 1. **A card with that Mail ID exists**: do nothing, whatever its state.
 2. **Otherwise create one card**:
-   - its **title** is the action, in the language the settings name, **starting with the verb as an
-     infinitive** (`Indienen BTW-aangifte Q4 2026`, never the mail's subject as a noun; *A task card's
-     title and first body line are the instruction*, Ian's manual, #5225);
+   - its **title** is the action, in the language the settings name, **an imperative that starts with
+     the verb and reads as a grammatical sentence** (`Dien de BTW-aangifte Q4 2026 in`, never the mail's
+     subject as a noun; *A task card's title and first body line are the instruction*, Ian's manual,
+     #5225, #5318);
    - its **short text property** holds one line: what the owner has to do, or the one fact needed to do
      it (#4497). **Without that property** (#5314) the one line goes in the body directly below the
      `**Opdracht:**` line; a person is a wikilink in the body where the store has no person property;

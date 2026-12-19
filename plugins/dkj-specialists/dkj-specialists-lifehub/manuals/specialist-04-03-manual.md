@@ -1030,12 +1030,17 @@ he decides where something belongs and keeps the whole navigable.
 - **A task card's title and first body line are the instruction, not a subject description** (#5225).
   Whoever writes a card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `task-phases`' yearly copy) writes
   it as an order to the owner, not as a dossier entry:
-  1. **The title starts with the verb, as an infinitive**, and says what exactly to do: `Indienen
-     BTW-aangifte Q4 2026`, not `BTW-aangifte Q4 2026 indienen`, and never the bare noun `BTW-aangifte
-     Q4 2026`. Every row of the task list then begins with what to do. A recurring card keeps its period
-     (month, quarter, year) in the title after the verb, and `task-phases`' yearly copy keeps the
-     verb-first title and moves only the year.
-  2. **The body opens with one line `**Opdracht:**`** (in the hub's language): what to do precisely,
+  1. **The title is an imperative that starts with the verb and reads as a grammatical sentence** in the
+     hub's language (#5318, refining #5225), and says what exactly to do: `Dien de BTW-aangifte Q4 2026
+     in`, `Zoek naar gedeelde interesses`; not `BTW-aangifte Q4 2026 indienen`, never the bare noun
+     `BTW-aangifte Q4 2026`, and not the telegram style `Indienen BTW-aangifte Q4 2026` that drops the
+     articles and prepositions the sentence needs. A separable verb puts its particle at the end (`Dien
+     … in`, `Richt de NAS in`). Every row of the task list then begins with what to do. A recurring card
+     keeps its period (month, quarter, year) in the title, and `task-phases`' yearly copy keeps the whole
+     sentence and moves only the period. Why the imperative: measured in a consumer hub, the infinitive
+     with the rest as a noun phrase gave titles that were not Dutch, and some stopped parsing at all.
+  2. **The body opens with one line `**Opdracht:**`** (in the hub's language), in the same imperative
+     form as the title (#5318): what to do precisely,
      taken from the SMART S answer, or from the title where S is empty, followed by when it is done
      (`Klaar als …`, from the SMART M answer or a source's "done when"). Where neither M nor a source
      says when it is done, the line names the instruction alone: the done-condition is the owner's or a
