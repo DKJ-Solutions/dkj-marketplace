@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**7 / 12 minor entries** <!-- pending-tally -->
+**8 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5314-task-card-optional-props · 20261219-140102Z
+
+A life hub can now drop a task card's processed box, short text, SMART and person properties, where the
+card's body already holds the same facts. Without the processed box, a finished card counts as processed
+once its closing log note exists; without short text or SMART, the one line and the recurring copy's
+assignment come from the body's `**Opdracht:**` line; a person becomes a link in the body. The subject
+relation may carry another name than `Dossier`. A hub that keeps these properties sees no change.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub's cards stop carrying the same fact twice, in a property and in the body.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a task card's processed box, short text, SMART and person properties optional
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5319](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5319)
+
+---
 
 ### DEPLOY: feat/5312-card-links-subject-page · 20261219-112441Z
 
