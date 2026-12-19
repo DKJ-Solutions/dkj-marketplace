@@ -239,6 +239,32 @@ try {
     Assert-Equal 'folder-note-class-missing: Home/Bare/Bare | folder-note-class-missing: Home/Listed/Listed | folder-note-class-missing: Home/Other/Other' (Get-Found $r 'folder-note-class-missing') 'a folder note lacking the class in cssclasses is named (inline, list and case-insensitive forms pass; another property holding the value does not count); a row and a dot-folder are no folder notes'
     Assert-Equal $true ((@($r.Lines)[-1]) -like '*, 6 folder note(s), 3 without the class') 'the summary counts folder notes and the ones without the class'
     Assert-Equal $before (Get-Snapshot $v) 'the folder-note-class check changes nothing'
+    # The See-also section stands in for the strong property in a chapter folder (#5324).
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Mine/Linked.md' "# Linked`n## See also`n- [[Mine/Target]]`n`n## Other`n"
+    Write-Note $v 'Mine/Target.md' "# Target`n"
+    Write-Note $v 'Mine/Lonely.md' "# Lonely`n## See also`n`n## Notes`n[[Mine/Target]] only outside the section`n"
+    Write-Note $v 'Mine/Deep.md' "# Deep`n### See also`n[[Mine/Target]] and [[Mine/Gone]]`n#### Sub`n[[Mine/Sub]]`n### Next`n[[Mine/Nope]]`n"
+    Write-Note $v 'Mine/Sub.md' "# Sub`n"
+    Write-Note $v 'Mine/Fence.md' "# Fence`n## See also`n```````n# not a heading`n```````n[[Mine/Target]]`n"
+    Write-Note $v 'Mine/Zie.md' "# Zie`n## Zie ook`n[[Mine/Target]]`n"
+    Write-Note $v 'Other/Props.md' "---`nSterke links: `"[[Mine/Target]]`"`n---`n"
+    Write-Note $v 'Other/Bare.md' "# Bare`n## See also`n[[Mine/Target]]`n"
+    $before = Get-Snapshot $v
+
+    $r = Invoke-Checker @('-VaultRoot', $v)
+    Assert-Equal 'orphan: Mine/Deep | orphan: Mine/Fence | orphan: Mine/Linked | orphan: Mine/Lonely | orphan: Mine/Sub | orphan: Mine/Zie | orphan: Other/Bare' (Get-Found $r 'orphan') 'without -SeeAlsoFolder a See-also section counts for nothing: only the property link in Other/Props makes Target a non-orphan (baseline)'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-SeeAlsoFolder', 'Mine')
+    Assert-Equal 0 $r.Code 'the see-also check exits 0 with findings'
+    Assert-Equal 'orphan: Mine/Lonely | orphan: Mine/Zie | orphan: Other/Bare' (Get-Found $r 'orphan') 'a chapter note linked only under See also is no orphan, in or out; one with no See-also link is; a note outside the folder is still judged by its properties; a link below a deeper heading counts, one under the next same-level heading and a link outside the section do not'
+    Assert-Equal 'dead: Mine/Deep -> [[Mine/Gone]] (See also)' (Get-Found $r 'dead') 'a dead target under See also is reported with the heading; one under the next heading is not read; the heading inside a fence did not end the section'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-SeeAlsoFolder', 'Mine', '-SeeAlsoHeading', 'Zie ook')
+    Assert-Equal 'orphan: Mine/Deep | orphan: Mine/Fence | orphan: Mine/Linked | orphan: Mine/Lonely | orphan: Mine/Sub | orphan: Other/Bare' (Get-Found $r 'orphan') 'a custom heading (Zie ook) is the one read; the default one no longer is'
+    Assert-Equal $before (Get-Snapshot $v) 'the see-also check changes nothing'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-SeeAlsoFolder', 'Nope')
+    Assert-Equal 1 $r.Code 'a see-also folder missing from the vault is refused'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-SeeAlsoFolder', 'Mine', '-SeeAlsoHeading', ' ')
+    Assert-Equal 1 $r.Code 'an empty -SeeAlsoHeading is refused'
 }
 finally {
     foreach ($m in $made) { if (Test-Path -LiteralPath $m) { Remove-Item -LiteralPath $m -Recurse -Force } }

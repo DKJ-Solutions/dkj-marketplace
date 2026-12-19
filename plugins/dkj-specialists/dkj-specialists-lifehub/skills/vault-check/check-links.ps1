@@ -28,7 +28,17 @@
         -NodeFolder folders (the whole vault when none is named), never a database's _rules.md, and
         never a named node folder's own folder note (<folder>/<folder>.md, #4818). A
         strong link counts only when it resolves, and a strong link into a node may come from any
-        note in the vault. A link from a note to itself does not count.
+        note in the vault. A link from a note to itself does not count. With -SeeAlsoFolder (#5324),
+        a node under that folder has no strong property: its strong links are the wikilinks in its
+        body under the -SeeAlsoHeading heading, and those count here, in or out, the same way.
+
+      - The See-also section (#5324), only with -SeeAlsoFolder. A page in a chapter layer carries no link
+        properties; its links to other chapters are wikilinks in the body under a heading (-SeeAlsoHeading,
+        'See also' by default, any level). The section runs until the next heading of the same or a
+        higher level; fenced code is skipped. For a note under a -SeeAlsoFolder folder these links
+        stand in for the -StrongProperty ones: they are checked for a dead target (reported as
+        '(<heading>)') and count for the orphan check. The weak property is read as everywhere else.
+        Notes outside those folders are judged by their properties exactly as before.
 
       - endpoint-view / endpoint-snippet-missing / endpoint-snippet-stale (#4955), only with
         -FlatRoot, for a hub that declares the flat, question-driven shape. An endpoint folder is a
@@ -82,6 +92,16 @@
 .PARAMETER AllLinks
     Also check every wikilink in the body for a dead target, not only the two link properties.
 
+.PARAMETER SeeAlsoFolder
+    Vault-relative folder(s) whose notes carry their strong links as wikilinks under a heading in the
+    body instead of in -StrongProperty, comma-separated (#5324): a life hub's chapter layer, the
+    owner's own folder named in the hub's settings. Empty (the default) leaves every note judged by
+    its properties.
+
+.PARAMETER SeeAlsoHeading
+    The heading whose section holds those links, any heading level, compared case-insensitively.
+    Default 'See also'; a Dutch hub passes 'Zie ook'. Needs -SeeAlsoFolder to have an effect.
+
 .PARAMETER FlatRoot
     Vault-relative root folder(s) of the flat, question-driven shape, comma-separated. Pass it only
     where the hub's settings declare 'hub shape: flat'; it turns on the endpoint-folder checks.
@@ -127,7 +147,9 @@ param(
     [string]$AboutProperty = 'About',
     [string]$RetiredProperty = 'Dossier,Issue,Person',
     [string]$IssuesFolder = '',
-    [string]$FolderNoteClass = ''
+    [string]$FolderNoteClass = '',
+    [string]$SeeAlsoFolder = '',
+    [string]$SeeAlsoHeading = 'See also'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -162,6 +184,13 @@ foreach ($lf in $logbookFolders) {
     if ([System.IO.Path]::IsPathRooted($lf) -or ($lf -split '/') -contains '..') { Stop-Refused "logbook folder is not vault-relative: $lf" }
     if (-not (Test-Path -LiteralPath (Join-Path $root $lf) -PathType Container)) { Stop-Refused "logbook folder does not exist in the vault: $lf" }
 }
+$seeAlsoFolders = @($SeeAlsoFolder -split ',' | ForEach-Object { ConvertTo-VaultRel $_ } | Where-Object { $_ -ne '' })
+foreach ($sf in $seeAlsoFolders) {
+    if ([System.IO.Path]::IsPathRooted($sf) -or ($sf -split '/') -contains '..') { Stop-Refused "see-also folder is not vault-relative: $sf" }
+    if (-not (Test-Path -LiteralPath (Join-Path $root $sf) -PathType Container)) { Stop-Refused "see-also folder does not exist in the vault: $sf" }
+}
+$seeHeading = $SeeAlsoHeading.Trim()
+if ($seeAlsoFolders.Count -gt 0 -and $seeHeading -eq '') { Stop-Refused '-SeeAlsoHeading is empty: the See-also links sit under a named heading' }
 $issuesRel = ConvertTo-VaultRel $IssuesFolder
 if ($issuesRel -ne '') {
     if ([System.IO.Path]::IsPathRooted($issuesRel) -or ($issuesRel -split '/') -contains '..') { Stop-Refused "issues folder is not vault-relative: $issuesRel" }
@@ -280,6 +309,32 @@ function Get-PropertyLinks {
     return , $targets
 }
 
+function Get-SectionLinks {
+    # Every [[...]] target in the body section under a heading named $Heading (any level): the section
+    # runs until the next heading of the same or a higher level. Fenced code is skipped first, so a
+    # '#' line in a sample is no heading.
+    param([string]$Body, [string]$Heading)
+    $targets = @()
+    $level = 0
+    foreach ($line in @($fenceRx.Replace($Body, '') -split "`r?`n")) {
+        if ($line -match '^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$') {
+            $l = $Matches[1].Length
+            if ($level -gt 0 -and $l -le $level) { $level = 0 }
+            if ($level -eq 0 -and $Matches[2].Trim() -ieq $Heading) { $level = $l }
+            continue
+        }
+        if ($level -eq 0) { continue }
+        foreach ($m in $linkRx.Matches($line)) { $targets += Get-LinkTarget $m }
+    }
+    return , $targets
+}
+
+function Test-InSeeAlso {
+    param($File)
+    foreach ($sf in $seeAlsoFolders) { if ($File.Lower.StartsWith($sf.ToLowerInvariant() + '/')) { return $true } }
+    return $false
+}
+
 function Test-IsNode {
     param($File)
     if ((Split-Path -Leaf $File.Rel) -ieq '_rules.md') { return $false }
@@ -310,13 +365,17 @@ $fenceRx = New-Object System.Text.RegularExpressions.Regex('(?ms)^\s*(```|~~~).*
 foreach ($n in $notes) {
     $note = Split-Note ([System.IO.File]::ReadAllText($n.Full))
     $checked = @{}
+    $inSeeAlso = Test-InSeeAlso $n
     foreach ($prop in @(@{ Key = $StrongProperty; Strong = $true }, @{ Key = $WeakProperty; Strong = $false })) {
-        foreach ($t in (Get-PropertyLinks $note.Front $prop.Key)) {
+        $fromSection = $prop.Strong -and $inSeeAlso
+        $propLinks = if ($fromSection) { Get-SectionLinks $note.Body $seeHeading } else { Get-PropertyLinks $note.Front $prop.Key }
+        $propLabel = if ($fromSection) { $seeHeading } else { $prop.Key }
+        foreach ($t in $propLinks) {
             if ($prop.Strong) { $strongCount++ } else { $weakCount++ }
             $checked[$t] = $true
             $hit = Get-Resolved $t
             if ($null -eq $hit) {
-                $dead.Add([pscustomobject]@{ From = $n.Rel; Target = $t; Where = $prop.Key })
+                $dead.Add([pscustomobject]@{ From = $n.Rel; Target = $t; Where = $propLabel })
                 continue
             }
             if ($prop.Strong -and $hit -ne $n.Rel -and $hit.ToLowerInvariant().EndsWith('.md')) {

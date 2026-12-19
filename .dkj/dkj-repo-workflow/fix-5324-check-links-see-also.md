@@ -20,21 +20,35 @@
 
 ### PLAN
 
+#5324: since #5322 a chapter-layer page links other chapters under *See also*, not in link properties,
+so `check-links.ps1` would call every one an orphan. Give it a folder whose strong links come from that
+section.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-links.ps1`: `-SeeAlsoFolder` and `-SeeAlsoHeading` (default `See also`); for a note in that folder the strong links are the wikilinks under the heading (any level, until the next heading of the same or higher level, fenced code skipped), counted for orphans and dead links; the weak property is still read
+- [x] `vault-check/SKILL.md`: usage line and the orphan and dead-link descriptions
 
 ### TEST
 
+- [x] `scripts/tests/vault-check.tests.ps1`: a new block covers the baseline without the flag, the section counting in and out, an empty section, a deeper subheading, the next heading ending it, a fenced `#` line, a dead target, a note outside the folder, the `Zie ook` heading and both refusals -- 63 passed, 0 failed
+
 ### DEPLOY: fix/5324-check-links-see-also
 
-**Score:**
+A life hub's vault check can now read a chapter page's links from its *See also* section: pass
+`-SeeAlsoFolder` with the chapter folder (and `-SeeAlsoHeading 'Zie ook'` in a Dutch hub), and a page
+linked there is no longer reported as an orphan, while a dead link under that heading is named. Without
+the flag nothing changes.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+The orphan check stops flagging every chapter page once chapters lose their link properties.
+
+**Score:** 1
 
 #### Pull Request
 
-vault-check: check-links reads See also links in the chapter layer
+vault-check: check-links reads the See-also section of a chapter-layer page
 
