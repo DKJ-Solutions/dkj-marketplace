@@ -68,10 +68,10 @@ role places it.
     earlier round stays in the page's history section, so a reopened quest keeps its first outcome.
   - **The route's order is the order of the page's `Tasks` list.** The first goal not yet done is the
     next one; no `Order`, no dates.
-  - **A goal placed on the route copies the page's colour** (#5206). Where the hub's settings name a
-    colour property (`Colour`, say), every plans note carries it, and a task card added to the page's
-    `Tasks` takes the page's `Colour`. Quinn never invents a colour: a page without one leaves its goals
-    empty for the owner to pick (*Every plans note carries its story's colour*, Ian's manual).
+  - **A goal placed on the route carries no colour** (#5310, replacing the copied colour of #5206). A
+    goal is a task card, and a task card has no `Tension`, `Colour` or `Fulfilled`: its deadline sets the
+    tension. The page keeps its own `Tension` and `Colour` (*Every calendar item carries its story's
+    colour*, Ian's manual).
   - **A goal's note opens with "Done when:" and one measurable sentence**, and its 15-30 minute steps are
     a checklist under an `Objectives` heading in the card.
   - **The quest is done when every goal is done**, which in this shape means moved to the log as a

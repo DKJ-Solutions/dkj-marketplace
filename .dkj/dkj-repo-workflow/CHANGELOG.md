@@ -2,7 +2,61 @@
 
 ## [Unreleased]
 
-**4 / 9 minor entries** <!-- pending-tally -->
+**6 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5310-task-card-no-colour · 20261219-110901Z
+
+A life-hub task card no longer carries a colour: no writer gives a card `Tension`, `Colour` or `Fulfilled`,
+because its deadline already sets the tension. `inbox-sync` drops its colour setting, and a goal placed on
+a quest's route no longer copies the page's colour. Calendar items keep `Colour` (`agenda-sync` is
+unchanged in behaviour), and subject pages keep `Tension` and `Colour`.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub's new task cards stop showing up as incomplete for a colour nobody needs to pick.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a task card carries no colour, its deadline sets the tension
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5315](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5315)
+
+---
+
+### DEPLOY: feat/5309-finished-card-stays · 20261219-105454Z
+
+A flat-shape life hub can now keep a finished task card where it is: with the new optional setting
+`finished card: stays`, a card is open or closed like a hub issue instead of being moved to the log folder.
+`tasks-to-dossier` writes the card's completion date and processed box, and a separate *Task closed* log
+linking the card and its dossier. `someday-round` closes a card in place. `task-phases` leaves a closed
+card's phase alone and makes no second copy. `inbox-sync` and `inbox-sweep` find a mail's card among
+closed cards too. No skill ever sets the done box: only the owner ticks a task off. A hub without the
+setting keeps today's move.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub that tracks its tasks like issues keeps a closed card where it is, with its own fields and its
+log trail intact, so the card's history stays in one place instead of being converted into a log note.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: under the flat shape a finished task card can stay in Tasks, open or closed like an issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5313](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5313)
+
+---
 
 ### DEPLOY: feat/5308-log-trail-heading-setting · 20261219-103634Z
 

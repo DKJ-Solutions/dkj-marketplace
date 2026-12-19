@@ -47,6 +47,9 @@ first, then Notion) and read it before anything else. It names:
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
   declare the flat, question-driven shape*, [Ian's manual](../../manuals/specialist-04-03-manual.md)); absent
   is the container tree, and the steps below read as written;
+- under the flat shape, optionally **`finished card: stays`** (#5309, *Under the flat shape a hub may let
+  a finished card stay*, Ian's manual): a closed card stays in the Tasks folder; absent, the steps below
+  read as written;
 - the **language** the report is written in.
 
 **No settings found, or no access to the store they name (no Notion connector, or a vault folder that
@@ -63,6 +66,10 @@ is not there): stop and say so in one line.** Never guess a database or a folder
   file counts as a card **only if it carries the done-property**. Any other file in the Tasks folder
   (calendar rows copied there as tasks, say) is skipped, never given a phase, and there is no placement
   beside a dossier and no archive folder to read.
+
+**Under `finished card: stays`** (#5309) a card is **closed**, never open, when its completion date is
+filled, whether its done box is on (done) or off (closed without being done, by `someday-round`). A closed card
+keeps its phase: **step 2 never changes the phase of a closed card**. **No skill sets a done box** (#5309).
 
 Today is the owner's local date.
 
@@ -112,7 +119,10 @@ this step has made its copy.
 
 1. **Check that the copy does not exist yet**: an open card with the copy's title (step 2) and the same
    recurrence (the yearly box on, or the same recurrence value), or any card with the copy's title and
-   the new deadline. If either exists, do nothing.
+   the new deadline. If either exists, do nothing. **Under `finished card: stays`** (#5309) the closed
+   original stays in the Tasks folder with its title and deadline, so it never counts as the open card
+   of this check, and **a card whose processed box is on gets no copy**: its copy was made already, and a
+   run that finds the box on makes none.
 2. **Create the copy**: the same title, verb first as the original has it, with a year in it moved to
    the new deadline's year and nothing else changed (*A task card's title and first body line are the
    instruction*, Ian's manual, #5225). **Where the settings name period tokens (step 0, #5236), a token

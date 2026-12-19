@@ -73,7 +73,7 @@ Notion) and read it before anything else. It names:
   and day, because the birth year is often unknown and a date property always needs one. **Where it is
   named, a birthday lives on the profile and not in the Agenda** (step 2). **Absent, a birthday stays an
   Agenda row** and the steps below read as written;
-- optionally, a **colour property** (#5206): the core field of every plans note that holds its story's
+- optionally, a **colour property** (#5206): the core field of every calendar item that holds its story's
   open colour (`Colour`, say), a list of links to the colour-model notes. **Absent, no colour is
   written.**
 - optionally, **to-do in Tasks** (#5208): a line saying a reminder to act goes to the Tasks store, not
@@ -214,7 +214,7 @@ skill reads the property next to the rows, so nothing is lost.
 - **The colour property** on creation, where the settings name one (step 0, #5206): **an empty list**
   (`Colour: []`), so the row shows up as incomplete until the owner picks its colour. **A birthday gets
   none**: it recurs every year and opens no colour that asks for a reaction. **The sync never invents a
-  colour**: the owner picks it (*Every plans note carries its story's colour*, Ian's manual).
+  colour**: the owner picks it (*Every calendar item carries its story's colour*, Ian's manual).
 - **No `Dossier` for a hidden reminder** (#5258): a row marked hidden (`Hidden: true`, a recurring nudge)
   keeps `Dossier` empty, and the sync creates **no subject page** for it; its explanation lives in the
   row's own body (*A hidden recurring reminder needs no `Dossier`*, Ian's manual).
