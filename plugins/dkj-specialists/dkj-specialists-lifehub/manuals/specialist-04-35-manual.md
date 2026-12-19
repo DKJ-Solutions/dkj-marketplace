@@ -56,10 +56,10 @@ role places it.
   does keep. **Which variant applies is read from the declared shape, never guessed from the folders.**
   In the flat variant:
   - **A quest is the state of its subject page, never a note of its own** (#5257, the owner's decision
-    of 2026-12-17, replacing the quest note of #5057 and #5204). The subject page is named like a
-    chapter of the owner's biography (*A subject page is named like a chapter of the owner's biography*,
-    Ian's manual, #5245, #5256), its name carrying the lasting stake and never the current tension
-    (#5323), and the quest lives on it: **the route `Tasks`** (the wanting is in the page's body and the
+    of 2026-12-17, replacing the quest note of #5057 and #5204). The subject page is a chapter, and
+    its name, shape, tension and colour follow the rules the
+    [`obsidian-mine-audit`](../skills/obsidian-mine-audit/SKILL.md) skill owns (#5333), which Quinn's
+    design is checked against before Ian places it; the quest lives on it: **the route `Tasks`** (the wanting is in the page's body and the
     tasks, with no `Why` or `How` property, #5322), its intensity in **`Tension`** and its colour in **`Colour`** (*A quest is the state of its
     subject page*, Ian's manual). Its **goals** (the assignments above) are task cards on that route; a
     card's `Dossier` links the subject page. Quinn designs no folder, note or story kind for a quest.
