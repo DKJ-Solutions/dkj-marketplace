@@ -327,14 +327,17 @@ he decides where something belongs and keeps the whole navigable.
     No note is created in a quests folder. Where the hub still keeps one, its notes are merged into
     their subject pages (the merge above), and the hub's own schema says what remains of the folder.
     The property names are the hub's own, read from its settings and schemas where they differ.
-  - **Every plans note carries its story's colour** (#5206, the owner's decision of 2026-12-16). Where
-    the hub's settings name a colour property (`Colour`, say: one or two of the open colours of the
-    colour model, a list of links to the colour-model notes), it is a core property of **every** note on
-    the plans side, task and calendar item alike. It is named `Colour` rather than `Tension` so that
-    `Tension` means one thing everywhere: the subject page's scale (#5257). **The owner picks the
-    colour.** A task card placed on a quest's route (the subject page's `Tasks`) copies that page's
-    `Colour`; any other new plans note gets an empty list and shows up as incomplete until the owner
-    picks one. **A birthday carries none**: it recurs every year and opens no colour that asks for a
+  - **Every calendar item carries its story's colour** (#5206, the owner's decision of 2026-12-16,
+    narrowed to calendar items by #5310). Where the hub's settings name a colour property (`Colour`,
+    say: one or two of the open colours of the colour model, a list of links to the colour-model notes),
+    it is a core property of every calendar item on the plans side. It is named `Colour` rather than
+    `Tension` so that `Tension` means one thing everywhere: the subject page's scale (#5257). **The owner
+    picks the colour**: a new calendar item gets an empty list and shows up as incomplete until the owner
+    picks one. **A task card carries no colour** (#5310, the owner's decision of 2026-12-19): no
+    `Tension`, no `Colour` and no `Fulfilled`, because its deadline already sets the tension and its
+    phase shows it; a writer that creates or copies a card writes none of the three. A subject page keeps
+    `Tension` and `Colour` (#5257), since a subject is never really finished and its tension can rise and
+    fall. **A birthday carries none**: it recurs every year and opens no colour that asks for a
     reaction, so the incomplete view does not ask for it there. **A writer never invents a colour.**
   - **A hidden recurring reminder needs no `Dossier`** (#5258, the owner's decision of 2026-12-17).
     Where the hub asks every plans note for a subject page or a person, a calendar item marked hidden

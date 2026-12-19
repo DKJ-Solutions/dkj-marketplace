@@ -35,7 +35,7 @@ Calendar items keep `Colour`, and subject pages keep `Tension` and `Colour` (#52
 ### TEST
 
 - [x] no pointer left to the old rule title, and no writer told to give a task card a colour (grep over `plugins/dkj-specialists`)
-- [ ] review: Edith, Sebastian on the diff
+- [x] review: Edith and Sebastian clean; no stale pointer or contradiction, and Edith's optional notes need no change
 
 ### DEPLOY: feat/5310-task-card-no-colour
 
