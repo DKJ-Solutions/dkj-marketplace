@@ -207,45 +207,27 @@ he decides where something belongs and keeps the whole navigable.
     its **`Tension`** (below, #5257), which is a scale and not a status field: a wait is recorded on
     the task that waits, and a page about something finished is written in the past tense rather than
     flagged. **A subject page is named like a
-    chapter of the owner's biography, in the first person** (#5245, #5256, replacing the lemma rule of
-    #5057): always *My <topic>* in the hub's language (*Mijn <topic>* in a Dutch hub: *My drive*, *My
-    money*, *My apps*), with no *<Owner> as ...* or *<Owner> and ...* variant. A relation with a person
-    is *My relationship with <name>*, a family-in-law page *My in-laws*. The owner reads and searches the
-    hub as themselves, so the name reads as their own chapter, and the prefix tells at a glance that the
-    page lives in the owner's layer. **The layer's folder name is the hub's** (`Subjects` in older hubs,
-    `Mine` in the hub that filed #5256): read it from the hub's settings or rules, never from this
-    manual. A bare name is the lemma of something that also exists without the owner and belongs in the knowledge layer (below, #5235,
-    #5241), while a subject page answers "what is the owner's relation to this, and what is the story
-    behind it?", and the file name tells which layer a note lives in. No article after *My*, no verb
-    and no sentence (*My suit*, never "Looking for a suit"). The report
-    folder keeps its own naming rule. **A chapter's name carries its lasting stake, not the bare
-    subject** (#5323, the owner's decision of 2026-12-19): inside the *My <topic>* form, the noun says
-    what the owner can win or lose with this subject, or the uncertainty it carries (a competition, a
-    bet, a grip, a chance), so the list shows why a chapter matters; a bare subject reads like an
-    encyclopedia lemma, and the stake sits in the noun so the name never becomes a book title. **How
-    hard the subject plays right now stays out of the name**: that is `Tension` (below), which rises and
-    falls while the stake stays, so no "expiring", "cancellation" or "choice for <year>". The test: does
-    the name still hold in five years, when the subject is at rest? **A chapter name carries no date** (#5233): no year, month or
-    period (*My own server*, never "My own server 2026" or "Plugin updates of August"). A
-    date makes the page read like a plan or a dated episode, and dated work already lives on the plans
-    side; the subject outlives any one year, so what happened in a given year goes in the page's history
-    section as running story, with the date in the text. Notes in the log and on the plans side are not
-    covered: a log entry or a task may carry a date in its title. **A title-style name, saying what
+    chapter of the owner's biography, in the first person** (#5245, #5256): **every rule of a chapter's
+    name, shape, Wiki link, tension and colour is owned by the
+    [`obsidian-mine-audit`](../skills/obsidian-mine-audit/SKILL.md) skill** (#5333), and this manual
+    does not restate them. Every writer in the owner's layer runs it before a write (`-Name` for the
+    proposed name, `-Path` for the written page) and fixes its findings before calling the page done;
+    Ian runs it over the folder on request. The skill never grants an exception: a page that cannot meet
+    a rule goes to the owner as a decision. **The layer's folder name is the hub's** (`Subjects` in older
+    hubs, `Mine` in the hub that filed #5256): read it from the hub's settings or rules, never from this
+    manual. A bare name is the lemma of something that also exists without the owner and belongs in the
+    knowledge layer (below, #5235, #5241), so the file name tells which layer a note lives in. The report
+    folder keeps its own naming rule, and a log entry or a task may carry a date in its title. **A title-style name, saying what
     happens or what the owner wants, belongs only on the plans side** (a task), which links to the
     page: the task keeps "Place the bet on X" and points at the chapter *My X*. Before Ian places
     a story, he looks the chapter up; **where it already exists, the pages merge**: one page per
     chapter, and the story becomes that page's history section. **Renaming a page onto a chapter that
     already exists is such a merge** (#5233): its story goes into the chapter's history section, its
     log rows into the chapter's log, every link moves to the chapter, and the old name stays as an
-    alias so search still finds it. **A page in the owner's own
-    part of the hub names what the owner has, never a bare brand** (#5241). That part is entirely about
-    the owner, so a page there is almost never about a brand or company itself: a page about the
-    owner's account, profile, subscription or contract at a brand is a chapter that carries brand and
-    thing (*My Netflix subscription*, *My GitHub account*, never "Netflix" or "GitHub"),
-    because the bare name cannot say whether the page is about the company or the owner's account.
-    Disambiguation in parentheses ("Netflix (subscription)") is not used: it reads poorly inside a
-    wikilink. The bare brand name belongs only to a page that really is about the brand, and general
-    knowledge about a brand belongs in the library, not in the owner's folder; a renamed page keeps its
+    alias so search still finds it. **A brand, employer, app, device or pet never names a
+    chapter** (#5241, #5333): what the owner has now is replaceable, so it becomes a Wiki subject the
+    chapter links to, and the chapter's name carries the stake (the skill's `name:` check). The bare
+    brand name belongs only to a page that really is about the brand, in the library; a renamed page keeps its
     old name as an alias. **Where a subject also exists apart from the owner, it gets two pages**: the
     subject itself (what it is, what research says) under its bare name in the library's handbook where
     the hub keeps one (`Handbook/<Domain>/<Subject>`), and what it means for the owner in Subjects,
@@ -1493,7 +1475,7 @@ he decides where something belongs and keeps the whole navigable.
   footnotes or a references section, and **any link to an Update in the prose**: the prose links only
   to other dossiers, and the Updates are listed once, under Edit history. **The voice is neutral third
   person**; where a dossier records the owner's own words (a personal subject), those stay quotes
-  rather than being paraphrased. Section names are the hub's language, not this manual's. **The knowledge layer keeps the encyclopedic form** (the library rule below): only the owner's own
+  rather than being paraphrased. Section names are the hub's language, not this manual's. **In the owner's own-life folder the [`obsidian-mine-audit`](../skills/obsidian-mine-audit/SKILL.md) skill checks this layout and the table of contents below** (#5333). **The knowledge layer keeps the encyclopedic form** (the library rule below): only the owner's own
   layer is written as chapters. Existing pages are not rewritten for #5254; they move along when they are
   next edited. Why: without
   a layout rule each writer structured a dossier differently, and a timeline, a connections block and
