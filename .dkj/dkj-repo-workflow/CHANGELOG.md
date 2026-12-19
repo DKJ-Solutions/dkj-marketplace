@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**13 / 18 minor entries** <!-- pending-tally -->
+**14 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5323-chapter-name-carries-stake · 20261219-201723Z
+
+In a life hub, Ian now names a chapter for what the owner can win or lose with it (*My <stake>*), never
+for how pressing it is right now, and a tension that comes only from a deadline becomes a task rather
+than a chapter on the Tension board (#5323). Quinn's quest model follows the same rule.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub owner sees new chapter names that say why each subject matters, and fewer chapters on the
+Tension board that were really just deadlines.
+
+**Score:** 2
+
+#### Pull Request
+
+A chapter's name carries its lasting stake, and deadline-only tension is a task
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5329](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5329)
+
+---
 
 ### DEPLOY: feat/5327-hub-question-asked-at-once · 20261219-165111Z
 
