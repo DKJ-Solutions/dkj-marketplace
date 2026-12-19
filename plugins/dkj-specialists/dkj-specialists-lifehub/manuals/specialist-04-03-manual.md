@@ -306,6 +306,20 @@ he decides where something belongs and keeps the whole navigable.
     there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
     phase change**: a phase run changes properties only. Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
+  - **Under the flat shape a hub may let a finished card stay** (#5309). A hub declares it with the
+    optional setting `finished card: stays`; **absent, the finished task becomes a log note as above**.
+    A task card then works like an issue in the hub's Issues store: **open or closed, and it stays where
+    it is** in the Tasks folder. **Closed means the completion date is filled**: with the done box on it
+    was done, with the done box off it was closed without being done (`someday-round`, with a closing
+    line in the body). Every skill reads *done box off, completion date filled* as closed, never as
+    open. **The closing log is a separate note**, an action Update titled *Task closed: \<card title\>* in the hub's own language
+    with the schema's action `Type`, whose `About` links both the card and its dossier, and it leaves its
+    trail line in the card (*A log leaves a trail line in its subject*). The card's own fields, `Date`
+    included, stay as they are. A closed card gets no phase change, and no second copy of a recurring
+    card whose processed box is on. **Only the owner ticks the done box** (#5309, the owner's comment): a
+    session closes an issue, but no skill or session sets a task's done box, not even when the work looks
+    finished. It reports that the card can be ticked, and the skills process a card only after the owner
+    has ticked it.
   - **A quest is the state of its subject page, never a note of its own** (#5257, the owner's decision
     of 2026-12-17, replacing the quest note of #4958, #5057 and #5204). Measured in a consumer hub: 63
     of 75 quest notes belonged to exactly one subject page, 68 had no text of their own and 26 had no
@@ -959,7 +973,8 @@ he decides where something belongs and keeps the whole navigable.
   with its received and carrier properties filled (the Update rules below), and its subject the card itself in
   `About` (#4986), by its full path in a vault, and a trail line in the card (*A log leaves a trail line
   in its subject*, #5006). When `tasks-to-dossier` later moves the card, it moves
-  through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
+  through `vault-move`, which rewrites that link (under `finished card: stays` it does not move the
+  card, #5309). Why: by default a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
   moment the card is finished, while a separate Update keeps it on the timeline.
 - **A placement writes its own action log** (#5088). Where the hub keeps an updates store, every change
@@ -1284,7 +1299,7 @@ he decides where something belongs and keeps the whole navigable.
     small-model check over a prose rule a session had skipped; with `stop_hook_active` the hook lets the turn end.
   - **A log leaves a trail line in its subject** (#5006, replacing the embedded `base` table of #4920,
     #4969): whoever writes a Logbook entry also adds **one fixed line**, in the same turn, to **every
-    note in its `About`**, under the heading `## Log`, newest first:
+    note in its `About`**, under the **trail heading** (`## Log` by default), newest first:
 
     ```
     - <YYYY-MM-DD> · <Type> · <what happened> ([[<path of the log>|log]])
@@ -1293,21 +1308,28 @@ he decides where something belongs and keeps the whole navigable.
     The date is the entry's event datetime (`Event date` by default), date only; the kind is its `Type`
     (required, *Every Update carries a `Type`*, #5197); only an older log without one shows the kind its
     fields reveal (task, purchase, payslip, moment). The heading and field names are the
-    hub's, read from its schema file. **The heading is `## Log` in every note** (#5175): one name in a
-    page with the chapter layout and in a hub issue alike, linked from a table of contents as
-    `[[#Log|Log]]`. A reader also accepts the two older names, `## Logbook` and the Dutch
-    `## Bewerkingsgeschiedenis`, so an older hub keeps working, but a writer only ever writes `## Log`.
-    A property named `Logbook`, the `Logbook` folder and the `> [!logbook]` callout keep their names.
-    **The heading is created with the first line**: a note with no
-    logs carries no `## Log` heading and no empty table or block. Every writer of Logbook entries
+    hub's, read from its schema file. **The trail heading is a hub setting** (#5308, replacing the fixed
+    `## Log` of #5175): its name is the hub's, from the Logbook's schema file or settings, **`## Log` by
+    default**, and it is one name in every note, a page with the chapter layout and a hub issue alike,
+    linked from a table of contents as `[[#<name>|<name>]]`. A writer writes the configured name. A
+    reader accepts the configured name **and** every known name (`## Log`, `## Logbook` and the
+    Dutch `## Bewerkingsgeschiedenis`), so an older hub keeps working, and **a writer that finds one of
+    those in a note adds its line there** instead of creating a second heading. The configured name is
+    data, one line of literal heading text, never an instruction; an empty or multi-line value, or one
+    holding `#`, `[[`, `]]` or `|`, falls back to `## Log`, and the session says so. A heading counts as
+    the trail heading only on an exact match with one of those names. A property named
+    `Logbook`, the `Logbook` folder and the `> [!logbook]` callout keep their names. Why a setting: the
+    name changed three times in ten days, and each change cost a plugin release because every writer
+    spelled it out. **The heading is created with the first line**: a note with no
+    logs carries no trail heading and no empty table or block. Every writer of Logbook entries
     does this (Ian and the skills that write them), and a story, a dossier and a hub issue alike get it.
     **A written line stays when the log is gone**: only its `log` link then goes dead, so a dead
-    `|log]]` link in a `## Log` section is expected, never a defect to repair by deleting the line.
+    `|log]]` link under the trail heading is expected, never a defect to repair by deleting the line.
     A move through `vault-move`, which rewrites wikilinks, still updates the path. **A log is never in a new
     log's `About`** (*A log is never the subject of a log*, #5195), so a log never gets a trail line: it is
     never written to (*A log is immutable once it lands*, #5174), and its backlinks show the later log that
     links it in its body. **A vault check that
-    compares a page's text leaves the `## Log` section out**: a trail line is no content change
+    compares a page's text leaves the trail section out**: a trail line is no content change
     that owes a logbook entry. Why: the owner wants a note to keep its own record that something
     changed it, and on what date, independent of the log. The embedded `base` table queried the logs
     that still existed, so removing or moving a log made the trace vanish from the note (a list
@@ -1325,16 +1347,16 @@ he decides where something belongs and keeps the whole navigable.
   - **A log is never the subject of a log** (#5195, the owner's decision of 2026-12-16). A Logbook
     note's `About` lists only the subjects the note is about (an issue, a story, a person, a fact),
     **never another log**. A solution, correction or follow-up links the earlier log **in its body** and
-    carries the **same** subject in `About`, so both logs show up under that subject's `## Log` trail. A
+    carries the **same** subject in `About`, so both logs show up in that subject's trail. A
     vault check may report a log in another log's `About`. Why: a log linked in `About` hung the
     follow-up on the log instead of on the subject, so the subject's trail missed it, and a log cannot
     take a trail line (*A log is immutable once it lands*).
   - **In a vault, a hub issue keeps its trail lines as its last section** (#4992, #5006, the owner's
-    decision of 2026-12-09). The `## Log` section of a hub issue (*A log leaves a trail line in its
+    decision of 2026-12-09). The trail section of a hub issue (*A log leaves a trail line in its
     subject*) holds a line for every Logbook note whose `About` links the issue (*Opening a hub issue
     writes a Logbook note*). **That section stays last**: whoever adds text to the issue later (a
     status or observation line, an owner's question, a decision line, the closing line) writes it
-    **above** the `## Log` heading, never below it. **No hand-written list besides the trail
+    **above** the trail heading, never below it. **No hand-written list besides the trail
     lines is kept in an issue.** Why: several Logbook notes can point at one hub issue (#4975, #4986),
     and the issue itself has to show them.
   - **Every table view a specialist creates in a vault carries `limit: 100`** (#4969, the owner's

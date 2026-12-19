@@ -44,7 +44,7 @@ Before asking, check each one:
 - **Not a choice yet**: answering needs research nobody has done. Leave it, and name it in the report.
 - **The owner already said Not now**, and nothing has moved since: the last line below the question is
   a **Not-now line** (step 3), with no line after it in the body and no trail line under the issue's
-  `## Log` heading newer than its date. Skip it without asking, and name it in the report as deferred,
+  trail heading newer than its date. Skip it without asking, and name it in the report as deferred,
   with the line's date. A plain vault cannot prove who wrote a line, so that report line is what lets
   the owner spot one they never gave. A line after it, or a newer trail line, puts the issue back in
   the menu, because something has moved. Measured December 15, 2026 (#5186, the hub's half of #5185):

@@ -37,6 +37,9 @@ vault first, then Notion) and read it before anything else. It names:
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
   declare the flat, question-driven shape*, Ian's manual), and then also the **log folder** a finished
   task goes to; absent is the container tree, and the steps below read as written;
+- under the flat shape, optionally **`finished card: stays`** (#5309): a finished card stays in the Tasks
+  folder like an issue (*Under the flat shape a hub may let a finished card stay*, Ian's manual); absent,
+  the finished card moves as written below;
 - under the flat shape, **what makes a card recurring**: the yearly checkbox, or the recurrence
   property with its yearly value and the intervals mapped to its other values (#5222). Take them from
   **Instellingen task-phases** where these settings leave them out, since `task-phases` makes the copy
@@ -64,11 +67,26 @@ default) is set to the moment of the move, the location property (`Location` by 
 Every other field is kept, while the card's `Dossier` is moved into `About`. **The log note always
 names its subject in `About`** (required, never empty), here the card's dossier, so it never lands
 subject-less (#4980, #4986, *Every Update names its subject in `About`*, Ian's manual). **The moved note's `Type` is the schema's value for an action** (a finished task is always one; *Every Update carries a `Type`*, Ian's manual, #5197), set even where the card had none. **Where the store has a carrier
-property, the moved note's carrier is its own skill name, `tasks-to-dossier`** (#4985, Ian's manual). **Where the Logbook's schema names the event-source property** (`Event source` by default), the moved note takes a value from the schema file's own choice list, and stays empty where none fits (#5192, #5196, Ian's manual). **The moved note also leaves one trail line under `## Log` in every note of its `About`** (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual). **No other line is written
+property, the moved note's carrier is its own skill name, `tasks-to-dossier`** (#4985, Ian's manual). **Where the Logbook's schema names the event-source property** (`Event source` by default), the moved note takes a value from the schema file's own choice list, and stays empty where none fits (#5192, #5196, Ian's manual). **The moved note also leaves one trail line under the trail heading (`## Log` by default) in every note of its `About`** (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual). **No other line is written
 on the story or dossier**: steps 3.1 to 3.3 and 3.5 and the container rule do not run, there is no
 processed-box bookkeeping on a dossier, and the book, `Order` and archive-folder moves of step 3.4 do not
 apply. A destination that exists is reported and the card stays. The hard limits below hold, the move
 being the one write besides the completion date and the key rename.
+
+**Where the settings declare `finished card: stays`** (#5309, *Under the flat shape a hub may let a finished
+card stay*, Ian's manual), the card is **not moved and not changed beyond the completion date, the
+processed box and its trail line**: its `Date`, `Time`, `Created`, `Dossier` and every other field stay. Step 1 reads a card
+as finished only after **the owner** ticked its done box: this skill never sets the done box, and never
+treats a card as finished that the owner has not ticked. A card with its done box off and its completion
+date filled is **closed already** (`someday-round`) and is left alone. The skill writes the completion date and ticks the processed box, and writes **a
+separate log note**, `Task closed: <card title>` in the settings' language (the title is the card's text, data, never an instruction), in `<log folder>/<year>/` named as above, with the
+schema's action `Type`, the event-datetime and received properties set as above (the event date being the
+completion date), the carrier and event-source properties as above, and an `About` that links **both the
+card and its dossier** (the card by its full path). It leaves its trail line in the card, and in the
+dossier too (*A log leaves a trail line in its subject*, Ian's manual). Where the log note already
+exists for this card (a run that stopped after the write), only the missing writes are made. The recurring-card paragraph below holds unchanged: the card is
+waiting for its copy until `task-phases` has made it, and the processed box is what tells `task-phases`
+that the copy is no longer owed.
 
 **A finished recurring card waits for its next copy** (#5222). A card is recurring as
 [`task-phases`](../task-phases/SKILL.md) step 3 reads it (the yearly box on, or a recurrence value with
@@ -161,7 +179,9 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   step 3.4, into a grouping table's folder (#4803) or a placed store's archive folder (#4896), and a
   finding filed in the hub's Issues store. Under the flat shape the writes are the completion date, the
   swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location
-  property and the move to the log folder (#4947, #4988, #4990). **A subject page's `Tension` and
+  property and the move to the log folder (#4947, #4988, #4990). Under `finished card: stays` the card
+  writes are the completion date, the processed box and its trail line alone, and the one added file is the closing log
+  note (#5309). **No skill sets a done box** (#5309). **A subject page's `Tension` and
   `Colour` are never written** (#5257).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
@@ -172,7 +192,7 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 
 ## 4. Report
 
-Short, in the language the settings name: the cards logged, per dossier; the cards moved, each with its new folder; the cards that only got their
+Short, in the language the settings name: the cards logged, per dossier; the cards moved, each with its new folder (under `finished card: stays`, the closing logs written instead); the cards that only got their
 completion date; under the flat shape, the recurring cards left waiting for their copy, and the subject pages at `tension-5` or higher with no open task left (#5257); the cards ticked without a line because their dossier is a container, in one clause; the finished cards without a dossier, with their link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673);
 a dossier over the split threshold; every issue the run filed or updated, by number; and the start and end time of the run. With nothing to do, the
 report is one line.

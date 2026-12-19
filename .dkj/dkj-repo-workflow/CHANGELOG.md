@@ -2,7 +2,63 @@
 
 ## [Unreleased]
 
-**3 / 8 minor entries** <!-- pending-tally -->
+**5 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5309-finished-card-stays · 20261219-105454Z
+
+A flat-shape life hub can now keep a finished task card where it is: with the new optional setting
+`finished card: stays`, a card is open or closed like a hub issue instead of being moved to the log folder.
+`tasks-to-dossier` writes the card's completion date and processed box, and a separate *Task closed* log
+linking the card and its dossier. `someday-round` closes a card in place. `task-phases` leaves a closed
+card's phase alone and makes no second copy. `inbox-sync` and `inbox-sweep` find a mail's card among
+closed cards too. No skill ever sets the done box: only the owner ticks a task off. A hub without the
+setting keeps today's move.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub that tracks its tasks like issues keeps a closed card where it is, with its own fields and its
+log trail intact, so the card's history stays in one place instead of being converted into a log note.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: under the flat shape a finished task card can stay in Tasks, open or closed like an issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5313](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5313)
+
+---
+
+### DEPLOY: feat/5308-log-trail-heading-setting · 20261219-103634Z
+
+The heading above a note's log trail is now a hub setting: the lifehub writers (Ian and the skills that
+write Logbook entries) write the name the hub's Logbook schema file or settings give, `## Log` by default,
+instead of a fixed `## Log`. Readers accept that name plus the older `## Log`, `## Logbook` and
+`## Bewerkingsgeschiedenis`, and a writer that finds one of those in a note adds its line there rather than
+starting a second heading. A hub that names nothing keeps `## Log`.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub can rename its trail heading in its own settings without waiting for a plugin release, and a hub
+already on `## Logbook` no longer risks a plugin writer adding a second `## Log` heading beside it.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: the log-trail heading is a hub setting, ## Log by default
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5311](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5311)
+
+---
 
 ### DEPLOY: feat/5302-bwj-asana-sweep · 20261218-153531Z
 
