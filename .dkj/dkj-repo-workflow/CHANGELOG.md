@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**14 / 19 minor entries** <!-- pending-tally -->
+**15 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5330-chapter-parts-are-sections · 20261219-210512Z
+
+In a vault life hub, a large chapter now keeps its parts as `##` sections on one page instead of a hub
+page with member pages linked through `Children` (#5330, reversing that half of #5245). Ian merges
+existing member pages into their chapter, links point at the section, and a page outside the chapter
+layer goes under *See also*; Onyx, the vault schema and the word-count skill follow.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub owner gets one page per chapter: no more chapters spread over a hub page and member pages, and
+the word-count flag no longer proposes splitting a chapter into child pages.
+
+**Score:** 3
+
+#### Pull Request
+
+A large chapter keeps its parts as sections, no Children pages
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5331](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5331)
+
+---
 
 ### DEPLOY: feat/5323-chapter-name-carries-stake · 20261219-201723Z
 
