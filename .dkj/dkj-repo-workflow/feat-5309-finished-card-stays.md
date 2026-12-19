@@ -20,19 +20,43 @@
 
 ### PLAN
 
+Inbound #5309: under `hub shape: flat`, `tasks-to-dossier` moves a finished card to the log folder,
+where it becomes a log note. A consumer hub wants a card to work like a hub issue instead: open or closed,
+and staying where it is. Add the optional setting `finished card: stays`, with the default unchanged.
+Binding owner comment: only the owner ticks a task's done box, and no skill sets it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (04-03): new rule *Under the flat shape a hub may let a finished card stay*; the task-added rule notes that the card does not move under the setting
+- [x] `tasks-to-dossier`: the setting; no move; only the completion date and processed box are written on the card; a separate *Task closed: <title>* log with the card and its dossier in `About`; no skill sets a done box (hard limits, report)
+- [x] `task-phases`: a closed card (completion date filled) keeps its phase; a card whose processed box is on gets no second copy
+- [x] `someday-round`: closes a card in place (done box off, completion date filled, one closing body line), with the hard limit carved out for that line
+- [x] `inbox-sync` and `inbox-sweep`: the Mail ID lookup reads closed cards in the Tasks folder too
+- [~] the new-card log naming the card in `About` (item 2): already the rule since #4986 (manual, *Creating a task card writes a Logbook entry*), so nothing to change
 
 ### TEST
 
+- [x] the default reads as before: every new passage is gated on `finished card: stays`, and no changed line touches the trail-heading phrases #5311 rewrites
+- [ ] review: Edith, Sebastian on the diff
+
 ### DEPLOY: feat/5309-finished-card-stays
 
-**Score:**
+A flat-shape life hub can now keep a finished task card where it is: with the new optional setting
+`finished card: stays`, a card is open or closed like a hub issue instead of being moved to the log folder.
+`tasks-to-dossier` writes the card's completion date and processed box, and a separate *Task closed* log
+linking the card and its dossier. `someday-round` closes a card in place. `task-phases` leaves a closed
+card's phase alone and makes no second copy. `inbox-sync` and `inbox-sweep` find a mail's card among
+closed cards too. No skill ever sets the done box: only the owner ticks a task off. A hub without the
+setting keeps today's move.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub that tracks its tasks like issues keeps a closed card where it is, with its own fields and its
+log trail intact, so the card's history stays in one place instead of being converted into a log note.
+
+**Score:** 3
 
 #### Pull Request
 
