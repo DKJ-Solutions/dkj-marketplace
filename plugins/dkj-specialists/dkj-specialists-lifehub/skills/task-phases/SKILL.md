@@ -136,7 +136,7 @@ this step has made its copy.
    following the same deadline. Without such a setting, a quarterly copy of `… Q1 2027` would keep
    its title and collide with its original, and a monthly copy of `… DEC 2026` would become
    `… DEC 2027`. The copy keeps the same recurrence, the Dossier and the other properties of the
-   original, **except** the done box (off), and the short text property (absent in some hubs, where the one line sits in the body and the copy's body carries none, #5314), any completion or
+   original (the folder property, where the Tasks schema declares one, stays first and links the folder the copy lands in, #5317), **except** the done box (off), and the short text property (absent in some hubs, where the one line sits in the body and the copy's body carries none, #5314), any completion or
    processing property (empty), and a property the Tasks schema no longer has, such as a task `Type`
    a hub dropped (not copied: *A task card carries a Type only where the hub's Tasks schema has one*,
    Ian's manual, #5226). A copy that is a chapter of a book is a chapter of **the book of its

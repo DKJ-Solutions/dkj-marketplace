@@ -162,7 +162,7 @@ Name the specialist per issue.
    for an action, as closing an issue always is (*Every Update carries a `Type`*, Ian's manual, #5197). Every Logbook note this sweep
    writes fills the carrier property, where the store has one, with its own skill name,
    `obsidian-issues-sweep` (#4985, Ian's manual), and the location property, where the log folder's notes
-   have one, with the Logbook subfolder's value (#4990, Ian's manual), and, where the Logbook's schema
+   have one, with the Logbook subfolder's value (#4990, Ian's manual; the folder property first instead where the schema declares one, #5317), and, where the Logbook's schema
    names it, the event-source property (`Event source` by default), from the schema file's own choice
    list: where the work took place (#5192, #5196, Ian's manual). **It also adds the trail line
    under the trail heading (`## Log` by default) at the end of this issue's note**, in the same step (*A log leaves a trail line in
@@ -189,7 +189,7 @@ The expected grouping is **the year of the opened date**: it never changes, so c
 moves its file. A close moves a file only when it changes the declared grouping field itself, and then
 by the manual's move rule. **A new issue gets its opening Logbook note in the same step** (#4975): an
 observation Update whose `About` links the new issue, its id as the link text (#4986, #5052), its event datetime and received property
-filled as above (#4988), and its location property too (#4990). **In the vault, the opening note's trail line goes in the new issue file under the trail heading (`## Log` by default), which stays its last
+filled as above (#4988), and its location property too (#4990, or the folder property first where the schema declares one, #5317). **In the vault, the opening note's trail line goes in the new issue file under the trail heading (`## Log` by default), which stays its last
 section** (#4992, #5006, *A log leaves a trail line in its subject*, Ian's manual), so the issue keeps its own record.
 
 ## 4. What needs the owner stays open, with one question

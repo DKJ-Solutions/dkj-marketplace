@@ -102,6 +102,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    - its **Mail ID**, and the priority and phase from the settings, and a type only where the settings
      name one and the Tasks schema has the field (*A task card carries a Type only where the hub's Tasks
      schema has one*, Ian's manual, #5226);
+   - **the folder property first**, where the Tasks schema declares one (#5317, *A new task card writes the folder property first*, Ian's manual);
    - **no colour**: a task card carries no `Tension`, `Colour` or `Fulfilled`, since its deadline sets
      the tension (*Every calendar item carries its story's colour*, Ian's manual, #5310);
    - a **Dossier** only where one clearly fits, found by name in the Dossiers store (in a vault, the folder and its subfolders as deep as the store's grouping goes, skipping a task card placed there, #4839). In a vault, the
@@ -118,7 +119,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      subject the card in `About`, by its full path in a vault (*Creating a task card
      writes a Logbook entry*, Ian's manual, #4982, #4986). It fills the carrier property, where the store has
      one, with its own skill name, `inbox-sync` (#4985, Ian's manual), and the location property with
-     the Logbook subfolder's value (#4990, Ian's manual), and, where the Logbook's schema names them, the
+     the Logbook subfolder's value (#4990; the folder property first instead where the schema declares one, #5317, Ian's manual), and, where the Logbook's schema names them, the
      event-source property (`Event source` by default), from the schema file's own choice list: the
      mail's (in a consumer hub, `Gmail`; #5192, #5196, Ian's manual). It also adds the trail line to the card, under
      the trail heading (`## Log` by default; *A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log
