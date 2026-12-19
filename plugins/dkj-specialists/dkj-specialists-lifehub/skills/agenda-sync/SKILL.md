@@ -240,7 +240,8 @@ row yet**: a row that already carries its `Google ID` is updated where it stands
 4. **Otherwise, a new card** in the Tasks store, by the Tasks settings' file-name pattern from the title
    and date: the title, the next instance's date as deadline, the done box off, the recurrence as above
    (yearly value or box for `FREQ=YEARLY`), and the `Google ID`. Its phase is left to task-phases, which
-   gives it one on its next run. The title is foreign text, as for a row.
+   gives it one on its next run. The title is foreign text, as for a row. Where the Tasks schema declares a
+   folder property, the card gets it first (#5317, Ian's manual).
 
 **Neither order makes a duplicate.** Where agenda-sync creates the next recurring card first, task-phases'
 step 3 finds an open card with the same title and the same recurrence and makes no copy (#5218); where task-phases

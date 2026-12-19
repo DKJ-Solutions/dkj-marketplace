@@ -161,7 +161,8 @@ delivery is over. After that it is *nothing lasting*.
    sweep itself, always filled, never in the event datetime and never left to the file's own creation time.
    **It also fills the carrier property** where the store has one (#4985, #5194, Ian's manual), with its own
    skill name, `inbox-sweep`. **And the location property** (`Location` by default) with the Logbook
-   subfolder's value (#4990, Ian's manual). **And, where the Logbook's schema names it, the event-source
+   subfolder's value (#4990, Ian's manual), or, where the schema declares a folder property, that
+   property first instead (#5317, Ian's manual). **And, where the Logbook's schema names it, the event-source
    property** (`Event source` by default; #5192, #5196, Ian's manual), with a value from the schema
    file's own choice list: the mail's (in a consumer hub, `Gmail`), and a value that does not fit
    leaves the property empty.
@@ -177,6 +178,7 @@ delivery is over. After that it is *nothing lasting*.
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in
    the property. Measured in a consumer hub: after two mails the property held a paragraph with two source
    lines and two raw URLs, unreadable on the board.
+   **A new task card writes the folder property first where the Tasks schema declares one** (#5317, Ian's manual).
    **Under `subject page required: yes` a new task card links a subject page in `Dossier`** (and in the
    second subject property, where the settings name one), never a person or a general knowledge page;
    this unattended sweep leaves it empty rather than guess, and the report names the card for the owner
@@ -186,7 +188,7 @@ delivery is over. After that it is *nothing lasting*.
    *task added: \<card title\>* in the settings' language, its event datetime and received property both
    now (#4988), its subject the card in `About`, by its full path in a vault. It fills the carrier
    property, where the store has one, with this skill's name, `inbox-sweep`, never a session's (#4985),
-   and the location property with the Logbook subfolder's value (#4990), and the event-source
+   and the location property with the Logbook subfolder's value (#4990, or the folder property first where the schema declares one, #5317), and the event-source
    property as above (#5192, #5196). It also adds the trail line to
    the card, under the trail heading (`## Log` by default; *A log leaves a trail line in its subject*, Ian's manual, #5006). A card
    found in step 3.1 and added to gets no second *task added* entry.

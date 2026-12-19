@@ -127,7 +127,8 @@ Send every message below in the language the settings page names.
    - a **carrier**, where the row sits in a Logbook whose store has a carrier property: its own skill
      name, `log-mental-block` (#4985, Ian's manual);
    - a **location**, where the log folder's notes have a location property (`Location` by default): the
-     Logbook subfolder's value (#4990, Ian's manual);
+     Logbook subfolder's value (#4990, Ian's manual), or, where the schema declares a folder property,
+     that property first instead (#5317, Ian's manual);
    - an **event source**, where the Logbook's schema names that property (`Event source` by
      default): a value from the schema file's own choice list, or empty where none fits (#5192, #5196,
      Ian's manual);
@@ -150,7 +151,7 @@ Send every message below in the language the settings page names.
      with a link to the moment. Take property names from the Tasks schema, and set a type, phase or
      priority for reminders only where the settings name one and the Tasks schema has that field. **No
      type is hard-coded** (*A task card carries a Type only where the hub's Tasks schema has one*, Ian's
-     manual, #5226): a hub may rename its task types or drop the field. If the owner did not do the activity (*Niet gedaan*), no
+     manual, #5226): a hub may rename its task types or drop the field. The card gets the folder property first where the Tasks schema declares one (#5317, Ian's manual). If the owner did not do the activity (*Niet gedaan*), no
      card. When it goes undone, the daily board routine moves the card to overdue the next morning.
 10. **Patterns.** Once Momenten holds at least the threshold number of rows, rewrite the **Patterns**
     heading in the main dossier: average predicted against actual, average mood before against after,
