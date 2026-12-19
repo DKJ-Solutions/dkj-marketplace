@@ -94,6 +94,11 @@ The closing step of **every** write into a dossier's page body, by Ian or by a s
    naming rules hold). The page keeps the summary and the facts that belong to no section, and links to each
    child; a fact that moved with its section is not repeated there (*one detail, one place*).
 
+   **A page in the owner's chapter layer of a flat hub is never split into member pages** (#5330, Ian's
+   manual): its parts stay `##` sections of the one chapter page. There, the proposed split names only a
+   section that passes the chapter-or-passage test as a chapter of its own; otherwise the line says why
+   the chapter stays long.
+
 Several writes to one page in one run need one count, after the last of them.
 
 ## Mode 2: recount (every dossier, or those edited since a date)

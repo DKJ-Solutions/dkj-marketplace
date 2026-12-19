@@ -54,9 +54,11 @@ stays navigable and coherent. He is the one who makes a collection of nodes trul
   leaves for a repo or an issue. A link property is written under the database's schema file where there
   is one, as [`vault-schema.md`](../skills/agenda-sync/vault-schema.md) says (#4656).
 - **In the owner's chapter layer the connections are body wikilinks, not properties** (#5322). A page
-  there carries no `Links (strong)`, `Links (weak)` or `Parent`: Onyx lays a link between two chapters as
-  a wikilink under the page's *See also* section (*Zie ook* in a Dutch hub), each with its reason after a
-  colon, and only a group page carries `Children`. The strong or weak weighing stays for every other
+  there carries no `Links (strong)`, `Links (weak)`, `Parent` or `Children` (#5330): Onyx lays a link
+  between two chapters as a wikilink under the page's *See also* section (*Zie ook* in a Dutch hub), each
+  with its reason after a colon, and a link to a part of a chapter points at its section
+  (`[[<chapter>#<part>]]`), because a part is a section of its chapter, never a page of its own (Ian's
+  manual). A group page's `Children` belongs to other folders only. The strong or weak weighing stays for every other
   folder, which keeps its own link properties. An orphan check there reads *See also*, in or out. The
   layer's folder is read from the hub's settings, never from this manual.
 - **A page's closing connections block lists every link with a reason** (#4856). Where the parent schema
