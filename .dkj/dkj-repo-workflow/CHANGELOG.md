@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 11 minor entries** <!-- pending-tally -->
+**7 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5312-card-links-subject-page · 20261219-112441Z
+
+A life hub can now require every task card to link a subject page: with `subject page required: yes` in
+its Tasks settings, a new card's `Dossier` is a subject page (a person or a knowledge page does not
+count), written also to a second subject property where the settings name one. An interactive session
+asks the owner when no page fits. `inbox-sync` and `inbox-sweep`, which run unattended, never guess:
+they leave it empty and name the card in their report. A hub without the setting keeps today's behaviour.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A card that misses its subject page is named in the run's report instead of only showing up later
+in the hub's incomplete view.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: every task card links at least one subject page (hub setting)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5316](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5316)
+
+---
 
 ### DEPLOY: feat/5310-task-card-no-colour · 20261219-110901Z
 
