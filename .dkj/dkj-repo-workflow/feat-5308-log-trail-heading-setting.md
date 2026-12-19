@@ -20,19 +20,38 @@
 
 ### PLAN
 
+Inbound #5308: the heading above a note's log trail is spelled out as `## Log` in every lifehub writer
+(#5175), and a consumer hub now wants `## Logbook` -- the third name in ten days, each costing a release.
+Make it a hub setting, read like the other names a hub chooses, with `## Log` as the default.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (04-03), *A log leaves a trail line in its subject*: the **trail heading** is the hub's, from the Logbook's schema file or settings, `## Log` by default; readers accept it plus `## Log`, `## Logbook`, `## Bewerkingsgeschiedenis`, and a writer that finds one of those adds its line there instead of a second heading; the other `## Log` mentions in the manual now say "trail heading"
+- [x] writers name the trail heading (`## Log` by default): `agenda-sync/hub-findings.md`, `inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `obsidian-issues-sweep-decisions`, `tasks-to-dossier`
+- [x] `specialist-shared/hub-issues-tracker.md`, and the seven subagent defs regenerated from it with `build-agent-defs.ps1`
+- [x] `dossier-audit`: its `-LogbookHeading` setting is the hub's trail heading, passed first with the older names after it (the script already took the list)
 
 ### TEST
 
+- [x] no `## Log` left in `plugins/dkj-specialists` that presents the name as fixed (grep: only the manual's own default and older-name list)
+- [ ] review: Edith, Sebastian, Ravi on the diff
+
 ### DEPLOY: feat/5308-log-trail-heading-setting
 
-**Score:**
+The heading above a note's log trail is now a hub setting: the lifehub writers (Ian and the skills that
+write Logbook entries) write the name the hub's Logbook schema file or settings give, `## Log` by default,
+instead of a fixed `## Log`. Readers accept that name plus the older `## Log`, `## Logbook` and
+`## Bewerkingsgeschiedenis`, and a writer that finds one of those in a note adds its line there rather than
+starting a second heading. A hub that names nothing keeps `## Log`.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub can rename its trail heading in its own settings without waiting for a plugin release, and a hub
+already on `## Logbook` no longer risks a plugin writer adding a second `## Log` heading beside it.
+
+**Score:** 3
 
 #### Pull Request
 
