@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**11 / 16 minor entries** <!-- pending-tally -->
+**12 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5322-chapter-notes-drop-properties · 20261219-164256Z
+
+A life hub's chapter pages (the owner's own layer) are now written without `Area`, `Kind`, `Form`,
+`Summary`, `Why`, `How`, `Parent` or the strong and weak link properties: Ian and Onyx put the links
+between chapters as wikilinks under *See also*, only a group page keeps `Children`, and a new log entry
+no longer refreshes a chapter's Summary. Other folders keep their own link and Summary properties. A hub
+whose schema file held this rule can point it back at the plugin.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A chapter page loses nine properties that repeated what its body and tasks already say.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: chapter pages drop Area, Kind, Form, Summary, Why, How, Parent and the Links properties
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5325](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5325)
+
+---
 
 ### DEPLOY: fix/5324-check-links-see-also · 20261219-152745Z
 
