@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**8 / 13 minor entries** <!-- pending-tally -->
+**9 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5317-log-note-folder-property · 20261219-142451Z
+
+A life hub whose store schema declares a folder property now gets it from every writer: a log note, a
+moved task and a new or copied task card carry a link to their folder's folder note as their first
+property, and no location text where the schema dropped it. A hub without a folder property sees no
+change.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A note stops naming its folder twice, once as text and once as a link.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a log note names its folder with a folder link as first property, where the schema declares one
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5320](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5320)
+
+---
 
 ### DEPLOY: feat/5314-task-card-optional-props · 20261219-140102Z
 
