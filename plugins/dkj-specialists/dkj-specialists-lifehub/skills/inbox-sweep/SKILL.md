@@ -32,6 +32,8 @@ first, then Notion) and read it before anything else. It names:
   *or* a vault folder: for Notion, the Agenda with a **view** that shows every row; for a vault folder,
   the file-name pattern a new file gets; and for tasks, the values a new task card gets (its inbox
   priority, and a type only where the settings name one and the Tasks schema has that field, #5226);
+- optionally, **`subject page required: yes`** (#5312) and a **second subject property** (`Mine` in the
+  hub that filed it), filled beside `Dossier`. Absent, today's behaviour is unchanged;
 - the Gmail **labels**: the one a processed thread gets, and the one for a thread that waits on the
   owner's decision;
 - where **AI posts** go: the AI dossier (in Notion or in the vault), and the skill that collects them, if the consumer has one;
@@ -175,6 +177,10 @@ delivery is over. After that it is *nothing lasting*.
    fact needed to do it. A follow-up mail about the same card goes at the top of the page body, not in
    the property. Measured in a consumer hub: after two mails the property held a paragraph with two source
    lines and two raw URLs, unreadable on the board.
+   **Under `subject page required: yes` a new task card links a subject page in `Dossier`** (and in the
+   second subject property, where the settings name one), never a person or a general knowledge page;
+   this unattended sweep leaves it empty rather than guess, and the report names the card for the owner
+   to choose (#5312, *A task card links a subject page where the hub requires it*, Ian's manual).
    **A new task card gets one Logbook entry in the same run**, where the hub keeps an updates store
    (#5090, *Creating a task card writes a Logbook entry*, Ian's manual, #4982, #4986): an action Update
    *task added: \<card title\>* in the settings' language, its event datetime and received property both
@@ -224,5 +230,6 @@ Short, in this shape, in the language the settings name:
 
 - a table with per thread: subject, specialist, the link (or `-`), or in the vault its readable path, never the raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673), and `archived`,
   `stays: <reason>` or `waits on a decision: <the question>`;
+- under `subject page required`, every task card left without a subject page, named for the owner to choose (#5312);
 - one line with the count per specialist, the number of threads that stayed, and the run time of the
   whole sweep (start and end time).

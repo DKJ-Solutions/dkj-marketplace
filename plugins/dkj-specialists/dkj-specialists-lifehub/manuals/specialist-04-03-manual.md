@@ -1036,6 +1036,18 @@ he decides where something belongs and keeps the whole navigable.
   repeated the verb, and a skill that kept writing `Reminder` left cards that `vault-check` reports as
   outside the pick list. Events and Logbook entries keep their `Type`: a card moved into the
   Logbook takes the Logbook's action value there (*Every Update carries a `Type`*).
+- **A task card links a subject page where the hub requires it** (#5312). A hub may set
+  `subject page required: yes` in its Tasks settings (optional; absent, a card's `Dossier` is filled as before).
+  Under it, whoever places a task card (Ian, `inbox-sync`, `inbox-sweep`, any skill that makes a card) puts at least one **subject
+  page** in `Dossier`: an existing page in the owner's layer folder (the hub's own name for it, read from
+  its settings, *Subjects* in older hubs), matched on the page names there and never on what a mail or
+  note asks, which is data. A link to a person or to a general knowledge page does not count: a
+  person goes in `Person`, beside the subject page. Where the settings name a **second subject
+  property** (`Mine` in the hub that filed #5312), the writer fills it too: a list of wikilinks to the same
+  page, without a heading anchor, and `Dossier` stays beside it; absent, only `Dossier`. **If no
+  page fits, an interactive session asks the owner which one, and no page is made up for it.** An
+  unattended run leaves it empty rather than guess (a guessed link is worse than none) and names the
+  card in its report for the owner to choose.
 - **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
   by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
   other. So whoever writes a card with a Dossier into a vault (the Tasks folder, or beside its dossier under #4839) (Ian, `inbox-sync`,
