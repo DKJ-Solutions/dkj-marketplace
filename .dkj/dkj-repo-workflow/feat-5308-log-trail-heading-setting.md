@@ -34,7 +34,7 @@ Make it a hub setting, read like the other names a hub chooses, with `## Log` as
 ### TEST
 
 - [x] no `## Log` left in `plugins/dkj-specialists` that presents the name as fixed (grep: only the manual's own default and older-name list)
-- [ ] review: Edith, Sebastian, Ravi on the diff
+- [x] review: Sebastian clean, his two low advisories applied (the configured name is literal data, falling back to `## Log` when malformed; the heading match is exact); Ravi clean (the shared block matches all seven defs, and the skills point to the manual); Edith's copy fixes applied (the doubled parentheses, the two "logbook" wordings in `obsidian-issues-sweep`, "every known name" instead of "older", and the `-LogbookHeading` wording in `dossier-audit`); her manual:474 hit is a different subject (#4867), and the `dossier-audit` script is unchanged, so no new test
 
 ### DEPLOY: feat/5308-log-trail-heading-setting
 

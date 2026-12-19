@@ -110,7 +110,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      the Logbook subfolder's value (#4990, Ian's manual), and, where the Logbook's schema names them, the
      event-source property (`Event source` by default), from the schema file's own choice list: the
      mail's (in a consumer hub, `Gmail`; #5192, #5196, Ian's manual). It also adds the trail line to the card, under
-     `## Log` (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log
+     the trail heading (`## Log` by default; *A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log
      that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual).
 
    In a vault the card is a new file named by the settings' pattern from the title. **The title comes from

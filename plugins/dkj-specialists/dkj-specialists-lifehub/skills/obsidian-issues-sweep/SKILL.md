@@ -154,7 +154,7 @@ Name the specialist per issue.
    a shared value such as `Not planned` no longer tells *not planned* from *duplicate*. In Notion
    these are the row's properties and page body; **in the vault it is one edit of the file**: the
    frontmatter keys (two without a reason property), and the line appended at the end of the issue's own text, **above** its logbook
-   heading where it has one, so the Logbook section stays last (#4992, Ian's manual). A vault write, this edit or a new issue file, is made under the Issues database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
+   heading where it has one, so the trail section stays last (#4992, Ian's manual). A vault write, this edit or a new issue file, is made under the Issues database's schema file where there is one, as [`vault-schema.md`](../agenda-sync/vault-schema.md) says (#4656).
 4. **Write the closing Logbook note** in the same step, where the hub keeps an updates store (#4975,
    *Opening a hub issue writes a Logbook note*, Ian's manual): an action Update whose event datetime (`Event date` by default) and received property (`Received at` by default) are both now, in the form Ian's manual gives (#4988), whose `About`
    links this issue with its id as the link text (#4986, #5052) and whose text names it with what was done. An issue
@@ -165,7 +165,7 @@ Name the specialist per issue.
    have one, with the Logbook subfolder's value (#4990, Ian's manual), and, where the Logbook's schema
    names it, the event-source property (`Event source` by default), from the schema file's own choice
    list: where the work took place (#5192, #5196, Ian's manual). **It also adds the trail line
-   under `## Log` at the end of this issue's note**, in the same step (*A log leaves a trail line in
+   under the trail heading (`## Log` by default) at the end of this issue's note**, in the same step (*A log leaves a trail line in
    its subject*, Ian's manual, #5006). It never changes a log that has landed: a correction is a new log
    linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual).
 
@@ -189,14 +189,14 @@ The expected grouping is **the year of the opened date**: it never changes, so c
 moves its file. A close moves a file only when it changes the declared grouping field itself, and then
 by the manual's move rule. **A new issue gets its opening Logbook note in the same step** (#4975): an
 observation Update whose `About` links the new issue, its id as the link text (#4986, #5052), its event datetime and received property
-filled as above (#4988), and its location property too (#4990). **In the vault, the opening note's trail line goes in the new issue file under a `## Log` heading, its last
+filled as above (#4988), and its location property too (#4990). **In the vault, the opening note's trail line goes in the new issue file under the trail heading (`## Log` by default), which stays its last
 section** (#4992, #5006, *A log leaves a trail line in its subject*, Ian's manual), so the issue keeps its own record.
 
 ## 4. What needs the owner stays open, with one question
 
 An issue whose repair is a choice between real options, would delete content, or lives in an external
 source the hub only follows (Google Calendar, say, where the Agenda mirrors it) is **not** repaired. It
-stays open, and one question is appended to its body (above its logbook heading in the vault, #4992), with a recommended answer, opened by the
+stays open, and one question is appended to its body (above its trail heading in the vault, #4992), with a recommended answer, opened by the
 settings' **question marker** where they name one. The report lists those questions. The owner answers
 them in one pass with [`obsidian-issues-sweep-decisions`](../obsidian-issues-sweep-decisions/SKILL.md)
 (#4696), which writes a dated **decision line** directly below the question. **Where the settings name
