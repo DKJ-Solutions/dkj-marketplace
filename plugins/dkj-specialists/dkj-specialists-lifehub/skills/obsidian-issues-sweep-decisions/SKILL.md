@@ -13,6 +13,8 @@ disable-model-invocation: true
 those questions, so they piled up across sweeps. Measured in a consumer on December 1, 2026: one sweep
 ended with 12 of 12 open hub issues waiting on such a question, and none closed. This skill is the
 hub's counterpart of `github-issues-sweep-decisions` in `dkj-repo-workflow`, and it works the same way.
+**An interactive sweep asks its own new questions at once, by this skill's steps 2 and 3** (#5327), so
+what reaches this skill is what was parked unattended, deferred, or left unanswered.
 
 **It is run WITH the owner, never instead of them.** Every answer recorded here is one the owner gave in
 this session. It decides nothing, repairs nothing and closes nothing except on the owner's *Drop it*:
