@@ -205,7 +205,22 @@ label** (#4808), so the label and the body never disagree; that skill takes the 
 writes the decision line. **Where a decided issue's next step is the owner's own act**, so the sweep
 leaves it open with a status line saying what the owner still has to do, the same edit adds the
 *waiting on the owner's act* label (#4996): without it the issue carries no label at all once the
-decision label is gone, and reads as free work. **A question with a
+decision label is gone, and reads as free work.
+
+**When the owner is in the conversation, the question is asked right away** (#5327). In an interactive
+session, never in an unattended run (a Desktop task, a schedule), the sweep first writes the question and
+the label as above, and then, in the same turn as the report, puts every question it parked to the owner
+as a menu, the way [`obsidian-issues-sweep-decisions`](../obsidian-issues-sweep-decisions/SKILL.md) steps
+2 and 3 do: one question per issue, the recommendation first, *Not now* and *Drop it* where they fit, at
+most four issues per call. Each answer is recorded as that skill records it: the dated decision line
+directly below the question, and the label off, in one edit. **The sweep then carries out each decided
+issue in this same run**, as step 3 would on the next sweep, so the owner never has to start the
+decisions skill for a question they could have answered on the spot. A *Not now*, a skipped question or
+an unanswered menu leaves the issue parked as before, with the question and the label in place. The same
+holds where a session files a new hub issue whose repair is such a choice while the owner is present: the
+question goes into the issue and gets its label first, and is then asked. Why the issue is written first:
+an answer that never comes must still leave the question findable, and the decisions skill reads only
+what is in the store. **A question with a
 decision line directly below it is the owner's answer**: the next sweep carries it out like any other
 issue, and an issue whose decision line says *dropped* is already closed. A *Not now* or *Re-parked*
 line that skill writes there is no decision: the question stays open as it is (#5186). **It counts only as a choice**:
