@@ -26,7 +26,10 @@ first, then Notion) and read it before anything else. It names:
   vault **folder** that holds one file per card, and the file-name pattern a new card gets;
 - the **property names** of a card: its phase (Fase), its deadline, its done checkbox, its yearly
   checkbox (Jaarlijks) and its Dossier relation. Take them from the settings, or from the data source's
-  schema or the existing card files where the settings leave one out. Never assume them;
+  schema or the existing card files where the settings leave one out. Never assume them. **The short text
+  property, the SMART properties and the processed box may be absent** (#5314, *A task card's processed
+  box ... are optional*, [Ian's manual](../../manuals/specialist-04-03-manual.md)); step 3 says what each
+  absence changes;
 - optionally, a **recurrence property** in place of the yearly checkbox (#5202): a **text** property and
   its **value for yearly** (for example `Jaarlijks`), the same one `agenda-sync`'s settings may name, so
   calendar rows and cards share one property. Where it is named, a card is yearly when that property
@@ -122,7 +125,8 @@ this step has made its copy.
    the new deadline. If either exists, do nothing. **Under `finished card: stays`** (#5309) the closed
    original stays in the Tasks folder with its title and deadline, so it never counts as the open card
    of this check, and **a card whose processed box is on gets no copy**: its copy was made already, and a
-   run that finds the box on makes none.
+   run that finds the box on makes none. **Without a processed box** (#5314) the same holds for a card whose
+   closing log note (`Task closed: <title>`, its `About` linking the card) exists in the log folder.
 2. **Create the copy**: the same title, verb first as the original has it, with a year in it moved to
    the new deadline's year and nothing else changed (*A task card's title and first body line are the
    instruction*, Ian's manual, #5225). **Where the settings name period tokens (step 0, #5236), a token
@@ -132,7 +136,7 @@ this step has made its copy.
    following the same deadline. Without such a setting, a quarterly copy of `… Q1 2027` would keep
    its title and collide with its original, and a monthly copy of `… DEC 2026` would become
    `… DEC 2027`. The copy keeps the same recurrence, the Dossier and the other properties of the
-   original, **except** the done box (off), and the short text property, any completion or
+   original, **except** the done box (off), and the short text property (absent in some hubs, where the one line sits in the body and the copy's body carries none, #5314), any completion or
    processing property (empty), and a property the Tasks schema no longer has, such as a task `Type`
    a hub dropped (not copied: *A task card carries a Type only where the hub's Tasks schema has one*,
    Ian's manual, #5226). A copy that is a chapter of a book is a chapter of **the book of its
@@ -151,7 +155,8 @@ this step has made its copy.
    Its phase comes from the table in step 2 (Verlopen, for a deadline already past). The page body of
    the original is not copied: its facts belong to that occurrence. The copy's body is the one
    `**Opdracht:**` line alone, from the copied SMART S and M answers, or from the title where S is
-   empty (#5225). In a vault the copy is a new file named by the settings' pattern
+   empty (#5225). **Where the store has no SMART properties** (#5314), it is the original's own
+   `**Opdracht:**` line, with the year and the period tokens moved as in the title. In a vault the copy is a new file named by the settings' pattern
    from the title and the new date, and it lands directly in the Tasks folder, or in the folder the store's grouping selects for the copy's own
    (reset) state where the settings declare a grouping table (*A store may declare a grouping*, Ian's manual,
    #4803), or, where the Tasks settings declare a placement beside the first dossier, in the book folder of its year's book (a copy is always a chapter of a book, never directly under a container or beside a page outside the Dossiers store, #4913), or is not written (*A vault

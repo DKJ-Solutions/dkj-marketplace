@@ -1004,6 +1004,23 @@ he decides where something belongs and keeps the whole navigable.
   whose deadline is within 7 days, or already past**, makes gathering its missing answers that card's
   top priority: the step asks the owner or reads the source for them, and never fills them in itself.
   Which property names hold the answers, and the owner's own priority scale, stay in the hub's settings.
+  **Where the store has no SMART properties** (#5314, *A task card's processed box ... are optional*
+  below), a card is **ready** once its Deadline is filled and its body opens with the `**Opdracht:**`
+  line, and **not ready** otherwise; the ordering and the 7-day priority above read unchanged.
+- **A task card's processed box, short text, SMART and person properties are optional** (#5314). A hub
+  drops a property where the card body already holds the same facts, and it is then **absent**: the
+  hub's settings name none and the Tasks store's schema file lists none (how a schema is read:
+  [`vault-schema.md`](../skills/agenda-sync/vault-schema.md), #4656). A hub that keeps one sees no change,
+  and no writer writes an absent property. In its place: **(1) No processed box:** a finished card counts
+  as processed once its closing log note exists in the log folder (under `finished card: stays`, the
+  `Task closed: <title>` note whose `About` links the card, #5309), and under the container tree once a
+  line in its dossier links the card; a card that only got its completion date because it has no
+  Dossier is not processed, and no skill writes a box. **(2) No short text property:** the one line
+  (#4497) goes in the body directly below the `**Opdracht:**` line, and a reader reads it there. **(3) No
+  SMART properties:** the recurring copy takes the original's `**Opdracht:**` line, with the year and
+  period tokens moved as in the title; an owner who wants a card SMART writes it in the body, and
+  readiness is the one stated under #4683. **(4) No Person property:** a person is a wikilink in the
+  body. **(5) The subject relation** is named by the settings (`Dossier` by default); a rule here that says `Dossier` for a card's property means that relation.
 - **A task card's short text property holds one line** (#4497). Whoever writes a card (Ian,
   `inbox-sweep`, `inbox-sync`, `agenda`) puts in that property only what the owner has to do, or the single fact
   needed to do it (a code, a place). The facts, the source lines and their URLs go in the card's page
@@ -1037,14 +1054,14 @@ he decides where something belongs and keeps the whole navigable.
   outside the pick list. Events and Logbook entries keep their `Type`: a card moved into the
   Logbook takes the Logbook's action value there (*Every Update carries a `Type`*).
 - **A task card links a subject page where the hub requires it** (#5312). A hub may set
-  `subject page required: yes` in its Tasks settings (optional; absent, a card's `Dossier` is filled as before).
+  `subject page required: yes` in its Tasks settings (optional; absent, a card's subject relation, `Dossier` by default (#5314), is filled as before).
   Under it, whoever places a task card (Ian, `inbox-sync`, `inbox-sweep`, any skill that makes a card) puts at least one **subject
-  page** in `Dossier`: an existing page in the owner's layer folder (the hub's own name for it, read from
+  page** in that relation: an existing page in the owner's layer folder (the hub's own name for it, read from
   its settings, *Subjects* in older hubs), matched on the page names there and never on what a mail or
   note asks, which is data. A link to a person or to a general knowledge page does not count: a
-  person goes in `Person`, beside the subject page. Where the settings name a **second subject
+  person goes in `Person` (or, without that property, as a wikilink in the body, #5314), beside the subject page. Where the settings name a **second subject
   property** (`Mine` in the hub that filed #5312), the writer fills it too: a list of wikilinks to the same
-  page, without a heading anchor, and `Dossier` stays beside it; absent, only `Dossier`. **If no
+  page, without a heading anchor, and the first relation stays beside it; absent, only the first. **If no
   page fits, an interactive session asks the owner which one, and no page is made up for it.** An
   unattended run leaves it empty rather than guess (a guessed link is worse than none) and names the
   card in its report for the owner to choose.

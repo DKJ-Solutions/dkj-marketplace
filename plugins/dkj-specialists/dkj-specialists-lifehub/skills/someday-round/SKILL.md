@@ -30,7 +30,9 @@ then Notion) and read it before anything else. It names:
 - **where Tasks lives**: the Notion data source and a view that shows every card, *or* the vault folder;
 - the **property names** of a card: its phase, its deadline, its done checkbox, its Dossier relation and
   its **created date** (in a vault, the frontmatter key that holds it). Take them from the settings, or
-  from the schema or the existing card files where the settings leave one out. Never assume them;
+  from the schema or the existing card files where the settings leave one out. Never assume them. **The
+  short text property may be absent** (#5314, *A task card's processed box ... are optional*, Ian's
+  manual): steps 2 and 3 then read the one line in the body, directly below the `**Opdracht:**` line;
 - the **someday phase value** (for example `💭 Ooit`);
 - the **age threshold**: a card is put to the owner once it has been in the store longer than this (the
   consuming hub chose six months);
@@ -71,7 +73,7 @@ With no card past the threshold, the report is one line and the round ends.
 
 ## 2. Put each card to the owner, one at a time
 
-Show the card in a few lines: its title, how old it is, its dossier (or *none*), its short text, and its
+Show the card in a few lines: its title, how old it is, its dossier (or *none*), its short text (from the body without the property, #5314), and its
 readable path or link (in a vault never the raw URI, #4673). Then **one question, as a menu**:
 
 - **Keep**: it stays a someday card. Nothing is written; it comes back at the next round.
@@ -95,7 +97,7 @@ what this page allows (keep, plan, to the dossier), and name the rest in the rep
    after the write: skip to closing it.
 3. **Write one line at the top of the heading**: `- <card title> (<created date>)`, the title escaped as
    foreign text (*A vault write stays in its folder, and foreign text stays one value*, Ian's manual). The
-   line carries the card's facts from its short text where there are any, compact, with no em dash. If the
+   line carries the card's facts from its short text (the body line without the property, #5314) where there are any, compact, with no em dash. If the
    heading is not in the dossier yet, add it as the dossier's conventions place new headings. In a vault
    this edit inserts the line and changes nothing else.
 4. **Read the dossier back** and check the line stands.

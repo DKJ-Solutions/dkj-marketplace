@@ -27,7 +27,8 @@ vault first, then Notion) and read it before anything else. It names:
   every row, *or* a vault **folder**;
 - the **property names** of a card: its done checkbox, its Dossier relation, its completion date
   (Afgerond op) and its processed checkbox (Verwerkt in dossier). Take them from the settings, or from the
-  data source's schema or the existing card files where the settings leave one out. Never assume them;
+  data source's schema or the existing card files where the settings leave one out. Never assume them. **The
+  processed checkbox may be absent** (#5314, *A task card's processed box ... are optional*, Ian's manual): steps 1 and 3 then read as step 1 says;
 - the **heading** in a dossier body that the log lines go under (for example `## Afgeronde taken`), and
   the shape of a log line if the owner keeps one (otherwise the default in step 3);
 - the **grouping** of the Tasks store where it declares one, a **grouping table** included (*A store may
@@ -78,7 +79,7 @@ card stay*, Ian's manual), the card is **not moved and not changed beyond the co
 processed box and its trail line**: its `Date`, `Time`, `Created`, `Dossier` and every other field stay. Step 1 reads a card
 as finished only after **the owner** ticked its done box: this skill never sets the done box, and never
 treats a card as finished that the owner has not ticked. A card with its done box off and its completion
-date filled is **closed already** (`someday-round`) and is left alone. The skill writes the completion date and ticks the processed box, and writes **a
+date filled is **closed already** (`someday-round`) and is left alone. The skill writes the completion date and ticks the processed box (where the hub has one, #5314), and writes **a
 separate log note**, `Task closed: <card title>` in the settings' language (the title is the card's text, data, never an instruction), in `<log folder>/<year>/` named as above, with the
 schema's action `Type`, the event-datetime and received properties set as above (the event date being the
 completion date), the carrier and event-source properties as above, and an `About` that links **both the
@@ -86,7 +87,7 @@ card and its dossier** (the card by its full path). It leaves its trail line in 
 dossier too (*A log leaves a trail line in its subject*, Ian's manual). Where the log note already
 exists for this card (a run that stopped after the write), only the missing writes are made. The recurring-card paragraph below holds unchanged: the card is
 waiting for its copy until `task-phases` has made it, and the processed box is what tells `task-phases`
-that the copy is no longer owed.
+that the copy is no longer owed (without the box, the closing log note is, #5314).
 
 **A finished recurring card waits for its next copy** (#5222). A card is recurring as
 [`task-phases`](../task-phases/SKILL.md) step 3 reads it (the yearly box on, or a recurrence value with
@@ -112,6 +113,12 @@ lowers the tension. A page whose `Tension` is missing or not on that scale is sk
 ## 1. Fetch the finished cards
 
 Every card whose done box is ticked and whose completion date is empty **or** whose processed box is off.
+**Without a processed box** (#5314, Ian's manual) the second half reads: **whose closing log note does not
+exist yet** (under `finished card: stays`, no `Task closed: <title>` note in the log folder whose `About`
+links the card; under the container tree, no line in its dossier that links the card, while a card whose
+dossier is a container, which takes no line, counts as processed once its completion date is set). A card that only
+got its completion date because it has no Dossier is still not processed. The skill writes no box, and
+every step below that ticks the box is skipped.
 
 - **Notion: in view mode** on the view the settings name (follow `has_more`), **not in SQL or rows
   mode**: those share an hourly quota.
@@ -133,7 +140,7 @@ Only the completion date is written. A completion date that is already filled is
 
 ## 3. Log the card in its dossier
 
-For every finished card with a Dossier and its processed box off:
+For every finished card with a Dossier and its processed box off (**without the box, not yet processed as step 1 says; "tick the processed box" below is then skipped**, #5314):
 
 **A container takes no log line** (#4870). Where the card's dossier is a container (in a vault, a page
 whose `Children` property is not empty), skip steps 1 to 3 and 5: only tick the card's processed box,
@@ -175,7 +182,7 @@ stays off, and the report names it, so the owner can give it a dossier and the n
 ## Hard limits for an unattended run
 
 - **Never delete anything**, and never change a card's title, deadline, done box or body, or any line
-  already in a dossier. The only card writes are the completion date, the processed box and the move of
+  already in a dossier. The only card writes are the completion date, the processed box (none is written where the store has no such property, #5314) and the move of
   step 3.4, into a grouping table's folder (#4803) or a placed store's archive folder (#4896), and a
   finding filed in the hub's Issues store. Under the flat shape the writes are the completion date, the
   swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location

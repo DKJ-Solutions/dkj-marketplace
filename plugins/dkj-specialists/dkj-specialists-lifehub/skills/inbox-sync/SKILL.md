@@ -37,7 +37,8 @@ first, then Notion) and read it before anything else. It names:
   property, and the **values a new card gets** (its inbox priority, its phase, and a type only where the
   settings name one and the Tasks schema has that field, #5226). Take names from
   the settings, or from the data source's schema or the existing card files where the settings leave one
-  out. Never assume them;
+  out. Never assume them. **The short text property may be absent** (#5314, *A task card's processed box
+  ... are optional*, Ian's manual), and so may a person property: step 3.2 says what takes their place;
 - with Tasks in a vault: the **frontmatter key on a dossier file** that lists its tasks;
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
   declare the flat, question-driven shape*, Ian's manual); absent is the container tree, and the steps
@@ -87,7 +88,8 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      infinitive** (`Indienen BTW-aangifte Q4 2026`, never the mail's subject as a noun; *A task card's
      title and first body line are the instruction*, Ian's manual, #5225);
    - its **short text property** holds one line: what the owner has to do, or the one fact needed to do
-     it (#4497);
+     it (#4497). **Without that property** (#5314) the one line goes in the body directly below the
+     `**Opdracht:**` line; a person is a wikilink in the body where the store has no person property;
    - its **body opens with one line `**Opdracht:**`** (in the settings' language): what to do precisely,
      and `Klaar als …` only where the mail states when it is done (#5225, #4399). Below that line come
      the facts and a source line `Bron: mail van <sender>, <date>` (in the settings' language) with the
