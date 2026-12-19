@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Inbound #5310: the owner of a life hub decided on 2026-12-19 that a task card carries no `Tension`, `Colour` or
+`Fulfilled`, because its deadline sets the tension and its phase shows it. This reverses #5206 for tasks.
+Calendar items keep `Colour`, and subject pages keep `Tension` and `Colour` (#5257).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (04-03): the rule becomes *Every calendar item carries its story's colour*, and a task card carries none of the three; the "card on a quest's route copies the page's colour" clause is gone
+- [x] Quinn's manual (04-35): a goal on the route carries no colour, replacing the copied colour
+- [x] `inbox-sync`: no colour setting, and no colour on a new card
+- [x] `agenda-sync`: the colour property is the core field of every calendar item, and its pointers use the new rule title
+- [~] `task-phases`: nothing to change; its only colour is a book's (Tension), not a card's, and a dropped schema field is already never written
 
 ### TEST
 
+- [x] no pointer left to the old rule title, and no writer told to give a task card a colour (grep over `plugins/dkj-specialists`)
+- [ ] review: Edith, Sebastian on the diff
+
 ### DEPLOY: feat/5310-task-card-no-colour
 
-**Score:**
+A life-hub task card no longer carries a colour: no writer gives a card `Tension`, `Colour` or `Fulfilled`,
+because its deadline already sets the tension. `inbox-sync` drops its colour setting, and a goal placed on
+a quest's route no longer copies the page's colour. Calendar items keep `Colour` (`agenda-sync` is
+unchanged in behaviour), and subject pages keep `Tension` and `Colour`.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub's new task cards stop showing up as incomplete for a colour nobody needs to pick.
+
+**Score:** 2
 
 #### Pull Request
 
