@@ -216,7 +216,14 @@ he decides where something belongs and keeps the whole navigable.
     #5241), while a subject page answers "what is the owner's relation to this, and what is the story
     behind it?", and the file name tells which layer a note lives in. No article after *My*, no verb
     and no sentence (*My suit*, never "Looking for a suit"). The report
-    folder keeps its own naming rule. **A chapter name carries no date** (#5233): no year, month or
+    folder keeps its own naming rule. **A chapter's name carries its lasting stake, not the bare
+    subject** (#5323, the owner's decision of 2026-12-19): inside the *My <topic>* form, the noun says
+    what the owner can win or lose with this subject, or the uncertainty it carries (a competition, a
+    bet, a grip, a chance), so the list shows why a chapter matters; a bare subject reads like an
+    encyclopedia lemma, and the stake sits in the noun so the name never becomes a book title. **How
+    hard the subject plays right now stays out of the name**: that is `Tension` (below), which rises and
+    falls while the stake stays, so no "expiring", "cancellation" or "choice for <year>". The test: does
+    the name still hold in five years, when the subject is at rest? **A chapter name carries no date** (#5233): no year, month or
     period (*My own server*, never "My own server 2026" or "Plugin updates of August"). A
     date makes the page read like a plan or a dated episode, and dated work already lives on the plans
     side; the subject outlives any one year, so what happened in a given year goes in the page's history
@@ -336,7 +343,10 @@ he decides where something belongs and keeps the whole navigable.
       Tension board on the plans side; **`tension-1` to `tension-4`** means it is fulfilled and at rest.
       When it flares up again, Tension goes back above 4, and the earlier round stays in the page's
       history section rather than being overwritten. Tension is the state, not a status field, so *a
-      subject page carries no lifecycle `Status`* still holds;
+      subject page carries no lifecycle `Status`* still holds. **Tension that comes only from an
+      approaching deadline is a task** (#5323), which the owner checks off, not a chapter on the
+      Tension board: the chapter, if it still has a story, rests at the lowest tension, and the task
+      links to it;
     - **`Colour`**, the colour from the colour model: an open colour at `tension-5` and above, an
       outcome colour at `tension-4` and below (it replaces the quest's old pair of an open-colour
       `Tension` and an outcome-colour `Fulfilled`). **The owner picks it**, and Ian never invents one;
