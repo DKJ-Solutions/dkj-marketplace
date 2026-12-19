@@ -30,7 +30,8 @@ names none of them:
   its grouping goes;
 - the **stub** size and the **split threshold** in words (the threshold is `dossier-wordcount`'s);
 - the **required sections** (for example the hub's words for *History* and *See also*), the **See also**
-  and **Logbook** headings;
+  and **Logbook** headings (the Logbook one is the hub's trail heading, #5308: give `-LogbookHeading` the
+  hub's name first and the other known names (`Log`, `Logbook`, `Bewerkingsgeschiedenis`) after it, so a note still on another name is read);
 - **hedge words**, **status words** that do not belong in a Summary, **first-person words** for titles;
 - the **waiting** status values, the **status** and **Summary** keys, and how many **days** a waiting
   status may stand;
