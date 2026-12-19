@@ -20,19 +20,38 @@
 
 ### PLAN
 
+Inbound #5312: the owner of a life hub decided on 2026-12-19 that every task card links at least one subject page
+in `Dossier`, never a person or a knowledge page. A follow-up comment adds a second subject property
+(`Mine` in that hub) filled beside `Dossier`. Make it an optional hub setting, with the default unchanged.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (04-03): new rule *A task card links a subject page where the hub requires it*, covering the setting, what does not count, the second subject property, asking the owner interactively, and never guessing unattended but reporting the card
+- [x] `inbox-sync`: the setting, the Dossier of a new card being a subject page under it (with the existing Dossier mechanics kept), and the report line
+- [x] `inbox-sweep`: the setting, the same rule in its card step, and the report line
+- [~] `agenda`, `log-mental-block`, `agenda-sync`, `task-phases`: they write no new card's `Dossier` (a recurring copy keeps the original's links), so the manual's open-ended writer list covers them
 
 ### TEST
 
+- [x] the default reads as before: every new passage is gated on `subject page required`
+- [ ] review: Edith, Sebastian on the diff
+
 ### DEPLOY: feat/5312-card-links-subject-page
 
-**Score:**
+A life hub can now require every task card to link a subject page: with `subject page required: yes` in
+its Tasks settings, a new card's `Dossier` is a subject page (a person or a knowledge page does not
+count), written also to a second subject property where the settings name one. An interactive session
+asks the owner when no page fits. `inbox-sync` and `inbox-sweep`, which run unattended, never guess:
+they leave it empty and name the card in their report. A hub without the setting keeps today's behaviour.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A card that misses its subject page is named in the run's report instead of only showing up later
+in the hub's incomplete view.
+
+**Score:** 2
 
 #### Pull Request
 
