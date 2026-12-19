@@ -30,6 +30,9 @@ first, then Notion) and read it before anything else. It names:
   7 days);
 - **where Tasks lives**: a Notion data source with a **view** that shows every card, *or* a vault
   **folder** and the file-name pattern a new card gets; and where the **Dossiers** live, the same way;
+- optionally, **`subject page required: yes`** (#5312) and a **second subject property** (`Mine` in the
+  hub that filed it): a list of wikilinks to the subject page, without a heading anchor, filled beside
+  `Dossier`. Absent, today's behaviour is unchanged;
 - the **property names** of a card: its Mail ID, its Dossier relation, its deadline and its short text
   property, and the **values a new card gets** (its inbox priority, its phase, and a type only where the
   settings name one and the Tasks schema has that field, #5226). Take names from
@@ -102,6 +105,11 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      card is then also added to the task list on that dossier file (the key the settings name): a vault
      relation is one-way, and the dossier's formulas see only the cards it lists (*In a vault, a relation
      is written on both sides*, Ian's manual).
+   - **where the settings say `subject page required: yes`** (#5312), the **Dossier** above
+     is a subject page, found by name in the owner's layer folder rather than the whole Dossiers store (a
+     person or a general knowledge page does not count), also written to the second subject property where
+     the settings name one. A guessed link is worse than none: no clear fit leaves it empty, and the report names the card (*A task card links a subject page where the hub requires it*,
+     Ian's manual);
    - and, where the hub keeps an updates store, **one Logbook entry for the new card** in the same run:
      an action Update *task added: \<card title\>* in the settings' language, its event datetime and received property both now (#4988), its
      subject the card in `About`, by its full path in a vault (*Creating a task card
@@ -148,6 +156,6 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
 ## 4. Report
 
 Short, in the language the settings name: per new card its title, its deadline (or none), its dossier
-(or none) and its link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673); the number of threads that already had a card;
+(or none) and its link (in the vault, its readable path, never the raw URI: [Ian's manual](../../manuals/specialist-04-03-manual.md), #4673); under `subject page required`, every card left without a subject page, for the owner to choose (#5312); the number of threads that already had a card;
 every issue the run filed or updated, by number;
 and the start and end time of the run. With nothing new, the report is one line.

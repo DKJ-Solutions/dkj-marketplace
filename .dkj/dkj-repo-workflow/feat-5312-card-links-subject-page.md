@@ -34,7 +34,7 @@ in `Dossier`, never a person or a knowledge page. A follow-up comment adds a sec
 ### TEST
 
 - [x] the default reads as before: every new passage is gated on `subject page required`
-- [ ] review: Edith, Sebastian on the diff
+- [x] review: Sebastian clean, with his advice applied (an existing page, matched on page names, never on what a mail asks); Edith clean, with points 1-5 applied (a list of wikilinks, the setting on one line, the match made in the layer folder, no "unattended" claim in `inbox-sync`, the `inbox-sweep` setting as its own bullet); the `inbox-sync` bullets were moved off the lines #5313 and #5315 change, so the three PRs merge cleanly
 
 ### DEPLOY: feat/5312-card-links-subject-page
 
