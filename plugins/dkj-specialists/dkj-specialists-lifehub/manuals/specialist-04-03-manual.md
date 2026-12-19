@@ -195,8 +195,12 @@ he decides where something belongs and keeps the whole navigable.
     look at its form rather than its topic, count the answers). **One answer: that folder. Zero or two:
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
-    `Previous` carry no meaning, nor do `Parent` and `Children` outside a main page and its sub-pages
-    or a thesis and the chapter it concerns (below, #5234, #5250). **A subject page carries no lifecycle `Status`**
+    `Previous` carry no meaning, nor do `Parent` and `Children` outside a group page and its members
+    (the group alone carries `Children`, a member no `Parent`, #5322) or a thesis and the chapter it
+    concerns (below, #5234, #5250). **A chapter-layer page carries no `Area`, `Kind`, `Form`, `Summary`,
+    `Why`, `How`, `Parent`, `Links (strong)` or `Links (weak)`** (#5322, the owner's decision of 2026-12-19);
+    a link between chapters is a wikilink under *See also* (*Zie ook* in a Dutch hub). Other folders keep
+    their own `Links` and `Summary`. **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. Its state is
     its **`Tension`** (below, #5257), which is a scale and not a status field: a wait is recorded on
     the task that waits, and a page about something finished is written in the past tense rather than
@@ -237,17 +241,19 @@ he decides where something belongs and keeps the whole navigable.
     subject itself (what it is, what research says) under its bare name in the library's handbook where
     the hub keeps one (`Handbook/<Domain>/<Subject>`), and what it means for the owner in Subjects,
     named *My <subject>* (`<owner's layer>/Self/My <Subject>`), each linking the other. No
-    chapter name says what the owner wants, so **the wanting lives in the subject page's properties**
-    (`Why`, `How` and the route `Tasks`, below), never in its name. **A chapter that grows past the hub's split
-    threshold becomes a hub page with separate member pages** (#5245): the hub page carries `Children`,
-    each member carries `Parent`, both directions linked (a money chapter over banking, the broker
+    chapter name says what the owner wants, so **the wanting lives in the subject page's body and in the
+    route `Tasks`** (below), never in its name, and never in a `Why` or `How` property (#5322). **A
+    chapter that grows past the hub's split
+    threshold becomes a hub page with separate member pages** (#5245): the hub page carries `Children`
+    and links its members; a member carries no `Parent` (#5322), only a link back in its body (a money
+    chapter over banking, the broker
     account, expenses and taxes), and each member is named as a chapter of its own and stays below the
     threshold. **But a part earns a page only where it passes the chapter-or-passage test** (#5235,
     #5254): *would the owner's biography give the part a chapter of its own, or a passage in the chapter
-    about its `Parent`?* An incident, a part or a step of a subject is a section, not a page ("Restarts of the PC"
+    about the larger subject?* An incident, a part or a step of a subject is a section, not a page ("Restarts of the PC"
     is a section on the page about the PC, "Purchase of the server" one on the server page), and a name
     shaped *X of Y* is the signal, since X is then usually a section of Y. A section gets no page of
-    its own however long it grows; where one exists, Ian merges it into its `Parent` as a section, and
+    its own however long it grows; where one exists, Ian merges it into the chapter it belongs to as a section, and
     its old name stays as an alias. Pages named after an episode or a part read like a report rather than a
     chapter and split one subject over several pages. **A list of sources is not a page
     either**: each source becomes a note of its own in the hub's references store.
@@ -334,8 +340,9 @@ he decides where something belongs and keeps the whole navigable.
     - **`Colour`**, the colour from the colour model: an open colour at `tension-5` and above, an
       outcome colour at `tension-4` and below (it replaces the quest's old pair of an open-colour
       `Tension` and an outcome-colour `Fulfilled`). **The owner picks it**, and Ian never invents one;
-    - **`Why`, `How` and `Tasks`**: the route, as links to task cards in route order, each card's
+    - **`Tasks`**: the route, as links to task cards in route order, each card's
       `Dossier` linking the subject page, with no `Quest` property and no game fields (Quinn's manual).
+      The page carries no `Why` or `How` property (#5322): the wanting is in the body and in the tasks.
       **The first unfinished task in `Tasks` is the next step.**
 
     No note is created in a quests folder. Where the hub still keeps one, its notes are merged into
@@ -1309,7 +1316,8 @@ he decides where something belongs and keeps the whole navigable.
     declares one (#5317). Why: one table over
     the whole log folder then shows one property for when each row happened, instead of two columns that
     are each half empty.
-  - **Then the dossier's summary is refreshed** in the same step, and **a `Summary` is the back cover of
+  - **Then the dossier's summary is refreshed** in the same step, **except on a page in the owner's chapter
+    layer, which carries no `Summary` at all** (#5322), and **a `Summary` is the back cover of
     a book, never a change log** (#4867): 2 to 5 sentences on what the content is about, so a reader
     knows at a glance what they are opening (a container at most three lines). It carries **no history**
     (no rename, move or removed layer, no date of a restructure, no issue number: those go in the
@@ -1452,12 +1460,14 @@ he decides where something belongs and keeps the whole navigable.
   1. **The h1** is the dossier's name.
   2. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is
      *in the owner's life*, in neutral third person. It opens the chapter and is no copy of the `Summary` property, which stays
-     the back cover.
+     the back cover (a chapter-layer page carries none, #5322, so the lead is its only opening).
   3. **The table of contents**, right after the lead (the rule below).
   4. **The body sections** (`##`, with `###` sub-sections where useful), chosen per subject. A story or
      a thing with a past gets a **History** section: the running narrative of #5016.
   5. **See also** (`##`): links to related dossiers or notes, each with a short clause on why it is
-     related. It replaces any free-form "connections" block.
+     related. It replaces any free-form "connections" block. **In the owner's chapter layer it is the
+     only place a link between chapters lives**, as wikilinks (#5322): no `Links (strong)` or
+     `Links (weak)` property.
   6. **Edit history** (`##`): the trail lines of #5006 (*A log leaves a trail line in its subject*),
      always last; its heading is the hub's word for *edit history*.
 
@@ -1472,7 +1482,9 @@ he decides where something belongs and keeps the whole navigable.
   history prose ended up repeating each other.
 - **A subject note records its form: `Wiki` or `Thesis`** (#5167). Where the hub's schema for its
   subjects carries a form field (`Form` by default, a choice list; the name comes from the hub's
-  settings or schema), whoever writes a subject note sets it in the same step. **`Wiki`** is the
+  settings or schema), whoever writes a subject note sets it in the same step, **except on a page in the owner's chapter layer,
+  which carries no `Form`, `Kind` or `Area`** (#5322; every page there is a chapter, so the field decided
+  nothing). **`Wiki`** is the
   biography-chapter layout above, and the default; the value keeps its name (#5254), so no page changes. **`Thesis`** is a full research report in the thesis
   structure the long-form writer's manual names (*About this report*, *Summary*, *Foreword*, numbered
   chapters, *Bibliography*, *Appendices*, then *See also* and the edit history last); unlike a Wiki
@@ -1496,8 +1508,9 @@ he decides where something belongs and keeps the whole navigable.
   short page that sounds like a report but describes a subject or names a to-do is not a thesis. **A
   thesis is named after what was researched**: longer than a chapter name where it must be, never with a date
   (*A chapter name carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
-  points at the owner's chapter page it concerns, which lists it in `Children` across the two trees; that is the one other place `Parent`
-  and `Children` carry meaning in a flat hub, beside a main page and its sub-pages.
+  points at the owner's chapter page it concerns; that is the one other place `Parent`
+  carries meaning in a flat hub, beside a main page and its sub-pages. The chapter page carries no
+  `Children` for it (#5322): it links the thesis in its *See also*.
 - **A note that cannot be a chapter does not stay among the subjects as it is**
   (#5031, #5254). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
   written as a chapter of the owner's biography in the layout above?* A no is one of two problems, never a

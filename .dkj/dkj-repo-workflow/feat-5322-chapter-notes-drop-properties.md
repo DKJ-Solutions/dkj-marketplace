@@ -20,21 +20,38 @@
 
 ### PLAN
 
+Inbound #5322 from a life hub: pages in the owner's chapter layer drop `Area`, `Kind`, `Form`,
+`Summary`, `Why`, `How`, `Parent`, `Links (strong)` and `Links (weak)`; only a group page keeps
+`Children`, and links between chapters live under *See also*. The script side (check-links' orphan
+check reads only the link properties) is filed as #5324.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the chapter-layer property rule, the wanting in the body and `Tasks`, the group-only `Children`, no Summary refresh on a chapter page, *See also* as the only chapter link, no `Form`/`Kind`/`Area` there, a thesis linked under *See also*
+- [x] Onyx's manual: chapter-layer links are body wikilinks under *See also*, not properties
+- [x] Quinn's manual and `agenda-sync/vault-schema.md` brought into line
 
 ### TEST
 
+- [x] Diff read against the issue: every listed property is covered for the chapter layer, and other folders keep their `Links` and `Summary`
+
 ### DEPLOY: feat/5322-chapter-notes-drop-properties
 
-**Score:**
+A life hub's chapter pages (the owner's own layer) are now written without `Area`, `Kind`, `Form`,
+`Summary`, `Why`, `How`, `Parent` or the strong and weak link properties: Ian and Onyx put the links
+between chapters as wikilinks under *See also*, only a group page keeps `Children`, and a new log entry
+no longer refreshes a chapter's Summary. Other folders keep their own link and Summary properties. A hub
+whose schema file held this rule can point it back at the plugin.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A chapter page loses nine properties that repeated what its body and tasks already say.
+
+**Score:** 2
 
 #### Pull Request
 
-Chapter notes drop Area, Kind, Form, Summary, Why, How, Parent and the Links properties
+lifehub: chapter pages drop Area, Kind, Form, Summary, Why, How, Parent and the Links properties
 
