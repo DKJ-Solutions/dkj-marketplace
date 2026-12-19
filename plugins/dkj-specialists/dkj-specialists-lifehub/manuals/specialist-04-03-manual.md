@@ -306,6 +306,20 @@ he decides where something belongs and keeps the whole navigable.
     there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
     phase change**: a phase run changes properties only. Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
+  - **Under the flat shape a hub may let a finished card stay** (#5309). A hub declares it with the
+    optional setting `finished card: stays`; **absent, the finished task becomes a log note as above**.
+    A task card then works like an issue in the hub's Issues store: **open or closed, and it stays where
+    it is** in the Tasks folder. **Closed means the completion date is filled**: with the done box on it
+    was done, with the done box off it was closed without being done (`someday-round`, with a closing
+    line in the body). Every skill reads *done box off, completion date filled* as closed, never as
+    open. **The closing log is a separate note**, an action Update titled *Task closed: \<card title\>* in the hub's own language
+    with the schema's action `Type`, whose `About` links both the card and its dossier, and it leaves its
+    trail line in the card (*A log leaves a trail line in its subject*). The card's own fields, `Date`
+    included, stay as they are. A closed card gets no phase change, and no second copy of a recurring
+    card whose processed box is on. **Only the owner ticks the done box** (#5309, the owner's comment): a
+    session closes an issue, but no skill or session sets a task's done box, not even when the work looks
+    finished. It reports that the card can be ticked, and the skills process a card only after the owner
+    has ticked it.
   - **A quest is the state of its subject page, never a note of its own** (#5257, the owner's decision
     of 2026-12-17, replacing the quest note of #4958, #5057 and #5204). Measured in a consumer hub: 63
     of 75 quest notes belonged to exactly one subject page, 68 had no text of their own and 26 had no
@@ -956,7 +970,8 @@ he decides where something belongs and keeps the whole navigable.
   with its received and carrier properties filled (the Update rules below), and its subject the card itself in
   `About` (#4986), by its full path in a vault, and a trail line in the card (*A log leaves a trail line
   in its subject*, #5006). When `tasks-to-dossier` later moves the card, it moves
-  through `vault-move`, which rewrites that link. Why: a card is one file that moves into the Logbook
+  through `vault-move`, which rewrites that link (under `finished card: stays` it does not move the
+  card, #5309). Why: by default a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
   moment the card is finished, while a separate Update keeps it on the timeline.
 - **A placement writes its own action log** (#5088). Where the hub keeps an updates store, every change

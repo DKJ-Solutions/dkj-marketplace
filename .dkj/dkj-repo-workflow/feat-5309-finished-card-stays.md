@@ -37,7 +37,7 @@ Binding owner comment: only the owner ticks a task's done box, and no skill sets
 ### TEST
 
 - [x] the default reads as before: every new passage is gated on `finished card: stays`, and no changed line touches the trail-heading phrases #5311 rewrites
-- [ ] review: Edith, Sebastian on the diff
+- [x] review: Sebastian clean, his advisories applied (the card's trail line named among its writes in both places; the closing-log title is data); Edith clean, her wording fixes applied (one title wording, "by default" in the manual's rationale, the rule title in the `inbox-sweep` pointer, "closed without being done" throughout); her item 7 is already covered by #4986, and the long `tasks-to-dossier` paragraph keeps its shape
 
 ### DEPLOY: feat/5309-finished-card-stays
 
