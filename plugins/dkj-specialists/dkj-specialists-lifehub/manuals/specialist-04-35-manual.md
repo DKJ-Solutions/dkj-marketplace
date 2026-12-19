@@ -58,13 +58,16 @@ role places it.
   - **A quest is the state of its subject page, never a note of its own** (#5257, the owner's decision
     of 2026-12-17, replacing the quest note of #5057 and #5204). The subject page is named like a
     chapter of the owner's biography (*A subject page is named like a chapter of the owner's biography*,
-    Ian's manual, #5245, #5256), and the quest lives on it: **the route `Tasks`** (the wanting is in the page's body and the
+    Ian's manual, #5245, #5256), its name carrying the lasting stake and never the current tension
+    (#5323), and the quest lives on it: **the route `Tasks`** (the wanting is in the page's body and the
     tasks, with no `Why` or `How` property, #5322), its intensity in **`Tension`** and its colour in **`Colour`** (*A quest is the state of its
     subject page*, Ian's manual). Its **goals** (the assignments above) are task cards on that route; a
     card's `Dossier` links the subject page. Quinn designs no folder, note or story kind for a quest.
   - **The intensity is `Tension`**, `tension-1` to `tension-8`, 8 the highest. At `tension-5` and above
     the subject asks something of the owner and shows on the hub's Tension board; at `tension-4` and
-    below it is fulfilled and at rest. **Reopening a quest means raising Tension above 4 again**: the
+    below it is fulfilled and at rest. **A tension that comes only from an approaching deadline is a
+    task, not a quest** (#5323): the chapter rests at the lowest tension and the task links to it.
+    **Reopening a quest means raising Tension above 4 again**: the
     earlier round stays in the page's history section, so a reopened quest keeps its first outcome.
   - **The route's order is the order of the page's `Tasks` list.** The first goal not yet done is the
     next one; no `Order`, no dates.

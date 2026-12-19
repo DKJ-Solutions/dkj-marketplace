@@ -20,19 +20,34 @@
 
 ### PLAN
 
+Inbound #5323 from a consumer hub: the owner's decision of 2026-12-19 on chapter naming, written into
+Ian's (04-03) and Quinn's (04-35) manuals. Waited on #5325, which rewrote the same passage; that landed.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a chapter's name carries its lasting stake inside *My <topic>*, never the current
+  tension, with the five-year test; deadline-only tension is a task, under the `Tension` bullet.
+- [x] Quinn's manual: the flat-hub quest bullets point at the same two rules.
 
 ### TEST
 
+- [x] Read both passages back in place: the new rule sits beside the no-date rule it parallels, and
+  the deadline clause sits on the `Tension` definition in each manual. Gates run in ship-pr.
+
 ### DEPLOY: feat/5323-chapter-name-carries-stake
 
-**Score:**
+In a life hub, Ian now names a chapter for what the owner can win or lose with it (*My <stake>*), never
+for how pressing it is right now, and a tension that comes only from a deadline becomes a task rather
+than a chapter on the Tension board (#5323). Quinn's quest model follows the same rule.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A hub owner sees new chapter names that say why each subject matters, and fewer chapters on the
+Tension board that were really just deadlines.
+
+**Score:** 2
 
 #### Pull Request
 
