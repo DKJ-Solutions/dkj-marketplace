@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**16 / 21 minor entries** <!-- pending-tally -->
+**16 / 22 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5332-one-need-per-chapter-name · 20261220-132818Z
+
+A life hub's chapter rules now say which need a chapter name may carry: the `obsidian-mine-audit` rubric
+names Maslow's five needs (physiological, safety, belonging, esteem, self-actualisation) with example
+nouns, so a page that serves two needs splits into one page per need. The place the owner lives (a town,
+an address, a home) joins the replaceable things a chapter name never carries, in the skill and in Ian's
+manual.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+dkj-specialists-lifehub: a chapter's name carries exactly one Maslow need
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5338](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5338)
+
+---
 
 ### DEPLOY: feat/5333-obsidian-mine-audit · 20261219-234054Z
 
