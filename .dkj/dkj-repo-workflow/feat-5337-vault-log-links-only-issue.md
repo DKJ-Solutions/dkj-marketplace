@@ -20,19 +20,38 @@
 
 ### PLAN
 
+Ian's manual already hangs a log about the hub's structure on an issue (*Every Update names its subject
+in `About`*), but never said that such a log stays out of the notes it touched. Say it there, in the
+placement bullet that points at it, and in `obsidian-mine-audit`'s trail check.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual, *Every Update names its subject in `About`*: a log about the vault itself links only
+  its issue, with the test and the measurement from #5337.
+- [x] Ian's manual, *A placement writes its own action log*: the vault's upkeep joins structure and
+  settings as a change that names only its issue.
+- [x] `obsidian-mine-audit/SKILL.md`: the trail check says a change to what a chapter says writes its
+  log, and an upkeep round leaves the chapter's trail alone.
 
 ### TEST
 
+- [x] Docs only. The gates run through `ship-pr`.
+
 ### DEPLOY: feat/5337-vault-log-links-only-issue
 
-**Score:**
+A life hub's log about the vault itself (a rename round, a property made uniform, a structure change)
+now links only its hub issue in `About`, never the notes the round touched, so dossiers keep a trail
+that tells their subject's story rather than the vault's upkeep. A log that changes what a note says
+keeps that note in `About` as before. The rule is in Ian's manual, and `obsidian-mine-audit` reads the
+chapter trail the same way.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 

@@ -987,8 +987,9 @@ he decides where something belongs and keeps the whole navigable.
 - **A placement writes its own action log** (#5088). Where the hub keeps an updates store, every change
   a session makes in the hub writes a Logbook entry in the same turn: when Ian places or extends content
   (an analysis, research, a brainstorm), and when a session changes a skill setting. Its `Type` is the
-  schema's value for an action, its `About` names the notes that changed (or a closed hub issue, where
-  the change is about the hub's structure or a setting: *Every Update names its subject in `About`*),
+  schema's value for an action, its `About` names the notes that changed (or only a closed hub issue,
+  where the change is about the hub's structure, the vault's upkeep or a setting, never the notes that
+  round touched: *Every Update names its subject in `About`*, #5337),
   and each of those notes gets its trail line (*A log leaves a trail line in its subject*). **One log
   per piece of work**, written once that piece of work is finished in the turn, so the edits within it
   do not each get a log; an addition after the log has landed is a new log that links the first in
@@ -1158,7 +1159,15 @@ he decides where something belongs and keeps the whole navigable.
     `Dossier` moves into `About` on the way). **`About` points only at a note**, never at a folder-note
     (`<folder>/<folder>.md`), a `.base` or a `_rules.md`: an entry about the structure of the hub
     itself (a folder, a table, a schema) gets an issue in the hub's Issues store that hangs on it, and
-    `About` links that issue (created closed where the work is already done). A hub issue note links
+    `About` links that issue (created closed where the work is already done). **A log about the vault
+    itself links only its issue, never the notes the round touched** (#5337, the owner's decision of
+    2026-12-20): a rename round across a folder, a property made uniform or a structure change leaves
+    its trail line in that issue and in no dossier, however many notes it edited. A log that changes
+    what a note says about its subject (new facts, a decision, a bundling of that note's own content)
+    keeps that note in `About` as before. The test: *would the line still mean something to a reader of
+    that subject who does not care how the vault is organised?* Why: measured in a consumer hub, one
+    dossier's trail held 40 lines, 15 of them vault upkeep rounds, so the trail no longer read as the
+    story of the subject and the links filled the graph. A hub issue note links
     the issue in `About` (the bullet on opening and closing a hub issue, #4975), and a table derives
     "hub issue" from where `About` points, the Issues folder, never from a property of its own.
     **An issue in `About` shows its id as the link text** (#5052, the owner's decision of
