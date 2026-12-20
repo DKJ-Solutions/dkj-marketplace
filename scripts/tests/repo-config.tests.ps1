@@ -61,7 +61,7 @@ Assert-Equal "https://github.com/$name/blob/main/" $blob 'Get-RepoBlobUrl is der
 # December 20, 2026). publish-to-business.ps1 and both seams were removed, so a seam that comes back by a
 # stray edit or a merge from an old branch goes red here instead of offering a publication nobody receives.
 foreach ($retired in 'Get-BusinessMarketplaceRepo', 'Get-BusinessMarketplacePlugins') {
-    Assert-True (-not (Get-Command $retired -ErrorAction SilentlyContinue)) `
+    Assert-True (-not (Test-Path -LiteralPath "function:$retired")) `
         "$retired is retired -- the business marketplace is no longer published"
 }
 
