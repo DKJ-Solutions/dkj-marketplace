@@ -166,7 +166,18 @@ this step has made its copy.
    dossier's formulas never see it. The rule is in
    [Ian's manual](../../manuals/specialist-04-03-manual.md) (*In a vault, a relation is written on both
    sides*).
-4. **Read the copy back** (and in a vault the dossier file too) before counting it as done.
+4. **Write the copy's Logbook entry**, where the hub keeps an updates store (#5336, *Creating a task
+   card writes a Logbook entry*, Ian's manual, #4982, #4986): one action Update *task added: \<copy's
+   title\>* in the settings' language, its event datetime and received property both now (#4988), its
+   subject the copy in `About`, by its full path in a vault. It fills the carrier property, where the
+   store has one, with this skill's name, `task-phases`, never a session's (#4985), the location property
+   with the Logbook subfolder's value (#4990; the folder property first instead where the schema declares
+   one, #5317), and, where the Logbook's schema names it, the event-source property (`Event source` by
+   default) with a value from the schema file's own choice list, empty where none fits (#5192, #5196). It
+   also adds the trail line to the copy, under the trail heading (`## Log` by default; *A log leaves a
+   trail line in its subject*, Ian's manual, #5006). A copy step 3.1 found already existing gets no entry.
+5. **Read the copy back** (and in a vault the dossier file and the Logbook entry too) before counting it
+   as done.
 
 **Under the flat shape** (*A hub may declare the flat, question-driven shape*, Ian's manual, #4947): the
 copy has no book, `Order`, `Previous` or `Quest` handling and is never a chapter of anything. It lands in
@@ -178,12 +189,13 @@ The original stays as it is: [`tasks-to-dossier`](../tasks-to-dossier/SKILL.md) 
 ## Hard limits for an unattended run
 
 - **Never delete anything**, and never change a card's title, deadline, done box or body. The only writes
-  are a phase, a recurring copy and that copy's line on its dossier, and a finding filed in the hub's Issues
-  store.
+  are a phase, a recurring copy, that copy's line on its dossier, its task-added Logbook entry with the
+  trail line in the copy (#5336), and a finding filed in the hub's Issues store.
 - **Never move a card backwards** along the timeline. **Under the flat shape a run changes properties
   only and never moves a file** (#4947).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store (the
-  Notion data source, or the vault's Tasks folder and the dossier files a copy links to). The vault lives
+  Notion data source, or the vault's Tasks folder, the dossier files a copy links to, and the Logbook
+  for a copy's entry). The vault lives
   outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
   too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
