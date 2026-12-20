@@ -5,9 +5,7 @@ description: >-
   the consumer-document edit, then a GitHub Release (body = the highest tier the repo has, every other tier
   as an attachment -- gh's release-notes body has a hard 125,000-character limit), plus branch cleanup.
   Where the repo has a separate "go live" stage (Get-LiveStage in scripts/repo-config.ps1), also the
-  push to that live target and moving the "<- LIVE" marker. Where the repo is a marketplace source
-  with a business publication target (Get-BusinessMarketplaceRepo), also the separate, deliberate
-  publish step (publish-to-business.ps1). Prints ready-to-paste command blocks in
+  push to that live target and moving the "<- LIVE" marker. Prints ready-to-paste command blocks in
   a fixed order -- a checklist that imposes itself, not automation: no script is run or mirrored.
   Use this once a release has been cut (version bumped, committed) and its closing git/gh steps need
   to be walked through without skipping one. Inbound issue #177.
@@ -648,10 +646,9 @@ a release for a missing timestamp would be ceremony rather than a guard.
 
    **Do not stop to ask permission here.** Cutting the release is what was asked for, and this is the last
    step of that same procedure — a second approval at the end of a checklist the requester started is a
-   rubber stamp (Dave, August 5, 2026). Steps 1 to 5 therefore run in one motion. The approvals that
-   remain are **Block 2 below**, where a repo has a live stage, and **Block 3**, where the repo is a
-   marketplace source: publishing a document that describes a version, pushing to a target customers
-   see, and overwriting the marketplace colleagues receive are three different acts.
+   rubber stamp (Dave, August 5, 2026). Steps 1 to 5 therefore run in one motion. The approval that
+   remains is **Block 2 below**, where a repo has a live stage: publishing a document that describes a
+   version and pushing to a target customers see are two different acts.
 
    ```powershell
    # the --notes-file is the generated body; cut-release.ps1 printed this exact line for you
@@ -876,61 +873,6 @@ landed. A repo that also drafts its audience note as solved tasks (`Get-ReleaseN
 is **refused** without one of the two: that form's whole claim is "this is what shipped", and nothing can
 say what shipped without either the record or the explicit statement that this cut has nothing to record.
 
-### Block 3 — publishing the marketplace to the business organisation (only where this repo is a marketplace source)
-
-This block is driven by two facts rather than a preference: the repo carries
-`scripts/release/publish-to-business.ps1`, and `Get-BusinessMarketplaceRepo` in its
-`scripts\repo-config.ps1` names a target — the same optional-function-with-a-fallback shape as
-`Get-LiveStage`, with `-TargetRepo` on the script as the override for a second organisation. Most repos
-have neither — a consumer of the plugins is not a marketplace source — and for them this block does not
-exist: stop after Block 1, or after Block 2 where there is a live stage.
-
-Where both facts hold (the source repo publishes its marketplace subset to a private business repo that
-Claude Enterprise syncs, so colleagues without GitHub access receive the plugins):
-
-1. **Publishing is a separate, deliberate decision — releasing without publishing is a normal outcome,
-   not a half-finished one** (Dave, August 14, 2026). The cut records a version; the publication changes
-   what colleagues receive. So this block never runs as part of Block 1's one motion: it runs only when
-   the owner asks for it — the same boundary Block 2 draws for a live stage.
-2. **Publish after the cut, from a clean `main`.** The script warns on a dirty tree and publishes the
-   working copy as-is, so the normal moment is right after a release: the version bumps are on `main`,
-   and the target's history then reads as a release log — the commit message records the source commit
-   and every plugin version it carried.
-3. Run with `-DryRun` first after any change to the published set, then for real:
-
-   ```powershell
-   ./scripts/release/publish-to-business.ps1 -DryRun
-   ./scripts/release/publish-to-business.ps1
-   ```
-
-4. **The target is a publication target, not a second workshop.** Every run empties it (except `.git`)
-   and rebuilds it from the published set, so a plugin removed in the source disappears there too — and
-   anything committed there by hand is lost on the next run, by design. The `version` in each
-   `plugin.json` is the update signal: Claude only hands colleagues a new plugin version when that
-   number goes up, which is why the bump belongs to the release and the script never touches versions.
-5. **Not every plugin has to travel, and the question to ask is whether the target's users have a
-   repository at all** (August 15, 2026, issue #683). `Get-BusinessMarketplacePlugins` names the subset
-   that publishes; `-Plugins a,b` overrides it, and an absent or empty answer publishes everything —
-   which is what this script did before the seam existed, so a repo that has never heard of it is
-   unaffected. The source repo's own answer is instructive: its target serves **Claude App** users, who
-   have no checkout, and a *workflow* plugin is a method for moving work through a repository — every
-   one of its skills ends in a script run against one. Offering it there offers something that can only
-   fail at its last step, so both workflows are excluded and the four teams travel.
-
-   Three things about that, in case the same question comes round in another repo:
-
-   - **Exclusion, not a hide flag.** The manifest format has no per-entry way to gate an entry, and
-     inventing one would need Claude to honour it. A plugin that did not travel cannot be offered.
-   - **The unit is the plugin, deliberately.** Individual items inside a travelling plugin may still be
-     unusable at the target — the published plugin has to stay byte-identical to the released one, or
-     its version number stops meaning one thing. Handle those where they live: a skill that needs a
-     shell should be non-model-invocable and should name that dependency in its own description.
-   - **The keep-list is checked three ways**, because each failure is silent on its own: a name the
-     manifest does not have is refused (it would otherwise exclude the plugin it meant to keep), a list
-     that keeps nothing is refused, and a plugin folder that travels while the rebuilt manifest never
-     names it is refused — that last one produces no error anywhere, it just means Claude never offers
-     the plugin while the manifest reads as complete.
-
 ## A milestone release — `-SummaryFile`
 
 An ordinary release's notes are the diff since the last one: `-Title` gives it one descriptive sentence
@@ -1054,13 +996,6 @@ owes this text. Write it there, and the cut carries it outward for you.
   policy, not part of this checklist** — it is stated in the release manager's repo lens, because a repo
   that publishes at every release and one that publishes at Minor/Major only are both coherent, and the
   choice follows from who reads the page rather than from the mechanics.
-- **`Get-BusinessMarketplaceRepo` and `Get-BusinessMarketplacePlugins` (Block 3) are deliberately NOT in
-  the script contract.**
-  `publish-to-business.ps1` is not mirrored into the plugin — it is the marketplace source's own tool,
-  like the blueprint generator — so `check-script-contract.ps1` never asks a consumer about it, and a
-  consumer defining the function would be answering a question no script of theirs reads. It lives in
-  the source repo's `scripts\repo-config.ps1` because that is where repo data goes, not because the
-  contract requires it.
 
 ## Important
 
@@ -1072,8 +1007,7 @@ owes this text. Write it there, and the cut carries it outward for you.
   This page remains the *procedure* around the script — the parts no script performs: the GitHub
   Release, the live push, the branch cleanup.
 - **Order matters INSIDE a block, and between blocks it is nearly fixed.** Block 1's steps are walked
-  top to bottom. Block 3 comes after Block 1, only where the repo is a marketplace source — and only
-  when its publication is itself asked for. **Block 2 is the one exception**: it normally follows
+  top to bottom. **Block 2 is the one exception**: it normally follows
   Block 1, but a live stage whose push can fail or be partial runs it *first* and makes the cut the
   closing act of the push — see
   [Which comes first, the cut or the push](#which-comes-first-the-cut-or-the-push--the-repo-answers-this-not-the-checklist)

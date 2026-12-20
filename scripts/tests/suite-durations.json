@@ -180,7 +180,6 @@
                     "progress.tests.ps1":  3.3,
                     "pr-overlap-lib.tests.ps1":  3.7,
                     "prune-merged.tests.ps1":  149.4,
-                    "publish-to-business.tests.ps1":  51.7,
                     "push-preview.tests.ps1":  12.6,
                     "reach-label.tests.ps1":  2.8,
                     "ref-print-lib.tests.ps1":  16.5,

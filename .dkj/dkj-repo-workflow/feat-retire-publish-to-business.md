@@ -24,17 +24,29 @@ Owner decided the business marketplace is no longer used: remove the dormant pub
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Remove `scripts/release/publish-to-business.ps1` and its suite, plus their entries in `.claude/settings.json`, `suite-groups.json` and `suite-durations.json`
+- [x] Remove `Get-BusinessMarketplaceRepo` and `Get-BusinessMarketplacePlugins` and their comment history from `scripts/repo-config.ps1`; replace their asserts with a tripwire that both stay undefined
+- [x] Remove Block 3 from the `cut-release` skill, and the business publication from `RELEASES-portable.md`, `ADOPTION.md` and the teams README; put two provenance comments in the past tense
 
 ### TEST
 
+- [x] `repo-config.tests.ps1`: 126 asserts green
+- [x] No live reference left outside the release history (grep over `plugins/`, `scripts/`, `.claude/`, the lenses)
+
 ### DEPLOY: feat/retire-publish-to-business
 
-**Score:**
+The business marketplace is retired outright (owner's decision, December 20, 2026, following #5034, which
+had emptied its target and left the rest dormant). `publish-to-business.ps1`, its suite and both seams
+are gone, and the `cut-release` checklist no longer has a Block 3. CI loses a 52-second suite.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The `cut-release` checklist a consumer walks loses a block about publishing to a business repo, which no
+consumer could use: the script was never shipped in the plugin.
+
+**Score:** 1
 
 #### Pull Request
 

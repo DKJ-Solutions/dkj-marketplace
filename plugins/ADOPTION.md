@@ -365,10 +365,6 @@ October 29, 2026). An install record is keyed on the checkout's folder path, so 
 would unlink that checkout's install silently, on top of part 3. Keeping the old name costs nothing but
 a folder name that no longer matches the repo.
 
-**An organisation's business mirror follows the new name without anyone asking it to**, because
-`publish-to-business.ps1` rewrites only the `plugins` array of the source manifest and leaves its `name`
-as it is. Colleagues who install
-through Claude Enterprise get this migration through the release notes, not through the parts above.
 
 ## Which release am I on?
 
@@ -482,20 +478,13 @@ their craft rather than with their test result, and the core team travels whole.
 3 existed. The one step named in his agent def was never the whole story, because the theme code he builds
 in only exists in a checkout.
 
-**What the Claude App package is: a filtered publication, not a second repository.**
-`publish-to-business.ps1` overwrites a business marketplace repo from the source on every run; since
-[#683](https://github.com/DaveKJohn/claude-code-specialists/issues/683) it publishes the subset
-`Get-BusinessMarketplacePlugins` names — the four portable teams, so not the developers team — and rebuilds the
-manifest to match. The workflow is not offered there because it is not there. No per-entry hide flag was
-invented: the manifest format has none, and one would need Claude to honour it, while a plugin that did
-not travel cannot be offered by anything. **The source repo's own target is retired** (#5034, December
-10, 2026): nobody received the plugins through it any more, so `Get-BusinessMarketplaceRepo` answers no
-target and the cut offers no publish step. The script stays as a dormant capability for a target named
-with `-TargetRepo`.
-
-**The marketplace keeps its name.** `dkj-marketplace` is the key in every consumer's
-`enabledPlugins` (`dkj-specialists-alpha@dkj-marketplace`), so the filtered marketplace is the *same*
-marketplace with fewer entries, not a second one under a new key.
+**There is no Claude App package any more.** The source repo used to publish a filtered subset of this
+marketplace (the four portable teams, since
+[#683](https://github.com/DaveKJohn/claude-code-specialists/issues/683)) to a business repo that Claude
+Enterprise synced. Its target was emptied in #5034 (December 10, 2026), because nobody received the
+plugins through it any more, and the publish script and its two seams were removed on December 20, 2026.
+The map above still says what works without a repository, for Chat and Cowork. It no longer decides
+what gets published anywhere.
 
 **The unit is the plugin, so a repo-bound item is kept out by the plugin it lives in.** The plugin
 published there has to be byte-identical to the plugin released here — otherwise its version number stops

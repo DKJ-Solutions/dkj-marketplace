@@ -85,7 +85,6 @@
                                       "cut-release-drive.tests.ps1",
                                       "cut-release-guardrail.tests.ps1",
                                       "internal-note.tests.ps1",
-                                      "publish-to-business.tests.ps1",
                                       "reach-label.tests.ps1",
                                       "release-lib.tests.ps1",
                                       "release-note-form.tests.ps1",

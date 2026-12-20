@@ -4704,8 +4704,8 @@ Write-Coverage -Category 'section-number' -Checked $secChecked `
 # WHAT MAKES THE TWO CLASSES SEPARABLE, and it is the cheap property rather than a list of git verbs: a
 # question's exit code is READ, and read immediately. So a call is cleared when $LASTEXITCODE (or
 # Assert-FixtureGitOk) appears in the same statement or the next one -- which is what
-# 'return ($LASTEXITCODE -eq 0)' after a rev-parse does, and what publish-to-business's deliberately
-# failing probe does with '$probeCode = $LASTEXITCODE'. No verb is special-cased and no file is exempt.
+# 'return ($LASTEXITCODE -eq 0)' after a rev-parse does, and what the retired publish-to-business's deliberately
+# failing probe did with '$probeCode = $LASTEXITCODE'. No verb is special-cased and no file is exempt.
 #
 # THE SUBJECT IS A DISCARDED RESULT, NOT EVERY UNJUDGED CALL, and that boundary was measured too. Widening
 # it to a bare statement pipeline -- 'git log --oneline' with no Out-Null -- yields 20 findings on this
