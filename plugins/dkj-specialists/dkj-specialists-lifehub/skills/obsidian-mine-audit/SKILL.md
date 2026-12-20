@@ -50,7 +50,7 @@ public plugin names none of them:
 | `wiki folder` | `-WikiFolder` | The vault-relative Wiki folder a chapter must link into. |
 | `name prefix` | `-Prefix` | The first-person prefix(es) of a chapter name (*My*, or the hub's word). |
 | `need nouns` | `-NeedNoun` | A table **need → nouns** (Maslow's needs in the hub's words, each with the nouns that name it). Passed as `<need>:<noun>\|<noun>`, entries comma-separated. |
-| `replaceable words` | `-ReplaceableWord` | What the owner has now and can replace: employer, bank, broker, supplier, insurer, app, device, brand, pet names. |
+| `replaceable words` | `-ReplaceableWord` | What the owner has now and can replace: employer, bank, broker, supplier, insurer, app, device, brand, pet names, and the place the owner lives (a town, an address, a home), because the owner can move (#5332). |
 | `date words` | `-DateWord` | Month and period words in the hub's language (a four-digit year is always caught). |
 | `toc title` | `-TocTitle` | The label of the table-of-contents callout. |
 | `see also heading` | `-SeeAlsoHeading` | The hub's *See also* heading. |
@@ -111,8 +111,12 @@ rule here, so the owner sees which rule it is:
 
 1. **Which need?** The name is *prefix + what is at stake + one need* (#5256, #5323). The stake is what
    the owner can win or lose, never how hard it plays now (that is the tension). Test: does the name
-   still hold in five years, when the subject is at rest? A need noun that is there but wrong for the
-   page is a rename, and a page whose text serves two needs is split into one page per need.
+   still hold in five years, when the subject is at rest? The need is one of Maslow's five (#5332):
+   physiological (health, sleep, energy), safety (income, security, cover), belonging (a place among,
+   a connection with), esteem (appreciation, reputation) or self-actualisation (growth, challenges).
+   A need noun that is there but wrong for the page is a rename, and a page whose text serves two
+   needs is split into one page per need: *My income from work* and *My challenges in my work*, never
+   one page for both.
 2. **Chapter or section?** (#5235) *Would the owner's biography give this a chapter of its own, or a
    passage in the chapter about the larger subject?* An incident, a part or a step is a `##` section of
    its chapter, however long it grows; a name shaped *X of Y* is the signal. Ian merges it as his manual
