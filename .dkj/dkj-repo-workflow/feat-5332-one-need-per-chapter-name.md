@@ -20,19 +20,36 @@
 
 ### PLAN
 
+#5333 already moved the chapter rules into `obsidian-mine-audit` and its script checks *exactly one need
+noun*. What #5332 still asked for: the rubric naming Maslow's five needs, and the issue's last comment
+(a place of residence counts as replaceable).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `obsidian-mine-audit/SKILL.md`: the `replaceable words` setting names the place the owner lives;
+  rubric question 1 names Maslow's five needs with example nouns, and the split example.
+- [x] Ian's manual: the replaceable list in *a brand ... never names a chapter* gains the place the owner lives.
 
 ### TEST
 
+- [x] Docs only; the script's behaviour is unchanged (the hub supplies the words through its settings).
+  The gates run through `ship-pr`.
+
 ### DEPLOY: feat/5332-one-need-per-chapter-name
 
-**Score:**
+A life hub's chapter rules now say which need a chapter name may carry: the `obsidian-mine-audit` rubric
+names Maslow's five needs (physiological, safety, belonging, esteem, self-actualisation) with example
+nouns, so a page that serves two needs splits into one page per need. The place the owner lives (a town,
+an address, a home) joins the replaceable things a chapter name never carries, in the skill and in Ian's
+manual.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
