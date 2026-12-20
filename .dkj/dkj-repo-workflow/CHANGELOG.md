@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**16 / 23 minor entries** <!-- pending-tally -->
+**17 / 24 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5336-task-phases-copy-logbook-entry · 20261220-134515Z
+
+`task-phases` now writes a *task added* Logbook entry for each recurring copy it creates, where the hub
+keeps an updates store, with carrier `task-phases` and a trail line in the copy, as Ian's manual already
+required of every skill that creates a card (#5336). Its hard limits name the write.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub owner's yearly, monthly and other recurring copies now show up on the Logbook timeline like
+every other new card, so the issues sweep no longer has to add the entry by hand. Where the carrier
+property has a choice list, `task-phases` may need adding to it.
+
+**Score:** 2
+
+#### Pull Request
+
+task-phases: a recurring copy writes its task-added Logbook entry
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5340](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5340)
+
+---
 
 ### DEPLOY: fix/5335-dead-writer-pid-held · 20261220-133928Z
 
