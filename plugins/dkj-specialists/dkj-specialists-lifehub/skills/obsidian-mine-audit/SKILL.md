@@ -95,8 +95,9 @@ What the script checks (the mechanical half):
   two or more `##` sections the contents callout (`> [!abstract]+ <toc title>`, one
   `> - [[#<heading>|<heading>]]` per `##`, `###` indented, in page order) above the first section and
   matching every heading; *See also* and then the log trail as the last two sections. A chapter without
-  its trail is a finding: a change to a chapter writes its log, and the log names the chapter in its
-  subject field.
+  its trail is a finding: a change to what a chapter says writes its log, and the log names the chapter
+  in its subject field. A vault upkeep round (a rename, a uniform property) names only its hub issue
+  and leaves the chapter's trail alone (#5337).
 - **`wiki:`** at least one body wikilink into the Wiki folder. A link to a colour article does not count.
 - **`colour:`** (#5257) a colour with every tension; at or above the threshold an open colour, below it
   a settling colour; only colours of the model; never a forbidden pair together. The colour field points
