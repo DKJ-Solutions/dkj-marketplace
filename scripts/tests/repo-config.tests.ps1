@@ -57,39 +57,12 @@ Assert-Match $name '^[\w.-]+/[\w.-]+$' 'Get-RepoName has the form owner/name'
 $blob = Get-RepoBlobUrl
 Assert-Equal "https://github.com/$name/blob/main/" $blob 'Get-RepoBlobUrl is derived from Get-RepoName'
 
-# The business publication target (Dave, August 14, 2026). owner/name form, because
-# publish-to-business.ps1 expands that to an https URL; a full git URL is also legal for the seam
-# in general, but THIS repo states owner/name, and a drift to something unresolvable should go red
-# here rather than at the moment somebody publishes. RETIRED December 10, 2026 (#5034): the seam answers
-# '' (no publication target), so the cut offers no Block 3. Pinned, so a target does not come back by
-# a stray edit; restoring one is a deliberate change to this assert too.
-$business = Get-BusinessMarketplaceRepo
-Assert-Equal '' $business 'Get-BusinessMarketplaceRepo answers no publication target -- retired in #5034'
-Assert-True ($business -ne (Get-RepoName)) 'Get-BusinessMarketplaceRepo is not this repo itself -- publishing overwrites the target'
-
-# Which plugins travel to that target (issue #683). The target serves Claude App users, who have no
-# repository, so no WORKFLOW plugin may be offered there: every one of its skills ends in a script run
-# against a checkout. This assert is the tripwire on that rule -- the seam is a plain list, so adding a
-# workflow to it is a one-word edit that nothing else would notice, and the failure it causes is a
-# Claude App user being handed a command that can only fail at its last step.
-#
-# Held against the manifest rather than a hardcoded roster: a plugin added to plugins/dkj-specialists/ should
-# reach the App marketplace by default, and a name the manifest does not know is refused by the script
-# itself -- so what stays worth asserting here is that the list is non-empty (an empty one publishes
-# EVERYTHING, silently reinstating the workflows) and that no workflow is in it.
-$appPlugins = @(Get-BusinessMarketplacePlugins)
-Assert-True ($appPlugins.Count -gt 0) 'Get-BusinessMarketplacePlugins names a subset -- an empty list would publish every plugin'
-$manifestPlugins = @((Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\.claude-plugin\marketplace.json') -Raw |
-                      ConvertFrom-Json).plugins)
-foreach ($declared in $appPlugins) {
-    Assert-True (@($manifestPlugins | ForEach-Object { $_.name }) -contains $declared) `
-        "Get-BusinessMarketplacePlugins entry '$declared' is a plugin the marketplace actually has"
-}
-foreach ($entry in $manifestPlugins) {
-    if ($entry.source -match '/workflows/') {
-        Assert-True ($appPlugins -notcontains $entry.name) `
-            "the workflow '$($entry.name)' does NOT travel to the Claude App target -- it needs a repository"
-    }
+# The business marketplace is gone, not dormant (#5034 emptied its target; the owner retired the rest on
+# December 20, 2026). publish-to-business.ps1 and both seams were removed, so a seam that comes back by a
+# stray edit or a merge from an old branch goes red here instead of offering a publication nobody receives.
+foreach ($retired in 'Get-BusinessMarketplaceRepo', 'Get-BusinessMarketplacePlugins') {
+    Assert-True (-not (Test-Path -LiteralPath "function:$retired")) `
+        "$retired is retired -- the business marketplace is no longer published"
 }
 
 # The lint gate that open-pr.ps1 runs (repo-specific, injected instead of hardcoded in open-pr).

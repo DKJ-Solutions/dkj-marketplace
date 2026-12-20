@@ -1582,7 +1582,7 @@ if ($settingsRefusal) {
     # PowerShell 5.1 -- valid JSON, but this file BECOMES the consumer's settings.json and they read and
     # edit it forever after, so a hook command reading 'a && b' should not arrive as an escape. Only code
     # points >= 0x20 are restored: below that, JSON requires the escape. Same treatment, and the same
-    # reason, as publish-to-business.ps1 gives its generated manifest.
+    # reason, as the retired publish-to-business.ps1 gave its generated manifest.
     #
     # -Compress, THEN INDENT OURSELVES. Windows PowerShell 5.1 pretty-prints JSON by aligning every value
     # to the column its key ends at, so a settings.json three levels deep arrives with values starting

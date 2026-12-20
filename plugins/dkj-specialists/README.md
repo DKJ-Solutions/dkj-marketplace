@@ -120,11 +120,8 @@ plugin and never travels as one: it is the source a generator writes *into* thes
 **Why here and not under `plugins/`, where it sat until August 17, 2026.** Every file that carries a
 shared block is a team agent def or a team persona — 30 of them across all four teams, and **zero** in
 either workflow plugin. So the folder's reach already ended at this directory, and sitting a level up
-described a scope it does not have. Two things follow from the move, one of them a behaviour change:
+described a scope it does not have. One thing follows from the move:
 
-- **It travels with the teams it feeds.** `publish-to-business.ps1` removes a kind-directory once it
-  holds no plugin, so a publish carrying no team no longer carries the source of those teams' blocks
-  either. Before, it travelled unconditionally.
 - **Nothing had to learn where it went.** Every script that asks which plugins exist reads
   `.claude-plugin/marketplace.json` through `plugin-tree-lib.ps1`, so a directory that is in no
   marketplace is not a plugin wherever it sits — including here, sharing a prefix with the four that
