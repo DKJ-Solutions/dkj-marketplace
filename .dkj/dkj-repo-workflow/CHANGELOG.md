@@ -2,7 +2,80 @@
 
 ## [Unreleased]
 
-**16 / 21 minor entries** <!-- pending-tally -->
+**17 / 24 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5336-task-phases-copy-logbook-entry · 20261220-134515Z
+
+`task-phases` now writes a *task added* Logbook entry for each recurring copy it creates, where the hub
+keeps an updates store, with carrier `task-phases` and a trail line in the copy, as Ian's manual already
+required of every skill that creates a card (#5336). Its hard limits name the write.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub owner's yearly, monthly and other recurring copies now show up on the Logbook timeline like
+every other new card, so the issues sweep no longer has to add the entry by hand. Where the carrier
+property has a choice list, `task-phases` may need adding to it.
+
+**Score:** 2
+
+#### Pull Request
+
+task-phases: a recurring copy writes its task-added Logbook entry
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5340](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5340)
+
+---
+
+### DEPLOY: fix/5335-dead-writer-pid-held · 20261220-133928Z
+
+Inside this repo only: a flaky assert in a required CI shard that blocked `merge-when-green` once
+(#5335). The fix is test-only and does not reach a consumer.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A -- a test fixture; nothing a user of the plugins sees changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+run-progress tests: hold the dead writer's handle so its pid cannot be reused mid-assert
+
+[PR #5339](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5339)
+
+---
+
+### DEPLOY: feat/5332-one-need-per-chapter-name · 20261220-132818Z
+
+A life hub's chapter rules now say which need a chapter name may carry: the `obsidian-mine-audit` rubric
+names Maslow's five needs (physiological, safety, belonging, esteem, self-actualisation) with example
+nouns, so a page that serves two needs splits into one page per need. The place the owner lives (a town,
+an address, a home) joins the replaceable things a chapter name never carries, in the skill and in Ian's
+manual.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+dkj-specialists-lifehub: a chapter's name carries exactly one Maslow need
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5338](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5338)
+
+---
 
 ### DEPLOY: feat/5333-obsidian-mine-audit · 20261219-234054Z
 

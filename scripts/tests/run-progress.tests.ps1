@@ -36,6 +36,7 @@ $StatusLine = Join-Path $RepoRoot 'scripts\task\show-progress.ps1'
 $script:pass  = 0
 $script:fail  = 0
 $script:trees = @()
+$script:deadHandles = @()
 
 function Assert-True {
     param([bool]$Condition, [string]$Message)
@@ -66,9 +67,18 @@ function Get-DeadProcessId {
     <#
         A pid that is provably gone: a process started here, waited out, and then read. A literal like
         999999 would usually work and would be a suite that fails on the machine where it does not.
+
+        AND ITS HANDLE IS HELD UNTIL TEARDOWN (#5335). Windows hands a pid out again once the last
+        handle to the exited process is closed, and the fixture records it with writerStartTicks 0,
+        which switches the reuse guard off -- so a pid freed by the garbage collector and taken by a
+        process in a parallel lane reads as a live writer. Measured: both dead-writer asserts failed
+        once in a Windows CI shard running four lanes, and passed on rerun. Reuse is inferred, not
+        measured -- but WaitForExit already rules out the writer still running, and it is the one
+        reading left. Holding the Process object keeps the pid reserved while the asserts read it.
     #>
     $p = Start-Process -FilePath 'powershell' -ArgumentList '-NoProfile', '-Command', 'exit' -PassThru -WindowStyle Hidden
     $p.WaitForExit()
+    $script:deadHandles += $p
     return $p.Id
 }
 
@@ -504,6 +514,7 @@ Assert-Equal 0 @(Read-RunStepMarks -Path (Join-Path $stepRoot 'none.jsonl') -Fro
 foreach ($tree in $script:trees) {
     try { Remove-Item -LiteralPath $tree -Recurse -Force -ErrorAction SilentlyContinue } catch { }
 }
+foreach ($h in $script:deadHandles) { try { $h.Dispose() } catch { } }
 
 Write-Host ''
 if ($script:fail -gt 0) {

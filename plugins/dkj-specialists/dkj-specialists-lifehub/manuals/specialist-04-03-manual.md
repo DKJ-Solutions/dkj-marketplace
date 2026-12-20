@@ -224,8 +224,8 @@ he decides where something belongs and keeps the whole navigable.
     chapter, and the story becomes that page's history section. **Renaming a page onto a chapter that
     already exists is such a merge** (#5233): its story goes into the chapter's history section, its
     log rows into the chapter's log, every link moves to the chapter, and the old name stays as an
-    alias so search still finds it. **A brand, employer, app, device or pet never names a
-    chapter** (#5241, #5333): what the owner has now is replaceable, so it becomes a Wiki subject the
+    alias so search still finds it. **A brand, employer, app, device, pet or the place the owner lives
+    never names a chapter** (#5241, #5333, #5332): what the owner has now is replaceable, so it becomes a Wiki subject the
     chapter links to, and the chapter's name carries the stake (the skill's `name:` check). The bare
     brand name belongs only to a page that really is about the brand, in the library; a renamed page keeps its
     old name as an alias. **Where a subject also exists apart from the owner, it gets two pages**: the
