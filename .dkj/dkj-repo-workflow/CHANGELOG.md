@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**16 / 22 minor entries** <!-- pending-tally -->
+**16 / 23 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5335-dead-writer-pid-held · 20261220-133928Z
+
+Inside this repo only: a flaky assert in a required CI shard that blocked `merge-when-green` once
+(#5335). The fix is test-only and does not reach a consumer.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A -- a test fixture; nothing a user of the plugins sees changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+run-progress tests: hold the dead writer's handle so its pid cannot be reused mid-assert
+
+[PR #5339](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5339)
+
+---
 
 ### DEPLOY: feat/5332-one-need-per-chapter-name · 20261220-132818Z
 
