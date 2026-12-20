@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**17 / 24 minor entries** <!-- pending-tally -->
+**17 / 25 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5337-vault-log-links-only-issue · 20261220-140244Z
+
+A life hub's log about the vault itself (a rename round, a property made uniform, a structure change)
+now links only its hub issue in `About`, never the notes the round touched, so dossiers keep a trail
+that tells their subject's story rather than the vault's upkeep. A log that changes what a note says
+keeps that note in `About` as before. The rule is in Ian's manual, and `obsidian-mine-audit` reads the
+chapter trail the same way.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+dkj-specialists-lifehub: a log about the vault itself links only its issue
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5341](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5341)
+
+---
 
 ### DEPLOY: fix/5336-task-phases-copy-logbook-entry · 20261220-134515Z
 
