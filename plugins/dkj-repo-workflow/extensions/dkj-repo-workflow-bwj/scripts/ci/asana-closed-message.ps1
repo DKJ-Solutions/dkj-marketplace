@@ -318,7 +318,8 @@ $script:AsanaApiBase = 'https://app.asana.com/api/1.0'
 
 function Get-ClosedMessageHeader {
     <#
-        Pure: the first line of the comment. Asana shows a comment as written by the account whose token
+        Pure: the first line of the comment, composed by Get-AsanaAutomationHeader in asana-task-lib.ps1,
+        the one source (#5353); the reasoning stays here. Asana shows a comment as written by the account whose token
         posted it, and ASANA_PAT belongs to a person, so without this line a colleague reads the message
         as that person's own words (#2476). The requester's wording, word for word (#2656): an em dash,
         'Claude Code automation' (it read 'GitHub automation' until December 2, 2026, renamed by the
@@ -334,10 +335,7 @@ function Get-ClosedMessageHeader {
         [AllowEmptyCollection()][string[]]$Assignees = @(),
         [AllowNull()][hashtable]$UserMap = @{}
     )
-    $base = "$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
-    $names = @(@($Assignees) | Where-Object { $_ })
-    if ($names.Count -eq 0) { return $base }
-    return "$base by $($names -join ', ')"
+    return Get-AsanaAutomationHeader -Assignees $Assignees
 }
 
 function Get-ClosedMessageHeaderHtml {

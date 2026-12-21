@@ -1526,6 +1526,20 @@ Assert-Equal ($cmLibRefs -join ';') (@($cmSamples | ForEach-Object { $r = Resolv
 Assert-Equal $cmLibMarker (Get-AsanaPasteBlockMarker) 'and its block marker is the lib''s, so it finds the block build-golive-block wrote'
 Assert-Equal (Get-GoLiveBlockText).Header (Get-ClosedMessageHeader) 'it opens with the same header the block does'
 
+# THE HEADER HAS ONE SOURCE (#5353): Get-AsanaAutomationHeader, which the closed message, the go-live block
+# and asana-comment-text.ps1 all take, so none of them can drift from the others.
+$ahBase = "$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
+Assert-Equal $ahBase (Get-AsanaAutomationHeader) 'the one-source header, without assignees, is the em dash, the name and the robot'
+Assert-Equal "$ahBase by dev-a, dev-b" (Get-AsanaAutomationHeader -Assignees @('dev-a', 'dev-b')) 'with assignees it names them after the robot'
+Assert-Equal (Get-AsanaAutomationHeader) (Get-ClosedMessageHeader) 'the closed message header is the one source, without assignees'
+Assert-Equal (Get-AsanaAutomationHeader -Assignees @('dev-a')) (Get-ClosedMessageHeader -Assignees @('dev-a')) 'and with an assignee'
+Assert-Equal (Get-AsanaAutomationHeader) (Get-GoLiveBlockText -Language 'en').Header 'the go-live block header is the one-source header'
+$ahScript = Join-Path $PluginRoot 'scripts\task\asana-comment-text.ps1'
+$ahPlain = (& $ahScript -Body 'the body') -join "`n"
+Assert-Equal "$ahBase`n`nthe body" $ahPlain 'asana-comment-text prints header, a blank line and the body'
+$ahHtml = (& $ahScript -Html -Assignees 'dev-a', 'dev-b' -Body 'GitHub issue <strong>x</strong>') -join "`n"
+Assert-Equal "<body>$ahBase by dev-a, dev-b`n`nGitHub issue <strong>x</strong></body>" $ahHtml 'asana-comment-text -Html prints the html_text form, assignees included'
+
 # WHEN IT POSTS: a close as completed (or with no reason) on an issue linking exactly one task.
 Assert-True (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Post 'a close as completed with a linked task posts'
 Assert-Equal '1234' (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Gid 'to the task the marker names'
