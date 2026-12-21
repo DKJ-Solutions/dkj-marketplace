@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**10 / 14 minor entries** <!-- pending-tally -->
+**11 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5363-asana-comment-form · 20261221-131642Z
+
+`report-issue`'s Asana comments keep their link when composed from Windows PowerShell 5.1 (#5363).
+`asana-comment-text.ps1 -Html -Form created|waiting|closed -IssueRef <owner>/<repo>#<n>` now writes the
+three fixed forms itself, so the `href` quotes no longer travel through a native command line, where 5.1
+dropped them and left html that Asana's `html_text` rejects.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A colleague's Asana task gets its `created:` or `closed` comment with a working link, without a session
+repairing the quotes by hand first.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-comment-text composes the fixed forms from the issue ref
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5370](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5370)
+
+---
 
 ### DEPLOY: docs/5364-tension-property-name · 20261221-125757Z
 
