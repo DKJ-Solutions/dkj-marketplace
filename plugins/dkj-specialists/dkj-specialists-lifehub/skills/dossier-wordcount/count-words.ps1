@@ -23,6 +23,11 @@
     above the body (#4584). -SkipFrontmatter drops that block before counting, so the property keys
     and values (the word count itself among them) are never counted as words.
 
+    A section that is navigation rather than text the owner wrote, such as the trail of linked log notes
+    under a dossier's Log heading, is left out with -SkipSection (#5375): measured in a consumer, that
+    list was 12% of a dossier's count and grows with every log. Remove-DossierSection does it, and
+    dossier-audit lifts it beside Get-DossierWordCount, so the two count by the same rule.
+
 .PARAMETER Path
     A file holding the page body, as notion-fetch returned it. Read as UTF-8.
 
@@ -36,18 +41,25 @@
     Drop a leading YAML frontmatter block (a first line '---' up to the next line '---') before
     counting. For a vault file; a Notion body has none, and without the switch nothing is dropped.
 
+.PARAMETER SkipSection
+    The '## ' heading(s) whose section is left out of the count (comma-separated, matched exactly and
+    case-insensitively, bold or code marks ignored): from the heading up to the next '# ' or '## '
+    heading, so its '### ' subheadings go with it. A heading inside a code fence is content. Without it
+    nothing is dropped.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File count-words.ps1 -Path body.md -Threshold 1500
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File count-words.ps1 -Path 'Dossiers\Health.md' -SkipFrontmatter -Threshold 1500
+    powershell -NoProfile -ExecutionPolicy Bypass -File count-words.ps1 -Path 'Dossiers\Health.md' -SkipFrontmatter -SkipSection 'Log,Logbook' -Threshold 1500
 #>
 [CmdletBinding(DefaultParameterSetName = 'Path')]
 param(
     [Parameter(Mandatory, ParameterSetName = 'Path', Position = 0)][string]$Path,
     [Parameter(Mandatory, ParameterSetName = 'Text')][AllowEmptyString()][string]$Text,
     [int]$Threshold = 0,
-    [switch]$SkipFrontmatter
+    [switch]$SkipFrontmatter,
+    [string[]]$SkipSection = @()
 )
 $ErrorActionPreference = 'Stop'
 
@@ -69,6 +81,29 @@ function Get-DossierWordCount {
     return $n
 }
 
+function Remove-DossierSection {
+    param([AllowEmptyString()][string]$Body, [string[]]$Heading = @())
+    if ([string]::IsNullOrEmpty($Body) -or -not $Heading.Count) { return $Body }
+    $out = New-Object System.Collections.Generic.List[string]
+    $skipping = $false
+    # A fence closes only on the marker that opened it, the rule dossier-audit's Get-Sections keeps.
+    $openMarker = ''
+    foreach ($line in ($Body -split '\r?\n')) {
+        if ($line -match '^\s*(```|~~~)') {
+            if (-not $openMarker) { $openMarker = $Matches[1] }
+            elseif ($Matches[1] -eq $openMarker) { $openMarker = '' }
+        } elseif (-not $openMarker -and $line -match '^(#{1,2})\s+(.+?)\s*#*\s*$') {
+            $level = $Matches[1]
+            $name = ($Matches[2] -replace '[*_`]', '').Trim()
+            $skipping = ($level -eq '##') -and [bool]($Heading | Where-Object { $_ -ieq $name })
+        }
+        if (-not $skipping) { $out.Add($line) }
+    }
+    return ($out -join "`n")
+}
+
+$SkipSection = @($SkipSection | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
 if ($PSCmdlet.ParameterSetName -eq 'Path') {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         Write-Host "[ERROR] no file at '$Path' -- nothing was counted."
@@ -82,6 +117,7 @@ if ($SkipFrontmatter -and $Text) {
     $Text = [regex]::Replace($Text, '\A---[ \t]*\r?\n(?:.*?\r?\n)?---[ \t]*(?:\r?\n|\z)', '', 'Singleline')
 }
 
+$Text = Remove-DossierSection -Body $Text -Heading $SkipSection
 $count = Get-DossierWordCount -Body $Text
 Write-Output $count
 if ($Threshold -gt 0 -and $count -gt $Threshold) {

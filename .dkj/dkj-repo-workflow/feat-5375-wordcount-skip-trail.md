@@ -20,21 +20,44 @@
 
 ### PLAN
 
+Inbound #5375: `count-words.ps1` counted a dossier's trail section (the `> [!logbook]` list of linked log
+notes under `## Log`/`## Logbook`) as prose, measured at about 800 of 6,624 words (12%) in one consumer
+dossier, growing with every log. Found while reading: `dossier-audit` already left that section out of its
+*hedge* check, but its *oversized* count used the whole body. Shape chosen: the issue's first option, a
+`-SkipSection` switch, because it also covers a trail written as a plain list rather than a callout.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `count-words.ps1`: `Remove-DossierSection` (pure, fence-aware, a `## ` section up to the next
+      `# `/`## ` heading) and `-SkipSection` (comma-separated, exact, case-insensitive).
+- [x] `audit-dossiers.ps1`: lifts `Remove-DossierSection` beside `Get-DossierWordCount` by the same syntax
+      tree route and counts each body without its `-LogbookHeading` section.
+- [x] `dossier-wordcount/SKILL.md`: the call line passes `-SkipSection` with the hub's trail heading.
 
 ### TEST
 
+- [x] `dossier-wordcount.tests.ps1`: five cases (with and without, subheadings, case and marks, a `#`
+      heading ending it, a fenced heading and a near-miss name); expected values computed by running the
+      counter.
+- [x] `dossier-audit.tests.ps1`: the audit's *oversized* count equals `count-words -SkipSection 'Log'`
+      on the Big house fixture, and is below the full count. The suites run in `ship-pr`'s gate.
+
 ### DEPLOY: feat/5375-wordcount-skip-trail
 
-**Score:**
+Inside this repo the change is one function and one switch in `count-words.ps1`, its lift into
+`audit-dossiers.ps1`, and both suites.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A dossier's word count no longer counts its trail, the list of linked log notes under its Log heading.
+That list is navigation, and it grew with every log, measured at 12% of one dossier's count. The split
+threshold now measures the prose it is meant for, and `dossier-audit`'s *oversized* finding uses the same
+number (#5375).
+
+**Score:** 3
 
 #### Pull Request
 
 dossier-wordcount can leave the trail section out of the count
-

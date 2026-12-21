@@ -35,7 +35,8 @@
     A body under this many words is reported as a stub. 0 turns the check off.
 
 .PARAMETER Threshold
-    The split threshold from dossier-wordcount's settings. A body above it is reported as oversized.
+    The split threshold from dossier-wordcount's settings. A body above it is reported as oversized,
+    counted without its -LogbookHeading section, as dossier-wordcount's -SkipSection counts it (#5375).
     0 (the default) turns the check off.
 
 .PARAMETER RequiredSection
@@ -137,12 +138,16 @@ if (-not (Test-Path -LiteralPath $counter -PathType Leaf)) {
     exit 1
 }
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $counter).Path, [ref]$null, [ref]$null)
-$fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-DossierWordCount' }, $true)
-if (-not $fn) {
-    Write-Host "[REFUSED] count-words.ps1 no longer defines Get-DossierWordCount -- nothing was read."
-    exit 1
+# Remove-DossierSection comes with it, so the trail under -LogbookHeading is left out of the count here
+# exactly as dossier-wordcount's -SkipSection leaves it out of the stored property (#5375).
+foreach ($want in @('Get-DossierWordCount', 'Remove-DossierSection')) {
+    $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $want }.GetNewClosure(), $true)
+    if (-not $fn) {
+        Write-Host "[REFUSED] count-words.ps1 no longer defines $want -- nothing was read."
+        exit 1
+    }
+    . ([scriptblock]::Create($fn.Extent.Text))
 }
-. ([scriptblock]::Create($fn.Extent.Text))
 
 function Split-Frontmatter {
     param([string]$Text)
@@ -246,7 +251,7 @@ foreach ($f in $files) {
         Body     = $fm.Body
         Sections = $sections
         Headings = $headings
-        Words    = Get-DossierWordCount -Body $fm.Body
+        Words    = Get-DossierWordCount -Body (Remove-DossierSection -Body $fm.Body -Heading $LogbookHeading)
         Newest   = $newest
         Written  = $f.LastWriteTime.Date
     })

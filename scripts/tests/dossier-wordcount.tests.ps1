@@ -94,6 +94,19 @@ try {
 
     $r = Invoke-Counter -CounterArgs @('-Text', "---`nWoorden: 0`n---", '-SkipFrontmatter')
     Assert-Equal 0 $r.Lines[0] 'frontmatter alone is zero words'
+
+    # -SkipSection: a generated trail is navigation, not prose (#5375).
+    $trail = "intro words here`n`n## Log`n> [!logbook]`n> - 2026-12-01 call [[x]]`n### Older`nmore log`n## Next`nkept text"
+    $r = Invoke-Counter -CounterArgs @('-Text', $trail)
+    Assert-Equal 14 $r.Lines[0] 'without -SkipSection the trail counts'
+    $r = Invoke-Counter -CounterArgs @('-Text', $trail, '-SkipSection', 'Log,Logbook')
+    Assert-Equal 6 $r.Lines[0] '-SkipSection drops the section and its ### subheadings, up to the next ## heading'
+    $r = Invoke-Counter -CounterArgs @('-Text', "a b`n## **log**`nx y z", '-SkipSection', 'Log')
+    Assert-Equal 2 $r.Lines[0] 'the heading matches case-insensitively, marks ignored, to the end of the body'
+    $r = Invoke-Counter -CounterArgs @('-Text', "a`n## Log`nx`n# Top`ny", '-SkipSection', 'Log')
+    Assert-Equal 3 $r.Lines[0] 'a # heading ends the skipped section'
+    $r = Invoke-Counter -CounterArgs @('-Text', "a`n``````n## Log`n``````n## Logs`nb", '-SkipSection', 'Log')
+    Assert-Equal 4 $r.Lines[0] 'a heading in a code fence is content, and only an exact name is skipped'
 }
 finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
