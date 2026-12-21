@@ -826,10 +826,15 @@ try {
         Assert-True ($st.Product -eq '' -and $st.Mode -eq 'none') 'with no product and the mode none'
         $r2 = & $getRaw $genPort '/whoami'
         Assert-True ($r2 -match 'HTTP/1.1 200' -and $r2.TrimEnd().EndsWith((Get-DevPreviewRootHash -Root $noConfigRoot))) '/whoami says which checkout''s server it is: the hash of the root it was started in'
-        Assert-Equal "http://localhost:$genPort" (Get-GeneralPagesUrl -Root $noConfigRoot) 'an admin that asks gets the pages url only from the server that answers as its own'
+        # #3456: the probe's 500 ms default is the product card's budget, not this assert's. On a slow CI shard
+        # /whoami answered later than that three times (the server was up: the raw /whoami above passed), and
+        # a late answer reads as the not-running form. These two asserts test WHICH server answers, so both
+        # wait long enough to hear it; the negative one too, so its '' means "another checkout", not "late".
+        $whoamiWaitMs = 10000
+        Assert-Equal "http://localhost:$genPort" (Get-GeneralPagesUrl -Root $noConfigRoot -TimeoutMs $whoamiWaitMs) 'an admin that asks gets the pages url only from the server that answers as its own'
         $otherRoot = Join-Path $Fixture 'someone-else'
         Write-RepoAdminState -Root $otherRoot -Admin 'http://localhost:4870/' -Pages "http://localhost:$genPort"
-        Assert-Equal '' (Get-GeneralPagesUrl -Root $otherRoot) 'while a state file that names another checkout''s server (a stale one, or a port race lost) gets the not-running form'
+        Assert-Equal '' (Get-GeneralPagesUrl -Root $otherRoot -TimeoutMs $whoamiWaitMs) 'while a state file that names another checkout''s server (a stale one, or a port race lost) gets the not-running form'
         Remove-Item -LiteralPath (Get-RepoAdminStatePath -Root $otherRoot) -Force -ErrorAction SilentlyContinue
 
         # THE BROWSER'S OWN HEADERS (#3119): Admin's link to the pages and the crumb back to /admin all arrive
