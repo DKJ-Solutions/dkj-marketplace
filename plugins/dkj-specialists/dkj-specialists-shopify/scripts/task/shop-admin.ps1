@@ -20,9 +20,10 @@
          obeys its verdict. A themePublish, a theme write aimed at live, or a themeDelete without the
          repo's marker is refused exactly as a typed 'shopify store execute' is (rule 4, #2881, #3761).
          A guard that cannot be found or cannot run refuses the call (fail closed).
-      4. Runs the CLI with --no-input and --json, writing the result to a file, never with --verbose
-         (it prints token fragments). SHOPIFY_FLAG_ALLOW_MUTATIONS and SHOPIFY_FLAG_VERBOSE are cleared
-         for the call unless asked for, so neither can arrive from the environment.
+      4. Runs the CLI with --json, writing the result to a file, never with --verbose (it prints token
+         fragments). No input is asked for through SHOPIFY_FLAG_NO_INPUT rather than --no-input, which
+         Shopify CLI 4.8.2 refuses on these commands (#5373); SHOPIFY_FLAG_ALLOW_MUTATIONS and
+         SHOPIFY_FLAG_VERBOSE are cleared for the call, so neither can arrive from the environment.
       5. Prints the result, or writes it to -OutputFile. On a failure that reads as a missing, expired or
          under-scoped session, it prints the one 'shopify store auth' line a PERSON runs, keeping the
          scopes already stored, because a re-auth replaces them.
@@ -112,6 +113,22 @@ if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCo
 
 $NetworkTimeoutSeconds = 120
 
+function Invoke-ShopAdminCli([string[]]$Arguments, [switch]$DiscardStderr) {
+    # Every CLI call runs under Get-ShopifyCallEnvironment: no input, no mutations or verbosity from the
+    # environment (#5144, #5373). The caller's own values come back afterwards.
+    $saved = @{}
+    $callEnv = Get-ShopifyCallEnvironment
+    foreach ($n in $callEnv.Keys) {
+        $saved[$n] = [Environment]::GetEnvironmentVariable($n, 'Process')
+        [Environment]::SetEnvironmentVariable($n, $callEnv[$n], 'Process')
+    }
+    try {
+        return Invoke-ShopifyCli -Arguments $Arguments -Quiet -DiscardStderr:$DiscardStderr -TimeoutSeconds $NetworkTimeoutSeconds
+    } finally {
+        foreach ($n in $saved.Keys) { [Environment]::SetEnvironmentVariable($n, $saved[$n], 'Process') }
+    }
+}
+
 function Stop-Refused([string]$Message, [string[]]$More = @()) {
     Write-Host "REFUSED: $Message" -ForegroundColor Red
     foreach ($m in $More) { Write-Host "  $m" }
@@ -147,7 +164,7 @@ $store = $seam.Store.ToLowerInvariant()
 $Scopes = @(Expand-CommaList -Value $Scopes)
 
 function Get-StoredScopes {
-    $r = Invoke-ShopifyCli -Arguments @('store', 'auth', 'list', '--json', '--no-input', '--no-color') -Quiet -DiscardStderr -TimeoutSeconds $NetworkTimeoutSeconds
+    $r = Invoke-ShopAdminCli -Arguments @('store', 'auth', 'list', '--json', '--no-color') -DiscardStderr
     if ($r.ExitCode -ne 0) { return $null }
     return Get-StoreAuthSession -Json (@($r.Output) -join "`n") -Store $store
 }
@@ -244,16 +261,7 @@ function Invoke-ShopAdminCall {
     }
 
     # --- Run it -------------------------------------------------------------------------------------------
-    $saved = @{}
-    foreach ($n in @('SHOPIFY_FLAG_ALLOW_MUTATIONS', 'SHOPIFY_FLAG_VERBOSE')) {
-        $saved[$n] = [Environment]::GetEnvironmentVariable($n, 'Process')
-        [Environment]::SetEnvironmentVariable($n, $null, 'Process')
-    }
-    try {
-        $r = Invoke-ShopifyCli -Arguments $cliArgs -Quiet -TimeoutSeconds $NetworkTimeoutSeconds
-    } finally {
-        foreach ($n in $saved.Keys) { [Environment]::SetEnvironmentVariable($n, $saved[$n], 'Process') }
-    }
+    $r = Invoke-ShopAdminCli -Arguments $cliArgs
 
     $messages = @($r.Output)
     if ($r.TimedOut) {
