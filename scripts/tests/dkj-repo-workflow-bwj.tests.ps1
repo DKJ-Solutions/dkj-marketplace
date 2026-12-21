@@ -1553,6 +1553,12 @@ foreach ($rbBad in @(
     $rbThrew = $false; try { Get-AsanaRobotCommentBody @rbBad | Out-Null } catch { $rbThrew = $true }
     Assert-True $rbThrew "Get-AsanaRobotCommentBody refuses $($rbBad.Kind) with $(($rbBad.Keys | Sort-Object) -join ',')"
 }
+# NO GITHUB LINK (#5372): the card's readers cannot open the repo, so a github.com link is refused.
+foreach ($ghLink in @('https://github.com/o/r/pull/9', ' http://www.github.com/o/r/issues/1', 'github.com/o/r', 'https://GitHub.com/o/r')) {
+    $rbThrew = $false; try { Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status 'shipped' -Links @('https://store.example/?preview_theme_id=1', $ghLink) | Out-Null } catch { $rbThrew = $true }
+    Assert-True $rbThrew "Get-AsanaRobotCommentBody refuses the GitHub link '$ghLink'"
+}
+Assert-Equal "Robot finished on PC-1: shipped`nhttps://notgithub.com.example/x" (Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status 'shipped' -Links @('https://notgithub.com.example/x')) 'a host that only contains github.com is not a GitHub link'
 $rbStart = (& $ahScript -Robot started -Machine 'PC-1' -Assignees 'robot-a') -join "`n"
 Assert-Equal "$ahBase by robot-a`n`nRobot started on PC-1" $rbStart 'asana-comment-text -Robot started prints the claim under the header'
 $rbEnd = (& $ahScript -Robot finished -Machine 'PC-1' -Status 'parked for review' -Link 'https://x/p') -join "`n"

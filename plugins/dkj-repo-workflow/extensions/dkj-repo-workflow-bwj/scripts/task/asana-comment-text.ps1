@@ -33,7 +33,7 @@
         asana-comment-text.ps1 -Html -Body 'GitHub issue <strong>x</strong> is free-form html without an attribute.'
         asana-comment-text.ps1 -Assignees dev-a,dev-b -Body '...'
         asana-comment-text.ps1 -Robot started -Assignees robot-login
-        asana-comment-text.ps1 -Robot finished -Assignees robot-login -Status 'shipped' -Link 'https://github.com/o/r/pull/9'
+        asana-comment-text.ps1 -Robot finished -Assignees robot-login -Status 'parked for review' -Link 'https://store.example/?preview_theme_id=9'
 
     Pure ASCII (repo convention for .ps1); the header's non-ASCII characters are composed from code points.
 #>

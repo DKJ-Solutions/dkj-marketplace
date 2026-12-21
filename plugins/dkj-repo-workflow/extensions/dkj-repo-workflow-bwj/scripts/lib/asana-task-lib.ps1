@@ -73,6 +73,10 @@ function Get-AsanaRobotCommentBody {
         beside the hand-written tasks' older 'ROBOT STARTED' / 'ROBOT RESULT', so rewording them here
         means rewording that rule in tasks/bwj-asana-sweep.md too. A status is one line: a newline in it
         is refused, because a multi-line status is the long result comment this replaces.
+
+        NO GITHUB LINK (#5372): the colleagues and management who read the card have no access to the
+        store repos, so a github.com URL opens a 404 for them (the owners' decision of December 21,
+        2026). A link is for what they can open, such as a preview; one on github.com is refused.
     #>
     param(
         [Parameter(Mandatory)][ValidateSet('started', 'finished')][string]$Kind,
@@ -87,6 +91,9 @@ function Get-AsanaRobotCommentBody {
     }
     if ([string]::IsNullOrWhiteSpace($Status)) { throw 'Get-AsanaRobotCommentBody: a result needs -Status.' }
     if ($Status -match '[\r\n]') { throw 'Get-AsanaRobotCommentBody: -Status is one line.' }
+    foreach ($l in @(@($Links) | Where-Object { $_ })) {
+        if ($l -match '^\s*(https?://)?([^/\s]+\.)?github\.com([/:]|\s*$)') { throw "Get-AsanaRobotCommentBody: '$($l.Trim())' is a GitHub link, which colleagues cannot open (#5372); give the preview URL, or no link." }
+    }
     $lines = @("Robot finished on ${Machine}: $($Status.Trim())") + @(@($Links) | Where-Object { $_ } | ForEach-Object { $_.Trim() })
     return ($lines -join "`n")
 }
