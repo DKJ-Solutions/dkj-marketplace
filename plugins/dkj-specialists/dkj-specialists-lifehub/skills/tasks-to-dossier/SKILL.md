@@ -101,7 +101,7 @@ minutes ([`fresh-wake.md`](../agenda-sync/fresh-wake.md)), so after a wake-up th
 their order is not fixed. Moved first, the card has left the store `task-phases` copies from, its
 `Date` has been replaced by the completion date, and its `Type` set to an action.
 
-**A subject page's `Colour` is the owner's, never this skill's** (#5257, *A quest is the
+**A subject page's `Colour` is the owner's, never this skill's**, and on a hub that splits it both the open and the settling property are left alone (#5368; #5257, *A quest is the
 state of its subject page*, Ian's manual). A finished last task does not lower Tension by itself and
 does not change Colour: only the cascade lowers Tension. **A run that leaves a trail line on a chapter page is a content edit of that chapter**
 (#5352): per chapter it runs the raise of
@@ -193,7 +193,7 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location
   property and the move to the log folder (#4947, #4988, #4990, #5317). Under `finished card: stays` the card
   writes are the completion date, the processed box and its trail line alone, and the one added file is the closing log
-  note (#5309). **No skill sets a done box** (#5309). **A subject page's `Colour` is never
+  note (#5309). **No skill sets a done box** (#5309). **A subject page's `Colour` (both properties of a split hub, #5368) is never
   written, and its `Tension` only through the raise** (#5257, #5352).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.

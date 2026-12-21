@@ -24,7 +24,8 @@
       wiki     at least one wikilink in the body into the Wiki folder (a link to a colour article does
                not count: the colour property carries the colour).
       colour   a colour with every tension, an open colour at or above -OpenThreshold, a settling colour
-               below it, a known colour, and never a forbidden pair together.
+               below it, a known colour, and never a forbidden pair together. A hub that splits the colour
+               (#5368) instead wants the open colour at every tension and its mirror in the settling property.
       spread   (-Folder only, #5352) the chapter pages are spread evenly over the eight Tension levels: a
                level 2 to 8 that holds more than ceil(N/8) pages is a finding. N is the number of pages
                whose Tension is on the scale (1 to 8). Level 1 has no cap: it absorbs the rest.
@@ -99,8 +100,20 @@
     The frontmatter key of the colour. 'Colour' by default. A value may be text or a wikilink to a colour
     article; the colour is the link's alias, or its basename without -ColourSuffix.
 
+.PARAMETER OpenColourProperty
+    The frontmatter key of the open colour (#5368). Empty falls back to -ColourProperty. A hub that splits
+    the colour names both this and -SettlingColourProperty; the open property then holds the open colour at
+    every tension, also once the page rests.
+
+.PARAMETER SettlingColourProperty
+    The frontmatter key of the settling colour (#5368). Empty falls back to -ColourProperty. When the two
+    resolved names differ (a split hub) it must hold exactly the mirror of the open colour, paired by
+    position in -OpenColour and -SettlingColour, and no threshold decides which colour a page takes. When
+    they are equal, one property carries the colour as before.
+
 .PARAMETER OpenThreshold
-    A tension at or above this takes an open colour, below it a settling colour. 5 by default.
+    A tension at or above this takes an open colour, below it a settling colour. 5 by default. A split hub
+    has no threshold choice in the audit (the -Raise plan still reports the crossings).
 
 .PARAMETER OpenColour
     The open colours, comma-separated. With neither colour list the colour check is off.
@@ -142,6 +155,8 @@ param(
     [string]$WikiFolder = '',
     [string]$TensionProperty = 'Tension',
     [string]$ColourProperty = 'Colour',
+    [string]$OpenColourProperty = '',
+    [string]$SettlingColourProperty = '',
     [int]$OpenThreshold = 5,
     [string[]]$OpenColour = @(),
     [string[]]$SettlingColour = @(),
@@ -163,6 +178,11 @@ $LogHeading      = Split-List $LogHeading
 $OpenColour      = Split-List $OpenColour
 $SettlingColour  = Split-List $SettlingColour
 $ForbiddenPair   = Split-List $ForbiddenPair
+
+# The colour properties (#5368): one field by default; two (open, settling) when the hub splits it.
+$openProp     = if ($OpenColourProperty) { $OpenColourProperty } else { $ColourProperty }
+$settlingProp = if ($SettlingColourProperty) { $SettlingColourProperty } else { $ColourProperty }
+$splitColour  = ($openProp -ine $settlingProp)
 
 # need -> nouns
 $needs = [ordered]@{}
@@ -353,17 +373,43 @@ function Get-PageFindings {
     # --- tension and colour
     if ($OpenColour.Count -or $SettlingColour.Count) {
         $tRaw = (Get-Prop $fm.Props $TensionProperty | Select-Object -First 1)
-        $colours = @(Get-Prop $fm.Props $ColourProperty | ForEach-Object { Get-ColourName $_ } | Where-Object { $_ })
+        $colours = @(Get-Prop $fm.Props $openProp | ForEach-Object { Get-ColourName $_ } | Where-Object { $_ })
         $t = $null
         if ($tRaw -and "$tRaw" -match '(\d+)\s*$') { $t = [int]$Matches[1] }
-        if ($null -ne $t) {
-            if (-not $colours.Count) { $out.Add(@('colour', "has $TensionProperty $t but no $ColourProperty")) }
-            $want = if ($t -ge $OpenThreshold) { $OpenColour } else { $SettlingColour }
-            $kind = if ($t -ge $OpenThreshold) { 'an open colour' } else { 'a settling colour' }
+        if (-not $splitColour) {
+            if ($null -ne $t) {
+                if (-not $colours.Count) { $out.Add(@('colour', "has $TensionProperty $t but no $ColourProperty")) }
+                $want = if ($t -ge $OpenThreshold) { $OpenColour } else { $SettlingColour }
+                $kind = if ($t -ge $OpenThreshold) { 'an open colour' } else { 'a settling colour' }
+                foreach ($c in $colours) {
+                    if (($OpenColour + $SettlingColour) -notcontains $c) { $out.Add(@('colour', "'$c' is no colour of the model")) }
+                    elseif ($want -notcontains $c) { $out.Add(@('colour', "$TensionProperty $t takes $kind, not '$c'")) }
+                }
+            }
+        } else {
+            # Split (#5368): the open property holds the open colour at every tension; the settling property
+            # is only ever its mirror, paired by position in the two lists.
+            $settle = @(Get-Prop $fm.Props $settlingProp | ForEach-Object { Get-ColourName $_ } | Where-Object { $_ })
+            if ($null -ne $t -and -not $colours.Count) { $out.Add(@('colour', "has $TensionProperty $t but no $openProp")) }
             foreach ($c in $colours) {
                 if (($OpenColour + $SettlingColour) -notcontains $c) { $out.Add(@('colour', "'$c' is no colour of the model")) }
-                elseif ($want -notcontains $c) { $out.Add(@('colour', "$TensionProperty $t takes $kind, not '$c'")) }
+                elseif ($OpenColour -notcontains $c) { $out.Add(@('colour', "'$c' is a settling colour in $openProp, which holds the open colour")) }
             }
+            foreach ($c in $settle) {
+                if (($OpenColour + $SettlingColour) -notcontains $c) { $out.Add(@('colour', "'$c' is no colour of the model")) }
+            }
+            $expected = @()
+            foreach ($c in $colours) {
+                $ix = [array]::IndexOf([string[]]$OpenColour, [string]$c)
+                if ($ix -ge 0 -and $ix -lt $SettlingColour.Count) { $expected += $SettlingColour[$ix] }
+            }
+            $expected = @($expected | Select-Object -Unique)
+            $unknownOpen = @($colours | Where-Object { ($OpenColour + $SettlingColour) -notcontains $_ -or $OpenColour -notcontains $_ })
+            if (-not $unknownOpen.Count -and (($expected | Sort-Object) -join '|') -cne (($settle | Select-Object -Unique | Sort-Object) -join '|')) {
+                $exp = if ($expected.Count) { ($expected | ForEach-Object { "'$_'" }) -join ', ' } else { 'none' }
+                $out.Add(@('colour', "$settlingProp is not the mirror of ${openProp}: expected $exp"))
+            }
+            $colours = @($colours) + @($settle)
         }
         foreach ($pr in $pairs) {
             if (($colours -contains $pr[0]) -and ($colours -contains $pr[1])) { $out.Add(@('colour', "'$($pr[0])' and '$($pr[1])' never go together")) }

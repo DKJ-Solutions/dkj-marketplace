@@ -75,7 +75,8 @@ Notion) and read it before anything else. It names:
   Agenda row** and the steps below read as written;
 - optionally, a **colour property** (#5206): the core field of every calendar item that holds its story's
   open colour (`Colour`, say), a list of links to the colour-model notes. **Absent, no colour is
-  written.**
+  written.** It is the hub's **open colour property** (a hub that splits its colour, #5368, names
+  `Colour (tense)` here); a calendar item gets no settling property;
 - optionally, **to-do in Tasks** (#5208): a line saying a reminder to act goes to the Tasks store, not
   to the Agenda. It needs the type property above, and it reads **Instellingen task-phases**
   ([`task-phases`](../task-phases/SKILL.md), step 0) for where Tasks lives, the file-name pattern of a
@@ -212,7 +213,7 @@ skill reads the property next to the rows, so nothing is lost.
   in a consumer hub about 20 of 45 Events rows were tasks, so without a type the line between the task
   list and the calendar ran along the source rather than along what a row is.
 - **The colour property** on creation, where the settings name one (step 0, #5206): **an empty list**
-  (`Colour: []`), so the row shows up as incomplete until the owner picks its colour. **A birthday gets
+  (`Colour: []`, or the key of the hub's open colour property, `Colour (tense): []` on a split hub, #5368; never a settling property), so the row shows up as incomplete until the owner picks its colour. **A birthday gets
   none**: it recurs every year and opens no colour that asks for a reaction. **The sync never invents a
   colour**: the owner picks it (*Every calendar item carries its story's colour*, Ian's manual).
 - **No `Dossier` for a hidden reminder** (#5258): a row marked hidden (`Hidden: true`, a recurring nudge)

@@ -36,7 +36,7 @@ Your player is the owner, and the game is their own real-life goal.
    that keeps stories as books, the quest is a book and its assignments are its chapters (#4900). In
    a hub that declares the flat shape, the quest is the state of its subject page, never a note of its
    own: the route `Tasks` on that page (no `Why` or `How` property, #5322), its intensity in `Tension` (or the name the hub gives it, #5364; `tension-1` to
-   `tension-8`; reopening raises it above 4 again) and its colour in `Colour`, with no game fields
+   `tension-8`; reopening raises it above 4 again) and its colour in the hub's colour property (`Colour`; a split hub keeps the open colour in the open property at every tensity and the mirror in the settling one, never picked, #5368), with no game fields
    (#4958, #5257): steps 3 and 5 then
    shrink to the real-life reward, if the hub keeps one, and to that task list. Your playbook has it.
 3. **Design the rewards.** XP per assignment scaled to its effort, levels at sensible thresholds, unlocks

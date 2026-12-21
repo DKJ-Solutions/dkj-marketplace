@@ -287,6 +287,39 @@ try {
     Remove-Item -LiteralPath $tmp2 -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+Write-Host "== obsidian-mine-audit: the split colour properties (#5368) ==" -ForegroundColor Cyan
+
+$tmp3 = Join-Path ([System.IO.Path]::GetTempPath()) "mine-split-$PID-$([guid]::NewGuid().ToString('n'))"
+New-Item -ItemType Directory -Path $tmp3 -Force | Out-Null
+try {
+    # Equal-length lists: the mirror is paired by position (Blue<->Green, Red<->Purple, ...).
+    $splitArgs = @('-CitationShare', '0', '-OpenColour', 'Blue,Red,Yellow,Orange', '-SettlingColour', 'Green,Purple,Cyan,Magenta',
+        '-OpenColourProperty', 'Colour (tense)', '-SettlingColourProperty', 'Colour (calm)', '-ForbiddenPair', 'Yellow+Red')
+    function Test-Split {
+        param([string]$Name, [string]$Front)
+        Write-Fixture $tmp3 "$Name.md" "---`n$Front`n---`n# $Name`n"
+        return (Invoke-Audit (@('-Path', (Join-Path $tmp3 "$Name.md")) + $splitArgs))
+    }
+    $r = Test-Split 'resting-no-open' "Tension: tension-2"
+    Assert-Line $r 'colour: resting-no-open -- has Tension 2 but no Colour (tense)' 'split: a resting page still needs its open colour'
+    $r = Test-Split 'settling-in-open' "Tension: tension-2`nColour (tense): Green`nColour (calm): Green"
+    Assert-Line $r "colour: settling-in-open -- 'Green' is a settling colour in Colour (tense), which holds the open colour" 'split: a settling colour in the open property'
+    $r = Test-Split 'wrong-mirror' "Tension: tension-7`nColour (tense): Red`nColour (calm): Green"
+    Assert-Line $r "colour: wrong-mirror -- Colour (calm) is not the mirror of Colour (tense): expected 'Purple'" 'split: a wrong mirror names the expected value'
+    $r = Test-Split 'no-mirror' "Tension: tension-3`nColour (tense): Yellow"
+    Assert-Line $r "colour: no-mirror -- Colour (calm) is not the mirror of Colour (tense): expected 'Cyan'" 'split: a missing mirror is a finding'
+    $r = Test-Split 'hot-ok' "Tension: tension-7`nColour (tense): Blue`nColour (calm): Green"
+    Assert-NoLine $r '^colour:' 'split: the right mirror on a tense page passes'
+    $r = Test-Split 'rest-ok' "Tension: tension-2`nColour (tense): Orange`nColour (calm): Magenta"
+    Assert-NoLine $r '^colour:' 'split: a resting page with its open colour and the mirror passes'
+    $r = Test-Split 'unknown' "Tension: tension-6`nColour (tense): Blue`nColour (calm): Pink"
+    Assert-Line $r "colour: unknown -- 'Pink' is no colour of the model" 'split: unknown colours are checked in the settling property too'
+    $r = Test-Split 'pair' "Tension: tension-6`nColour (tense):`n  - Yellow`n  - Red`nColour (calm):`n  - Cyan`n  - Purple"
+    Assert-Line $r "colour: pair -- 'Yellow' and 'Red' never go together" 'split: a forbidden pair is checked over the open colours'
+} finally {
+    Remove-Item -LiteralPath $tmp3 -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 Write-Host ""
 Write-Host "obsidian-mine-audit: $script:pass passed, $script:fail failed"
 if ($script:fail -gt 0) { exit 1 }
