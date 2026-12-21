@@ -104,8 +104,11 @@ Allow the commands they need by rule, never a mode that bypasses permissions: th
 and the safety rules stay in force. **Who may hand the robot work is personal data**, so no prompt carries
 it: both rounds read the senders from `~/.claude/scheduled-tasks/robot-senders.txt` on the robot machine
 (one e-mail address, or `@domain`, per line; `#` starts a comment), and stop without it. A refresh never
-touches that file. Every 15 minutes is a **Custom** schedule in the app, set with the cron expression the
-run prints; stagger the minutes, so two rounds do not start at once.
+touches that file. **`@domain` is only as safe as that domain's Asana membership**: a guest or external
+collaborator with an address on it passes, so list addresses where a domain is shared. Every 15 minutes is a **Custom** schedule set with the cron expression the run prints, by
+asking Claude in a Code-tab session, because the task form allows once an hour at most
+([robot machine](../robot-machine/SKILL.md)); stagger the minutes per task (the store rounds run on
+`*/15` and `4,19,34,49` today), so two rounds do not start at once.
 
 **`machine-upkeep` changes state only on this machine** (decision on #4201,
 November 16, 2026): it updates plugins and fast-forwards trunks, through two commands that each skip a
