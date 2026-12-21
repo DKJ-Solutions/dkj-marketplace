@@ -2,7 +2,60 @@
 
 ## [Unreleased]
 
-**13 / 17 minor entries** <!-- pending-tally -->
+**15 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5372-robot-comments-no-github-links · 20261221-144639Z
+
+The robot's result comment on an Asana card no longer carries a GitHub link (#5372).
+[`asana-comment-text.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/task/asana-comment-text.ps1)
+`-Robot finished` refuses a github.com `-Link`, and
+[`bwj-asana-sweep`](../../plugins/dkj-repo-workflow/skills/scheduled-tasks/tasks/bwj-asana-sweep.md)
+links only the preview. The colleagues and management who read the card cannot open the store repos, so
+a pull request link was a 404 for them.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A colleague reading a robot-built card sees the status line and, where there is one, a preview they can
+open. There is no longer a link that opens a GitHub 404 page.
+
+**Score:** 2
+
+#### Pull Request
+
+The robot's Asana result comment carries no GitHub link
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5377](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5377)
+
+---
+
+### DEPLOY: fix/5373-shop-admin-no-input · 20261221-142646Z
+
+Inside this repo the change is the argument list and one call wrapper in `shop-admin.ps1` and its rules
+lib, plus their tests.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+`shop-admin` works again on Shopify CLI 4.8.2, where every call failed with `Nonexistent flag: --no-input`
+and `-AuthStatus` sent a person to re-authenticate a session that was there. It now asks for no input
+through `SHOPIFY_FLAG_NO_INPUT`, which any CLI version accepts (#5373).
+
+**Score:** 3
+
+#### Pull Request
+
+shop-admin passes --no-input through the environment, so Shopify CLI 4.8.2 no longer refuses it
+
+Plugins: dkj-specialists-shopify
+
+[PR #5376](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5376)
+
+---
 
 ### DEPLOY: feat/5368-split-colour-property · 20261221-135812Z
 
