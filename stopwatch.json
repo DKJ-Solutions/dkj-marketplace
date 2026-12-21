@@ -1,0 +1,58 @@
+{
+    "machine":  "340f64cb",
+    "runs":  [
+                 {
+                     "id":  "20261221-151949-6439",
+                     "label":  "release cut",
+                     "start":  "2026-12-21T15:19:49.997Z",
+                     "end":  "2026-12-21T15:26:03.027Z",
+                     "sessions":  1,
+                     "phases":  [
+                                    {
+                                        "name":  "Cut: start",
+                                        "seconds":  0.094
+                                    },
+                                    {
+                                        "name":  "Cut: origin check and guardrails",
+                                        "seconds":  156.904
+                                    },
+                                    {
+                                        "name":  "Cut: lint gate",
+                                        "seconds":  0.005
+                                    },
+                                    {
+                                        "name":  "Cut: origin check after the gates",
+                                        "seconds":  0.618
+                                    },
+                                    {
+                                        "name":  "Cut: notes, overview and version bumps",
+                                        "seconds":  2.799
+                                    },
+                                    {
+                                        "name":  "Cut: commit and tag",
+                                        "seconds":  0.23
+                                    },
+                                    {
+                                        "name":  "Cut: push",
+                                        "seconds":  5.441
+                                    },
+                                    {
+                                        "name":  "Local gates and tests",
+                                        "seconds":  141.889
+                                    },
+                                    {
+                                        "name":  "Other tool calls",
+                                        "seconds":  19.782
+                                    },
+                                    {
+                                        "name":  "Claude thinking and writing",
+                                        "seconds":  44.487
+                                    },
+                                    {
+                                        "name":  "Waiting on you",
+                                        "seconds":  0.78
+                                    }
+                                ]
+                 }
+             ]
+}
