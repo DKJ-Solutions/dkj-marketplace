@@ -20,19 +20,34 @@
 
 ### PLAN
 
+Inbound #5362: the `Subtitle` rule for dossier pages takes the folder-note test of #5214 (only where
+something shows it), and a chapter-layer page carries none.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the dossier-page `Subtitle` bullet narrowed, and `Subtitle` added to the chapter-layer list
+- [x] `vault-schema.md`: the same rule, and `Subtitle` in the chapter-layer list
 
 ### TEST
 
+- [x] no other page in the tree still requires a `Subtitle` on every dossier page (grep)
+
 ### DEPLOY: docs/5362-chapter-page-no-subtitle
 
-**Score:**
+Ian's [manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)
+no longer ask for a `Subtitle` on every dossier page (#5362). A page carries one only where a view or the
+page above shows it, the test folder notes already had (#5214), and a page in the owner's chapter layer carries
+none.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub's owner no longer sees Ian or another writer add a `Subtitle` back to each new chapter page that
+nothing displays, so the hub's own schema and the plugin stop disagreeing.
+
+**Score:** 2
 
 #### Pull Request
 
