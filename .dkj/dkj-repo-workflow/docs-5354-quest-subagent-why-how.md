@@ -20,21 +20,32 @@
 
 ### PLAN
 
+Small-change lane (#4553): one sentence in one subagent definition, no guardrail or script touched.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Drop `Why` and `How` from the flat-shape quest sentence in Quinn's subagent definition
 
 ### TEST
 
+- [x] Read against Quinn's and Ian's manuals and the vault schema: each says the page carries no `Why`
+  or `How` property (#5322), and the subagent definition now says the same
+
 ### DEPLOY: docs/5354-quest-subagent-why-how
 
-**Score:**
+Quinn's subagent definition
+([`specialist-04-35-subagent.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/subagents/specialist-04-35-subagent.md))
+no longer says to write `Why` and `How` on a flat hub's subject page. #5322 removed those properties, and the
+manuals already say so. The definition loads before the manual, so Quinn read the old instruction first (#5354).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the fix itself.
+
+**Score:** N/A
 
 #### Pull Request
 
-Quest's subagent def no longer puts Why and How on the subject page
-
+Quinn's subagent def no longer puts Why and How on the subject page
