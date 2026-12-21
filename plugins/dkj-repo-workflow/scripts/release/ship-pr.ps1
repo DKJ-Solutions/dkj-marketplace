@@ -326,6 +326,15 @@
 .PARAMETER NoResolves
     Passed through to open-pr.ps1: declare that this PR closes no issue.
 
+    TWO THINGS MORE, SINCE #5350, WHERE THE RUN CAN MERGE. Where the repo enables dkj-repo-workflow-bwj,
+    this script holds the rule itself before it opens anything: the issue the BRANCH is cut for
+    ('<prefix>/<n>-') that is open, links one Asana task and has no go-live block for this round refuses the
+    ship (exit 1, nothing opened). The judgement is the extension's own predicate, which this script finds in
+    its payload and loads; it keeps no Asana logic of its own, and the extension's PreToolUse hook stays as
+    the early warning in a session that has it. A check that cannot be made warns and lets the ship go on.
+    And the closing receipt, where that issue is still open after the merge (or its state cannot be read),
+    says 'Do not clear: ...' instead of 'Session can be cleared.'
+
 .PARAMETER RefreshBody
     Passed through to open-pr.ps1: on a branch whose PR is already open, rewrite that PR's description
     from the current changelog entry. Opt-in, so a body edited on github.com is never overwritten unasked.
@@ -643,6 +652,12 @@ if (Test-Path -LiteralPath $shipIssueStateLib) { . $shipIssueStateLib }
 # the call site tests for the function rather than assuming the dot-source took.
 $shipCloseoutLib = Join-Path $PSScriptRoot '..\lib\closeout-lib.ps1'
 if (Test-Path -LiteralPath $shipCloseoutLib -PathType Leaf) { . $shipCloseoutLib }
+
+# THE -NoResolves RULE'S CORE HALF (#5350): the early hold and the receipt reason. Guarded on closeout-lib's
+# grounds (a consumer whose mirror predates this lib must not crash on load); the call sites test for the
+# function and skip without it.
+$shipNoResolvesLib = Join-Path $PSScriptRoot '..\lib\no-resolves-hold-lib.ps1'
+if (Test-Path -LiteralPath $shipNoResolvesLib -PathType Leaf) { . $shipNoResolvesLib }
 
 $repo = Get-RepoName
 
@@ -1074,6 +1089,28 @@ $forecast = Get-ShipClearanceForecast -NoMerge ([bool]$NoMerge) -FilesRead ($for
     -SweepRunnerPresent (Test-Path -LiteralPath (Join-Path $repoRoot '.github\workflows\merge-on-green.yml'))
 Write-Host "ship-pr: $($forecast.Line)" -ForegroundColor $(if ($forecast.Clearable) { 'Green' } else { 'Yellow' })
 Write-Host "  Close-out to relay if you background this run: $($forecast.CloseOut)" -ForegroundColor DarkGray
+
+# --- Step 0e: the -NoResolves hold, before anything is opened (#5122, #5350) --------------------------------
+# A run that can merge (no -NoMerge; -HandOff arms a merge, so it counts) and declares -NoResolves closes no
+# issue, and that is the route an Asana-linked issue ships on: #5108 merged with no go-live block and stayed
+# open. So where the repo enables dkj-repo-workflow-bwj, the issue this BRANCH is cut for ('<prefix>/<n>-') is
+# judged by the extension's OWN predicate (Get-NoResolvesMergeHold, which Invoke-NoResolvesMergeHoldCheck finds
+# in the payload this script ships in and loads): open, one Asana task, no block for this round -> refused,
+# with nothing opened. This script keeps no Asana logic of its own and loads only that predicate. The same
+# rule is the extension's PreToolUse hook (guard-stale-paste-block.ps1), kept as the early warning in a session
+# that loads it; this is the half a run with no hook (a robot task in another folder, a terminal, CI) still
+# has. FAIL OPEN, as the hook does: where the check could not be made it says so and the ship goes on, because
+# the asana-closed-message workflow is the backstop at the close.
+if ($NoResolves -and -not $NoMerge -and (Test-FunctionDefined 'Invoke-NoResolvesMergeHoldCheck')) {
+    $noResolvesHold = Invoke-NoResolvesMergeHoldCheck -RepoRoot $repoRoot -ReleaseDir $PSScriptRoot -Branch $branch -RepoName $repo
+    if ($noResolvesHold.Verdict -eq 'hold') {
+        Write-Error ("BLOCKED (ship-pr -NoResolves): " + $noResolvesHold.Headline + "`n" + (@($noResolvesHold.Fix) -join "`n") + "`nNothing was opened, pushed or merged.")
+        exit 1
+    }
+    if ($noResolvesHold.Verdict -eq 'unknown') {
+        Write-Host "ship-pr: $($noResolvesHold.Warning)" -ForegroundColor Yellow
+    }
+}
 
 # --- Step 1: open the PR (open-pr.ps1 runs the lint + test gate, pushes, opens) ------------------
 # -Title is forwarded ONLY when one was given (#506): passing an empty string would make open-pr warn
@@ -4145,7 +4182,8 @@ for CI, and GitHub closes whatever the PR body says AT THE MERGE.
 
 Strip the closing line from the PR body (gh pr edit $pr --body-file <file>), because GitHub reads the body
 it has at merge time; -NoResolves does not remove a keyword already published. For an Asana-linked issue
-the session posts the go-live block before the merge, and the asana-closed-message workflow closes it after (#5122). Then re-run ship-pr.
+the session posts the go-live block before the merge, and the asana-closed-message workflow closes it after (#5122);
+where the repo enables dkj-repo-workflow-bwj, step 0e above holds that rule itself (#5350). Then re-run ship-pr.
 "@
                 exit 1
             }
@@ -5289,7 +5327,21 @@ if (-not $watchNarrowed) {
 # THE LAST LINE OF THE MERGED ENDING, and deliberately the last line of the file: step 7's tail-check
 # block above is conditional, so anything placed inside it would be absent from exactly the quiet,
 # everything-green ship that is most likely to be closed out from memory.
+# THE -NoResolves RECEIPT (#5350). A merge that declared it closes no issue leaves the issue its branch is cut
+# for open, and the receipt used to say "Session can be cleared" over that. One bounded read of its state
+# decides: still open, or unreadable, turns the verdict into 'Do not clear: ...'. Without -NoResolves nothing
+# is read.
+$noResolvesReceiptHold = ''
+if ($NoResolves -and (Test-FunctionDefined 'Get-NoResolvesReceiptHold')) {
+    $nrNumber = Get-BranchIssueNumber -Branch $branch
+    if ($nrNumber -gt 0) {
+        $nrState = ''
+        $nrRead = Invoke-NativeCapture -FilePath 'gh' -Arguments @('issue', 'view', "$nrNumber", '--repo', $repo, '--json', 'state', '--jq', '.state') -DiscardStderr
+        if ($nrRead.ExitCode -eq 0) { $nrState = (($nrRead.Output -join '') -replace '\s', '') }
+        $noResolvesReceiptHold = Get-NoResolvesReceiptHold -BranchNumber $nrNumber -State $nrState -Bwj:(Test-BwjExtensionEnabled -RepoRoot $repoRoot)
+    }
+}
 if (Test-FunctionDefined 'Write-CloseOutReceipt') {
     Write-CloseOutReceipt -Cite "PR #$pr" -Bypass (Get-GateBypassNote -SkipLint:$SkipLint -SkipTests:$SkipTests -SkipSecretScan:$SkipSecretScan) `
-        -Done (Get-ShipReceiptDone -Pr $pr -Outcome merged -Resolves $Resolves)
+        -Done (Get-ShipReceiptDone -Pr $pr -Outcome merged -Resolves $Resolves) -HoldReason $noResolvesReceiptHold
 }

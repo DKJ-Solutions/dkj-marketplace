@@ -1548,6 +1548,16 @@ function Get-SharedScriptPairs {
             LibOnly = $true
         },
         @{
+            # THE -NoResolves RULE'S CORE HALF (#5350): ship-pr's early hold, which finds and loads the bwj
+            # extension's own go-live predicate where the repo enables it, and the receipt reason when a
+            # -NoResolves merge leaves the branch's issue open. Mirrored because ship-pr.ps1 is and
+            # dot-sources it; core keeps no Asana logic in it.
+            Name    = 'no-resolves-hold-lib'
+            Source  = 'scripts\lib\no-resolves-hold-lib.ps1'
+            Plugin  = 'dkj-repo-workflow'
+            LibOnly = $true
+        },
+        @{
             # THE OVERLAP SCAN (issue #2315): which OTHER open pull requests change a file this branch
             # changes -- the parse, the intersection and the wording. Dot-sourced by open-pr.ps1 and
             # mirrored for the same reason as the libs around it: that script is mirrored and would
