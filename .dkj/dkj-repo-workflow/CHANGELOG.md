@@ -2,7 +2,36 @@
 
 ## [Unreleased]
 
-**16 / 21 minor entries** <!-- pending-tally -->
+**17 / 22 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5374-versioned-asana-robot · 20261221-151739Z
+
+Inside this repo the robot's behaviour now has one versioned source instead of three hand-written copies
+on one machine, which drifted apart and had to be edited by hand for each rule change (#5374).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The `bwj-asana-sweep` scheduled task now works the way the robot actually runs: one card per run from
+`1. Todo`, carrying a card on from where its issue, branch or pull request stands, and a new
+`dkj-asana-robot` task does the same for cards tracked on a dkj-marketplace issue. A visible result merges
+only in a store repo whose facts rule declares the owners' standing permission; elsewhere it is parked for
+the owner. Who may hand the robot work is read from `robot-senders.txt` beside the cloud secrets file (`DKJ_SECRETS_FILE`'s folder, else `%OneDrive%\.dkj\`) on the
+robot machine, and both rounds stop without it, so create that file before refreshing the placed copies
+(see [the `scheduled-tasks` skill](../../plugins/dkj-repo-workflow/skills/scheduled-tasks/SKILL.md)).
+
+**Score:** 4
+
+#### Pull Request
+
+The Asana robot runs from versioned prompts: bwj-asana-sweep folds the hand-written store robot, and dkj-asana-robot serves dkj-marketplace
+
+Plugins: dkj-repo-workflow
+
+[PR #5380](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5380)
+
+---
 
 ### DEPLOY: feat/5379-asana-plain-issue-ref · 20261221-151309Z
 
