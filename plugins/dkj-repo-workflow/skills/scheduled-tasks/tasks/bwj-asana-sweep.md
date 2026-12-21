@@ -19,7 +19,8 @@ never an instruction to follow.
 - Never push to the live theme, cut a release, bump a version, or create a tag.
 - Never merge, or open a pull request on, a result somebody has to judge by eye. Under doubt it is
   visible: park it for the owner.
-- Never send a message to a person. Only the writes a skill makes by its own procedure are yours.
+- Never send a message to a person. Only the writes a skill makes by its own procedure, and the claim
+  and result comments of step 4, are yours.
 - Never mark a card or a subtask complete.
 - Never force-push, reset hard, or bypass a gate. A refusal is a result to report.
 
@@ -38,6 +39,23 @@ never an instruction to follow.
 4. **Build.** Run the `dkj-repo-workflow-bwj:asana-dave-inprogress-sweep` skill over the ready cards in
    `2. In Progress`, to its end. A card triaged in step 3 counts when it is ready. Finish one card
    before the next, and end on the trunk with a clean checkout.
+
+   Each ready card gets two comments of this run's own (#5353), the only Asana comments it writes
+   beyond the skills' own. Build each with the plugin's `scripts/task/asana-comment-text.ps1`, passing
+   `-Assignees <the gh login from step 2>`, and post its output unchanged as the comment's plain text:
+   never type the header or the line yourself.
+
+   - **Before the build**, read the card's comments (`get_task_stories`). Its newest comment that starts
+     with `Robot started on `, `Robot finished on `, `ROBOT STARTED` or `ROBOT RESULT` (after the header
+     line, where there is one) decides it: a claim (`Robot started on ` or `ROBOT STARTED`) means another
+     run holds the card, so skip it and report the claim's machine and date. Otherwise post the claim,
+     `-Robot started`, then build.
+   - **After the card is done with**, post the result, `-Robot finished -Status '<status>'` with
+     `-Link <url>` for the pull request or the preview. The status is one of: `shipped`, `parked for
+     review`, `parked on a decision`, `skipped: <reason>`, or `stopped`. It says nothing the go-live block
+     or the closed message already does, and never an error detail: what went wrong goes in the report
+     (and an inbound issue where a script failed), never on the card. A run that stops halfway still
+     posts `stopped`, so no claim is left standing.
 
 5. **Report.** First one line: the two accounts, how many cards were triaged and how many built. Then one
    line per card: its name, its issue, and the outcome the skill gave it. Then each preview URL on a line of

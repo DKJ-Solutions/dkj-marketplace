@@ -20,19 +20,39 @@
 
 ### PLAN
 
+Step 2 of #5353 (step 1 was #5358): give `bwj-asana-sweep` the robot's claim and result comments,
+built through the one-source header, plus a skip rule that reads both the new lines and the
+hand-written tasks' old `ROBOT STARTED` / `ROBOT RESULT`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-AsanaRobotCommentBody` in `asana-task-lib.ps1`: the claim line, or the result's one status line plus links; refuses a multi-line status
+- [x] `asana-comment-text.ps1 -Robot started|finished` (`-Machine`, `-Status`, `-Link`) composes it under the header
+- [x] `tasks/bwj-asana-sweep.md` step 4: claim before each build, result after it, the skip rule, and the message limit widened to these two comments
 
 ### TEST
 
+- [x] asserts in `dkj-repo-workflow-bwj.tests.ps1` for the body, the script's two robot forms and every refusal (run by ship-pr's gate)
+- [x] smoke run of both robot forms on this machine
+
 ### DEPLOY: feat/5353-robot-claim-result-comments
 
-**Score:**
+The robot's working round, [`bwj-asana-sweep`](../../plugins/dkj-repo-workflow/skills/scheduled-tasks/tasks/bwj-asana-sweep.md),
+now posts its own claim and result comments on each card it builds (#5353, step 2). It composes both with
+[`asana-comment-text.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/task/asana-comment-text.ps1)
+`-Robot started|finished`, under the one header the workflow's other Asana messages use. A run skips a card
+whose newest robot comment is a claim, whether that comment is in the new form or the old hand-written
+`ROBOT STARTED` / `ROBOT RESULT` form.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+On a card the robot builds, management sees `Robot started on <machine>` and then one status line with
+the PR or preview link, in the same voice as the workflow's own messages. No second automation voice and
+no long result text. The hand-written robot tasks can go once `scheduled-tasks -Apply` has placed the new prompt.
+
+**Score:** 2
 
 #### Pull Request
 
