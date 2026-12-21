@@ -65,9 +65,11 @@ function Get-StoreExecuteArgs {
         The argument list for 'shopify store execute'. Always files, never --query/--variables text:
         Windows PowerShell 5.1 mangles the double quotes inside a JSON argument on its way to a native
         command, and a file also keeps a value read from the store (a translation, say) out of any
-        command line. Never --verbose: it prints token fragments (#5144). --no-input, because no session
-        can answer a browser login; a missing or expired session fails instead, and the caller prints the
-        re-auth line.
+        command line. Never --verbose: it prints token fragments (#5144). No --no-input either, although
+        no session can answer a browser login: Shopify CLI 4.8.2 refuses that flag on 'store execute' and
+        'store auth list' ('Nonexistent flag', #5373), so the caller sets SHOPIFY_FLAG_NO_INPUT for the
+        call instead (Get-ShopifyCallEnvironment), which a CLI that has the flag reads and one that lacks
+        it ignores.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Store,
@@ -79,10 +81,26 @@ function Get-StoreExecuteArgs {
     )
     $a = @('store', 'execute', '--store', $Store, '--query-file', $QueryFile)
     if ($VariableFile) { $a += @('--variable-file', $VariableFile) }
-    $a += @('--output-file', $OutputFile, '--json', '--no-input', '--no-color')
+    $a += @('--output-file', $OutputFile, '--json', '--no-color')
     if ($ApiVersion) { $a += @('--version', $ApiVersion) }
     if ($AllowMutations) { $a += '--allow-mutations' }
     return , $a
+}
+
+function Get-ShopifyCallEnvironment {
+    <#
+        The process environment every shop-admin CLI call runs under, as name -> value ($null clears it).
+        SHOPIFY_FLAG_NO_INPUT carries --no-input where the flag itself cannot go: CLI 4.8.2 refuses the
+        flag on 'store execute' and 'store auth list' (#5373), while an environment variable a CLI does
+        not know is ignored. SHOPIFY_FLAG_ALLOW_MUTATIONS and SHOPIFY_FLAG_VERBOSE are cleared, so neither
+        can arrive from the environment (#5144); a mutation is allowed by the --allow-mutations argument
+        alone.
+    #>
+    return [ordered]@{
+        SHOPIFY_FLAG_NO_INPUT        = 'true'
+        SHOPIFY_FLAG_ALLOW_MUTATIONS = $null
+        SHOPIFY_FLAG_VERBOSE         = $null
+    }
 }
 
 function Get-StoreExecuteGuardCommand {

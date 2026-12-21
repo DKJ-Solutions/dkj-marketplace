@@ -52,8 +52,10 @@ plugin cache path out.
   variable), or a `themeDelete` without the repo's marker is refused exactly as a typed
   `shopify store execute` is (rule 4, #2881, #3761). A guard that is missing or cannot run refuses the
   call. **The connector never met that guard at all**, so moving a write here brings it under the guard.
-- **Never `--verbose`**: it prints token fragments (#5144). The script passes `--no-input` too, so a
-  missing session fails instead of opening a browser nobody is watching.
+- **Never `--verbose`**: it prints token fragments (#5144). The script sets `SHOPIFY_FLAG_NO_INPUT` for
+  every call too, so a missing session fails instead of opening a browser nobody is watching. It is the
+  environment variable and not the `--no-input` flag because Shopify CLI 4.8.2 refuses that flag on
+  `store execute` and `store auth list` (#5373), while a CLI ignores a variable it does not know.
 - **No personal data in its output.** `-AuthStatus` drops the staff member's name and e-mail the CLI
   reports beside a session.
 
