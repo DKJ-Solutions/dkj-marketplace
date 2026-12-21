@@ -46,8 +46,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 
 **A stop after the merge is resumed, not re-run.** The promotion cannot be made twice, so every stop
 past step 4 prints the line to run the rest with `-ResumeFrom <verify|app|cut|notify|sweep> -LivePushRecord
-<path>`, without the marker. A resume first checks that the record's promoted commit is on the deploy
-branch.
+<path>` and the run's `-AppDeploy` or `-SkipAppDeploy`. **The person adds the repo's live-push marker
+before running it**: go-live prints no marker, because the word is theirs, and `guard-live-theme` rule 6
+refuses a go-live line without one, a resume line included (#5345). A resume first checks that the
+record's promoted commit is on the deploy branch.
 
 **`-AcceptUnverified`** turns a verify timeout into a note, after a person has read the paths it named on
 live (a JSON template the theme editor rewrote, say) and judged them live. Never a default.
@@ -64,6 +66,6 @@ and `-AcceptOwedReconciliation` pass straight through to `live-preflight`.
 
 `scripts/tests/bwj-go-live.tests.ps1` pins the decisions in `scripts/lib/go-live-rules.ps1`: the step
 order, the app-deploy switch, the check states, the verify paths and the hash comparison, the record
-rewrite, and a resume line that never carries a marker. `scripts/tests/guard-live-theme.tests.ps1` pins
+rewrite, and a resume line printed with the app switch and without a marker, for the person to add theirs. `scripts/tests/guard-live-theme.tests.ps1` pins
 the guard's rule 6. The script itself is not driven, for `live-preflight`'s reason: every step reaches gh,
 git or a real store.

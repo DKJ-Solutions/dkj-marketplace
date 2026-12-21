@@ -20,19 +20,36 @@
 
 ### PLAN
 
+#5345, narrowed by its reporter after a real run: go-live (v8.20.0) already prints the resume line
+with the app switch and tells the person to add the marker, so script and guard agree. Only the
+wording that reads as "the line runs as printed" is stale.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `skills/go-live/SKILL.md` (bwj extension): the resume paragraph says the line carries
+  `-AppDeploy`/`-SkipAppDeploy`, is printed without a marker, and the person adds the repo's
+  live-push marker before running it, since `guard-live-theme` rule 6 refuses it otherwise; the
+  "What is tested" line says the same.
+- [x] `scripts/tests/bwj-go-live.tests.ps1`: the header describes the resume line the same way. No
+  assert changes; the asserts already pin a marker-less line with the switch.
 
 ### TEST
 
+- [x] Wording only; the suite runs under ship-pr's gate.
+
 ### DEPLOY: docs/5345-go-live-resume-marker
 
-**Score:**
+The go-live skill page now says that the resume line go-live prints after a stop needs the person's
+live-push marker added before it runs. `guard-live-theme` refuses it without one, and the old wording,
+"without the marker", read as though the line ran as printed (#5345).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing beyond the wording fix.
+
+**Score:** N/A
 
 #### Pull Request
 
