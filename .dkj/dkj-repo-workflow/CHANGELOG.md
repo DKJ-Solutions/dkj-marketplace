@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**8 / 12 minor entries** <!-- pending-tally -->
+**9 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5362-chapter-page-no-subtitle · 20261221-124116Z
+
+Ian's [manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)
+no longer ask for a `Subtitle` on every dossier page (#5362). A page carries one only where a view or the
+page above shows it, the test folder notes already had (#5214), and a page in the owner's chapter layer carries
+none.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's owner no longer sees Ian or another writer add a `Subtitle` back to each new chapter page that
+nothing displays, so the hub's own schema and the plugin stop disagreeing.
+
+**Score:** 2
+
+#### Pull Request
+
+A chapter-layer page carries no Subtitle
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5366](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5366)
+
+---
 
 ### DEPLOY: feat/5353-robot-claim-result-comments · 20261221-123344Z
 
