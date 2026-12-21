@@ -56,8 +56,15 @@ Assert-True (-not (Test-GraphqlIsMutation '')) 'an empty document is not a mutat
 
 Write-Group '3. Get-StoreExecuteArgs and the guard line'
 $a = Get-StoreExecuteArgs -Store 'x.myshopify.com' -QueryFile 'C:\t\q.graphql' -OutputFile 'C:\t\r.json'
-Assert-Equal 'store execute --store x.myshopify.com --query-file C:\t\q.graphql --output-file C:\t\r.json --json --no-input --no-color' ($a -join ' ') 'a read: files, json, no input, no mutations flag'
+Assert-Equal 'store execute --store x.myshopify.com --query-file C:\t\q.graphql --output-file C:\t\r.json --json --no-color' ($a -join ' ') 'a read: files, json, no mutations flag'
 Assert-True ($a -notcontains '--verbose') 'never --verbose (it prints token fragments)'
+Assert-True ($a -notcontains '--no-input') 'never --no-input as an argument: CLI 4.8.2 refuses it (#5373)'
+$envMap = Get-ShopifyCallEnvironment
+Assert-Equal 'true' $envMap['SHOPIFY_FLAG_NO_INPUT'] 'no input goes through the environment instead (#5373)'
+Assert-True ($envMap.Contains('SHOPIFY_FLAG_ALLOW_MUTATIONS') -and $null -eq $envMap['SHOPIFY_FLAG_ALLOW_MUTATIONS']) 'mutations cannot arrive from the environment'
+Assert-True ($envMap.Contains('SHOPIFY_FLAG_VERBOSE') -and $null -eq $envMap['SHOPIFY_FLAG_VERBOSE']) 'verbosity cannot arrive from the environment'
+$shopAdminText = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\..\plugins\dkj-specialists\dkj-specialists-shopify\scripts\task\shop-admin.ps1'))
+Assert-True ($shopAdminText -notmatch "'--no-input'") 'shop-admin.ps1 passes --no-input to no call, store auth list included (#5373)'
 $a = Get-StoreExecuteArgs -Store 'x.myshopify.com' -QueryFile 'q' -VariableFile 'v' -OutputFile 'r' -AllowMutations -ApiVersion '2026-10'
 Assert-True (($a -join ' ') -match '--variable-file v ') 'variables go by file'
 Assert-True (($a -join ' ') -match '--version 2026-10') 'the API version is passed when asked'
