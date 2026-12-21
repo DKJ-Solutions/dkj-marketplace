@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5344-asana-token-check · 20261221-092229Z
+
+Inside this repo the change is one rule in `go-live-rules.ps1`, two call sites and their tests.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store whose releases tell Asana cards learns days ahead, from `prepare-release`, that `ASANA_PAT` is not set, as a `BLOCKER` beside the release-notes login. On the day, `go-live` refuses before the promotion instead of reaching `notify-live` with the release already live and cut and leaving the cards untold (#5344).
+
+**Score:** 3
+
+#### Pull Request
+
+prepare-release and go-live check ASANA_PAT before release day needs it
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5348](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5348)
+
+---
 
 ### DEPLOY: fix/5343-app-install-check · 20261221-090651Z
 
