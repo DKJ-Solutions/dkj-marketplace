@@ -169,6 +169,37 @@ foreach ($f in @($LibPath, $Script)) {
     Assert-True (-not ($bytes | Where-Object { $_ -gt 127 })) "$(Split-Path -Leaf $f) is pure ASCII"
 }
 
+Write-Host 'the app npm install (#5343)' -ForegroundColor Cyan
+$tmpApp = Join-Path ([System.IO.Path]::GetTempPath()) ("bwj-app-install-" + [guid]::NewGuid().ToString('N'))
+try {
+    New-Item -ItemType Directory -Path $tmpApp | Out-Null
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ($r.Ok -and $r.State -eq 'none') 'no package.json: nothing to install, ok'
+    Set-Content -LiteralPath (Join-Path $tmpApp 'package.json') -Value '{}'
+    Set-Content -LiteralPath (Join-Path $tmpApp 'package-lock.json') -Value '{}'
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ((-not $r.Ok) -and $r.State -eq 'missing') 'package.json and no node_modules: missing'
+    Assert-True ($r.Message -match 'npm ci' -and $r.Message -match 'extensions/' -and $r.Message -match '#5343') 'the message names npm ci, the app root and the issue'
+    $nm = Join-Path $tmpApp 'node_modules'
+    New-Item -ItemType Directory -Path $nm | Out-Null
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ((-not $r.Ok) -and $r.State -eq 'stale') 'a lock file and no node_modules record: stale'
+    $rec = Join-Path $nm '.package-lock.json'
+    Set-Content -LiteralPath $rec -Value '{}'
+    (Get-Item -LiteralPath (Join-Path $tmpApp 'package-lock.json')).LastWriteTimeUtc = [datetime]::UtcNow.AddHours(1)
+    (Get-Item -LiteralPath $rec).LastWriteTimeUtc = [datetime]::UtcNow
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ((-not $r.Ok) -and $r.State -eq 'stale') 'the record older than the lock file: stale'
+    (Get-Item -LiteralPath $rec).LastWriteTimeUtc = [datetime]::UtcNow.AddHours(2)
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ($r.Ok -and $r.State -eq 'ok') 'the record newer than the lock file: ok'
+} finally {
+    if (Test-Path -LiteralPath $tmpApp) { Remove-Item -LiteralPath $tmpApp -Recurse -Force }
+}
+$goSrc = Get-Content -LiteralPath $Script -Raw
+Assert-True ($goSrc -match 'Get-GoLiveAppInstallState') 'go-live.ps1 checks the app install before the promotion'
+$prSrc = Get-Content -LiteralPath (Join-Path $Ext 'scripts\task\prepare-release.ps1') -Raw
+Assert-True ($prSrc -match "'app dependencies'" -and $prSrc -match 'BLOCKER:') 'prepare-release.ps1 reports a missing install as a BLOCKER'
 Write-Host ''
 Write-Host "Result: $script:pass pass, $script:fail fail." -ForegroundColor $(if ($script:fail -eq 0) { 'Green' } else { 'Red' })
 if ($script:fail -gt 0) { exit 1 }
