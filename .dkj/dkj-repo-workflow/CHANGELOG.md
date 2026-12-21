@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**12 / 16 minor entries** <!-- pending-tally -->
+**13 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5368-split-colour-property · 20261221-135812Z
+
+A life hub may split the colour of its subject pages into two properties (#5368), for example `Colour (tense)`
+and `Colour (calm)`, named in
+[`settings-lookup.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/settings-lookup.md#the-colour-properties-names).
+The open property keeps the colour the story began with at every tensity. The calm one is always its mirror and
+is never picked separately. `obsidian-mine-audit` checks both through `-OpenColourProperty` and
+`-SettlingColourProperty`, while a hub with one `Colour` field works as before.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+On a hub that split the field, the audit no longer reports a false colour finding on every page, and new pages
+no longer get a stray `Colour` key.
+
+**Score:** 3
+
+#### Pull Request
+
+A hub may split Colour into Colour (tense) and Colour (calm)
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5371](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5371)
+
+---
 
 ### DEPLOY: feat/5365-robot-rejection-round · 20261221-132734Z
 
