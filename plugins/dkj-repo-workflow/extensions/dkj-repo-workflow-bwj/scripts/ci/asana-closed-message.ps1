@@ -549,8 +549,8 @@ function ConvertTo-AsanaInlineHtml {
 function New-ClosedMessageHtml {
     <#
         Pure: the closed message as Asana html_text -- the header, the closed sentence with the issue
-        name as a link and 'closed' in bold (the requester's form, #2656), and the block's sections
-        under it where -BlockSections carries any. Only <body>, <a>, <strong> and, in the research form,
+        name as PLAIN TEXT, no link (#5379: the Asana colleagues cannot open github.com), and 'closed' in bold (the requester's form, #2656), and the block's sections
+        under it where -BlockSections carries any. Only <body>, <a> (mentions and links in a block), <strong> and, in the research form,
         <ul> and <li>, all on Asana's allow-list for a story.
 
         WITHOUT SECTIONS, THE CLOSED LINE ITSELF SAYS THE RESULT MESSAGE FOLLOWS (#3004, #4267) -- never
@@ -595,15 +595,13 @@ function New-ClosedMessageHtml {
     )
 
     $esc      = { param($s) ConvertTo-AsanaXmlText -Text $s }
-    $parts    = $IssueRef -split '#'
-    $url      = "https://github.com/$($parts[0])/issues/$($parts[1])"
     $measure  = $Measure -and [bool]$BlockSections
     $fixed    = $AlreadyFixed -and [bool]$BlockSections -and -not $measure
     $research = $Research -and [bool]$BlockSections -and -not $measure -and -not $fixed
     $after    = $AfterRelease -and [bool]$BlockSections -and -not $measure -and -not $fixed
     $pending  = -not $BlockSections
     $second   = if ($pending) { '' } else { Get-ClosedMessageSecondLine -Research:$research -AfterRelease:$after -Measure:$measure -AlreadyFixed:$fixed }
-    $html     = "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "$(if ($second -eq (Get-ClosedMessageSecondLine)) { ' ' } else { "`n" })$(& $esc $second)" })"
+    $html     = "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "$(if ($second -eq (Get-ClosedMessageSecondLine)) { ' ' } else { "`n" })$(& $esc $second)" })"
     if ($measure) {
         $html += "`n`n" + (ConvertTo-AsanaStoryHtml -Markdown $BlockSections -Lists) + "`n" + (& $esc (Get-ClosedMessageMeasureAsk -DoneSection $DoneSection))
     } elseif ($fixed) {
@@ -630,7 +628,7 @@ function New-ReopenedMessage {
 function New-ReopenedMessageHtml {
     <#
         Pure: the reopened message as Asana html_text -- the header, then the reopened sentence with the
-        issue name as a link and only the state word, 'reopened:', in bold (#2909) -- the same form the
+        issue name as plain text (#5379) and only the state word, 'reopened:', in bold (#2909) -- the same form the
         closed line takes.
     #>
     param(
@@ -640,9 +638,7 @@ function New-ReopenedMessageHtml {
     )
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
-    $parts = $IssueRef -split '#'
-    $url   = "https://github.com/$($parts[0])/issues/$($parts[1])"
-    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>reopened:</strong> this Asana task is now back in development.</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>reopened:</strong> this Asana task is now back in development.</body>"
 }
 
 function New-OnHoldMessage {
@@ -677,7 +673,7 @@ function Get-OnHoldSecondLine {
 function New-OnHoldMessageHtml {
     <#
         Pure: the on-hold message as Asana html_text -- the header, then the cancelled intro with the
-        issue name as a link and only the state word, 'closed', in bold, the same form the completed
+        issue name as plain text (#5379) and only the state word, 'closed', in bold, the same form the completed
         intro takes (#3069), and the ask under it. No block is read: nothing was built, so there is
         nothing to test. -Parked as New-OnHoldMessage (#3494).
     #>
@@ -689,10 +685,8 @@ function New-OnHoldMessageHtml {
     )
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
-    $parts = $IssueRef -split '#'
-    $url   = "https://github.com/$($parts[0])/issues/$($parts[1])"
     $ask   = if ($Parked) { '' } else { "`n$(& $esc (Get-OnHoldSecondLine))" }
-    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
 }
 
 function New-WithdrawnMessage {
@@ -724,9 +718,7 @@ function New-WithdrawnMessageHtml {
     )
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
-    $parts = $IssueRef -split '#'
-    $url   = "https://github.com/$($parts[0])/issues/$($parts[1])"
-    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>closed as not planned</strong>$(& $esc (Get-ClosedMessageIntroTail -Withdrawn))</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>closed as not planned</strong>$(& $esc (Get-ClosedMessageIntroTail -Withdrawn))</body>"
 }
 
 function Select-SessionPasteBlockBody {
@@ -1949,15 +1941,22 @@ function Read-AsanaTaskComments {
 function Test-CreatedCommentPresent {
     <#
         Pure (#5093): does one of these comments already say 'created:' for this issue? -- the fixed form
-        report-issue posts, found by the issue's URL together with 'created:', wherever either was
-        written (a session by hand, or an earlier run of this workflow).
+        report-issue posts, found by the issue's URL (the form before #5379, which linked the issue) OR
+        its plain-text ref 'owner/repo#<n>' (the form since #5379, which carries no link), together with
+        'created:', wherever either was written (a session by hand, or an earlier run of this workflow).
+        -IssueRef is optional only so a caller that has just the URL still compiles; the workflow passes it.
     #>
     param(
         [AllowEmptyCollection()][string[]]$Comments = @(),
-        [Parameter(Mandatory = $true)][string]$IssueUrl
+        [Parameter(Mandatory = $true)][string]$IssueUrl,
+        [string]$IssueRef = ''
     )
+    if (-not $IssueRef -and $IssueUrl -match '\Ahttps://github\.com/([^/]+/[^/]+)/issues/([0-9]+)\z') { $IssueRef = "$($Matches[1])#$($Matches[2])" }
+    $refPattern = if ($IssueRef) { '(?<![\w/.-])' + [regex]::Escape($IssueRef) + '(?![0-9])' } else { $null }
     foreach ($c in @($Comments)) {
-        if ((Test-IssueUrlPresent -Text $c -IssueUrl $IssueUrl) -and ([string]$c).Contains('created:')) { return $true }
+        if (-not ([string]$c).Contains('created:')) { continue }
+        if (Test-IssueUrlPresent -Text $c -IssueUrl $IssueUrl) { return $true }
+        if ($refPattern -and [regex]::IsMatch([string]$c, $refPattern)) { return $true }
     }
     return $false
 }
@@ -1966,21 +1965,23 @@ function New-LinkedCommentHtml {
     <#
         Pure (#5093): report-issue's fixed 'created:' comment as Asana html_text, word for word -- the
         header with NO assignee (the form is fixed and carries none, #2656), two newlines, then 'GitHub
-        issue <a href="<url>"><ref></a> is <strong>created:</strong> this Asana task is now in progress.'
+        issue <ref> is <strong>created:</strong> this Asana task is now in progress.' The ref is PLAIN
+        TEXT, no link (#5379: the colleagues on the Asana board cannot open github.com, so it 404s);
+        Get-AsanaIssueFormBody (asana-task-lib.ps1) composes the same shape and must stay word for word.
         ('in progress', not 'in development': the same form goes on a research ticket, #3006).
         -Waiting gives the waiting form, '... is <strong>created:</strong> this Asana task waits on more
         information.' (#5275): an issue filed already parked on its requester (the stage map's NeedsInfo
         label) keeps its card in NeedsInfo, so 'now in progress' would be false there. Both forms carry
-        the issue's URL and 'created:', so Test-CreatedCommentPresent finds either.
+        the issue's ref and 'created:', so Test-CreatedCommentPresent finds either, and finds the
+        pre-#5379 form (a link on the ref) too.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$IssueRef,
         [switch]$Waiting
     )
     $esc = { param($s) ConvertTo-AsanaXmlText -Text $s }
-    $url = Get-IssueUrlFromRef -IssueRef $IssueRef
     $tail = if ($Waiting) { 'this Asana task waits on more information.' } else { 'this Asana task is now in progress.' }
-    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is <strong>created:</strong> $tail</body>"
+    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue $(& $esc $IssueRef) is <strong>created:</strong> $tail</body>"
 }
 
 function Select-LinkedPlacement {
@@ -2075,7 +2076,7 @@ function Invoke-LinkedWrites {
     if (-not $comments.Ok) {
         Write-Host "The comments of Asana task $Gid could not be read, so the created comment was not posted."
         $unread += 'the comments'
-    } elseif (Test-CreatedCommentPresent -Comments $comments.Comments -IssueUrl $issueUrl) {
+    } elseif (Test-CreatedCommentPresent -Comments $comments.Comments -IssueUrl $issueUrl -IssueRef $IssueRef) {
         Write-Host "$IssueRef -- the created comment is already on Asana task ${Gid}: nothing posted."
     } else {
         $noteReq = New-AsanaCommentRequest -Gid $Gid -Html (New-LinkedCommentHtml -IssueRef $IssueRef -Waiting:$waiting)

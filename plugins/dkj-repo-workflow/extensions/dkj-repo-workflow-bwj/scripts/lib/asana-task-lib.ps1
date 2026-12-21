@@ -101,11 +101,12 @@ function Get-AsanaIssueFormBody {
             waiting : 'GitHub issue <ref> is created: this Asana task waits on more information.'
             closed  : 'GitHub issue <ref> is closed: this Asana task is now in review.'
 
-        -Html puts the ref in a link to https://github.com/<owner>/<repo>/issues/<n> and the state word
-        in <strong>; the ref and the URL are XML-escaped (& < > "). WHY THE SCRIPT COMPOSES IT: Windows
-        PowerShell 5.1 does not escape an embedded double quote when it passes an argument to a native
-        powershell.exe, so a -Body carrying href="..." arrived as href=... (not well-formed XML, which
-        Asana's html_text rejects). Composed from data, no attribute quote crosses a command line.
+        -Html shows the ref as PLAIN TEXT, no link (#5379: the colleagues reading the Asana board have no
+        access to the GitHub repos, so a github.com link 404s for them), and puts the state word in
+        <strong>; the ref is XML-escaped (& < > "). WHY THE SCRIPT COMPOSES IT: Windows PowerShell 5.1
+        does not escape an embedded double quote when it passes an argument to a native powershell.exe,
+        so a -Body carrying quotes arrived mangled (not well-formed XML, which Asana's html_text
+        rejects). Composed from data, no quote crosses a command line.
         -IssueRef is <owner>/<repo>#<n>; any other shape is refused.
     #>
     param(
@@ -124,11 +125,9 @@ function Get-AsanaIssueFormBody {
         return "GitHub issue $IssueRef is ${state}: $tail"
     }
     $esc = { param($t) $t.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;') }
-    $m = [regex]::Match($IssueRef, '^(?<repo>[^#]+)#(?<n>\d+)$')
-    $url = "https://github.com/$($m.Groups['repo'].Value)/issues/$($m.Groups['n'].Value)"
-    $link = '<a href="' + (& $esc $url) + '">' + (& $esc $IssueRef) + '</a>'
-    if ($Form -eq 'closed') { return "GitHub issue $link is <strong>closed</strong>: $tail" }
-    return "GitHub issue $link is <strong>created:</strong> $tail"
+    $ref = & $esc $IssueRef
+    if ($Form -eq 'closed') { return "GitHub issue $ref is <strong>closed</strong>: $tail" }
+    return "GitHub issue $ref is <strong>created:</strong> $tail"
 }
 
 function Get-AsanaGidsFromText {
