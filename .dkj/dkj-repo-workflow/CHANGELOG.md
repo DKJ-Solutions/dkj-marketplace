@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5352-tension-raise-and-spread · 20261221-104754Z
+
+Inside this repo the change is a new report-only mode of `audit-mine.ps1` with its tests, the rule section on the `obsidian-mine-audit` skill page, and one pointer each in two manuals and five writer skills.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's chapter pages now move on the Tension scale by themselves. Every writer that adds content about a chapter (a new log whose trail line lands on it included) sets that chapter to `tension-8`, and the other chapters cascade down so that each level holds at most an eighth of the pages. The page that drops is the one whose newest trail line is oldest. The owner no longer lowers Tension by hand, but still picks every colour that a crossing of the threshold asks for, in the same turn. `obsidian-mine-audit -Raise` prints the plan to apply, and its folder run reports a level that has drifted past its share (#5352).
+
+**Score:** 4
+
+#### Pull Request
+
+Lifehub: a content edit raises a chapter's Tension to the top, and the levels stay evenly spread
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5355](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5355)
+
+---
 
 ### DEPLOY: docs/5345-go-live-resume-marker · 20261221-093604Z
 
