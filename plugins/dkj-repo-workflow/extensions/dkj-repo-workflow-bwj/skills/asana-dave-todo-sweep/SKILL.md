@@ -1,7 +1,7 @@
 ---
 name: asana-dave-todo-sweep
 description: >-
-  Triage the session account's own "1. Todo" Asana cards one at a time into issues, then its reviewed cards a requester rejects; builds nothing. Use for "sweep my Asana todo" or "triage my Asana tasks".
+  Triage the session account's "1. Todo" Asana cards into issues, plus rejected cards in review; builds nothing. Use for "sweep my Asana todo" or "triage my Asana tasks".
 ---
 
 # asana-dave-todo-sweep -- the owner's Todo column, triaged one card at a time
