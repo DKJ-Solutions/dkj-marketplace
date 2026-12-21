@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**11 / 15 minor entries** <!-- pending-tally -->
+**12 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5365-robot-rejection-round · 20261221-132734Z
+
+Inside this repo the change is one early pass in `guard-issue-reopen.ps1`, one requirement in `check-robot-machine.ps1`, their tests, and the rejection-round procedure in three skills and the sweep's prompt.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+When a colleague comments on a card the robot already built and handed over that it still does not work, the robot's sweep now reads that comment in the review column, researches it, and reopens the card's own issue for a new round when a file in the store repo has to change. An explanation or an admin act reopens nothing, and the answer waits in the run's report. The robot machine needs `DKJ_ROBOT_MACHINE=1` for it, which `check-robot-machine` now requires (#5365).
+
+**Score:** 3
+
+#### Pull Request
+
+Robot sweep: a colleague's rejection on a resolved card starts a new round
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5369](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5369)
+
+---
 
 ### DEPLOY: fix/5363-asana-comment-form · 20261221-131642Z
 
