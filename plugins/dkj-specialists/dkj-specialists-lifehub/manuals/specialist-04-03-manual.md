@@ -200,7 +200,8 @@ he decides where something belongs and keeps the whole navigable.
     are sections of its one page (below). Another folder of the hub (its machine or inspiration folder,
     say) may keep a group page whose `Children` lists its members, the group alone carrying it and a
     member no `Parent` (#5322). **A chapter-layer page carries no `Area`, `Kind`, `Form`, `Summary`,
-    `Why`, `How`, `Parent`, `Children`, `Links (strong)` or `Links (weak)`** (#5322, #5330, the owner's decisions of 2026-12-19);
+    `Subtitle`, `Why`, `How`, `Parent`, `Children`, `Links (strong)` or `Links (weak)`** (#5322, #5330,
+    #5362, the owner's decisions of 2026-12-19 and 2026-12-21);
     a link between chapters is a wikilink under *See also* (*Zie ook* in a Dutch hub). Other folders keep
     their own `Links` and `Summary`. **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. Its state is
@@ -513,9 +514,12 @@ he decides where something belongs and keeps the whole navigable.
     folder is organised ("one note per item", "a folder per year") is structure, and structure lives in
     the folder's `_rules.md`, never in its summary (#4997). Measured in a consumer hub, 31 of 73 notes
     carrying both opened their `Summary` with the `Subtitle` verbatim, and 15 held nothing else.
-  - **Every dossier page carries a one-line `Subtitle` too, not only a folder note** (#5065). A page in
-    the hub's subject area (the encyclopedia-style pages a dossier or story holds) gets the same property,
-    placed directly above its `Summary`: a short description of its title, at most one line, written
+  - **A dossier page carries a one-line `Subtitle` where something shows it, as a folder note does**
+    (#5065, narrowed by #5362 to the test of #5214). A page in the hub's subject area (the
+    encyclopedia-style pages a dossier or story holds) that a `.base` column or the page above shows
+    gets the same property, placed directly above its `Summary`. **A page in the owner's chapter layer
+    carries none** (#5362): no view showed it, so it sat in the property panel with no reader, and the
+    owner dropped it from those pages. It is a short description of its title, at most one line, written
     like the line under a chapter title in a biography (#5254; until then the line under a Wikipedia title) ("Mood colour: hopeful", "The repo behind the hub"). Ian writes
     it when he creates the page, and any writer that creates a dossier page does the same, and he keeps it
     in step in the same turn when the page's name or subject changes. The rule of #4868 holds here

@@ -1540,6 +1540,27 @@ Assert-Equal "$ahBase`n`nthe body" $ahPlain 'asana-comment-text prints header, a
 $ahHtml = (& $ahScript -Html -Assignees 'dev-a', 'dev-b' -Body 'GitHub issue <strong>x</strong>') -join "`n"
 Assert-Equal "<body>$ahBase by dev-a, dev-b`n`nGitHub issue <strong>x</strong></body>" $ahHtml 'asana-comment-text -Html prints the html_text form, assignees included'
 
+# THE ROBOT'S CLAIM AND RESULT (#5353, step 2): one status line plus links, under the one-source header.
+Assert-Equal 'Robot started on PC-1' (Get-AsanaRobotCommentBody -Kind started -Machine 'PC-1') 'a claim is one line naming the machine'
+Assert-Equal "Robot finished on PC-1: shipped`nhttps://x/pull/9" (Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status 'shipped' -Links @('https://x/pull/9', '')) 'a result is the status line, then each link on its own line'
+Assert-Equal 'Robot finished on PC-1: stopped' (Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status ' stopped ') 'a result without links is the status line alone'
+foreach ($rbBad in @(
+        @{ Kind = 'finished'; Machine = 'PC-1' },
+        @{ Kind = 'finished'; Machine = 'PC-1'; Status = "a`nb" },
+        @{ Kind = 'started'; Machine = 'PC-1'; Status = 'x' },
+        @{ Kind = 'started'; Machine = ' ' })) {
+    $rbThrew = $false; try { Get-AsanaRobotCommentBody @rbBad | Out-Null } catch { $rbThrew = $true }
+    Assert-True $rbThrew "Get-AsanaRobotCommentBody refuses $($rbBad.Kind) with $(($rbBad.Keys | Sort-Object) -join ',')"
+}
+$rbStart = (& $ahScript -Robot started -Machine 'PC-1' -Assignees 'robot-a') -join "`n"
+Assert-Equal "$ahBase by robot-a`n`nRobot started on PC-1" $rbStart 'asana-comment-text -Robot started prints the claim under the header'
+$rbEnd = (& $ahScript -Robot finished -Machine 'PC-1' -Status 'parked for review' -Link 'https://x/p') -join "`n"
+Assert-Equal "$ahBase`n`nRobot finished on PC-1: parked for review`nhttps://x/p" $rbEnd 'and -Robot finished the result'
+foreach ($rbArgs in @(@{ Robot = 'started'; Html = $true }, @{ Robot = 'started'; Body = 'x' }, @{ Body = 'x'; Status = 'y' }, @{})) {
+    $rbThrew = $false; try { & $ahScript @rbArgs | Out-Null } catch { $rbThrew = $true }
+    Assert-True $rbThrew "asana-comment-text refuses $(($rbArgs.Keys | Sort-Object) -join ',')"
+}
+
 # WHEN IT POSTS: a close as completed (or with no reason) on an issue linking exactly one task.
 Assert-True (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Post 'a close as completed with a linked task posts'
 Assert-Equal '1234' (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Gid 'to the task the marker names'
