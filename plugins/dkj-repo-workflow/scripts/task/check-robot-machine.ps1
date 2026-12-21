@@ -282,8 +282,24 @@ function Test-RobotTaskEntry {
     $name = if ($Entry.PSObject.Properties['name']) { [string]$Entry.name } else { '' }
     if ($name -like 'bwj-asana-sweep*') { return $true }
     $file = if ($Entry.PSObject.Properties['filePath']) { [string]$Entry.filePath } else { '' }
-    if (-not $file -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
-    try { $text = [System.IO.File]::ReadAllText($file) } catch { return $false }
+    # The path comes from the app's registry: a network path is never opened (on Windows that hands the
+    # account's NTLM hash to its host), and only the file's tail is read, where the marker sits.
+    if (-not $file -or $file -match '^[\\/]{2}' -or -not [System.IO.Path]::IsPathRooted($file)) { return $false }
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
+    $text = ''
+    $stream = $null
+    try {
+        $stream = [System.IO.File]::OpenRead($file)
+        $take = [int][Math]::Min($stream.Length, 512)
+        [void]$stream.Seek(-$take, [System.IO.SeekOrigin]::End)
+        $buffer = New-Object byte[] $take
+        $got = $stream.Read($buffer, 0, $take)
+        $text = [System.Text.Encoding]::UTF8.GetString($buffer, 0, $got)
+    } catch {
+        return $false
+    } finally {
+        if ($stream) { $stream.Dispose() }
+    }
     return ($text -match '<!-- placed by dkj-repo-workflow scheduled-tasks: bwj-asana-sweep -->\s*\z')
 }
 
@@ -437,7 +453,7 @@ if (-not $tasksRead) {
         } elseif ($checkoutKeys -notcontains (ConvertTo-PathKey $folder)) {
             Write-Failure "robot-task: '$name' runs in $(Format-SafePathToken $folder), which is not one of the store repo checkouts above. The plugins' hooks load only in a checkout that enables them: set the task's folder to that checkout."
         } else {
-            Write-Ok "robot-task: '$name' runs in $(Format-SafePathToken $folder), a store repo checkout judged above."
+            Write-Ok "robot-task: '$name' runs in $(Format-SafePathToken $folder), one of the store repo checkouts above (its own verdict is the checkout line)."
         }
     }
 }

@@ -38,7 +38,13 @@ needs measurements on the robot.
 
 ### TEST
 
-- [x] `check-robot-machine.tests.ps1`: 66 passed, 0 failed.
+- [x] Review: Victor found no correctness bug; Sebastian found nothing blocking. Taken from both: a network
+  (UNC) prompt path is never opened and only the prompt file's last 512 bytes are read, the `[OK]` wording no
+  longer implies the checkout passed, and Case 11 now covers `cwd` winning over `userSelectedFolders`, an
+  entry without `enabled`, and a UNC path.
+- [x] `check-robot-machine.tests.ps1`: 68 passed, 0 failed.
+- [x] If a real entry turns out to hold its folder in neither field, every robot task reports `no folder`:
+  a loud false alarm, never a silent pass.
 - [x] A real run on a non-robot machine found its (empty) registry and printed the `[INFO]` for no robot task.
 
 ### DEPLOY: feat/5351-robot-task-folder-check

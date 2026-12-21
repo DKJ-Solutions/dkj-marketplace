@@ -217,6 +217,8 @@ try {
     $registry = [ordered]@{ scheduledTasks = @(
             [ordered]@{ name = 'bwj-asana-sweep-store-a'; filePath = ''; enabled = $true },
             [ordered]@{ name = 'store-b-round'; filePath = $placed; enabled = $true; userSelectedFolders = @($storeB) },
+            [ordered]@{ name = 'bwj-asana-sweep-cwd'; cwd = $storeB; userSelectedFolders = @('C:\elsewhere') },
+            [ordered]@{ name = 'bwj-asana-sweep-unc'; filePath = '\\host.invalid\share\SKILL.md'; enabled = $true; cwd = 'C:\elsewhere' },
             [ordered]@{ name = 'bwj-asana-sweep-old'; enabled = $false },
             [ordered]@{ name = 'upkeep'; filePath = $other; enabled = $true }
         ); recordedSkips = @{} }
@@ -229,7 +231,14 @@ try {
         $r = Invoke-Check @('-Checkout', $storeB)
         Assert-True ($r.Text -match "\[ERROR\] robot-task: 'bwj-asana-sweep-store-a' has no folder") 'a task found by its name, with no folder, is an error'
         Assert-True ($r.Text -match "\[OK\]\s+robot-task: 'store-b-round' runs in") 'a task found by its placed marker reads its folder from userSelectedFolders'
+        Assert-True ($r.Text -match "\[OK\]\s+robot-task: 'bwj-asana-sweep-cwd' runs in") 'cwd wins over userSelectedFolders, and a task without enabled counts as enabled'
         Assert-True ($r.Text -notmatch "bwj-asana-sweep-old|'upkeep'") 'a disabled robot task and another task are left alone'
+
+        # A task named for another purpose, whose prompt path is a network share: never opened, so not ours.
+        $registry.scheduledTasks = @([ordered]@{ name = 'other-round'; filePath = '\\host.invalid\share\SKILL.md'; enabled = $true; cwd = 'C:\elsewhere' })
+        [System.IO.File]::WriteAllText((Join-Path $sessions 'scheduled-tasks.json'), ($registry | ConvertTo-Json -Depth 5), $Utf8)
+        $r = Invoke-Check @('-Checkout', $storeB)
+        Assert-True ($r.Text -match '\[INFO\]\s+robot-task: no enabled bwj-asana-sweep task') 'a network prompt path is not read, so the task is not taken for the robot'
     }
     finally {
         $env:LOCALAPPDATA = $savedLocal
