@@ -382,6 +382,11 @@ if (-not $sinceTag) {
                 Add-Step -Name 'app deploy' -State 'attention' -Detail "Get-ShopifyAppRoot answers '$(ConvertTo-ConsoleStrippedText -Text $appRoot)', which is not a relative path of letters, digits, '.', '_', '/' and '-' without a '..' segment, so no app deploy can be printed. live-preflight refuses it on the day."
             } elseif ($appFiles.Count -gt 0) {
                 Add-Step -Name 'app deploy' -State 'ready' -Detail "$($appFiles.Count) file(s) under '$appRoot/' changed -- no theme push carries them, so the runbook prints the app deploy for a person to run."
+                # go-live refuses a missing or stale npm install BEFORE the promotion (#5343), so it is found days ahead.
+                $install = Get-GoLiveAppInstallState -AppDir (Join-Path $repoRoot $appRoot) -AppRoot $appRoot
+                if (-not $install.Ok) {
+                    Add-Step -Name 'app dependencies' -State 'attention' -Detail "BLOCKER: $($install.Message) go-live refuses before the promotion until it is fixed on the machine that runs the day."
+                }
             } else {
                 Add-Step -Name 'app deploy' -State 'ready' -Detail "nothing under '$appRoot/' changed, so there is no app deploy to make."
             }

@@ -31,6 +31,7 @@
       4 merge      'gh pr merge --merge --admin' -- a merge commit, and the trunk is never deleted as its head.
       5 verify     the live theme pulled, file by file, until each promoted file's 'git hash-object'
                    equals the promoted commit's blob (or is absent where the range deletes it).
+         (Before the promotion the app's npm install is checked -- never run: a missing or stale one refuses; #5343.)
       6 app        'shopify app deploy --path <root> --allow-updates', or the record's app lines to 'hold'.
       7 cut        cut-release (dkj-repo-workflow) with -LivePushRecord.
       8 notify     notify-live -Post with the same record.
@@ -284,6 +285,15 @@ if (Test-Runs 'preflight') {
 if ($promotedSha -cnotmatch '\A[0-9a-f]{40}\z') { Stop-GoLive 'start' 'the promoted commit is not a full 40-character sha.' }
 if (-not ($store -cmatch '\A[A-Za-z0-9][A-Za-z0-9.-]*\z')) { Stop-GoLive 'start' 'Get-ShopifyThemeEstateStore is not a store domain, so the live theme cannot be read.' }
 $app = Get-GoLiveAppDecision -AppRoot $appRoot -AppDeploy:$A.AppDeploy -SkipAppDeploy:$A.SkipAppDeploy -AppChanged $appChanged
+# THE APP'S NPM INSTALL, BEFORE ANYTHING GOES LIVE (#5343): a missing node_modules fails 'shopify app deploy'
+# at step 6 with a misleading ui-extensions version error, after the theme is already live. Never installs.
+if ($app.Mode -eq 'deploy' -and (Test-Runs 'app')) {
+    $install = Get-GoLiveAppInstallState -AppDir (Join-Path $repoRoot $appRoot) -AppRoot $appRoot
+    if (-not $install.Ok) {
+        if (Test-Runs 'promote') { Stop-GoLive 'preflight' "$($install.Message) Nothing was promoted." }
+        else { Stop-GoLive 'app' "$($install.Message) The theme is live; the app is not, and nothing has been cut." -ResumeFrom 'app' }
+    }
+}
 
 # === 2-4 promote, checks, merge ======================================================================
 if (Test-Runs 'promote') {

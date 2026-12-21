@@ -110,6 +110,7 @@ is live. Set it in the cloud secrets file and start the scripts from the Bash to
 `extensions`), step 4 lists the range's files under it, which no theme push or promotion carries, and the
 runbook gains a step **2b** with `shopify app deploy --path <folder> --allow-updates`, for a person to run. It is printed
 and never run, like the push, and `live-preflight` prints it again on the day. Unanswered, nothing changes.
+When the app's files changed, the report also checks the app's npm install; a missing or stale one is a `BLOCKER`, because `go-live` refuses it before the promotion (#5343).
 
 ## The Git-connected mode (#2998, #3012)
 
