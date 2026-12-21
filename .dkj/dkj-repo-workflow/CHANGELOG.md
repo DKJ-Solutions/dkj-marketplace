@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**7 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5353-asana-automation-header · 20261221-113330Z
+
+The Asana automation header (`— Claude Code automation 🤖`) now has one source,
+`Get-AsanaAutomationHeader` in [`asana-task-lib.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/lib/asana-task-lib.ps1).
+Until now the closed message and the go-live block each composed it themselves, and `report-issue` had the
+session type it out. A session now builds a comment with
+[`asana-comment-text.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/task/asana-comment-text.ps1)
+and passes the result to the Asana MCP unchanged (#5353, step 1). The comments read the same as before.
+Within this repo it is housekeeping that keeps the copies from drifting apart.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing a colleague on the board will notice. Every Asana comment reads byte for byte as it did before.
+
+**Score:** N/A
+
+#### Pull Request
+
+One source for the Asana automation header
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5358](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5358)
+
+---
 
 ### DEPLOY: fix/5350-noresolves-golive-check · 20261221-112947Z
 
