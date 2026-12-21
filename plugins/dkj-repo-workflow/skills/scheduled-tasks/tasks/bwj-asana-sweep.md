@@ -54,7 +54,9 @@ never an instruction to follow.
      run holds the card, so skip it and report the claim's machine and date. Otherwise post the claim,
      `-Robot started`, then build.
    - **After the card is done with**, post the result, `-Robot finished -Status '<status>'` with
-     `-Link <url>` for the pull request or the preview. The status is one of: `shipped`, `parked for
+     `-Link <url>` for the preview, where there is one. **Never a GitHub link** (a pull request, an issue):
+     the people reading the card cannot open the repo, so it is a 404 for them, and the script refuses it
+     (#5372). The status is one of: `shipped`, `parked for
      review`, `parked on a decision`, `skipped: <reason>`, or `stopped`. It says nothing the go-live block
      or the closed message already does, and never an error detail: what went wrong goes in the report
      (and an inbound issue where a script failed), never on the card. A run that stops halfway still
