@@ -80,11 +80,12 @@ a paragraph under the title, a writer fills the `Summary` property and adds that
 says more than the Summary does; the properties panel already shows the Summary, so a copy shows the
 same text twice.
 
-**A dossier page carries a one-line `Subtitle` directly above `Summary`** (#5065), as a folder note
-does (#4852), and its `Summary` never opens with it (#4868): written at creation, kept in step when the
-page's name or subject changes ([Ian's manual](../../manuals/specialist-04-03-manual.md)). **A page in the
-owner's chapter layer carries no `Summary`, `Area`, `Kind`, `Form`, `Why`, `How`, `Parent`, `Children` or
-`Links` properties** (#5322, #5330): its connections are wikilinks under *See also*, and a chapter's parts
+**A dossier page carries a one-line `Subtitle` directly above `Summary` where something shows it**
+(#5065, #5362), as a folder note does (#4852, #5214), and its `Summary` never opens with it (#4868):
+written at creation, kept in step when the page's name or subject changes
+([Ian's manual](../../manuals/specialist-04-03-manual.md)). **A page in the owner's chapter layer
+carries no `Summary`, `Subtitle`, `Area`, `Kind`, `Form`, `Why`, `How`, `Parent`, `Children` or `Links`
+properties** (#5322, #5330, #5362): its connections are wikilinks under *See also*, and a chapter's parts
 are `##` sections of its one page; only a group page in another folder keeps `Children`.
 
 **`Opportunities` is absent until a gap is noticed** (#4871). The one base field never written as an
