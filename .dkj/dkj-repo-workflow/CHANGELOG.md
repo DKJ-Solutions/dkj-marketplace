@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5351-robot-task-folder-check · 20261221-110444Z
+
+Inside this repo the change is one new requirement in `check-robot-machine.ps1`, its tests and the
+`robot-machine` page.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A robot task registered without a folder ran with none of the plugins' guards, and every check passed.
+`check-robot-machine` now reads the desktop app's task registry and reports each `bwj-asana-sweep` task
+whose folder is not a store repo checkout as an `[ERROR]`, so whoever sets up or swaps the robot sees it
+before an unguarded run happens (#5351).
+
+**Score:** 3
+
+#### Pull Request
+
+check-robot-machine reads the robot's scheduled tasks and their folder
+
+Plugins: dkj-repo-workflow
+
+[PR #5356](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5356)
+
+---
 
 ### DEPLOY: feat/5352-tension-raise-and-spread · 20261221-104754Z
 
