@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**15 / 19 minor entries** <!-- pending-tally -->
+**16 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5375-wordcount-skip-trail · 20261221-145917Z
+
+Inside this repo the change is one function and one switch in `count-words.ps1`, its lift into
+`audit-dossiers.ps1`, and both suites.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A dossier's word count no longer counts its trail, the list of linked log notes under its Log heading.
+That list is navigation, and it grew with every log, measured at 12% of one dossier's count. The split
+threshold now measures the prose it is meant for, and `dossier-audit`'s *oversized* finding uses the same
+number (#5375).
+
+**Score:** 3
+
+#### Pull Request
+
+dossier-wordcount can leave the trail section out of the count
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5378](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5378)
+
+---
 
 ### DEPLOY: feat/5372-robot-comments-no-github-links · 20261221-144639Z
 
