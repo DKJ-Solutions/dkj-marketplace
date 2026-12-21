@@ -82,7 +82,7 @@ wins: a change worth keeping is made in `tasks/`, through a branch.
 |---|---|---|---|
 | [`bwj-release-prep`](tasks/bwj-release-prep.md) | Friday 14:07 | each BWJ store repo | runs `prepare-release` read-only on the trunk (in a throwaway worktree when the checkout is busy) and reports the exit code, the flagged items and the runbook path |
 | [`bwj-release-prep-monday`](tasks/bwj-release-prep-monday.md) | Monday 08:07 | each BWJ store repo | re-runs it with `-SkipDrift` and names what moved since Friday's runbook |
-| [`bwj-asana-sweep`](tasks/bwj-asana-sweep.md) | Weekdays 08:37 and 13:37 | each BWJ store repo, on the robot machine | triages the robot account's `1. Todo` cards into issues, then builds the ready cards in `2. In Progress`: ships what no customer sees, parks the rest for the owner |
+| [`bwj-asana-sweep`](tasks/bwj-asana-sweep.md) | Weekdays 08:37 and 13:37 | each BWJ store repo, on the robot machine | triages the robot account's `1. Todo` cards into issues and reopens the issue of a reviewed card a colleague rejects, then builds the ready cards in `2. In Progress`: ships what no customer sees, parks the rest for the owner |
 | [`consumer-health-sweep`](tasks/consumer-health-sweep.md) | Monday 07:37 | the dkj-marketplace checkout | reads every registered consumer's plugin lag, CI pins, release cadence, unlabelled issues and red scheduled runs, and reports them; files only what this repo must repair |
 | [`machine-upkeep`](tasks/machine-upkeep.md) | Weekdays 07:17 | the dkj-marketplace checkout | runs `update-plugins -AllCheckouts` and `sync-trunk -AllCheckouts`, then `tidy-machine -DryRun`, and reports what each changed, skipped and found |
 

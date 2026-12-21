@@ -613,6 +613,9 @@ if ($built) {
     # --- The reopen guard (#3076): ask before reopening an Asana-linked issue, pass every other ---
     Write-Host 'the reopen guard, against a fake gh' -ForegroundColor Cyan
     $reopenHook = Join-Path $PluginRoot 'hooks\guard-issue-reopen.ps1'
+    # The robot marker (#5365) changes the verdict, so these cases run without it whatever the runner sets.
+    $savedRobot = $env:DKJ_ROBOT_MACHINE
+    $env:DKJ_ROBOT_MACHINE = $null
 
     Reset-Fake
     Set-Fake 'issue-395.out' (New-State -Body $linked)
@@ -649,6 +652,39 @@ if ($built) {
     $r = Invoke-Hook 'gh issue reopen 395 -R BWJ-Development/smartwatchbanden' -HookPath $reopenHook
     Assert-True ([string]$r.Json.permissionDecisionReason -match 'BWJ-Development/smartwatchbanden#395') 'a reopen in another repo is read there'
     Assert-True (-not ($r.Calls -contains 'repo')) 'without asking which repo the checkout is'
+
+    # #5365: on the robot machine nobody answers the ask, so the reopen passes with the rule as context.
+    $env:DKJ_ROBOT_MACHINE = '1'
+    try {
+        Reset-Fake
+        Set-Fake 'issue-395.out' (New-State -Body $linked)
+        $r = Invoke-Hook 'gh issue reopen 395' -HookPath $reopenHook
+        Assert-Equal 0 $r.Code 'on the robot a reopen of an Asana-linked issue is not refused (#5365)'
+        Assert-Equal '' ([string]$r.Json.permissionDecision) 'nor asked about: no permission decision is printed'
+        Assert-True ([string]$r.Json.additionalContext -match 'xoxo#395 links an Asana task' -and [string]$r.Json.additionalContext -match 'repo code will change') 'the model still gets the rule, naming the issue it read'
+
+        Reset-Fake
+        Set-Fake 'issue-395.code' '1'
+        $r = Invoke-Hook 'gh issue reopen 395' -HookPath $reopenHook
+        Assert-Equal 'deny' ([string]$r.Json.permissionDecision) 'an issue the robot cannot read is refused, never asked about'
+        Assert-True ([string]$r.Json.permissionDecisionReason -match 'xoxo#395 could not be read') 'naming what could not be read'
+
+        Reset-Fake
+        Set-Fake 'issue-395.out' (New-State -Body 'no task linked here')
+        $r = Invoke-Hook 'gh issue reopen 395' -HookPath $reopenHook
+        Assert-Equal '' $r.Out.Trim() 'an issue linking no task passes untouched on the robot too'
+
+        Reset-Fake
+        $r = Invoke-Hook 'git commit -m "gh issue reopen 395"' -HookPath $reopenHook
+        Assert-Equal '' $r.Out.Trim() 'a mention stays unjudged on the robot too'
+
+        $env:DKJ_ROBOT_MACHINE = 'yes'
+        Reset-Fake
+        Set-Fake 'issue-395.out' (New-State -Body $linked)
+        $r = Invoke-Hook 'gh issue reopen 395' -HookPath $reopenHook
+        Assert-Equal 'ask' ([string]$r.Json.permissionDecision) 'only the value 1 marks the robot'
+    }
+    finally { $env:DKJ_ROBOT_MACHINE = $savedRobot }
 }
 
 Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue

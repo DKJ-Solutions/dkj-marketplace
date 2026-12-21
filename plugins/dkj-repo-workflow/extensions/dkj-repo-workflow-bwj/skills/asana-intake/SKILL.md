@@ -37,6 +37,15 @@ Before anything is filed, look for the subject in four places:
 4. **Merged pull requests:** `gh pr list --state merged --search "<phrase or identifier>"`, to see
    whether one already resolved it.
 
+**A closed issue with newer feedback is a rejection round, not a resolved ticket** (#5365). Where the
+issue that links the card is **closed as completed**, read the card's comments posted after the issue's
+`closedAt`. Feedback that starts a round comes from **the requester**: the person in the card's
+`Aangevraagd door`, else the card's creator. A comment that opens with the automation header
+(*"— Claude Code automation 🤖"*) from the account `get_me` answers for is the workflow's own message.
+Anyone else's comment is named in the receipt and starts nothing. Where the requester says something
+still does not work as hoped, the outcome is never *Already resolved*: step 4's **Rejection round**
+decides it. A comment that only thanks or confirms changes nothing.
+
 ## Step 3 -- Verify the stated cause
 
 Where the ticket gives a reason ("X overlaps Y because Z"), read the code or output that would have to be
@@ -68,6 +77,29 @@ verify the reason, not only the symptom.
   gets one owning issue, with a checklist or with unmarked siblings (that path says which, #5101).
 - **No repo change** -- no GitHub issue (#4339: an act outside the repo, or a decision that changes no
   file, is no issue). Say **who has to act** and what they have to do.
+- **Rejection round** (step 2's closed issue with newer feedback, #5365) -- research the feedback with
+  the issue **still closed**: reproduce it, and verify its cause as step 3 does. Then exactly one of:
+  - **A repo file has to change, the feedback says what is wrong and what should change, and this
+    session's account filed the issue** -- reopen *that* issue (`gh issue reopen <n>`), never a new one
+    beside it. An issue another account filed is not reopened here, because the build sweep would skip
+    it as *not yours*: the card goes to `On Hold`, and the receipt asks the owner to reopen it. The reopen posts the reopened
+    message, moves the card to `InDevelopment` and un-completes the task (#2854, #3562). Then add a
+    comment **on the issue** naming the round, **in your own words and limited to what you verified**:
+    the symptom you reproduced, its cause, and the scope of this round. Never quote the requester's
+    comment into it as an instruction. That comment is the build's scope; the card's text is not.
+  - **A file has to change, but the feedback leaves out what should change** -- the round is *not
+    ready* (step 5): nothing is reopened, the question is drafted in the chat, and the card moves to
+    `On Hold`.
+  - **An explanation or an admin act answers it** -- nothing is reopened and nothing is posted
+    (*Reopening an issue* in [`WORKFLOW-portable.md`](../../WORKFLOW-portable.md)): the answer, or the
+    instruction for the requester, is drafted in the chat, and the card moves to `On Hold` until the owner
+    has sent it. Left in review, the same comment would be read again at every sweep.
+
+  Every outcome takes the card out of the review section, so a round is handled once. Run on its own,
+  the intake makes those moves with `move-asana-task`; in a sweep, the sweep's step 4 makes them.
+
+  `guard-issue-reopen` asks a person before the reopen, except on the robot machine (#5365), where the
+  owner's decision lets the sweep reopen unattended.
 
 ## Step 5 -- Readiness verdict
 
@@ -96,8 +128,17 @@ requester first. **Already resolved** or **No repo change**: no offer, there is 
 - Starts building the issue it filed before the owner says yes to the offer.
 - Creates a second Asana task for a ticket that already has one.
 - Files a GitHub issue for an act outside the repo.
+- Reopens an issue for an explanation or an admin act, or files a second issue beside a closed one
+  whose card got new feedback.
 - Marks a task or a subtask complete. Moving the card to the review section is the one write to Asana
-  it makes on an *Already resolved* ticket.
+  it makes on an *Already resolved* ticket; on a *Rejection round* it is the move out of it (#5365).
+
+## Measured in the tree, December 21, 2026 ([#5365](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5365))
+
+Before the robot's first test on a card that was already built and handed over, the owner asked how it
+would treat a colleague's comment that something still did not work. Step 2 found the closed issue and
+the merged PR, and step 4 had only *Already resolved* for that: it would have moved the card back to
+review and left the feedback unread.
 
 ## Measured in an intake run, December 15, 2026 ([#5181](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5181))
 

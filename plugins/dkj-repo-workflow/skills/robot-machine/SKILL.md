@@ -27,7 +27,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 **In the source repo, run its own copy instead**: `scripts/task/check-robot-machine.ps1`.
 `${CLAUDE_PLUGIN_ROOT}` resolves into the plugin cache, which holds the last released copy.
 
-**Read-only.** It reads `ANTHROPIC_API_KEY` and `CLAUDE_CONFIG_DIR`, asks `claude`, `gh`, `git` (the
+**Read-only.** It reads `ANTHROPIC_API_KEY`, `DKJ_ROBOT_MACHINE` and `CLAUDE_CONFIG_DIR`, asks `claude`, `gh`, `git` (the
 global name and email, and each store repo checkout's branch, trunk and status) and, on Windows,
 `powercfg`, looks for one folder, and reads the plugin install records, the user-scope MCP servers and the
 desktop app's scheduled-task registry (with the prompt file each robot task names). It
@@ -48,6 +48,7 @@ Exit 1 means a requirement is missed. `[INFO]` lines are worth knowing but do no
 | 8 | **The machine does not sleep on AC power** (Windows; read with `powercfg`) | a scheduled task does not run on a sleeping machine | `[INFO]`; `[SKIP]` off Windows |
 | 9 | **Each store repo has a checkout that is clean, on its trunk, with both plugins installed for its path** (#5171) | `bwj-asana-sweep` runs once per store repo in that checkout, and changes nothing in one that is off its trunk or has changes. The trunk is the checkout's `origin/HEAD`, else `main`; an untracked file counts as a change, as it does for the sweep | `[ERROR]` per checkout, and when none is found |
 | 10 | **Each enabled `bwj-asana-sweep` task runs in one of those checkouts** (#5351) | a Code-tab task with no folder gets a scratch folder per run, where the store repo's plugins are not enabled, so none of their hooks or session checks load and nothing says so. The check reads the app's `claude-code-sessions\<account>\<org>\scheduled-tasks.json`, finds the robot's tasks by the marker `place-scheduled-tasks` writes (or a name starting `bwj-asana-sweep`), and reads each one's folder (`cwd`, else `userSelectedFolders`) | `[ERROR]` per task; `[INFO]` when no registry or no robot task is found |
+| 11 | **`DKJ_ROBOT_MACHINE` is set to `1`**, as a user environment variable of the robot's own Windows account, which nobody uses interactively (#5365) | a colleague's comment that a handed-over card still does not work reopens its issue, and `guard-issue-reopen` asks a person first on every machine without this marker. Nobody answers that question during a scheduled run, so the sweep would stall | `[ERROR]` |
 
 **Why an API key and never a subscription login.** Anthropic's
 [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance) says the Pro and Max limits
@@ -114,7 +115,9 @@ before the first run, and restart the app so the task sees it. Never let the rob
 subscription login (the terms above).
 
 **3. The first run may ask permission for its commands.** Allow only the ones the task needs, never a
-blanket allow: a rule granted here holds for every later run, whatever the work asks for.
+blanket allow: a rule granted here holds for every later run, whatever the work asks for. `gh issue
+reopen` is one of them (#5365): set requirement 11's marker the same way as the API key, then allow the
+command by rule.
 
 ## What it works on, and who may give it work
 
@@ -125,6 +128,9 @@ Decided by the owner on #5302 (December 18, 2026):
   It also picks up the cards the owner meant to do personally; that is accepted.
 - **Handing the card over is the approval.** A card that is ready may be built, and a change no customer
   sees may ship without the owner. A visible result, a live push and a release still wait for the owner.
+- **A colleague's feedback on a card already handed over reopens its issue without the owner** (Maikel,
+  December 21, 2026, #5365), where the robot's research shows a repo file has to change. An explanation
+  or an admin act reopens nothing.
 - **Twice per workday, per store repo**, through `bwj-asana-sweep`, placed with
   [`scheduled-tasks`](../scheduled-tasks/SKILL.md).
 

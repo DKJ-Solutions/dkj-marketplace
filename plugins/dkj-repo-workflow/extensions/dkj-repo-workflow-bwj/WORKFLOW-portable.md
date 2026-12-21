@@ -668,7 +668,11 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   ([#3076](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3076)): the PreToolUse hook
   `guard-issue-reopen.ps1` puts `gh issue reopen` on an issue that links one Asana task to the person in
   the session (`permissionDecision: ask`), who confirms that repo code will change; every other reopen
-  passes untouched. It cannot tell whether a file will change, so it asks rather than refuses.
+  passes untouched. It cannot tell whether a file will change, so it asks rather than refuses. **On the
+  robot machine it does not ask** (Maikel, December 21, 2026,
+  [#5365](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5365)): a scheduled sweep has nobody to
+  answer, and the owner decided that the robot reopens itself when its research on a colleague's
+  rejection shows a repo file changes. The rule is the same there. Only who confirms it changes.
   **Admin-only work goes one of two ways, and neither reopens:**
   - **The requester can do it themselves: hand it to them, do not do it for them.** *"Als Dwight gewoon
     de mogelijkheid heeft om het zelf te doen, dan heeft mijn voorkeur altijd dat hij het ook gewoon zelf
