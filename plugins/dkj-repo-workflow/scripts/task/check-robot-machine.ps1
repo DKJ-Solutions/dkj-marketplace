@@ -27,11 +27,20 @@
     The repos' own git hooks and fsmonitor are switched off for these reads, as sync-trunk does for a
     checkout nobody opened.
 
+    THE ROBOT'S TASKS (#5351). A checkout that passes is no guard while the task runs somewhere else: a
+    Code-tab task registered without a folder gives each run a scratch folder, where the store repo's
+    plugins are not enabled, so none of their hooks or session checks load. So the check reads the
+    desktop app's task registry (claude-code-sessions\<account>\<org>\scheduled-tasks.json), picks the
+    enabled bwj-asana-sweep tasks (by the marker place-scheduled-tasks writes, or by name), and requires
+    each task's folder ('cwd', else 'userSelectedFolders') to be one of the checkouts judged above. No
+    registry found is an [INFO], never a pass.
+
     READ-ONLY. It reads ANTHROPIC_API_KEY (this run's and the account's) and CLAUDE_CONFIG_DIR, asks
     claude, gh, git (the global name and email, and each store repo checkout's branch, trunk and status)
     and, on Windows, powercfg, looks for one folder, and reads two files of the Claude configuration: the
     plugin install records and the user-scope MCP servers (names and addresses only, never a secret
-    printed). It writes nothing, and makes no network call: gh is read through 'gh auth status', which
+    printed), plus the desktop app's task registries and the prompt file each robot task names. It
+    writes nothing, and makes no network call: gh is read through 'gh auth status', which
     reads the keyring, and no checkout is fetched. So it sees that an Asana MCP server is configured, and
     cannot see whether its sign-in still works; and it reads a checkout's trunk as the checkout last
     fetched it.
@@ -48,7 +57,8 @@
     GhLogin, GitName, GitEmail, MarketplaceDir (bool), MissingPlugins (string array), AsanaMcp (the
     server's name, or ''), IsWindows (bool), StandbyAcSeconds (int; -1 when it could not be read),
     Checkouts (an array of objects: Path, IsRepo (bool), Branch, Trunk, Dirty (int; -1 when it could not
-    be read), MissingPlugins (string array)).
+    be read), MissingPlugins (string array)), RobotTasks (an array of objects: Name, Folder ('' for none);
+    null when no task registry was read).
 
 .PARAMETER Checkout
     The store repo checkouts the robot works in, as folder paths. Without it they are read from
@@ -235,6 +245,81 @@ function Get-AsanaMcpName {
     return ''
 }
 
+function Get-DesktopTaskRegistries {
+    <# Every Code-tab task registry of the Claude desktop app on this machine: the scheduled-tasks.json
+       under claude-code-sessions\<account>\<org>\. The MSIX install keeps it under
+       %LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude, the other installs under
+       %APPDATA%\Claude (macOS: ~/Library/Application Support/Claude). The Cowork twin under
+       local-agent-mode-sessions is not read: that side runs in a sandbox and creates only cloud tasks. #>
+    $roots = @()
+    if ($env:LOCALAPPDATA) {
+        $packages = Join-Path $env:LOCALAPPDATA 'Packages'
+        if (Test-Path -LiteralPath $packages -PathType Container) {
+            $roots += @(Get-ChildItem -LiteralPath $packages -Directory -Filter 'Claude_*' -ErrorAction SilentlyContinue |
+                    ForEach-Object { Join-Path $_.FullName 'LocalCache\Roaming\Claude' })
+        }
+    }
+    if ($env:APPDATA) { $roots += (Join-Path $env:APPDATA 'Claude') }
+    $home_ = Get-UserClaudeHome
+    if ($home_) { $roots += (Join-Path $home_ 'Library/Application Support/Claude') }
+    foreach ($root in $roots) {
+        $sessions = Join-Path $root 'claude-code-sessions'
+        if (-not (Test-Path -LiteralPath $sessions -PathType Container)) { continue }
+        foreach ($account in @(Get-ChildItem -LiteralPath $sessions -Directory -ErrorAction SilentlyContinue)) {
+            foreach ($org in @(Get-ChildItem -LiteralPath $account.FullName -Directory -ErrorAction SilentlyContinue)) {
+                $file = Join-Path $org.FullName 'scheduled-tasks.json'
+                if (Test-Path -LiteralPath $file -PathType Leaf) { $file }
+            }
+        }
+    }
+}
+
+function Test-RobotTaskEntry {
+    <# Whether a Desktop task entry is the robot's sweep: its prompt file ends with the marker
+       place-scheduled-tasks writes for bwj-asana-sweep, whatever the task is named (one per store repo),
+       or, for a task registered without that command, its name starts with bwj-asana-sweep. #>
+    param([object]$Entry)
+    $name = if ($Entry.PSObject.Properties['name']) { [string]$Entry.name } else { '' }
+    if ($name -like 'bwj-asana-sweep*') { return $true }
+    $file = if ($Entry.PSObject.Properties['filePath']) { [string]$Entry.filePath } else { '' }
+    if (-not $file -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
+    try { $text = [System.IO.File]::ReadAllText($file) } catch { return $false }
+    return ($text -match '<!-- placed by dkj-repo-workflow scheduled-tasks: bwj-asana-sweep -->\s*\z')
+}
+
+function Get-RobotTasks {
+    <# The enabled robot tasks the Desktop app has registered, as Name / Folder, or $null when no
+       registry could be read (so the verdict says it did not look, never that it found nothing).
+
+       WHICH FIELD HOLDS THE FOLDER (#5351). The app's validator knows two: 'cwd' and
+       'userSelectedFolders'. Which one a Code-tab task with a folder fills was not measured, so both
+       are read, 'cwd' first. A task with neither gets a scratch folder per run, where the store repo's
+       plugins, and so their hooks and session checks, never load. #>
+    $files = @(Get-DesktopTaskRegistries)
+    if ($files.Count -eq 0) { return $null }
+    $read = 0
+    $tasks = @()
+    foreach ($file in $files) {
+        try { $registry = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
+        $read++
+        if (-not $registry -or -not $registry.PSObject.Properties['scheduledTasks']) { continue }
+        foreach ($entry in @($registry.scheduledTasks | Where-Object { $_ })) {
+            if ($entry.PSObject.Properties['enabled'] -and $entry.enabled -eq $false) { continue }
+            if (-not (Test-RobotTaskEntry -Entry $entry)) { continue }
+            $folder = ''
+            if ($entry.PSObject.Properties['cwd'] -and [string]$entry.cwd) { $folder = [string]$entry.cwd }
+            elseif ($entry.PSObject.Properties['userSelectedFolders']) {
+                $first = @($entry.userSelectedFolders | Where-Object { [string]$_ }) | Select-Object -First 1
+                if ($first) { $folder = [string]$first }
+            }
+            $name = if ($entry.PSObject.Properties['name']) { [string]$entry.name } else { '' }
+            $tasks += [pscustomobject]@{ Name = $name; Folder = $folder }
+        }
+    }
+    if ($read -eq 0) { return $null }
+    return , $tasks
+}
+
 function Get-MachineFacts {
     $onWindows = ($env:OS -eq 'Windows_NT')
     $marketDir = Join-Path (Get-ClaudeConfigRoot) (Join-Path 'plugins\marketplaces' $MarketplaceName)
@@ -255,6 +340,7 @@ function Get-MachineFacts {
         IsWindows        = $onWindows
         StandbyAcSeconds = if ($onWindows) { Get-StandbyAcSeconds } else { -1 }
         Checkouts        = $checkouts
+        RobotTasks       = Get-RobotTasks
     }
 }
 
@@ -329,6 +415,31 @@ foreach ($c in $checkoutFacts) {
 
     if ($problems.Count -eq 0) { Write-Ok "checkout: $path is clean, on its trunk '$(Format-SafeToken ([string]$c.Trunk))', with both plugins installed." }
     else { Write-Failure "checkout: $path -- $($problems -join '; '). The sweep changes nothing in a checkout that is off its trunk or has changes." }
+}
+
+# 10. The robot's own tasks -- each must run IN a checkout judged above (#5351). A task with no folder runs
+#     in a scratch folder, where the store repo's plugins are not enabled, so none of their hooks or
+#     session checks load and the run is unguarded with nothing to say so.
+$tasksRead = [bool]($facts.PSObject.Properties['RobotTasks'] -and $null -ne $facts.RobotTasks)
+if (-not $tasksRead) {
+    Write-Info 'robot-task: no Claude desktop task registry was found (claude-code-sessions\...\scheduled-tasks.json), so the folder of the bwj-asana-sweep task is not read. Check by hand that each one runs in a store repo checkout.'
+} else {
+    $robotTasks = @($facts.RobotTasks | Where-Object { $_ })
+    $checkoutKeys = @($checkoutFacts | ForEach-Object { ConvertTo-PathKey ([string]$_.Path) })
+    if ($robotTasks.Count -eq 0) {
+        Write-Info 'robot-task: no enabled bwj-asana-sweep task is registered in the desktop app''s Code tab yet. Register one per store repo, with that repo''s checkout as its folder.'
+    }
+    foreach ($t in $robotTasks) {
+        $name = Format-SafeToken ([string]$t.Name)
+        $folder = [string]$t.Folder
+        if (-not $folder) {
+            Write-Failure "robot-task: '$name' has no folder, so each run gets a scratch folder where none of the plugins' hooks or session checks load. Edit the task in the Code tab and set its folder to the store repo checkout."
+        } elseif ($checkoutKeys -notcontains (ConvertTo-PathKey $folder)) {
+            Write-Failure "robot-task: '$name' runs in $(Format-SafePathToken $folder), which is not one of the store repo checkouts above. The plugins' hooks load only in a checkout that enables them: set the task's folder to that checkout."
+        } else {
+            Write-Ok "robot-task: '$name' runs in $(Format-SafePathToken $folder), a store repo checkout judged above."
+        }
+    }
 }
 
 Write-CheckSummary
