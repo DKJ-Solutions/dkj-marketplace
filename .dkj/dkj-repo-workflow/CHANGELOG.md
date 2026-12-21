@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5350-noresolves-golive-check · 20261221-112947Z
+
+Inside this repo: one new mirrored core lib, a predicate lifted out of the hook into the extension lib, step 0e and a receipt reason in `ship-pr`, and a new suite.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A `ship-pr -NoResolves` run in a repo that enables `dkj-repo-workflow-bwj` now refuses to merge while the Asana-linked issue its branch is cut for has no go-live block for this round, even when no plugin hook is loaded: a robot task started in another folder, a terminal or CI used to merge it unchecked and leave the colleague's card without a closed message. And when a `-NoResolves` merge leaves that issue open, the receipt says `Do not clear: #<n> is still open` instead of `Session can be cleared` (#5350).
+
+**Score:** 3
+
+#### Pull Request
+
+ship-pr holds a -NoResolves merge to the Asana-linked issue's go-live block itself, and says when the issue stays open
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5357](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5357)
+
+---
 
 ### DEPLOY: feat/5351-robot-task-folder-check · 20261221-110444Z
 
