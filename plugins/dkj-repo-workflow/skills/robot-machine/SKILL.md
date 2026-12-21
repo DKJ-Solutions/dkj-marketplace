@@ -29,7 +29,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 
 **Read-only.** It reads `ANTHROPIC_API_KEY` and `CLAUDE_CONFIG_DIR`, asks `claude`, `gh`, `git` (the
 global name and email, and each store repo checkout's branch, trunk and status) and, on Windows,
-`powercfg`, looks for one folder, and reads the plugin install records and the user-scope MCP servers. It
+`powercfg`, looks for one folder, and reads the plugin install records, the user-scope MCP servers and the
+desktop app's scheduled-task registry (with the prompt file each robot task names). It
 writes nothing and makes no network call, so a checkout's trunk is read as that checkout last fetched it.
 Exit 1 means a requirement is missed. `[INFO]` lines are worth knowing but do not stop the robot.
 
@@ -46,6 +47,7 @@ Exit 1 means a requirement is missed. `[INFO]` lines are worth knowing but do no
 | 7 | **A user-scope MCP server points at Asana** | the Asana board is the robot's only intake, below. The check cannot see whether its sign-in still works | `[ERROR]` |
 | 8 | **The machine does not sleep on AC power** (Windows; read with `powercfg`) | a scheduled task does not run on a sleeping machine | `[INFO]`; `[SKIP]` off Windows |
 | 9 | **Each store repo has a checkout that is clean, on its trunk, with both plugins installed for its path** (#5171) | `bwj-asana-sweep` runs once per store repo in that checkout, and changes nothing in one that is off its trunk or has changes. The trunk is the checkout's `origin/HEAD`, else `main`; an untracked file counts as a change, as it does for the sweep | `[ERROR]` per checkout, and when none is found |
+| 10 | **Each enabled `bwj-asana-sweep` task runs in one of those checkouts** (#5351) | a Code-tab task with no folder gets a scratch folder per run, where the store repo's plugins are not enabled, so none of their hooks or session checks load and nothing says so. The check reads the app's `claude-code-sessions\<account>\<org>\scheduled-tasks.json`, finds the robot's tasks by the marker `place-scheduled-tasks` writes (or a name starting `bwj-asana-sweep`), and reads each one's folder (`cwd`, else `userSelectedFolders`) | `[ERROR]` per task; `[INFO]` when no registry or no robot task is found |
 
 **Why an API key and never a subscription login.** Anthropic's
 [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance) says the Pro and Max limits
@@ -102,7 +104,8 @@ local task runs on this machine, where the Windows `gh` from step 1 is signed in
 - **A task created from the Cowork or chat side of the app.** Claude runs there in the app's Linux
   sandbox (`gh: command not found`), and that side can create only a cloud task.
 
-The task form allows once an hour at most; asking Claude in a Code-tab session to create the task allows
+**Give each task its store repo's checkout as its folder.** Without one, every run works in a scratch
+folder and none of the plugins' hooks load; requirement 10 catches it. The task form allows once an hour at most; asking Claude in a Code-tab session to create the task allows
 a shorter interval. Start the first test by hand with **Run now**. A local task runs only while the
 desktop app is open, so keep it open, and the machine awake (requirement 6).
 

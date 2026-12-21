@@ -40,6 +40,7 @@ function New-Facts {
         IsWindows        = $true
         StandbyAcSeconds = 0
         Checkouts        = @([ordered]@{ Path = 'C:\robot\store-a'; IsRepo = $true; Branch = 'main'; Trunk = 'main'; Dirty = 0; MissingPlugins = @() })
+        RobotTasks       = @([ordered]@{ Name = 'bwj-asana-sweep'; Folder = 'C:\robot\store-a' })
     }
     foreach ($k in $Override.Keys) { $facts[$k] = $Override[$k] }
     $path = Join-Path ([System.IO.Path]::GetTempPath()) ("robot-facts-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 6) + '.json')
@@ -59,7 +60,7 @@ try {
     $r = Invoke-Check @('-FactsFile', (New-Facts))
     Assert-True ($r.Exit -eq 0) 'exits 0'
     Assert-True ($r.Text -notmatch '\[ERROR\]|\[INFO\]') 'prints no error and no info signal'
-    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 9) 'prints one [OK] per requirement (nine)'
+    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 10) 'prints one [OK] per requirement (ten)'
     Assert-True ($r.Text -match "gh: signed in as 'robot-account'") 'names the GitHub account the robot works under'
 
     Write-Host 'Case 2: no API key is an error, and the message points away from a subscription'
@@ -187,6 +188,61 @@ try {
     finally {
         if ($null -eq $savedCfg) { Remove-Item -LiteralPath Env:\CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
         else { $env:CLAUDE_CONFIG_DIR = $savedCfg }
+    }
+
+    Write-Host 'Case 10: each robot task must run in a checkout judged above (#5351)'
+    $r = Invoke-Check @('-FactsFile', (New-Facts @{ RobotTasks = @([ordered]@{ Name = 'bwj-asana-sweep'; Folder = '' }) }))
+    Assert-True ($r.Exit -eq 1 -and ([regex]::Matches($r.Text, '\[ERROR\]')).Count -eq 1) 'no folder: one error, exit 1'
+    Assert-True ($r.Text -match "\[ERROR\] robot-task: 'bwj-asana-sweep' has no folder, so each run gets a scratch folder") 'no folder: says why it matters'
+    $r = Invoke-Check @('-FactsFile', (New-Facts @{ RobotTasks = @([ordered]@{ Name = 'bwj-asana-sweep'; Folder = 'C:\Users\robot\scratch' }) }))
+    Assert-True ($r.Exit -eq 1 -and $r.Text -match '\[ERROR\] robot-task: [^\n]*scratch, which is not one of the store repo checkouts') 'a folder that is not a judged checkout is an error'
+    $r = Invoke-Check @('-FactsFile', (New-Facts @{ RobotTasks = @([ordered]@{ Name = 'bwj-asana-sweep-a'; Folder = 'c:/Robot/Store-A/' }) }))
+    Assert-True ($r.Exit -eq 0 -and $r.Text -match "\[OK\]\s+robot-task: 'bwj-asana-sweep-a' runs in") 'the folder matches its checkout whatever the slashes and casing'
+    $r = Invoke-Check @('-FactsFile', (New-Facts @{ RobotTasks = $null }))
+    Assert-True ($r.Exit -eq 0 -and $r.Text -match '\[INFO\]\s+robot-task: no Claude desktop task registry was found') 'an unread registry is an info signal, never a pass'
+    $r = Invoke-Check @('-FactsFile', (New-Facts @{ RobotTasks = @() }))
+    Assert-True ($r.Exit -eq 0 -and $r.Text -match '\[INFO\]\s+robot-task: no enabled bwj-asana-sweep task is registered') 'no robot task yet is an info signal'
+
+    Write-Host 'Case 11: the real task registry read, against a desktop-app folder of its own'
+    $appData = Join-Path ([System.IO.Path]::GetTempPath()) ("robot-appdata-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 6))
+    $script:files += $appData
+    $sessions = Join-Path $appData 'Packages\Claude_test\LocalCache\Roaming\Claude\claude-code-sessions\acct\org'
+    $prompts = Join-Path $appData 'prompts'
+    New-Item -ItemType Directory -Path $sessions, $prompts -Force | Out-Null
+    $placed = Join-Path $prompts 'SKILL.md'
+    [System.IO.File]::WriteAllText($placed, "---`nname: store-b-round`n---`nWork.`n<!-- placed by dkj-repo-workflow scheduled-tasks: bwj-asana-sweep -->`n", $Utf8)
+    $other = Join-Path $prompts 'OTHER.md'
+    [System.IO.File]::WriteAllText($other, "---`nname: upkeep`n---`nWork.`n<!-- placed by dkj-repo-workflow scheduled-tasks: machine-upkeep -->`n", $Utf8)
+    $storeB = 'C:\robot-test-' + $PID + '\store-b'
+    $registry = [ordered]@{ scheduledTasks = @(
+            [ordered]@{ name = 'bwj-asana-sweep-store-a'; filePath = ''; enabled = $true },
+            [ordered]@{ name = 'store-b-round'; filePath = $placed; enabled = $true; userSelectedFolders = @($storeB) },
+            [ordered]@{ name = 'bwj-asana-sweep-cwd'; cwd = $storeB; userSelectedFolders = @('C:\elsewhere') },
+            [ordered]@{ name = 'bwj-asana-sweep-unc'; filePath = '\\host.invalid\share\SKILL.md'; enabled = $true; cwd = 'C:\elsewhere' },
+            [ordered]@{ name = 'bwj-asana-sweep-old'; enabled = $false },
+            [ordered]@{ name = 'upkeep'; filePath = $other; enabled = $true }
+        ); recordedSkips = @{} }
+    [System.IO.File]::WriteAllText((Join-Path $sessions 'scheduled-tasks.json'), ($registry | ConvertTo-Json -Depth 5), $Utf8)
+    $savedLocal = $env:LOCALAPPDATA
+    $savedRoaming = $env:APPDATA
+    $env:LOCALAPPDATA = $appData
+    $env:APPDATA = Join-Path $appData 'roaming-none'
+    try {
+        $r = Invoke-Check @('-Checkout', $storeB)
+        Assert-True ($r.Text -match "\[ERROR\] robot-task: 'bwj-asana-sweep-store-a' has no folder") 'a task found by its name, with no folder, is an error'
+        Assert-True ($r.Text -match "\[OK\]\s+robot-task: 'store-b-round' runs in") 'a task found by its placed marker reads its folder from userSelectedFolders'
+        Assert-True ($r.Text -match "\[OK\]\s+robot-task: 'bwj-asana-sweep-cwd' runs in") 'cwd wins over userSelectedFolders, and a task without enabled counts as enabled'
+        Assert-True ($r.Text -notmatch "bwj-asana-sweep-old|'upkeep'") 'a disabled robot task and another task are left alone'
+
+        # A task named for another purpose, whose prompt path is a network share: never opened, so not ours.
+        $registry.scheduledTasks = @([ordered]@{ name = 'other-round'; filePath = '\\host.invalid\share\SKILL.md'; enabled = $true; cwd = 'C:\elsewhere' })
+        [System.IO.File]::WriteAllText((Join-Path $sessions 'scheduled-tasks.json'), ($registry | ConvertTo-Json -Depth 5), $Utf8)
+        $r = Invoke-Check @('-Checkout', $storeB)
+        Assert-True ($r.Text -match '\[INFO\]\s+robot-task: no enabled bwj-asana-sweep task') 'a network prompt path is not read, so the task is not taken for the robot'
+    }
+    finally {
+        $env:LOCALAPPDATA = $savedLocal
+        $env:APPDATA = $savedRoaming
     }
 }
 finally {
