@@ -35,7 +35,7 @@ Your player is the owner, and the game is their own real-life goal.
    optional side assignments. The first assignment is small enough to finish in one sitting. In a hub
    that keeps stories as books, the quest is a book and its assignments are its chapters (#4900). In
    a hub that declares the flat shape, the quest is the state of its subject page, never a note of its
-   own: the route `Tasks` on that page (no `Why` or `How` property, #5322), its intensity in `Tension` (`tension-1` to
+   own: the route `Tasks` on that page (no `Why` or `How` property, #5322), its intensity in `Tension` (or the name the hub gives it, #5364; `tension-1` to
    `tension-8`; reopening raises it above 4 again) and its colour in `Colour`, with no game fields
    (#4958, #5257): steps 3 and 5 then
    shrink to the real-life reward, if the hub keeps one, and to that task list. Your playbook has it.

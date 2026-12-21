@@ -68,6 +68,18 @@ says what it does under it. A flat hub may also name its **`endpoint snippet`** 
 vault-relative path of the CSS snippet that collapses its endpoint folders in the file explorer; the
 [`vault-check`](../vault-check/SKILL.md) skill checks that snippet against the endpoint folders.
 
+## The tension property's name
+
+A settings file may also name the **`tension property`** (#5364): the frontmatter key a hub gives the
+intensity scale of its subject pages. **Absent means `Tension`**, valued `tension-1` to `tension-8`. A
+hub that names it otherwise (`Tensity`, say) values it with its own name in lowercase (`tensity-1` to
+`tensity-8`) and calls its plans board after it. Where a folder's `_rules.md` names the key instead, the
+schema wins, as for any property ([`vault-schema.md`](vault-schema.md)). So **wherever a lifehub manual or
+skill writes `Tension`, `tension-<n>` or "the Tension board", it means the hub's name for it**: a writer
+reads that name before it writes the property, and never adds a `Tension` key beside the hub's own.
+[`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md) takes the same setting as `-TensionProperty`,
+and reads only the trailing number of a value.
+
 ## Boundaries
 
 - **The vault lives outside git.** It is the owner's own content (a synced folder, not a checkout), so
