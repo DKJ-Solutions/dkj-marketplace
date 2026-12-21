@@ -20,19 +20,35 @@
 
 ### PLAN
 
+#3456 recorded the same CI flake three times (October 25, December 7, December 19, 2026), each on a PR that
+touches nothing in dev-preview: `an admin that asks gets the pages url only from the server that answers as its own`
+got `''`. Cause, read in the code: `Get-GeneralPagesUrl` probes `/whoami` with a 500 ms default
+(`plugins/dkj-repo-workflow/apps/admin/lib/general-pages-state.ps1`), and returns `''` on a late answer as on a
+wrong one. The server was up -- the raw `/whoami` assert just before it passed each time -- so a slow shard simply
+answered after 500 ms. The default is the product card's render budget and stays; the test is what waits too little.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/tests/dev-preview-sessionstart.tests.ps1`: both `Get-GeneralPagesUrl` asserts pass `-TimeoutMs 10000`,
+  the negative one too, so its `''` proves "another checkout's server" rather than "a late answer".
 
 ### TEST
 
+- [x] `dev-preview-sessionstart.tests.ps1` locally: 452 passed, 0 failed.
+
 ### DEPLOY: fix/3456-dev-preview-pages-url-flake
 
-**Score:**
+Prevents a failure that has happened three times on CI: a docs-only PR going red on the dev-preview suite because
+the identity probe in one assert timed out at 500 ms on a slow shard. Only this repo's own test gate is touched.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing reaches the user of the plugins: the change is a test's wait, and the product's probe keeps its 500 ms.
+
+**Score:** N/A
 
 #### Pull Request
 
+The dev-preview identity assert waits for /whoami instead of failing on a slow CI shard
