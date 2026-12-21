@@ -74,6 +74,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/obsidian-mine-audit/audit-mine.ps1" -Path '<absolute page path>' -VaultRoot '<vault>' <settings>
 # over the folder
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/obsidian-mine-audit/audit-mine.ps1" -Folder '<vault>\<mine folder>' -VaultRoot '<vault>' <settings>
+# after a content edit to a chapter: the tension plan (#5352), see "Tension" below
+powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/obsidian-mine-audit/audit-mine.ps1" -Raise '<absolute page path>' -Folder '<vault>\<mine folder>' -LogHeading <l> -OpenThreshold <n> -TensionProperty <k>
 ```
 
 where `<settings>` is `-Prefix <p> -NeedNoun <n> -ReplaceableWord <w> -DateWord <d> -TocTitle <t>
@@ -102,8 +104,44 @@ What the script checks (the mechanical half):
 - **`colour:`** (#5257) a colour with every tension; at or above the threshold an open colour, below it
   a settling colour; only colours of the model; never a forbidden pair together. The colour field points
   to the colour's Wiki article; the colour is read from the link's alias or its basename.
+- **`spread:`** (`-Folder` only, #5352) the pages are spread evenly over the eight Tension levels: one
+  finding per level 2 to 8 that holds more than ceil(N/8) pages, N being the pages whose Tension is on
+  the scale (1 to 8). Level 1 has no cap. The first spread is the owner's (below).
 - **`hint:`** not an error: most paragraphs cite sources (likely research that belongs in Wiki), or the
   body links a colour article the colour field already carries.
+
+## Tension: a content edit raises it, the levels stay even
+
+**Decided by the owner on 2026-12-21 (#5352), on top of the colour rule (#5257).** This cascade replaces
+the earlier line that only the owner lowers a Tension.
+
+- **A content edit sets the page's Tension to the top (`tension-8`).** Content is new content about the
+  subject (story, analysis, suggestions, a fact), or a new log about the subject whose trail line lands on
+  the page. Vault upkeep is not content (a naming round, properties, link repairs, layout): the same line
+  as #5337, where an upkeep log leaves no trail, so it raises nothing.
+- **A new page starts at `tension-1`** and rises like any other when its content is edited.
+- **The pages are spread evenly over the eight levels:** at most ceil(N/8) per level, N being the
+  chapter pages in the folder whose Tension is on the scale. **Level 1 has no cap**: nothing drops below
+  it, so it absorbs the rest.
+- **The cascade.** When a page enters a level that already holds the cap, of the *other* pages there the
+  one whose newest trail line is oldest drops one level, then the same at the level below, until every
+  level fits. A trail line is `- <YYYY-MM-DD> · <Type> · <what> ([[...|log]])` under the log heading; the
+  newest is the maximum date, not the first line. A page with no dated trail line counts as oldest, and a
+  tie breaks on the file name (ordinal), so the plan is the same on every run.
+- **Colour follows the crossing of `-OpenThreshold`.** A page that falls from at or above it to below
+  needs a settling colour; one that rises from below to at or above needs an open colour. A raised page
+  with no valid Tension before counts as rising from below. **The owner picks both** (rubric item 5).
+- **The first spread is the owner's**, never derived from a modified-at timestamp: in the consumer most
+  pages shared one timestamp from a renaming round, so that order meant nothing.
+
+**How a writer applies it.** After a content edit, run `-Raise` on the edited page. It is report-only and
+prints, in cascade order, one `set: <page> -- tension-<from> -> tension-<to>` line per change, then one
+`colour: <page> -- crosses <up|down> past tension-<n>: the owner picks <an open|a settling> colour` line
+per crossing, then `totals:`. Exit 0 means a plan was printed (an empty one when the page is already at
+`tension-8`); exit 1 means refused (a relative or missing path, a page that is no chapter of the folder).
+The writer sets every `set:` line's Tension in the same turn, then asks the owner **one question** naming
+every `colour:` line, with a recommended colour for each, and never guesses a colour. The `spread:` check
+of the folder run reports a folder that has drifted off an even spread.
 
 ## 2. Judge: the rubric the script cannot run
 

@@ -211,7 +211,9 @@ he decides where something belongs and keeps the whole navigable.
     name, shape, Wiki link, tension and colour is owned by the
     [`obsidian-mine-audit`](../skills/obsidian-mine-audit/SKILL.md) skill** (#5333), and this manual
     does not restate them. Every writer in the owner's layer runs it before a write (`-Name` for the
-    proposed name, `-Path` for the written page) and fixes its findings before calling the page done;
+    proposed name, `-Path` for the written page) and fixes its findings before calling the page done.
+    **A writer that changes a chapter's content also runs its raise** (`-Raise`, #5352), applies the
+    `set:` lines and asks the owner for any `colour:` line;
     Ian runs it over the folder on request. The skill never grants an exception: a page that cannot meet
     a rule goes to the owner as a decision. **The layer's folder name is the hub's** (`Subjects` in older
     hubs, `Mine` in the hub that filed #5256): read it from the hub's settings or rules, never from this
@@ -332,14 +334,22 @@ he decides where something belongs and keeps the whole navigable.
       `tension-8`** means the subject asks something of the owner, and the page shows on the hub's
       Tension board on the plans side; **`tension-1` to `tension-4`** means it is fulfilled and at rest.
       When it flares up again, Tension goes back above 4, and the earlier round stays in the page's
-      history section rather than being overwritten. Tension is the state, not a status field, so *a
+      history section rather than being overwritten. **A content edit raises it, and the levels stay
+      evenly spread** (#5352, the owner's decision of 2026-12-21, replacing *only the owner lowers
+      Tension*): a content edit to a chapter sets its Tension to `tension-8`, and the cascade pushes
+      the stalest page down a level wherever a level is full, so it is the cascade, not the owner,
+      that lowers Tension. The rule, the plan script and the colours it asks the owner for are in
+      [`obsidian-mine-audit`](../skills/obsidian-mine-audit/SKILL.md#tension-a-content-edit-raises-it-the-levels-stay-even)
+      and are not restated here. Tension is the state, not a status field, so *a
       subject page carries no lifecycle `Status`* still holds. **Tension that comes only from an
       approaching deadline is a task** (#5323), which the owner checks off, not a chapter on the
       Tension board: the chapter, if it still has a story, rests at the lowest tension, and the task
       links to it;
     - **`Colour`**, the colour from the colour model: an open colour at `tension-5` and above, an
       outcome colour at `tension-4` and below (it replaces the quest's old pair of an open-colour
-      `Tension` and an outcome-colour `Fulfilled`). **The owner picks it**, and Ian never invents one;
+      `Tension` and an outcome-colour `Fulfilled`). **The owner picks it**, and Ian never invents one:
+      a page crossing the threshold, down or up, needs a new colour, and the writer asks for it in the
+      same turn (#5352);
     - **`Tasks`**: the route, as links to task cards in route order, each card's
       `Dossier` linking the subject page, with no `Quest` property and no game fields (Quinn's manual).
       The page carries no `Why` or `How` property (#5322): the wanting is in the body and in the tasks.
@@ -1404,7 +1414,8 @@ he decides where something belongs and keeps the whole navigable.
     never written to (*A log is immutable once it lands*, #5174), and its backlinks show the later log that
     links it in its body. **A vault check that
     compares a page's text leaves the trail section out**: a trail line is no content change
-    that owes a logbook entry. Why: the owner wants a note to keep its own record that something
+    that owes a logbook entry. **The log behind a trail line on a chapter page is another matter**: it is new content about the subject, so its writer raises that chapter's
+    Tension (`obsidian-mine-audit`'s raise, #5352; vault upkeep that leaves a trail line does not). Why: the owner wants a note to keep its own record that something
     changed it, and on what date, independent of the log. The embedded `base` table queried the logs
     that still existed, so removing or moving a log made the trace vanish from the note (a list
     property beside it, before that, was a second copy that fell out of sync, #4986).

@@ -140,6 +140,9 @@ delivery is over. After that it is *nothing lasting*.
    An Update's `About` links the **story** it belongs to, never a ledger row or a folder where the
    thing itself is kept (a payslip, a contract), so the trail line lands on that story (#4920, #5006, *A log leaves a trail line in its subject*,
    Ian's manual). **Writing the Update also writes that line** under the trail heading (`## Log` by default) in every note of `About`.
+   **A trail line on a chapter page is a content write**: raise that chapter's Tension through
+   [`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md#tension-a-content-edit-raises-it-the-levels-stay-even)'s
+   raise, apply its `set:` lines and ask the owner for any colour it names (#5352).
    It never changes a log that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual).
    **Every Update names its subject in `About`** (#4980, #4986, *Every Update names its subject in
    `About`*, Ian's manual): required and never empty, linking the story, the person or any other note the
