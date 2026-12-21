@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**16 / 20 minor entries** <!-- pending-tally -->
+**16 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5379-asana-plain-issue-ref · 20261221-151309Z
+
+BWJ colleagues and management reading an Asana card no longer get a link that opens a 404 (#5379).
+Every workflow message (created, waiting, closed, reopened, on hold, withdrawn, live) now names the
+issue as plain text `owner/repo#n`. The card's `Tracked on GitHub:` first line is unchanged, because
+`build-backlog-page` and `guard-asana-mirror` read it. `asana-closed-message` recognises an earlier
+created comment in both the old linked form and the new form, so it posts no duplicate.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Nothing beyond the change itself: it removes a dead link, and adds no new behaviour.
+
+**Score:** N/A
+
+#### Pull Request
+
+Asana messages show the GitHub issue as plain text, not a link
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5381](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5381)
+
+---
 
 ### DEPLOY: feat/5375-wordcount-skip-trail · 20261221-145917Z
 
