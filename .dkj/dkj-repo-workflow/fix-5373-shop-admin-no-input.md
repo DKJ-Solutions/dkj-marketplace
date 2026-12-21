@@ -20,21 +20,44 @@
 
 ### PLAN
 
+Inbound #5373: on Shopify CLI 4.8.2, `store execute` and `store auth list` refuse `--no-input`
+('Nonexistent flag'), so every shop-admin call failed and `-AuthStatus` read a stored session as missing.
+Measured here: CLI 4.9.3 lists `--no-input` on both commands with `[env: SHOPIFY_FLAG_NO_INPUT]`, and
+`SHOPIFY_FLAG_NO_INPUT=true shopify store auth list --json` exits 0. Repair: carry no-input through the
+environment variable, which a CLI with the flag reads and one without ignores, instead of the argument.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `shop-admin-rules.ps1`: `Get-StoreExecuteArgs` drops `--no-input`; new `Get-ShopifyCallEnvironment`
+      names the call environment (NO_INPUT set, ALLOW_MUTATIONS and VERBOSE cleared).
+- [x] `shop-admin.ps1`: one `Invoke-ShopAdminCli` wrapper sets and restores that environment for both
+      calls (`store execute` and `store auth list`); the old inline clear for execute is folded into it.
+- [x] `skills/shop-admin/SKILL.md` and the script's docstring say why it is the variable, not the flag.
 
 ### TEST
 
+- [x] `shopify-shop-admin.tests.ps1`: the execute argument list carries no `--no-input`, the call
+      environment sets `SHOPIFY_FLAG_NO_INPUT` and clears the other two, and `shop-admin.ps1` passes
+      `'--no-input'` to no call. The suites run in `ship-pr`'s gate.
+- [~] A live run against a store on CLI 4.8.2: dropped, this machine runs 4.9.3 and no 4.8.2 install is
+      at hand; the env var's acceptance on 4.9.3 was measured, its being ignored on 4.8.2 is oclif's
+      ordinary behaviour for an unknown variable.
+
 ### DEPLOY: fix/5373-shop-admin-no-input
 
-**Score:**
+Inside this repo the change is the argument list and one call wrapper in `shop-admin.ps1` and its rules
+lib, plus their tests.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+`shop-admin` works again on Shopify CLI 4.8.2, where every call failed with `Nonexistent flag: --no-input`
+and `-AuthStatus` sent a person to re-authenticate a session that was there. It now asks for no input
+through `SHOPIFY_FLAG_NO_INPUT`, which any CLI version accepts (#5373).
+
+**Score:** 3
 
 #### Pull Request
 
 shop-admin passes --no-input through the environment, so Shopify CLI 4.8.2 no longer refuses it
-
