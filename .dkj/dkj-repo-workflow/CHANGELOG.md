@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5345-go-live-resume-marker · 20261221-093604Z
+
+The go-live skill page now says that the resume line go-live prints after a stop needs the person's
+live-push marker added before it runs. `guard-live-theme` refuses it without one, and the old wording,
+"without the marker", read as though the line ran as printed (#5345).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the wording fix.
+
+**Score:** N/A
+
+#### Pull Request
+
+go-live: the resume line is the person's to mark, as the guard requires
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5349](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5349)
+
+---
 
 ### DEPLOY: feat/5344-asana-token-check · 20261221-092229Z
 
