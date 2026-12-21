@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5343-app-install-check · 20261221-090651Z
+
+Inside this repo the change is one rule in `go-live-rules.ps1`, two call sites and their tests.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store with a Shopify app learns days ahead, from `prepare-release`, that the app's dependencies are not installed. On the day, `go-live -AppDeploy` refuses before the promotion instead of failing `shopify app deploy` with a misleading `@shopify/ui-extensions` version error after the theme is already live. The fix it names is `npm ci` in the app root (#5343).
+
+**Score:** 3
+
+#### Pull Request
+
+prepare-release and go-live check the app's dependencies are installed before the app deploy
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5347](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5347)
+
+---
 
 ### DEPLOY: feat/5171-robot-checkout-requirement · 20261221-084625Z
 
