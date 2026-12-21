@@ -98,6 +98,13 @@ try {
     # The word count is the shared counter's, byte for byte.
     $c = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Counter -Path (Join-Path $tmp 'Seed bag.md') -SkipFrontmatter)
     Assert-True ("$($c[0])" -eq '6') 'the audit and count-words.ps1 agree on a page' ("counter said " + $c[0])
+    # And on a page with a trail: the audit leaves its -LogbookHeading section out, as -SkipSection does (#5375).
+    $big = @($r.Lines | Where-Object { $_ -match '^oversized: Big house \((\d+) words' }) | Select-Object -First 1
+    $bigWords = if ($big -match '\((\d+) words') { $Matches[1] } else { '' }
+    $c = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Counter -Path (Join-Path $tmp 'Big house.md') -SkipFrontmatter -SkipSection 'Log')
+    Assert-True ("$($c[0])" -eq $bigWords) 'the audit leaves the trail out of the count, as count-words -SkipSection does' ("audit $bigWords, counter " + $c[0])
+    $c = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Counter -Path (Join-Path $tmp 'Big house.md') -SkipFrontmatter)
+    Assert-True ([int]"$($c[0])" -gt [int]$bigWords) 'without -SkipSection the trail counts' ("full " + $c[0] + ", audit $bigWords")
 
     # Checks without their settings stay quiet.
     $q = Invoke-Audit @('-Folder', $tmp, '-StubWords', '0', '-Today', '2026-12-10')
