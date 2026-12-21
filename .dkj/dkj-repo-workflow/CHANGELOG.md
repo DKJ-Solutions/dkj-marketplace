@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**7 / 9 minor entries** <!-- pending-tally -->
+**7 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5354-quest-subagent-why-how · 20261221-113916Z
+
+Quinn's subagent definition
+([`specialist-04-35-subagent.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/subagents/specialist-04-35-subagent.md))
+no longer says to write `Why` and `How` on a flat hub's subject page. #5322 removed those properties, and the
+manuals already say so. The definition loads before the manual, so Quinn read the old instruction first (#5354).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Nothing beyond the fix itself.
+
+**Score:** N/A
+
+#### Pull Request
+
+Quinn's subagent def no longer puts Why and How on the subject page
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5359](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5359)
+
+---
 
 ### DEPLOY: feat/5353-asana-automation-header · 20261221-113330Z
 
