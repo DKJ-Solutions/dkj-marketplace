@@ -395,3 +395,42 @@ function Format-GoLiveResumeLine {
     if ($AppSwitch -in @('-AppDeploy', '-SkipAppDeploy')) { $parts += $AppSwitch }
     return ($parts -join ' ')
 }
+
+function Get-GoLiveAppInstallState {
+    <#
+        Is the app's npm install in place before the app deploy runs (#5343)? A store whose app sits under
+        Get-ShopifyAppRoot builds it with 'shopify app deploy', which needs the app's node_modules. Without
+        them it does not say so: it fails with "Type reference ... could not be found / wrong
+        @shopify/ui-extensions version", and on go-live that happened at step 6, AFTER the promotion merged
+        and the theme was already live. So the install is judged BEFORE the promotion, from the files alone:
+        no package.json = nothing to install ('none'); no node_modules = 'missing'; a package-lock.json newer
+        than node_modules\.package-lock.json (npm 7+'s record of its last install), or that record absent,
+        = 'stale'; otherwise 'ok'. It never runs npm: installing on release day is a person's act.
+        -AppRoot is the relative root, for the message only.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$AppDir,
+        [string]$AppRoot = ''
+    )
+    $shown = if ($AppRoot) { $AppRoot } else { $AppDir }
+    $fix = "Run 'npm ci' in '$shown/' on the machine that runs the day. (shopify app deploy's 'wrong @shopify/ui-extensions version' error is what a missing install produces, #5343.)"
+    $pkg = Join-Path $AppDir 'package.json'
+    if (-not (Test-Path -LiteralPath $pkg -PathType Leaf)) {
+        return [pscustomobject]@{ Ok = $true; State = 'none'; Message = "No package.json in '$shown/', so there is no npm install to check." }
+    }
+    $modules = Join-Path $AppDir 'node_modules'
+    if (-not (Test-Path -LiteralPath $modules -PathType Container)) {
+        return [pscustomobject]@{ Ok = $false; State = 'missing'; Message = "The app's dependencies are not installed: '$shown/node_modules' does not exist. $fix" }
+    }
+    $lock = Join-Path $AppDir 'package-lock.json'
+    if (Test-Path -LiteralPath $lock -PathType Leaf) {
+        $installed = Join-Path $modules '.package-lock.json'
+        if (-not (Test-Path -LiteralPath $installed -PathType Leaf)) {
+            return [pscustomobject]@{ Ok = $false; State = 'stale'; Message = "The app's install is not recorded: '$shown/node_modules/.package-lock.json' does not exist, so the install cannot be shown to match package-lock.json. $fix" }
+        }
+        if ((Get-Item -LiteralPath $installed).LastWriteTimeUtc -lt (Get-Item -LiteralPath $lock).LastWriteTimeUtc) {
+            return [pscustomobject]@{ Ok = $false; State = 'stale'; Message = "The app's install is older than its lock file: '$shown/package-lock.json' changed after the last install into node_modules. $fix" }
+        }
+    }
+    return [pscustomobject]@{ Ok = $true; State = 'ok'; Message = "The app's dependencies in '$shown/' are installed." }
+}

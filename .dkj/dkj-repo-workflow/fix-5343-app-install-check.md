@@ -20,21 +20,36 @@
 
 ### PLAN
 
+Inbound #5343, verified against the tree: neither `prepare-release` nor `go-live` checks the app's npm
+install, so a missing `node_modules` under `Get-ShopifyAppRoot` failed `shopify app deploy` at go-live
+step 6, after the promotion merged and the theme was live. One file-based rule, used by both: no
+`npm` is ever run. `live-preflight` (dkj-specialists-shopify) is left as is, because go-live's check
+already lands before the promotion.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-GoLiveAppInstallState` in `go-live-rules.ps1`: none / missing / stale (lock newer than npm's install record, or no record) / ok.
+- [x] `go-live` refuses a missing or stale install before step 2 (promote), or at `app` on a `-ResumeFrom app`.
+- [x] `prepare-release` reports it as an `app dependencies` ATTENTION step marked `BLOCKER:` when the range changes app files.
+- [x] One sentence each in the `go-live` and `prepare-release` skill pages.
 
 ### TEST
 
+- [x] `bwj-go-live.tests.ps1`: the four states with temp directories, the message content, and the wiring in both scripts. 89 pass, 0 fail.
+- [x] All three changed `.ps1` files parse cleanly.
+
 ### DEPLOY: fix/5343-app-install-check
 
-**Score:**
+Inside this repo the change is one rule in `go-live-rules.ps1`, two call sites and their tests.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store with a Shopify app learns days ahead, from `prepare-release`, that the app's dependencies are not installed. On the day, `go-live -AppDeploy` refuses before the promotion instead of failing `shopify app deploy` with a misleading `@shopify/ui-extensions` version error after the theme is already live. The fix it names is `npm ci` in the app root (#5343).
+
+**Score:** 3
 
 #### Pull Request
 
 prepare-release and go-live check the app's dependencies are installed before the app deploy
-
