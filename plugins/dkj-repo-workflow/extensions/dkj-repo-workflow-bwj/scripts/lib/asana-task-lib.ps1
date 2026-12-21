@@ -511,3 +511,60 @@ function Test-AsanaPasteBlockPosted {
     }
     return $false
 }
+
+function Get-NoResolvesMergeHold {
+    <#
+        THE -NoResolves MERGE JUDGEMENT (#5122, moved here by #5350): may a ship-pr run that closes no issue
+        merge while the issue its BRANCH is cut for is still open? Verdict 'hold' where that issue is open,
+        links exactly one Asana task and carries no go-live block for this round ('none' or 'stale' --
+        Get-AsanaPasteBlockVerdict, the ONE block predicate of #2968, is asked and never re-implemented);
+        'unknown' where the read or the judgement could not be made; 'pass' otherwise (the issue is closed,
+        links no single task, or carries a block newer than its last reopen).
+
+        ONE JUDGEMENT, TWO CALLERS. hooks/guard-stale-paste-block.ps1 asks it as the early warning in a
+        session that loads the plugin hooks, and the core ship-pr.ps1 asks it itself when the repo enables
+        this extension, so a run that loads no hook (a robot task, a terminal, CI) is held too (#5350). The
+        core script loads only this file's predicate and keeps no Asana logic of its own.
+
+        Returns Verdict, Number, Headline (what is wrong, 'hold' only), Fix (the lines that name the way
+        through, 'hold' only) and Warning (what was NOT checked, 'unknown' only). The texts carry no caller
+        prefix: each caller puts its own in front ('BLOCKED (guard-stale-paste-block): ' or 'ship-pr: ').
+        -TimeoutMs is the time the caller has left; at or under one second the read is not attempted. Read-only.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Owner,
+        [Parameter(Mandatory = $true)][string]$Repo,
+        [Parameter(Mandatory = $true)][int]$Number,
+        [int]$TimeoutMs = 20000,
+        [string]$WorkingDirectory = ''
+    )
+
+    $result = {
+        param($verdict, $headline, $fix, $warning)
+        [pscustomobject]@{ Verdict = $verdict; Number = $Number; Headline = $headline; Fix = @($fix); Warning = $warning }
+    }
+    $unread = "could not read #$Number, the issue this branch is cut for -- its go-live block was NOT checked before this -NoResolves merge. Confirm by hand that it carries one for this round."
+    if ($TimeoutMs -le 1000) { return (& $result 'unknown' '' @() $unread) }
+    $state = Read-AsanaIssueBlockState -Owner $Owner -Repo $Repo -Number $Number -TimeoutMs ([Math]::Min(20000, $TimeoutMs)) -WorkingDirectory $WorkingDirectory
+    if ($null -eq $state -or -not $state.Ok) { return (& $result 'unknown' '' @() $unread) }
+    if ([string]$state.State -eq 'CLOSED' -or -not (Resolve-AsanaTaskRef -IssueBody ([string]$state.Body)).Gid) {
+        return (& $result 'pass' '' @() '')
+    }
+    $verdict = Get-AsanaPasteBlockVerdict -Comments $state.Comments -LastReopenedAt $state.LastReopenedAt
+    if ($verdict -eq 'unknown' -or ($verdict -eq 'none' -and $state.Truncated)) {
+        return (& $result 'unknown' '' @() "could not judge the go-live block of #$Number -- not checked before this -NoResolves merge. Confirm by hand that it carries one for this round.")
+    }
+    if ($verdict -eq 'none' -or $verdict -eq 'stale') {
+        $what = if ($verdict -eq 'none') { 'carries no go-live block' } else { 'carries only a go-live block from before its last reopen' }
+        $headline = "$Owner/$Repo#$Number links an Asana task and $what, so this -NoResolves merge would leave it open with nothing for the requester (#5122)."
+        $fix = @(
+            '  Post the block first, then ship again; the asana-closed-message workflow closes the issue after the merge:',
+            '    no pull request yet:  open-pr.ps1 -NoResolves (or ship-pr.ps1 -NoResolves -NoMerge), then the line below',
+            "    the block:            build-golive-block.ps1 -Issue $Number -Link <result url> -ProseFile <prose> -Post",
+            '                          (or -NoStorefrontResult / -Research / -Measure: see the golive-block skill)',
+            '  Another pull request still changes code for this issue? Ship this one with -NoMerge and merge it by hand.'
+        )
+        return (& $result 'hold' $headline $fix '')
+    }
+    return (& $result 'pass' '' @() '')
+}

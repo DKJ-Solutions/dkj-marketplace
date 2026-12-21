@@ -29,10 +29,15 @@
     GraphQL call also returns the issue body. The same fail-open applies, and the workflow is the
     backstop again -- a close it receives without a block says the result message follows.
 
-    WHERE IT LIVES, AND WHY NOT IN THE SHIP SCRIPTS. ship-pr.ps1 and open-pr.ps1 belong to the core
-    workflow and know nothing about Asana; the paste block is an extension concept of this plugin. So the
-    rule is a PreToolUse hook on Bash|PowerShell that fires on a command RUNNING one of those scripts
+    WHERE IT LIVES, AND WHY THE SHIP SCRIPTS ONLY LOAD IT. ship-pr.ps1 and open-pr.ps1 belong to the core
+    workflow and keep no Asana logic of their own; the paste block is an extension concept of this plugin.
+    So the rule is a PreToolUse hook on Bash|PowerShell that fires on a command RUNNING one of those scripts
     (Get-ShipPrInvocation: an invocation, not a mention; -GatesOnly opens no PR and is skipped).
+    SINCE #5350 THE -NoResolves RULE BELOW IS ALSO HELD BY CORE: where the repo enables this extension,
+    ship-pr.ps1 dot-sources this plugin's own asana-task-lib.ps1 and asks the same predicate
+    (Get-NoResolvesMergeHold) before it opens anything, so a run that loads no plugin hook (a robot task in
+    another folder, a terminal, CI) is held too. This hook stays as the early warning in a session that has
+    it, and it asks that very function, so the two cannot disagree.
 
     AN ACCIDENT GUARD, NOT AN ADVERSARIAL ONE. It reads a command the way a session writes it (the
     quote-aware parser is in stale-paste-block-rules.ps1, with what it leaves out: pwsh -Command "...",
@@ -284,26 +289,16 @@ $owner = $Matches[1]
 $repo  = $Matches[2]
 
 if ($branchIssue -gt 0) {
+    # THE JUDGEMENT IS Get-NoResolvesMergeHold (asana-task-lib.ps1), the one core ship-pr.ps1 asks too (#5350);
+    # this hook prints its answer under its own prefix.
     $leftMs = [int]($deadline - [DateTime]::UtcNow).TotalMilliseconds
-    $bState = if ($leftMs -gt 1000) { Read-AsanaIssueBlockState -Owner $owner -Repo $repo -Number $branchIssue -TimeoutMs ([Math]::Min(20000, $leftMs)) -WorkingDirectory $projectDir } else { $null }
-    if ($null -eq $bState -or -not $bState.Ok) {
-        Add-NotChecked "guard-stale-paste-block: could not read #$branchIssue, the issue this branch is cut for -- its go-live block was NOT checked before this -NoResolves merge. Confirm by hand that it carries one for this round."
-    } elseif ([string]$bState.State -ne 'CLOSED' -and (Resolve-AsanaTaskRef -IssueBody ([string]$bState.Body)).Gid) {
-        $bVerdict = Get-AsanaPasteBlockVerdict -Comments $bState.Comments -LastReopenedAt $bState.LastReopenedAt
-        if ($bVerdict -eq 'unknown' -or ($bVerdict -eq 'none' -and $bState.Truncated)) {
-            Add-NotChecked "guard-stale-paste-block: could not judge the go-live block of #$branchIssue -- not checked before this -NoResolves merge. Confirm by hand that it carries one for this round."
-        } elseif ($bVerdict -eq 'none' -or $bVerdict -eq 'stale') {
-            $whatB = if ($bVerdict -eq 'none') { 'carries no go-live block' } else { 'carries only a go-live block from before its last reopen' }
-            [Console]::Error.WriteLine("BLOCKED (guard-stale-paste-block): $owner/$repo#$branchIssue links an Asana task and $whatB, so this -NoResolves merge would leave it open with nothing for the requester (#5122).")
-            [Console]::Error.WriteLine(@(
-                '  Post the block first, then ship again; the asana-closed-message workflow closes the issue after the merge:',
-                "    no pull request yet:  open-pr.ps1 -NoResolves (or ship-pr.ps1 -NoResolves -NoMerge), then the line below",
-                "    the block:            build-golive-block.ps1 -Issue $branchIssue -Link <result url> -ProseFile <prose> -Post",
-                '                          (or -NoStorefrontResult / -Research / -Measure: see the golive-block skill)',
-                '  Another pull request still changes code for this issue? Ship this one with -NoMerge and merge it by hand.'
-            ) -join "`n")
-            exit 2
-        }
+    $hold = Get-NoResolvesMergeHold -Owner $owner -Repo $repo -Number $branchIssue -TimeoutMs ([Math]::Min(20000, $leftMs)) -WorkingDirectory $projectDir
+    if ($hold.Verdict -eq 'unknown') {
+        Add-NotChecked "guard-stale-paste-block: $($hold.Warning)"
+    } elseif ($hold.Verdict -eq 'hold') {
+        [Console]::Error.WriteLine("BLOCKED (guard-stale-paste-block): $($hold.Headline)")
+        [Console]::Error.WriteLine(@($hold.Fix) -join "`n")
+        exit 2
     }
 }
 
