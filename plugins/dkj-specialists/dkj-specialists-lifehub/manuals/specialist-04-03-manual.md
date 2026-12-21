@@ -331,7 +331,11 @@ he decides where something belongs and keeps the whole navigable.
     of 75 quest notes belonged to exactly one subject page, 68 had no text of their own and 26 had no
     task, and a quest that was finished and later reopened lost its first outcome, because a note holds
     one outcome. So placing a quest means setting, **on the subject page**:
-    - **`Tension`**, a scale from `tension-1` to `tension-8`, 8 the highest. **`tension-5` to
+    - **`Tension`**, a scale from `tension-1` to `tension-8`, 8 the highest. **`Tension` is the default
+      name, not a fixed key** (#5364): a hub may call it otherwise through its `tension property`
+      setting or a folder's `_rules.md` (`Tensity`, valued `tensity-1` to `tensity-8`), and every
+      `Tension` in this manual then means that name
+      ([`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md#the-tension-propertys-name)). **`tension-5` to
       `tension-8`** means the subject asks something of the owner, and the page shows on the hub's
       Tension board on the plans side; **`tension-1` to `tension-4`** means it is fulfilled and at rest.
       When it flares up again, Tension goes back above 4, and the earlier round stays in the page's

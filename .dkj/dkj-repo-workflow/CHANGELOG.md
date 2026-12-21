@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**9 / 13 minor entries** <!-- pending-tally -->
+**10 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5364-tension-property-name · 20261221-125757Z
+
+The intensity scale on a life hub's subject pages no longer has to be called `Tension` (#5364). A hub names
+it through the `tension property` setting or a folder's `_rules.md` (`Tensity`, valued `tensity-1` to
+`tensity-8`), declared once in
+[`settings-lookup.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/settings-lookup.md#the-tension-propertys-name),
+and Ian, Quinn and `tasks-to-dossier` then write and read that name. `obsidian-mine-audit` already took it as `-TensionProperty`.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A hub that renamed the property stops getting a stray `Tension:` key on new pages, and its plans board no
+longer misses pages written under the old name.
+
+**Score:** 3
+
+#### Pull Request
+
+The tension property's name is a hub setting
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5367](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5367)
+
+---
 
 ### DEPLOY: docs/5362-chapter-page-no-subtitle · 20261221-124116Z
 
