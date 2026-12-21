@@ -24,7 +24,7 @@
 owners' decision of December 21, 2026: robot comments on Asana carry no GitHub URLs, because colleagues
 get a 404. This branch builds that decided part, the robot's result comment. Whether the workflow's
 closed and created forms and the `Tracked on GitHub:` line drop their GitHub links too is not decided,
-and stays on the issue (`-NoResolves`).
+and is filed as an issue of its own for the owners' decision.
 
 ### CREATE
 
