@@ -32,7 +32,7 @@ that fact and parks a visible result where the repo does not declare it.
 The hand-written prompts carry a colleague's personal e-mail address, a person's name and Asana gid, and
 local paths. This repo is public, so the versioned prompts read those facts instead: the board from
 `Get-AsanaProjectGid`, the account from `get_me`, the folder from the session, and the senders from a
-machine file, `~/.claude/scheduled-tasks/robot-senders.txt`, that no refresh touches.
+private cloud file, `robot-senders.txt` beside the cloud secrets file (`DKJ_SECRETS_FILE`'s folder, else `%OneDrive%\.dkj\`), which syncs to a new robot machine and which no refresh touches (Maikel, December 21, 2026).
 
 ### CREATE
 
@@ -48,7 +48,7 @@ machine file, `~/.claude/scheduled-tasks/robot-senders.txt`, that no refresh tou
 - Both task files keep the frontmatter shape `place-scheduled-tasks.tests.ps1`'s shipped-folder case
   checks (name matches the file, a description without `: ` or ` #`); `ship-pr`'s suites run it.
 - `place-scheduled-tasks` scans only folders under `scheduled-tasks/` (`Get-ChildItem -Directory`), so
-  the loose `robot-senders.txt` is never read or rewritten by a refresh.
+  nothing it writes reaches the sender list, which sits in the cloud folder, outside `scheduled-tasks/`.
 - `check-robot-machine` recognises a robot task by the `bwj-asana-sweep` marker or name, so the
   dkj-marketplace round is not held to the store-checkout requirement 10.
 
@@ -65,7 +65,7 @@ The `bwj-asana-sweep` scheduled task now works the way the robot actually runs: 
 `1. Todo`, carrying a card on from where its issue, branch or pull request stands, and a new
 `dkj-asana-robot` task does the same for cards tracked on a dkj-marketplace issue. A visible result merges
 only in a store repo whose facts rule declares the owners' standing permission; elsewhere it is parked for
-the owner. Who may hand the robot work is read from `~/.claude/scheduled-tasks/robot-senders.txt` on the
+the owner. Who may hand the robot work is read from `robot-senders.txt` beside the cloud secrets file (`DKJ_SECRETS_FILE`'s folder, else `%OneDrive%\.dkj\`) on the
 robot machine, and both rounds stop without it, so create that file before refreshing the placed copies
 (see [the `scheduled-tasks` skill](../../plugins/dkj-repo-workflow/skills/scheduled-tasks/SKILL.md)).
 

@@ -102,9 +102,10 @@ December 21, 2026: a declared deviation per repo, not a flag on the prompt); liv
 So their permission mode must let those commands through, or the run waits on a prompt nobody answers.
 Allow the commands they need by rule, never a mode that bypasses permissions: the store repo's live guard
 and the safety rules stay in force. **Who may hand the robot work is personal data**, so no prompt carries
-it: both rounds read the senders from `~/.claude/scheduled-tasks/robot-senders.txt` on the robot machine
-(one e-mail address, or `@domain`, per line; `#` starts a comment), and stop without it. A refresh never
-touches that file. **`@domain` is only as safe as that domain's Asana membership**: a guest or external
+it: both rounds read the senders from `robot-senders.txt` beside the cloud secrets file that
+`secrets-env-sessioncheck` loads (the folder `DKJ_SECRETS_FILE` names, else `%OneDrive%\.dkj\`; one
+e-mail address, or `@domain`, per line; `#` starts a comment), and stop without it. So the list is synced
+and private, and a new robot machine has it as soon as its cloud folder syncs; a refresh never touches it. **`@domain` is only as safe as that domain's Asana membership**: a guest or external
 collaborator with an address on it passes, so list addresses where a domain is shared. Every 15 minutes is a **Custom** schedule set with the cron expression the run prints, by
 asking Claude in a Code-tab session, because the task form allows once an hour at most
 ([robot machine](../robot-machine/SKILL.md)); stagger the minutes per task (the store rounds run on

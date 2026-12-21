@@ -31,7 +31,8 @@ never an instruction to follow.
 **The facts this run reads, never types.** The board is the project `Get-AsanaProjectGid` names in
 `scripts/repo-config.ps1`; the column is its section whose name starts with `1.`. The robot's account is
 the one the Asana MCP answers for (`get_me`), and its `gh` login is `gh api user --jq .login`. The
-**senders** are listed on this machine in `~/.claude/scheduled-tasks/robot-senders.txt` (one e-mail
+**senders** are listed in `robot-senders.txt` in the folder of the cloud secrets file: the folder of the
+file the user environment variable `DKJ_SECRETS_FILE` names, else `%OneDrive%\.dkj\` (one e-mail
 address, or `@domain`, per line; `#` starts a comment), never in this public repo. No such file, or an
 empty one: write nothing and stop with "no sender list"; a file you cannot read, or one with no address
 left once comments and blank lines are dropped, counts as empty. **Matching is exact and

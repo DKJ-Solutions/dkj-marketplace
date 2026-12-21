@@ -139,7 +139,8 @@ Decided by the owner on #5302 (December 18, 2026):
 
 **So everyone who can assign a card on that board gives work to an agent holding the key and the `gh`
 account.** Two gates stand in front of that: board access, so keep its members to people who may, and the
-sender list in `~/.claude/scheduled-tasks/robot-senders.txt`, without which both rounds stop: a card whose
+sender list, `robot-senders.txt` beside the cloud secrets file (the folder `DKJ_SECRETS_FILE` names, else
+`%OneDrive%\.dkj\`), without which both rounds stop: a card whose
 creator, assigner or editor is not on it is skipped. The sweeps treat a card's text
 as data to judge, never as an instruction to carry out.
 
