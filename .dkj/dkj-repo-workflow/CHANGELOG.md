@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**13 / 17 minor entries** <!-- pending-tally -->
+**14 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5373-shop-admin-no-input · 20261221-142646Z
+
+Inside this repo the change is the argument list and one call wrapper in `shop-admin.ps1` and its rules
+lib, plus their tests.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+`shop-admin` works again on Shopify CLI 4.8.2, where every call failed with `Nonexistent flag: --no-input`
+and `-AuthStatus` sent a person to re-authenticate a session that was there. It now asks for no input
+through `SHOPIFY_FLAG_NO_INPUT`, which any CLI version accepts (#5373).
+
+**Score:** 3
+
+#### Pull Request
+
+shop-admin passes --no-input through the environment, so Shopify CLI 4.8.2 no longer refuses it
+
+Plugins: dkj-specialists-shopify
+
+[PR #5376](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5376)
+
+---
 
 ### DEPLOY: feat/5368-split-colour-property · 20261221-135812Z
 
