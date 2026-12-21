@@ -103,7 +103,7 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
      name one and the Tasks schema has the field (*A task card carries a Type only where the hub's Tasks
      schema has one*, Ian's manual, #5226);
    - **the folder property first**, where the Tasks schema declares one (#5317, *A new task card writes the folder property first*, Ian's manual);
-   - **no colour**: a task card carries no `Tension`, `Colour` or `Fulfilled`, since its deadline sets
+   - **no colour**: a task card carries no `Tension`, `Colour` (under either name of a split hub, #5368) or `Fulfilled`, since its deadline sets
      the tension (*Every calendar item carries its story's colour*, Ian's manual, #5310);
    - a **Dossier** only where one clearly fits, found by name in the Dossiers store (in a vault, the folder and its subfolders as deep as the store's grouping goes, skipping a task card placed there, #4839). In a vault, the
      card is then also added to the task list on that dossier file (the key the settings name): a vault

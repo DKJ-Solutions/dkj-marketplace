@@ -56,6 +56,7 @@ public plugin names none of them:
 | `see also heading` | `-SeeAlsoHeading` | The hub's *See also* heading. |
 | `log heading` | `-LogHeading` | The hub's trail heading (#5308), then the older known names. |
 | `tension property`, `colour property` | `-TensionProperty`, `-ColourProperty` | The frontmatter keys (`Tension`, `Colour` by default). |
+| `open colour property`, `settling colour property` | `-OpenColourProperty`, `-SettlingColourProperty` | A hub that splits the colour (#5368, [settings lookup](../agenda-sync/settings-lookup.md#the-colour-properties-names)); each falls back to `-ColourProperty` when left out. |
 | `open threshold` | `-OpenThreshold` | From this tension up a chapter takes an open colour, below it a settling colour (5 by default). |
 | `open colours`, `settling colours` | `-OpenColour`, `-SettlingColour` | The colour model's two sets. |
 | `forbidden pairs` | `-ForbiddenPair` | Open colours that sit diagonally across and never go together, as `<a>+<b>`. |
@@ -80,7 +81,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
 
 where `<settings>` is `-Prefix <p> -NeedNoun <n> -ReplaceableWord <w> -DateWord <d> -TocTitle <t>
 -SeeAlsoHeading <s> -LogHeading <l> -WikiFolder <f> -OpenColour <o> -SettlingColour <c> -ForbiddenPair
-<a+b> -ColourSuffix <x>`, as the settings name them. It prints one line per finding,
+<a+b> -ColourSuffix <x>` (and `-OpenColourProperty <p> -SettlingColourProperty <q>` on a hub that splits the colour), as the settings name them. It prints one line per finding,
 `<check>: <page> -- <what is wrong>`, then a `totals:` line. A `_rules.md`, a dot-folder and a folder
 note are skipped. **Exit 0: no finding; 2: findings; 1: refused** (a relative or missing path, a
 malformed setting). `hint:` lines do not change the exit code. Its output quotes vault text, so it is
@@ -103,7 +104,11 @@ What the script checks (the mechanical half):
 - **`wiki:`** at least one body wikilink into the Wiki folder. A link to a colour article does not count.
 - **`colour:`** (#5257) a colour with every tension; at or above the threshold an open colour, below it
   a settling colour; only colours of the model; never a forbidden pair together. The colour field points
-  to the colour's Wiki article; the colour is read from the link's alias or its basename.
+  to the colour's Wiki article; the colour is read from the link's alias or its basename. **On a split hub**
+  (#5368, two properties) the open property holds an open colour at every tension, never a settling one,
+  and the settling property holds exactly its mirror (paired by position in `-OpenColour` and
+  `-SettlingColour`; a finding names the expected value); there is no threshold choice, and the known-colour
+  and forbidden-pair checks run over both properties.
 - **`spread:`** (`-Folder` only, #5352) the pages are spread evenly over the eight Tension levels: one
   finding per level 2 to 8 that holds more than ceil(N/8) pages, N being the pages whose Tension is on
   the scale (1 to 8). Level 1 has no cap. The first spread is the owner's (below).
@@ -131,6 +136,9 @@ the earlier line that only the owner lowers a Tension.
 - **Colour follows the crossing of `-OpenThreshold`.** A page that falls from at or above it to below
   needs a settling colour; one that rises from below to at or above needs an open colour. A raised page
   with no valid Tension before counts as rising from below. **The owner picks both** (rubric item 5).
+  **On a split hub (#5368) a crossing changes no colour the owner picks**: the open colour stays in the open
+  property at every tensity, and the settling property is its mirror, set in the same turn as the open one,
+  never asked for. The `colour:` plan lines then only tell the writer which pages crossed.
 - **The first spread is the owner's**, never derived from a modified-at timestamp: in the consumer most
   pages shared one timestamp from a renaming round, so that order meant nothing.
 

@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Inbound #5368, with the owner's refining comment: a hub may split `Colour` into an open property
+(the open colour at every tensity) and a settling property that is always its mirror.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `settings-lookup.md`: a section "The colour properties' names" -- one field or the open/settling pair, the mirror rule
+- [x] `audit-mine.ps1`: `-OpenColourProperty` / `-SettlingColourProperty`; split mode checks the open colour at every tension and the mirror by list position
+- [x] `obsidian-mine-audit` SKILL.md, Ian's and Quinn's manuals, Quinn's subagent, `agenda-sync`, `inbox-sync`, `tasks-to-dossier` name the hub's colour property and the mirror rule
 
 ### TEST
 
+- [x] `obsidian-mine-audit.tests.ps1`: 85 passed, 0 failed, the 8 new split-mode asserts included
+- [x] `check-plugin-integrity.ps1`: 0 errors
+
 ### DEPLOY: feat/5368-split-colour-property
 
-**Score:**
+A life hub may split the colour of its subject pages into two properties (#5368), for example `Colour (tense)`
+and `Colour (calm)`, named in
+[`settings-lookup.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/settings-lookup.md#the-colour-properties-names).
+The open property keeps the colour the story began with at every tensity. The calm one is always its mirror and
+is never picked separately. `obsidian-mine-audit` checks both through `-OpenColourProperty` and
+`-SettlingColourProperty`, while a hub with one `Colour` field works as before.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+On a hub that split the field, the audit no longer reports a false colour finding on every page, and new pages
+no longer get a stray `Colour` key.
+
+**Score:** 3
 
 #### Pull Request
 

@@ -80,6 +80,22 @@ reads that name before it writes the property, and never adds a `Tension` key be
 [`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md) takes the same setting as `-TensionProperty`,
 and reads only the trailing number of a value.
 
+## The colour properties' names
+
+A settings file names the colour of a hub's subject and chapter pages in one of two shapes (#5368).
+**One field**: the **`colour property`**, `Colour` when absent. The open colour stands there at or above
+the hub's threshold, the settling colour below it. **Two fields**: the **`open colour property`** and the
+**`settling colour property`** (`Colour (tense)` and `Colour (calm)`, say). The open property carries the
+open colour the story began with **at every tensity**, also once the page rests. The settling property is
+always its **mirror**, the settling colour at the same position in the `open colours` and `settling colours`
+lists, so it is never chosen separately: only the open colour is the owner's pick, and whoever sets or
+changes it sets the mirror in the same turn. A calendar item carries only the open property. So **wherever
+a lifehub manual or skill writes `Colour`, it means the hub's open colour property**, and a writer on a
+split hub never adds a `Colour` key beside the hub's two.
+[`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md) takes them as `-OpenColourProperty` and
+`-SettlingColourProperty` (each falls back to `-ColourProperty` when empty; two equal names are the one-field
+shape).
+
 ## Boundaries
 
 - **The vault lives outside git.** It is the owner's own content (a synced folder, not a checkout), so

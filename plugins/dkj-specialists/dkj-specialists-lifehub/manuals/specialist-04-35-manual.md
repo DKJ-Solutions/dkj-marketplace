@@ -60,8 +60,10 @@ role places it.
     its name, shape, tension and colour follow the rules the
     [`obsidian-mine-audit`](../skills/obsidian-mine-audit/SKILL.md) skill owns (#5333), which Quinn's
     design is checked against before Ian places it; the quest lives on it: **the route `Tasks`** (the wanting is in the page's body and the
-    tasks, with no `Why` or `How` property, #5322), its intensity in **`Tension`** and its colour in **`Colour`** (*A quest is the state of its
-    subject page*, Ian's manual). Its **goals** (the assignments above) are task cards on that route; a
+    tasks, with no `Why` or `How` property, #5322), its intensity in **`Tension`** and its colour in **`Colour`**, the hub's colour property (*A quest is the state of its
+    subject page*, Ian's manual). Where the hub splits it, the open colour stays in the open property at
+    every tensity and the settling colour is its mirror, set in the same turn and never picked (#5368,
+    [`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md#the-colour-properties-names)). Its **goals** (the assignments above) are task cards on that route; a
     card's `Dossier` links the subject page. Quinn designs no folder, note or story kind for a quest.
   - **The intensity is `Tension`**, `tension-1` to `tension-8`, 8 the highest. That is the default
     name: a hub whose `tension property` setting or `_rules.md` names it otherwise (`Tensity`) is written
@@ -85,7 +87,7 @@ role places it.
   - **The quest is done when every goal is done**, which in this shape means moved to the log as a
     finished task; the page then drops to 4 or below through the cascade as other chapters are
     edited (not by the owner's hand, #5352), and the owner picks the outcome colour in `Colour` when it
-    crosses. Tension is the state, not a status field: a flat subject page still carries no `Status`
+    crosses (on a split hub nothing is picked: the open colour stays, the mirror was set with it). Tension is the state, not a status field: a flat subject page still carries no `Status`
     (#5047).
   - **No game fields**: no XP, Difficulty, Quest status, Quest kind, Claimed, skills, stats or levels,
     because none of them shows anything the quest's outcome and its task list do not already show.

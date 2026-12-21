@@ -354,7 +354,10 @@ he decides where something belongs and keeps the whole navigable.
       outcome colour at `tension-4` and below (it replaces the quest's old pair of an open-colour
       `Tension` and an outcome-colour `Fulfilled`). **The owner picks it**, and Ian never invents one:
       a page crossing the threshold, down or up, needs a new colour, and the writer asks for it in the
-      same turn (#5352);
+      same turn (#5352). **Where the hub splits the colour into an open and a settling property** (#5368,
+      [`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md#the-colour-properties-names)), the open
+      colour stays in the open property at every tensity, also once the page rests; the settling property
+      is its mirror, set in the same turn and never picked, so a crossing asks the owner for nothing;
     - **`Tasks`**: the route, as links to task cards in route order, each card's
       `Dossier` linking the subject page, with no `Quest` property and no game fields (Quinn's manual).
       The page carries no `Why` or `How` property (#5322): the wanting is in the body and in the tasks.
@@ -366,7 +369,8 @@ he decides where something belongs and keeps the whole navigable.
   - **Every calendar item carries its story's colour** (#5206, the owner's decision of 2026-12-16,
     narrowed to calendar items by #5310). Where the hub's settings name a colour property (`Colour`,
     say: one or two of the open colours of the colour model, a list of links to the colour-model notes),
-    it is a core property of every calendar item on the plans side. It is named `Colour` rather than
+    it is a core property of every calendar item on the plans side (on a hub that splits the colour, #5368,
+    it is the hub's open colour property alone: a calendar item gets no settling property). It is named `Colour` rather than
     `Tension` so that `Tension` means one thing everywhere: the subject page's scale (#5257). **The owner
     picks the colour**: a new calendar item gets an empty list and shows up as incomplete until the owner
     picks one. **A task card carries no colour** (#5310, the owner's decision of 2026-12-19): no
