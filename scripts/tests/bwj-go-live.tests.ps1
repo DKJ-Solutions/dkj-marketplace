@@ -165,11 +165,60 @@ $sweepBlock = if ($iSweep -ge 0) { $src.Substring($iSweep) } else { '' }
 Assert-True ($sweepBlock -match "-Plugin 'dkj-specialists-shopify' -RelativePath 'scripts\\task\\sweep-preview-themes\.ps1'") 'the sweep resolves sweep-preview-themes.ps1 from dkj-specialists-shopify'
 Assert-True ($sweepBlock -match '-File \$sweep -Execute') 'the sweep passes -Execute'
 Assert-True ($sweepBlock -notmatch '(?m)^[^#\r\n]*-BeforePush') 'the sweep does not pass -BeforePush (the after-push sweep)'
+Write-Host 'the Asana token (#5344)' -ForegroundColor Cyan
+foreach ($none in @('', '   ', 'VUL-IN: board gid')) {
+    $s = Get-GoLiveAsanaTokenState -ProjectGid $none -Pat ''
+    Assert-True ($s.Ok -and $s.State -eq 'none') "no board ('$none') owes nothing, token or not"
+}
+$s = Get-GoLiveAsanaTokenState -ProjectGid '12345' -Pat 'secret-value-xyz'
+Assert-True ($s.Ok -and $s.State -eq 'present') 'a board and a token is present'
+Assert-True ($s.Message -notmatch 'secret-value-xyz') 'the present message never echoes the token'
+foreach ($blank in @('', '  ')) {
+    $s = Get-GoLiveAsanaTokenState -ProjectGid '12345' -Pat $blank
+    Assert-True (-not $s.Ok -and $s.State -eq 'missing') "a board and an empty token ('$blank') is missing"
+}
+Assert-True ($s.Message -match 'ASANA_PAT' -and $s.Message -match '#5344' -and $s.Message -match 'secrets-env-sessioncheck' -and $s.Message -match 'Bash tool') 'the missing message names ASANA_PAT, the secrets route and #5344'
+$prepSrc = [System.IO.File]::ReadAllText((Join-Path (Split-Path -Parent $Script) 'prepare-release.ps1'))
+Assert-True ($src -match 'Get-GoLiveAsanaTokenState') 'go-live checks the Asana token before the promotion'
+Assert-True ($src -match 'Get-AsanaProjectGid') 'go-live reads the Asana board seam'
+Assert-True ($prepSrc -match "-Name 'asana token'" -and $prepSrc -match 'BLOCKER: \$\(\$asanaState\.Message\)') 'prepare-release has an asana token step that is a BLOCKER'
+
 foreach ($f in @($LibPath, $Script)) {
     $bytes = [System.IO.File]::ReadAllBytes($f)
     Assert-True (-not ($bytes | Where-Object { $_ -gt 127 })) "$(Split-Path -Leaf $f) is pure ASCII"
 }
 
+Write-Host 'the app npm install (#5343)' -ForegroundColor Cyan
+$tmpApp = Join-Path ([System.IO.Path]::GetTempPath()) ("bwj-app-install-" + [guid]::NewGuid().ToString('N'))
+try {
+    New-Item -ItemType Directory -Path $tmpApp | Out-Null
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ($r.Ok -and $r.State -eq 'none') 'no package.json: nothing to install, ok'
+    Set-Content -LiteralPath (Join-Path $tmpApp 'package.json') -Value '{}'
+    Set-Content -LiteralPath (Join-Path $tmpApp 'package-lock.json') -Value '{}'
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ((-not $r.Ok) -and $r.State -eq 'missing') 'package.json and no node_modules: missing'
+    Assert-True ($r.Message -match 'npm ci' -and $r.Message -match 'extensions/' -and $r.Message -match '#5343') 'the message names npm ci, the app root and the issue'
+    $nm = Join-Path $tmpApp 'node_modules'
+    New-Item -ItemType Directory -Path $nm | Out-Null
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ((-not $r.Ok) -and $r.State -eq 'stale') 'a lock file and no node_modules record: stale'
+    $rec = Join-Path $nm '.package-lock.json'
+    Set-Content -LiteralPath $rec -Value '{}'
+    (Get-Item -LiteralPath (Join-Path $tmpApp 'package-lock.json')).LastWriteTimeUtc = [datetime]::UtcNow.AddHours(1)
+    (Get-Item -LiteralPath $rec).LastWriteTimeUtc = [datetime]::UtcNow
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ((-not $r.Ok) -and $r.State -eq 'stale') 'the record older than the lock file: stale'
+    (Get-Item -LiteralPath $rec).LastWriteTimeUtc = [datetime]::UtcNow.AddHours(2)
+    $r = Get-GoLiveAppInstallState -AppDir $tmpApp -AppRoot 'extensions'
+    Assert-True ($r.Ok -and $r.State -eq 'ok') 'the record newer than the lock file: ok'
+} finally {
+    if (Test-Path -LiteralPath $tmpApp) { Remove-Item -LiteralPath $tmpApp -Recurse -Force }
+}
+$goSrc = Get-Content -LiteralPath $Script -Raw
+Assert-True ($goSrc -match 'Get-GoLiveAppInstallState') 'go-live.ps1 checks the app install before the promotion'
+$prSrc = Get-Content -LiteralPath (Join-Path $Ext 'scripts\task\prepare-release.ps1') -Raw
+Assert-True ($prSrc -match "'app dependencies'" -and $prSrc -match 'BLOCKER:') 'prepare-release.ps1 reports a missing install as a BLOCKER'
 Write-Host ''
 Write-Host "Result: $script:pass pass, $script:fail fail." -ForegroundColor $(if ($script:fail -eq 0) { 'Green' } else { 'Red' })
 if ($script:fail -gt 0) { exit 1 }

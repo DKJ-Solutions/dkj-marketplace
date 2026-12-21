@@ -64,6 +64,10 @@ close-out relays that line**, the way the cut's close-out leads with the same li
 Fix it with `CLOUDFLARE_API_TOKEN` in the environment or `! npx wrangler login`; a wrangler login expires, so
 the cut checks it again on the day.
 
+**A missing `ASANA_PAT` is a blocker too** (#5344): where the repo answers `Get-AsanaProjectGid`, the summary adds an
+`asana token` `BLOCKER`, because `notify-live -Post` refuses without it at the end of release day, after the release
+is live. Set it in the cloud secrets file and start the scripts from the Bash tool.
+
 
 ## The parameters
 
@@ -106,6 +110,7 @@ the cut checks it again on the day.
 `extensions`), step 4 lists the range's files under it, which no theme push or promotion carries, and the
 runbook gains a step **2b** with `shopify app deploy --path <folder> --allow-updates`, for a person to run. It is printed
 and never run, like the push, and `live-preflight` prints it again on the day. Unanswered, nothing changes.
+When the app's files changed, the report also checks the app's npm install; a missing or stale one is a `BLOCKER`, because `go-live` refuses it before the promotion (#5343).
 
 ## The Git-connected mode (#2998, #3012)
 

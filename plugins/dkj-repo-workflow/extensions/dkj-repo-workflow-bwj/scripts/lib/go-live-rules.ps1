@@ -73,6 +73,32 @@ function Get-GoLiveAppDecision {
     return [pscustomobject]@{ Ok = $true; Mode = 'hold'; Message = "the app deploy is skipped: its files are written as 'hold' in the live-push record, so the cut and notify-live treat them as not live." }
 }
 
+function Get-GoLiveAsanaTokenState {
+    <#
+        Whether notify-live -Post will have the token it needs (#5344). notify-live is step 8, AFTER the release
+        is live and cut, and it refuses without ASANA_PAT -- so a missing token surfaced only when the tasks
+        were already owed their message. Checked before the promotion instead. Returns { Ok; State; Message }.
+
+          no board (ProjectGid empty or VUL-IN)   none     -- notify-live owes nothing, Ok;
+          a board, a non-empty Pat                present  -- Ok;
+          a board, an empty or blank Pat          missing  -- not Ok.
+
+        PRESENCE ONLY: validity is Asana's to judge, and the value is never put in a message.
+    #>
+    param(
+        [AllowEmptyString()][string]$ProjectGid = '',
+        [AllowEmptyString()][string]$Pat = ''
+    )
+    $gid = ([string]$ProjectGid).Trim()
+    if (-not $gid -or $gid -match 'VUL-IN') {
+        return [pscustomobject]@{ Ok = $true; State = 'none'; Message = 'this repo answers no Asana board (Get-AsanaProjectGid), so notify-live owes no message.' }
+    }
+    if (-not ([string]$Pat).Trim()) {
+        return [pscustomobject]@{ Ok = $false; State = 'missing'; Message = 'ASANA_PAT is not set, and notify-live -Post refuses at the end of release day without it. Set ASANA_PAT in the cloud secrets file (DKJ_SECRETS_FILE or %OneDrive%\.dkj\secrets.env), which secrets-env-sessioncheck loads at session start, and start the scripts from the Bash tool so they inherit it (#5344).' }
+    }
+    return [pscustomobject]@{ Ok = $true; State = 'present'; Message = 'ASANA_PAT is set, so notify-live -Post can tell the tasks.' }
+}
+
 function Get-GoLiveRequiredContexts {
     <#
         The status-check contexts the deploy branch requires, from 'gh api repos/{owner}/{repo}/rules/branches/<b>'
@@ -394,4 +420,43 @@ function Format-GoLiveResumeLine {
     if ($RecordPath -and $RecordPath -notmatch '[\x00-\x1F\x7F]') { $parts += "-LivePushRecord '$($RecordPath -replace "'", "''")'" }
     if ($AppSwitch -in @('-AppDeploy', '-SkipAppDeploy')) { $parts += $AppSwitch }
     return ($parts -join ' ')
+}
+
+function Get-GoLiveAppInstallState {
+    <#
+        Is the app's npm install in place before the app deploy runs (#5343)? A store whose app sits under
+        Get-ShopifyAppRoot builds it with 'shopify app deploy', which needs the app's node_modules. Without
+        them it does not say so: it fails with "Type reference ... could not be found / wrong
+        @shopify/ui-extensions version", and on go-live that happened at step 6, AFTER the promotion merged
+        and the theme was already live. So the install is judged BEFORE the promotion, from the files alone:
+        no package.json = nothing to install ('none'); no node_modules = 'missing'; a package-lock.json newer
+        than node_modules\.package-lock.json (npm 7+'s record of its last install), or that record absent,
+        = 'stale'; otherwise 'ok'. It never runs npm: installing on release day is a person's act.
+        -AppRoot is the relative root, for the message only.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$AppDir,
+        [string]$AppRoot = ''
+    )
+    $shown = if ($AppRoot) { $AppRoot } else { $AppDir }
+    $fix = "Run 'npm ci' in '$shown/' on the machine that runs the day. (shopify app deploy's 'wrong @shopify/ui-extensions version' error is what a missing install produces, #5343.)"
+    $pkg = Join-Path $AppDir 'package.json'
+    if (-not (Test-Path -LiteralPath $pkg -PathType Leaf)) {
+        return [pscustomobject]@{ Ok = $true; State = 'none'; Message = "No package.json in '$shown/', so there is no npm install to check." }
+    }
+    $modules = Join-Path $AppDir 'node_modules'
+    if (-not (Test-Path -LiteralPath $modules -PathType Container)) {
+        return [pscustomobject]@{ Ok = $false; State = 'missing'; Message = "The app's dependencies are not installed: '$shown/node_modules' does not exist. $fix" }
+    }
+    $lock = Join-Path $AppDir 'package-lock.json'
+    if (Test-Path -LiteralPath $lock -PathType Leaf) {
+        $installed = Join-Path $modules '.package-lock.json'
+        if (-not (Test-Path -LiteralPath $installed -PathType Leaf)) {
+            return [pscustomobject]@{ Ok = $false; State = 'stale'; Message = "The app's install is not recorded: '$shown/node_modules/.package-lock.json' does not exist, so the install cannot be shown to match package-lock.json. $fix" }
+        }
+        if ((Get-Item -LiteralPath $installed).LastWriteTimeUtc -lt (Get-Item -LiteralPath $lock).LastWriteTimeUtc) {
+            return [pscustomobject]@{ Ok = $false; State = 'stale'; Message = "The app's install is older than its lock file: '$shown/package-lock.json' changed after the last install into node_modules. $fix" }
+        }
+    }
+    return [pscustomobject]@{ Ok = $true; State = 'ok'; Message = "The app's dependencies in '$shown/' are installed." }
 }

@@ -118,6 +118,8 @@ $ReleaseDayArg = $ReleaseDay; $PatternArg = @($ObligationPattern); $OutFileArg =
 # The Shopify CLI wrapper, for the theme count (#4157); a registered mirror (shopify-cli-lib-bwj).
 . (Join-Path $PSScriptRoot '..\lib\shopify-cli-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\native-command-lib.ps1')
+# The app's npm-install check (#5343); its names are all Get-/Test-GoLive*, none bound by the libs above.
+. (Join-Path $PSScriptRoot '..\lib\go-live-rules.ps1')
 
 $repoRoot = Resolve-BwjRepoRoot -Override $RootArg
 # gh resolves its repo from the CURRENT directory, so a run started elsewhere -- or through -RootOverride
@@ -380,6 +382,11 @@ if (-not $sinceTag) {
                 Add-Step -Name 'app deploy' -State 'attention' -Detail "Get-ShopifyAppRoot answers '$(ConvertTo-ConsoleStrippedText -Text $appRoot)', which is not a relative path of letters, digits, '.', '_', '/' and '-' without a '..' segment, so no app deploy can be printed. live-preflight refuses it on the day."
             } elseif ($appFiles.Count -gt 0) {
                 Add-Step -Name 'app deploy' -State 'ready' -Detail "$($appFiles.Count) file(s) under '$appRoot/' changed -- no theme push carries them, so the runbook prints the app deploy for a person to run."
+                # go-live refuses a missing or stale npm install BEFORE the promotion (#5343), so it is found days ahead.
+                $install = Get-GoLiveAppInstallState -AppDir (Join-Path $repoRoot $appRoot) -AppRoot $appRoot
+                if (-not $install.Ok) {
+                    Add-Step -Name 'app dependencies' -State 'attention' -Detail "BLOCKER: $($install.Message) go-live refuses before the promotion until it is fixed on the machine that runs the day."
+                }
             } else {
                 Add-Step -Name 'app deploy' -State 'ready' -Detail "nothing under '$appRoot/' changed, so there is no app deploy to make."
             }
@@ -567,6 +574,15 @@ if (@($ExecutionContext.InvokeCommand.GetCommands('Get-BwjPagesConfig', 'Functio
             Add-Step -Name 'release-notes page' -State 'attention' -Detail "publish-page -Kind notes -CheckAuth refused (exit $($chk.Code)) -- no path token for the notes page, so no link could be derived. Run it to see the way back; it writes nothing."
         }
     }
+}
+
+# THE ASANA TOKEN notify-live NEEDS AT STEP 8 (#5344): it refuses only after the release is live and cut, so the
+# day's blocker is named here, days ahead. Presence only; the value is never printed.
+$asanaState = Get-GoLiveAsanaTokenState -ProjectGid ([string](Get-Seam 'Get-AsanaProjectGid')) -Pat $env:ASANA_PAT
+if ($asanaState.State -eq 'present') {
+    Add-Step -Name 'asana token' -State 'ready' -Detail $asanaState.Message
+} elseif ($asanaState.State -eq 'missing') {
+    Add-Step -Name 'asana token' -State 'attention' -Detail "BLOCKER: $($asanaState.Message)"
 }
 
 # THE STORE'S THEME COUNT, SO THE RUNBOOK PUTS THE SWEEP WHERE IT CAN STILL HELP (#4157). At or near
