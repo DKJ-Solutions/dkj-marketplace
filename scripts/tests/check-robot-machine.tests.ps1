@@ -39,11 +39,12 @@ function New-Facts {
         AsanaMcp         = 'asana'
         IsWindows        = $true
         StandbyAcSeconds = 0
+        Checkouts        = @([ordered]@{ Path = 'C:\robot\store-a'; IsRepo = $true; Branch = 'main'; Trunk = 'main'; Dirty = 0; MissingPlugins = @() })
     }
     foreach ($k in $Override.Keys) { $facts[$k] = $Override[$k] }
     $path = Join-Path ([System.IO.Path]::GetTempPath()) ("robot-facts-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 6) + '.json')
     $script:files += $path
-    [System.IO.File]::WriteAllText($path, ($facts | ConvertTo-Json), $Utf8)
+    [System.IO.File]::WriteAllText($path, ($facts | ConvertTo-Json -Depth 5), $Utf8)
     return $path
 }
 
@@ -58,7 +59,7 @@ try {
     $r = Invoke-Check @('-FactsFile', (New-Facts))
     Assert-True ($r.Exit -eq 0) 'exits 0'
     Assert-True ($r.Text -notmatch '\[ERROR\]|\[INFO\]') 'prints no error and no info signal'
-    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 8) 'prints one [OK] per requirement (eight)'
+    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 9) 'prints one [OK] per requirement (nine)'
     Assert-True ($r.Text -match "gh: signed in as 'robot-account'") 'names the GitHub account the robot works under'
 
     Write-Host 'Case 2: no API key is an error, and the message points away from a subscription'
@@ -133,6 +134,55 @@ try {
         [System.IO.File]::WriteAllText((Join-Path $cfg '.claude.json'), '{ not json', $Utf8)
         $r = Invoke-Check
         Assert-True ($r.Text -match '\[ERROR\] asana-mcp:' -and $r.Text -match 'Summary: ') 'an unreadable file is a miss, not a crash'
+    }
+    finally {
+        if ($null -eq $savedCfg) { Remove-Item -LiteralPath Env:\CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
+        else { $env:CLAUDE_CONFIG_DIR = $savedCfg }
+    }
+
+    Write-Host 'Case 8: each store repo checkout is judged on its own (#5171)'
+    $ok = [ordered]@{ Path = 'C:\robot\store-a'; IsRepo = $true; Branch = 'main'; Trunk = 'main'; Dirty = 0; MissingPlugins = @() }
+    $r = Invoke-Check @('-FactsFile', (New-Facts @{ Checkouts = @() }))
+    Assert-True ($r.Exit -eq 1 -and $r.Text -match '\[ERROR\] checkout: no store repo checkout found') 'no checkout at all is an error'
+    foreach ($case in @(
+            @{ Name = 'not a repo';   Bad = @{ IsRepo = $false };                 Says = 'not a git checkout' },
+            @{ Name = 'off trunk';    Bad = @{ Branch = 'feat/x' };               Says = "on 'feat/x', not on its trunk 'main'" },
+            @{ Name = 'detached';     Bad = @{ Branch = '' };                     Says = 'on a detached HEAD' },
+            @{ Name = 'dirty';        Bad = @{ Dirty = 2 };                       Says = '2 uncommitted or untracked file' },
+            @{ Name = 'unread';       Bad = @{ Dirty = -1 };                      Says = 'status could not be read' },
+            @{ Name = 'plugins';      Bad = @{ MissingPlugins = @('dkj-repo-workflow-bwj') }; Says = 'not installed for this path: dkj-repo-workflow-bwj' })) {
+        $bad = [ordered]@{ Path = 'C:\robot\store-b' }
+        foreach ($k in @('IsRepo', 'Branch', 'Trunk', 'Dirty', 'MissingPlugins')) { $bad[$k] = if ($case.Bad.Contains($k)) { $case.Bad[$k] } else { $ok[$k] } }
+        $r = Invoke-Check @('-FactsFile', (New-Facts @{ Checkouts = @($ok, $bad) }))
+        Assert-True ($r.Exit -eq 1 -and ([regex]::Matches($r.Text, '\[ERROR\]')).Count -eq 1) "$($case.Name): one error, exit 1"
+        Assert-True ($r.Text -match ('\[ERROR\] checkout: C:\\robot\\store-b -- [^\n]*' + [regex]::Escape($case.Says))) "$($case.Name): names the checkout and the reason"
+        Assert-True ($r.Text -match '\[OK\]\s+checkout: C:\\robot\\store-a is clean') "$($case.Name): the good checkout still passes"
+    }
+
+    Write-Host 'Case 9: the real checkout reads, against a git repo of their own'
+    $repo = Join-Path ([System.IO.Path]::GetTempPath()) ("robot-repo-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 6))
+    $cfg2 = Join-Path ([System.IO.Path]::GetTempPath()) ("robot-config2-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 6))
+    $script:files += @($repo, $cfg2)
+    New-Item -ItemType Directory -Path $repo, (Join-Path $cfg2 'plugins') -Force | Out-Null
+    & git -C $repo init -q -b main 2>$null
+    & git -C $repo -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m init 2>$null
+    $savedCfg = $env:CLAUDE_CONFIG_DIR
+    $env:CLAUDE_CONFIG_DIR = $cfg2
+    try {
+        $r = Invoke-Check @('-Checkout', $repo)
+        Assert-True ($r.Text -match '\[ERROR\] checkout: [^\n]*not installed for this path: dkj-repo-workflow, dkj-repo-workflow-bwj') 'a clean checkout with no install record names both plugins'
+        Assert-True ($r.Text -notmatch 'not on its trunk|uncommitted') 'a clean checkout on main is clean and on its trunk'
+
+        $esc = $repo -replace '\\', '\\'
+        $records = "[{""scope"":""project"",""projectPath"":""$esc"",""installPath"":""C:\\y""}]"
+        [System.IO.File]::WriteAllText((Join-Path $cfg2 'plugins\installed_plugins.json'), "{""version"":2,""plugins"":{""dkj-repo-workflow@dkj-marketplace"":$records,""dkj-repo-workflow-bwj@dkj-marketplace"":$records}}", $Utf8)
+        $r = Invoke-Check
+        Assert-True ($r.Text -match ('\[OK\]\s+checkout: ' + [regex]::Escape($repo) + ' is clean, on its trunk ''main''')) 'without -Checkout the record''s project path is found and passes'
+
+        [System.IO.File]::WriteAllText((Join-Path $repo 'stray.txt'), 'x', $Utf8)
+        & git -C $repo checkout -q -b feat/x 2>$null
+        $r = Invoke-Check
+        Assert-True ($r.Text -match "on 'feat/x', not on its trunk 'main'; it has 1 uncommitted or untracked file") 'a branch and an untracked file are both named'
     }
     finally {
         if ($null -eq $savedCfg) { Remove-Item -LiteralPath Env:\CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }

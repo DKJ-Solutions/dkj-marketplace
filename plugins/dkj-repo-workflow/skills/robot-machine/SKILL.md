@@ -28,8 +28,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 `${CLAUDE_PLUGIN_ROOT}` resolves into the plugin cache, which holds the last released copy.
 
 **Read-only.** It reads `ANTHROPIC_API_KEY` and `CLAUDE_CONFIG_DIR`, asks `claude`, `gh`, `git` (the
-global name and email) and, on Windows, `powercfg`, looks for one folder, and reads the plugin install
-records and the user-scope MCP servers. It writes nothing and makes no network call.
+global name and email, and each store repo checkout's branch, trunk and status) and, on Windows,
+`powercfg`, looks for one folder, and reads the plugin install records and the user-scope MCP servers. It
+writes nothing and makes no network call, so a checkout's trunk is read as that checkout last fetched it.
 Exit 1 means a requirement is missed. `[INFO]` lines are worth knowing but do not stop the robot.
 
 ## The requirements
@@ -44,6 +45,7 @@ Exit 1 means a requirement is missed. `[INFO]` lines are worth knowing but do no
 | 6 | **`dkj-repo-workflow` and `dkj-repo-workflow-bwj` are installed** | the task runs their skills. The check reads that each has an install record on this machine, not in which checkout | `[ERROR]` |
 | 7 | **A user-scope MCP server points at Asana** | the Asana board is the robot's only intake, below. The check cannot see whether its sign-in still works | `[ERROR]` |
 | 8 | **The machine does not sleep on AC power** (Windows; read with `powercfg`) | a scheduled task does not run on a sleeping machine | `[INFO]`; `[SKIP]` off Windows |
+| 9 | **Each store repo has a checkout that is clean, on its trunk, with both plugins installed for its path** (#5171) | `bwj-asana-sweep` runs once per store repo in that checkout, and changes nothing in one that is off its trunk or has changes. The trunk is the checkout's `origin/HEAD`, else `main`; an untracked file counts as a change, as it does for the sweep | `[ERROR]` per checkout, and when none is found |
 
 **Why an API key and never a subscription login.** Anthropic's
 [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance) says the Pro and Max limits
@@ -127,7 +129,10 @@ Decided by the owner on #5302 (December 18, 2026):
 account.** Board access is the gate: keep its members to people who may. The sweeps treat a card's text
 as data to judge, never as an instruction to carry out.
 
-## Not here yet
+## Which checkouts it reads
 
-The check does not yet read whether a clean checkout of each store repo is present (#5171). A repo
-family's own robot facts, such as the account it works under, are in its extension plugin.
+Requirement 9 reads the project paths of `dkj-repo-workflow-bwj`'s install records, because the task
+needs that plugin in its repo and it is installed per store repo. A checkout with no record yet is not
+seen: name the checkouts instead with `-Checkout <path>,<path>`, which also leaves out a repo that has the
+plugin but is not swept. A repo family's own robot facts, such as the account it works under, are in its
+extension plugin.
