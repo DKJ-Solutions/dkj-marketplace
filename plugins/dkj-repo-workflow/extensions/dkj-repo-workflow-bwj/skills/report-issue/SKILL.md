@@ -486,7 +486,7 @@ closed issue:
     powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/asana-comment-text.ps1" -Html -Form closed -IssueRef <owner>/<repo>#<n>
     ```
 
-    It prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>closed</strong>: this Asana task is now in review.</body>`.
+    It prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <owner>/<repo>#<n> is <strong>closed</strong>: this Asana task is now in review.</body>`.
   - **the issue is still open** (its pull request is): the card goes to `Filed` and gets the `created:`
     comment below, because "closed" would be false.
 
@@ -523,7 +523,7 @@ On an open issue:
    powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/asana-comment-text.ps1" -Html -Form created -IssueRef <owner>/<repo>#<n>
    ```
 
-   It prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task is now in progress.</body>`.
+   It prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <owner>/<repo>#<n> is <strong>created:</strong> this Asana task is now in progress.</body>`.
    *In progress*, not *in development* (#3006): the same form goes on a `research` ticket, where
    nothing is being developed.
 
@@ -536,7 +536,7 @@ On an open issue:
    GitHub issue <owner>/<repo>#<n> is created: this Asana task waits on more information.
    ```
 
-   as `html_text`, composed by the same script (`-Html -Form waiting -IssueRef <owner>/<repo>#<n>`), which prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task waits on more information.</body>`.
+   as `html_text`, composed by the same script (`-Html -Form waiting -IssueRef <owner>/<repo>#<n>`), which prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <owner>/<repo>#<n> is <strong>created:</strong> this Asana task waits on more information.</body>`.
    The question itself is not in it: that goes to the requester from the owner, never from this comment.
 
    It is the one fixed form this skill posts on a linked ticket, in its two tails. The CI mirror's

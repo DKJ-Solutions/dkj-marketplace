@@ -283,8 +283,10 @@ function Get-LiveMessageNoticeLine {
 function New-LiveMessageHtml {
     <#
         Pure: the live message as Asana html_text -- the closed message's form (New-ClosedMessageHtml):
-        the issue name as a link, only the state word in <strong>, every other character XML-escaped,
-        because a malformed body is answered 400 and the requester is told nothing. Only <body>, <a> and <strong>, all on Asana's allow-list for a story.
+        the issue name as PLAIN TEXT, no link (#5379: the colleagues on the Asana board cannot open
+        github.com), only the state word in <strong>, every other character XML-escaped, because a
+        malformed body is answered 400 and the requester is told nothing. Only <body> and <strong>,
+        both on Asana's allow-list for a story.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$IssueRef,
@@ -293,11 +295,10 @@ function New-LiveMessageHtml {
         [ValidateSet('nl', 'en')][string]$Language = 'nl'
     )
     if ($IssueRef -notmatch '\A([A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+)#(\d+)\z') { throw "New-LiveMessageHtml: '$IssueRef' is not owner/repo#<n>." }
-    $url = "https://github.com/$($Matches[1])/issues/$($Matches[2])"
     $esc = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $t   = Get-GoLiveBlockText -Language $Language
     $tail = Get-LiveMessageTail -Version $Version -LiveSince $LiveSince
-    $html = "<body>$(& $esc $t.Header)`n`nGitHub issue <a href=`"$(& $esc $url)`">$(& $esc $IssueRef)</a> is now <strong>live</strong>$(& $esc $tail)" +
+    $html = "<body>$(& $esc $t.Header)`n`nGitHub issue $(& $esc $IssueRef) is now <strong>live</strong>$(& $esc $tail)" +
         "`n`n$(& $esc (Get-LiveMessageNoticeLine))</body>"
     return $html
 }

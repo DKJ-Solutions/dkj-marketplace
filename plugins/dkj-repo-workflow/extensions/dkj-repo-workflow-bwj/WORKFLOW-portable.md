@@ -896,7 +896,8 @@ September 18, 2026), carried here on inbound #2352 once the consumer page holdin
 the block's position and the issue.
 
 1. **The first line says where the message comes from.** The block opens with the automation's header
-   -- *"— Claude Code automation 🤖"* -- and its closed line names the issue as a link, so a reader knows
+   -- *"— Claude Code automation 🤖"* -- and its closed line names the issue (a link on GitHub, plain text `owner/repo#n` on the Asana task,
+   where colleagues cannot open github.com, #5379), so a reader knows
    from line one that there is an issue behind it, rather than finding out at the foot after reading
    it as hand-written.
 2. **The requester judges the result themselves, and their answer closes the TASK.** Not the gates, not

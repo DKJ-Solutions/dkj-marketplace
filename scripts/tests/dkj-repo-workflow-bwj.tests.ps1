@@ -1414,9 +1414,10 @@ Assert-True $nlLines.Contains('the review already took place on the preview') 'a
 Assert-True (-not $nlLines.Contains('review can start')) 'and never that the review starts at live (#3492)'
 Assert-True (-not ($nlLines.Contains('WAT WE VAN JE VRAGEN') -or $nlLines.Contains('vink deze taak af'))) 'the block''s ask is not asked a second time (#3492)'
 $nlHtml = New-LiveMessageHtml -IssueRef 'o/r#5' -Version '1.3.0' -Language 'en'
-Assert-True $nlHtml.Contains('<a href="https://github.com/o/r/issues/5">o/r#5</a> is now <strong>live</strong>, as version v1.3.0') 'html: the issue as a link, the state word in <strong>, a bare version gets its v'
+Assert-True $nlHtml.Contains('GitHub issue o/r#5 is now <strong>live</strong>, as version v1.3.0') 'html: the issue as plain text, the state word in <strong>, a bare version gets its v'
+Assert-True (-not ($nlHtml.Contains('github.com') -or $nlHtml.Contains('<a '))) 'html: no link, colleagues cannot open github.com (#5379)'
 Assert-True ($nlHtml.StartsWith('<body>') -and $nlHtml.EndsWith('</body>') -and $nlHtml.Contains('the review already took place on the preview') -and -not $nlHtml.Contains('WHAT WE ASK OF YOU')) 'html: one body, the notice and no second ask (#3492)'
-Assert-True ($nlHtml -notmatch '<(?!/?(body|a|strong)\b)') 'html: only <body>, <a> and <strong>'
+Assert-True ($nlHtml -notmatch '<(?!/?(body|strong)\b)') 'html: only <body> and <strong>'
 Assert-Throws { New-LiveMessageHtml -IssueRef 'o/r#5"><x' -Version 'v1' } 'html: a ref that is not owner/repo#<n> is refused'
 Assert-Throws { Format-LiveMessageIssueComment -Version 'v1.0.0' -Gid '12/../x' } 'the issue comment refuses a non-numeric GID'
 
@@ -1569,13 +1570,13 @@ foreach ($rbArgs in @(@{ Robot = 'started'; Html = $true }, @{ Robot = 'started'
 
 # THE FIXED FORMS ARE COMPOSED FROM DATA (#5363): no attribute quote crosses a command line.
 $ifU = 'https://github.com/o/r/issues/1'
-Assert-Equal "GitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>created:</strong> this Asana task is now in progress." (Get-AsanaIssueFormBody -Form created -IssueRef 'o/r#1' -Html) 'the created form, html'
-Assert-Equal "GitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>created:</strong> this Asana task waits on more information." (Get-AsanaIssueFormBody -Form waiting -IssueRef 'o/r#1' -Html) 'the waiting form, html'
-Assert-Equal "GitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>closed</strong>: this Asana task is now in review." (Get-AsanaIssueFormBody -Form closed -IssueRef 'o/r#1' -Html) 'the closed form, html'
+Assert-Equal "GitHub issue o/r#1 is <strong>created:</strong> this Asana task is now in progress." (Get-AsanaIssueFormBody -Form created -IssueRef 'o/r#1' -Html) 'the created form, html'
+Assert-Equal "GitHub issue o/r#1 is <strong>created:</strong> this Asana task waits on more information." (Get-AsanaIssueFormBody -Form waiting -IssueRef 'o/r#1' -Html) 'the waiting form, html'
+Assert-Equal "GitHub issue o/r#1 is <strong>closed</strong>: this Asana task is now in review." (Get-AsanaIssueFormBody -Form closed -IssueRef 'o/r#1' -Html) 'the closed form, html'
 Assert-Equal 'GitHub issue o/r#1 is created: this Asana task is now in progress.' (Get-AsanaIssueFormBody -Form created -IssueRef 'o/r#1') 'the created form, plain'
 Assert-Equal 'GitHub issue o/r#1 is created: this Asana task waits on more information.' (Get-AsanaIssueFormBody -Form waiting -IssueRef 'o/r#1') 'the waiting form, plain'
 Assert-Equal 'GitHub issue o/r#1 is closed: this Asana task is now in review.' (Get-AsanaIssueFormBody -Form closed -IssueRef 'o/r#1') 'the closed form, plain'
-Assert-Equal "<body>$ahBase by dev-a, dev-b`n`nGitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>closed</strong>: this Asana task is now in review.</body>" ((& $ahScript -Html -Form closed -IssueRef 'o/r#1' -Assignees 'dev-a', 'dev-b') -join "`n") 'asana-comment-text -Html -Form prints the whole comment, assignees included'
+Assert-Equal "<body>$ahBase by dev-a, dev-b`n`nGitHub issue o/r#1 is <strong>closed</strong>: this Asana task is now in review.</body>" ((& $ahScript -Html -Form closed -IssueRef 'o/r#1' -Assignees 'dev-a', 'dev-b') -join "`n") 'asana-comment-text -Html -Form prints the whole comment, assignees included'
 Assert-Equal "$ahBase`n`nGitHub issue o/r#1 is created: this Asana task is now in progress." ((& $ahScript -Form created -IssueRef 'o/r#1') -join "`n") 'asana-comment-text -Form without -Html prints plain text'
 foreach ($ifArgs in @(
         @{ Form = 'created' },
@@ -1588,9 +1589,15 @@ foreach ($ifArgs in @(
     $ifThrew = $false; try { & $ahScript @ifArgs | Out-Null } catch { $ifThrew = $true }
     Assert-True $ifThrew "asana-comment-text refuses $(($ifArgs.Keys | Sort-Object) -join ',') for a form"
 }
-# THE REGRESSION: through a NATIVE powershell.exe, as the SKILL runs it, the href keeps its quotes.
+# THE REGRESSION: through a NATIVE powershell.exe, as the SKILL runs it, the html arrives intact. Since #5379 it carries no href at all: the ref is plain text and no quote crosses the command line.
 $ifNative = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $ahScript -Html -Form created -IssueRef 'o/r#1' 2>&1) -join "`n"
-Assert-True ($ifNative.Contains("href=`"$ifU`"")) 'asana-comment-text -Form keeps the quotes around href through a native powershell.exe call (#5363)'
+Assert-True ($ifNative.Contains('GitHub issue o/r#1 is <strong>created:</strong> this Asana task is now in progress.</body>')) 'asana-comment-text -Form composes the plain-text html through a native powershell.exe call (#5363, #5379)'
+# #5379: no link at all in any html form -- colleagues on the Asana board cannot open github.com.
+foreach ($ifForm in @('created', 'waiting', 'closed')) {
+    $ifH = Get-AsanaIssueFormBody -Form $ifForm -IssueRef 'o/r#1' -Html
+    Assert-True (-not $ifH.Contains('github.com') -and -not $ifH.Contains('<a ') -and -not $ifH.Contains('href')) "the $ifForm html form carries no link and no github.com (#5379)"
+}
+Assert-True (-not $ifNative.Contains('github.com') -and -not $ifNative.Contains('<a ')) 'and neither does the native call (#5379)'
 
 # WHEN IT POSTS: a close as completed (or with no reason) on an issue linking exactly one task.
 Assert-True (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Post 'a close as completed with a linked task posts'
@@ -1636,7 +1643,7 @@ $cmWdXml = New-Object System.Xml.XmlDocument
 $cmWdXml.PreserveWhitespace = $true
 $cmWdXml.LoadXml($cmWdHtml)
 Assert-True ($cmWdXml.DocumentElement.InnerText -ceq (New-WithdrawnMessage -IssueRef 'BWJ-Development/smartwatchbanden#1875')) 'the withdrawn message is well-formed XML and reads as its plain form'
-Assert-True ($cmWdHtml.Contains('<a href="https://github.com/BWJ-Development/smartwatchbanden/issues/1875">BWJ-Development/smartwatchbanden#1875</a> is <strong>closed as not planned</strong>: no development work')) 'the issue is the link'
+Assert-True ($cmWdHtml.Contains('BWJ-Development/smartwatchbanden#1875 is <strong>closed as not planned</strong>: no development work')) 'the issue is plain text, no link (#5379)'
 Assert-Equal 'closed as not planned' ([regex]::Match($cmWdHtml, '<strong>(.*?)</strong>').Groups[1].Value) 'and only the state words are bold'
 Assert-True ($cmWdHtml -notmatch 'in progress|in review|see the issue') 'and it never says in progress or in review, nor points at the issue for why'
 Assert-True (-not (Get-ClosedMessageDecision -StateReason 'duplicate' -IssueBody $cmSamples[0]).Post) 'and neither does a close as a duplicate'
@@ -1688,7 +1695,7 @@ $cmHoldXml = New-Object System.Xml.XmlDocument
 $cmHoldXml.PreserveWhitespace = $true
 $cmHoldXml.LoadXml($cmHoldHtml)
 Assert-True ($cmHoldXml.DocumentElement.InnerText -ceq (New-OnHoldMessage -IssueRef 'BWJ-Development/smartwatchbanden#882')) 'the on-hold message is well-formed XML and reads as the plain on-hold message'
-Assert-True ($cmHoldHtml.Contains("<a href=`"https://github.com/BWJ-Development/smartwatchbanden/issues/882`">BWJ-Development/smartwatchbanden#882</a> is <strong>closed</strong>: this Asana task has been cancelled, because there is not enough information to start development.`nOnce the questions above are answered, the issue will be reopened and the work picks up again.</body>")) 'the cancelled intro, then the requester''s fixed ask (#2909, #3069): the issue as a link, only the state word in bold'
+Assert-True ($cmHoldHtml.Contains("BWJ-Development/smartwatchbanden#882 is <strong>closed</strong>: this Asana task has been cancelled, because there is not enough information to start development.`nOnce the questions above are answered, the issue will be reopened and the work picks up again.</body>")) 'the cancelled intro, then the requester''s fixed ask (#2909, #3069): the issue as a link, only the state word in bold'
 Assert-True ($cmHoldHtml.StartsWith("<body>$(Get-ClosedMessageHeader)")) 'under the same header as the closed message'
 Assert-True ($cmHoldHtml -notmatch 'in review|reopened anytime') 'and never ''in review'' or the reopen line, which a waiting requester reads as finished (#3069)'
 Assert-True (-not $cmHold.Parked) 'awaiting-info-client is the info form, not the parked one'
@@ -1725,7 +1732,7 @@ $cmReopenXml = New-Object System.Xml.XmlDocument
 $cmReopenXml.PreserveWhitespace = $true
 $cmReopenXml.LoadXml($cmReopen)
 Assert-True ($cmReopenXml.DocumentElement.InnerText -ceq (New-ReopenedMessage -IssueRef 'BWJ-Development/smartwatchbanden#393')) 'the reopened message is well-formed XML and reads as the plain reopened message'
-Assert-True ($cmReopen.Contains('<a href="https://github.com/BWJ-Development/smartwatchbanden/issues/393">BWJ-Development/smartwatchbanden#393</a> is <strong>reopened:</strong> this Asana task is now back in development.')) 'in the requester''s fixed form (#2656): the issue as a link, only the state word in bold (#2909)'
+Assert-True ($cmReopen.Contains('BWJ-Development/smartwatchbanden#393 is <strong>reopened:</strong> this Asana task is now back in development.')) 'in the requester''s fixed form (#2656): the issue as a link, only the state word in bold (#2909)'
 Assert-True ($cmReopen.StartsWith("<body>$(Get-ClosedMessageHeader)")) 'under the same header as the closed message'
 
 # WHAT IT POSTS: the header, the closed line, and the block's sections under it.
@@ -1738,7 +1745,7 @@ Assert-Equal $cmSections (Select-SessionPasteBlockSections -Bodies @($goLiveBloc
 $cmHtml = New-ClosedMessageHtml -IssueRef 'BWJ-Development/smartwatchbanden#500' -BlockSections $cmSections
 $cmXml  = [xml]$cmHtml
 Assert-True ($cmXml.body.InnerText.StartsWith((New-ClosedMessage -IssueRef 'BWJ-Development/smartwatchbanden#500'))) 'the message is well-formed XML and opens with the plain closed message'
-Assert-True ($cmHtml.Contains('<a href="https://github.com/BWJ-Development/smartwatchbanden/issues/500">BWJ-Development/smartwatchbanden#500</a> is <strong>closed</strong>')) 'the issue name is a link and closed is bold -- the requester''s form'
+Assert-True ($cmHtml.Contains('BWJ-Development/smartwatchbanden#500 is <strong>closed</strong>')) 'the issue name is plain text (#5379) and closed is bold -- the requester''s form'
 Assert-True ($cmHtml.Contains('<strong>TE BEKIJKEN OP</strong>')) 'the headings arrive bold'
 Assert-True ($cmHtml.Contains("`n`n<strong>WAT ER NU ANDERS IS</strong>`n`n")) 'and the line breaks arrive as written'
 Assert-Equal '<a href="https://x.invalid/?a=1&amp;b=2">t</a> en <strong>vet</strong> &amp; meer' (ConvertTo-AsanaStoryHtml -Markdown '[t](https://x.invalid/?a=1&b=2) en **vet** & meer') 'Markdown links and bold convert, and everything else is escaped'
@@ -1755,7 +1762,7 @@ $cmResXml = New-Object System.Xml.XmlDocument
 $cmResXml.PreserveWhitespace = $true
 $cmResXml.LoadXml($cmRes)
 Assert-True ($cmResXml.DocumentElement.InnerText.StartsWith((New-ClosedMessage -IssueRef 'BWJ-Development/smartwatchbanden#943' -Research))) 'the research message is well-formed XML and opens with the plain research closed message'
-Assert-True ($cmRes.EndsWith("</a> is <strong>closed</strong>: this Asana task is now in review.`nNothing has changed. Read the outcome below.`n`n<strong>OUTCOME</strong>`n<ul><li>Een.</li><li>punt</li><li>Twee regels.</li></ul>`nIs anything still unclear? Leave a comment on this task. No more questions? Mark the task as complete.</body>")) 'in Maikel''s general form (#3017): only the state word bold, OUTCOME, the bullets as one list, and the closing ask -- naming no section where none was found'
+Assert-True ($cmRes.EndsWith("#943 is <strong>closed</strong>: this Asana task is now in review.`nNothing has changed. Read the outcome below.`n`n<strong>OUTCOME</strong>`n<ul><li>Een.</li><li>punt</li><li>Twee regels.</li></ul>`nIs anything still unclear? Leave a comment on this task. No more questions? Mark the task as complete.</body>")) 'in Maikel''s general form (#3017): only the state word bold, OUTCOME, the bullets as one list, and the closing ask -- naming no section where none was found'
 Assert-True ($cmRes -notmatch 'reopened anytime|follows|research purposes|ready for review|becomes visible') 'with no reopen invitation, no pending sentence, nothing of the #3004 or #3017 wording'
 $cmResDone = New-ClosedMessageHtml -IssueRef 'o/r#1' -BlockSections $cmResSections -Research -DoneSection '4. Done & dusted'
 Assert-True ($cmResDone.EndsWith("No more questions? Move the task to '4. Done &amp; dusted' and mark it as complete.</body>")) 'a found done section is named in the ask, escaped like any text'
@@ -1911,7 +1918,7 @@ Assert-True ($lkNotesReq.Body -match '"html_notes"' -and $lkNotesReq.Body -notma
 Assert-Throws { New-AsanaNotesRequest -Gid '55; x' -Html 'y' } 'a non-numeric GID never reaches a URL'
 # THE CREATED COMMENT: the fixed form, and found where it is already written.
 $lkComment = New-LinkedCommentHtml -IssueRef $lkRef
-Assert-Equal ("<body>$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))`n`nGitHub issue <a href=`"$lkUrl`">$lkRef</a> is <strong>created:</strong> this Asana task is now in progress.</body>") $lkComment 'the created comment is report-issue''s fixed form word for word, with no assignee'
+Assert-Equal ("<body>$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))`n`nGitHub issue $lkRef is <strong>created:</strong> this Asana task is now in progress.</body>") $lkComment 'the created comment is report-issue''s fixed form word for word, with no assignee'
 $lkXml = New-Object System.Xml.XmlDocument
 $lkXml.PreserveWhitespace = $true
 $lkXml.LoadXml($lkComment)
@@ -1919,13 +1926,20 @@ Assert-True ($lkXml.DocumentElement.Name -eq 'body') 'and well-formed XML under 
 Assert-True (Test-CreatedCommentPresent -Comments @('x', $lkComment) -IssueUrl $lkUrl) 'a comment with this issue''s URL and created: is found'
 # THE WAITING FORM (#5275): filed parked on its requester, the card stays in NeedsInfo, so the comment says it waits.
 $lkWaiting = New-LinkedCommentHtml -IssueRef $lkRef -Waiting
-Assert-Equal ("<body>$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))`n`nGitHub issue <a href=`"$lkUrl`">$lkRef</a> is <strong>created:</strong> this Asana task waits on more information.</body>") $lkWaiting 'the waiting form says the task waits, never that it is in progress'
+Assert-Equal ("<body>$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))`n`nGitHub issue $lkRef is <strong>created:</strong> this Asana task waits on more information.</body>") $lkWaiting 'the waiting form says the task waits, never that it is in progress'
 Assert-Equal $lkComment (New-LinkedCommentHtml -IssueRef $lkRef -Waiting:$false) 'without -Waiting the form is unchanged'
 Assert-True (Test-CreatedCommentPresent -Comments @($lkWaiting) -IssueUrl $lkUrl) 'the waiting form still counts as the created comment, so a re-run posts nothing twice'
 Assert-True (Test-CreatedCommentPresent -Comments @("by hand: $lkUrl created: yes") -IssueUrl $lkUrl) 'wherever it was written, by a session or an earlier run'
 Assert-True (-not (Test-CreatedCommentPresent -Comments @() -IssueUrl $lkUrl)) 'no comments, none found'
 Assert-True (-not (Test-CreatedCommentPresent -Comments @("see $lkUrl for details") -IssueUrl $lkUrl)) 'the URL without created: is another comment'
 Assert-True (-not (Test-CreatedCommentPresent -Comments @('created: https://github.com/BWJ-Development/shop/issues/421') -IssueUrl $lkUrl)) 'created: for issue 421 is not for 42'
+# #5379: the plain-text form carries no URL, so the reader finds it by the ref -- and still finds the OLD form (a link), posted before.
+Assert-True (Test-CreatedCommentPresent -Comments @($lkComment) -IssueUrl $lkUrl) 'the plain-text created comment is found by its ref, with only the URL passed (#5379)'
+Assert-True (Test-CreatedCommentPresent -Comments @($lkComment) -IssueUrl $lkUrl -IssueRef $lkRef) 'and with the ref passed'
+Assert-True (Test-CreatedCommentPresent -Comments @("<body>GitHub issue <a href=`"$lkUrl`">$lkRef</a> is <strong>created:</strong> this Asana task is now in progress.</body>") -IssueUrl $lkUrl -IssueRef $lkRef) 'the pre-#5379 form (a link on the ref) is still found'
+Assert-True (-not (Test-CreatedCommentPresent -Comments @('GitHub issue BWJ-Development/shop#421 is <strong>created:</strong> x') -IssueUrl $lkUrl -IssueRef $lkRef)) 'a plain-text created comment for issue 421 is not for 42'
+Assert-True (-not (Test-CreatedCommentPresent -Comments @('GitHub issue XBWJ-Development/shop#42 is <strong>created:</strong> x') -IssueUrl $lkUrl -IssueRef $lkRef)) 'nor one for a repo whose name merely ends the same way'
+Assert-True (-not (Test-CreatedCommentPresent -Comments @('GitHub issue BWJ-Development/shop#42 is <strong>closed</strong>: x') -IssueUrl $lkUrl -IssueRef $lkRef)) 'the ref without created: is another comment (the closed form)'
 # THE READS: comments are paged, only comments count, and a next page leaves Asana's own API for nowhere.
 $lkPage1 = [pscustomobject]@{ data = @([pscustomobject]@{ resource_subtype = 'section_changed'; html_text = 'sys'; text = 'sys' }, [pscustomobject]@{ resource_subtype = 'comment_added'; html_text = '<body>one</body>'; text = 'one' }); next_page = [pscustomobject]@{ uri = "$script:AsanaApiBase/tasks/55/stories?offset=abc" } }
 $lkPage2 = [pscustomobject]@{ data = @([pscustomobject]@{ resource_subtype = 'comment_added'; html_text = $lkComment; text = 'two' }); next_page = $null }
