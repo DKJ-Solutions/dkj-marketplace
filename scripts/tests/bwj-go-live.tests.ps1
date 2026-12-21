@@ -164,6 +164,24 @@ $sweepBlock = if ($iSweep -ge 0) { $src.Substring($iSweep) } else { '' }
 Assert-True ($sweepBlock -match "-Plugin 'dkj-specialists-shopify' -RelativePath 'scripts\\task\\sweep-preview-themes\.ps1'") 'the sweep resolves sweep-preview-themes.ps1 from dkj-specialists-shopify'
 Assert-True ($sweepBlock -match '-File \$sweep -Execute') 'the sweep passes -Execute'
 Assert-True ($sweepBlock -notmatch '(?m)^[^#\r\n]*-BeforePush') 'the sweep does not pass -BeforePush (the after-push sweep)'
+Write-Host 'the Asana token (#5344)' -ForegroundColor Cyan
+foreach ($none in @('', '   ', 'VUL-IN: board gid')) {
+    $s = Get-GoLiveAsanaTokenState -ProjectGid $none -Pat ''
+    Assert-True ($s.Ok -and $s.State -eq 'none') "no board ('$none') owes nothing, token or not"
+}
+$s = Get-GoLiveAsanaTokenState -ProjectGid '12345' -Pat 'secret-value-xyz'
+Assert-True ($s.Ok -and $s.State -eq 'present') 'a board and a token is present'
+Assert-True ($s.Message -notmatch 'secret-value-xyz') 'the present message never echoes the token'
+foreach ($blank in @('', '  ')) {
+    $s = Get-GoLiveAsanaTokenState -ProjectGid '12345' -Pat $blank
+    Assert-True (-not $s.Ok -and $s.State -eq 'missing') "a board and an empty token ('$blank') is missing"
+}
+Assert-True ($s.Message -match 'ASANA_PAT' -and $s.Message -match '#5344' -and $s.Message -match 'secrets-env-sessioncheck' -and $s.Message -match 'Bash tool') 'the missing message names ASANA_PAT, the secrets route and #5344'
+$prepSrc = [System.IO.File]::ReadAllText((Join-Path (Split-Path -Parent $Script) 'prepare-release.ps1'))
+Assert-True ($src -match 'Get-GoLiveAsanaTokenState') 'go-live checks the Asana token before the promotion'
+Assert-True ($src -match 'Get-AsanaProjectGid') 'go-live reads the Asana board seam'
+Assert-True ($prepSrc -match "-Name 'asana token'" -and $prepSrc -match 'BLOCKER: \$\(\$asanaState\.Message\)') 'prepare-release has an asana token step that is a BLOCKER'
+
 foreach ($f in @($LibPath, $Script)) {
     $bytes = [System.IO.File]::ReadAllBytes($f)
     Assert-True (-not ($bytes | Where-Object { $_ -gt 127 })) "$(Split-Path -Leaf $f) is pure ASCII"

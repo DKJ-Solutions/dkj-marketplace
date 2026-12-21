@@ -34,6 +34,7 @@
       6 app        'shopify app deploy --path <root> --allow-updates', or the record's app lines to 'hold'.
       7 cut        cut-release (dkj-repo-workflow) with -LivePushRecord.
       8 notify     notify-live -Post with the same record.
+                   (Before the promotion ASANA_PAT is checked where the repo answers Get-AsanaProjectGid; #5344.)
       9 sweep      sweep-preview-themes (dkj-specialists-shopify) -Execute: the previews this release made spent leave the estate (THEME-LIFECYCLE-portable.md, standing approval 2; #5085).
 
     A STOP AFTER THE MERGE IS RESUMED, NOT RE-RUN. The promotion cannot be made twice (the preflight
@@ -193,13 +194,13 @@ if (Test-Path -LiteralPath $configPath -PathType Leaf) {
     $keep = $repoRoot
     try { . $configPath } catch { Write-Warning "scripts/repo-config.ps1 threw $($_.Exception.GetType().Name) while being read." }
     $repoRoot = $keep
-    foreach ($pair in @(@('Deploy', 'Get-ShopifyLiveDeployBranch'), @('LiveId', 'Get-ShopifyLiveThemeId'), @('AppRoot', 'Get-ShopifyAppRoot'), @('Trunk', 'Get-TrunkBranchName'), @('Store', 'Get-ShopifyThemeEstateStore'))) {
+    foreach ($pair in @(@('Deploy', 'Get-ShopifyLiveDeployBranch'), @('LiveId', 'Get-ShopifyLiveThemeId'), @('AppRoot', 'Get-ShopifyAppRoot'), @('Trunk', 'Get-TrunkBranchName'), @('Store', 'Get-ShopifyThemeEstateStore'), @('AsanaProject', 'Get-AsanaProjectGid'))) {
         if (@($ExecutionContext.InvokeCommand.GetCommands($pair[1], 'Function', $false)).Count -gt 0) {
             try { $seam[$pair[0]] = ([string](& $pair[1])).Trim() } catch { $seam[$pair[0]] = '' }
         }
     }
 }
-foreach ($k in @('Deploy', 'AppRoot')) { if ($seam[$k] -match 'VUL-IN') { $seam[$k] = '' } }
+foreach ($k in @('Deploy', 'AppRoot', 'AsanaProject')) { if ($seam[$k] -match 'VUL-IN') { $seam[$k] = '' } }
 $deploy = $seam.Deploy -replace '^refs/heads/', ''
 $trunk = if ($seam.Trunk) { $seam.Trunk } else { 'main' }
 $liveId = if ($seam.LiveId -match '^\d+$') { $seam.LiveId } else { '' }
@@ -227,6 +228,17 @@ if ($A.ResumeFrom -and -not ($script:recordPath -and (Test-Path -LiteralPath $sc
 $steps = @(Get-GoLiveSteps)
 $startAt = if ($A.ResumeFrom) { [array]::IndexOf($steps, $A.ResumeFrom) } else { 0 }
 function Test-Runs([string]$Name) { return ([array]::IndexOf($steps, $Name) -ge $startAt) }
+
+# THE ASANA TOKEN, BEFORE ANYTHING IS PROMOTED (#5344): notify-live is step 8 and refuses without ASANA_PAT only
+# once the release is live and cut. A run that will notify checks the token here; a resume stops before it
+# does anything, and the line the last stop printed runs it again.
+if (Test-Runs 'notify') {
+    $asanaToken = Get-GoLiveAsanaTokenState -ProjectGid $seam.AsanaProject -Pat $env:ASANA_PAT
+    if (-not $asanaToken.Ok) {
+        if (Test-Runs 'promote') { Stop-GoLive 'start' "$($asanaToken.Message) Nothing was promoted." }
+        else { Stop-GoLive 'start' "$($asanaToken.Message) Set it, then run the same resume line again." }
+    }
+}
 
 $promotedSha = ''
 $appChanged = $true

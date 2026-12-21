@@ -64,6 +64,10 @@ close-out relays that line**, the way the cut's close-out leads with the same li
 Fix it with `CLOUDFLARE_API_TOKEN` in the environment or `! npx wrangler login`; a wrangler login expires, so
 the cut checks it again on the day.
 
+**A missing `ASANA_PAT` is a blocker too** (#5344): where the repo answers `Get-AsanaProjectGid`, the summary adds an
+`asana token` `BLOCKER`, because `notify-live -Post` refuses without it at the end of release day, after the release
+is live. Set it in the cloud secrets file and start the scripts from the Bash tool.
+
 
 ## The parameters
 
