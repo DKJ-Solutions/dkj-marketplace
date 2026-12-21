@@ -119,7 +119,10 @@ back at once, without asking first:
   page the person field links, #4820; otherwise their dossier), at the top of the heading it belongs to
   (newest first, #4379). A write to a dossier page ends with its recount through
   [`dossier-wordcount`](../dossier-wordcount/SKILL.md) (mode 1); a People page is no dossier and is not
-  recounted (#4819).
+  recounted (#4819). **Where the page written is a chapter page, the write is a content edit**: raise its
+  Tension through
+  [`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md#tension-a-content-edit-raises-it-the-levels-stay-even)'s
+  raise, apply its `set:` lines and ask the owner for any colour it names (#5352).
 - **An accepted action becomes a card in Tasks** (#4279). When the owner accepts the action proposed in
   step 2, create one page in the Tasks data source the settings name. Its title is the action, in the
   language the settings name. Its deadline is the action's moment. Its relation (the one the settings

@@ -11,7 +11,9 @@
 
       -Name   one proposed name, before any file exists: the name checks only.
       -Path   one page, proposed or just written: every check on that page.
-      -Folder the whole folder: every check on every page.
+      -Folder the whole folder: every check on every page, and the tension spread of the folder.
+      -Raise  one page whose content was edited, with -Folder: the plan that sets it to the top Tension
+              and cascades the levels (#5352). It prints a plan and writes nothing.
 
     One line per finding, '<check>: <page> -- <what is wrong>', in this order per page:
 
@@ -23,6 +25,9 @@
                not count: the colour property carries the colour).
       colour   a colour with every tension, an open colour at or above -OpenThreshold, a settling colour
                below it, a known colour, and never a forbidden pair together.
+      spread   (-Folder only, #5352) the chapter pages are spread evenly over the eight Tension levels: a
+               level 2 to 8 that holds more than ceil(N/8) pages is a finding. N is the number of pages
+               whose Tension is on the scale (1 to 8). Level 1 has no cap: it absorbs the rest.
       hint     not an error: a page whose paragraphs mostly carry citations is likely research that
                belongs in Wiki, and a body link to a colour article repeats the colour property.
 
@@ -36,6 +41,21 @@
 
 .PARAMETER Path
     The absolute path of one page.
+
+.PARAMETER Raise
+    The absolute path of a chapter page whose content was just edited (new content about the subject, or a
+    new log about it whose trail line lands on the page; never vault upkeep, #5337), with -Folder. The plan:
+    the page goes to tension-8; when that level then holds more than ceil(N/8) pages, of the OTHER pages
+    there the one whose newest trail line is oldest drops one level, and the same again at the level below,
+    until every level fits (level 1 has no cap). A trail line is '- <YYYY-MM-DD> ...' under the log heading;
+    the newest is the maximum date, not the first line. A page with no dated trail line counts as oldest, a
+    tie breaks on the page's relative name (ordinal). One line per change, in cascade order:
+    'set: <page> -- tension-<from> -> tension-<to>' ('none' when the page had no Tension on the scale);
+    then one 'colour: <page> -- crosses <up|down> past tension-<threshold>: the owner picks <an open|a
+    settling> colour' per page that crosses -OpenThreshold (a page with no Tension before counts as rising
+    from below); then a 'totals:' line. Exit 0: a plan was printed (an empty one when the page is already at
+    tension-8); 1: refused (a relative or missing path, a page not a chapter under the folder). It writes
+    nothing: the writer applies the plan and asks the owner for the colours, never guessing one (#5352).
 
 .PARAMETER Name
     One proposed page name, without '.md'.
@@ -101,10 +121,14 @@
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File audit-mine.ps1 -Folder 'C:\Vault\Mine' -Prefix My -NeedNoun 'Safety:safety|grip,Belonging:bond' -TocTitle Contents -SeeAlsoHeading 'See also'
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File audit-mine.ps1 -Raise 'C:\Vault\Mine\My money safety.md' -Folder 'C:\Vault\Mine'
 #>
 [CmdletBinding(DefaultParameterSetName = 'Folder')]
 param(
-    [Parameter(Mandatory, ParameterSetName = 'Folder')][string]$Folder,
+    [Parameter(Mandatory, ParameterSetName = 'Folder')][Parameter(Mandatory, ParameterSetName = 'Raise')][string]$Folder,
+    [Parameter(Mandatory, ParameterSetName = 'Raise')][string]$Raise,
     [Parameter(Mandatory, ParameterSetName = 'Path')][string]$Path,
     [Parameter(Mandatory, ParameterSetName = 'Name')][string]$Name,
     [string[]]$Prefix = @(),
@@ -368,12 +392,126 @@ function Get-PageFindings {
     return , $out
 }
 
+# --- the tension spread (#5352) -----------------------------------------------------------------
+# The chapters of a folder, as the folder run reads them: no rules file, no dot-folder, no folder note.
+function Get-ChapterFiles {
+    param([string]$Root)
+    return @(Get-ChildItem -LiteralPath $Root -Filter '*.md' -File -Recurse | Where-Object {
+        $parts = $_.FullName.Substring($Root.Length + 1) -split '[\\/]'
+        $_.Name -ne '_rules.md' -and
+        -not ($parts | Where-Object { $_.StartsWith('.') }) -and
+        $_.BaseName -ne $_.Directory.Name
+    } | Sort-Object FullName)
+}
+
+function Get-Rel {
+    param($File, [string]$Root)
+    if ($File.FullName.StartsWith("$Root\") -or $File.FullName.StartsWith("$Root/")) { return ($File.FullName.Substring($Root.Length + 1) -replace '\\', '/') -replace '\.md$', '' }
+    return $File.BaseName
+}
+
+# A page's Tension (1 to 8, else $null: off the scale) and the newest date among the trail lines under the
+# log heading ('' when there is none). The trail order is not trusted: the maximum date counts.
+function Get-TensionInfo {
+    param([string]$File)
+    $text = [System.IO.File]::ReadAllText($File, [System.Text.Encoding]::UTF8)
+    $fm = Read-Frontmatter -Text $text
+    $t = $null
+    $tRaw = (Get-Prop $fm.Props $TensionProperty | Select-Object -First 1)
+    if ($tRaw -and "$tRaw" -match '(\d+)\s*$') {
+        $n = [int]$Matches[1]
+        if ($n -ge 1 -and $n -le 8) { $t = $n }
+    }
+    $last = ''
+    $inLog = $false
+    foreach ($l in ($fm.Body -split '\r?\n')) {
+        if ($l -match '^##\s+(.+?)\s*#*\s*$') {
+            $heading = (($Matches[1] -replace '[*_`]', '')).Trim()
+            $inLog = ($LogHeading -icontains $heading)
+            continue
+        }
+        if ($inLog -and $l -match '^\s*-\s+(\d{4}-\d{2}-\d{2})(?!\d)') {
+            if ([string]::CompareOrdinal($Matches[1], $last) -gt 0) { $last = $Matches[1] }
+        }
+    }
+    return @{ T = $t; Last = $last }
+}
+
+function Get-LevelCap {
+    param([int]$Pages)
+    return [int][math]::Ceiling($Pages / 8.0)
+}
+
 # --- run ----------------------------------------------------------------------------------------
 $errors = 0; $hints = 0
-$counts = [ordered]@{ 'name' = 0; 'shape' = 0; 'wiki' = 0; 'colour' = 0; 'hint' = 0 }
+$counts = [ordered]@{ 'name' = 0; 'shape' = 0; 'wiki' = 0; 'colour' = 0; 'spread' = 0; 'hint' = 0 }
 function Write-Finding { param([string]$Check, [string]$Rel, [string]$Msg)
     Write-Output "${Check}: $Rel -- $Msg"
     $counts[$Check]++
+}
+
+if ($PSCmdlet.ParameterSetName -eq 'Raise') {
+    foreach ($pair in @(@('Folder', $Folder), @('Raise', $Raise))) {
+        if (-not [System.IO.Path]::IsPathRooted($pair[1])) { Write-Host "[REFUSED] -$($pair[0]) must be an absolute path, got '$($pair[1])' -- nothing was read."; exit 1 }
+    }
+    if (-not (Test-Path -LiteralPath $Folder -PathType Container)) { Write-Host "[REFUSED] no folder at '$Folder' -- nothing was read."; exit 1 }
+    if (-not (Test-Path -LiteralPath $Raise -PathType Leaf)) { Write-Host "[REFUSED] no page at '$Raise' -- nothing was read."; exit 1 }
+    $root = (Resolve-Path -LiteralPath $Folder).Path.TrimEnd('\', '/')
+    $pageFull = (Resolve-Path -LiteralPath $Raise).Path
+    $files = Get-ChapterFiles -Root $root
+    $pages = @(foreach ($f in $files) {
+        $info = Get-TensionInfo -File $f.FullName
+        [pscustomobject]@{ Rel = (Get-Rel $f $root); T = $info.T; Last = $info.Last; Raised = ($f.FullName -ieq $pageFull) }
+    })
+    $raised = @($pages | Where-Object { $_.Raised }) | Select-Object -First 1
+    if (-not $raised) { Write-Host "[REFUSED] '$Raise' is no chapter page under '$root' -- nothing was read."; exit 1 }
+
+    $state = @{}
+    foreach ($p in $pages) { if ($null -ne $p.T) { $state[$p.Rel] = $p.T } }
+    $n = $state.Count + $(if ($null -eq $raised.T) { 1 } else { 0 })
+    $cap = Get-LevelCap $n
+    Write-Output "obsidian-mine-audit: raise plan for '$($raised.Rel)': $n chapter page(s) on the scale under '$root', at most $cap per level (level 1 has no cap)."
+
+    $changes = New-Object System.Collections.Generic.List[object]
+    if ($raised.T -eq 8) {
+        Write-Output "set: $($raised.Rel) -- already at tension-8: nothing changes, nothing cascades"
+    } else {
+        $state[$raised.Rel] = 8
+        $changes.Add([pscustomobject]@{ Rel = $raised.Rel; From = $raised.T; To = 8 })
+        $entering = $raised.Rel
+        $level = 8
+        while ($level -ge 2) {
+            $here = @($pages | Where-Object { $state.ContainsKey($_.Rel) -and $state[$_.Rel] -eq $level })
+            if ($here.Count -le $cap) { break }
+            $victim = $null
+            foreach ($c in $here) {
+                if ($c.Rel -ceq $entering) { continue }
+                if (-not $victim) { $victim = $c; continue }
+                $d = [string]::CompareOrdinal($c.Last, $victim.Last)
+                if ($d -lt 0 -or ($d -eq 0 -and [string]::CompareOrdinal($c.Rel, $victim.Rel) -lt 0)) { $victim = $c }
+            }
+            $state[$victim.Rel] = $level - 1
+            $changes.Add([pscustomobject]@{ Rel = $victim.Rel; From = $level; To = $level - 1 })
+            $entering = $victim.Rel
+            $level--
+        }
+        foreach ($ch in $changes) {
+            $from = if ($null -eq $ch.From) { 'none' } else { "tension-$($ch.From)" }
+            Write-Output "set: $($ch.Rel) -- $from -> tension-$($ch.To)"
+        }
+    }
+    $colourLines = 0
+    foreach ($ch in $changes) {
+        $dir = $null
+        if (($null -eq $ch.From -or $ch.From -lt $OpenThreshold) -and $ch.To -ge $OpenThreshold) { $dir = @('up', 'an open') }
+        elseif ($null -ne $ch.From -and $ch.From -ge $OpenThreshold -and $ch.To -lt $OpenThreshold) { $dir = @('down', 'a settling') }
+        if ($dir) {
+            Write-Output "colour: $($ch.Rel) -- crosses $($dir[0]) past tension-${OpenThreshold}: the owner picks $($dir[1]) colour"
+            $colourLines++
+        }
+    }
+    Write-Output "totals: set $($changes.Count), colour $colourLines"
+    exit 0
 }
 
 if ($PSCmdlet.ParameterSetName -eq 'Name') {
@@ -393,21 +531,31 @@ if ($PSCmdlet.ParameterSetName -eq 'Name') {
     } else {
         if (-not (Test-Path -LiteralPath $Folder -PathType Container)) { Write-Host "[REFUSED] no folder at '$Folder' -- nothing was read."; exit 1 }
         $root = (Resolve-Path -LiteralPath $Folder).Path.TrimEnd('\', '/')
-        $files = @(Get-ChildItem -LiteralPath $root -Filter '*.md' -File -Recurse | Where-Object {
-            $parts = $_.FullName.Substring($root.Length + 1) -split '[\\/]'
-            $_.Name -ne '_rules.md' -and
-            -not ($parts | Where-Object { $_.StartsWith('.') }) -and
-            $_.BaseName -ne $_.Directory.Name
-        } | Sort-Object FullName)
+        $files = Get-ChapterFiles -Root $root
         Write-Output "obsidian-mine-audit: $($files.Count) page(s) read under '$root'."
     }
     foreach ($f in $files) {
-        $rel = if ($f.FullName.StartsWith("$root\") -or $f.FullName.StartsWith("$root/")) { ($f.FullName.Substring($root.Length + 1) -replace '\\', '/') -replace '\.md$', '' } else { $f.BaseName }
+        $rel = Get-Rel $f $root
         foreach ($x in (Get-PageFindings -File $f.FullName -Rel $rel)) { Write-Finding $x[0] $rel $x[1] }
+    }
+    if ($PSCmdlet.ParameterSetName -eq 'Folder') {
+        $levels = @{}
+        foreach ($f in $files) {
+            $t = (Get-TensionInfo -File $f.FullName).T
+            if ($null -ne $t) { $levels[$t] = 1 + [int]$levels[$t] }
+        }
+        $onScale = 0
+        foreach ($k in $levels.Keys) { $onScale += $levels[$k] }
+        $cap = Get-LevelCap $onScale
+        foreach ($lv in 2..8) {
+            if ([int]$levels[$lv] -gt $cap) {
+                Write-Finding 'spread' (Split-Path $root -Leaf) "tension-$lv holds $($levels[$lv]) pages, at most $cap"
+            }
+        }
     }
 }
 
-$errors = $counts['name'] + $counts['shape'] + $counts['wiki'] + $counts['colour']
+$errors = $counts['name'] + $counts['shape'] + $counts['wiki'] + $counts['colour'] + $counts['spread']
 Write-Output ("totals: " + (($counts.Keys | ForEach-Object { "$_ $($counts[$_])" }) -join ', '))
 if ($errors) { exit 2 }
 exit 0

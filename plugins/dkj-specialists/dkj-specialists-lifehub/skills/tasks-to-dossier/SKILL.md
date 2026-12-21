@@ -101,14 +101,18 @@ minutes ([`fresh-wake.md`](../agenda-sync/fresh-wake.md)), so after a wake-up th
 their order is not fixed. Moved first, the card has left the store `task-phases` copies from, its
 `Date` has been replaced by the completion date, and its `Type` set to an action.
 
-**A subject page's `Tension` and `Colour` are the owner's, never this skill's** (#5257, *A quest is the
-state of its subject page*, Ian's manual). A finished last task does not lower Tension and does not
-change Colour: whether the subject is fulfilled, and in which colour, the owner decides. What the run
-does instead is **report**: after the moves, it reads the subject pages in the Dossiers store and names
+**A subject page's `Colour` is the owner's, never this skill's** (#5257, *A quest is the
+state of its subject page*, Ian's manual). A finished last task does not lower Tension by itself and
+does not change Colour: only the cascade lowers Tension. **A run that leaves a trail line on a chapter page is a content edit of that chapter**
+(#5352): per chapter it runs the raise of
+[`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md#tension-a-content-edit-raises-it-the-levels-stay-even),
+applies its `set:` lines (the chapter to `tension-8`, the cascade's pushes down) and asks the owner for
+every colour it names, in the same turn and never guessing one. The rule itself lives there.
+What the run also does is **report**: after the moves, it reads the subject pages in the Dossiers store and names
 every page whose tension property (`Tension` by default, valued `tension-1` to `tension-8`) is
 `tension-5` or higher and whose `Tasks` list links no open card any more (every link resolves to a
 moved log note, or to nothing). Those are quests with no next step, so the owner either adds a task or
-lowers the tension. A page whose `Tension` is missing or not on that scale is skipped, not reported.
+lets it settle. A page whose `Tension` is missing or not on that scale is skipped, not reported.
 
 ## 1. Fetch the finished cards
 
@@ -188,8 +192,8 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location
   property and the move to the log folder (#4947, #4988, #4990, #5317). Under `finished card: stays` the card
   writes are the completion date, the processed box and its trail line alone, and the one added file is the closing log
-  note (#5309). **No skill sets a done box** (#5309). **A subject page's `Tension` and
-  `Colour` are never written** (#5257).
+  note (#5309). **No skill sets a done box** (#5309). **A subject page's `Colour` is never
+  written, and its `Tension` only through the raise** (#5257, #5352).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that

@@ -67,8 +67,10 @@ role places it.
     the subject asks something of the owner and shows on the hub's Tension board; at `tension-4` and
     below it is fulfilled and at rest. **A tension that comes only from an approaching deadline is a
     task, not a quest** (#5323): the chapter rests at the lowest tension and the task links to it.
-    **Reopening a quest means raising Tension above 4 again**: the
-    earlier round stays in the page's history section, so a reopened quest keeps its first outcome.
+    **Reopening a quest means raising Tension above 4 again**, which a content edit does by itself: it
+    sets `tension-8`, and a cascade keeps the levels evenly spread (#5352, the rule is in
+    [`obsidian-mine-audit`](../skills/obsidian-mine-audit/SKILL.md#tension-a-content-edit-raises-it-the-levels-stay-even)).
+    The earlier round stays in the page's history section, so a reopened quest keeps its first outcome.
   - **The route's order is the order of the page's `Tasks` list.** The first goal not yet done is the
     next one; no `Order`, no dates.
   - **A goal placed on the route carries no colour** (#5310, replacing the copied colour of #5206). A
@@ -78,8 +80,9 @@ role places it.
   - **A goal's note opens with "Done when:" and one measurable sentence**, and its 15-30 minute steps are
     a checklist under an `Objectives` heading in the card.
   - **The quest is done when every goal is done**, which in this shape means moved to the log as a
-    finished task; the owner then lowers `Tension` to 4 or below and picks the outcome colour in
-    `Colour`. Tension is the state, not a status field: a flat subject page still carries no `Status`
+    finished task; the page then drops to 4 or below through the cascade as other chapters are
+    edited (not by the owner's hand, #5352), and the owner picks the outcome colour in `Colour` when it
+    crosses. Tension is the state, not a status field: a flat subject page still carries no `Status`
     (#5047).
   - **No game fields**: no XP, Difficulty, Quest status, Quest kind, Claimed, skills, stats or levels,
     because none of them shows anything the quest's outcome and its task list do not already show.
