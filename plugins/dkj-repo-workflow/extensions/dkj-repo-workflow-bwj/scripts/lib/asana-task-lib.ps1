@@ -32,6 +32,30 @@
 
 $script:AsanaApiBase = 'https://app.asana.com/api/1.0'
 
+function Get-AsanaAutomationHeader {
+    <#
+        Pure: THE ONE SOURCE of the first line of every comment the Claude Code automation posts on an
+        Asana task (#5353). The closed message (Get-ClosedMessageHeader), the go-live block
+        (Get-GoLiveBlockText) and the comments a session writes through asana-comment-text.ps1 all take
+        it from here, so a rewording is one edit and no copy can drift.
+
+        Asana shows a comment as written by the account whose token posted it, and that account belongs
+        to a person, so without this line a colleague reads the message as that person's own words
+        (#2476). The requester's wording, word for word (#2656): an em dash, 'Claude Code automation'
+        (it read 'GitHub automation' until December 2, 2026), and the robot emoji U+1F916, composed from
+        code points.
+
+        WITH ASSIGNEES IT NAMES WHO DID THE WORK (#4664): ' by <login>, <login>' follows the robot.
+        Plain text carries the GitHub login, because a mention is markup and this form has none. No
+        assignee is the base header, byte for byte.
+    #>
+    param([AllowEmptyCollection()][string[]]$Assignees = @())
+    $base = "$([char]0x2014) Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
+    $names = @(@($Assignees) | Where-Object { $_ })
+    if ($names.Count -eq 0) { return $base }
+    return "$base by $($names -join ', ')"
+}
+
 function Get-AsanaGidsFromText {
     <#
         Return the distinct task GIDs of every Asana task URL in a piece of text, in the order they

@@ -42,6 +42,10 @@
 # does not touch a changelog, it only reads the one line in it that already names the earned bump.
 $script:GoLivePendingTallyMarker = '<!-- pending-tally -->'
 
+# The Asana automation header has one source, Get-AsanaAutomationHeader (#5353). It lives in this
+# plugin's own lib folder, so the boundary above holds.
+. (Join-Path $PSScriptRoot 'asana-task-lib.ps1')
+
 function Get-NextReleaseDate {
     <#
         Pure: the date of the next release day, strictly AFTER -From.
@@ -284,7 +288,8 @@ function Get-GoLiveBlockText {
     # automation's own two lines, fixed and English on every board like its created and reopened forms
     # (#2656), and the same two lines the asana-closed-message workflow opens its comment with (#2818).
     # {0} is 'owner/repo#<n>', {1} the issue URL.
-    $header = "$dash Claude Code automation $([char]::ConvertFromUtf32(0x1F916))"
+    # The one source of the header line (#5353), loaded at the top of this file.
+    $header = Get-AsanaAutomationHeader
     # THE CLOSED LINE IS AN INTRO AND THE LINE UNDER IT (#3069, Maikel, October 16, 2026). A close as
     # completed sends the task on to review whatever the block holds, so the intro is one line for every
     # form, and only the line under it differs: the reopen invitation for a result already visible, NO

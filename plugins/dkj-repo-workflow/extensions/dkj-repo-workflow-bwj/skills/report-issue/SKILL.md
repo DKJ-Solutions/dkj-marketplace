@@ -480,12 +480,18 @@ closed issue:
     GitHub issue <owner>/<repo>#<n> is closed: this Asana task is now in review.
     ```
 
-    as `html_text`: `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>closed</strong>: this Asana task is now in review.</body>`.
+    **Never type the header line.** Compose the whole comment with the script and pass its output verbatim as `html_text` (#5353):
+
+    ```text
+    powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/asana-comment-text.ps1" -Html -Body 'GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>closed</strong>: this Asana task is now in review.'
+    ```
+
+    It prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>closed</strong>: this Asana task is now in review.</body>`.
   - **the issue is still open** (its pull request is): the card goes to `Filed` and gets the `created:`
     comment below, because "closed" would be false.
 
   Where the issue has assignees, the workflow's header line ends ` by <login>, <login>`
-  (`Get-ClosedMessageHeader`, #4664); write it the same way. `<owner>/<repo>`, `<n>` and the URL come from
+  (`Get-AsanaAutomationHeader`, #4664, #5353); pass the logins as `-Assignees <login>,<login>` to the script and it writes it. `<owner>/<repo>`, `<n>` and the URL come from
   the resolved issue, never from its title or body text. Measured December 15, 2026: two sessions given
   "as done or in review" wrote two different improvised comments, one of them "is done:", a word no
   workflow form uses, and the owner read it as an unknown automation. The Asana MCP cannot edit or delete
@@ -510,8 +516,14 @@ On an open issue:
    GitHub issue <owner>/<repo>#<n> is created: this Asana task is now in progress.
    ```
 
-   Post it as `html_text`, with the issue name as the link and **created:** in bold:
-   `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task is now in progress.</body>`.
+   Post it as `html_text`, with the issue name as the link and **created:** in bold. **Never type the
+   header line**: compose the comment with the script and pass its output verbatim (#5353):
+
+   ```text
+   powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/asana-comment-text.ps1" -Html -Body 'GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task is now in progress.'
+   ```
+
+   It prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task is now in progress.</body>`.
    *In progress*, not *in development* (#3006): the same form goes on a `research` ticket, where
    nothing is being developed.
 
@@ -524,7 +536,7 @@ On an open issue:
    GitHub issue <owner>/<repo>#<n> is created: this Asana task waits on more information.
    ```
 
-   as `html_text`: `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task waits on more information.</body>`.
+   as `html_text`, composed by the same script (`-Html -Body 'GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task waits on more information.'`), which prints `<body>— Claude Code automation 🤖` + two newlines + `GitHub issue <a href="<issue URL>"><owner>/<repo>#<n></a> is <strong>created:</strong> this Asana task waits on more information.</body>`.
    The question itself is not in it: that goes to the requester from the owner, never from this comment.
 
    It is the one fixed form this skill posts on a linked ticket, in its two tails. The CI mirror's

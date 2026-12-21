@@ -20,19 +20,38 @@
 
 ### PLAN
 
+Step 1 of #5353: give the Asana automation header one source. Step 2 (the robot's claim and result
+comments in `bwj-asana-sweep`, and the skip logic that recognises them) stays on the issue.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-AsanaAutomationHeader` in `asana-task-lib.ps1`, the one source of the header
+- [x] `Get-ClosedMessageHeader` delegates to it; `golive-block-rules.ps1` loads the lib and uses it
+- [x] `scripts/task/asana-comment-text.ps1` prints a whole comment (plain or `-Html`), header included
+- [x] `report-issue` composes its three Asana comments with that script instead of typing the header
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: 8 new asserts (the header with and without assignees, the closed
+  message and the go-live block equal it, the script's plain and html output); 1329 passed
+
 ### DEPLOY: feat/5353-asana-automation-header
 
-**Score:**
+The Asana automation header (`— Claude Code automation 🤖`) now has one source,
+`Get-AsanaAutomationHeader` in [`asana-task-lib.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/lib/asana-task-lib.ps1).
+Until now the closed message and the go-live block each composed it themselves, and `report-issue` had the
+session type it out. A session now builds a comment with
+[`asana-comment-text.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/task/asana-comment-text.ps1)
+and passes the result to the Asana MCP unchanged (#5353, step 1). The comments read the same as before.
+Within this repo it is housekeeping that keeps the copies from drifting apart.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Nothing a colleague on the board will notice. Every Asana comment reads byte for byte as it did before.
+
+**Score:** N/A
 
 #### Pull Request
 
