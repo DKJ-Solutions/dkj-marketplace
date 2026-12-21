@@ -49,6 +49,8 @@ created comment in both the old linked form and the new form, so it posts no dup
 
 #### What makes this deploy extra special
 
+Nothing beyond the change itself: it removes a dead link, and adds no new behaviour.
+
 **Score:** N/A
 
 #### Pull Request
