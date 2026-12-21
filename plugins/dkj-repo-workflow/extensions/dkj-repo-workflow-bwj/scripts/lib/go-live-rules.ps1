@@ -73,6 +73,32 @@ function Get-GoLiveAppDecision {
     return [pscustomobject]@{ Ok = $true; Mode = 'hold'; Message = "the app deploy is skipped: its files are written as 'hold' in the live-push record, so the cut and notify-live treat them as not live." }
 }
 
+function Get-GoLiveAsanaTokenState {
+    <#
+        Whether notify-live -Post will have the token it needs (#5344). notify-live is step 8, AFTER the release
+        is live and cut, and it refuses without ASANA_PAT -- so a missing token surfaced only when the tasks
+        were already owed their message. Checked before the promotion instead. Returns { Ok; State; Message }.
+
+          no board (ProjectGid empty or VUL-IN)   none     -- notify-live owes nothing, Ok;
+          a board, a non-empty Pat                present  -- Ok;
+          a board, an empty or blank Pat          missing  -- not Ok.
+
+        PRESENCE ONLY: validity is Asana's to judge, and the value is never put in a message.
+    #>
+    param(
+        [AllowEmptyString()][string]$ProjectGid = '',
+        [AllowEmptyString()][string]$Pat = ''
+    )
+    $gid = ([string]$ProjectGid).Trim()
+    if (-not $gid -or $gid -match 'VUL-IN') {
+        return [pscustomobject]@{ Ok = $true; State = 'none'; Message = 'this repo answers no Asana board (Get-AsanaProjectGid), so notify-live owes no message.' }
+    }
+    if (-not ([string]$Pat).Trim()) {
+        return [pscustomobject]@{ Ok = $false; State = 'missing'; Message = 'ASANA_PAT is not set, and notify-live -Post refuses at the end of release day without it. Set ASANA_PAT in the cloud secrets file (DKJ_SECRETS_FILE or %OneDrive%\.dkj\secrets.env), which secrets-env-sessioncheck loads at session start, and start the scripts from the Bash tool so they inherit it (#5344).' }
+    }
+    return [pscustomobject]@{ Ok = $true; State = 'present'; Message = 'ASANA_PAT is set, so notify-live -Post can tell the tasks.' }
+}
+
 function Get-GoLiveRequiredContexts {
     <#
         The status-check contexts the deploy branch requires, from 'gh api repos/{owner}/{repo}/rules/branches/<b>'

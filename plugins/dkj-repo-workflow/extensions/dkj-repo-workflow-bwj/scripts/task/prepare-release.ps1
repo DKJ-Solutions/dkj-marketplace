@@ -576,6 +576,15 @@ if (@($ExecutionContext.InvokeCommand.GetCommands('Get-BwjPagesConfig', 'Functio
     }
 }
 
+# THE ASANA TOKEN notify-live NEEDS AT STEP 8 (#5344): it refuses only after the release is live and cut, so the
+# day's blocker is named here, days ahead. Presence only; the value is never printed.
+$asanaState = Get-GoLiveAsanaTokenState -ProjectGid ([string](Get-Seam 'Get-AsanaProjectGid')) -Pat $env:ASANA_PAT
+if ($asanaState.State -eq 'present') {
+    Add-Step -Name 'asana token' -State 'ready' -Detail $asanaState.Message
+} elseif ($asanaState.State -eq 'missing') {
+    Add-Step -Name 'asana token' -State 'attention' -Detail "BLOCKER: $($asanaState.Message)"
+}
+
 # THE STORE'S THEME COUNT, SO THE RUNBOOK PUTS THE SWEEP WHERE IT CAN STILL HELP (#4157). At or near
 # Shopify's limit the preflight's backup has no slot to duplicate into, so a sweep printed after the push
 # deadlocks the day. A read only (theme list), skipped with -SkipDrift like the other CLI read. Connected
