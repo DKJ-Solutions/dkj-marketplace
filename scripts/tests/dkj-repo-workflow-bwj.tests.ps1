@@ -1561,6 +1561,31 @@ foreach ($rbArgs in @(@{ Robot = 'started'; Html = $true }, @{ Robot = 'started'
     Assert-True $rbThrew "asana-comment-text refuses $(($rbArgs.Keys | Sort-Object) -join ',')"
 }
 
+# THE FIXED FORMS ARE COMPOSED FROM DATA (#5363): no attribute quote crosses a command line.
+$ifU = 'https://github.com/o/r/issues/1'
+Assert-Equal "GitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>created:</strong> this Asana task is now in progress." (Get-AsanaIssueFormBody -Form created -IssueRef 'o/r#1' -Html) 'the created form, html'
+Assert-Equal "GitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>created:</strong> this Asana task waits on more information." (Get-AsanaIssueFormBody -Form waiting -IssueRef 'o/r#1' -Html) 'the waiting form, html'
+Assert-Equal "GitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>closed</strong>: this Asana task is now in review." (Get-AsanaIssueFormBody -Form closed -IssueRef 'o/r#1' -Html) 'the closed form, html'
+Assert-Equal 'GitHub issue o/r#1 is created: this Asana task is now in progress.' (Get-AsanaIssueFormBody -Form created -IssueRef 'o/r#1') 'the created form, plain'
+Assert-Equal 'GitHub issue o/r#1 is created: this Asana task waits on more information.' (Get-AsanaIssueFormBody -Form waiting -IssueRef 'o/r#1') 'the waiting form, plain'
+Assert-Equal 'GitHub issue o/r#1 is closed: this Asana task is now in review.' (Get-AsanaIssueFormBody -Form closed -IssueRef 'o/r#1') 'the closed form, plain'
+Assert-Equal "<body>$ahBase by dev-a, dev-b`n`nGitHub issue <a href=`"$ifU`">o/r#1</a> is <strong>closed</strong>: this Asana task is now in review.</body>" ((& $ahScript -Html -Form closed -IssueRef 'o/r#1' -Assignees 'dev-a', 'dev-b') -join "`n") 'asana-comment-text -Html -Form prints the whole comment, assignees included'
+Assert-Equal "$ahBase`n`nGitHub issue o/r#1 is created: this Asana task is now in progress." ((& $ahScript -Form created -IssueRef 'o/r#1') -join "`n") 'asana-comment-text -Form without -Html prints plain text'
+foreach ($ifArgs in @(
+        @{ Form = 'created' },
+        @{ Form = 'created'; IssueRef = 'o/r' },
+        @{ Form = 'created'; IssueRef = 'o r#1' },
+        @{ Form = 'created'; IssueRef = 'o/r#x' },
+        @{ Form = 'created'; IssueRef = 'o/r#1'; Body = 'x' },
+        @{ Form = 'created'; IssueRef = 'o/r#1'; Robot = 'started' },
+        @{ IssueRef = 'o/r#1'; Body = 'x' })) {
+    $ifThrew = $false; try { & $ahScript @ifArgs | Out-Null } catch { $ifThrew = $true }
+    Assert-True $ifThrew "asana-comment-text refuses $(($ifArgs.Keys | Sort-Object) -join ',') for a form"
+}
+# THE REGRESSION: through a NATIVE powershell.exe, as the SKILL runs it, the href keeps its quotes.
+$ifNative = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $ahScript -Html -Form created -IssueRef 'o/r#1' 2>&1) -join "`n"
+Assert-True ($ifNative.Contains("href=`"$ifU`"")) 'asana-comment-text -Form keeps the quotes around href through a native powershell.exe call (#5363)'
+
 # WHEN IT POSTS: a close as completed (or with no reason) on an issue linking exactly one task.
 Assert-True (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Post 'a close as completed with a linked task posts'
 Assert-Equal '1234' (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Gid 'to the task the marker names'

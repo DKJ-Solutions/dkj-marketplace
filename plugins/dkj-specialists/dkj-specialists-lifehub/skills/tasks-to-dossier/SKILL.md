@@ -109,7 +109,8 @@ does not change Colour: only the cascade lowers Tension. **A run that leaves a t
 applies its `set:` lines (the chapter to `tension-8`, the cascade's pushes down) and asks the owner for
 every colour it names, in the same turn and never guessing one. The rule itself lives there.
 What the run also does is **report**: after the moves, it reads the subject pages in the Dossiers store and names
-every page whose tension property (`Tension` by default, valued `tension-1` to `tension-8`) is
+every page whose tension property (`Tension` by default, valued `tension-1` to `tension-8`; the hub's own
+name where it gives one, [`settings-lookup.md`](../agenda-sync/settings-lookup.md#the-tension-propertys-name), #5364) is
 `tension-5` or higher and whose `Tasks` list links no open card any more (every link resolves to a
 moved log note, or to nothing). Those are quests with no next step, so the owner either adds a task or
 lets it settle. A page whose `Tension` is missing or not on that scale is skipped, not reported.

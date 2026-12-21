@@ -63,7 +63,10 @@ role places it.
     tasks, with no `Why` or `How` property, #5322), its intensity in **`Tension`** and its colour in **`Colour`** (*A quest is the state of its
     subject page*, Ian's manual). Its **goals** (the assignments above) are task cards on that route; a
     card's `Dossier` links the subject page. Quinn designs no folder, note or story kind for a quest.
-  - **The intensity is `Tension`**, `tension-1` to `tension-8`, 8 the highest. At `tension-5` and above
+  - **The intensity is `Tension`**, `tension-1` to `tension-8`, 8 the highest. That is the default
+    name: a hub whose `tension property` setting or `_rules.md` names it otherwise (`Tensity`) is written
+    and read under that name, here too (#5364,
+    [`settings-lookup.md`](../skills/agenda-sync/settings-lookup.md#the-tension-propertys-name)). At `tension-5` and above
     the subject asks something of the owner and shows on the hub's Tension board; at `tension-4` and
     below it is fulfilled and at rest. **A tension that comes only from an approaching deadline is a
     task, not a quest** (#5323): the chapter rests at the lowest tension and the task links to it.

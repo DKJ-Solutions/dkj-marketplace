@@ -19,9 +19,18 @@
     <machine>: <-Status>' with each -Link on a line of its own. -Machine defaults to this computer's name.
     Plain text only: -Html and -Body are refused beside it.
 
+    -Form created|waiting|closed with -IssueRef <owner>/<repo>#<n>: THE way to write the three fixed
+    forms (#5363). The body is composed by Get-AsanaIssueFormBody from the data, so no attribute quote
+    ever crosses a command line. Works with and without -Html and with -Assignees; -Body and -Robot are
+    refused beside it. -Html -Body stays for free-form html, but an attribute quote in -Body does not
+    survive Windows PowerShell 5.1's native command line (#5363), so a body with an attribute is
+    passed through -Form.
+
     Usage:
+        asana-comment-text.ps1 -Html -Form closed -IssueRef o/r#1
+        asana-comment-text.ps1 -Html -Form created -IssueRef o/r#1 -Assignees dev-a,dev-b
         asana-comment-text.ps1 -Body 'GitHub issue o/r#1 is created: this Asana task is now in progress.'
-        asana-comment-text.ps1 -Html -Body 'GitHub issue <a href="https://x/1">o/r#1</a> is <strong>created:</strong> this Asana task is now in progress.'
+        asana-comment-text.ps1 -Html -Body 'GitHub issue <strong>x</strong> is free-form html without an attribute.'
         asana-comment-text.ps1 -Assignees dev-a,dev-b -Body '...'
         asana-comment-text.ps1 -Robot started -Assignees robot-login
         asana-comment-text.ps1 -Robot finished -Assignees robot-login -Status 'shipped' -Link 'https://github.com/o/r/pull/9'
@@ -36,14 +45,24 @@ param(
     [ValidateSet('started', 'finished')][string]$Robot = '',
     [string]$Machine = $env:COMPUTERNAME,
     [string]$Status = '',
-    [string[]]$Link = @()
+    [string[]]$Link = @(),
+    [ValidateSet('created', 'waiting', 'closed')][string]$Form = '',
+    [string]$IssueRef = ''
 )
 
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..\lib\asana-task-lib.ps1')
 
-if ($Robot) {
+if ($Form) {
+    if ($Body) { throw 'asana-comment-text: -Form composes its own body; drop -Body.' }
+    if ($Robot) { throw 'asana-comment-text: -Form and -Robot are separate forms; give one.' }
+    if (-not $IssueRef) { throw 'asana-comment-text: -Form needs -IssueRef <owner>/<repo>#<n>.' }
+    if ($IssueRef -notmatch '^[^/\s]+/[^#\s]+#\d+$') { throw "asana-comment-text: -IssueRef '$IssueRef' is not <owner>/<repo>#<n>." }
+    $Body = Get-AsanaIssueFormBody -Form $Form -IssueRef $IssueRef -Html:$Html
+} elseif ($IssueRef) {
+    throw 'asana-comment-text: -IssueRef belongs to -Form.'
+} elseif ($Robot) {
     if ($Html -or $Body) { throw 'asana-comment-text: -Robot composes its own plain-text body; drop -Body and -Html.' }
     $Body = Get-AsanaRobotCommentBody -Kind $Robot -Machine $Machine -Status $Status -Links $Link
 } else {
