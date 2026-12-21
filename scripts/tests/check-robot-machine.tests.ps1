@@ -37,6 +37,7 @@ function New-Facts {
         MarketplaceDir   = $true
         MissingPlugins   = @()
         AsanaMcp         = 'asana'
+        RobotMarkerScope = 'user'
         IsWindows        = $true
         StandbyAcSeconds = 0
         Checkouts        = @([ordered]@{ Path = 'C:\robot\store-a'; IsRepo = $true; Branch = 'main'; Trunk = 'main'; Dirty = 0; MissingPlugins = @() })
@@ -60,7 +61,7 @@ try {
     $r = Invoke-Check @('-FactsFile', (New-Facts))
     Assert-True ($r.Exit -eq 0) 'exits 0'
     Assert-True ($r.Text -notmatch '\[ERROR\]|\[INFO\]') 'prints no error and no info signal'
-    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 10) 'prints one [OK] per requirement (ten)'
+    Assert-True (([regex]::Matches($r.Text, '\[OK\]')).Count -eq 11) 'prints one [OK] per requirement (eleven)'
     Assert-True ($r.Text -match "gh: signed in as 'robot-account'") 'names the GitHub account the robot works under'
 
     Write-Host 'Case 2: no API key is an error, and the message points away from a subscription'
@@ -80,7 +81,8 @@ try {
             @{ Name = 'git';     Override = @{ GitEmail = '' } },
             @{ Name = 'plugins'; Override = @{ MarketplaceDir = $false } },
             @{ Name = 'sweep-plugins'; Override = @{ MissingPlugins = @('dkj-repo-workflow-bwj') } },
-            @{ Name = 'asana-mcp'; Override = @{ AsanaMcp = '' } })) {
+            @{ Name = 'asana-mcp'; Override = @{ AsanaMcp = '' } },
+            @{ Name = 'robot-marker'; Override = @{ RobotMarkerScope = '' } })) {
         $r = Invoke-Check @('-FactsFile', (New-Facts $case.Override))
         Assert-True ($r.Exit -eq 1) "$($case.Name): exits 1"
         Assert-True (([regex]::Matches($r.Text, '\[ERROR\]')).Count -eq 1 -and $r.Text -match "\[ERROR\] $($case.Name):") "$($case.Name): is the one error"

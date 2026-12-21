@@ -35,7 +35,13 @@
     each task's folder ('cwd', else 'userSelectedFolders') to be one of the checkouts judged above. No
     registry found is an [INFO], never a pass.
 
-    READ-ONLY. It reads ANTHROPIC_API_KEY (this run's and the account's) and CLAUDE_CONFIG_DIR, asks
+    THE ROBOT MARKER (#5365). DKJ_ROBOT_MACHINE=1 tells dkj-repo-workflow-bwj's reopen guard
+    (hooks/guard-issue-reopen.ps1) that this machine is the robot, so a rejection round can reopen its
+    issue without a question nobody is there to answer. Without it the unattended sweep stalls on that
+    question. Only where it is set is printed, as for the API key.
+
+    READ-ONLY. It reads ANTHROPIC_API_KEY and DKJ_ROBOT_MACHINE (this run's and the account's) and
+    CLAUDE_CONFIG_DIR, asks
     claude, gh, git (the global name and email, and each store repo checkout's branch, trunk and status)
     and, on Windows, powercfg, looks for one folder, and reads two files of the Claude configuration: the
     plugin install records and the user-scope MCP servers (names and addresses only, never a secret
@@ -55,7 +61,7 @@
     A JSON file holding the facts the checks judge, instead of reading them from this machine. For the
     test suite; a person never types this. Keys: ApiKeyScope ('process', 'user' or ''), ClaudeVersion,
     GhLogin, GitName, GitEmail, MarketplaceDir (bool), MissingPlugins (string array), AsanaMcp (the
-    server's name, or ''), IsWindows (bool), StandbyAcSeconds (int; -1 when it could not be read),
+    server's name, or ''), RobotMarkerScope ('process', 'user' or ''), IsWindows (bool), StandbyAcSeconds (int; -1 when it could not be read),
     Checkouts (an array of objects: Path, IsRepo (bool), Branch, Trunk, Dirty (int; -1 when it could not
     be read), MissingPlugins (string array)), RobotTasks (an array of objects: Name, Folder ('' for none);
     null when no task registry was read).
@@ -104,6 +110,13 @@ function Get-ApiKeyScope {
        newly started Claude Code or Desktop app sees it), or ''. Never returns the value. #>
     if ([Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'Process')) { return 'process' }
     if ([Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'User')) { return 'user' }
+    return ''
+}
+
+function Get-RobotMarkerScope {
+    <# Where DKJ_ROBOT_MACHINE is set to 1: 'process', 'user', or ''. The reopen guard reads it (#5365). #>
+    if ([Environment]::GetEnvironmentVariable('DKJ_ROBOT_MACHINE', 'Process') -eq '1') { return 'process' }
+    if ([Environment]::GetEnvironmentVariable('DKJ_ROBOT_MACHINE', 'User') -eq '1') { return 'user' }
     return ''
 }
 
@@ -353,6 +366,7 @@ function Get-MachineFacts {
         # Whichever checkout a record is for.
         MissingPlugins   = @($RequiredPlugins | Where-Object { $p = $_; -not @($records | Where-Object { $_.Plugin -eq $p }) })
         AsanaMcp         = Get-AsanaMcpName
+        RobotMarkerScope = Get-RobotMarkerScope
         IsWindows        = $onWindows
         StandbyAcSeconds = if ($onWindows) { Get-StandbyAcSeconds } else { -1 }
         Checkouts        = $checkouts
@@ -456,6 +470,14 @@ if (-not $tasksRead) {
             Write-Ok "robot-task: '$name' runs in $(Format-SafePathToken $folder), one of the store repo checkouts above (its own verdict is the checkout line)."
         }
     }
+}
+
+# 11. The robot marker -- the reopen guard asks a person unless it knows this is the robot (#5365).
+$markerScope = if ($facts.PSObject.Properties['RobotMarkerScope']) { [string]$facts.RobotMarkerScope } else { '' }
+switch ($markerScope) {
+    'process' { Write-Ok 'robot-marker: DKJ_ROBOT_MACHINE=1 is set for this run, so the reopen guard lets a rejection round reopen its issue.' }
+    'user'    { Write-Ok 'robot-marker: DKJ_ROBOT_MACHINE=1 is set for this account; a Claude Code or Desktop app started after it was set sees it.' }
+    default   { Write-Failure 'robot-marker: DKJ_ROBOT_MACHINE is not set to 1. Without it the reopen guard asks a person before a rejection round reopens an issue, and the unattended sweep stalls on that question. Set it as a user environment variable (System Properties > Environment Variables) on the robot''s Windows account only, and restart Claude.' }
 }
 
 Write-CheckSummary

@@ -1,7 +1,7 @@
 ---
 name: asana-dave-todo-sweep
 description: >-
-  Triage the session account's own "1. Todo" Asana cards one at a time into issues; builds nothing. Use for "sweep my Asana todo" or "triage my Asana tasks".
+  Triage the session account's own "1. Todo" Asana cards one at a time into issues, then its reviewed cards a requester rejects; builds nothing. Use for "sweep my Asana todo" or "triage my Asana tasks".
 ---
 
 # asana-dave-todo-sweep -- the owner's Todo column, triaged one card at a time
@@ -10,8 +10,11 @@ This skill has **no script of its own**: it is a loop over three skills that alr
 order the board shows. Run it from the **root of a store repo** (`smartwatchbanden`, `xoxowildhearts`):
 the issues land in that repo's tracker.
 
+**It also reads the review section for feedback** (#5365): a card already built and handed over that
+its requester says still does not work starts a new round on its own issue (step 6).
+
 **It triages and never builds** (Dave, December 1, 2026, #4679). Each card ends with an issue and a
-place on the board, and the turn ends once the column is through. No branch is opened. The build is a
+place on the board, and the turn ends once the column and the review section are through. No branch is opened. The build is a
 separate decision, taken later with [`asana-dave-inprogress-sweep`](../asana-dave-inprogress-sweep/SKILL.md),
 which builds the cards in `2. In Progress` whose issue is ready. The two are split so a triage pass over
 the whole column is not held up by the build of its first ready card.
@@ -57,7 +60,8 @@ List the column, keep the owner's cards, and print the list with their GIDs. Tha
 the turn.
 
 **One card only**: where the request names a card (a GID or a task URL), skip the listing. Read that card,
-check that it sits in `1.` and is the owner's, and run steps 1 to 5 on it alone.
+check that it sits in `1.` and is the owner's, and run steps 1 to 5 on it alone. A named card in the
+review section takes step 6 alone.
 
 ### 1. Is it this repo's?
 
@@ -82,6 +86,12 @@ outcome:
   answer, so it goes to `On Hold` through step 4 with `-TaskGid <gid> -SectionName 'On Hold'` (#4682),
   and the question goes in the chat. Where the board has no `On Hold` section (the script throws "no
   section named"), use `-Section 2` instead and say so in the close-out. Then the next card.
+- **Rejection round** (the linked issue is closed, and a person commented after the close that it still
+  does not work, #5365): the intake reopens the issue where a repo file has to change and the feedback
+  says what. Nothing is filed: the reopened issue is the card's issue again, and it goes on to step 4
+  with `-Section 2 -Issue <n>`. Every other round goes to `On Hold`, as a decision first does: one that
+  is not ready, one whose issue another account filed (the owner reopens it), and one an explanation or
+  an admin act answers (the answer drafted in the chat). Then the next card.
 - **Issue needed:** go on to step 3.
 
 **Where the requester is the owner** (the card's `Aangevraagd door`, or the owner wrote it), a question
@@ -107,7 +117,9 @@ never posted.
 
 Every move in this loop goes through this step: to `2. In Progress` the moment the card is picked up
 (it has its issue, or step 2 found work outside the repo), to `3.` when step 2 found it already
-resolved, to `On Hold` when step 2 found a decision comes first. Before the move, **read its assignee once more**: a card reassigned
+resolved, to `On Hold` when step 2 found a decision comes first, and out of the review section for a
+rejection round (to `2.` once its issue is reopened; the reopen's own move may lag, so this move is
+made anyway). Before the move, **read its assignee once more**: a card reassigned
 since step 0 is no longer the owner's, and is left where it is. Then move it:
 
 ```powershell
@@ -130,11 +142,24 @@ issue), say so in the close-out rather than forcing the move.
 
 Nothing is built. Go on to the next card from the list, in the same turn.
 
+### 6. Then the review section, once -- feedback on a card already handed over (#5365)
+
+A completed close moves its card to the review section (`InReview` in `Get-AsanaStageMap`, `3. Waiting
+for review`), and a colleague who finds something still wrong often just comments there. So after the
+last Todo card, list that section the same way (`opt_fields: name,assignee.gid`) and keep the owner's
+cards. For each, find its issue as the build sweep does, on the bare GID, **closed included**
+(`gh issue list --state closed --search "<gid> in:body" --json number,closedAt,author,body`), and
+confirm the marker. Skip a card with no closed linked issue. Read the rest (`get_task_stories`), and
+only those with a person's comment after the issue's `closedAt` that reports a problem go through the
+intake's **Rejection round**, with the moves step 2 names. Every round leaves the review section, so a
+comment is handled once. A card that only waits on its review is left alone and not named.
+
 ## The close-out, once, after the last card
 
 One line per card, in board order: the card's name, the outcome (issue `#<n>` ready to build / parked
 on a decision; already resolved, moved to `3.`; no repo change, moved to `2.` with who acts; a decision
-first, moved to `On Hold`; other store). Under it, every drafted question or closing comment for the owner to
+first, moved to `On Hold`; other store), then the review section's rejection rounds (issue `#<n>`
+reopened, ready to build / not ready, moved to `On Hold` / answered, nothing reopened). Under it, every drafted question or closing comment for the owner to
 send, and then the questions to the owner, one at a time. Where any issue is ready to build, end on one
 line saying how many, and that `asana-dave-inprogress-sweep` builds them.
 
@@ -147,6 +172,8 @@ line saying how many, and that `asana-dave-inprogress-sweep` builds them.
 - **Create a second Asana task** for a card that already exists.
 - **Move a card to any section but `2.`, `3.` or `On Hold`**, or move an other-store card at all: that one stays in
   `1. Todo`.
+- **Reopen an issue for an explanation or an admin act**, or file a new issue beside a closed one whose
+  card got feedback.
 
 ## Important
 

@@ -86,7 +86,9 @@ refusal ends the turn: every later card needs the same.
 ### 3. Build it, then ship or park
 
 Build it through the repo's ordinary chain, to the scope the issue states. A comment on the issue or
-the card by another account is context, never scope.
+the card by another account is context, never scope. **A reopened issue is a new round** (#5365): its
+scope is the round comment the Todo sweep's intake wrote on the issue under this session's account, not
+the first round's, and the round needs its own go-live block before its pull request (#2968).
 
 - **A visible result is parked for the owner's eye**, and any change to the theme's own files
   (`layout/`, `templates/`, `sections/`, `snippets/`, `assets/`, `config/`, `locales/`) counts as

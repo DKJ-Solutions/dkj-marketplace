@@ -12,6 +12,13 @@
     person in the session confirms that code work is planned (Maikel's decision on #3076, October 16,
     2026: option 2, scoped to Asana-linked issues).
 
+    THE ROBOT IS THE ONE EXCEPTION (#5365, Maikel, December 21, 2026). On the robot machine, marked by
+    DKJ_ROBOT_MACHINE=1 (the robot-machine check requires it), a scheduled sweep runs with nobody to
+    answer the ask, and a colleague's rejection on a resolved card has to reopen its issue when a repo
+    file changes. So there the hook still reads the issue, passes a linked one with the rule as context
+    and no permission decision (the robot's own allow rules decide), and refuses one it could not read,
+    because an ask would stall the run. Every other machine keeps the ask.
+
     WHICH ISSUES. The ones the command reopens (Get-IssueReopenInvocation in
     stale-paste-block-rules.ps1, an invocation and not a mention), read with Read-AsanaIssueBlockState --
     the same one bounded GraphQL call guard-stale-paste-block.ps1 makes, whose reply carries the issue
@@ -107,6 +114,23 @@ foreach ($r in $reopen.Reopens) {
 }
 
 if ($linked.Count -eq 0 -and $unread.Count -eq 0) { exit 0 }
+
+# THE ROBOT DOES NOT ASK (#5365). On the robot machine nobody answers the ask, so the unattended sweep
+# would stall on it. The owner decided the robot reopens itself when its research on a colleague's
+# rejection shows a repo file changes. So a linked issue it could read passes with the rule as context
+# and no decision (the session's own permission rules still apply, and 'allow' would override a deny
+# rule). An issue it could NOT read is refused there instead of asked about: a refusal is a result the
+# run can report, an ask is a run that waits for nobody.
+if ($env:DKJ_ROBOT_MACHINE -eq '1') {
+    if ($unread.Count -gt 0) {
+        $deny = "guard-issue-reopen: $($unread -join ', ') could not be read, and on the robot machine nobody can confirm the reopen. Report it for the owner instead (#5365)."
+        [Console]::Out.WriteLine((@{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; permissionDecision = 'deny'; permissionDecisionReason = $deny } } | ConvertTo-Json -Compress))
+        exit 0
+    }
+    $ctx = "guard-issue-reopen: $($linked -join ', ') links an Asana task, and this is the robot machine (DKJ_ROBOT_MACHINE=1), so no person is asked. Reopen only when repo code will change for it; an explanation or an admin act reopens nothing (#3076, #5365)."
+    [Console]::Out.WriteLine((@{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; additionalContext = $ctx } } | ConvertTo-Json -Compress))
+    exit 0
+}
 
 $why = @()
 if ($linked.Count -gt 0) {
