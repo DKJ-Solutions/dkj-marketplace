@@ -82,22 +82,30 @@ wins: a change worth keeping is made in `tasks/`, through a branch.
 |---|---|---|---|
 | [`bwj-release-prep`](tasks/bwj-release-prep.md) | Friday 14:07 | each BWJ store repo | runs `prepare-release` read-only on the trunk (in a throwaway worktree when the checkout is busy) and reports the exit code, the flagged items and the runbook path |
 | [`bwj-release-prep-monday`](tasks/bwj-release-prep-monday.md) | Monday 08:07 | each BWJ store repo | re-runs it with `-SkipDrift` and names what moved since Friday's runbook |
-| [`bwj-asana-sweep`](tasks/bwj-asana-sweep.md) | Weekdays 08:37 and 13:37 | each BWJ store repo, on the robot machine | triages the robot account's `1. Todo` cards into issues and reopens the issue of a reviewed card a colleague rejects, then builds the ready cards in `2. In Progress`: ships what no customer sees, parks the rest for the owner |
+| [`bwj-asana-sweep`](tasks/bwj-asana-sweep.md) | Every 15 minutes | each BWJ store repo, on the robot machine | takes the top card assigned to the robot's account in `1. Todo`, takes it in or carries it on from where its issue, branch or pull request stands, builds it and answers on the card; merges a visible result only where the repo's facts declare that permission, and parks it otherwise. With the column empty it reads the review section for rejections |
+| [`dkj-asana-robot`](tasks/dkj-asana-robot.md) | Every 15 minutes | the dkj-marketplace checkout, on the robot machine | the same round for the cards tracked on a dkj-marketplace issue: the inbound checks, then branch, pull request and a merge once every gate is green |
 | [`consumer-health-sweep`](tasks/consumer-health-sweep.md) | Monday 07:37 | the dkj-marketplace checkout | reads every registered consumer's plugin lag, CI pins, release cadence, unlabelled issues and red scheduled runs, and reports them; files only what this repo must repair |
 | [`machine-upkeep`](tasks/machine-upkeep.md) | Weekdays 07:17 | the dkj-marketplace checkout | runs `update-plugins -AllCheckouts` and `sync-trunk -AllCheckouts`, then `tidy-machine -DryRun`, and reports what each changed, skipped and found |
 
-**No task cuts, tags or pushes to a store's live theme.** Apart from `bwj-asana-sweep`, none pushes a
+**No task cuts, tags or pushes to a store's live theme.** Apart from the two robot rounds, none pushes a
 branch, and none posts anywhere but this repo's own tracker, where `consumer-health-sweep` files or
 comments on a finding whose repair lives here. A release is cut only on a
 person's explicit request, so a schedule prepares the release and never performs it. A task file states its own limits in its prompt,
 because the prompt is all the run reads.
 
-**`bwj-asana-sweep` is the one task that builds and ships** (decision on #5302, December 18, 2026). It
-runs on the [robot machine](../robot-machine/SKILL.md) only, files issues, moves cards, pushes branches
-and previews, and merges a change no customer sees once its gates pass. So its permission mode must let
-those commands through, or the run waits on a prompt nobody answers. Allow the commands it needs by
-rule, never a mode that bypasses permissions: the store repo's live guard and the safety rules stay in force.
-Two runs a day is a **Custom** schedule in the app, set with the cron expression the run prints.
+**The two robot rounds, `bwj-asana-sweep` and `dkj-asana-robot`, are the tasks that build and ship**
+(decision on #5302, December 18, 2026; folded from the hand-written robot tasks on #5374). They run on the
+[robot machine](../robot-machine/SKILL.md) only, one card per run, and file issues, move cards, push
+branches and previews, and merge once the gates pass. **A visible result merges only where the store
+repo's own facts rule declares the owners' standing permission for it** (the owners' decision on #5374,
+December 21, 2026: a declared deviation per repo, not a flag on the prompt); live stays with the release.
+So their permission mode must let those commands through, or the run waits on a prompt nobody answers.
+Allow the commands they need by rule, never a mode that bypasses permissions: the store repo's live guard
+and the safety rules stay in force. **Who may hand the robot work is personal data**, so no prompt carries
+it: both rounds read the senders from `~/.claude/scheduled-tasks/robot-senders.txt` on the robot machine
+(one e-mail address, or `@domain`, per line; `#` starts a comment), and stop without it. A refresh never
+touches that file. Every 15 minutes is a **Custom** schedule in the app, set with the cron expression the
+run prints; stagger the minutes, so two rounds do not start at once.
 
 **`machine-upkeep` changes state only on this machine** (decision on #4201,
 November 16, 2026): it updates plugins and fast-forwards trunks, through two commands that each skip a

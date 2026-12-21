@@ -20,21 +20,57 @@
 
 ### PLAN
 
+Step 1 of #5374's ask: fold the hand-written robot (the Desktop tasks `dkj-robot-swb`, `dkj-robot-wh`,
+`dkj-robot-marketplace` on the robot machine) into versioned prompts. Step 2, placing them with
+`place-scheduled-tasks -Apply`, reads the installed plugin, so it runs after the release that ships this;
+the issue stays open for it and for the declared deviation each BWJ store repo's facts rule must carry.
+
+The owners' decision on #5374 (December 21, 2026): a visible result merges on the standing permission, as a
+declared deviation in each store repo's facts rule, not as a flag on the prompt. So the store prompt reads
+that fact and parks a visible result where the repo does not declare it.
+
+The hand-written prompts carry a colleague's personal e-mail address, a person's name and Asana gid, and
+local paths. This repo is public, so the versioned prompts read those facts instead: the board from
+`Get-AsanaProjectGid`, the account from `get_me`, the folder from the session, and the senders from a
+machine file, `~/.claude/scheduled-tasks/robot-senders.txt`, that no refresh touches.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `tasks/bwj-asana-sweep.md` rewritten to the hand-written store robot: one card per run from `1. Todo`, claim and result comments through `asana-comment-text.ps1`, the 2-hour claim window, resume from issue/branch/PR, the sender filter, cards of another repo left alone, a visible result merged only where the repo's facts declare it. Kept from the shipped round: the review-section rejection pass (#5365), now run once when the column is empty, and no GitHub link on the card (#5372, in line with PR #5377).
+- [x] `tasks/dkj-asana-robot.md` new: the dkj-marketplace variant (cards tracked on a dkj-marketplace issue only, the inbound checks, no preview, the public-repo rule, merge once every gate is green, no `-Link`).
+- [x] `skills/scheduled-tasks/SKILL.md`: both rounds in the task table, the robot paragraph rewritten (one card per run, the visible-result fact, the sender file, every 15 minutes staggered).
+- [x] `skills/robot-machine/SKILL.md`: the visible-result exception, the cadence, and the sender file as the second gate.
 
 ### TEST
 
+- The schedules are the ones the hand-written tasks run on today, read from the Desktop app's
+  `scheduled-tasks.json` on the robot machine: `*/15`, `4,19,34,49` and `9,24,39,54` past the hour.
+- Both task files keep the frontmatter shape `place-scheduled-tasks.tests.ps1`'s shipped-folder case
+  checks (name matches the file, a description without `: ` or ` #`); `ship-pr`'s suites run it.
+- `place-scheduled-tasks` scans only folders under `scheduled-tasks/` (`Get-ChildItem -Directory`), so
+  the loose `robot-senders.txt` is never read or rewritten by a refresh.
+- `check-robot-machine` recognises a robot task by the `bwj-asana-sweep` marker or name, so the
+  dkj-marketplace round is not held to the store-checkout requirement 10.
+
 ### DEPLOY: feat/5374-versioned-asana-robot
 
-**Score:**
+Inside this repo the robot's behaviour now has one versioned source instead of three hand-written copies
+on one machine, which drifted apart and had to be edited by hand for each rule change (#5374).
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+The `bwj-asana-sweep` scheduled task now works the way the robot actually runs: one card per run from
+`1. Todo`, carrying a card on from where its issue, branch or pull request stands, and a new
+`dkj-asana-robot` task does the same for cards tracked on a dkj-marketplace issue. A visible result merges
+only in a store repo whose facts rule declares the owners' standing permission; elsewhere it is parked for
+the owner. Who may hand the robot work is read from `~/.claude/scheduled-tasks/robot-senders.txt` on the
+robot machine, and both rounds stop without it, so create that file before refreshing the placed copies
+(see [the `scheduled-tasks` skill](../../plugins/dkj-repo-workflow/skills/scheduled-tasks/SKILL.md)).
+
+**Score:** 4
 
 #### Pull Request
 
 The Asana robot runs from versioned prompts: bwj-asana-sweep folds the hand-written store robot, and dkj-asana-robot serves dkj-marketplace
-
