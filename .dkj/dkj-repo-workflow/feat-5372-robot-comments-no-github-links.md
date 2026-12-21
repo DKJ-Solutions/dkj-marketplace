@@ -20,19 +20,40 @@
 
 ### PLAN
 
+#5372 was filed with a body copied from #5353 (shipped). Its subject is its title, and #5374 records the
+owners' decision of December 21, 2026: robot comments on Asana carry no GitHub URLs, because colleagues
+get a 404. This branch builds that decided part, the robot's result comment. Whether the workflow's
+closed and created forms and the `Tracked on GitHub:` line drop their GitHub links too is not decided,
+and stays on the issue (`-NoResolves`).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-AsanaRobotCommentBody` in `asana-task-lib.ps1` refuses a github.com link, naming the preview as the alternative
+- [x] `tasks/bwj-asana-sweep.md` step 4: `-Link` is for the preview only, never a pull request or issue
+- [x] `asana-comment-text.ps1`'s usage example passes a preview link instead of a PR link
 
 ### TEST
 
+- [x] asserts in `dkj-repo-workflow-bwj.tests.ps1`: four GitHub link spellings refused, a look-alike host passed (run by ship-pr's gate)
+- [x] smoke run on this machine: a preview link prints, a PR link is refused with the #5372 message
+
 ### DEPLOY: feat/5372-robot-comments-no-github-links
 
-**Score:**
+The robot's result comment on an Asana card no longer carries a GitHub link (#5372).
+[`asana-comment-text.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/task/asana-comment-text.ps1)
+`-Robot finished` refuses a github.com `-Link`, and
+[`bwj-asana-sweep`](../../plugins/dkj-repo-workflow/skills/scheduled-tasks/tasks/bwj-asana-sweep.md)
+links only the preview. The colleagues and management who read the card cannot open the store repos, so
+a pull request link was a 404 for them.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A colleague reading a robot-built card sees the status line and, where there is one, a preview they can
+open. There is no longer a link that opens a GitHub 404 page.
+
+**Score:** 2
 
 #### Pull Request
 
