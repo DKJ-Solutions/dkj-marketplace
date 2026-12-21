@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**7 / 10 minor entries** <!-- pending-tally -->
+**7 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/3456-dev-preview-pages-url-flake · 20261221-122044Z
+
+Prevents a failure that has happened three times on CI: a docs-only PR going red on the dev-preview suite because
+the identity probe in one assert timed out at 500 ms on a slow shard. Only this repo's own test gate is touched.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Nothing reaches the user of the plugins: the change is a test's wait, and the product's probe keeps its 500 ms.
+
+**Score:** N/A
+
+#### Pull Request
+
+The dev-preview identity assert waits for /whoami instead of failing on a slow CI shard
+
+[PR #5361](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5361)
+
+---
 
 ### DEPLOY: docs/5354-quest-subagent-why-how · 20261221-113916Z
 
