@@ -91,6 +91,46 @@ function Get-AsanaRobotCommentBody {
     return ($lines -join "`n")
 }
 
+function Get-AsanaIssueFormBody {
+    <#
+        Pure: the body of the three FIXED comments a session posts on a linked Asana task (#5363), the
+        line asana-comment-text.ps1 -Form puts under the one-source header. The wording is the CI
+        script's (asana-closed-message.ps1), word for word:
+
+            created : 'GitHub issue <ref> is created: this Asana task is now in progress.'
+            waiting : 'GitHub issue <ref> is created: this Asana task waits on more information.'
+            closed  : 'GitHub issue <ref> is closed: this Asana task is now in review.'
+
+        -Html puts the ref in a link to https://github.com/<owner>/<repo>/issues/<n> and the state word
+        in <strong>; the ref and the URL are XML-escaped (& < > "). WHY THE SCRIPT COMPOSES IT: Windows
+        PowerShell 5.1 does not escape an embedded double quote when it passes an argument to a native
+        powershell.exe, so a -Body carrying href="..." arrived as href=... (not well-formed XML, which
+        Asana's html_text rejects). Composed from data, no attribute quote crosses a command line.
+        -IssueRef is <owner>/<repo>#<n>; any other shape is refused.
+    #>
+    param(
+        [Parameter(Mandatory)][ValidateSet('created', 'waiting', 'closed')][string]$Form,
+        [Parameter(Mandatory)][string]$IssueRef,
+        [switch]$Html
+    )
+    if ($IssueRef -notmatch '^[^/\s]+/[^#\s]+#\d+$') { throw "Get-AsanaIssueFormBody: -IssueRef '$IssueRef' is not <owner>/<repo>#<n>." }
+    $tail = switch ($Form) {
+        'created' { 'this Asana task is now in progress.' }
+        'waiting' { 'this Asana task waits on more information.' }
+        'closed'  { 'this Asana task is now in review.' }
+    }
+    if (-not $Html) {
+        $state = if ($Form -eq 'closed') { 'closed' } else { 'created' }
+        return "GitHub issue $IssueRef is ${state}: $tail"
+    }
+    $esc = { param($t) $t.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;') }
+    $m = [regex]::Match($IssueRef, '^(?<repo>[^#]+)#(?<n>\d+)$')
+    $url = "https://github.com/$($m.Groups['repo'].Value)/issues/$($m.Groups['n'].Value)"
+    $link = '<a href="' + (& $esc $url) + '">' + (& $esc $IssueRef) + '</a>'
+    if ($Form -eq 'closed') { return "GitHub issue $link is <strong>closed</strong>: $tail" }
+    return "GitHub issue $link is <strong>created:</strong> $tail"
+}
+
 function Get-AsanaGidsFromText {
     <#
         Return the distinct task GIDs of every Asana task URL in a piece of text, in the order they

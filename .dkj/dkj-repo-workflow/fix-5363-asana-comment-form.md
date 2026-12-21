@@ -20,19 +20,35 @@
 
 ### PLAN
 
+#5363: Windows PowerShell 5.1 drops the `"` embedded in a native command's argument, so `-Html -Body`
+with `href="..."` printed `href=...`. The three comments are fixed forms, so the script composes them from
+`-IssueRef` instead, and no attribute quote crosses a command line.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-task-lib.ps1`: pure `Get-AsanaIssueFormBody -Form created|waiting|closed -IssueRef [-Html]`, wording identical to `asana-closed-message.ps1`'s forms
+- [x] `asana-comment-text.ps1`: `-Form` + `-IssueRef`, refusals beside `-Body`/`-Robot`, usage notes why
+- [x] `report-issue` SKILL.md: the closed, created and waiting recipes take `-Form`
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: exact strings for each form (html and plain), assignees, 7 refusals, and a native `powershell.exe -File` call that keeps `href="..."` -- 1358/1358 green
+
 ### DEPLOY: fix/5363-asana-comment-form
 
-**Score:**
+`report-issue`'s Asana comments keep their link when composed from Windows PowerShell 5.1 (#5363).
+`asana-comment-text.ps1 -Html -Form created|waiting|closed -IssueRef <owner>/<repo>#<n>` now writes the
+three fixed forms itself, so the `href` quotes no longer travel through a native command line, where 5.1
+dropped them and left html that Asana's `html_text` rejects.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A colleague's Asana task gets its `created:` or `closed` comment with a working link, without a session
+repairing the quotes by hand first.
+
+**Score:** 2
 
 #### Pull Request
 
