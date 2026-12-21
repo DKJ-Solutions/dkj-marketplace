@@ -12,7 +12,8 @@
     judged from data is in the lib and asserted here: the step order, the app-deploy switch the owner made
     part of the go-live word, the check states the merge waits on, the paths the live theme is verified on,
     the content-hash comparison, the record rewrite a skipped app deploy makes, and the resume line, which
-    must never carry a marker. Read from the script's source: that it prints no marker and never deletes
+    carries the app switch and is printed without a marker: the person adds theirs before running it,
+    because guard-live-theme rule 6 refuses a go-live line without one (#5345). Read from the script's source: that it prints no marker and never deletes
     the promotion's head branch.
 
     Pure ASCII (repo convention for .ps1).
