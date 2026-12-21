@@ -14,23 +14,42 @@
     -Html: the html_text form, '<body>' + header + two newlines + -Body + '</body>'. -Body is already
     html here and is not escaped again; the header is plain text and carries no markup of its own.
 
+    -Robot started|finished: the robot's claim and result comments (#5353, step 2), the body composed by
+    Get-AsanaRobotCommentBody instead of -Body: 'Robot started on <machine>', or 'Robot finished on
+    <machine>: <-Status>' with each -Link on a line of its own. -Machine defaults to this computer's name.
+    Plain text only: -Html and -Body are refused beside it.
+
     Usage:
         asana-comment-text.ps1 -Body 'GitHub issue o/r#1 is created: this Asana task is now in progress.'
         asana-comment-text.ps1 -Html -Body 'GitHub issue <a href="https://x/1">o/r#1</a> is <strong>created:</strong> this Asana task is now in progress.'
         asana-comment-text.ps1 -Assignees dev-a,dev-b -Body '...'
+        asana-comment-text.ps1 -Robot started -Assignees robot-login
+        asana-comment-text.ps1 -Robot finished -Assignees robot-login -Status 'shipped' -Link 'https://github.com/o/r/pull/9'
 
     Pure ASCII (repo convention for .ps1); the header's non-ASCII characters are composed from code points.
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$Body,
+    [string]$Body = '',
     [string[]]$Assignees = @(),
-    [switch]$Html
+    [switch]$Html,
+    [ValidateSet('started', 'finished')][string]$Robot = '',
+    [string]$Machine = $env:COMPUTERNAME,
+    [string]$Status = '',
+    [string[]]$Link = @()
 )
 
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..\lib\asana-task-lib.ps1')
+
+if ($Robot) {
+    if ($Html -or $Body) { throw 'asana-comment-text: -Robot composes its own plain-text body; drop -Body and -Html.' }
+    $Body = Get-AsanaRobotCommentBody -Kind $Robot -Machine $Machine -Status $Status -Links $Link
+} else {
+    if ([string]::IsNullOrWhiteSpace($Body)) { throw 'asana-comment-text: give -Body, or -Robot started|finished.' }
+    if ($Status -or $Link.Count) { throw 'asana-comment-text: -Status and -Link belong to -Robot finished.' }
+}
 
 $header = Get-AsanaAutomationHeader -Assignees $Assignees
 if ($Html) {

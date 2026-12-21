@@ -2,7 +2,63 @@
 
 ## [Unreleased]
 
-**7 / 11 minor entries** <!-- pending-tally -->
+**9 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5362-chapter-page-no-subtitle · 20261221-124116Z
+
+Ian's [manual](../../plugins/dkj-specialists/dkj-specialists-lifehub/manuals/specialist-04-03-manual.md) and
+[`vault-schema.md`](../../plugins/dkj-specialists/dkj-specialists-lifehub/skills/agenda-sync/vault-schema.md)
+no longer ask for a `Subtitle` on every dossier page (#5362). A page carries one only where a view or the
+page above shows it, the test folder notes already had (#5214), and a page in the owner's chapter layer carries
+none.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub's owner no longer sees Ian or another writer add a `Subtitle` back to each new chapter page that
+nothing displays, so the hub's own schema and the plugin stop disagreeing.
+
+**Score:** 2
+
+#### Pull Request
+
+A chapter-layer page carries no Subtitle
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5366](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5366)
+
+---
+
+### DEPLOY: feat/5353-robot-claim-result-comments · 20261221-123344Z
+
+The robot's working round, [`bwj-asana-sweep`](../../plugins/dkj-repo-workflow/skills/scheduled-tasks/tasks/bwj-asana-sweep.md),
+now posts its own claim and result comments on each card it builds (#5353, step 2). It composes both with
+[`asana-comment-text.ps1`](../../plugins/dkj-repo-workflow/extensions/dkj-repo-workflow-bwj/scripts/task/asana-comment-text.ps1)
+`-Robot started|finished`, under the one header the workflow's other Asana messages use. A run skips a card
+whose newest robot comment is a claim, whether that comment is in the new form or the old hand-written
+`ROBOT STARTED` / `ROBOT RESULT` form.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+On a card the robot builds, management sees `Robot started on <machine>` and then one status line with
+the PR or preview link, in the same voice as the workflow's own messages. No second automation voice and
+no long result text. The hand-written robot tasks can go once `scheduled-tasks -Apply` has placed the new prompt.
+
+**Score:** 2
+
+#### Pull Request
+
+The robot sweep posts its claim and result comments through the one header
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5360](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5360)
+
+---
 
 ### DEPLOY: fix/3456-dev-preview-pages-url-flake · 20261221-122044Z
 

@@ -56,6 +56,41 @@ function Get-AsanaAutomationHeader {
     return "$base by $($names -join ', ')"
 }
 
+function Get-AsanaRobotCommentBody {
+    <#
+        Pure: the body of the robot's claim and result comments on an Asana card (#5353, step 2), the
+        line asana-comment-text.ps1 -Robot puts under the one-source header. The bwj-asana-sweep task
+        posts a claim when it starts building a card and a result when the card is done with.
+
+        The owner's rule (#5353): management reads the card, so the comment is one status line plus
+        links, nothing the go-live block or the closed message already says, and never an error detail.
+        A failure reads 'stopped' and its detail stays in the desktop app or goes into an inbound issue.
+
+            started : 'Robot started on <machine>'
+            finished: 'Robot finished on <machine>: <status>', then each link on a line of its own
+
+        The 'Robot started on ' and 'Robot finished on ' prefixes are what the sweep's skip rule reads,
+        beside the hand-written tasks' older 'ROBOT STARTED' / 'ROBOT RESULT', so rewording them here
+        means rewording that rule in tasks/bwj-asana-sweep.md too. A status is one line: a newline in it
+        is refused, because a multi-line status is the long result comment this replaces.
+    #>
+    param(
+        [Parameter(Mandatory)][ValidateSet('started', 'finished')][string]$Kind,
+        [Parameter(Mandatory)][string]$Machine,
+        [string]$Status = '',
+        [AllowEmptyCollection()][string[]]$Links = @()
+    )
+    if ([string]::IsNullOrWhiteSpace($Machine)) { throw 'Get-AsanaRobotCommentBody: -Machine is empty.' }
+    if ($Kind -eq 'started') {
+        if ($Status -or @($Links | Where-Object { $_ }).Count) { throw 'Get-AsanaRobotCommentBody: a claim carries no -Status and no -Links.' }
+        return "Robot started on $Machine"
+    }
+    if ([string]::IsNullOrWhiteSpace($Status)) { throw 'Get-AsanaRobotCommentBody: a result needs -Status.' }
+    if ($Status -match '[\r\n]') { throw 'Get-AsanaRobotCommentBody: -Status is one line.' }
+    $lines = @("Robot finished on ${Machine}: $($Status.Trim())") + @(@($Links) | Where-Object { $_ } | ForEach-Object { $_.Trim() })
+    return ($lines -join "`n")
+}
+
 function Get-AsanaGidsFromText {
     <#
         Return the distinct task GIDs of every Asana task URL in a piece of text, in the order they
