@@ -51,6 +51,7 @@
                                       "machine-local-gate.tests.ps1",
                                       "merge-batch-lib.tests.ps1",
                                       "merge-on-green-lib.tests.ps1",
+                                      "no-resolves-hold.tests.ps1",
                                       "pr-body.tests.ps1",
                                       "pr-issues.tests.ps1",
                                       "pr-overlap-lib.tests.ps1",
