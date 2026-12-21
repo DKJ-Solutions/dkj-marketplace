@@ -17,12 +17,24 @@
     both are present, so a set key is what decides the billing. The key's VALUE is never printed, only
     where it was found.
 
+    THE STORE REPO CHECKOUTS (#5171). The robot runs bwj-asana-sweep once per store repo, in that repo's
+    checkout (#5302), and that task stops at once on a checkout that is off its trunk or has changes. So
+    each checkout is a requirement too: it is a git checkout, on its trunk (origin/HEAD, else 'main'),
+    with nothing uncommitted or untracked, and dkj-repo-workflow and dkj-repo-workflow-bwj are installed
+    for its path (a user-scope record counts for every path). Which checkouts: the project paths of
+    dkj-repo-workflow-bwj's install records, because the task needs that plugin in its repo and that
+    plugin is installed per store repo; -Checkout names them instead, for a checkout with no record yet.
+    The repos' own git hooks and fsmonitor are switched off for these reads, as sync-trunk does for a
+    checkout nobody opened.
+
     READ-ONLY. It reads ANTHROPIC_API_KEY (this run's and the account's) and CLAUDE_CONFIG_DIR, asks
-    claude, gh, git (the global name and email) and, on Windows, powercfg, looks for one folder, and
-    reads two files of the Claude configuration: the plugin install records and the user-scope MCP
-    servers (names and addresses only, never a secret printed). It writes nothing, and makes no network
-    call: gh is read through 'gh auth status', which reads the keyring. So it sees that an Asana MCP
-    server is configured, and cannot see whether its sign-in still works.
+    claude, gh, git (the global name and email, and each store repo checkout's branch, trunk and status)
+    and, on Windows, powercfg, looks for one folder, and reads two files of the Claude configuration: the
+    plugin install records and the user-scope MCP servers (names and addresses only, never a secret
+    printed). It writes nothing, and makes no network call: gh is read through 'gh auth status', which
+    reads the keyring, and no checkout is fetched. So it sees that an Asana MCP server is configured, and
+    cannot see whether its sign-in still works; and it reads a checkout's trunk as the checkout last
+    fetched it.
 
     Verdicts: [ERROR] a requirement this machine misses (exit 1), [INFO] one worth knowing that does not
     stop the robot, [OK] met, [SKIP] not applicable here (the sleep check off Windows).
@@ -34,14 +46,25 @@
     A JSON file holding the facts the checks judge, instead of reading them from this machine. For the
     test suite; a person never types this. Keys: ApiKeyScope ('process', 'user' or ''), ClaudeVersion,
     GhLogin, GitName, GitEmail, MarketplaceDir (bool), MissingPlugins (string array), AsanaMcp (the
-    server's name, or ''), IsWindows (bool), StandbyAcSeconds (int; -1 when it could not be read).
+    server's name, or ''), IsWindows (bool), StandbyAcSeconds (int; -1 when it could not be read),
+    Checkouts (an array of objects: Path, IsRepo (bool), Branch, Trunk, Dirty (int; -1 when it could not
+    be read), MissingPlugins (string array)).
+
+.PARAMETER Checkout
+    The store repo checkouts the robot works in, as folder paths. Without it they are read from
+    dkj-repo-workflow-bwj's install records. A comma list is split, because powershell -File binds it as
+    one string.
 
 .EXAMPLE
     ./scripts/task/check-robot-machine.ps1
+
+.EXAMPLE
+    ./scripts/task/check-robot-machine.ps1 -Checkout C:\robot\store-a,C:\robot\store-b
 #>
 [CmdletBinding()]
 param(
-    [string]$FactsFile = ''
+    [string]$FactsFile = '',
+    [string[]]$Checkout = @()
 )
 
 Set-StrictMode -Version Latest
@@ -55,6 +78,7 @@ if (Test-Path -LiteralPath $guardLib -PathType Leaf) { . $guardLib; Assert-OwnCo
 . (Join-Path $PSScriptRoot '..\lib\native-capture-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\git-identity-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\plugin-payload-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\trunk-sync-lib.ps1')
 
 $script:errors = 0
 $script:infos = 0
@@ -115,12 +139,69 @@ function Get-ClaudeConfigRoot {
     return (Join-Path (Get-UserClaudeHome) '.claude')
 }
 
-function Get-MissingPlugins {
-    <# The required plugins with no install record on this machine, whichever checkout it is for. #>
+
+function Get-PluginRecords {
+    <# Every install record of the required plugins, as Plugin / Scope / ProjectPath. #>
     $plugins = Join-Path (Get-ClaudeConfigRoot) 'plugins'
-    return @($RequiredPlugins | Where-Object {
-            @((Get-PluginRegistryEntries -PluginsHome $plugins -Plugin $_ -Marketplace $MarketplaceName).Entries).Count -eq 0
+    foreach ($p in $RequiredPlugins) {
+        foreach ($e in @((Get-PluginRegistryEntries -PluginsHome $plugins -Plugin $p -Marketplace $MarketplaceName).Entries)) {
+            $scope = if ($e.PSObject.Properties['scope']) { [string]$e.scope } else { '' }
+            $path = if ($e.PSObject.Properties['projectPath']) { [string]$e.projectPath } else { '' }
+            [pscustomobject]@{ Plugin = $p; Scope = $scope; ProjectPath = $path }
+        }
+    }
+}
+
+function ConvertTo-PathKey {
+    param([string]$Path)
+    return ($Path -replace '/', '\').TrimEnd('\').ToLowerInvariant()
+}
+
+function Get-CheckoutPaths {
+    <# -Checkout where given, else the distinct project paths of dkj-repo-workflow-bwj's records. #>
+    param([object[]]$Records)
+    $named = @($Checkout | ForEach-Object { ([string]$_) -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $candidates = if ($named.Count -gt 0) { $named } else {
+        @($Records | Where-Object { $_.Plugin -eq 'dkj-repo-workflow-bwj' -and $_.Scope -ne 'user' -and $_.ProjectPath } | ForEach-Object { $_.ProjectPath })
+    }
+    $seen = @{}
+    foreach ($c in $candidates) {
+        $key = ConvertTo-PathKey $c
+        if (-not $seen.ContainsKey($key)) { $seen[$key] = $c.TrimEnd('\', '/') }
+    }
+    $paths = [string[]]@($seen.Values)
+    if ($paths.Count -gt 1) { [array]::Sort($paths, [System.StringComparer]::OrdinalIgnoreCase) }
+    return $paths
+}
+
+function Get-CheckoutFacts {
+    <# What the robot needs to know about one store repo checkout. Git runs without the repo's own
+       hooks and fsmonitor (Get-TrunkSyncGitPrefix), and nothing is fetched. #>
+    param([string]$Path, [object[]]$Records)
+    $script:TrunkSyncPrefix = @(Get-TrunkSyncGitPrefix -NoRepoHooks)
+    $fact = [pscustomobject]@{ Path = $Path; IsRepo = $false; Branch = ''; Trunk = ''; Dirty = -1; MissingPlugins = @() }
+
+    $key = ConvertTo-PathKey $Path
+    $fact.MissingPlugins = @($RequiredPlugins | Where-Object {
+            $p = $_
+            -not @($Records | Where-Object { $_.Plugin -eq $p -and ($_.Scope -eq 'user' -or ($_.ProjectPath -and (ConvertTo-PathKey $_.ProjectPath) -eq $key)) })
         })
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return $fact }
+    $probe = Invoke-NativeCapture -FilePath 'git' -Arguments (@('-C', $Path) + $script:TrunkSyncPrefix + @('rev-parse', '--is-inside-work-tree', '--show-cdup')) -DiscardStderr -TimeoutSeconds 15
+    $lines = @(@($probe.Output) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+    if (-not (Test-NativeExitMeasured -Capture $probe) -or $probe.ExitCode -ne 0 -or $lines.Count -ne 1 -or $lines[0] -ne 'true') { return $fact }
+    $fact.IsRepo = $true
+
+    $fact.Branch = Get-TrunkSyncGitLine -Path $Path -GitArgs @('branch', '--show-current')
+    $trunk = (Get-TrunkSyncGitLine -Path $Path -GitArgs @('symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD')) -replace '^origin/', ''
+    $fact.Trunk = if ($trunk) { $trunk } else { 'main' }
+
+    $status = Invoke-NativeCapture -FilePath 'git' -Arguments (@('-C', $Path) + $script:TrunkSyncPrefix + @('status', '--porcelain')) -DiscardStderr -TimeoutSeconds 15
+    if ((Test-NativeExitMeasured -Capture $status) -and $status.ExitCode -eq 0) {
+        $fact.Dirty = @(@($status.Output) | Where-Object { "$_".Trim() }).Count
+    }
+    return $fact
 }
 
 function ConvertFrom-ClaudeUserConfig {
@@ -157,6 +238,8 @@ function Get-AsanaMcpName {
 function Get-MachineFacts {
     $onWindows = ($env:OS -eq 'Windows_NT')
     $marketDir = Join-Path (Get-ClaudeConfigRoot) (Join-Path 'plugins\marketplaces' $MarketplaceName)
+    $records = @(Get-PluginRecords)
+    $checkouts = @(Get-CheckoutPaths -Records $records | ForEach-Object { Get-CheckoutFacts -Path $_ -Records $records })
     return [pscustomobject]@{
         ApiKeyScope      = Get-ApiKeyScope
         ClaudeVersion    = Get-NativeFirstLine -FilePath 'claude' -Arguments @('--version')
@@ -166,10 +249,12 @@ function Get-MachineFacts {
         GitName          = Get-NativeFirstLine -FilePath 'git' -Arguments @('config', '--global', 'user.name')
         GitEmail         = Get-NativeFirstLine -FilePath 'git' -Arguments @('config', '--global', 'user.email')
         MarketplaceDir   = [bool](Test-Path -LiteralPath $marketDir -PathType Container)
-        MissingPlugins   = @(Get-MissingPlugins)
+        # Whichever checkout a record is for.
+        MissingPlugins   = @($RequiredPlugins | Where-Object { $p = $_; -not @($records | Where-Object { $_.Plugin -eq $p }) })
         AsanaMcp         = Get-AsanaMcpName
         IsWindows        = $onWindows
         StandbyAcSeconds = if ($onWindows) { Get-StandbyAcSeconds } else { -1 }
+        Checkouts        = $checkouts
     }
 }
 
@@ -217,6 +302,33 @@ if (-not [bool]$facts.IsWindows) {
     if ($standby -eq 0) { Write-Ok 'sleep: never sleeps on AC power.' }
     elseif ($standby -lt 0) { Write-Info 'sleep: the AC sleep timeout could not be read. A scheduled task does not run while the machine sleeps.' }
     else { Write-Info "sleep: sleeps after $([int]($standby / 60)) minute(s) on AC power, and a scheduled task does not run while it sleeps. powercfg /change standby-timeout-ac 0 keeps it awake." }
+}
+
+# 9. The store repo checkouts -- the sweep runs in each one, and stops on one that is not ready.
+$checkoutFacts = @(if ($facts.PSObject.Properties['Checkouts']) { $facts.Checkouts | Where-Object { $_ } })
+if ($checkoutFacts.Count -eq 0) {
+    Write-Failure 'checkout: no store repo checkout found. The robot runs bwj-asana-sweep in a checkout of each store repo: clone each one, install dkj-repo-workflow and dkj-repo-workflow-bwj from it with --scope project, or name the checkouts with -Checkout.'
+}
+foreach ($c in $checkoutFacts) {
+    $path = [string]$c.Path
+    $problems = @()
+    if (-not [bool]$c.IsRepo) {
+        $problems += 'it is not a git checkout (clone the store repo there)'
+    } else {
+        $trunk = [string]$c.Trunk
+        if ([string]$c.Branch -ne $trunk) {
+            $on = if ([string]$c.Branch) { "on '$(Format-SafeToken ([string]$c.Branch))'" } else { 'on a detached HEAD' }
+            $problems += "it is $on, not on its trunk '$(Format-SafeToken $trunk)'"
+        }
+        $dirty = [int]$c.Dirty
+        if ($dirty -lt 0) { $problems += 'its status could not be read' }
+        elseif ($dirty -gt 0) { $problems += "it has $dirty uncommitted or untracked file(s)" }
+    }
+    $missingHere = @($c.MissingPlugins | Where-Object { $_ })
+    if ($missingHere.Count -gt 0) { $problems += "not installed for this path: $($missingHere -join ', ')" }
+
+    if ($problems.Count -eq 0) { Write-Ok "checkout: $path is clean, on its trunk '$(Format-SafeToken ([string]$c.Trunk))', with both plugins installed." }
+    else { Write-Failure "checkout: $path -- $($problems -join '; '). The sweep changes nothing in a checkout that is off its trunk or has changes." }
 }
 
 Write-CheckSummary
