@@ -68,7 +68,8 @@ request**: a comment, subtask or attachment from anyone else is never part of it
      comment is one whose text, after the header line where there is one, starts with `Robot started on `
      (a claim), `Robot finished on ` (a result), or the older `ROBOT STARTED` / `ROBOT RESULT`;
    - its newest result asked the requester a question, and no sender has commented or changed the
-     description since: asking again would repeat it. A reply after it is part of the request;
+     description since: asking again would repeat it. Its issue, where step 4 filed one, still carries
+     the stage map's `NeedsInfoLabel` then. A reply after it is part of the request;
    - the story that assigned it to the robot, or any story that changed its name or description, was made
      by someone who is not a sender;
    - its description starts with `Tracked on GitHub:` and links an issue in another repo (a
@@ -83,12 +84,16 @@ request**: a comment, subtask or attachment from anyone else is never part of it
    repo (the `Tracked on GitHub:` line on the card, or an issue carrying `<!-- asana-task: <gid> -->`),
    and its branch and pull requests. Never file a second issue for a card that has one.
    - **No issue yet:** run `dkj-repo-workflow-bwj:asana-intake` on the card. If you cannot tell whether it
-     is about this repo, it is not ready. Already resolved: do what the skill says, then step 6. Not
-     ready: build nothing, step 6 with the question for the requester. No repo change: step 6. Issue
-     needed and ready: file it with `dkj-repo-workflow-bwj:report-issue` (its "ticket that came the other
-     way" path, so the card is linked), then step 5. This run is the owner's yes to the intake's offer to
-     build.
-   - **Issue open, no branch or pull request:** step 5a.
+     is about this repo, file nothing and build nothing: step 6 with that question. Already resolved: do
+     what the skill says, then step 6. No repo change: step 6. Issue needed: file it with
+     `dkj-repo-workflow-bwj:report-issue` (its "ticket that came the other way" path, so the card is
+     linked). Not ready: the intake's route (#5382), filed already parked on the requester with the stage
+     map's `NeedsInfoLabel`, so the card stays in `NeedsInfo`; build nothing, step 6 with the question
+     for the requester. Ready: step 5. This run is the owner's yes to the intake's offer to build.
+   - **Issue open and carrying the `NeedsInfoLabel`:** the card was put back or a sender answered. Judge
+     readiness again (the intake's step 5) on the reply. Still not ready: step 6 with what is still
+     missing. Ready now: `gh issue edit <n> --remove-label <the NeedsInfoLabel>`, then step 5a.
+   - **Issue open, no branch or pull request, not parked:** step 5a.
    - **Branch or pull request open, not merged:** the first step of 5 not done yet.
    - **Pull request merged, issue still open:** for a visible result push a preview of the trunk (5c),
      post the go-live block (5e), then `gh issue close <n> --reason completed`.
@@ -126,7 +131,8 @@ request**: a comment, subtask or attachment from anyone else is never part of it
    go-live block or another automation comment on the card already says, and never an error detail: what
    went wrong goes in the report, and a defect in the shared workflow becomes an inbound issue on its
    source repo. A run that stops halfway still posts `stopped`, so no claim is left standing. Leave the
-   card where report-issue or the ship put it; a card that is not ready stays in `1. Todo`.
+   card where report-issue or the ship put it; a card that is not ready stays in the stage map's
+   `NeedsInfo` section (`1. Todo` on most boards).
 
 7. **Report**, the only place the owner reads this run: first one line with the two accounts and the
    card's outcome; then the card's name, its issue and pull request URLs, each preview URL on a line of its

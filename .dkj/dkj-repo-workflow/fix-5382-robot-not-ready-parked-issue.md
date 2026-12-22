@@ -20,19 +20,37 @@
 
 ### PLAN
 
+#5382: the robot prompt and `asana-intake` disagreed on a card with no issue and a not-ready verdict.
+The robot now follows the intake's route (#5275), which report-issue, `WORKFLOW-portable.md` and the
+`asana-open-section` / `asana-closed-message` scripts already implement: file the issue parked on the
+requester with the `NeedsInfoLabel`, and keep the card in `NeedsInfo`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `bwj-asana-sweep.md` step 4: a not-ready card with no issue files a parked issue; a new branch
+      for an open issue carrying the `NeedsInfoLabel` (judge readiness again, lift the label when ready).
+- [x] Step 2's skip rule names the parked issue; step 6 names the `NeedsInfo` section, not `1. Todo`.
 
 ### TEST
 
+- [x] Prose change only; the gates (`ship-pr`) cover links and integrity.
+
 ### DEPLOY: fix/5382-robot-not-ready-parked-issue
 
-**Score:**
+The robot's round (`bwj-asana-sweep`) now agrees with `asana-intake` on a card that has no issue yet
+and is not ready: it files the issue already parked on the requester (the stage map's
+`NeedsInfoLabel`), leaves the card in `NeedsInfo`, and posts its question on the card. When the card
+comes back with an answer, the round judges readiness again and lifts the label before building
+(#5382). Before, the round filed nothing, so the requester's answer had no issue to land on.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store whose robot round meets a not-ready card now gets a GitHub issue parked on the requester instead
+of nothing, the same as an intake run by hand.
+
+**Score:** 2
 
 #### Pull Request
 
