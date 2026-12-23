@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**4 / 4 minor entries** <!-- pending-tally -->
+**5 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5390-one-form-per-folder · 20261223-160047Z
+
+In a markdown vault all notes in a folder now share one form (#5390): the same kind of file name and the
+same properties, each of which every note can fill in. A fact that fits only some notes goes in an info
+table in the text, and a value that changes or is sorted on goes in a list page that links to the note.
+Different kinds of notes may share a folder, told apart by one `Kind` property with a view per kind.
+Fields a rule or a skill reads by name stay, and a hub's schema is followed until the hub changes it.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A hub's folders get a short property panel that reads the same on every note, and Ian no longer adds a
+property that stays empty on most of them. An existing hub changes nothing until it edits its schema.
+
+**Score:** 2
+
+#### Pull Request
+
+All notes in a folder share one form, with properties every note can fill in
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5391](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5391)
+
+---
 
 ### DEPLOY: feat/5387-close-tasks · 20261223-091807Z
 
