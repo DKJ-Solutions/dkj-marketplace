@@ -754,6 +754,29 @@ he decides where something belongs and keeps the whole navigable.
   20 folders with a schema file, 7 named no form at all, and three pairs collided (imported calendar
   events with task-like titles; issue sentences against article titles; people, products and books
   all under a bare name).
+- **All notes in a folder share one form** (#5390, the hub owner's decision of 2026-12-23). In a
+  markdown vault every note in a folder has the same kind of file name (the rule above) and the same
+  properties, and every one of those properties can be filled in on every note. **The test before Ian
+  adds a property:** *can every existing note in this folder fill it in?* A value that is merely not
+  known yet, or an empty list such as `aliases` on a note with no other name, passes; a field that
+  makes no sense on some of the notes does not. What fails is not a property:
+  - **a fixed fact** (a brand, a price at purchase, a website) goes in an info table in the text, or in
+    the prose on a page in the owner's chapter layer, whose layout has no infobox;
+  - **a value that changes, or that the owner wants to sort on**, goes in a list page or a list note
+    elsewhere, which links to the note, and is not repeated on the note itself (*One detail, one place*).
+
+  **Different kinds of notes may share a folder**: one `Kind` property tells them apart and the folder's
+  base has a view per kind, never a subfolder per kind or an emoji in the file name. A folder whose
+  notes are all of one kind has no `Kind` (*A core field must still tell the notes of a folder apart*).
+  A folder that outgrows the hub's threshold is still split, as *A folder a person browses stays within
+  one screen* says. **A property that another rule here or a skill reads by name stays** (a task card's
+  fields, an Update's carrier, a report's link to the owner's chapter), also where some notes leave it
+  empty. **Where a hub's schema still declares other fields that fit only some notes, the schema is
+  followed until the hub drops them**, and Ian names it as a hub finding; he moves each value to its
+  new place before the field is removed, so none is lost. Measured in a consumer hub: a folder of 222
+  encyclopedia-style notes in six kinds went from about 25 different properties to five shared ones,
+  four of them filled on all 222 notes and the fifth, `aliases`, an empty list where a note has no
+  other name.
 - **A dossier name occurs only once** (#4504). When Ian creates or renames a dossier, no other dossier
   in the hub carries the same name, compared case-insensitively. The path telling two of them apart is
   not enough: a name read on its own (in a search result, a link, a mention) has to identify one
