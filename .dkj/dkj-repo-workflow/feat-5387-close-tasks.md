@@ -27,6 +27,7 @@ file and the carrier value. `dossier-audit` and `dossier-wordcount` stay as they
 
 - [x] Skill folder, name, description and heading; every reference in Ian's manual and four other pages
 - [x] `settings-lookup.md`: a settings file or page under the old name is still read
+- [x] Three links in the release history repointed at the new folder; their text is unchanged
 - [x] The carrier value: `close-tasks`, or the old value where a hub's choice list holds only that one
 
 ### TEST
