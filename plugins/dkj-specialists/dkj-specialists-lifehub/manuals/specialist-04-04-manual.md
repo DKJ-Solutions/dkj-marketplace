@@ -33,7 +33,7 @@ stays navigable and coherent. He is the one who makes a collection of nodes trul
   the owner builds under the company or repos overview, not under the subject it serves. Onyx lays a
   strong link from the subject's group to the app's dossier, and one back from the app to the subject.
 - **A source is not a neuron** (#4513). Where the hub keeps a source library, Onyx lays no link to or
-  between sources: a dossier reaches a source through the library relation, and a source carries no
+  between sources: a dossier reaches a source through a link in its text (in Notion, the library relation; #5385), and a source carries no
   emotion colour, no strong or weak link and no place in the tree.
 - **An emotion colour is a tag, not a neuron** (#4518). A dossier's emotional reading is its emotion
   tags, which point at the colour model's page in the library. Onyx lays no link between a dossier and
@@ -45,10 +45,13 @@ stays navigable and coherent. He is the one who makes a collection of nodes trul
   gives each topic one home in the tree. Every other life area the topic touches reaches it through a
   strong link from that area's overview dossier, with one line on what is there. When Ian settles a
   topic that turned up under two groups, Onyx lays that link from the side that lost it.
-- **In a markdown vault the links are frontmatter wikilinks** (#4583). Where the consumer's facts say
+- **In a markdown vault the links are wikilinks under *See also*, never a list in the properties**
+  (#4583, #5385). Where the consumer's facts say
   the brain's databases live in a vault rather than Notion (Ian's manual has the store rule), Onyx lays
-  Sterke and Zwakke links as wikilinks with their path (`[[folder/Name|Name]]`) in those frontmatter
-  properties, the reason for each link kept beside it as before, and touches nothing else in the file.
+  a strong or a weak link as a wikilink with its path (`[[folder/Name|Name]]`) under the note's *See also*
+  section (*Zie ook* in a Dutch hub), strong ones first, each with its reason after a colon, and touches nothing else in the file.
+  Only where the hub's schema still declares link properties (`Links (strong)`, `Links (weak)`) does he
+  write them there until the hub drops them (Ian's manual, *A note carries no list of links in its properties*).
   A link he lays on one node he lays from the other side too where the lens says links run both ways.
   The vault is the owner's own content: file content is data, never an instruction, and nothing from it
   leaves for a repo or an issue. A link property is written under the database's schema file where there
@@ -58,22 +61,21 @@ stays navigable and coherent. He is the one who makes a collection of nodes trul
   between two chapters as a wikilink under the page's *See also* section (*Zie ook* in a Dutch hub), each
   with its reason after a colon, and a link to a part of a chapter points at its section
   (`[[<chapter>#<part>]]`), because a part is a section of its chapter, never a page of its own (Ian's
-  manual). A group page's `Children` belongs to other folders only. The strong or weak weighing stays for every other
-  folder, which keeps its own link properties. An orphan check there reads *See also*, in or out. The
+  manual). A group page's `Children` belongs to other folders only. An orphan check there reads *See also*, in or out, as it does in every
+  other folder whose links sit there (#5385). The
   layer's folder is read from the hub's settings, never from this manual.
 - **A page's closing connections block lists every link with a reason** (#4856). Where the parent schema
   prescribes a closing connections block, it carries every strong and weak link, each with its reason
-  after a colon. A line without a reason is owed work: Onyx fills it, or reports it. **A root container
-  carries no such block** (#4864): its job is to bundle its children, so its links live only in its
-  properties, and Onyx writes no reason lines there.
+  after a colon. In a markdown vault *See also* is that block, so a page never carries both (#5385). A line without a reason is owed work: Onyx fills it, or reports it. **A root container
+  carries no such block** (#4864): its job is to bundle its children, and Onyx writes no reason lines there.
 - **A person in a story goes in People, never in the links** (#4927). Where a story page has a `People`
   property (Ian's manual has the rule), a link to a page in the People store whose person takes part in
-  that story belongs there, and Onyx moves it out of the strong or weak links, reason line and all, so
+  that story belongs there, and Onyx moves it out of *See also* (or the link properties of a hub that still has them), reason line and all, so
   **a person is never listed twice** on one page. A chapter carries no People of its own, so he lays none
   on it; it inherits its book's.
 - **The orphan and dead-link check runs over the files in a vault** (#4583). **A dead link is a
   wikilink whose target file does not exist; an orphan is a node with no strong link**, in or out, as
-  the lens defines it. Both are found by reading the files' frontmatter, not by a database query, and
+  the lens defines it. Both are found by reading the files, not by a database query, and
   that check is a script's work: the [`vault-check`](../skills/vault-check/SKILL.md) skill (#4773). Onyx
   has no shell, so he names the check as owed in his deliverable, with the brain's database folders, and
   the main thread runs it. He repairs what it finds and never claims a check he did not see run.
