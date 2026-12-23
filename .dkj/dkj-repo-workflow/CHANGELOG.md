@@ -2,7 +2,35 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5385-no-link-lists-in-properties · 20261223-090106Z
+
+In a markdown vault a note no longer carries a list of links in its properties (#5385). A source goes in
+the text: under *Bibliography* in a report, under *Sources* in any other note. A related note goes under
+*See also*, strong and weak links included. A relation with a meaning of its own, such as a log's
+`About`, stays a property. A hub whose schema still declares link properties follows its schema until it
+drops them.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The property panel of a hub's notes stays short, and a reader of a report or its PDF sees the sources.
+A hub that drops its link properties names its node folders in `vault-check`'s `-SeeAlsoFolder`, so its
+orphan check keeps working.
+
+**Score:** 2
+
+#### Pull Request
+
+No list of links in a note's properties: sources and related notes go in the text
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5388](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5388)
+
+---
 
 ### DEPLOY: docs/5384-thesis-structure · 20261223-084147Z
 
