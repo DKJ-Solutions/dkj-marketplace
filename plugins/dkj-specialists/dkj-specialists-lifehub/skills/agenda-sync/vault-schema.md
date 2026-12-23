@@ -112,6 +112,8 @@ schema file, if there is one, and:
 - **treats a parent schema's fields as inherited** (#4856): the database's own file wins on a conflict,
   the parent file's field order is the order properties are written in, and a database file that only
   adds fields is complete together with its parent;
+- **adds no list of links the schema does not declare** (#5385): a source or a related note goes in the
+  text (*A note carries no list of links in its properties*, [Ian's manual](../../manuals/specialist-04-03-manual.md));
 - **sets the note's creation and last-edit times itself, where the schema declares them** (#5077): two
   datetime properties, named by the schema (`Created at` and `Modified at`, for example), in the format
   the schema gives them. An editor plugin that keeps them current sees only edits made inside the editor,
