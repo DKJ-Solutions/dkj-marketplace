@@ -20,19 +20,36 @@
 
 ### PLAN
 
+#5387: rename the skill to the suggested `close-tasks`, with the old name still working for the settings
+file and the carrier value. `dossier-audit` and `dossier-wordcount` stay as they are (out of scope there).
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Skill folder, name, description and heading; every reference in Ian's manual and four other pages
+- [x] `settings-lookup.md`: a settings file or page under the old name is still read
+- [x] The carrier value: `close-tasks`, or the old value where a hub's choice list holds only that one
 
 ### TEST
 
+- [x] Searched the tree: `tasks-to-dossier` is left only where the old name is meant, and in release history
+- [x] Links to the skill folder point at `close-tasks`; the integrity gate checks them at the PR
+
 ### DEPLOY: feat/5387-close-tasks
 
-**Score:**
+The life hub skill `tasks-to-dossier` is now called `close-tasks` (#5387). What it does is unchanged: it
+closes finished task cards, with a completion date and a log note, or a dossier line under the container
+tree. A settings file under the old name is still read.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+**You must act if a scheduled task runs this skill**: change `tasks-to-dossier` to `close-tasks` in that
+task on every computer, or the daily run stops. Nothing else is required. The settings file keeps
+working under its old name, existing logs keep the carrier `tasks-to-dossier`, and a hub whose carrier
+is a choice list can add `close-tasks` when it likes.
+
+**Score:** 5
 
 #### Pull Request
 

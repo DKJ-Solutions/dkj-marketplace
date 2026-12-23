@@ -2,7 +2,7 @@
 
 **One mechanism for every lifehub skill** (`agenda`, `agenda-sync`, `ai-radar`, `dossier-audit`,
 `dossier-wordcount`, `inbox-sweep`, `inbox-sync`, `log-mental-block`, `obsidian-issues-sweep`, `obsidian-mine-audit`, `someday-round`, `task-phases`,
-`tasks-to-dossier`, and `obsidian-issues-sweep-decisions`, which reads `obsidian-issues-sweep`'s
+`close-tasks`, and `obsidian-issues-sweep-decisions`, which reads `obsidian-issues-sweep`'s
 settings), written once here (#4582). Each skill's step 0
 links to this page and then lists only what its own settings name. Everything personal lives in the
 owner's private settings, never in this public plugin: the plugin names no path and carries no value.
@@ -34,6 +34,13 @@ owner's private settings, never in this public plugin: the plugin names no path 
 3. **Neither found, or no connector for the source that does exist: stop and say so in one line.** Never
    guess a database, a page or a value. Under `settings source: vault only` the line names the vault
    file that was missing (both names it looked for), and no Notion search is made first.
+
+**A renamed skill is also looked up under its old name** (#5387). `close-tasks` was called
+`tasks-to-dossier`: in each source it looks for its own names first and then for the same names built on
+`tasks-to-dossier` (in the vault `tasks-to-dossier.md`, then `Instellingen tasks-to-dossier.md`; in Notion
+the page `Instellingen tasks-to-dossier`), before going on to the next source. The report names an old
+name it read, in one line, so the owner can rename the file. Where both an old and a new name exist, the
+new one is read and the old one named as not read, as above.
 
 The first source that has the file or page is the only one read: the two are never merged, so a value
 cannot come from one place and its exception from another.

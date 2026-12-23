@@ -1,7 +1,7 @@
 # What an unattended lifehub run does with a finding about the hub
 
 **One rule for every unattended lifehub routine** (`agenda-sync`, `inbox-sync`, `task-phases`,
-`tasks-to-dossier`, `ai-radar`), written once here (#4724) on the hub's own tracker rule (#4566, shared
+`close-tasks`, `ai-radar`), written once here (#4724) on the hub's own tracker rule (#4566, shared
 in `specialist-shared/hub-issues-tracker.md`). A run's report is read by nobody when the task is
 unattended, so a finding that lands only there is lost. **A finding about the hub is filed in the hub's
 Issues store, and the report cites it.**
