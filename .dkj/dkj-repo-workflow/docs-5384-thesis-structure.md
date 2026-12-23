@@ -20,21 +20,39 @@
 
 ### PLAN
 
+#5384, with the owner's four later amendments in its comments. The last amendment wins: the table of
+contents comes before the summary, and there is no foreword and no introductory paragraph.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Auden's manual: *The thesis structure* rewritten as one fixed order, with what is left out and why
+- [x] Ian's manual: the same order where it places a thesis, the table of contents under a thesis's title,
+  and the link to the owner's chapter under the hub's own field name instead of a hard-coded `Parent`
+- [x] Ian's manual: dropped the clause that gave `Parent` meaning on "a main page and its sub-pages" in a
+  flat hub, which contradicted #5322 in the same file (a group's member carries no `Parent`)
 
 ### TEST
 
+- [x] Searched both plugins for the old section names and for `Parent` on a thesis: no old order is left
+- [x] The order in both manuals checked against the issue and each of its comments
+
 ### DEPLOY: docs/5384-thesis-structure
 
-**Score:**
+A thesis-style report now follows the order of a real-world thesis: title, table of contents, *Summary*,
+numbered chapters, *Bibliography*, *Appendices*, then *See also* and the edit history. The *About this
+report* section, the *Foreword* and the introductory paragraph are gone; the title-page data are the
+note's properties. The link from a report to the owner's chapter follows the field name in the hub's
+schema instead of a hard-coded `Parent` (#5384).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A new report by the long-form writer reads like a real thesis, and a life hub that kept this form in its
+own rules as a bridge can drop it. Existing reports are not rewritten.
+
+**Score:** 2
 
 #### Pull Request
 
 The thesis structure follows real-world theses
-
