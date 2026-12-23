@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5384-thesis-structure · 20261223-084147Z
+
+A thesis-style report now follows the order of a real-world thesis: title, table of contents, *Summary*,
+numbered chapters, *Bibliography*, *Appendices*, then *See also* and the edit history. The *About this
+report* section, the *Foreword* and the introductory paragraph are gone; the title-page data are the
+note's properties. The link from a report to the owner's chapter follows the field name in the hub's
+schema instead of a hard-coded `Parent` (#5384).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A new report by the long-form writer reads like a real thesis, and a life hub that kept this form in its
+own rules as a bridge can drop it. Existing reports are not rewritten.
+
+**Score:** 2
+
+#### Pull Request
+
+The thesis structure follows real-world theses
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5386](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5386)
+
+---
 
 ### DEPLOY: fix/5382-robot-not-ready-parked-issue · 20261222-082653Z
 

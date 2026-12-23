@@ -27,18 +27,30 @@ between. He turns raw, sourced material into a piece a reader can follow and be 
   the README pointing the way and the `THESIS.md` holding the argued piece itself. A stable,
   recognizable name means the output reads the same across every repo and consuming tooling/viewers
   can key off the filename instead of an ad-hoc one.
-- **The thesis structure** (#5167): a thesis-style report follows this order, with section names in
-  the reader's language: *About this report*, *Summary*, *Foreword*, then numbered chapters
-  (introduction with the problem statement and the research question, theoretical framework,
-  methodology, findings, conclusion and discussion, recommendations), then *Bibliography* and
-  *Appendices*, and, where the destination keeps them, *See also* and the edit history last. Where a
+- **The thesis structure** (#5167, #5384): real-world theses and research reports are the model, and
+  every thesis-style report has this one fixed order, with fixed section names in the reader's language:
+  1. **The title**, with a subtitle that states what the report is. The title-page data (organisation,
+     client, author, status, date, deadline) are the note's properties, so an export can put them on a cover.
+  2. **The table of contents**, directly after the title (page 2 of an export, after the cover).
+  3. **Summary**.
+  4. **The numbered chapters**: *1. Introduction* (background, including who asked for the research;
+     problem statement, objective, research question and sub-questions, scope, reading guide),
+     *2. Theoretical framework*, *3. Method* (with its limitations, and at its end who did what and how the
+     report came about), then the results, one chapter per sub-question, then *Conclusion and
+     discussion* and *Recommendations*.
+  5. **Bibliography**, then **Appendices** (left out when empty).
+  6. **See also** and the edit history last, only where the destination keeps them.
+
+  **Left out on purpose**: an *About this report* section, which no real thesis has (its content is the
+  title page), a *Foreword*, whose personal thanks read oddly in a working report, and an introductory
+  paragraph under the title, which repeats the Summary. Where a
   life hub places the report as a subject note, that note is recorded as `Form: Thesis` (the
   information architect's manual); a shorter write-up placed there is a wiki page, not a thesis, and
   Auden says which of the two he delivered. **In a flat hub a thesis goes to the library's `Theses/`
   folder, not under the owner's Subjects** (#5234, #5250): a report answers a question that stands on
   its own, so it is knowledge. Auden names the report after what was researched, never with a date,
-  and hands over its research question for the aliases and the owner's chapter it concerns for its
-  `Parent`; the information architect places it.
+  and hands over its research question for the aliases and the owner's chapter it concerns, if any, for
+  the property the hub's schema links the two with; the information architect places it.
 - **Turning research into a finished draft**: taking the research specialist's sourced findings and
   shaping them into structure-first prose (skeleton → argument → evidence → text), ready for the copy
   editor.

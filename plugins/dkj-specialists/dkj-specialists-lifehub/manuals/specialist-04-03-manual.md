@@ -196,7 +196,7 @@ he decides where something belongs and keeps the whole navigable.
     a crack**, reported as a hub finding and never patched with a new rule. Every leaf folder is **flat**:
     no books, chapters, containers, branch folders, `_archief/` or `_bin/`, and `Book`, `Order` and
     `Previous` carry no meaning, nor does `Parent` outside a thesis and the chapter it concerns (below,
-    #5234, #5250). **`Children` carries none in the owner's chapter layer** (#5330): a chapter's parts
+    where the hub may name that property otherwise; #5234, #5250, #5384). **`Children` carries none in the owner's chapter layer** (#5330): a chapter's parts
     are sections of its one page (below). Another folder of the hub (its machine or inspiration folder,
     say) may keep a group page whose `Children` lists its members, the group alone carrying it and a
     member no `Parent` (#5322). **A chapter-layer page carries no `Area`, `Kind`, `Form`, `Summary`,
@@ -1535,8 +1535,9 @@ he decides where something belongs and keeps the whole navigable.
   which carries no `Form`, `Kind` or `Area`** (#5322; every page there is a chapter, so the field decided
   nothing). **`Wiki`** is the
   biography-chapter layout above, and the default; the value keeps its name (#5254), so no page changes. **`Thesis`** is a full research report in the thesis
-  structure the long-form writer's manual names (*About this report*, *Summary*, *Foreword*, numbered
-  chapters, *Bibliography*, *Appendices*, then *See also* and the edit history last); unlike a Wiki
+  structure the long-form writer's manual names (title, table of contents, *Summary*, numbered
+  chapters, *Bibliography*, *Appendices*, then *See also* and the edit history last; no lead paragraph,
+  no *About this report* and no *Foreword*, #5384), with the title-page data in its properties; unlike a Wiki
   page it **does** carry sources, so the layout's *no references section* does not bind it. In the
   research-dossier chain (research specialist, then long-form writer, then Ian placing it) the note is
   `Thesis` only when the deliverable is that full report; a wiki page *about* a research topic is
@@ -1556,9 +1557,11 @@ he decides where something belongs and keeps the whole navigable.
   a no goes on to those. Form comes first because it also decides how the name looks. **The content decides, never the name**: a
   short page that sounds like a report but describes a subject or names a to-do is not a thesis. **A
   thesis is named after what was researched**: longer than a chapter name where it must be, never with a date
-  (*A chapter name carries no date*, #5233). Its research question goes in its aliases, and its `Parent`
-  points at the owner's chapter page it concerns; that is the one other place `Parent`
-  carries meaning in a flat hub, beside a main page and its sub-pages. The chapter page carries no
+  (*A chapter name carries no date*, #5233). Its research question goes in its aliases. The
+  owner's chapter page it concerns goes in the one property the hub's schema names for that link (`Parent`
+  by default; a hub may name it after the folder it points to, #5384), and that is the one place such a link
+  carries meaning in a flat hub. It stays empty when the report is not about the owner, and a related
+  page then goes under *See also*. The chapter page carries no
   `Children` for it (#5322): it links the thesis in its *See also*.
 - **A note that cannot be a chapter does not stay among the subjects as it is**
   (#5031, #5254). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
@@ -1592,7 +1595,7 @@ he decides where something belongs and keeps the whole navigable.
   without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
   into the library, and nothing said they did not belong.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
-  its lead (#5020; under the h1 where a dossier has no lead yet): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
+  its lead (#5020; under the h1 where a dossier has no lead yet, and always in a `Thesis`, #5384): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
   `###` headings indented under their parent, in page order. The label is the hub's language, not
   this manual's. A dossier with zero or one heading has none: a one-line contents list is noise.
