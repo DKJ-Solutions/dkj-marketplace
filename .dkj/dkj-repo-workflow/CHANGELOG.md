@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**3 / 3 minor entries** <!-- pending-tally -->
+**4 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5387-close-tasks · 20261223-091807Z
+
+The life hub skill `tasks-to-dossier` is now called `close-tasks` (#5387). What it does is unchanged: it
+closes finished task cards, with a completion date and a log note, or a dossier line under the container
+tree. A settings file under the old name is still read.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+**You must act if a scheduled task runs this skill**: change `tasks-to-dossier` to `close-tasks` in that
+task on every computer, or the daily run stops. Nothing else is required. The settings file keeps
+working under its old name, existing logs keep the carrier `tasks-to-dossier`, and a hub whose carrier
+is a choice list can add `close-tasks` when it likes.
+
+**Score:** 5
+
+#### Pull Request
+
+tasks-to-dossier is now close-tasks
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5389](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5389)
+
+---
 
 ### DEPLOY: docs/5385-no-link-lists-in-properties · 20261223-090106Z
 
