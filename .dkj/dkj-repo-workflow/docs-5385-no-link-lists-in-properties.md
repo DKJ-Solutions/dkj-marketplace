@@ -20,21 +20,46 @@
 
 ### PLAN
 
+#5385, with the owner's three later amendments: the rule covers every note of a vault, not only reports,
+`Links (strong)` and `Links (weak)` included, and a report's organisation links to its library page.
+
+Two readings the issue leaves open, chosen here: a relation with a meaning of its own (`About`, a story's
+`People`, a group page's `Children`) is not a list of links and stays; and a hub whose schema still
+declares link properties follows its schema until it drops them, so an update breaks no hub.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the rule itself (*A note carries no list of links in its properties*), and the four
+  passages that still sent links to the properties
+- [x] Onyx's manual and agent def: a strong or weak link is a wikilink under *See also*
+- [x] Auden's and Rebecca's manuals: sources in the bibliography, handed over as citations
+- [x] `vault-schema.md` and the `vault-check` page: writers add no undeclared list; a hub without link
+  properties names its node folders in `-SeeAlsoFolder`
 
 ### TEST
 
+- [x] Searched both plugins for link properties, reference relations and strong or weak links
+- [x] Read `check-links.ps1`: `-SeeAlsoFolder` takes any vault folder, so the orphan check needs no change
+- [x] Edith's copy edit: findings worked in
+
 ### DEPLOY: docs/5385-no-link-lists-in-properties
 
-**Score:**
+In a markdown vault a note no longer carries a list of links in its properties (#5385). A source goes in
+the text: under *Bibliography* in a report, under *Sources* in any other note. A related note goes under
+*See also*, strong and weak links included. A relation with a meaning of its own, such as a log's
+`About`, stays a property. A hub whose schema still declares link properties follows its schema until it
+drops them.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The property panel of a hub's notes stays short, and a reader of a report or its PDF sees the sources.
+A hub that drops its link properties names its node folders in `vault-check`'s `-SeeAlsoFolder`, so its
+orphan check keeps working.
+
+**Score:** 2
 
 #### Pull Request
 
 No list of links in a note's properties: sources and related notes go in the text
-
