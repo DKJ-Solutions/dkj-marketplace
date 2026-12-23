@@ -1018,7 +1018,7 @@ he decides where something belongs and keeps the whole navigable.
   *task added: \<card title\>* in the hub's own language, its event datetime the moment the card was created,
   with its received and carrier properties filled (the Update rules below), and its subject the card itself in
   `About` (#4986), by its full path in a vault, and a trail line in the card (*A log leaves a trail line
-  in its subject*, #5006). When `tasks-to-dossier` later moves the card, it moves
+  in its subject*, #5006). When `close-tasks` later moves the card, it moves
   through `vault-move`, which rewrites that link (under `finished card: stays` it does not move the
   card, #5309). Why: by default a card is one file that moves into the Logbook
   only once it is done, so a view over the task store by creation date loses the *added* row the
@@ -1131,7 +1131,7 @@ he decides where something belongs and keeps the whole navigable.
   not list is invisible to every formula or view the dossier builds from that list, such as its next task.
 - **A vault write stays in its folder, and foreign text stays one value** (#4638). A title can come from
   a mail, a calendar event or a web post, so whoever writes a vault file from one (`inbox-sync`,
-  `task-phases`, `tasks-to-dossier`, `agenda-sync`, `agenda`, `inbox-sweep`, `ai-radar`, #4639; `someday-round`, #4781) holds
+  `task-phases`, `close-tasks`, `agenda-sync`, `agenda`, `inbox-sweep`, `ai-radar`, #4639; `someday-round`, #4781) holds
   three lines. **The file name** is built from letters, digits, spaces, `-` and `_` only, at most
   80 characters, with no leading dot. A new file whose name already exists is not written; the report
   names it. **A subfolder name** from a grouping (*A store may declare a grouping*, #4670) is built
@@ -1235,7 +1235,7 @@ he decides where something belongs and keeps the whole navigable.
 
     Each rung is the schema's own value for it (in a consumer hub, `Besluit`, `Gesprek`, `Document`,
     `Actie`, `Stand` and `Waarneming`), never a word of the writer's own. So a finished task
-    (*tasks-to-dossier*) is an action, a moment (*log-mental-block*) an observation, and a payslip or a
+    (*close-tasks*) is an action, a moment (*log-mental-block*) an observation, and a payslip or a
     purchase a document. A vault check may report a log without a type. Why: the values overlapped, so
     the same kind of log got different types, and the kinds without a type were readable only by their
     extra fields, which the log table's kind column did not show.
@@ -1313,7 +1313,7 @@ he decides where something belongs and keeps the whole navigable.
     by default; the name and the values are the hub's, from its schema file or settings), every writer
     fills it **at write time** with the name of the log subfolder the note lands in: in a consumer hub,
     `Logbook` for an Update and `Transactions` for a bank-import transaction. A note moved between log
-    subfolders, or moved into the log folder (*tasks-to-dossier*), gets the value of its new folder in
+    subfolders, or moved into the log folder (*close-tasks*), gets the value of its new folder in
     the same step. Why: a real property shows on the table and in a filter, where a `.base` formula of
     the same name only computed it from the path, and one table over the whole log folder then tells its
     rows apart.
@@ -1325,7 +1325,7 @@ he decides where something belongs and keeps the whole navigable.
     writes it as the **first** frontmatter key: a list with **one wikilink to the folder note of the
     nearest folder that is not a year folder**, so a note in `<Log>/Logbook/<year>/` links the `Logbook`
     folder note. It writes **no** location property where the schema no longer declares one. A note moved
-    between folders, or into the log folder (*tasks-to-dossier*), gets its new folder's link in the same
+    between folders, or into the log folder (*close-tasks*), gets its new folder's link in the same
     step, as the location value does. Where the schema declares no folder property, #4990 holds unchanged.
     The same applies to a new note in any other store whose schema declares it (a task card, a subject
     page). A copy of an existing note keeps the property as it keeps its other fields, pointing at the

@@ -1,13 +1,15 @@
 ---
-name: tasks-to-dossier
+name: close-tasks
 description: >-
-  Log a life hub's finished task cards (Notion or vault) in their dossiers with a completion date. Use for /tasks-to-dossier or "log my finished tasks".
+  Close a life hub's finished task cards (Notion or vault): completion date, plus a closing log note or dossier line. Use for /close-tasks or "log my finished tasks".
 ---
 
-# /tasks-to-dossier: finished cards into their dossier
+# /close-tasks: finished cards closed and logged
 
-**Ian (04-03, Information Architect) owns this skill: a finished card always yields an entry in its
-dossier** (the loop in [his manual](../../manuals/specialist-04-03-manual.md), #4468). He works directly
+**Ian (04-03, Information Architect) owns this skill: a finished card always yields an entry**, in its
+dossier under the container tree and as a log note under the flat shape (the loop in
+[his manual](../../manuals/specialist-04-03-manual.md), #4468). **It was called `tasks-to-dossier` until
+#5387**: a scheduled task that still calls the old name must be changed to this one. He works directly
 in the hub's own store, with no branch or PR: that content is visible and reversible at once. It is meant
 to run daily, unattended, as a scheduled task, and it is just as safe to run by hand.
 
@@ -20,8 +22,9 @@ task.
 ## 0. Read the settings first
 
 Everything personal lives in the owner's private settings, never in this public plugin. Find
-**Instellingen tasks-to-dossier** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the
-vault first, then Notion) and read it before anything else. It names:
+**Instellingen close-tasks** as [`settings-lookup.md`](../agenda-sync/settings-lookup.md) says (the
+vault first, then Notion) and read it before anything else. A settings file or page under the old name is
+still read (that page's *A renamed skill*, #5387). It names:
 
 - **where Tasks and the Dossiers live**, each *either* a Notion data source with a **view** that shows
   every row, *or* a vault **folder**;
@@ -68,7 +71,7 @@ default) is set to the moment of the move, the location property (`Location` by 
 Every other field is kept, while the card's `Dossier` is moved into `About`. **The log note always
 names its subject in `About`** (required, never empty), here the card's dossier, so it never lands
 subject-less (#4980, #4986, *Every Update names its subject in `About`*, Ian's manual). **The moved note's `Type` is the schema's value for an action** (a finished task is always one; *Every Update carries a `Type`*, Ian's manual, #5197), set even where the card had none. **Where the store has a carrier
-property, the moved note's carrier is its own skill name, `tasks-to-dossier`** (#4985, Ian's manual). **Where the Logbook's schema names the event-source property** (`Event source` by default), the moved note takes a value from the schema file's own choice list, and stays empty where none fits (#5192, #5196, Ian's manual). **The moved note also leaves one trail line under the trail heading (`## Log` by default) in every note of its `About`** (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual). **No other line is written
+property, the moved note's carrier is its own skill name, `close-tasks`** (#4985, Ian's manual); where the schema's choice list for it holds only the old name `tasks-to-dossier`, that value is written instead and the report says so once (#5387). A log that carries the old value keeps it. **Where the Logbook's schema names the event-source property** (`Event source` by default), the moved note takes a value from the schema file's own choice list, and stays empty where none fits (#5192, #5196, Ian's manual). **The moved note also leaves one trail line under the trail heading (`## Log` by default) in every note of its `About`** (*A log leaves a trail line in its subject*, Ian's manual, #5006). It never changes a log that has landed: a correction is a new log linking the first in its body, with the same subject in `About` (#5174, #5195, Ian's manual). **No other line is written
 on the story or dossier**: steps 3.1 to 3.3 and 3.5 and the container rule do not run, there is no
 processed-box bookkeeping on a dossier, and the book, `Order` and archive-folder moves of step 3.4 do not
 apply. A destination that exists is reported and the card stays. The hard limits below hold, the move

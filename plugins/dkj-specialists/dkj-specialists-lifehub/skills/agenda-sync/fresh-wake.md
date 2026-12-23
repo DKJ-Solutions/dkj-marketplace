@@ -1,7 +1,7 @@
 # A scheduled lifehub run waits for the vault to sync after a wake
 
 **One rule for every unattended lifehub routine** (`agenda-sync`, `inbox-sync`, `task-phases`,
-`tasks-to-dossier`, `ai-radar`), written once here (#5023). **A scheduled run whose computer booted or
+`close-tasks`, `ai-radar`), written once here (#5023). **A scheduled run whose computer booted or
 woke less than 15 minutes ago waits until the computer has been awake 15 minutes, then goes on** with its
 normal turn (#5133). It never skips on this ground.
 

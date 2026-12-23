@@ -39,7 +39,7 @@ then Notion) and read it before anything else. It names:
 - the **heading** in a dossier body that a moved card goes under (for example `## Someday`);
 - **how a card is closed** without being marked done: an archive folder in the vault, or Notion's
   archive. Never the done box: a done card is logged by
-  [`tasks-to-dossier`](../tasks-to-dossier/SKILL.md) as finished work;
+  [`close-tasks`](../close-tasks/SKILL.md) as finished work;
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
   declare the flat, question-driven shape*, Ian's manual), which has no archive folder, so the way a card
   is closed there is a **close folder** the settings may name; absent is the container tree, and the
@@ -91,7 +91,7 @@ what this page allows (keep, plan, to the dossier), and name the rest in the rep
 ## 3. Move a card to its dossier
 
 1. **The dossier is the one the card's Dossier relation names**, and only if it resolves inside the
-   Dossiers store (the same bound as `tasks-to-dossier`). A card without one: ask the owner which dossier,
+   Dossiers store (the same bound as `close-tasks`). A card without one: ask the owner which dossier,
    by name; with no answer, it is kept.
 2. **Is it already there?** A line in that heading that links this card means an earlier run stopped
    after the write: skip to closing it.
