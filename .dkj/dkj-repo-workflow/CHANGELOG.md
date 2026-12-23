@@ -2,7 +2,62 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**3 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5385-no-link-lists-in-properties · 20261223-090106Z
+
+In a markdown vault a note no longer carries a list of links in its properties (#5385). A source goes in
+the text: under *Bibliography* in a report, under *Sources* in any other note. A related note goes under
+*See also*, strong and weak links included. A relation with a meaning of its own, such as a log's
+`About`, stays a property. A hub whose schema still declares link properties follows its schema until it
+drops them.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The property panel of a hub's notes stays short, and a reader of a report or its PDF sees the sources.
+A hub that drops its link properties names its node folders in `vault-check`'s `-SeeAlsoFolder`, so its
+orphan check keeps working.
+
+**Score:** 2
+
+#### Pull Request
+
+No list of links in a note's properties: sources and related notes go in the text
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5388](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5388)
+
+---
+
+### DEPLOY: docs/5384-thesis-structure · 20261223-084147Z
+
+A thesis-style report now follows the order of a real-world thesis: title, table of contents, *Summary*,
+numbered chapters, *Bibliography*, *Appendices*, then *See also* and the edit history. The *About this
+report* section, the *Foreword* and the introductory paragraph are gone; the title-page data are the
+note's properties. The link from a report to the owner's chapter follows the field name in the hub's
+schema instead of a hard-coded `Parent` (#5384).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A new report by the long-form writer reads like a real thesis, and a life hub that kept this form in its
+own rules as a bridge can drop it. Existing reports are not rewritten.
+
+**Score:** 2
+
+#### Pull Request
+
+The thesis structure follows real-world theses
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5386](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5386)
+
+---
 
 ### DEPLOY: fix/5382-robot-not-ready-parked-issue · 20261222-082653Z
 

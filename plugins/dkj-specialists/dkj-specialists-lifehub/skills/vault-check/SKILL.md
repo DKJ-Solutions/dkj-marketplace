@@ -7,7 +7,7 @@ description: >-
 # /vault-check: the orphan and dead-link check, over the files
 
 **Onyx (04-04, Ontologist) owns this skill.** On a vault store the orphan and dead-link check runs over
-the files' frontmatter (#4583), and that is a script's work. Onyx has no shell, so **his deliverable
+the files (#4583), and that is a script's work. Onyx has no shell, so **his deliverable
 names the check as owed, and the main thread runs this script** on it, the way it runs
 `vault-move` on Ian's (#4772). It reads the hub's store directly and writes
 nothing.
@@ -41,7 +41,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
   its links to other chapters are wikilinks in the body under a heading. For a note in these folders
   the strong links are those wikilinks, not `-StrongProperty`: they count for the orphan check (in or
   out) and for the dead-link check. Other notes are judged by their properties as before; without the
-  parameter nothing changes.
+  parameter nothing changes. **A hub that keeps no link properties at all (#5385) names every node folder
+  here**, or each of its notes reads as an orphan.
 - `-SeeAlsoHeading`: that heading, `See also` by default (a Dutch hub passes `Zie ook`), at any level,
   in any case. Its section runs until the next heading of the same or a higher level; fenced code is
   skipped.
