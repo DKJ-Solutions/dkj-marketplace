@@ -30,8 +30,8 @@ this checkout holds itself is its own parked run, so it stays a failure however 
 
 ### TEST
 
-- [x] Scenarios 35e to 35h: fresh, fresh with a closed PR, fresh but local, and old.
-- [x] `update-plugins.tests.ps1`: 308 pass, 0 fail.
+- [x] Scenarios 35e to 35i: fresh, fresh with a closed PR, fresh but local, old, and dated in the future.
+- [x] `update-plugins.tests.ps1`: 308 pass, 0 fail, before 35i was added; the test gate at the PR runs it with 35i.
 - [x] Independent code review of the diff.
 
 ### DEPLOY: fix/5399-pin-branch-in-flight
