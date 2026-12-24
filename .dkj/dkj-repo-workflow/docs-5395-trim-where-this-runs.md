@@ -20,19 +20,32 @@
 
 ### PLAN
 
+Issue #5395: cut the always-on paragraph down to a pointer, and keep its facts in the system administrator's lens.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Cut the paragraph in `dkj-specialists.md` to three lines with two pointers.
+- [x] Add the one fact the lens lacked (the session-check dispatcher, #3472), and correct the plugin it names for `roster-sessioncheck`.
 
 ### TEST
 
+- [x] Read the lens passage: the two Stop hooks and the `claude-home-sessioncheck` snapshot were already there.
+- [x] `hooks.json` confirms that `roster-sessioncheck` ships with `dkj-specialists-developers`.
+
 ### DEPLOY: docs/5395-trim-where-this-runs
 
-**Score:**
+The always-on roster page no longer spends a full paragraph on which hooks run where. It keeps one short
+pointer to the adoption page and to the system administrator's lens, which already carried the facts. That
+lens also named the wrong plugin for `roster-sessioncheck`: it ships with the developers team, not the core
+team.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
