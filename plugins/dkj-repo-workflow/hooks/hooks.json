@@ -51,9 +51,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/dev-preview-sessionstart.ps1\"",
+            "command": "[ \"$DKJ_DEV_PREVIEW\" = 1 ] || exit 0; powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/dev-preview-sessionstart.ps1\"",
             "timeout": 60,
-            "statusMessage": "dkj-repo-workflow: starting the local Admin and preview servers..."
+            "statusMessage": "dkj-repo-workflow: local Admin and preview servers (only where DKJ_DEV_PREVIEW=1)..."
           }
         ]
       }

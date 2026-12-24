@@ -4,15 +4,20 @@
     dev server (the product), and hand the session both localhost links in one line.
 
 .DESCRIPTION
+    OFF BY DEFAULT SINCE DECEMBER 24, 2026 (the owner's decision): nobody was using Admin or the product port,
+    and every session start paid for both. hooks.json runs this file only where DKJ_DEV_PREVIEW is 1, and
+    tests that in the shell, so a session without it does not even start PowerShell. The file itself does not
+    read the variable: running it by hand in a checkout starts both servers once.
+
     INBOUND #2967, reshaped by #3245 (the owner's decision of October 21, 2026). Replaces the three per-repo
     copies (dkj-brandbook, dkj-etf-tracker, life-hub); the seam and the ownership rule are in
     apps/admin/lib/dev-preview-rules.ps1, which says what a repo states and why a listener counts as ours.
 
-    THE PLUGIN SERVES THE REPOSITORY IN EVERY REPO, whether or not the repo states Get-DevPreview: the general
+    WHERE IT RUNS, THE PLUGIN SERVES THE REPOSITORY IN EVERY REPO, whether or not the repo states Get-DevPreview: the general
     pages server (apps/admin/pages/serve-general-pages.ps1: Admin on '/', and Issues, Release notes,
     SessionStart) is Admin, on the first free port of 4890-4899,
     under the ownership rule, with its log in %TEMP%\dev-preview-general-<repo>-<hash>.log. A server the repo
-    states in Get-DevPreview is its PRODUCT, one link on that admin. There is no opt-out (#3643, the owner's
+    states in Get-DevPreview is its PRODUCT, one link on that admin. There is no per-repo opt-out (#3643, the owner's
     decision of October 29, 2026): every repo gets this admin, in the house style. The OwnHub key that let a
     repo serve its own admin from #3245 to #3643, and the Product it allowed beside it (#3283), are ignored
     where a repo still states them, and named as config drift in a DKJ-Solutions repo.
