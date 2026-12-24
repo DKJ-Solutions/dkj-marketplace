@@ -265,6 +265,31 @@ try {
     Assert-Equal 1 $r.Code 'a see-also folder missing from the vault is refused'
     $r = Invoke-Checker @('-VaultRoot', $v, '-SeeAlsoFolder', 'Mine', '-SeeAlsoHeading', ' ')
     Assert-Equal 1 $r.Code 'an empty -SeeAlsoHeading is refused'
+    # A chapter layer whose links stand in the prose (#5392).
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Mine/Prose.md' "# Prose`n> - [[#Part|Part]]`nIt met [[Mine/Target#Part|the target]] and [[Mine/Gone]].`n## Part`ntext`n## Log`n- 2026-12-01 [[Logs/L|log]]`n"
+    Write-Note $v 'Mine/Target.md' "# Target`n"
+    Write-Note $v 'Mine/OnlyLog.md' "# OnlyLog`n> - [[#Log|Log]]`n## Log`n- [[Logs/L|log]]`n### Older`n[[Logs/L]]`n"
+    Write-Note $v 'Mine/AfterLog.md' "# AfterLog`n## Logbook`n- [[Logs/L]]`n## Part`n[[Mine/Target]]`n"
+    Write-Note $v 'Mine/Fence.md' "# Fence`n```````n[[Mine/Target]]`n```````n"
+    Write-Note $v 'Mine/Sample.md' "# Sample`nsee ``[[Mine/Nowhere]]`` and ````[[Mine/Target]]```` %%[[Mine/Target]]`n[[Mine/Target]]%%`n"
+    Write-Note $v 'Wiki/Item.md' "# Item`n[[Mine/Target]]`n## See also`n- [[Wiki/Other]]`n"
+    Write-Note $v 'Wiki/Other.md' "# Other`n[[Mine/Target]]`n"
+    Write-Note $v 'Wiki/Bare.md' "# Bare`n[[Mine/Target]]`n"
+    Write-Note $v 'Logs/L.md' "# L`n"
+    $nodes = @('-VaultRoot', $v, '-NodeFolder', 'Mine,Wiki')
+    $before = Get-Snapshot $v
+    $r = Invoke-Checker ($nodes + @('-BodyLinkFolder', 'Mine', '-SeeAlsoFolder', 'Mine,Wiki'))
+    Assert-Equal 0 $r.Code 'the body-link check exits 0 with findings'
+    Assert-Equal 'orphan: Mine/Fence | orphan: Mine/OnlyLog | orphan: Mine/Sample | orphan: Wiki/Bare' (Get-Found $r 'orphan') 'a chapter is connected by a link in its prose, in or out; its log trail, a contents line and a link in a fence, inline code or a comment do not count; a See-also folder beside it is still judged by its section, and a folder named in both is read by its body'
+    Assert-Equal 'dead: Mine/Prose -> [[Mine/Gone]] (body)' (Get-Found $r 'dead') 'a dead link in the prose is reported as (body); a link to a heading of the same note is not dead'
+    $r = Invoke-Checker ($nodes + @('-BodyLinkFolder', 'Mine', '-LogHeading', 'Trail'))
+    Assert-Equal $false ((Get-Found $r 'orphan') -like '*Mine/OnlyLog*') '-LogHeading names the section that is left out'
+    $r = Invoke-Checker ($nodes + @('-BodyLinkFolder', 'Mine', '-AllLinks'))
+    Assert-Equal 'dead: Mine/Prose -> [[Mine/Gone]] (body)' (Get-Found $r 'dead') '-AllLinks reports the same dead link once, and no heading link of the note itself'
+    Assert-Equal $before (Get-Snapshot $v) 'the body-link check changes nothing'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-BodyLinkFolder', 'Nope')
+    Assert-Equal 1 $r.Code 'a body-link folder missing from the vault is refused'
 }
 finally {
     foreach ($m in $made) { if (Test-Path -LiteralPath $m) { Remove-Item -LiteralPath $m -Recurse -Force } }
