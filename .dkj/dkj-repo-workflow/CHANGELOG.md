@@ -2,7 +2,38 @@
 
 ## [Unreleased]
 
-**5 / 5 minor entries** <!-- pending-tally -->
+**6 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5392-chapter-links-in-prose · 20261224-104456Z
+
+A page in a life hub's own-life chapter layer no longer has a *See also* section (#5392). A link to
+another chapter, an event, a list or a source stands in the sentence where the connection plays; one that
+fits no sentence does not belong there. `obsidian-mine-audit` reports a chapter that carries the section,
+and `vault-check` can count links anywhere in a chapter's body (`-BodyLinkFolder`), its log trail left
+out. Wiki pages and research reports keep *See also*. `vault-check -AllLinks` also stops reporting a
+contents line as a dead link.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Your chapters read as a biography, without a list of links at the end. **To adopt it**, pass the
+own-life folder to `vault-check` as `-BodyLinkFolder` instead of `-SeeAlsoFolder`, or chapters without the
+section read as orphans. The `see also heading` setting of `obsidian-mine-audit` keeps its name and now
+means the opposite: chapters that still have the section are reported until their links move into the
+prose. A hub's own bridge rule for this can go.
+
+**Score:** 4
+
+#### Pull Request
+
+A chapter has no See also section: its links live in the prose
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5393](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5393)
+
+---
 
 ### DEPLOY: docs/5390-one-form-per-folder · 20261223-160047Z
 
