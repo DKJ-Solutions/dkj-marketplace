@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**1 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5396-trunk-notice-store-signal · 20261224-144440Z
+
+The trunk notice now names `new-branch` in this repo, which enables the BWJ extension for its ticket chapter
+alone. It named `start-task`, the store layer, which refuses on a machine without a Shopify CLI.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo that enables `dkj-repo-workflow-bwj` without owning a store, and says so with `Get-ShopifyRepoHasNoStore`
+in its `scripts/repo-config.ps1`, is now pointed at `dkj-repo-workflow:new-branch` when a prompt starts on the
+trunk. Store repos keep `start-task` and need to do nothing.
+
+**Score:** 1
+
+#### Pull Request
+
+The trunk notice names start-task only in a repo that has a store
+
+Plugins: dkj-repo-workflow
+
+[PR #5401](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5401)
+
+---
 
 ### DEPLOY: docs/5395-trim-where-this-runs · 20261224-142916Z
 
