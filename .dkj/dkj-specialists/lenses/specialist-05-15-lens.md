@@ -883,14 +883,15 @@ safety/guardrail hooks** and **no repo-specific skills**, with a few named, repo
 `specialists-init`, and a set of informational SessionStart hooks that never block, read-only with one
 stated exception (`claude-home-sessioncheck`, which snapshots a healthy `~/.claude` plugin
 administration so a clobber is restorable, #1609, and touches nothing in any repo). **One of them is the
-core team's own**: `roster-sessioncheck` (roster-drift signalling), which ships with
-`dkj-specialists-alpha` rather than with the workflow, because it audits the roster against the plugin
+developers team's own**: `roster-sessioncheck` (roster-drift signalling), which ships with
+`dkj-specialists-developers` rather than with the workflow, because it audits the roster against the plugin
 cache rather than against a way of working — everything else in the read-only set
 (`consumer-sessioncheck`, `script-contract-sessioncheck`, `consumer-prose-sessioncheck`) and the two
 hooks that go beyond reporting (`cycle-autopark`, which commits and pushes a branch's development
 document until a PR publishes it, #900; `closeout-gate`, which blocks a close-out past this repo's
 stated band, #2050) ship with `dkj-repo-workflow`. **The set is not enumerated in full anywhere**: it was, as three, and went stale twice inside two
-days as hooks were added; each plugin's own `hooks/hooks.json` is the one place that cannot.
+days as hooks were added; each plugin's own `hooks/hooks.json` is the one place that cannot. For `dkj-repo-workflow`'s session checks, read its
+`hooks/*-sessioncheck.ps1`, which one dispatcher entry runs (#3472).
 
 ### Updating the plugins — in every other checkout of this repo
 
