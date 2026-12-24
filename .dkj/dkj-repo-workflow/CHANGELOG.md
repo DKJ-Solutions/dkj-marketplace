@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5397-six-skills-manual-only · 20261224-145933Z
+
+Six skills with no recorded use in a month are out of the session listing, so their descriptions no longer cost
+context in every session: `check-fanout`, `check-policy-drift`, `measure-closeouts`, `build-backlog-page`,
+`live-direct-writes` and `measure-buybox`. The orchestrator's manual now names the `check-fanout` script, because
+a session can no longer see that skill.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Claude no longer starts these six skills by itself. Type the slash command to use one, for example
+`/dkj-repo-workflow:check-policy-drift` or `/dkj-specialists-shopify:measure-buybox`. Their scripts are unchanged,
+and so is a scheduled `live-direct-writes` workflow.
+
+**Score:** 2
+
+#### Pull Request
+
+Six skills nobody triggered become manual-only
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-alpha, dkj-specialists-shopify
+
+[PR #5402](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5402)
+
+---
 
 ### DEPLOY: fix/5396-trunk-notice-store-signal · 20261224-144440Z
 
