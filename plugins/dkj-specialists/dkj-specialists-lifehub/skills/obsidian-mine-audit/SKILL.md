@@ -53,7 +53,7 @@ public plugin names none of them:
 | `replaceable words` | `-ReplaceableWord` | What the owner has now and can replace: employer, bank, broker, supplier, insurer, app, device, brand, pet names, and the place the owner lives (a town, an address, a home), because the owner can move (#5332). |
 | `date words` | `-DateWord` | Month and period words in the hub's language (a four-digit year is always caught). |
 | `toc title` | `-TocTitle` | The label of the table-of-contents callout. |
-| `see also heading` | `-SeeAlsoHeading` | The hub's *See also* heading. |
+| `see also heading` | `-SeeAlsoHeading` | The hub's *See also* heading(s), comma-separated: the section a chapter never carries (#5392). |
 | `log heading` | `-LogHeading` | The hub's trail heading (#5308), then the older known names. |
 | `tension property`, `colour property` | `-TensionProperty`, `-ColourProperty` | The frontmatter keys (`Tension`, `Colour` by default). |
 | `open colour property`, `settling colour property` | `-OpenColourProperty`, `-SettlingColourProperty` | A hub that splits the colour (#5368, [settings lookup](../agenda-sync/settings-lookup.md#the-colour-properties-names)); each falls back to `-ColourProperty` when left out. |
@@ -97,7 +97,8 @@ What the script checks (the mechanical half):
 - **`shape:`** (#5254, #5017) an h1 equal to the file name; a lead that opens with the name in bold; with
   two or more `##` sections the contents callout (`> [!abstract]+ <toc title>`, one
   `> - [[#<heading>|<heading>]]` per `##`, `###` indented, in page order) above the first section and
-  matching every heading; *See also* and then the log trail as the last two sections. A chapter without
+  matching every heading; **no *See also* section** (#5392: a chapter's links stand in the sentence where
+  they play); the log trail as the last section. A chapter without
   its trail is a finding: a change to what a chapter says writes its log, and the log names the chapter
   in its subject field. A vault upkeep round (a rename, a uniform property) names only its hub issue
   and leaves the chapter's trail alone (#5337).
@@ -176,6 +177,9 @@ rule here, so the owner sees which rule it is:
 4. **Is the lead neutral third person**, saying what the subject is *in the owner's life* (#5254)?
 5. **Is the colour the owner's?** The owner picks a colour; a writer never invents one. A missing colour
    is reported, not filled.
+6. **Does every link stand in the prose?** (#5392) A list of links under another heading is *See also*
+   under another name. Each link moves into the sentence where the connection plays; one that fits no
+   sentence is named in the report and stays where it is until the owner decides.
 
 ## 3. Report
 

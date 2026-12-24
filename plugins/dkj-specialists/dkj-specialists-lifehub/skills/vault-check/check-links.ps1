@@ -40,6 +40,12 @@
         '(<heading>)') and count for the orphan check. The weak property is read as everywhere else.
         Notes outside those folders are judged by their properties exactly as before.
 
+      - The body links (#5392), only with -BodyLinkFolder. A page in a life hub's chapter layer has no
+        See-also section either: its links stand in its prose. For a note under such a folder every
+        wikilink in the body stands in for the -StrongProperty ones, outside code and %% comments %% and
+        outside the log trail (-LogHeading), whose links name logs. A dead target is reported as '(body)'.
+        A folder named in both parameters is read this way.
+
       - endpoint-view / endpoint-snippet-missing / endpoint-snippet-stale (#4955), only with
         -FlatRoot, for a hub that declares the flat, question-driven shape. An endpoint folder is a
         folder under a flat root with no subfolder of its own: its decision question is None, so it
@@ -102,6 +108,14 @@
     The heading whose section holds those links, any heading level, compared case-insensitively.
     Default 'See also'; a Dutch hub passes 'Zie ook'. Needs -SeeAlsoFolder to have an effect.
 
+.PARAMETER BodyLinkFolder
+    Vault-relative folder(s) whose notes carry their strong links anywhere in the body, comma-separated
+    (#5392): a life hub's chapter layer, where a link stands in the sentence it belongs to. Empty by default.
+
+.PARAMETER LogHeading
+    The log-trail heading(s) whose section -BodyLinkFolder leaves out, comma-separated, any level, any
+    case. 'Log,Logbook,Bewerkingsgeschiedenis' by default (#5308).
+
 .PARAMETER FlatRoot
     Vault-relative root folder(s) of the flat, question-driven shape, comma-separated. Pass it only
     where the hub's settings declare 'hub shape: flat'; it turns on the endpoint-folder checks.
@@ -149,7 +163,9 @@ param(
     [string]$IssuesFolder = '',
     [string]$FolderNoteClass = '',
     [string]$SeeAlsoFolder = '',
-    [string]$SeeAlsoHeading = 'See also'
+    [string]$SeeAlsoHeading = 'See also',
+    [string]$BodyLinkFolder = '',
+    [string]$LogHeading = 'Log,Logbook,Bewerkingsgeschiedenis'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -191,6 +207,12 @@ foreach ($sf in $seeAlsoFolders) {
 }
 $seeHeading = $SeeAlsoHeading.Trim()
 if ($seeAlsoFolders.Count -gt 0 -and $seeHeading -eq '') { Stop-Refused '-SeeAlsoHeading is empty: the See-also links sit under a named heading' }
+$bodyLinkFolders = @($BodyLinkFolder -split ',' | ForEach-Object { ConvertTo-VaultRel $_ } | Where-Object { $_ -ne '' })
+foreach ($bf in $bodyLinkFolders) {
+    if ([System.IO.Path]::IsPathRooted($bf) -or ($bf -split '/') -contains '..') { Stop-Refused "body-link folder is not vault-relative: $bf" }
+    if (-not (Test-Path -LiteralPath (Join-Path $root $bf) -PathType Container)) { Stop-Refused "body-link folder does not exist in the vault: $bf" }
+}
+$logHeadings = @($LogHeading -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
 $issuesRel = ConvertTo-VaultRel $IssuesFolder
 if ($issuesRel -ne '') {
     if ([System.IO.Path]::IsPathRooted($issuesRel) -or ($issuesRel -split '/') -contains '..') { Stop-Refused "issues folder is not vault-relative: $issuesRel" }
@@ -329,9 +351,35 @@ function Get-SectionLinks {
     return , $targets
 }
 
-function Test-InSeeAlso {
-    param($File)
-    foreach ($sf in $seeAlsoFolders) { if ($File.Lower.StartsWith($sf.ToLowerInvariant() + '/')) { return $true } }
+function Get-BodyLinks {
+    # Every [[...]] target in the body, outside fenced code, inline code and %% comments %%, none of
+    # which the vault renders as a link. A link to a heading of the same note
+    # ([[#Part]], as in a table of contents) names no file, so it is no target. A section under one of
+    # the $SkipHeading names is left out, until the next heading of the same or a higher level.
+    param([string]$Body, [string[]]$SkipHeading = @())
+    $targets = @()
+    $level = 0
+    $text = $fenceRx.Replace($Body, '')
+    $text = [regex]::Replace($text, '(?<!`)(`+)(?!`)[^\r\n]*?(?<!`)\1(?!`)', '')
+    $text = [regex]::Replace($text, '(?s)%%.*?%%', '')
+    foreach ($line in @($text -split "`r?`n")) {
+        if ($line -match '^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$') {
+            $l = $Matches[1].Length
+            if ($level -gt 0 -and $l -le $level) { $level = 0 }
+            if ($level -eq 0 -and $SkipHeading -icontains $Matches[2].Trim()) { $level = $l }
+        }
+        if ($level -gt 0) { continue }
+        foreach ($m in $linkRx.Matches($line)) {
+            $t = Get-LinkTarget $m
+            if ($t.Trim() -ne '') { $targets += $t }
+        }
+    }
+    return , $targets
+}
+
+function Test-InFolder {
+    param($File, [string[]]$Folders)
+    foreach ($sf in $Folders) { if ($File.Lower.StartsWith($sf.ToLowerInvariant() + '/')) { return $true } }
     return $false
 }
 
@@ -365,11 +413,13 @@ $fenceRx = New-Object System.Text.RegularExpressions.Regex('(?ms)^\s*(```|~~~).*
 foreach ($n in $notes) {
     $note = Split-Note ([System.IO.File]::ReadAllText($n.Full))
     $checked = @{}
-    $inSeeAlso = Test-InSeeAlso $n
+    $inBodyLinks = Test-InFolder $n $bodyLinkFolders
+    $inSeeAlso = (-not $inBodyLinks) -and (Test-InFolder $n $seeAlsoFolders)
     foreach ($prop in @(@{ Key = $StrongProperty; Strong = $true }, @{ Key = $WeakProperty; Strong = $false })) {
         $fromSection = $prop.Strong -and $inSeeAlso
-        $propLinks = if ($fromSection) { Get-SectionLinks $note.Body $seeHeading } else { Get-PropertyLinks $note.Front $prop.Key }
-        $propLabel = if ($fromSection) { $seeHeading } else { $prop.Key }
+        $fromBody = $prop.Strong -and $inBodyLinks
+        $propLinks = if ($fromBody) { Get-BodyLinks $note.Body $logHeadings } elseif ($fromSection) { Get-SectionLinks $note.Body $seeHeading } else { Get-PropertyLinks $note.Front $prop.Key }
+        $propLabel = if ($fromBody) { 'body' } elseif ($fromSection) { $seeHeading } else { $prop.Key }
         foreach ($t in $propLinks) {
             if ($prop.Strong) { $strongCount++ } else { $weakCount++ }
             $checked[$t] = $true
@@ -385,8 +435,7 @@ foreach ($n in $notes) {
         }
     }
     if ($AllLinks) {
-        foreach ($m in $linkRx.Matches($fenceRx.Replace($note.Body, ''))) {
-            $t = Get-LinkTarget $m
+        foreach ($t in (Get-BodyLinks $note.Body)) {
             if ($checked.ContainsKey($t)) { continue }
             $checked[$t] = $true
             if ($null -eq (Get-Resolved $t)) { $dead.Add([pscustomobject]@{ From = $n.Rel; Target = $t; Where = 'body' }) }

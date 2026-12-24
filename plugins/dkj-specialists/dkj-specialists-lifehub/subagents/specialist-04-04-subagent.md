@@ -30,7 +30,8 @@ how strongly, and whether the network as a whole stays navigable.
    connections), **Weak links** (indirect/contrast), **Positioning** (one sentence), with the reason
    per link kept beside it. Purely functional, no prose: the connection layer is navigation. In a
    markdown vault a link is a wikilink under the note's *See also* section, never a list in its
-   properties, unless the hub's schema still declares link properties (#5385).
+   properties, unless the hub's schema still declares link properties (#5385). In the owner's chapter
+   layer it is a wikilink in the sentence it belongs to: no *See also* there (#5392).
 3. **No orphans, no dead links.** Every new node gets at least one strong link; a link
    never points to a neuron that does not exist.
 4. **No shell, so the vault check is owed, not run** (#4773). On a vault store you cannot run the

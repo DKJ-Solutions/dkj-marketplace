@@ -202,7 +202,11 @@ he decides where something belongs and keeps the whole navigable.
     member no `Parent` (#5322). **A chapter-layer page carries no `Area`, `Kind`, `Form`, `Summary`,
     `Subtitle`, `Why`, `How`, `Parent`, `Children`, `Links (strong)` or `Links (weak)`** (#5322, #5330,
     #5362, the owner's decisions of 2026-12-19 and 2026-12-21);
-    a link between chapters is a wikilink under *See also* (*Zie ook* in a Dutch hub). Other folders keep
+    a link between chapters is a wikilink in the sentence where the connection plays, and **a chapter has
+    no *See also* section** (*Zie ook* in a Dutch hub; #5392, the owner's decision of 2026-12-24): a
+    biography has none. A link that fits no sentence does not belong in the chapter, and a list of links
+    under another heading is the same section under another name. The same holds for every own-life note
+    in the chapter layout, such as a page about one thing the owner has. Other folders keep
     their own `Summary`, and carry no link lists either (*A note carries no list of links in its
     properties*, below, #5385). **A subject page carries no lifecycle `Status`**
     (#5047): Ian never writes one when he places or updates a page among the subjects. Its state is
@@ -245,9 +249,9 @@ he decides where something belongs and keeps the whole navigable.
     account, expenses and taxes), its own headings one level down; every link to a part points at its
     section (`[[<chapter>#<part>]]`), and the part's name stays as an alias on the chapter so search
     still finds it. **A part with two parents goes into one of them**, and the other chapter links to
-    that section under its *See also*. **A page that belongs to the chapter but lives outside the chapter
+    that section in its prose. **A page that belongs to the chapter but lives outside the chapter
     layer stays a page** (a report or a product in the knowledge layer, or a page that is the value of a
-    select-like field) and is listed under the chapter's *See also*. Where member pages already exist,
+    select-like field) and is linked where the chapter's prose names it. Where member pages already exist,
     Ian merges each into its chapter as a section, rewrites every link to it as a section link, and
     leaves no dead link. **A part earns a chapter of its own only where it passes the chapter-or-passage test** (#5235,
     #5254): *would the owner's biography give the part a chapter of its own, or a passage in the chapter
@@ -918,8 +922,8 @@ he decides where something belongs and keeps the whole navigable.
   `Links (strong)`, `Links (weak)`, or a report's `Book`, not a card's chapter property). They go in the text: **a source** under *Bibliography*
   in a report and under a `## Sources` section just before *See also* in any other note, each with a link
   to its note in the source store; **a related note** under *See also*, with its reason. A page in the
-  owner's chapter layer has no sources section (its layout, below), so a source it needs is a line under
-  *See also*. Section names are the hub's language. **What stays a property** is a field that says one
+  owner's chapter layer has neither section (its layout, below), so a source or a related note it needs
+  is a wikilink in the sentence that uses it (#5392). Section names are the hub's language. **What stays a property** is a field that says one
   thing about the note itself: the folder link, a log's `About`, a report's link to the owner's chapter,
   and any other relation the schema defines with a meaning of its own (a story's `People`, a group page's
   `Children`). Of a report's title-page fields, the organisation links to its library page when one exists
@@ -1537,9 +1541,9 @@ he decides where something belongs and keeps the whole navigable.
   4. **The body sections** (`##`, with `###` sub-sections where useful), chosen per subject. A story or
      a thing with a past gets a **History** section: the running narrative of #5016.
   5. **See also** (`##`): links to related dossiers or notes, each with a short clause on why it is
-     related. It replaces any free-form "connections" block. **In the owner's chapter layer it is the
-     only place a link between chapters lives**, as wikilinks (#5322): no `Links (strong)` or
-     `Links (weak)` property.
+     related. It replaces any free-form "connections" block. **A page in the owner's chapter layer
+     leaves this section out** (#5392): its links are wikilinks in the prose, and no `Links (strong)` or
+     `Links (weak)` property holds them either (#5322).
   6. **Edit history** (`##`): the trail lines of #5006 (*A log leaves a trail line in its subject*),
      always last; its heading is the hub's word for *edit history*.
 
@@ -1585,7 +1589,7 @@ he decides where something belongs and keeps the whole navigable.
   by default; a hub may name it after the folder it points to, #5384), and that is the one place such a link
   carries meaning in a flat hub. It stays empty when the report is not about the owner, and a related
   page then goes under *See also*. The chapter page carries no
-  `Children` for it (#5322): it links the thesis in its *See also*.
+  `Children` for it (#5322): it links the thesis in its prose (#5392).
 - **A note that cannot be a chapter does not stay among the subjects as it is**
   (#5031, #5254). Before Ian places a note among the dossiers, or keeps one there, he asks: *can this be
   written as a chapter of the owner's biography in the layout above?* A no is one of two problems, never a

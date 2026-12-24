@@ -19,8 +19,8 @@
 
       name     the prefix, no date or year, no replaceable word, exactly one need noun.
       shape    an h1 equal to the file name, a lead that opens with the bold name, the table-of-contents
-               callout matching the '##'/'###' headings, the See-also heading and then the log heading
-               as the last two '##' sections.
+               callout matching the '##'/'###' headings, no See-also section (#5392: a chapter's links
+               stand in its prose), and the log heading as the last '##' section.
       wiki     at least one wikilink in the body into the Wiki folder (a link to a colour article does
                not count: the colour property carries the colour).
       colour   a colour with every tension, an open colour at or above -OpenThreshold, a settling colour
@@ -80,7 +80,8 @@
     The label of the table-of-contents callout ('Contents', say). Empty turns the check off.
 
 .PARAMETER SeeAlsoHeading
-    The '##' heading of the See-also section. Empty turns the end-order check off.
+    The hub's See-also heading(s), comma-separated. A chapter never carries that section (#5392), so one
+    at '##' or '###' level is a finding. Empty turns the check off.
 
 .PARAMETER LogHeading
     The '##' trail heading(s), comma-separated: the configured one first, older known names after it.
@@ -149,7 +150,7 @@ param(
     [string[]]$DateWord = @(),
     [string[]]$NeedNoun = @(),
     [string]$TocTitle = '',
-    [string]$SeeAlsoHeading = '',
+    [string[]]$SeeAlsoHeading = @(),
     [string[]]$LogHeading = @('Log', 'Logbook', 'Bewerkingsgeschiedenis'),
     [string]$VaultRoot = '',
     [string]$WikiFolder = '',
@@ -174,6 +175,7 @@ $Prefix          = Split-List $Prefix
 $ReplaceableWord = Split-List $ReplaceableWord
 $DateWord        = Split-List $DateWord
 $NeedNoun        = Split-List $NeedNoun
+$SeeAlsoHeading  = Split-List $SeeAlsoHeading
 $LogHeading      = Split-List $LogHeading
 $OpenColour      = Split-List $OpenColour
 $SettlingColour  = Split-List $SettlingColour
@@ -316,7 +318,7 @@ function Get-PageFindings {
         }
     }
 
-    # --- shape: headings, contents callout, end order
+    # --- shape: headings, contents callout, no See-also section, the log trail last
     $heads = @($plain | Where-Object { $_.Text -match '^(#{2,3})\s+(.+?)\s*#*\s*$' } | ForEach-Object {
         $null = $_.Text -match '^(#{2,3})\s+(.+?)\s*#*\s*$'
         [pscustomobject]@{ I = $_.I; Level = $Matches[1].Length; Text = (($Matches[2] -replace '[*_`]', '') -replace '[#|^\[\]]', '').Trim() }
@@ -343,13 +345,10 @@ function Get-PageFindings {
         }
     }
     $logHead = $h2 | Where-Object { $LogHeading -icontains $_.Text } | Select-Object -First 1
-    if ($SeeAlsoHeading) {
-        $see = $h2 | Where-Object { $_.Text -ieq $SeeAlsoHeading } | Select-Object -First 1
-        if (-not $see) { $out.Add(@('shape', "has no '## $SeeAlsoHeading' section")) }
-        elseif ($logHead) {
-            if ($h2[-1].I -ne $logHead.I -or $h2[-2].I -ne $see.I) { $out.Add(@('shape', "'## $SeeAlsoHeading' and then '## $($logHead.Text)' are not the last two sections")) }
-        } elseif ($h2[-1].I -ne $see.I) { $out.Add(@('shape', "'## $SeeAlsoHeading' is not the last section before the log trail")) }
+    foreach ($see in @($heads | Where-Object { $SeeAlsoHeading -icontains $_.Text })) {
+        $out.Add(@('shape', "carries a '$('#' * $see.Level) $($see.Text)' section: a chapter's links stand in the sentence where they play"))
     }
+    if ($logHead -and $h2[-1].I -ne $logHead.I) { $out.Add(@('shape', "'## $($logHead.Text)' is not the last section")) }
     if ($LogHeading.Count -and -not $logHead) { $out.Add(@('shape', "has no '## $($LogHeading[0])' trail: a change to a chapter writes its log")) }
 
     # --- body links

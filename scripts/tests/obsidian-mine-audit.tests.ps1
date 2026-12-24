@@ -46,9 +46,9 @@ function Write-Fixture {
 function New-Chapter {
     param([string]$Name, [string]$Front = "Tension: tension-6`nColour:`n  - `"[[Wiki/Colours/Blue (Colour model)|Blue]]`"", [string]$Lead = '', [string]$Toc = '', [string]$Sections = '', [string]$Tail = '')
     if (-not $Lead) { $Lead = "**$Name** is what the owner keeps safe, as in [[Wiki/Handbook/Savings|savings]]." }
-    if (-not $Toc) { $Toc = "> [!abstract]+ Contents`n> - [[#History|History]]`n>   - [[#Start|Start]]`n> - [[#See also|See also]]`n> - [[#Log|Log]]" }
+    if (-not $Toc) { $Toc = "> [!abstract]+ Contents`n> - [[#History|History]]`n>   - [[#Start|Start]]`n> - [[#Log|Log]]" }
     if (-not $Sections) { $Sections = "## History`nIt began small.`n`n### Start`nThe first step.`n" }
-    if (-not $Tail) { $Tail = "## See also`n- [[My other bond]]: related`n`n## Log`n- 2026-12-01 x Update x start ([[log/a|log]])`n" }
+    if (-not $Tail) { $Tail = "## Log`n- 2026-12-01 x Update x start ([[log/a|log]])`n" }
     return "---`n$Front`n---`n# $Name`n`n$Lead`n`n$Toc`n`n$Sections`n$Tail"
 }
 
@@ -74,7 +74,7 @@ try {
     Write-Fixture $mine 'My Rex.md' (New-Chapter 'My Rex')
     # 3. Shape: h1 differs, lead without the bold name, a contents line missing, no log trail.
     Write-Fixture $mine 'My grip.md' ((New-Chapter 'My grip' -Toc "> [!abstract]+ Contents`n> - [[#History|History]]`n> - [[#See also|See also]]" -Tail "## See also`n- [[My money safety]]`n") -replace '# My grip', '# My Grip' -replace '\*\*My grip\*\*', 'My grip')
-    # 4. Shape: no contents callout; See also is not before the log.
+    # 4. Shape: no contents callout; a See-also section below the log.
     Write-Fixture $mine 'My bond safety.md' (New-Chapter 'My bond safety' -Toc 'Plain text.' -Tail "## Log`n- 2026-12-01 x`n`n## See also`n- [[My grip]]`n")
     # 5. Wiki: a bare link that resolves in Wiki counts; a link only to a colour article does not.
     Write-Fixture $mine 'My bond.md' (New-Chapter 'My bond' -Lead '**My bond** is about [[Friendship]].')
@@ -109,7 +109,15 @@ try {
     Assert-Line $r "shape: My grip -- 'Contents' misses Start" 'a heading missing from the contents callout'
     Assert-Line $r "shape: My grip -- has no '## Log' trail: a change to a chapter writes its log" 'a chapter without its log trail'
     Assert-Line $r "shape: My bond safety -- has no 'Contents' callout (> [!abstract]+ Contents) for its 3 sections" 'no contents callout'
-    Assert-Line $r "shape: My bond safety -- '## See also' and then '## Log' are not the last two sections" 'See also comes before the log, at the end'
+    Assert-Line $r "shape: My bond safety -- carries a '## See also' section: a chapter's links stand in the sentence where they play" 'a chapter with a See-also section is a finding (#5392)'
+    Assert-Line $r "shape: My grip -- carries a '## See also' section: a chapter's links stand in the sentence where they play" 'and so is one without a log trail'
+    Assert-Line $r "shape: My bond safety -- '## Log' is not the last section" 'the log trail closes the page'
+    $sub = Join-Path $tmp 'Sub/My calm grip.md'
+    Write-Fixture $tmp 'Sub/My calm grip.md' (New-Chapter 'My calm grip' -Toc "> [!abstract]+ Contents`n> - [[#History|History]]`n>   - [[#Zie ook|Zie ook]]`n> - [[#Log|Log]]" -Sections "## History`nIt began small.`n`n### Zie ook`n- [[My bond]]`n")
+    $s = Invoke-Audit (@('-Path', $sub, '-VaultRoot', $tmp) + @($common | ForEach-Object { if ($_ -ceq 'See also') { 'See also,Zie ook' } else { $_ } }))
+    Assert-Line $s "shape: My calm grip -- carries a '### Zie ook' section: a chapter's links stand in the sentence where they play" 'a deeper level and a second heading name are caught too'
+    $s = Invoke-Audit @('-Path', (Join-Path $mine 'My bond safety.md'))
+    Assert-NoLine $s 'See also' 'without -SeeAlsoHeading that check is off'
 
     Assert-NoLine $r '^wiki: My bond --' 'a bare link that resolves under Wiki counts'
     Assert-Line $r "wiki: My safety -- links no Wiki subject under 'Wiki'" 'a link to a colour article is no Wiki subject'
@@ -154,7 +162,7 @@ try {
 
     # The script is read-only: nothing in the fixture changed.
     $after = @(Get-ChildItem -LiteralPath $tmp -Recurse -File -Force).Count
-    Assert-True ($after -eq 18) 'the audit writes nothing' ("files now: $after")
+    Assert-True ($after -eq 19) 'the audit writes nothing' ("files now: $after")
 } finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
