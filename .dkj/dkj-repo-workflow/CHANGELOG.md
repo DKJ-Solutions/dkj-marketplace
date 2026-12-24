@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**1 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5395-trim-where-this-runs · 20261224-142916Z
+
+The always-on roster page no longer spends a full paragraph on which hooks run where. It keeps one short
+pointer to the adoption page and to the system administrator's lens, which already carried the facts. That
+lens also named the wrong plugin for `roster-sessioncheck`: it ships with the developers team, not the core
+team.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Trim 'Where this actually runs' from the always-on roster page
+
+[PR #5400](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5400)
+
+---
 
 ### DEPLOY: fix/remove-move-data-to-onedrive · 20261224-140636Z
 
