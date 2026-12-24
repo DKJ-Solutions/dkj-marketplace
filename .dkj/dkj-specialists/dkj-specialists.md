@@ -38,19 +38,9 @@ not merely a repo-only convention.
 The Claude Specialists **do not stand above the safety rules — they work under them.** Chris
 routes; every specialist executes according to the shared safety rules and their own craft rules.
 
-**Where this actually runs.** This roster is a set of Claude Code subagents plus the informational
-SessionStart hooks the enabled plugins ship -- `roster-sessioncheck` in the developers team and the rest in
-`dkj-repo-workflow`, all read-only but one -- `claude-home-sessioncheck` snapshots your `~/.claude` plugin
-administration while it reads healthy, so a clobber of it can be restored rather than re-installed
-(#1609); it touches nothing in any repo -- and two Stop hooks that act: `cycle-autopark` (#900) pushes
-the branch's cycle to origin until a PR does; `closeout-gate` (#2050) BLOCKS a close-out past this
-repo's band. **The set is NOT listed here**: it was named as three, went stale twice inside two days
-as hooks were added, and each plugin's own `hooks/hooks.json` is the one place that cannot -- so read
-it there, and for `dkj-repo-workflow`'s session checks read its `hooks/*-sessioncheck.ps1`, which one
-dispatcher entry runs (#3472). They run in Claude Code and in Cowork, but not in a plain Claude.ai Chat session (there they
-show up grayed out); only the skills stay available in Chat. See the adoption page's
-[Where this runs](../../plugins/ADOPTION.md#where-this-runs-chat-cowork-and-claude-code) section for the sourced
-detail.
+**Where this runs:** Claude Code and Cowork; in Chat only the skills. See the adoption page's
+[Where this runs](../../plugins/ADOPTION.md#where-this-runs-chat-cowork-and-claude-code), and
+[Sylvester #15's lens](lenses/specialist-05-15-lens.md#what-lives-here-and-what-doesnt) for the hooks that act.
 
 **Loading strategy (deliberate, to save context/tokens):** only the orchestrator (Chris) is loaded
 automatically (the two `@` imports above), because he is involved in every assignment; the rest are
