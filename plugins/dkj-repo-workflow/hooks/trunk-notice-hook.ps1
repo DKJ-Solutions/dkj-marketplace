@@ -15,7 +15,8 @@
     The trunk is read from the repo's scripts\repo-config.ps1 seam (Get-TrunkBranchName), default 'main', as
     logbook-hook.ps1 does. The branch-start skill is dkj-repo-workflow-bwj:start-task where the repo enables the BWJ
     extension (enabledPlugins in .claude\settings.json, overridden by .claude\settings.local.json), else
-    dkj-repo-workflow:new-branch.
+    dkj-repo-workflow:new-branch. A repo whose repo-config answers Get-ShopifyRepoHasNoStore with $true gets
+    new-branch as well (#5396): start-task is the store layer, and refuses for want of a Shopify CLI.
 
     IT ALWAYS EXITS 0 AND SWALLOWS EVERY ERROR. Off the trunk, on a detached HEAD, outside a git repo, or on any
     failure it prints nothing. The payload on stdin is only checked to parse, never printed. No network, no gh.
@@ -72,9 +73,11 @@ try {
     $root = [System.IO.Path]::GetFullPath($root).TrimEnd('\', '/')
 
     $trunk = 'main'
+    $noStore = $false
     $cfg = Join-Path $root 'scripts\repo-config.ps1'
     if (Test-Path -LiteralPath $cfg -PathType Leaf) {
         try { . (Join-Path $PSScriptRoot '..\scripts\lib\command-probe-lib.ps1'); . $cfg *> $null; if (Test-FunctionDefined 'Get-TrunkBranchName') { $t = [string](Get-TrunkBranchName); if ($t.Trim()) { $trunk = $t.Trim() } } } catch { }
+        try { if (Test-FunctionDefined 'Get-ShopifyRepoHasNoStore') { $noStore = ((Get-ShopifyRepoHasNoStore) -eq $true) } } catch { }
     }
     # Windows PowerShell 5.1 turns a native command's stderr line into a terminating error under 'Stop', so git runs
     # under 'Continue' and is judged by its exit code and output (as in logbook-hook.ps1).
@@ -85,7 +88,7 @@ try {
     $ErrorActionPreference = 'Stop'
     if ($branch -cne $trunk) { exit 0 }
 
-    $skill = if (Test-BwjExtensionEnabled -Root $root) { 'dkj-repo-workflow-bwj:start-task' } else { 'dkj-repo-workflow:new-branch' }
+    $skill = if (-not $noStore -and (Test-BwjExtensionEnabled -Root $root)) { 'dkj-repo-workflow-bwj:start-task' } else { 'dkj-repo-workflow:new-branch' }
     $line = Get-TrunkNoticeLine -Branch $branch -Trunk $trunk -StartSkill $skill
     if ($line) { [Console]::Out.WriteLine($line) }
 } catch {
