@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 6 minor entries** <!-- pending-tally -->
+**7 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/admin-off-at-session-start · 20261224-130724Z
+
+Admin and a repo's product server no longer start at session start. The dev-preview hook ends in the shell,
+before PowerShell starts, unless `DKJ_DEV_PREVIEW` is `1`. This replaces the "every session" half of #3643: the
+servers, their pages and `Get-DevPreview` are unchanged.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A session starts without the Admin and product servers, and without the line that linked them. **To keep
+them**, set `"env": { "DKJ_DEV_PREVIEW": "1" }` in `~/.claude/settings.json` or in one repo's
+`.claude/settings.json`. To start them once, run the plugin's `hooks/dev-preview-sessionstart.ps1` from the
+repo's root.
+
+**Score:** 4
+
+#### Pull Request
+
+Admin and the product no longer start at session start
+
+Plugins: dkj-repo-workflow
+
+[PR #5394](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5394)
+
+---
 
 ### DEPLOY: feat/5392-chapter-links-in-prose · 20261224-104456Z
 
