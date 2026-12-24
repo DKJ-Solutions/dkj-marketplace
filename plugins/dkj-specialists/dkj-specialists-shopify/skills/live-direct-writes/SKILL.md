@@ -3,6 +3,7 @@ name: live-direct-writes
 description: >-
   Find writes that reached a Git-connected live theme outside the promotion or hotfix lane, and open one issue. Use for "did anyone write to live directly?".
 argument-hint: "[-Ref <ref>] [-Since <UTC date>] [-DryRun]"
+disable-model-invocation: true
 ---
 
 # live-direct-writes -- read the trace a direct write leaves

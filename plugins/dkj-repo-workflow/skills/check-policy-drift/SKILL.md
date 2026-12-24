@@ -2,6 +2,7 @@
 name: check-policy-drift
 description: >-
   List every document that legislates in this repo in rank order and read them for contradictions. Use when adopting the workflow into a repo with its own rules, or when a page and a session disagree.
+disable-model-invocation: true
 ---
 
 # check-policy-drift -- does this repo's own prose contradict the plugin?

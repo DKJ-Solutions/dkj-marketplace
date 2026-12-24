@@ -26,8 +26,8 @@
 
     WHAT IT NEVER DOES: write to GitHub or to Asana. Every gh call is a read (repo view, issue list);
     every Asana call is a read (GET a task). The one write in this whole flow is the local HTML file,
-    which is why -- unlike publish-page.ps1, which sends that file out from behind a private repo's
-    walls -- this script is left model-invocable: nothing here leaves the checkout.
+    so -- unlike publish-page.ps1, which sends that file out from behind a private repo's walls -- a
+    session may run this script unasked: nothing here leaves the checkout.
 
     A FAILED ISSUE LISTING THROWS RATHER THAN PRODUCING AN EMPTY PAGE. This script produces the one
     artifact a colleague reads, and an empty page from a broken 'gh issue list' reads as "nothing outstanding" -- which is the one answer

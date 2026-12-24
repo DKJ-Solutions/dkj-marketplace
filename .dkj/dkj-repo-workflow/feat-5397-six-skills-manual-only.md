@@ -28,11 +28,13 @@ ten stay as they are.
 - [x] `disable-model-invocation: true` on the six skill pages.
 - [x] The orchestrator's manual names the `check-fanout` script instead of the skill.
 - [x] `CONTRIBUTING-portable.md` names the `check-policy-drift` script, for the same reason.
+- [x] The `check-fanout` and `build-backlog-page` pages no longer call themselves model-invocable.
 
 ### TEST
 
 - [x] A search of the manuals, agent defs, personas and hooks finds no other line that sends a session to one of the six as a skill.
 - [x] The integrity check passes, its barred-skill and skill-description checks included.
+- [x] Independent review of the diff: three findings, all repaired.
 
 ### DEPLOY: feat/5397-six-skills-manual-only
 
