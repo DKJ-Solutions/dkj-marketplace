@@ -20,19 +20,34 @@
 
 ### PLAN
 
+`move-data-to-onedrive` became `move-data-to-cloud` in #4571, and the old name stayed as a stub "for one
+release". It is still in the tree at v8.22.0. The owner asked for its removal after a usage inventory found
+no recorded use of it on the owner's machine.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Remove `skills/move-data-to-onedrive/` from the developers team; it held only the stub `SKILL.md`.
+- [x] Correct the developers team's `plugin.json` description, which still named OneDrive as the only destination.
 
 ### TEST
 
+- [x] Search the tree for the old name: what is left is release history and the rename note in `move-data-to-cloud`.
+- [x] Parse the edited `plugin.json` as JSON.
+
 ### DEPLOY: fix/remove-move-data-to-onedrive
 
-**Score:**
+The `move-data-to-onedrive` skill is gone. It was the former name of `move-data-to-cloud`, kept as a pointer
+for one release after the rename in #4571, and it outstayed that by many. The developers team's plugin
+description now says "a synced cloud folder" where it still named OneDrive alone.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+Typing `/move-data-to-onedrive` no longer works. Use `/move-data-to-cloud`, which does the same for OneDrive
+and for any other synced folder.
+
+**Score:** 2
 
 #### Pull Request
 
