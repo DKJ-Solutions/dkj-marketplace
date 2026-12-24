@@ -112,6 +112,20 @@ try {
     Set-Settings $d 'settings.local.json' $bwjOn
     Assert-True ((Invoke-Hook $d).Out -clike '*dkj-repo-workflow-bwj:start-task skill*') 'enabled only in settings.local.json: start-task'
 
+    foreach ($case in @(
+        @{ N = 'bwj-no-store';       C = 'function Get-ShopifyRepoHasNoStore { $true }';  S = 'dkj-repo-workflow:new-branch';   T = 'BWJ extension on, repo declares no store: new-branch (#5396)' },
+        @{ N = 'bwj-store-false';    C = 'function Get-ShopifyRepoHasNoStore { $false }'; S = 'dkj-repo-workflow-bwj:start-task'; T = 'BWJ extension on, no-store seam false: start-task' },
+        @{ N = 'bwj-store-silent';   C = "function Get-TrunkBranchName { 'main' }";       S = 'dkj-repo-workflow-bwj:start-task'; T = 'BWJ extension on, config without the seam: start-task' },
+        @{ N = 'bwj-store-throws';   C = "function Get-ShopifyRepoHasNoStore { throw 'x' }"; S = 'dkj-repo-workflow-bwj:start-task'; T = 'a throwing no-store seam: start-task, notice still printed' }
+    )) {
+        $d = New-Fixture $case.N
+        Set-Settings $d 'settings.json' $bwjOn
+        New-Item -ItemType Directory -Path (Join-Path $d 'scripts') -Force | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $d 'scripts\repo-config.ps1'), $case.C + "`n")
+        $r = Invoke-Hook $d
+        Assert-True ($r.Code -eq 0 -and $r.Out -clike "*$($case.S) skill*") $case.T
+    }
+
     $d = New-Fixture 'bad-settings'
     Set-Settings $d 'settings.json' '{ not json'
     $r = Invoke-Hook $d
