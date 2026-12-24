@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5399-pin-branch-in-flight · 20261224-151042Z
+
+`update-plugins` no longer fails on an Asana scripts pin that another machine is shipping at that moment. Step 2b
+reads how old the branch on origin is before it judges a branch without a pull request.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a BWJ store, updating on two machines right after a release no longer turns one run red, and no longer
+advises you to ship or delete the branch the other run is using. A pin branch without a pull request, pushed
+under 30 minutes ago from elsewhere, is reported as probably shipping and skipped. An older one, or one your own
+checkout parked, still fails with the way to finish it.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins no longer fails a scripts pin another run is shipping
+
+Plugins: dkj-repo-workflow
+
+[PR #5403](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5403)
+
+---
 
 ### DEPLOY: feat/5397-six-skills-manual-only · 20261224-145933Z
 
