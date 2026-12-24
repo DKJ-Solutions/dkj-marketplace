@@ -334,7 +334,8 @@ approach is non-negotiable (a lesson from practice, when a parallel manual split
   reports is *shrinkage* only — a path that was changed and no longer is, a worktree edit that has been
   reverted under a path that remains, or a stash entry that has gone by its own id. Growth is expected
   and stays silent, so a subagent legitimately writing files never trips it. Where the workflow plugin
-  is installed the step is the `check-fanout` skill (`-Capture` before, `-Compare <path>` after); where
+  is installed the step is `scripts/task/check-fanout.ps1` inside that plugin's install, not in your repo
+  (`-Capture` before, `-Compare <path>` after; the command is on its `skills/check-fanout/SKILL.md`); where
   it is not, the same reading by hand is `git status --porcelain --untracked-files=all` plus
   `git stash list --format=%H`, kept and diffed — **and two things a hand diff gets wrong**: a path that
   left the list because *you* committed it, and one that left because it was renamed, where the edit is

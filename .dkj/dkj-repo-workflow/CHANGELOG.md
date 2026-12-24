@@ -2,7 +2,82 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5397-six-skills-manual-only · 20261224-145933Z
+
+Six skills with no recorded use in a month are out of the session listing, so their descriptions no longer cost
+context in every session: `check-fanout`, `check-policy-drift`, `measure-closeouts`, `build-backlog-page`,
+`live-direct-writes` and `measure-buybox`. The orchestrator's manual now names the `check-fanout` script, because
+a session can no longer see that skill.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Claude no longer starts these six skills by itself. Type the slash command to use one, for example
+`/dkj-repo-workflow:check-policy-drift` or `/dkj-specialists-shopify:measure-buybox`. Their scripts are unchanged,
+and so is a scheduled `live-direct-writes` workflow.
+
+**Score:** 2
+
+#### Pull Request
+
+Six skills nobody triggered become manual-only
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-alpha, dkj-specialists-shopify
+
+[PR #5402](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5402)
+
+---
+
+### DEPLOY: fix/5396-trunk-notice-store-signal · 20261224-144440Z
+
+The trunk notice now names `new-branch` in this repo, which enables the BWJ extension for its ticket chapter
+alone. It named `start-task`, the store layer, which refuses on a machine without a Shopify CLI.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo that enables `dkj-repo-workflow-bwj` without owning a store, and says so with `Get-ShopifyRepoHasNoStore`
+in its `scripts/repo-config.ps1`, is now pointed at `dkj-repo-workflow:new-branch` when a prompt starts on the
+trunk. Store repos keep `start-task` and need to do nothing.
+
+**Score:** 1
+
+#### Pull Request
+
+The trunk notice names start-task only in a repo that has a store
+
+Plugins: dkj-repo-workflow
+
+[PR #5401](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5401)
+
+---
+
+### DEPLOY: docs/5395-trim-where-this-runs · 20261224-142916Z
+
+The always-on roster page no longer spends a full paragraph on which hooks run where. It keeps one short
+pointer to the adoption page and to the system administrator's lens, which already carried the facts. That
+lens also named the wrong plugin for `roster-sessioncheck`: it ships with the developers team, not the core
+team.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+Trim 'Where this actually runs' from the always-on roster page
+
+[PR #5400](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5400)
+
+---
 
 ### DEPLOY: fix/remove-move-data-to-onedrive · 20261224-140636Z
 

@@ -2,6 +2,7 @@
 name: measure-closeouts
 description: >-
   Measure close-out length against its three-line ceiling across recorded sessions. Use before and after changing close-out wording, or when receipts keep over-running.
+disable-model-invocation: true
 ---
 
 # measure-closeouts — the close-out ceiling, counted instead of argued about

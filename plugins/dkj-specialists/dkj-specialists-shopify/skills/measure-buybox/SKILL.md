@@ -3,6 +3,7 @@ name: measure-buybox
 description: >-
   Measure where the add-to-cart button sits in a product page's buy box on an emulated phone. Use when a buy-box height requirement must be a number, or to check a layout change.
 argument-hint: "(-Url <url> | -Market <market> -Path <path> [-PreviewThemeId <id>]) [-Width 390] [-Height 900] [-SettleMs 5000] [-BoxSelector <css>] [-AtcSelector <css>] [-Json] [-PlanOnly]"
+disable-model-invocation: true
 ---
 
 # measure-buybox -- a height is a number, so measure it
