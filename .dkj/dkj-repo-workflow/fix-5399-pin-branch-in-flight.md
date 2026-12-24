@@ -20,19 +20,35 @@
 
 ### PLAN
 
+Issue #5399. The proposal holds: read the age of the remote tip before choosing the line. One refinement: a branch
+this checkout holds itself is its own parked run, so it stays a failure however fresh it is.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `update-plugins.ps1` step 2b reads the tip's age and skips a pin branch in flight (under 30 minutes, no PR, not local).
+- [x] The `update-plugins` skill page says so, and the plugin mirror is rebuilt.
 
 ### TEST
 
+- [x] Scenarios 35e to 35h: fresh, fresh with a closed PR, fresh but local, and old.
+- [x] `update-plugins.tests.ps1`: 308 pass, 0 fail.
+- [x] Independent code review of the diff.
+
 ### DEPLOY: fix/5399-pin-branch-in-flight
 
-**Score:**
+`update-plugins` no longer fails on an Asana scripts pin that another machine is shipping at that moment. Step 2b
+reads how old the branch on origin is before it judges a branch without a pull request.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a BWJ store, updating on two machines right after a release no longer turns one run red, and no longer
+advises you to ship or delete the branch the other run is using. A pin branch without a pull request, pushed
+under 30 minutes ago from elsewhere, is reported as probably shipping and skipped. An older one, or one your own
+checkout parked, still fails with the way to finish it.
+
+**Score:** 2
 
 #### Pull Request
 
