@@ -2,6 +2,7 @@
 name: check-fanout
 description: >-
   Detect whether subagents discarded this session's uncommitted work: baseline before a fan-out, compare after. Use whenever subagents are dispatched over a dirty checkout.
+disable-model-invocation: true
 ---
 
 # check-fanout -- the detection half of the working-copy boundary
@@ -157,10 +158,10 @@ gives every entry its own commit id, so a vanished entry is a vanished id whatev
 
 **That last one is the honest weakness, so it is stated rather than buried:** a baseline nobody took
 is a comparison nobody can make, and this repo's own laziness rule says a step that must happen every
-time belongs in a hook. Until that decision is made, taking the baseline is a discipline -- which is
-why this skill is **model-invocable**, like `claim-issue` and unlike the release skills: the pain it
-removes is that a session dispatches a fan-out and never thinks about the working copy at all, and a
-skill nobody may invoke until it is typed leaves exactly that path open.
+time belongs in a hook. Until that decision is made, taking the baseline is a discipline, and
+what prompts it is the fan-out section of the orchestrator's manual, which names the script. This page is
+**manual-only** since [#5397](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5397): while it was
+model-invocable, no session was ever recorded triggering it. A session may still run the script itself.
 
 ## Requirements in the consumer
 

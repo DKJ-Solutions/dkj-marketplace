@@ -60,10 +60,10 @@ not a customisation somebody chose — it is a standing error nobody has correct
 reads the two documents together and only one of them can be true once the plugin is installed. Fixing
 it is ordinary work in the consumer's own repo: an edit to that `CLAUDE.md`, on that repo's own branch +
 PR route, made by that repo's own contributor — never something a plugin update reaches into a
-downstream repo to rewrite silently. **Finding those places is the `check-policy-drift` skill's job**,
+downstream repo to rewrite silently. **Finding those places is `scripts/task/check-policy-drift.ps1`'s job**,
 and it is deliberately a separate act from this page: it lays every legislating document out in rank
 order and hands the reading to the session, because telling a restatement from a pointer is a judgement
-about prose. This page states the target the correction moves toward; that skill finds where a repo
+about prose. This page states the target the correction moves toward; that script finds where a repo
 stands relative to it, and neither of them edits anything.
 
 **A second plugin that extends this workflow does not settle its own place in the order — it points at

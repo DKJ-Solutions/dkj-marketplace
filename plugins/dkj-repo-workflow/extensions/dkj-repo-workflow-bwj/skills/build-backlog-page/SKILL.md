@@ -2,6 +2,7 @@
 name: build-backlog-page
 description: >-
   Build minor-backlog.html, the colleague-facing backlog page, from the open reach-label issues and their Asana text. Use to refresh the backlog page before a publish.
+disable-model-invocation: true
 ---
 
 # build-backlog-page -- the minor backlog, for a reader with no repository
@@ -108,8 +109,9 @@ stops the run instead.
 ## Important
 
 - **It never writes to GitHub or to Asana.** Every network call here is a read. The one write in the
-  whole run is the local HTML file, which is why -- unlike `publish-page.ps1`, which sends that file
-  out from behind a private repo's walls -- this skill is left model-invocable.
+  whole run is the local HTML file, so -- unlike `publish-page.ps1`, which sends that file out from
+  behind a private repo's walls -- a session may run the script unasked. The page itself is manual-only
+  because nobody triggered it (#5397), not because the script is risky.
 - **It does not publish.** `publish-page.ps1 -Kind backlog` is the separate, later, explicitly-typed
   step (`disable-model-invocation: true`, deliberately) that sends the file this script wrote to the
   shared worker.
