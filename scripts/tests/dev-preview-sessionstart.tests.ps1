@@ -50,6 +50,12 @@ function Assert-Equal {
     Assert-True ("$Expected" -eq "$Actual") ($Name + $(if ("$Expected" -ne "$Actual") { " (expected '$Expected', got '$Actual')" } else { '' }))
 }
 
+Write-Host '-- off unless DKJ_DEV_PREVIEW is 1' -ForegroundColor Cyan
+$hooksJson = Get-Content -LiteralPath (Join-Path $RepoRoot 'plugins\dkj-repo-workflow\hooks\hooks.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$registered = @($hooksJson.hooks.SessionStart | ForEach-Object { $_.hooks } | Where-Object { $_.command -like '*dev-preview-sessionstart.ps1*' })
+Assert-Equal 1 $registered.Count 'hooks.json registers the hook once'
+Assert-True ($registered[0].command.StartsWith('[ "$DKJ_DEV_PREVIEW" = 1 ] || exit 0; powershell ')) 'the shell ends the hook before PowerShell starts unless DKJ_DEV_PREVIEW is 1'
+
 Write-Host '-- the state folder before #3873 is carried over once' -ForegroundColor Cyan
 $lsBase = Join-Path ([System.IO.Path]::GetTempPath()) ('admin-legacy-' + [guid]::NewGuid().ToString('N'))
 try {

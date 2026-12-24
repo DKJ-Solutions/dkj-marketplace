@@ -1414,7 +1414,7 @@ function Get-ChangelogMode {
 
 function Get-DevPreview {
     <# This repo's PRODUCT: the consumer dashboard server, home of Consumers and Specialists.
-       The dkj-repo-workflow dev-preview hook starts it (or reuses it) at session start beside the plugin's admin,
+       The dkj-repo-workflow dev-preview hook starts it (or reuses it) at session start, where DKJ_DEV_PREVIEW is 1, beside the plugin's admin,
        and hands out both links. Every repo has a product port (Maikel, October 26, 2026, #3540), so this
        repo no longer opts out with OwnHub: Admin is the plugin's, as in every consumer (#3245), and the
        general pages are its. (OwnHub held from #3245 until #3540, with the brandbook/ app as the Product

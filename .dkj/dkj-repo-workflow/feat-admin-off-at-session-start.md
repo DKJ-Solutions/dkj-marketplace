@@ -20,19 +20,36 @@
 
 ### PLAN
 
+The owner uses neither Admin nor the product port, and wants both stopped for now rather than started at every
+session start. The code stays, behind one switch that is off by default.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `hooks.json`: the dev-preview entry ends in the shell unless `DKJ_DEV_PREVIEW` is `1`
+- [x] the hook's header, Admin's README and `Get-DevPreview`'s comment say so
+- [x] a test pins the registration
 
 ### TEST
 
+- [x] the registered command run in Git Bash with the variable unset, `0` and `1`
+- [x] `dev-preview-sessionstart.tests.ps1`
+
 ### DEPLOY: feat/admin-off-at-session-start
 
-**Score:**
+Admin and a repo's product server no longer start at session start. The dev-preview hook ends in the shell,
+before PowerShell starts, unless `DKJ_DEV_PREVIEW` is `1`. This replaces the "every session" half of #3643: the
+servers, their pages and `Get-DevPreview` are unchanged.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A session starts without the Admin and product servers, and without the line that linked them. **To keep
+them**, set `"env": { "DKJ_DEV_PREVIEW": "1" }` in `~/.claude/settings.json` or in one repo's
+`.claude/settings.json`. To start them once, run the plugin's `hooks/dev-preview-sessionstart.ps1` from the
+repo's root.
+
+**Score:** 4
 
 #### Pull Request
 

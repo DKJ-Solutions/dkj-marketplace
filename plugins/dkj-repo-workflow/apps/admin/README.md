@@ -13,6 +13,18 @@
 
 **Every address from before #3815 redirects** (`Resolve-AdminLegacyPath`, a 301): `/test-gate/...`, `/claude/...`, `/plugins/...` and the rest go to `/dev` and the same path, the query kept, so links and bookmarks keep working. The `-BrandTag` a caller passes is `admin` now; `toolbox` is still read as `admin` for this release (`ConvertTo-AdminBrandTag`).
 
+**Admin and the product are off by default since December 24, 2026** (Dave): nobody was using either port, and
+every session start paid for both. A session starts them only where `DKJ_DEV_PREVIEW` is `1`; without it the
+hook ends in the shell, before PowerShell starts, and prints nothing. Nothing else was removed:
+
+- **Every session again:** `"env": { "DKJ_DEV_PREVIEW": "1" }` in `~/.claude/settings.json` (every repo on
+  this machine) or in one repo's `.claude/settings.json`.
+- **Once:** run [`hooks/dev-preview-sessionstart.ps1`](../../hooks/dev-preview-sessionstart.ps1) from the
+  repo's root. It starts both servers and prints their links. A result that has to be judged on an Admin page
+  needs this first, since its link is dead while Admin is off.
+
+The rest of this page describes Admin where it is switched on.
+
 **Every repo that runs `dkj-repo-workflow` gets an Admin at session start**, served by the plugin, with the
 General pages linked from it: Issues, Release notes, SessionStart, Test gate, Stopwatch, Logbook
 (Test gate and those two since [#3470](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3470)) and Plugins
@@ -63,7 +75,7 @@ them. They are tested there by `dev-preview-sessionstart.tests.ps1`, `dev-pages.
 **The rule, in three parts** (Maikel, October 29, 2026,
 [#3643](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3643)):
 
-1. **Every repo that runs `dkj-repo-workflow` gets Admin, with no exceptions.** The plugin serves it at
+1. **Every repo that runs `dkj-repo-workflow` gets Admin, with no exceptions, where it is switched on.** The plugin serves it at
    session start whatever the repo states, and no repo can opt out of it or put its own server in its place.
 2. **Admin renders in the brand book in every one of those repos, BWJ-Development's included.** It is
    this plugin's own tooling, not a repo's product, so it keeps one look wherever it runs, the way any tool's
@@ -142,7 +154,7 @@ choose another word. A `Name` a repo still states in `Get-DevPreview` is ignored
 edit. "dev-preview" names the mechanism, which is why the hook's lines about its own setup (skipped) still
 open with it.
 
-**There is no opt-out** ([#3643](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3643), Maikel,
+**There is no per-repo opt-out** ([#3643](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3643), Maikel,
 October 29, 2026). From #3245 to #3643 a repo could state `OwnHub = $true` in `Get-DevPreview`, and its own
 server was then Admin instead of this plugin's, with a nested `Product = @{ ... }` beside it from
 [#3283](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3283). Such an Admin was the repo's own, so
@@ -155,7 +167,7 @@ Product`. This repo was the last to use the opt-out, until #3540.
 
 ## The dev-preview hook
 
-[`hooks/dev-preview-sessionstart.ps1`](../../hooks/dev-preview-sessionstart.ps1) runs at session start
+[`hooks/dev-preview-sessionstart.ps1`](../../hooks/dev-preview-sessionstart.ps1) runs at session start where `DKJ_DEV_PREVIEW` is `1`
 (`startup`, `resume`, `clear`; not `compact`, which is mid-work). It replaced a copy per repo in
 `dkj-brandbook`, `dkj-etf-tracker` and `life-hub`
 ([#2967](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2967)). In order:
