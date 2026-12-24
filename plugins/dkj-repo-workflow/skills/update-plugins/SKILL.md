@@ -63,7 +63,9 @@ hand, in the order plugin-versions' own verdict table already prescribes.
    runs `ship-pr -HandOff -NoResolves`: a CI-only change, so it merges on green with nobody's look. A
    checkout on a branch or with tracked changes, a branch of that name already there, and a workflow that
    differs from its template beyond the pin (`[LEFT]`, the maintainer's call) are reported and left alone;
-   a pin that cannot be judged only warns. A checkout still standing on a `fix/asana-scripts-pin-*` branch
+   a pin that cannot be judged only warns. A pin branch on origin with no PR yet, pushed under 30 minutes ago and
+   absent from this checkout, is another run shipping the same pin, so it is skipped rather than failed
+   ([#5399](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5399)); an older one is a failure. A checkout still standing on a `fix/asana-scripts-pin-*` branch
    whose PR already merged is told the way back (`git checkout <trunk>`, then `prune-merged`), never the
    ship route, which would push the deleted branch back to origin ([#5270](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5270)). Only a move that started and did not ship counts as a failure,
    and its line names the parked branch. Under `-AllCheckouts` every bwj store pays its own `open-pr`

@@ -999,6 +999,28 @@ function Get-PinBranchPrs {
     } catch { return $null }
 }
 
+# A pin branch on origin without a PR is IN FLIGHT for this long (#5399): new-branch pushes it first, and ship-pr
+# opens the PR only after the full local gates, measured at over two minutes. Generous, because a slow machine
+# only has to outlast it once, and a branch that really was abandoned is still reported by the next run after it.
+$PinBranchInFlightMinutes = 30
+
+function Get-OriginBranchAgeMinutes {
+    <#
+        The age in minutes of the tip of $Name on origin, off its commit date (#5399), or $null where that could
+        not be read. $LsRemote is the output of the ls-remote that found the branch. The tip is another run's
+        commit, so it is fetched before its date is read.
+    #>
+    param([string]$Path, [string]$Name, [object[]]$LsRemote)
+    $sha = ''
+    foreach ($l in $LsRemote) { if ("$l" -match '^([0-9a-f]{40,64})\s+refs/heads/(.+?)\s*$' -and $Matches[2] -ceq $Name) { $sha = $Matches[1] } }
+    if (-not $sha) { return $null }
+    $fetch = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $Path, 'fetch', '--quiet', '--no-tags', 'origin', "refs/heads/$Name") -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+    if (-not ((Test-NativeExitMeasured -Capture $fetch) -and $fetch.ExitCode -eq 0)) { return $null }
+    $stamp = Get-GitLine -Path $Path -GitArgs @('show', '-s', '--format=%ct', $sha)
+    if ($stamp -notmatch '^\d+$') { return $null }
+    return ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$stamp) / 60
+}
+
 function Invoke-ScriptsPinStep {
     <#
         THE PIN FOLLOWS THE RELEASE WITHOUT A PERSON (issue #4941, recurrence of #4829). A store's placed
@@ -1161,6 +1183,17 @@ function Invoke-ScriptsPinStep {
             return 'failed'
         }
         $closed = @($prs | Where-Object { $_.state -eq 'CLOSED' })
+        # NO PR YET IS NOT NO PR EVER (#5399). Every machine is told to update right after a release, so another
+        # run may be between its push and its PR, and telling this reader to ship or delete that branch damages
+        # it. Only where the branch is NOT in this checkout: a local copy means an earlier run here parked it.
+        # An age that cannot be read, or a tip dated further in the future than clock skew explains, stays FAILED.
+        if ($closed.Count -eq 0 -and $local.ExitCode -ne 0) {
+            $age = Get-OriginBranchAgeMinutes -Path $repoRoot -Name $name -LsRemote @($remote.Output)
+            if ($null -ne $age -and [math]::Abs($age) -lt $PinBranchInFlightMinutes) {
+                Write-Host "  not moved -- '$name' was pushed to origin $([math]::Max(0, [math]::Floor($age))) minute(s) ago and has no PR yet: another run is probably shipping this pin now (#5399). Leave that branch alone, and re-run this after $PinBranchInFlightMinutes minutes to check." -ForegroundColor Yellow
+                return 'skipped'
+            }
+        }
         $why = if ($closed.Count -gt 0) { "its PR #$($closed[0].number) was closed unmerged" } else { 'it has no PR at all' }
         Write-Host "  FAILED -- '$name' already exists, but $why (#5001): an earlier run parked it and never shipped, so the pin is still behind." -ForegroundColor Red
         Write-Host "    Finish it: git checkout $name, then ship-pr -HandOff -NoResolves. If the branch holds no pin move, delete it on origin and run this again." -ForegroundColor Red

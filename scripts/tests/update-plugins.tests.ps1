@@ -1242,6 +1242,62 @@ exit 0
     Assert-Lacks $r 'NEWBRANCH-DOUBLE' '35d: no branch is cut'
     Set-GhDouble
 
+    #     The branch another machine pushed (#5399): cut in a second clone, so its commit is not in the store's
+    #     object database until the step fetches it. $AgeMinutes dates the tip.
+    $pinOther = Join-Path $pinRoot 'other'
+    Invoke-NativeCapture -FilePath 'git' -Arguments @('clone', '-q', $pinBare, $pinOther) -DiscardStderr | Out-Null
+    function Push-OtherPinBranch {
+        param([string]$Name, [int]$AgeMinutes)
+        $prevDate = $env:GIT_COMMITTER_DATE
+        $env:GIT_COMMITTER_DATE = "$([DateTimeOffset]::UtcNow.AddMinutes(-$AgeMinutes).ToUnixTimeSeconds()) +0000"
+        try {
+            foreach ($ga in @(@('checkout', '-q', '-B', $Name, 'origin/main'),
+                    @('-c', 'user.name=o', '-c', 'user.email=o@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', "park: $Name"),
+                    @('push', '-q', '-f', 'origin', $Name))) {
+                Invoke-NativeCapture -FilePath 'git' -Arguments (@('-C', $pinOther) + $ga) -DiscardStderr | Out-Null
+            }
+        } finally {
+            if ($null -eq $prevDate) { Remove-Item Env:\GIT_COMMITTER_DATE -ErrorAction SilentlyContinue } else { $env:GIT_COMMITTER_DATE = $prevDate }
+        }
+    }
+    $pinFlight = 'fix/asana-scripts-pin-9-1-5'
+    Set-PinDouble -Mode 'move' -Version '9.1.5'
+
+    Write-Host "35e. a fresh branch on origin with no PR yet is another run shipping, not a failure (#5399)" -ForegroundColor Cyan
+    Push-OtherPinBranch -Name $pinFlight -AgeMinutes 2
+    $r = Invoke-UPPin
+    Assert-CleanExit -Run $r -Label '35e: exit 0 -- a pin in flight does not fail the run'
+    # Not the exact minute: a loaded runner can take one between the commit and the read.
+    Assert-Has   $r 'minute(s) ago and has no PR yet: another run is probably shipping this pin now' '35e: it says another run is probably shipping it'
+    Assert-Lacks $r 'delete it on origin' '35e: the harmful advice is not given'
+    Assert-Lacks $r 'NEWBRANCH-DOUBLE' '35e: no branch is cut'
+
+    Write-Host "35f. the same fresh branch whose PR was closed unmerged is still a failure" -ForegroundColor Cyan
+    Set-GhDouble -Json '[{"number":80,"state":"CLOSED"}]'
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '35f: exit 1'
+    Assert-Has   $r 'its PR #80 was closed unmerged' '35f: the closed PR is named'
+    Set-GhDouble
+
+    Write-Host "35g. a fresh branch this checkout holds itself is its own parked run, so a failure" -ForegroundColor Cyan
+    Get-PinGit @('branch', $pinFlight, 'main') | Out-Null
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '35g: exit 1'
+    Assert-Has   $r "'$pinFlight' already exists, but it has no PR at all" '35g: today''s line stands'
+    Get-PinGit @('branch', '-D', $pinFlight) | Out-Null
+
+    Write-Host "35h. an old branch on origin with no PR is still a failure (#5001)" -ForegroundColor Cyan
+    Push-OtherPinBranch -Name $pinFlight -AgeMinutes 120
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '35h: exit 1'
+    Assert-Has   $r "'$pinFlight' already exists, but it has no PR at all" '35h: today''s line stands'
+
+    Write-Host "35i. a tip dated hours in the future is not read as fresh" -ForegroundColor Cyan
+    Push-OtherPinBranch -Name $pinFlight -AgeMinutes -120
+    $r = Invoke-UPPin
+    Assert-Equal 1 $r.Code '35i: exit 1'
+    Assert-Has   $r "'$pinFlight' already exists, but it has no PR at all" '35i: today''s line stands'
+
     Write-Host "36. a checkout off its trunk is told the command and left alone" -ForegroundColor Cyan
     Set-PinDouble -Mode 'move' -Version '9.2.0'
     Get-PinGit @('checkout', '-q', '-b', 'feat/mid-work') | Out-Null
