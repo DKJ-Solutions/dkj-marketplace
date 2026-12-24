@@ -1015,7 +1015,7 @@ function Get-OriginBranchAgeMinutes {
     foreach ($l in $LsRemote) { if ("$l" -match '^([0-9a-f]{40,64})\s+refs/heads/(.+?)\s*$' -and $Matches[2] -ceq $Name) { $sha = $Matches[1] } }
     if (-not $sha) { return $null }
     $fetch = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $Path, 'fetch', '--quiet', '--no-tags', 'origin', "refs/heads/$Name") -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
-    if ($fetch.ExitCode -ne 0) { return $null }
+    if (-not ((Test-NativeExitMeasured -Capture $fetch) -and $fetch.ExitCode -eq 0)) { return $null }
     $stamp = Get-GitLine -Path $Path -GitArgs @('show', '-s', '--format=%ct', $sha)
     if ($stamp -notmatch '^\d+$') { return $null }
     return ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$stamp) / 60
