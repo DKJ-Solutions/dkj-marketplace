@@ -20,19 +20,35 @@
 
 ### PLAN
 
+Issue #5396. The issue suggested `Get-ShopifyStoreDomain` as the store signal, unverified. That one does not hold:
+some stores leave it unanswered on purpose (see the header of `backup-live-theme.ps1`). The existing declaration
+`Get-ShopifyRepoHasNoStore` is the signal instead: a store repo never defines it, and this repo already answers it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `trunk-notice-hook.ps1` reads `Get-ShopifyRepoHasNoStore` and names `new-branch` where it answers `$true`.
+- [x] Four test cases: the seam true, false, absent and throwing.
 
 ### TEST
 
+- [x] `trunk-notice-hook.tests.ps1`: 24 pass, 0 fail.
+- [x] The hook run against a clone of this repo on `main` names `dkj-repo-workflow:new-branch`.
+- [x] Independent code review of the diff.
+
 ### DEPLOY: fix/5396-trunk-notice-store-signal
 
-**Score:**
+The trunk notice now names `new-branch` in this repo, which enables the BWJ extension for its ticket chapter
+alone. It named `start-task`, the store layer, which refuses on a machine without a Shopify CLI.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo that enables `dkj-repo-workflow-bwj` without owning a store, and says so with `Get-ShopifyRepoHasNoStore`
+in its `scripts/repo-config.ps1`, is now pointed at `dkj-repo-workflow:new-branch` when a prompt starts on the
+trunk. Store repos keep `start-task` and need to do nothing.
+
+**Score:** 1
 
 #### Pull Request
 
