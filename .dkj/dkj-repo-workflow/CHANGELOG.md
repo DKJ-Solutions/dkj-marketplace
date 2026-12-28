@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**14 / 15 minor entries** <!-- pending-tally -->
+**15 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5410-task-status-property · 20261228-113543Z
+
+The life hub task skills accept one status property (`Open`, `Done`, `Not planned`) in place of the done
+checkbox, so a hub can keep its task cards the way it keeps its issues.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Name a status property and its three values in your Tasks settings, and `task-phases`, `close-tasks`,
+`someday-round`, `inbox-sync` and `agenda-sync` read a card as open or closed by that status alone. You
+still set `Done` yourself; `someday-round` sets `Not planned` when you send a card to its dossier, and
+under `finished card: stays`, `close-tasks` fills the completion date and writes the closing log for both. Without the setting nothing
+changes, and a settings file that maps this per skill can drop that bridge.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub task skills: one status property (Open, Done, Not planned) as the alternative to a done checkbox
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5423](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5423)
+
+---
 
 ### DEPLOY: fix/5411-update-case-variant-beside-exact · 20261228-112408Z
 
