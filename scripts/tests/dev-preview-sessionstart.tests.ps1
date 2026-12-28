@@ -1048,9 +1048,18 @@ try {
         $before = @(Get-Owners $port)
         $r = Invoke-Hook $live
         Assert-Equal "Admin: http://localhost:$g/ -- product: http://localhost:$port/index.html (restarted: the checkout moved after it started)" (Get-Message $r.Text) 'a product older than HEAD''s last move is restarted, and the line says so'
+        # SETTLED, AND NAMED (#5150): Get-NetTCPConnection is a CIM read, and on a loaded CI shard one read can come
+        # back empty or still list the stopped owner. So the after-read is retried for up to 10 s while it is not
+        # yet exactly one owner other than the one before, and the assert prints all three conditions: three
+        # failures in CI said only that one of them failed. A restart that kept the old pid still fails here.
         $after = @(Get-Owners $port)
+        $until = (Get-Date).AddSeconds(10)
+        while ((Get-Date) -lt $until -and -not ($after.Count -eq 1 -and $before -notcontains $after[0])) {
+            Start-Sleep -Milliseconds 250
+            $after = @(Get-Owners $port)
+        }
         $started += $after
-        Assert-True ($after.Count -eq 1 -and $before.Count -eq 1 -and $after[0] -ne $before[0]) 'and a new process holds the product port'
+        Assert-True ($after.Count -eq 1 -and $before.Count -eq 1 -and $after[0] -ne $before[0]) "and a new process holds the product port (before: $($before -join ',') / after: $($after -join ','))"
         $r = Invoke-Hook $live
         Assert-Equal "Admin: http://localhost:$g/ -- product: http://localhost:$port/index.html (already running)" (Get-Message $r.Text) 'the restarted product is current, so the next start reuses it'
 
