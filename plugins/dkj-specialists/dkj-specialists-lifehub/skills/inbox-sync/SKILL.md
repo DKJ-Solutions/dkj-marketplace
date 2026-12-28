@@ -33,6 +33,8 @@ first, then Notion) and read it before anything else. It names:
 - optionally, **`subject page required: yes`** (#5312) and a **second subject property** (`Mine` in the
   hub that filed it): a list of wikilinks to the subject page, without a heading anchor, filled beside
   `Dossier`. Absent, today's behaviour is unchanged;
+- optionally, **`owner possessive: yes`** (#5405): a card's title names what is the owner's own with
+  the possessive after the verb (step 3.2). Absent, titles carry none;
 - the **property names** of a card: its Mail ID, its Dossier relation, its deadline and its short text
   property, and the **values a new card gets** (its inbox priority, its phase, and a type only where the
   settings name one and the Tasks schema has that field, #5226). Take names from
@@ -85,10 +87,11 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
 1. **A card with that Mail ID exists**: do nothing, whatever its state.
 2. **Otherwise create one card**:
    - its **title** is the action, in the language the settings name, **an imperative that starts with
-     the verb and reads as a grammatical sentence** (`Dien de BTW-aangifte Q4 2026 in`, never the mail's
+     the verb and reads as a grammatical sentence** (`Verstuur de BTW-aangifte, Q4 2026`, never the mail's
      subject as a noun; *A task card's title and first body line are the instruction*, Ian's manual,
-     #5225, #5318). **An invitation or offer the owner has not said yes to** (sign up, take part,
-     attend) gets a deciding verb instead (`Besluit of ik ...`), done when the choice is made and, on a
+     #5225, #5318); a date comes last after a comma, and under `owner possessive: yes` the owner's
+     own thing takes the possessive after the verb (#5405). **An invitation or offer the owner has not
+     said yes to** (sign up, take part, attend) gets a deciding verb instead (`Besluit of ik ...`), done when the choice is made and, on a
      yes, when the reply or form is sent. The card never says what the owner wants unless the owner said
      so, and a real order (collect, pay, read) stays an ordinary task (#5407, *An invitation the owner
      has not said yes to is a card to decide on*, Ian's manual);

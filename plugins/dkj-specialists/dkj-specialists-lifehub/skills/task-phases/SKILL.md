@@ -129,7 +129,7 @@ this step has made its copy.
    closing log note (`Task closed: <title>`, its `About` linking the card) exists in the log folder.
 2. **Create the copy**: the same title, the whole sentence as the original has it, with a year in it moved to
    the new deadline's year and nothing else changed (*A task card's title and first body line are the
-   instruction*, Ian's manual, #5225, #5318). **Where the settings name period tokens (step 0, #5236), a token
+   instruction*, Ian's manual, #5225, #5318); the comma before a trailing period stays (#5405). **Where the settings name period tokens (step 0, #5236), a token
    in the title moves too, read from the new deadline**: a quarter token becomes the new deadline's
    quarter (`Q1 2027` three months on is `Q2 2027`, `Q4 2026` is `Q1 2027`) and a month token the new
    deadline's month from the hub's list (`DEC 2026` one month on is `JAN 2027`), the year beside it

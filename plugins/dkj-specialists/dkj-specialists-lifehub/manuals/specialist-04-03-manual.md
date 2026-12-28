@@ -1105,14 +1105,31 @@ he decides where something belongs and keeps the whole navigable.
   Whoever writes a card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `task-phases`' yearly copy) writes
   it as an order to the owner, not as a dossier entry:
   1. **The title is an imperative that starts with the verb and reads as a grammatical sentence** in the
-     hub's language (#5318, refining #5225), and says what exactly to do: `Dien de BTW-aangifte Q4 2026
-     in`, `Zoek naar gedeelde interesses`; not `BTW-aangifte Q4 2026 indienen`, never the bare noun
+     hub's language (#5318, refining #5225), and says what exactly to do: `Verstuur de BTW-aangifte,
+     Q4 2026`, `Zoek naar gedeelde interesses`; not `BTW-aangifte Q4 2026 indienen`, never the bare noun
      `BTW-aangifte Q4 2026`, and not the telegram style `Indienen BTW-aangifte Q4 2026` that drops the
      articles and prepositions the sentence needs. A separable verb puts its particle at the end (`Dien
      … in`, `Richt de NAS in`). Every row of the task list then begins with what to do. A recurring card
      keeps its period (month, quarter, year) in the title, and `task-phases`' yearly copy keeps the whole
      sentence and moves only the period. Why the imperative: measured in a consumer hub, the infinitive
      with the rest as a noun phrase gave titles that were not Dutch, and some stopped parsing at all.
+     **A date in the title (day, month, quarter, year) comes last, set off with a comma** (#5405):
+     `Haal de medicatie op bij de apotheek, DEC 2026`. It is a label for which occurrence the card is
+     about, so it never sits inside the sentence, where it reads as the time to act: pick a verb whose
+     particle does not have to follow it (`Verstuur de BTW-aangifte, Q1 2027`, not `Dien de
+     BTW-aangifte in Q1 2027`). No comma where the date belongs to the sentence (`… en besluit voor
+     2027`) or to a name (`voorjaarscompetitie 2027`).
+     **Where the Tasks settings say `owner possessive: yes`** (#5405; absent, nothing changes), the title
+     names what is the owner's own with the possessive (`mijn` in Dutch), after the leading verb, as a hub
+     whose names carry the owner asks: `Verstuur mijn BTW-aangifte, Q1 2027`, `Haal mijn medicatie op`.
+     The possessive goes with the thing the task is for, never with something that belongs to someone
+     else, and may stand twice where two things are both the owner's (`Log opnieuw in op mijn
+     Spotify-account voor mijn receptenapp`). It never goes in front of a technical name (a repo or a
+     package): the title says in plain words what the thing is, and the technical name goes in the
+     `**Opdracht:**` line. Where nothing in the title is the owner's, the title says what it is for (`…
+     voor mijn elektriciteit`); where no possessive fits at all, the card may not be the owner's task,
+     and the writer asks the owner, or, unattended, names it in its report. A closed card keeps its
+     title, because its logs carry it.
   2. **The body opens with one line `**Opdracht:**`** (in the hub's language), in the same imperative
      form as the title (#5318): what to do precisely,
      taken from the SMART S answer, or from the title where S is empty, followed by when it is done
