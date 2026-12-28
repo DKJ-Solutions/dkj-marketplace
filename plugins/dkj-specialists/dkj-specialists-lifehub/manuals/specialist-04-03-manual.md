@@ -1517,6 +1517,9 @@ he decides where something belongs and keeps the whole navigable.
     Stop hook (`hooks/hooks.json`) reads the last reply and sends the session back when it states a
     problem or a solution and names no Logbook note for it. The owner accepted the per-turn cost of a
     small-model check over a prose rule a session had skipped; with `stop_hook_active` the hook lets the turn end.
+    The hook first decides whether the reply reports a problem at all, and asks for no note when it does not:
+    an open question or a step still waiting is no problem by itself, but a finding with a question beside it
+    is. An existing Logbook note that covers the problem is enough; a solution needs its own (#5482).
   - **A log leaves a trail line in its subject** (#5006, replacing the embedded `base` table of #4920,
     #4969): whoever writes a Logbook entry also adds **one fixed line**, in the same turn, to **every
     note in its `About`**, under the **trail heading** (`## Log` by default), newest first:

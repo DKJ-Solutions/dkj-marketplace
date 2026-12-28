@@ -411,6 +411,21 @@ $lhJson = Get-Content -LiteralPath $lhManifest -Raw | ConvertFrom-Json
 $lhEntry = @(@($lhJson.hooks.Stop) | ForEach-Object { $_.hooks } | ForEach-Object { $_ })
 Assert-True ($lhEntry.Count -eq 1 -and $lhEntry[0].type -eq 'prompt' -and -not $lhEntry[0].command) 'the life-hub manifest carries one Stop entry, of type prompt, with no command'
 Assert-True ([string]$lhEntry[0].prompt -match '\$ARGUMENTS' -and [string]$lhEntry[0].prompt -match 'stop_hook_active') 'and its prompt reads $ARGUMENTS and answers the stop_hook_active escape'
+# THE ORDER IS THE FIX (#5482): the flag, then "is a problem reported?", then "is a note named?". Weighed side by
+# side, a missing note blocked replies that reported no problem.
+$lhPrompt = [string]$lhEntry[0].prompt
+$lhFlag = $lhPrompt.IndexOf('Step 1. If the input''s own top-level field stop_hook_active is true')
+$lhProblem = $lhPrompt.IndexOf('Step 2. Does the reply itself state')
+$lhNote = $lhPrompt.IndexOf('Step 3. Does the reply name or link a note')
+Assert-True ($lhFlag -ge 0 -and $lhProblem -gt $lhFlag -and $lhNote -gt $lhProblem) 'and it settles the flag, then the problem, before it looks for a note'
+foreach ($clause in @(
+        'The first step that gives an answer is final',
+        'Never ask for a note when the answer here is no',
+        'a finding with a question or a plan beside it still counts',
+        'an existing note counts as much as a new one',
+        'a link to the problem note alone is not enough')) {
+    Assert-True ($lhPrompt.Contains($clause)) "and it keeps the clause '$clause'"
+}
 
 foreach ($w in $wrappers) {
     Assert-True $w.HandsBack "$(Get-DisplayPath -Path $w.Path) [$(Get-DisplayRef -Ref $w.Event)]: the wrapper pipes the drained payload back into the interpreter"
