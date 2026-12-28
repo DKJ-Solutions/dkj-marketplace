@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**12 / 13 minor entries** <!-- pending-tally -->
+**13 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5421-connected-mode-no-sync-log · 20261228-104219Z
+
+The sync-log page no longer asks a Git-connected store for a sync-log entry that nothing writes. In that mode the
+Shopify bot's commits on the deploy branch and the back-flow PR are the record, and the store keeps its
+`SYNC-LOG.md` as history from the cutover, with a line at its top saying from which date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store moving to the connected mode is no longer told to keep a log that stops being filled.
+
+**Score:** 2
+
+#### Pull Request
+
+SYNC-LOG-portable: a Git-connected store owes no sync-log entry; the bot commits and the back-flow PR are the record
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5425](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5425)
+
+---
 
 ### DEPLOY: feat/5420-vault-reorg-sync-rule · 20261228-103442Z
 
