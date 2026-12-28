@@ -128,8 +128,11 @@ parameters is the [`github-issues-sweep`](../github-issues-sweep/SKILL.md) skill
   `awaiting-review-dev` (#3846). That label says the builder parked the branch for the owner's look, so
   nobody is still working on it, which is the case the colleague refusal guards (#2207).
   `github-issues-sweep-reviews` passes it, because typing that command is an owner's word. Without the label it
-  refuses as `not parked`, and the one-branch precondition still holds.
-- **`-Park <label>`** with **`-Reason <text>`** (with `-Tag`) -- park the issue instead of building it
+  refuses as `not parked`, and the one-branch precondition still holds. **It also moves an UNTAGGED branch a
+  co-owner wrote** ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)), which is what
+  the interactive review park below leaves: no marker, one branch on origin, and the same label. Without
+  the label that branch still refuses as `foreign-author`.
+- **`-Park <label>`** with **`-Reason <text>`** (with `-Tag`; a review label may go without it, see below) -- park the issue instead of building it
   ([#3907](https://github.com/DKJ-Solutions/dkj-marketplace/issues/3907)). It claims like a plain `-Tag`
   claim. Only the winner of the read-back adds the label and posts `Parked by a sweep: waiting on <text>.`
   (one line), and then it releases its own claim on every path. On an issue this tag already holds, it parks
@@ -147,6 +150,17 @@ parameters is the [`github-issues-sweep`](../github-issues-sweep/SKILL.md) skill
   **`-StillChangesCode`** answers it and the park runs as before. It is refused beside any other label.
   **A plain `-Tag` claim on an issue that is already parked refuses too**, where the assignee route only
   warns (#2518). A sweep claims only a free issue, so a stale label is lifted first.
+- **`-Park awaiting-review-dev`** (or **`awaiting-review-client`**) with **`-Reason`**, **without `-Tag`** --
+  the interactive route's park for a look
+  ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)). Only the sweep's step 5 set a
+  review label, so a branch parked for the owner's look from an ordinary session left its issue reading as
+  unstarted: no label, no comment. This runs on the **assignee** claim: it claims or resumes as the default
+  route does, adds the label, posts `Parked by @<account>: waiting on <text>.`, and **keeps the assignee**,
+  because no sweep race needs settling. So there is no parked-tag marker, and `-Verify`, a tag question,
+  has nothing to read; `github-issues-sweep-reviews`' `-TakeOver -Parked` moves it (above). `<text>` names
+  what to look at and its URL. The same review label again posts a fresh comment for a new preview; another
+  parking label refuses with the line that lifts it. Every other label still needs `-Tag`. `-DryRun` prints
+  both writes. The preview handover (`dkj-repo-workflow-bwj`'s `PREVIEW-portable.md`) runs it.
 - **`DKJ_OWN_ACCOUNTS`** (environment variable, not a parameter) -- a comma list of the **other accounts
   you work under**, e.g. a work login at the office and a personal one at home (#2394). They count as
   yours for `-TakeOver` and for the parked-fix scan's `NOT YOURS` verdict; an account not listed stays a

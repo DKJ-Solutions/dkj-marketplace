@@ -2,7 +2,86 @@
 
 ## [Unreleased]
 
-**14 / 15 minor entries** <!-- pending-tally -->
+**17 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5437-interactive-park-review-label · 20261228-123218Z
+
+An ordinary session can now park its own branch for a look the way a sweep does:
+`claim-issue <n> -Park awaiting-review-dev -Reason "<what to look at> -- <the URL>"`, without `-Tag`, adds the
+review label and a dated `Parked by @<account>: waiting on ...` comment on the session's own assignee claim. Before
+this only a sweep's step 5 set a review label, so a finished branch with a preview read on the tracker as one still
+being built. `-TakeOver -Parked`, the reviews sweep's step, now also moves such an untagged branch when a co-owner
+wrote it and the label stands. The preview handover, the park page and the Asana in-progress sweep name the step.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A developer who parks work for the owner's look outside a sweep gets one command that makes the issue read as waiting in every list, and the owner's approval sweep can ship it whoever built it.
+
+**Score:** 3
+
+#### Pull Request
+
+An interactive park for the owner's look sets awaiting-review-dev, so a waiting issue no longer reads as unstarted
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5446](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5446)
+
+---
+
+### DEPLOY: feat/5428-sibling-folder-icons · 20261228-121020Z
+
+Ian's manual now says that sibling folders in a vault either all have an icon or none have one, the
+vault root's own folders excepted.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+When a session adds a folder beside others in your vault, it now matches their icons. If the others
+have an icon, so does the new one, and if they have none, the new one gets none. No folder stands out
+as if it mattered more. The folders directly in the vault root may still mix.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: sibling folders all have an icon or none
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5431](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5431)
+
+---
+
+### DEPLOY: feat/5410-task-status-property · 20261228-113543Z
+
+The life hub task skills accept one status property (`Open`, `Done`, `Not planned`) in place of the done
+checkbox, so a hub can keep its task cards the way it keeps its issues.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Name a status property and its three values in your Tasks settings, and `task-phases`, `close-tasks`,
+`someday-round`, `inbox-sync` and `agenda-sync` read a card as open or closed by that status alone. You
+still set `Done` yourself; `someday-round` sets `Not planned` when you send a card to its dossier, and
+under `finished card: stays`, `close-tasks` fills the completion date and writes the closing log for both. Without the setting nothing
+changes, and a settings file that maps this per skill can drop that bridge.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub task skills: one status property (Open, Done, Not planned) as the alternative to a done checkbox
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5423](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5423)
+
+---
 
 ### DEPLOY: fix/5411-update-case-variant-beside-exact · 20261228-112408Z
 
