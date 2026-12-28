@@ -20,21 +20,43 @@
 
 ### PLAN
 
+Issue #5482: the life hub's Logbook Stop hook blocked on replies that reported no problem.
+
+"At most one block, in code" is not possible for a `type: prompt` hook. Claude Code's hooks reference says `if` does not
+run on Stop and that matching hooks run in parallel, so nothing can gate it. A command hook calling a model itself would
+add a cold start to every turn. The repair is therefore the order of the decision in the prompt.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The hook prompt decides in order: the `stop_hook_active` flag, then whether a problem is reported, then the note
+- [x] A waiting step and an open question are named as no problem; an existing note counts
+- [x] The manual says the same
 
 ### TEST
 
+- [x] Old and new prompt compared through `claude -p --model haiku` on 15 sample replies, 5 or 6 runs each. This
+  approximates the harness's own evaluator; it is not the same call.
+  - A step still waiting (an open payment page): old 0/6 right on one wording and 4/5 on another, new 6/6 and 5/5.
+  - A repo bug: old 3/5 right, new 5/5.
+  - The other 12, four of them real problems that must block: both right every time.
+- [x] **Not reproduced:** the repeated block on an open question with a linked note, and the ignored `stop_hook_active`.
+  The old prompt answered those right in every run, so for them the new order is a precaution, not a measured repair.
+- [x] `hook-stdin-guard.tests.ps1` pins the order: 79 passed
+
 ### DEPLOY: fix/5482-logbook-hook-order
 
-**Score:**
+The life hub's Logbook Stop hook now settles one question at a time: was the session already sent back, does the reply
+report a problem at all, and only then whether a Logbook note covers it (#5482).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a life hub, a session is no longer sent back to write a Logbook note about a step that is still waiting, and an
+existing note that covers the problem is enough. A reply that does report a problem without a note is still sent back.
+
+**Score:** 3
 
 #### Pull Request
 
 Logbook Stop hook decides whether a problem is reported before it asks for a note
-
