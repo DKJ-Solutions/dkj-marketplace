@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**32 / 37 minor entries** <!-- pending-tally -->
+**33 / 38 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5466-own-icon-per-folder · 20261228-163219Z
+
+Every folder in a vault that has an icon now has its own. No two folders share an icon, wherever they
+sit, and a generic folder icon is never chosen. Ian checks the Iconize settings file for the icon before
+setting it.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Your vault's icons tell folders apart again. Before, a session could give two folders the same generic
+icon. Your vault's own rules file can drop its copy of this rule and point to the manual instead.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: every folder in the vault has its own icon, never one shared or generic
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5470](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5470)
+
+---
 
 ### DEPLOY: feat/5463-revert-sibling-collapse · 20261228-161828Z
 
