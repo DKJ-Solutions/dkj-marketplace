@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**36 / 42 minor entries** <!-- pending-tally -->
+**37 / 43 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5477-ai-radar-verdict-apart · 20261228-213442Z
+
+`ai-radar` can now keep the verdict on the owner's setup apart from the news item. Where the settings
+declare it, a new item is a note in a general news folder that never changes after its run, and the same
+run adds one verdict line to a property of a list note, in the format of that list's schema file. The
+judging pass rewrites that line and never the note. The rules are on `ai-radar/verdict-apart.md`, read
+only by a hub that declares it; every other hub works as before.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A vault that shares one news folder across subjects and vendors no longer needs its own settings text to
+work around the skill, and everything about the owner's own setup stands in one list.
+
+**Score:** 3
+
+#### Pull Request
+
+ai-radar: keep the verdict apart from the news item
+
+Plugins: dkj-specialists-alpha, dkj-specialists-lifehub
+
+[PR #5479](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5479)
+
+---
 
 ### DEPLOY: feat/5465-year-split-endpoint · 20261228-212043Z
 
