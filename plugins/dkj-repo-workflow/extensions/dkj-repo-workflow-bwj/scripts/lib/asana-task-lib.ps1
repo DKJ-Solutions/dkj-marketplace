@@ -104,12 +104,14 @@ function Get-AsanaIssueFormBody {
         line asana-comment-text.ps1 -Form puts under the one-source header. The wording is the CI
         script's (asana-closed-message.ps1), word for word:
 
-            created : 'GitHub issue <ref> is created: this Asana task is now in progress.'
-            waiting : 'GitHub issue <ref> is created: this Asana task waits on more information.'
-            closed  : 'GitHub issue <ref> is closed: this Asana task is now in review.'
+            created : 'GitHub issue (<ref>) is created: this Asana task is now in progress.'
+            waiting : 'GitHub issue (<ref>) is created: this Asana task waits on more information.'
+            closed  : 'GitHub issue (<ref>) is closed: this Asana task is now in review.'
 
         -Html shows the ref as PLAIN TEXT, no link (#5379: the colleagues reading the Asana board have no
-        access to the GitHub repos, so a github.com link 404s for them), and puts the state word in
+        access to the GitHub repos, so a github.com link 404s for them; a developer's link is the card's
+        own 'Tracked on GitHub: <url>' first line), IN PARENTHESES so the ref reads apart from the sentence
+        around it (Maikel, December 28, 2026, every Asana message the workflow posts), and puts the state word in
         <strong>; the ref is XML-escaped (& < > "). WHY THE SCRIPT COMPOSES IT: Windows PowerShell 5.1
         does not escape an embedded double quote when it passes an argument to a native powershell.exe,
         so a -Body carrying quotes arrived mangled (not well-formed XML, which Asana's html_text
@@ -129,12 +131,12 @@ function Get-AsanaIssueFormBody {
     }
     if (-not $Html) {
         $state = if ($Form -eq 'closed') { 'closed' } else { 'created' }
-        return "GitHub issue $IssueRef is ${state}: $tail"
+        return "GitHub issue ($IssueRef) is ${state}: $tail"
     }
     $esc = { param($t) $t.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;') }
     $ref = & $esc $IssueRef
-    if ($Form -eq 'closed') { return "GitHub issue $ref is <strong>closed</strong>: $tail" }
-    return "GitHub issue $ref is <strong>created:</strong> $tail"
+    if ($Form -eq 'closed') { return "GitHub issue ($ref) is <strong>closed</strong>: $tail" }
+    return "GitHub issue ($ref) is <strong>created:</strong> $tail"
 }
 
 function Get-AsanaGidsFromText {

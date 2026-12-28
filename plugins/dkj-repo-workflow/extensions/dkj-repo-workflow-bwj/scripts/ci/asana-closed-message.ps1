@@ -75,7 +75,7 @@
     WHAT IT POSTS, AND WHEN:
 
       THE INTRO FOLLOWS WHERE THE TASK GOES (#3069, Maikel, October 16, 2026). Every close as completed
-      sends the task on to review, so every one opens with the same intro, 'GitHub issue <ref> is now
+      sends the task on to review, so every one opens with the same intro, 'GitHub issue (<ref>) is now
       closed: this Asana task is now in review.', and only the line under it differs. A close as not
       planned cancels the task, so it can never say 'in review' and opens with its own intro.
 
@@ -158,7 +158,7 @@
         those labels means parked, not rejected, so the requester -- the person a close affects most --
         is told rather than left to hear nothing.
       - A close as NOT PLANNED without an awaiting-* label, with a linked task (#5080): one comment, the
-        header and the withdrawn line -- 'GitHub issue <ref> is closed as not planned: no development work
+        header and the withdrawn line -- 'GitHub issue (<ref>) is closed as not planned: no development work
         will be done for this Asana task.' Every task linked to an OPEN issue already got report-issue's
         created comment, 'this Asana task is now in progress' (#3253), and silence left that statement
         standing (smartwatchbanden#1875 was withdrawn, and its card kept saying in progress). #2765's
@@ -464,7 +464,7 @@ function New-ClosedMessage {
     )
     $second = Get-ClosedMessageSecondLine -Research:$Research -AfterRelease:$AfterRelease -Measure:$Measure -AlreadyFixed:$AlreadyFixed
     # THE REOPEN SENTENCE RUNS ON IN THE INTRO'S OWN LINE; every other second line keeps a line of its own.
-    $intro = "GitHub issue $IssueRef is closed$(Get-ClosedMessageIntroTail)"
+    $intro = "GitHub issue ($IssueRef) is closed$(Get-ClosedMessageIntroTail)"
     $lines = @((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '')
     if ($second -and $second -eq (Get-ClosedMessageSecondLine)) { $lines += "$intro $second" }
     else { $lines += $intro; if ($second) { $lines += $second } }
@@ -601,7 +601,7 @@ function New-ClosedMessageHtml {
     $after    = $AfterRelease -and [bool]$BlockSections -and -not $measure -and -not $fixed
     $pending  = -not $BlockSections
     $second   = if ($pending) { '' } else { Get-ClosedMessageSecondLine -Research:$research -AfterRelease:$after -Measure:$measure -AlreadyFixed:$fixed }
-    $html     = "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "$(if ($second -eq (Get-ClosedMessageSecondLine)) { ' ' } else { "`n" })$(& $esc $second)" })"
+    $html     = "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue ($(& $esc $IssueRef)) is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Pending:$pending))$(if ($second) { "$(if ($second -eq (Get-ClosedMessageSecondLine)) { ' ' } else { "`n" })$(& $esc $second)" })"
     if ($measure) {
         $html += "`n`n" + (ConvertTo-AsanaStoryHtml -Markdown $BlockSections -Lists) + "`n" + (& $esc (Get-ClosedMessageMeasureAsk -DoneSection $DoneSection))
     } elseif ($fixed) {
@@ -622,7 +622,7 @@ function New-ReopenedMessage {
         [AllowEmptyCollection()][string[]]$Assignees = @(),
         [AllowNull()][hashtable]$UserMap = @{}
     )
-    return (@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is reopened: this Asana task is now back in development.") -join "`n")
+    return (@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue ($IssueRef) is reopened: this Asana task is now back in development.") -join "`n")
 }
 
 function New-ReopenedMessageHtml {
@@ -638,7 +638,7 @@ function New-ReopenedMessageHtml {
     )
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
-    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>reopened:</strong> this Asana task is now back in development.</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue ($(& $esc $IssueRef)) is <strong>reopened:</strong> this Asana task is now back in development.</body>"
 }
 
 function New-OnHoldMessage {
@@ -657,7 +657,7 @@ function New-OnHoldMessage {
         [AllowEmptyCollection()][string[]]$Assignees = @(),
         [AllowNull()][hashtable]$UserMap = @{}
     )
-    $lines = @((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is closed$(Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked)")
+    $lines = @((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue ($IssueRef) is closed$(Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked)")
     if (-not $Parked) { $lines += (Get-OnHoldSecondLine) }
     return ($lines -join "`n")
 }
@@ -686,13 +686,13 @@ function New-OnHoldMessageHtml {
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $ask   = if ($Parked) { '' } else { "`n$(& $esc (Get-OnHoldSecondLine))" }
-    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue ($(& $esc $IssueRef)) is <strong>closed</strong>$(& $esc (Get-ClosedMessageIntroTail -Cancelled -Parked:$Parked))$ask</body>"
 }
 
 function New-WithdrawnMessage {
     <#
         Pure: the withdrawn comment as plain text (#5080) -- the header, a blank line, and the fixed line
-        'GitHub issue <ref> is closed as not planned: no development work will be done for this Asana
+        'GitHub issue (<ref>) is closed as not planned: no development work will be done for this Asana
         task.' Posted on a close as not planned with no awaiting-* label, because the task already read
         report-issue's 'now in progress' (#3253) and silence left it standing. Deliberately no 'see the
         issue for why': not every requester can open the repo (#3004).
@@ -702,7 +702,7 @@ function New-WithdrawnMessage {
         [AllowEmptyCollection()][string[]]$Assignees = @(),
         [AllowNull()][hashtable]$UserMap = @{}
     )
-    return ((@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue $IssueRef is closed as not planned$(Get-ClosedMessageIntroTail -Withdrawn)")) -join "`n")
+    return ((@((Get-ClosedMessageHeader -Assignees $Assignees -UserMap $UserMap), '', "GitHub issue ($IssueRef) is closed as not planned$(Get-ClosedMessageIntroTail -Withdrawn)")) -join "`n")
 }
 
 function New-WithdrawnMessageHtml {
@@ -718,7 +718,7 @@ function New-WithdrawnMessageHtml {
     )
 
     $esc   = { param($s) ConvertTo-AsanaXmlText -Text $s }
-    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue $(& $esc $IssueRef) is <strong>closed as not planned</strong>$(& $esc (Get-ClosedMessageIntroTail -Withdrawn))</body>"
+    return "<body>$(Get-ClosedMessageHeaderHtml -Assignees $Assignees -UserMap $UserMap)`n`nGitHub issue ($(& $esc $IssueRef)) is <strong>closed as not planned</strong>$(& $esc (Get-ClosedMessageIntroTail -Withdrawn))</body>"
 }
 
 function Select-SessionPasteBlockBody {
@@ -1981,7 +1981,7 @@ function New-LinkedCommentHtml {
     )
     $esc = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $tail = if ($Waiting) { 'this Asana task waits on more information.' } else { 'this Asana task is now in progress.' }
-    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue $(& $esc $IssueRef) is <strong>created:</strong> $tail</body>"
+    return "<body>$(& $esc (Get-ClosedMessageHeader))`n`nGitHub issue ($(& $esc $IssueRef)) is <strong>created:</strong> $tail</body>"
 }
 
 function Select-LinkedPlacement {
