@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**27 / 31 minor entries** <!-- pending-tally -->
+**28 / 32 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5452-not-now-retracts-decision · 20261228-154836Z
+
+`claim-issue -Candidates` no longer reads a withdrawn decision as an answer: a `Not now (` record posted after a
+`Decision (` comment on an `awaiting-decision-*` issue keeps the issue parked, where it used to read `stale-park`
+and print the lines that unpark it, handing a sweep work the owner had just withdrawn
+([#5452](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5452)). A later decision unparks it again.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A sweep no longer offers to unpark an issue whose decision was taken back; noticed only where that happened.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue -Candidates: a Not now record after a decision retracts it
+
+Plugins: dkj-repo-workflow
+
+[PR #5455](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5455)
+
+---
 
 ### DEPLOY: fix/5442-takeover-parked-freshness · 20261228-154126Z
 
