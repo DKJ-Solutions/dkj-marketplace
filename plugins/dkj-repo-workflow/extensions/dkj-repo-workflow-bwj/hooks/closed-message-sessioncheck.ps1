@@ -59,7 +59,10 @@
          merged PRs whose body carries the -NoResolves declaration and were merged in the last 14 days,
          the issue their head branch is named after ('<prefix>/<n>-<name>'), and the open issues; an
          issue that an OPEN PR's branch is also named after is left out, because a further step is still
-         changing code for it (#3059). Three gh reads; any failed read leaves the finding out.
+         changing code for it (#3059). An issue reopened after that merge is left out too (#5439): it is
+         in a new round, measured in xoxowildhearts on December 28, 2026, where a rejection round's reopen
+         was reported as a forgotten close. Three gh reads, plus one timeline read per issue it would
+         report; any failed read leaves the finding out.
       6. no OPEN issue carries the reach label (Get-ReachLabel, default 'minor') without linking an Asana
          task (#4053). report-issue step 2 gives every such issue a card, and guard-asana-mirror holds
          only the other direction (no card without the label, #2482), so a session that filed with a
@@ -137,7 +140,9 @@
 .PARAMETER PullDataOverride
     (For tests) A JSON file standing for finding 5's three gh reads, instead of asking gh:
     { "merged": [ {number, headRefName, body, mergedAt} ], "open": [ {headRefName} ],
-      "issues": [ {number, body} ] }. The path '<unreadable>' stands for a read that failed.
+      "issues": [ {number, body} ], "reopened": { "<n>": ["<reopened-at>", ...] } }, 'reopened' optional
+    and standing for the per-issue timeline read (#5439); a stamp that does not parse stands for a failed
+    read. The path '<unreadable>' stands for a read that failed.
     That file is parsed as one object, so it never takes the live path's per-list parse; the suite
     reaches that path through a stand-in gh on PATH instead (#3996).
 
@@ -290,6 +295,9 @@ function Get-PullData {
         $fixture = [System.IO.File]::ReadAllText($Override) | ConvertFrom-Json
         if (-not ($fixture.PSObject.Properties.Name -contains 'owed')) { $fixture | Add-Member -NotePropertyName owed -NotePropertyValue @() }
         if (-not ($fixture.PSObject.Properties.Name -contains 'recent')) { $fixture | Add-Member -NotePropertyName recent -NotePropertyValue @() }
+        # And one without 'reopened' (#5439) as no issue ever reopened -- present either way, so a fixture
+        # never sends Get-LastReopenedAt to gh.
+        if (-not ($fixture.PSObject.Properties.Name -contains 'reopened')) { $fixture | Add-Member -NotePropertyName reopened -NotePropertyValue ([pscustomobject]@{}) }
         return $fixture
     }
     $since = (Get-Date).ToUniversalTime().AddDays(-$RecentClosedDays).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
@@ -345,6 +353,43 @@ function Get-OpenAfterMergeFindings {
         $found[$n] = [pscustomobject]@{ Issue = $n; Pull = [int]$p.number; MergedAt = $merged }
     }
     return @($found.Values | Sort-Object Issue)
+}
+
+function Get-LastReopenedAt {
+    <#
+        Finding 5's reopen read (#5439): the issue's latest 'reopened' event as a UTC [datetime],
+        [datetime]::MinValue when it was never reopened, or $null when the read failed. Read only for the
+        few issues finding 5 would report, so it costs one gh call per candidate and none on a quiet start.
+        Where $Data carries 'reopened' (the -PullDataOverride fixture) it answers from that map, keyed by
+        issue number, and never calls gh.
+    #>
+    param([string]$Slug, [int]$Issue, $Data)
+    $stamps = @()
+    if ($Data.PSObject.Properties.Name -contains 'reopened') {
+        # The indexer, not .Properties.Name: under strict mode that enumeration throws on a map with no entries.
+        $entry = if ($Data.reopened) { $Data.reopened.PSObject.Properties[[string]$Issue] } else { $null }
+        if ($entry) { $stamps = @($entry.Value) }
+    } else {
+        if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { return $null }
+        # '.[]' alone, one event per line, and the filter in PowerShell: a jq filter needs '|' and '"', and
+        # Windows PowerShell 5.1 drops an embedded '"' from a native argument while a gh.cmd shim reads '|' as
+        # a pipe -- either way the read would fail on every start and silence the finding.
+        $a = @('api', "repos/$Slug/issues/$Issue/events", '--paginate', '--jq', '.[]')
+        $out = & gh @a 2>$null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        try {
+            $stamps = @($out | Where-Object { "$_".Trim() } | ForEach-Object { $_ | ConvertFrom-Json } |
+                Where-Object { [string]$_.event -eq 'reopened' } | ForEach-Object { [string]$_.created_at })
+        } catch { return $null }
+    }
+    $last = [datetime]::MinValue
+    foreach ($s in $stamps) {
+        $t = [datetime]::MinValue
+        if (-not [datetime]::TryParse(([string]$s).Trim(), [Globalization.CultureInfo]::InvariantCulture,
+                [Globalization.DateTimeStyles]::AdjustToUniversal, [ref]$t)) { return $null }
+        if ($t -gt $last) { $last = $t }
+    }
+    return $last
 }
 
 function Get-IssueLabelNames {
@@ -560,6 +605,13 @@ try {
     $pullData = Get-PullData -Slug $slug -Override $PullDataOverride
     if ($null -ne $pullData) {
         foreach ($f in @(Get-OpenAfterMergeFindings -Data $pullData -Now (Get-Date))) {
+            # REOPENED AFTER THE MERGE IS A NEW ROUND, NOT A FORGOTTEN CLOSE (#5439): measured in a store, an issue
+            # reopened for a rejection round a week after its -NoResolves PR merged was reported as 'close it'
+            # with the auto-repair tail, and following it would have told the requester their rejected work was
+            # in review again. An unread timeline leaves the finding out too: an auto-repair closes an issue, so it
+            # fires only on a state that was read.
+            $reopened = Get-LastReopenedAt -Slug $slug -Issue $f.Issue -Data $pullData
+            if ($null -eq $reopened -or $reopened -gt $f.MergedAt) { continue }
             Write-Host ("[ERROR] dkj-repo-workflow-bwj: $slug#$($f.Issue) links an Asana task and is still open, though " +
                 "PR #$($f.Pull), shipped with -NoResolves, merged on $($f.MergedAt.ToString('yyyy-MM-dd')). An issue " +
                 "closes when its PR lands -- 'open until live' is not a state. Post its go-live block if it has " +
