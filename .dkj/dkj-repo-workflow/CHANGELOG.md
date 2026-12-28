@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**25 / 28 minor entries** <!-- pending-tally -->
+**25 / 29 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5150-new-port-owner-diagnosis · 20261228-152253Z
+
+The dev-preview suite's restart assert (`and a new process holds the product port`) failed three times on CI
+without saying which of its three conditions failed, and its last failure turned a merge batch of five pull
+requests red ([#5150](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5150)). The test now re-reads the
+port's owners for up to 10 s while the CIM read has not yet settled on one new owner, and the assert names the
+owners before and after, so a real recurrence is diagnosable from the log.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A: a test-only change; nothing a user of the plugins runs changes.
+
+**Score:** N/A
+
+#### Pull Request
+
+dev-preview test: the restart's new-owner assert settles and names what it saw
+
+[PR #5450](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5450)
+
+---
 
 ### DEPLOY: feat/robot-requester-owns-result · 20261228-144511Z
 
