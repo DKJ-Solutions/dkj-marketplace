@@ -1118,6 +1118,23 @@ he decides where something belongs and keeps the whole navigable.
   body, newest first (#4379), or in the linked dossier where the hub's conventions say so, and a later
   addition goes there too, never into the property. A card has one free-text property and it shows on
   the board, so anything longer than a line makes the board unreadable.
+- **One matter is one card, whatever number of mails or threads it arrives in** (#5408). Whoever adds a
+  card (Ian, `inbox-sweep`, `inbox-sync`, by hand) first compares it with the open cards on the matter
+  (sender, action, subject, dates), not only on the Mail ID: a sender that mails twice about one matter
+  starts a new thread each time. **Same matter:** the existing card takes the new facts and source line
+  at the top of its body, and its Mail ID takes the new thread id beside the old one (a list where the
+  store's property is one, otherwise comma-separated), so the next run finds both. **Probably the same,
+  not certain:** still one card, and its body says what is uncertain. **Clearly a separate step or
+  order:** a second card, and the two titles show the difference. A matter that returns often but on
+  no fixed day (a pharmacy order) keeps an empty recurrence and carries the mail's month and year in its
+  title (`…, DEC 2026`), so next month's order is a new matter with a visibly different title. Measured
+  in a consumer hub: one order mailed twice, 79 minutes apart in two threads, gave two open cards with
+  one deadline. **Two cards that already exist on one matter: the duplicate is removed, not closed**,
+  since a closed-without-being-done card says the work is no longer needed, which is not what a
+  duplicate is. Merge first (everything only the duplicate carries goes to the card that stays, its Mail
+  ID included, or `inbox-sync` creates it again), repoint every link to the surviving card, then move the
+  duplicate to the vault's trash. Not certain it is the same matter: ask the owner. An unattended run
+  removes nothing; it names the duplicate in its report.
 - **A task card's title and first body line are the instruction, not a subject description** (#5225).
   Whoever writes a card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `task-phases`' yearly copy) writes
   it as an order to the owner, not as a dossier entry:
@@ -1157,6 +1174,21 @@ he decides where something belongs and keeps the whole navigable.
   Why: measured in a consumer hub, cards were titled as nouns ("Payslip November 2026") with a body that
   opened on context, so the instruction sat in an alias or in the SMART S field, where the owner does not
   read it first.
+- **An invitation the owner has not said yes to is a card to decide on, never a card to carry out**
+  (#5407). Whoever writes a card from a mail (`inbox-sync`, `inbox-sweep`, Ian) applies this to an
+  invitation or an offer: sign up, take part, attend, join.
+  1. **The title uses a deciding verb**, still an imperative that starts with the verb: `Besluit of ik
+     me inschrijf voor de clubcompetitie` (English: *Decide whether I sign up for ...*). Its
+     `**Opdracht:**` line says it is done when the choice is made and, on a yes, when the reply or the
+     form is sent.
+  2. **Only the owner's yes turns it into a carry-out card**, whose title then names the act itself
+     (`Schrijf me in voor de clubcompetitie`).
+  3. **The writer never states what the owner wants or intends** unless the owner said so: no *you want
+     to take part* in the short text or the body.
+  4. **A real order stays an ordinary task**: something the owner has to collect, pay, return or read is
+     not an invitation, and keeps the plain imperative.
+  Why: measured in a consumer hub, a club's mail that registration was open became a card *sign up for
+  ...* whose text claimed the owner wanted to take part, while the owner had not decided yet.
 - **A task card carries a Type only where the hub's Tasks schema has one** (#5226). Whoever writes a
   card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `log-mental-block`, `task-phases`' yearly copy)
   reads from the Tasks schema whether the field exists and which values it allows, and writes a type
@@ -1568,10 +1600,11 @@ he decides where something belongs and keeps the whole navigable.
   owner's decision after two example dossiers were iterated until the form was fixed, then as an
   encyclopedia article; #5254 kept the layout and changed what it is written as), in this order:
   1. **The h1** is the dossier's name.
-  2. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is
-     *in the owner's life*, in neutral third person. It opens the chapter and is no copy of the `Summary` property, which stays
+  2. **The table of contents**, directly under the h1 (the rule below; #5404). A dossier without one
+     goes straight on to the lead.
+  3. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is
+     *in the owner's life*, in neutral third person. It opens the chapter's text and is no copy of the `Summary` property, which stays
      the back cover (a chapter-layer page carries none, #5322, so the lead is its only opening).
-  3. **The table of contents**, right after the lead (the rule below).
   4. **The body sections** (`##`, with `###` sub-sections where useful), chosen per subject. A story or
      a thing with a past gets a **History** section: the running narrative of #5016.
   5. **See also** (`##`): links to related dossiers or notes, each with a short clause on why it is
@@ -1656,7 +1689,7 @@ he decides where something belongs and keeps the whole navigable.
   without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
   into the library, and nothing said they did not belong.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
-  its lead (#5020; under the h1 where a dossier has no lead yet, and always in a `Thesis`, #5384): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
+  the h1, before any text, in every form of note (#5404, which replaced *under its lead*, #5020; the lead follows it): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
   `###` headings indented under their parent, in page order. The label is the hub's language, not
   this manual's. A dossier with zero or one heading has none: a one-line contents list is noise.
@@ -1747,6 +1780,13 @@ he decides where something belongs and keeps the whole navigable.
   at the top of the heading it belongs to; a new heading goes above the older ones; and a source line
   listing several mails or messages names the newest first. Every skill that writes into a dossier
   inserts this way.
+- **A vault kept in step by Obsidian Sync is read only once Sync has finished** (#5420). After Obsidian
+  starts on a device that was away, the vault is still arriving. Measured in a consumer: a session-start
+  check saw about 1,900 files, and nine minutes later the vault held about 7,200. Sync keeps a file's
+  creation time, so a file that has just arrived looks old, and a "created today" check finds nothing.
+  So the session waits for Sync to finish before it reads or writes the vault. A rename or a folder
+  move waits for Sync on every device, or a device that still has the old paths writes them back. The
+  steps are in [`vault-move`](../skills/vault-move/SKILL.md).
 - **Never delete from an `archief/` folder** — moving is fine, deleting never silently
   (follow the repo's safety rules).
 - **Only where the knowledge base lives in the repo: on a branch, never directly on the main

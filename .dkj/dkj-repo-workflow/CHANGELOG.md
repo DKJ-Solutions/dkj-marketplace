@@ -2,7 +2,218 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**13 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5421-connected-mode-no-sync-log · 20261228-104219Z
+
+The sync-log page no longer asks a Git-connected store for a sync-log entry that nothing writes. In that mode the
+Shopify bot's commits on the deploy branch and the back-flow PR are the record, and the store keeps its
+`SYNC-LOG.md` as history from the cutover, with a line at its top saying from which date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store moving to the connected mode is no longer told to keep a log that stops being filled.
+
+**Score:** 2
+
+#### Pull Request
+
+SYNC-LOG-portable: a Git-connected store owes no sync-log entry; the bot commits and the back-flow PR are the record
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5425](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5425)
+
+---
+
+### DEPLOY: feat/5420-vault-reorg-sync-rule · 20261228-103442Z
+
+Ian's manual and the `vault-move` skill now say how to reorganise a vault kept in step by Obsidian Sync
+without Sync bringing the old paths back.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+If you sync your vault with Obsidian Sync, a folder move now waits until Sync has finished on every
+device, and runs while Obsidian is open. Otherwise a device that still has the old layout writes it
+back as stale copies. After a device has been away, the session also waits for Sync to finish before
+it reads the vault. A note that has just arrived keeps its old creation time, so a "created today"
+check finds nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a vault reorganisation waits for Obsidian Sync on every device
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5424](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5424)
+
+---
+
+### DEPLOY: fix/5427-post-promotion-ancestor-rule · 20261228-101021Z
+
+`cut-release` and `notify-live` now put an entry merged after the promoted commit under 'Not live yet',
+even when it changes a theme file the promoted range made live. Before, the per-path live-push record read
+such an entry as live, so following the cut's own `git merge --ff-only origin/main` remedy after a promotion
+over-reported the release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a store that goes live by promotion, a PR merged after go-live no longer shows up as landed in the
+release, and its Asana task is no longer told it is live. Fast-forwarding to origin before the cut is now
+safe: those entries wait for the next release.
+
+**Score:** 3
+
+#### Pull Request
+
+cut-release and notify-live: an entry merged after the promoted commit is not live, whatever its paths
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-shopify
+
+[PR #5434](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5434)
+
+---
+
+### DEPLOY: feat/5409-closing-writes-no-delete · 20261228-094841Z
+
+The five unattended lifehub routines (`agenda-sync`, `ai-radar`, `close-tasks`, `inbox-sync`,
+`task-phases`) now write their closing step (state, log line, findings) with a plain file edit, never in
+one command with a delete, and leave a temporary folder where it is. The rule sits on one shared page,
+`agenda-sync/closing-writes.md`.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A scheduled routine in your life hub no longer loses its log line and stays stuck on "busy" because a
+cleanup in the same command waited for an approval nobody was there to give.
+
+**Score:** 2
+
+#### Pull Request
+
+Unattended lifehub runs: the closing writes never share a command with a delete
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5418](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5418)
+
+---
+
+### DEPLOY: feat/5408-one-card-per-matter · 20261228-093947Z
+
+Two mails about one matter, sent in separate threads, now give one life hub task card instead of two.
+`inbox-sync` and `inbox-sweep` compare a new mail with the open cards on the matter, add it to the card
+that is already there, and keep both thread ids in its Mail ID.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Your task list no longer fills up with pairs of cards for one order or one reminder. Where two cards
+already exist on one matter, the runs name them in their report. Ian merges them on your word and moves
+the duplicate to the trash instead of closing it.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub inbox-sync: two mails about one matter give one card, not one card per thread
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5417](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5417)
+
+---
+
+### DEPLOY: feat/5404-toc-above-lead · 20261228-093028Z
+
+In a life hub, a note's table of contents now stands directly under its title, and the short lead paragraph
+follows it. Ian writes new and edited notes in that order, and `obsidian-mine-audit` no longer reports a
+chapter in that order as having no lead. A note without a table of contents keeps its lead directly under
+the title.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A chapter that still has its lead above the table of contents is now reported by `obsidian-mine-audit`
+(*has text between the h1 and the 'Contents' callout*). Move the callout up to fix it; existing notes move
+along when they are next edited.
+
+**Score:** 2
+
+#### Pull Request
+
+Table of contents directly under the h1, above the lead
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5416](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5416)
+
+---
+
+### DEPLOY: feat/5407-invitation-decide-card · 20261228-091948Z
+
+`inbox-sync` and `inbox-sweep` make a mail that invites the owner (sign up, take part, attend) into a card
+to decide on, titled `Besluit of ik ...`, rather than a card to carry out. Ian's manual carries the rule:
+only the owner's yes makes it a carry-out card, and a card never states what the owner wants unless the
+owner said so.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a life hub, an invitation in your mail no longer becomes a task that assumes you said yes. The card asks
+you to decide, and it is done once you have chosen (and, on a yes, replied or signed up). A real order such
+as paying or collecting something stays an ordinary task.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: an invitation in the mail becomes a card to decide on
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5414](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5414)
+
+---
+
+### DEPLOY: feat/5406-writing-structure-block · 20261228-090522Z
+
+Ian, Auden, Edith and Tessa now share one set of six questions for judging a longer text's structure, asked before
+writing and again after extending it: who reads it, what comes first, one question and one kind of text per chapter,
+chapters that belong at the same level, statements still true and stated once, and what can go. A small table gives
+the answers per form (encyclopedic page, biography chapter, page about one thing, report). Fiction and lyrics fall
+outside it.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A note can meet every rule on its parts and still read as a mess. These specialists now check the structure itself,
+and the copy editor reports a failed question as a finding.
+
+**Score:** 2
+
+#### Pull Request
+
+Shared writing-structure questions for Ian, Auden, Edith and Tessa
+
+Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #5415](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5415)
+
+---
 
 ### DEPLOY: feat/5405-owner-possessive-task-title · 20261228-084418Z
 
