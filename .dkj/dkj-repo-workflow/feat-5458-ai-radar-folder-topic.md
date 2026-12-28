@@ -20,19 +20,40 @@
 
 ### PLAN
 
+Inbound #5458: a consumer vault moved its product items to a folder with one note per item, and
+`ai-radar` only knew items as `###` sections under a marker line on a topic page. The skill's settings
+get a per-topic page-or-folder choice; the folder mode reuses the existing schema-file and grouping
+rules (`vault-schema.md`, Ian's manual) rather than restating them.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `ai-radar/SKILL.md`: the settings name per topic whether it is a page or a folder
+- [x] New subsection *A topic that is a folder*: a new item is a new file (grouping subfolder, name,
+  properties and body from the schema file; no schema file means stop), an addition edits the note at
+  the top of its body, property fields are not repeated in the body, newest-first is the date property
+- [x] Mode 1 step 2: the duplicate search covers every topic folder, recursively, file names included
 
 ### TEST
 
+- [x] Read back against the issue's four asks: new file, edit of the note, duplicate search, no fields
+  repeated in the body -- each has its line. Doc-only change; the gates run in `ship-pr`.
+
 ### DEPLOY: feat/5458-ai-radar-folder-topic
 
-**Score:**
+`ai-radar` now supports a topic kept as a folder with one note per item, besides a topic page with
+items as sections. The settings declare it per topic. A new item becomes a new note in that folder, in its
+grouping subfolder, with its name, properties and body taken from the folder's schema file. An addition
+edits that note, and the duplicate search covers the folder.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault that keeps its radar items as separate notes, sortable by product, verdict and date, no longer
+needs its own settings file to work around the skill, and its topic pages stop growing past the split
+threshold.
+
+**Score:** 3
 
 #### Pull Request
 
