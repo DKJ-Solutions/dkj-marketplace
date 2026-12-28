@@ -313,14 +313,15 @@ he decides where something belongs and keeps the whole navigable.
     the move, its location property (`Location`) the Logbook subfolder's value (#4990), or the folder property's link where the schema declares one (#5317), with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
     Update names its subject in `About`*) and no line written on the story
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
-    the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
-    there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
+    the Tasks folder without the done-property (or the status property where the hub names one, #5410)
+    is not a card** (calendar rows copied as tasks live there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
     phase change**: a phase run changes properties only. Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
   - **Under the flat shape a hub may let a finished card stay** (#5309). A hub declares it with the
     optional setting `finished card: stays`; **absent, the finished task becomes a log note as above**.
     A task card then works like an issue in the hub's Issues store: **open or closed, and it stays where
-    it is** in the Tasks folder. **Closed means the completion date is filled**: with the done box on it
+    it is** in the Tasks folder. **Closed means the completion date is filled** (under a status property,
+    the status alone, below): with the done box on it
     was done, with the done box off it was closed without being done (`someday-round`, with a closing
     line in the body). Every skill reads *done box off, completion date filled* as closed, never as
     open. **The closing log is a separate note**, an action Update titled *Task closed: \<card title\>* in the hub's own language
@@ -331,6 +332,22 @@ he decides where something belongs and keeps the whole navigable.
     session closes an issue, but no skill or session sets a task's done box, not even when the work looks
     finished. It reports that the card can be ticked, and the skills process a card only after the owner
     has ticked it.
+  - **A card may carry one status property in place of its done box** (#5410). The Tasks settings may
+    name a **status property** with its **open**, **done** and **not-planned** values (`Open`, `Done`,
+    `Not planned` in a hub whose Issues store uses those), so one property says both that a card was
+    closed and how. A hub names the status property or the done checkbox, never both; **absent, the done
+    checkbox stays the default** and every rule reads as written. Where it is named, every rule that reads
+    the done box reads the status instead: *done box on* is the done value, *done box off* the open value,
+    and *closed without being done* the not-planned value. **A card is open or closed by its status
+    alone, never by its completion date**: the done and not-planned values are closed, the open value is
+    open, and a value the settings map to neither is open and named once in the report. A card is
+    recognised by the status property wherever a rule recognises it by its done-checkbox property. **Only
+    the owner sets the done value**, as only the owner ticks the done box. Under `finished card: stays`,
+    `close-tasks` fills the completion date and writes the closing log for **both** closed values and
+    never sets the status; `someday-round` sets the not-planned value on the owner's word, the one status
+    write a skill makes; and a recurring card gets its next copy (`task-phases`) only at the done value, the
+    copy starting at the open value. Each skill names its own reading where it lists its settings, and
+    `close-tasks`, `someday-round` and `task-phases` also where they read a closed card.
   - **A quest is the state of its subject page, never a note of its own** (#5257, the owner's decision
     of 2026-12-17, replacing the quest note of #4958, #5057 and #5204). Measured in a consumer hub: 63
     of 75 quest notes belonged to exactly one subject page, 68 had no text of their own and 26 had no

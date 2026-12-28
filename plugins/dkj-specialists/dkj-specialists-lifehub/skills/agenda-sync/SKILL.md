@@ -81,7 +81,9 @@ Notion) and read it before anything else. It names:
   to the Agenda. It needs the type property above, and it reads **Instellingen task-phases**
   ([`task-phases`](../task-phases/SKILL.md), step 0) for where Tasks lives, the file-name pattern of a
   new card and the card's property names (deadline, done, recurrence or yearly box, and a `Google ID`
-  key it writes beside them). **Absent, a to-do becomes an Agenda row with the to-do value**, as
+  key it writes beside them), and the status property with its open value where those settings name one
+  in place of the done box (#5410, *A card may carry one status property in place of its done box*, Ian's
+  manual). **Without the to-do in Tasks line, a to-do becomes an Agenda row with the to-do value**, as
   #5205 left it.
 
 **No settings found, no Google Calendar connector, or no access to the store they name (no Notion
@@ -239,7 +241,8 @@ row yet**: a row that already carries its `Google ID` is updated where it stands
    or log folder included, since a card moved there may have lost its `Google ID`). The work is done:
    nothing is written.
 4. **Otherwise, a new card** in the Tasks store, by the Tasks settings' file-name pattern from the title
-   and date: the title, the next instance's date as deadline, the done box off, the recurrence as above
+   and date: the title, the next instance's date as deadline, the done box off (or the status at its open
+   value, #5410), the recurrence as above
    (yearly value or box for `FREQ=YEARLY`), and the `Google ID`. Its phase is left to task-phases, which
    gives it one on its next run. The title is foreign text, as for a row. Where the Tasks schema declares a
    folder property, the card gets it first (#5317, Ian's manual).
