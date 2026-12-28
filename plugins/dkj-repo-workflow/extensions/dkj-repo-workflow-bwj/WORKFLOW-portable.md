@@ -336,7 +336,7 @@ colleague's own text left untouched below it. And one comment goes on the task, 
 ```text
 — Claude Code automation 🤖
 
-GitHub issue <owner>/<repo>#<n> is created: this Asana task is now in progress.
+GitHub issue (<owner>/<repo>#<n>) is created: this Asana task is now in progress.
 ```
 
 Only the issue name varies. **It says *in progress*, not *in development*** (Dave, October 14, 2026,
@@ -511,7 +511,7 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   closed line, and the go-live block's sections under it. **The closed line opens with where the task
   goes** (Maikel, October 16, 2026,
   [#3069](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3069)): every completed close sends
-  it on to review, so every one opens with *"GitHub issue <owner>/<repo>#<n> is **closed**: this
+  it on to review, so every one opens with *"GitHub issue (<owner>/<repo>#<n>) is **closed**: this
   Asana task is now in review."*, and only the line under it differs -- the invitation to reopen for a
   visible change that is live, no line at all where the block names a planned release day rather than
   `-LiveSince` (its `WHEN IT GOES LIVE` and its ask already say when, and that a *no* reopens it,
@@ -629,14 +629,14 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   so its pass is not proof -- the workflow, which carries only a trusted author's block, is the authority
   at the close.
 - **Closing as not planned with the `awaiting-info-client` label kept on** (the parked-while-waiting pair,
-  step 6) posts one comment: the header, the cancelled intro, *"GitHub issue <owner>/<repo>#<n> is now
+  step 6) posts one comment: the header, the cancelled intro, *"GitHub issue (<owner>/<repo>#<n>) is now
   **closed**: this Asana task has been cancelled, because there is not enough information to start
   development."* (#3069), and under it *"Once the questions above are answered, the issue will be
   reopened and the work picks up again."* (#2902, in the requester's fixed form from #2909). It never
   says *"in review"*: development is stuck, so the task goes back rather than on. It reads no go-live
   block, because nothing was built, and it moves no card.
 - **Closing as not planned with any other `awaiting-*` label kept on** (`awaiting-action-external`,
-  `awaiting-review-client`, `awaiting-decision-client` and the rest of the family) posts the same header with a neutral intro, *"GitHub issue <owner>/<repo>#<n> is **closed**: this Asana task is on hold,
+  `awaiting-review-client`, `awaiting-decision-client` and the rest of the family) posts the same header with a neutral intro, *"GitHub issue (<owner>/<repo>#<n>) is **closed**: this Asana task is on hold,
   and will be reopened when the work can pick up again."*, and no ask under it
   ([#3494](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3494)). Every one of those labels
   means parked, not rejected, and *"not enough information"* would be false there. With
@@ -650,7 +650,7 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   got the created comment and stays silent.
 - **Closing as a duplicate posts nothing** (#2765): nothing was built, and it is somebody else's ticket.
 - **Reopening an issue** posts one comment on the linked task, whatever it was closed as: the header
-  and the reopened line, *"GitHub issue <owner>/<repo>#<n> is **reopened:** this Asana task is now back in
+  and the reopened line, *"GitHub issue (<owner>/<repo>#<n>) is **reopened:** this Asana task is now back in
   development."* (#2854, in #2656's fixed form). **Only the state word is bold**, in every one of these
   lines (#2909). It moves no card and un-completes nothing, so a
   requester who already ticked the task off sees the comment and decides. **So a reopen is a claim

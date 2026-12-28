@@ -29,7 +29,7 @@
     Usage:
         asana-comment-text.ps1 -Html -Form closed -IssueRef o/r#1
         asana-comment-text.ps1 -Html -Form created -IssueRef o/r#1 -Assignees dev-a,dev-b
-        asana-comment-text.ps1 -Body 'GitHub issue o/r#1 is created: this Asana task is now in progress.'
+        asana-comment-text.ps1 -Body 'GitHub issue (o/r#1) is created: this Asana task is now in progress.'
         asana-comment-text.ps1 -Html -Body 'GitHub issue <strong>x</strong> is free-form html without an attribute.'
         asana-comment-text.ps1 -Assignees dev-a,dev-b -Body '...'
         asana-comment-text.ps1 -Robot started -Assignees robot-login
