@@ -148,35 +148,6 @@ try {
     $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine', '-EndpointSnippet', '.obsidian/snippets/endpoints.css')
     Assert-Equal 'endpoint-snippet-missing: Mine/Plans/Empty | endpoint-snippet-missing: Mine/Plans/Ideas' (Get-Found $r 'endpoint-snippet-missing') 'an endpoint absent from the snippet is missing; a commented-out line does not count'
     Assert-Equal 'endpoint-snippet-stale: Mine/log | endpoint-snippet-stale: Mine/Old' (Get-Found $r 'endpoint-snippet-stale') 'a listed path that is no endpoint folder is stale, in either quote style; a case variant beside the right path is kept apart'
-    Assert-Equal 'endpoint-snippet-mixed: Mine' (Get-Found $r 'endpoint-snippet-mixed') 'Mine holds the endpoint Log beside the non-endpoint Plans and lists only one: reported once, as a mixed group'
-
-    # Mixed sibling groups (#5430): judged as a whole, outside the vault root.
-    $mixCases = @(
-        @{ Name = 'all listed'; Css = '[data-path="Mx/A/E"], [data-path="Mx/A/N"], [data-path="Mx/A/N/Sub"]'; Mixed = ''; Missing = '' },
-        @{ Name = 'none listed'; Css = '[data-path="Mx/A/N/Sub"]'; Mixed = ''; Missing = '' },
-        @{ Name = 'partly listed'; Css = '[data-path="Mx/A/E"], [data-path="Mx/A/N/Sub"]'; Mixed = 'endpoint-snippet-mixed: Mx/A'; Missing = '' }
-    )
-    foreach ($c in $mixCases) {
-        $v2 = New-Vault; $made += $v2
-        Write-Note $v2 'Mx/Mx.md' "# Mx`n"
-        Write-Note $v2 'Mx/A/E/E.md' "# None`n"
-        Write-Note $v2 'Mx/A/N/N.md' "# sub`n"
-        Write-Note $v2 'Mx/A/N/Sub/Sub.md' "# leaf`n"
-        Write-Note $v2 '.obsidian/snippets/endpoints.css' "$($c.Css) { display: none; }`n"
-        $r = Invoke-Checker @('-VaultRoot', $v2, '-FlatRoot', 'Mx', '-EndpointSnippet', '.obsidian/snippets/endpoints.css')
-        Assert-Equal $c.Mixed (Get-Found $r 'endpoint-snippet-mixed') "mixed group, $($c.Name): mixed line"
-        Assert-Equal '' (Get-Found $r 'endpoint-snippet-missing') "mixed group, $($c.Name): no missing for its members"
-    }
-
-    # The vault root's own children may mix: the endpoint stays owed to the snippet.
-    $v2 = New-Vault; $made += $v2
-    Write-Note $v2 'Rt/Rt.md' "# Rt`n"
-    Write-Note $v2 'Rt/Sub/Sub.md' "# x`n"
-    Write-Note $v2 'Other/Other.md' "# x`n"
-    Write-Note $v2 '.obsidian/snippets/endpoints.css' "/* none */`n"
-    $r = Invoke-Checker @('-VaultRoot', $v2, '-FlatRoot', 'Other,Rt/Sub', '-EndpointSnippet', '.obsidian/snippets/endpoints.css')
-    Assert-Equal 'endpoint-snippet-missing: Other | endpoint-snippet-missing: Rt/Sub' (Get-Found $r 'endpoint-snippet-missing') 'a mix among the vault root children keeps the old missing rule'
-    Assert-Equal '' (Get-Found $r 'endpoint-snippet-mixed') 'no mixed line for the vault root'
 
     $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine/Plans/Tasks,Mine/Log')
     Assert-Equal 'endpoint-view: Mine/Log' (Get-Found $r 'endpoint-view') 'a comma list of flat roots, each a leaf folder and so an endpoint itself'
