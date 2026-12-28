@@ -58,5 +58,3 @@ safe: those entries wait for the next release.
 #### Pull Request
 
 cut-release and notify-live: an entry merged after the promoted commit is not live, whatever its paths
-
-Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-shopify
