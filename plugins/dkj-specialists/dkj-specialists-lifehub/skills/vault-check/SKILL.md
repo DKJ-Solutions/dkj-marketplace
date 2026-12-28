@@ -75,6 +75,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
     list as a `data-path="..."`, so it stays expanded in the explorer.
   - `endpoint-snippet-stale: <path>` (with `-EndpointSnippet`): a path the snippet lists that is no
     endpoint folder (any more). Paths compare exactly, case included, as the CSS selector does.
+  - `endpoint-snippet-mixed: <parent folder>` (with `-EndpointSnippet`): a sibling group holding an
+    endpoint beside a non-endpoint, listed in part. A mixed sibling group (outside the vault root) is
+    judged as a whole, all collapsed or all expanded, so its members are never missing or stale (#5430).
 - With `-LogbookFolder`, *Every Update names its subject in `About`* in Ian's manual (#4980, #4986, #4989).
   Every `.md` under the folder is a Logbook note, except a `_rules.md`, a dot-folder and the folder's own
   folder note.

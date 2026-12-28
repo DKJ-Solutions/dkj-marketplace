@@ -20,19 +20,43 @@
 
 ### PLAN
 
+Inbound #5430, the companion to #5428: sibling folders all expand or all stay collapsed, above the
+endpoint rule (#4953), the vault root excepted (the consumer's bridge rule names the vault root). The
+rule in text alone would contradict `vault-check`, which reports an unlisted endpoint as
+`endpoint-snippet-missing` and a listed non-endpoint as `endpoint-snippet-stale`, exactly the two states a
+mixed sibling group may now be in. So the check changes in the same branch.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the sibling rule beside the endpoint rule, above it, with the vault-root exception and
+  the folder note of a collapsed non-endpoint showing its subfolders.
+- [x] `check-links.ps1`: a mixed sibling group (an endpoint beside a non-endpoint, parent not the vault
+  root) is judged as a whole: its members are never missing or stale, and `endpoint-snippet-mixed:
+  <parent>` names a group that is half listed; the summary line counts them.
+- [x] `vault-check/SKILL.md`: the new finding.
 
 ### TEST
 
+- [x] `scripts/tests/vault-check.tests.ps1`: 79 passed, 0 failed. New: mixed group all listed, none listed,
+  half listed (one `mixed` line), and the vault root's children keeping the old rule. The existing
+  fixture's `Mine` (listed `Log` beside unlisted `Plans`) is now a half-listed mixed group, asserted as such;
+  its missing and stale assertions are unchanged.
+
 ### DEPLOY: feat/5430-sibling-folders-collapse
 
-**Score:**
+Sibling folders in a vault either all expand in the file explorer or all stay collapsed, and
+`vault-check` judges such a group as a whole.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Where an endpoint folder sits beside folders that are not endpoints, your vault no longer has to collapse
+it on its own. The siblings all expand or all stay collapsed, and `vault-check` stops calling that
+missing or stale. It reports `endpoint-snippet-mixed` for a group your snippet lists only halfway. The
+folders at your vault's top level may still mix.
+
+**Score:** 2
 
 #### Pull Request
 
