@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**29 / 34 minor entries** <!-- pending-tally -->
+**30 / 35 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5458-ai-radar-folder-topic · 20261228-160912Z
+
+`ai-radar` now supports a topic kept as a folder with one note per item, besides a topic page with
+items as sections. The settings declare it per topic. A new item becomes a new note in that folder, in its
+grouping subfolder, with its name, properties and body taken from the folder's schema file. An addition
+edits that note, and the duplicate search covers the folder.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A vault that keeps its radar items as separate notes, sortable by product, verdict and date, no longer
+needs its own settings file to work around the skill, and its topic pages stop growing past the split
+threshold.
+
+**Score:** 3
+
+#### Pull Request
+
+ai-radar: support a topic that is a folder with one note per item
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5467](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5467)
+
+---
 
 ### DEPLOY: fix/5457-golive-block-text-key-parity · 20261228-160135Z
 
