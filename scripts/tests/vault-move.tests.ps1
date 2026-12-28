@@ -40,6 +40,8 @@ function Test-Note {
 }
 function Invoke-Mover {
     param([string[]]$MoverArgs)
+    # Continue, so a child that throws (stderr through 2>&1) is a failed assert rather than a crashed suite.
+    $ErrorActionPreference = 'Continue'
     $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Mover @MoverArgs 2>&1)
     return [pscustomobject]@{ Code = $LASTEXITCODE; Lines = @($out | ForEach-Object { "$_" }) }
 }
@@ -140,9 +142,31 @@ try {
     Assert-Equal "body $([char]0xE9)" (Read-Note $v "Archive/$name.md") 'moved file content intact'
     $bytes = [System.IO.File]::ReadAllBytes((Join-Path $v 'Ref.md'))
     Assert-Equal $false ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB) 'no BOM written'
+
+    # A note past MAX_PATH (#5436): Windows PowerShell 5.1 threw in ReadAllText on the scan (so even a
+    # -DryRun failed) and in WriteAllText after a folder move, leaving the vault half-moved. The fixture
+    # is written through the extended-length form, since the plain path is what cannot be opened.
+    $v = New-Vault; $made += $v
+    $long = 'Reference ' + ('x' * 200)
+    $longRel = "Refs/A/$long.md"
+    $longIo = '\\?\' + (Join-Path $v ($longRel -replace '/', '\'))
+    [System.IO.Directory]::CreateDirectory('\\?\' + (Join-Path $v 'Refs\A')) | Out-Null
+    [System.IO.File]::WriteAllText($longIo, "see [[Refs/A/Short]]`n", $utf8)
+    Write-Note $v 'Refs/A/Short.md' "# Short`n"
+    Write-Note $v 'Index.md' "[[Refs/A/$long]]`n"
+    Assert-Equal $true ((Join-Path $v ($longRel -replace '/', '\')).Length -gt 260) 'the fixture note really is past 260 characters'
+    $r = Invoke-Mover @('-VaultRoot', $v, '-From', 'Refs', '-To', 'Lib/Refs', '-DryRun')
+    Assert-Equal 0 $r.Code 'a dry run reads a note past 260 characters'
+    $r = Invoke-Mover @('-VaultRoot', $v, '-From', 'Refs', '-To', 'Lib/Refs')
+    Assert-Equal 0 $r.Code "a folder move with a note past 260 characters exits 0 $(@($r.Lines | Where-Object { $_ -match 'Exception' }) -join ' ')"
+    Assert-Equal "[[Lib/Refs/A/$long]]`n" (Read-Note $v 'Index.md') 'the link to the long note is rewritten'
+    $movedIo = '\\?\' + (Join-Path $v ("Lib/Refs/A/$long.md" -replace '/', '\'))
+    $movedText = if ([System.IO.File]::Exists($movedIo)) { [System.IO.File]::ReadAllText($movedIo) } else { '(not at its new path)' }
+    Assert-Equal "see [[Lib/Refs/A/Short]]`n" $movedText 'the long note itself is rewritten at its new, longer path'
 }
 finally {
-    foreach ($m in $made) { Remove-Item -LiteralPath $m -Recurse -Force -ErrorAction SilentlyContinue }
+    # The extended-length form, so a fixture past MAX_PATH is removed too (#5436).
+    foreach ($m in $made) { try { [System.IO.Directory]::Delete('\\?\' + $m, $true) } catch { Remove-Item -LiteralPath $m -Recurse -Force -ErrorAction SilentlyContinue } }
 }
 
 Write-Host ""

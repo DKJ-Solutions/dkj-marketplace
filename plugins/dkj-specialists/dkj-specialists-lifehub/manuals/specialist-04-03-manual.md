@@ -292,7 +292,14 @@ he decides where something belongs and keeps the whole navigable.
     and **a new endpoint folder is added to that snippet in the same turn as its view**. The hub's
     settings name that snippet as **`endpoint snippet`** (a vault-relative path), and
     [`vault-check`](../skills/vault-check/SKILL.md) reports an endpoint without its view, one missing
-    from the snippet, and a snippet line that is no endpoint any more (#4955). Only the screen
+    from the snippet, and a snippet line that is no endpoint any more (#4955). **Sibling folders
+    either all expand or all stay collapsed** (#5430), and that goes above the endpoint rule. Where one
+    sibling is an endpoint and the folders beside it are not, they all expand or all stay collapsed, so
+    the snippet lists all of them or none. A collapsed folder that is no endpoint shows its subfolders on
+    its folder note. **The vault root is the exception**: its own folders may mix. `vault-check` judges
+    such a group as a whole and reports one that is half listed. Why: collapsing each endpoint on its own
+    left a folder that expanded among collapsed siblings, which looks as untidy as mixed icons (#5428).
+    Only the screen
     changes: no file moves, so path wikilinks and the skills that write there are unaffected. An endpoint
     grows past one screen (measured in a consumer hub: one tasks folder held ~90 open notes, a yearly log
     folder ~500), and splitting it into subfolders would break the flat shape and keep moving notes whose

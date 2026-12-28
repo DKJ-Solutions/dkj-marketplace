@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Every other lifehub check looks at one page at the moment it is written. This one reads a whole
-    folder and prints the measurable evidence for six kinds of proposal, in the order the skill ranks
+    folder and prints the measurable evidence for seven kinds of proposal, in the order the skill ranks
     them:
 
       1. sub-item    a stub that another dossier lists as an item (outside its See also and Logbook
@@ -16,6 +16,8 @@
       5. naming      the title patterns side by side, and each title outside the most common one.
       6. dated       a date or a -StatusWord inside the Summary property, -HedgeWord hits in the
                      body, and a -WaitingStatus left unchanged for more than -StaleDays.
+      7. structure   more than -MaxChapters chapters at one level, and a -StatusHeading chapter
+                     older than the newest log line or carrying no date (#5412).
 
     It decides nothing: merge, rename, expand or retire is Ian's call, and the owner picks which
     proposals to take. It writes nothing, follows no link out of the folder, and treats every file's
@@ -78,6 +80,22 @@
 .PARAMETER SkipProperty
     A frontmatter key that marks a file as no dossier (comma-separated).
 
+.PARAMETER MaxChapters
+    More than this many chapters at one level is reported (#5412). Counted per level: the '##' headings
+    of the page, and the '###' headings under each '##'. The -LogbookHeading and -SeeAlsoHeading
+    headings are fixed parts and are not counted; headings inside fenced code are no headings.
+    0 (the default) turns the check off.
+
+.PARAMETER StatusHeading
+    The '##' heading (the hub's own word) of the chapter that states the current state. When a dossier
+    carries it, its newest date is compared with the newest trail line: older is reported, and no date
+    at all is reported. A date is ISO (yyyy-MM-dd), day-first numeric (d-m-yyyy, d/m/yyyy, d.m.yyyy) or
+    'd <month name> yyyy'. '' (the default) turns the check off.
+
+.PARAMETER MonthName
+    The twelve month names, January to December, comma-separated, for dates written in words in the
+    status chapter; matched case-insensitively. English by default. Any other count is refused.
+
 .PARAMETER Today
     The date ages are measured against, yyyy-MM-dd. Today by default; set by the tests.
 
@@ -102,6 +120,9 @@ param(
     [string]$SeeAlsoHeading = 'See also',
     [int]$MaxNameWords = 2,
     [string[]]$SkipProperty = @(),
+    [int]$MaxChapters = 0,
+    [string]$StatusHeading = '',
+    [string[]]$MonthName = @('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'),
     [string]$Today = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -117,6 +138,13 @@ $FirstPersonWord = Split-List $FirstPersonWord
 $WaitingStatus   = Split-List $WaitingStatus
 $SkipProperty    = Split-List $SkipProperty
 $LogbookHeading  = Split-List $LogbookHeading
+$MonthName       = Split-List $MonthName
+$StatusHeading   = $StatusHeading.Trim()
+
+if ($MonthName.Count -ne 12) {
+    Write-Host "[REFUSED] -MonthName needs twelve names, January to December, got $($MonthName.Count) -- nothing was read."
+    exit 1
+}
 
 if (-not [System.IO.Path]::IsPathRooted($Folder)) {
     Write-Host "[REFUSED] -Folder must be an absolute path, got '$Folder' -- nothing was read."
@@ -194,6 +222,55 @@ function Get-Sections {
     return $sections
 }
 
+# Chapters per level, outside fenced code (same fence rule as Get-Sections): one entry per '##'
+# heading (Text, Subs = the number of '###' headings under it), in page order.
+function Get-Chapters {
+    param([string]$Body)
+    $chapters = New-Object System.Collections.Generic.List[object]
+    $openMarker = ''
+    foreach ($line in ($Body -split '\r?\n')) {
+        if ($line -match '^\s*(```|~~~)') {
+            if (-not $openMarker) { $openMarker = $Matches[1] }
+            elseif ($Matches[1] -eq $openMarker) { $openMarker = '' }
+            continue
+        }
+        if ($openMarker) { continue }
+        if ($line -match '^##\s+(.+?)\s*#*\s*$') {
+            $chapters.Add([pscustomobject]@{ Text = ($Matches[1] -replace '[*_`]', '').Trim(); Subs = 0 })
+        } elseif ($line -match '^###\s+\S' -and $chapters.Count) {
+            $chapters[$chapters.Count - 1].Subs++
+        }
+    }
+    return , $chapters
+}
+
+# The newest date in a block of lines: ISO, day-first numeric, or 'd <month name> yyyy'. $null when none.
+# An impossible date is skipped, never a crash.
+function Get-NewestDate {
+    param([string]$Text)
+    $ci = [Globalization.CultureInfo]::InvariantCulture
+    $none = [Globalization.DateTimeStyles]::None
+    $best = $null
+    $d = [datetime]::MinValue
+    foreach ($m in [regex]::Matches($Text, $script:dateRx)) {
+        if ([datetime]::TryParseExact($m.Value, [string[]]@('yyyy-MM-dd', 'd-M-yyyy', 'd/M/yyyy', 'd.M.yyyy'), $ci, $none, [ref]$d)) {
+            if (-not $best -or $d -gt $best) { $best = $d }
+        }
+    }
+    for ($i = 0; $i -lt 12; $i++) {
+        $rx = '(?<!\d)(\d{1,2})\s+' + [regex]::Escape($MonthName[$i]) + '(?![\p{L}\p{N}])\s+(\d{4})(?!\d)'
+        foreach ($m in [regex]::Matches($Text, $rx, 'IgnoreCase')) {
+            $dayText = $m.Groups[1].Value; $yearText = $m.Groups[2].Value
+            $day = [int]$dayText; $year = [int]$yearText
+            if ($year -ge 1 -and $day -ge 1 -and $day -le [datetime]::DaysInMonth($year, $i + 1)) {
+                $d = New-Object datetime $year, ($i + 1), $day
+                if (-not $best -or $d -gt $best) { $best = $d }
+            }
+        }
+    }
+    return $best
+}
+
 function Test-Phrase {
     param([string]$Text, [string]$Phrase)
     return [regex]::IsMatch($Text, '(?<![\p{L}\p{N}])' + [regex]::Escape($Phrase) + '(?![\p{L}\p{N}])', 'IgnoreCase')
@@ -238,7 +315,8 @@ foreach ($f in $files) {
         foreach ($l in $sections[$logKey]) {
             $d = [datetime]::MinValue
             # An impossible date (a typo such as 2026-13-45) is skipped, never a crash of the whole audit.
-            if ($l -match '^\s*[-*+]\s+(\d{4}-\d{2}-\d{2})' -and [datetime]::TryParseExact($Matches[1], 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$d)) {
+            # The line may sit in a callout ('> - ...') and the date may be bold ('- **2026-12-25 10:03**').
+            if ($l -match '^\s*(?:>\s*)*[-*+]\s+(?:\*\*|\*|__)?(\d{4}-\d{2}-\d{2})' -and [datetime]::TryParseExact($Matches[1], 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$d)) {
                 if (-not $newest -or $d -gt $newest) { $newest = $d }
             }
         }
@@ -251,13 +329,14 @@ foreach ($f in $files) {
         Body     = $fm.Body
         Sections = $sections
         Headings = $headings
+        Chapters = Get-Chapters -Body $fm.Body
         Words    = Get-DossierWordCount -Body (Remove-DossierSection -Body $fm.Body -Heading $LogbookHeading)
         Newest   = $newest
         Written  = $f.LastWriteTime.Date
     })
 }
 
-$found = [ordered]@{ 'sub-item' = 0; 'fork' = 0; 'stub' = 0; 'oversized' = 0; 'missing' = 0; 'naming' = 0; 'dated' = 0 }
+$found = [ordered]@{ 'sub-item' = 0; 'fork' = 0; 'stub' = 0; 'oversized' = 0; 'missing' = 0; 'naming' = 0; 'dated' = 0; 'structure' = 0 }
 Write-Output "dossier-audit: $($dossiers.Count) dossier(s) read under '$Folder'."
 
 # --- 1. sub-item: a stub another dossier lists as an item ---------------------------------------
@@ -378,6 +457,37 @@ foreach ($d in $dossiers) {
                 Write-Output "dated: $($d.Rel) -- status '$status' unchanged for $age days ($source $($since.ToString('yyyy-MM-dd')))"
                 $found['dated']++
             }
+        }
+    }
+}
+
+# --- 7. structure: too many chapters at one level, a status chapter older than the log ---------------
+if ($MaxChapters -gt 0) {
+    foreach ($d in $dossiers) {
+        $top = @($d.Chapters | Where-Object { $_.Text -ine $SeeAlsoHeading -and $LogbookHeading -inotcontains $_.Text })
+        if ($top.Count -gt $MaxChapters) {
+            Write-Output "structure: $($d.Rel) -- $($top.Count) chapters at one level (limit $MaxChapters)"
+            $found['structure']++
+        }
+        foreach ($c in $top) {
+            if ($c.Subs -gt $MaxChapters) {
+                Write-Output "structure: $($d.Rel) -- $($c.Subs) chapters under '$($c.Text)' (limit $MaxChapters)"
+                $found['structure']++
+            }
+        }
+    }
+}
+if ($StatusHeading) {
+    foreach ($d in $dossiers) {
+        $statusKey = $d.Sections.Keys | Where-Object { $_ -ieq $StatusHeading } | Select-Object -First 1
+        if (-not $statusKey) { continue }
+        $stated = Get-NewestDate -Text ($d.Sections[$statusKey] -join "`n")
+        if (-not $stated) {
+            Write-Output "structure: $($d.Rel) -- '$StatusHeading' carries no date"
+            $found['structure']++
+        } elseif ($d.Newest -and $stated.Date -lt $d.Newest.Date) {
+            Write-Output "structure: $($d.Rel) -- '$StatusHeading' dated $($stated.ToString('yyyy-MM-dd')), newest log line $($d.Newest.ToString('yyyy-MM-dd'))"
+            $found['structure']++
         }
     }
 }

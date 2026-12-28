@@ -3,7 +3,7 @@
     Tests for the lifehub dossier-audit measuring script (#5036).
 
 .DESCRIPTION
-    Builds a small fixture folder of dossiers that trips each of the six checks once, plus files that
+    Builds a small fixture folder of dossiers that trips each of the seven checks once, plus files that
     must never count as a dossier, and asserts the exact finding lines. Also pins that the word count
     is the shared counter's (count-words.ps1), not a second rule, and the refusals.
 
@@ -45,7 +45,7 @@ function Write-Fixture {
 }
 function New-Words { param([int]$N, [string]$Word = 'word') (@($Word) * $N) -join ' ' }
 
-Write-Host "== dossier-audit: the six checks over a fixture folder ==" -ForegroundColor Cyan
+Write-Host "== dossier-audit: the seven checks over a fixture folder ==" -ForegroundColor Cyan
 
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) "dossier-audit-$PID-$([guid]::NewGuid().ToString('n'))"
 New-Item -ItemType Directory -Path $tmp -Force | Out-Null
@@ -93,7 +93,7 @@ try {
     Assert-Line $r 'dated: Big house -- Summary holds Done' 'a folded Summary is read, and a status word in it is dated'
     Assert-Line $r 'dated: Big house -- hedged: probably x2, not verified x1' 'hedge words are counted outside the Logbook only'
     Assert-Line $r "dated: Big house -- status 'Waiting' unchanged for 70 days (newest trail line 2026-10-01)" 'a stale waiting status is aged from the newest trail line'
-    Assert-Line $r 'totals: sub-item 1, fork 1, stub 3, oversized 1, missing 1, naming 4, dated 4' 'the totals line counts every finding'
+    Assert-Line $r 'totals: sub-item 1, fork 1, stub 3, oversized 1, missing 1, naming 4, dated 4, structure 0' 'the totals line counts every finding'
 
     # The word count is the shared counter's, byte for byte.
     $c = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Counter -Path (Join-Path $tmp 'Seed bag.md') -SkipFrontmatter)
@@ -137,6 +137,56 @@ x
     $fr = Invoke-Audit @('-Folder', $fence, '-RequiredSection', 'Inside,Real')
     Assert-Line $fr 'missing: Fenced (Inside)' 'a heading inside a fence is no section, and a ~~~ line inside a backtick fence does not close it'
     Remove-Item -LiteralPath $fence -Recurse -Force
+
+    # Structure (#5412): chapter counts per level, and a status chapter against the newest log line.
+    $st = Join-Path $tmp 'structure'
+    function New-Chapters { param([int]$N, [string]$Prefix = '##') (1..$N | ForEach-Object { "$Prefix Chapter $_`nx`n" }) -join "`n" }
+    Write-Fixture $st 'Over.md' ("# Over`n`n" + (New-Chapters 4) + "`n## Log`n- 2026-12-01 a`n`n## See also`n- [[x]]`n")
+    Write-Fixture $st 'AtLimit.md' ("# At`n`n" + (New-Chapters 3) + "`n## Log`n- 2026-12-01 a`n`n## See also`n- [[x]]`n")
+    Write-Fixture $st 'Subs.md' ("# Subs`n`n## Parent`n" + (New-Chapters 4 '###') + "`n## Other`n" + (New-Chapters 3 '###'))
+    Write-Fixture $st 'Fenced.md' ("# Fenced`n`n" + (New-Chapters 3) + "`n``````text`n## F1`n## F2`n## F3`n``````n")
+    $sr = Invoke-Audit @('-Folder', $st, '-MaxChapters', '3', '-StubWords', '0')
+    Assert-Line $sr 'structure: Over -- 4 chapters at one level (limit 3)' 'more ## chapters than the limit is one line'
+    Assert-NoLine $sr '^structure: AtLimit' 'exactly at the limit is no finding (Log and See also are not counted)'
+    Assert-Line $sr "structure: Subs -- 4 chapters under 'Parent' (limit 3)" 'more ### chapters under one ## is a line naming the parent'
+    Assert-NoLine $sr "^structure: Subs -- .*'Other'" '### at the limit under another ## is no finding'
+    Assert-NoLine $sr '^structure: Fenced' 'a ## inside a fenced block is not counted'
+    Assert-Line $sr 'totals: sub-item 0, fork 0, stub 0, oversized 0, missing 0, naming 0, dated 0, structure 2' 'the totals line carries the structure count'
+    $s0 = Invoke-Audit @('-Folder', $st, '-StubWords', '0')
+    Assert-NoLine $s0 '^structure:' '-MaxChapters 0 turns the chapter check off'
+
+    $sd = Join-Path $tmp 'status'
+    $logLine = "## Log`n- 2026-12-20 a`n- 2026-12-10 b`n"
+    Write-Fixture $sd 'IsoOld.md' "## Stand`nChecked 2026-12-05.`n`n$logLine"
+    Write-Fixture $sd 'Dutch.md' "## Stand`nBijgewerkt op 19 december 2026.`n`n$logLine"
+    Write-Fixture $sd 'SameDay.md' "## Stand`nBijgewerkt op 20-12-2026.`n`n$logLine"
+    Write-Fixture $sd 'Mei.md' "## Stand`nBijgewerkt op 12 mei 2026.`n`n$logLine"
+    Write-Fixture $sd 'NoDate.md' "## Stand`nAll fine.`n`n$logLine"
+    Write-Fixture $sd 'NoLog.md' "## Stand`nChecked 2026-12-05.`n"
+    Write-Fixture $sd 'NoSection.md' "## Other`nx`n`n$logLine"
+    Write-Fixture $sd 'Callout.md' "## Stand`nChecked 2026-12-05.`n`n## Log`n> - **2026-12-25 10:03** ``Actie`` [[Activity log/2026/x|x]]`n"
+    $nl = 'januari,februari,maart,april,mei,juni,juli,augustus,september,oktober,november,december'
+    $ss = Invoke-Audit @('-Folder', $sd, '-StubWords', '0', '-StatusHeading', 'Stand', '-MonthName', $nl)
+    Assert-Line $ss "structure: IsoOld -- 'Stand' dated 2026-12-05, newest log line 2026-12-20" 'an ISO status date older than the newest log line is reported'
+    Assert-Line $ss "structure: Dutch -- 'Stand' dated 2026-12-19, newest log line 2026-12-20" 'a date in words (the hub month names) is read'
+    Assert-NoLine $ss '^structure: SameDay' 'a status dated the same day as the newest log line is no finding'
+    Assert-Line $ss "structure: NoDate -- 'Stand' carries no date" 'a status chapter without a date is reported'
+    Assert-NoLine $ss '^structure: NoLog' 'a dated status on a page without a log line is no finding'
+    Assert-NoLine $ss '^structure: NoSection' 'a page without the status chapter is no finding'
+    Assert-Line $ss "structure: Callout -- 'Stand' dated 2026-12-05, newest log line 2026-12-25" 'a callout trail line with a bold date drives the newest log line'
+    $sn = Invoke-Audit @('-Folder', $sd, '-StubWords', '0')
+    Assert-NoLine $sn '^structure:' 'an empty -StatusHeading turns the status check off'
+    $se = Invoke-Audit @('-Folder', $sd, '-StubWords', '0', '-StatusHeading', 'Stand')
+    Assert-Line $se "structure: Mei -- 'Stand' carries no date" 'a Dutch month name is not read with the default English names'
+    $sm = Invoke-Audit @('-Folder', $sd, '-MonthName', 'a,b,c,d,e,f,g,h,i,j,k')
+    Assert-True ($sm.Code -eq 1) '-MonthName with eleven names is refused' ($sm.Lines -join ' | ')
+    Assert-Line $sm '[REFUSED] -MonthName needs twelve names, January to December, got 11 -- nothing was read.' 'the refusal names the count'
+
+    # The callout + bold trail line also ages a waiting status.
+    Write-Fixture $sd 'Waits.md' "---`nStatus: Waiting`n---`n## Log`n> - **2026-11-01 10:03** ``Actie```n"
+    $sw = Invoke-Audit @('-Folder', $sd, '-StubWords', '0', '-WaitingStatus', 'Waiting', '-StaleDays', '1', '-Today', '2026-12-10')
+    Assert-Line $sw "dated: Waits -- status 'Waiting' unchanged for 39 days (newest trail line 2026-11-01)" 'a callout trail line with a bold date ages the waiting status'
+    Remove-Item -LiteralPath $st, $sd -Recurse -Force
     & cmd /c rmdir "$(Join-Path $edge 'linked')" | Out-Null
     Remove-Item -LiteralPath $edge, $outside -Recurse -Force
     # Refusals.

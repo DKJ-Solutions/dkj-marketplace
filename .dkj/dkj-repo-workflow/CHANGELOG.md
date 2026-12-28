@@ -2,7 +2,158 @@
 
 ## [Unreleased]
 
-**17 / 19 minor entries** <!-- pending-tally -->
+**22 / 25 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5426-go-live-cut-in-trunk-worktree · 20261228-140232Z
+
+`go-live` now runs the cut, notify and sweep steps on the trunk even when the checkout has moved off it
+during the run. When the checkout is on another branch or a detached HEAD, those steps run in a temporary
+worktree on the trunk, which go-live creates and removes itself, and the checkout is left alone.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A second session that switches the store checkout to another branch during a release no longer leaves the
+release live and uncut. Before, recovering took a manual `git worktree add` and a `-ResumeFrom cut` run.
+
+**Score:** 2
+
+#### Pull Request
+
+go-live runs cut, notify and sweep on the trunk, in a worktree when the checkout has moved
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5433](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5433)
+
+---
+
+### DEPLOY: fix/5436-vault-move-long-paths · 20261228-134844Z
+
+`vault-move` now moves and rewrites notes whose path is longer than 260 characters under Windows
+PowerShell 5.1. Before, such a note made every move fail during the scan, the dry run included, and a
+folder move that made a path that long stopped halfway with the folder moved and only part of the
+links rewritten.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A deep vault with long reference titles can be reorganised again: a move no longer leaves dead links
+behind when a path crosses 260 characters.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: vault-move reads and writes notes past 260 characters
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5440](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5440)
+
+---
+
+### DEPLOY: fix/5449-rerun-red-batch-once · 20261228-133554Z
+
+A merge batch that goes red now gets its failed jobs re-run once before it is given up, so a suite that
+flakes once no longer sends up to eight armed PRs back to a full CI run each. A batch red for a real reason is still
+refused, one partial CI run later.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A: merge batches are built only in this repo's own CI, so no consumer runs this path.
+
+**Score:** N/A
+
+#### Pull Request
+
+merge-on-green: a red batch gets its failed jobs re-run once before it is given up
+
+Plugins: dkj-repo-workflow
+
+[PR #5454](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5454)
+
+---
+
+### DEPLOY: fix/5419-trunk-count-diagnosis · 20261228-132232Z
+
+When the trunk sync cannot count the commits between the trunk and origin, its message now says why:
+git's exit code, a timeout or a short read, and git's own first line.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Prevents nothing yet on its own: it makes an intermittent "could not count the commits" failure (seen
+three times on CI) diagnosable on its next occurrence, instead of a re-run.
+
+**Score:** 1
+
+#### Pull Request
+
+trunk-sync: a failed commit count says why
+
+Plugins: dkj-repo-workflow
+
+[PR #5438](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5438)
+
+---
+
+### DEPLOY: feat/5430-sibling-folders-collapse · 20261228-131838Z
+
+Sibling folders in a vault either all expand in the file explorer or all stay collapsed, and
+`vault-check` judges such a group as a whole.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Where an endpoint folder sits beside folders that are not endpoints, your vault no longer has to collapse
+it on its own. The siblings all expand or all stay collapsed, and `vault-check` stops calling that
+missing or stale. It reports `endpoint-snippet-mixed` for a group your snippet lists only halfway. The
+folders at your vault's top level may still mix.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: sibling folders all expand or all stay collapsed
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5432](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5432)
+
+---
+
+### DEPLOY: feat/5412-dossier-audit-structure · 20261228-130439Z
+
+`dossier-audit` reports two structure signals: too many chapters at one level, and a status chapter
+older than the note's newest log line. It also reads Logbook lines written in a callout with a bold date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Give `dossier-audit` a chapter limit and the word your hub uses for its status chapter, and it names
+the notes that grew too many chapters side by side and the status chapters the log has overtaken. Your
+hub's month names let it read a date written in words. Where your Logbook sits in a callout, the
+waiting-status age now works for those notes too. Without the new settings nothing changes.
+
+**Score:** 2
+
+#### Pull Request
+
+dossier-audit reports chapters at one level and a stale status chapter
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5429](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5429)
+
+---
 
 ### DEPLOY: fix/5444-batch-pending-while-ci-runs · 20261228-124736Z
 
