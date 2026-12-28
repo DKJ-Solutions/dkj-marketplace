@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5407-invitation-decide-card · 20261228-091948Z
+
+`inbox-sync` and `inbox-sweep` make a mail that invites the owner (sign up, take part, attend) into a card
+to decide on, titled `Besluit of ik ...`, rather than a card to carry out. Ian's manual carries the rule:
+only the owner's yes makes it a carry-out card, and a card never states what the owner wants unless the
+owner said so.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a life hub, an invitation in your mail no longer becomes a task that assumes you said yes. The card asks
+you to decide, and it is done once you have chosen (and, on a yes, replied or signed up). A real order such
+as paying or collecting something stays an ordinary task.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: an invitation in the mail becomes a card to decide on
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5414](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5414)
+
+---
 
 ### DEPLOY: feat/5406-writing-structure-block · 20261228-090522Z
 
