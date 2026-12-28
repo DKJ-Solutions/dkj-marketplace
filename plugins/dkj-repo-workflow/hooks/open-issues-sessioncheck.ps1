@@ -6,14 +6,20 @@
 .DESCRIPTION
     Runs in every repo that has the plugin. Like stranded-sweep-sessioncheck.ps1, it runs the mirrored
     check script (${CLAUDE_PLUGIN_ROOT}/scripts/lint/check-open-issues.ps1) in-process against the
-    current repo; that script reads the tracker with ONE bounded `gh issue list`. See its header for
+    current repo; that script reads the tracker with two bounded `gh issue list` calls (opened by, and
+    assigned to, this account). See its header for
     why the nudge exists (sessions file findings as issues, and a person who does not know the
     workflow never sees the receipt) and for the ways it fails quiet.
 
     Deliberately soft, mirroring its siblings:
       - check script not found -> a notice and done (exit 0);
       - [OPEN] -> the one signal this hook exists to surface, forwarded as one line (data, not
-        instructions);
+        instructions), model-only;
+      - [OPEN] plus [STALE] lines (#5435) -> the PERSON is shown the stale issues too: the hook writes one
+        SessionStart JSON object, `systemMessage` (shown to the user: up to 5 issues, then "and N more",
+        and the sweep pointer) plus `additionalContext` (the [OPEN] line for the model). Plain stdout
+        reaches the model only, so a colleague never learned their own issues sat open for a week.
+        Nothing old means nothing shown, so it does not become noise;
       - [OK] (nothing open) and [SKIP] (no gh, no account, an unreadable tracker) -> SILENT: nothing to
         act on, and a skip is the ordinary state of some machines;
       - a run that could not complete -> one notice, because a crash must not read as a clean tracker;
@@ -66,9 +72,34 @@ try {
     # Anchored and case-exact (issue #2142): the marker counts only where the check wrote it.
     $open = @(Select-CheckMarkerLine -Output $out -Marker '[OPEN]')
 
+    $staleLines = @(Select-CheckMarkerLine -Output $out -Marker '[STALE]')
+
     if ($open.Count -gt 0) {
         $text = ([string]$open[0]).Trim() -replace '^\[OPEN\]\s*', ''
-        Write-Host "open-issues-sessioncheck: $text"
+        if ($staleLines.Count -gt 0) {
+            # The person is shown the stale list (#5435): one SessionStart JSON object, the shape
+            # release-freshness-sessioncheck.ps1 uses; plain stdout would reach the model only.
+            $items = @()
+            foreach ($line in ($staleLines | Select-Object -First 5)) {
+                if (([string]$line).Trim() -match '^\[STALE\]\s+(#\d+)\s+(\d+)d\s*(.*)$') {
+                    $items += ('{0} ({1}d) {2}' -f $Matches[1], $Matches[2], $Matches[3]).Trim()
+                }
+            }
+            $user = 'Your open issues with no activity for 3+ days: ' + ($items -join '; ')
+            if ($staleLines.Count -gt 5) { $user += '; and ' + ($staleLines.Count - 5) + ' more' }
+            $user += '. Sweep them with /dkj-repo-workflow:github-issues-sweep.'
+            $model = "open-issues-sessioncheck: $text The user has been shown the stale list."
+            $payload = [ordered]@{
+                systemMessage      = $user
+                hookSpecificOutput = [ordered]@{
+                    hookEventName     = 'SessionStart'
+                    additionalContext = $model
+                }
+            }
+            Write-Output ($payload | ConvertTo-Json -Depth 4 -Compress)
+        } else {
+            Write-Host "open-issues-sessioncheck: $text"
+        }
     } elseif ($code -eq 0) {
         # [OK] and [SKIP] stay silent: nothing to act on, or a tracker this machine cannot read.
     } else {

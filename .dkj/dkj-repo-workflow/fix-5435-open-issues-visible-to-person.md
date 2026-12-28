@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Items 1 and 2 of #5435: the person sees their own idle issues at session start. Item 3 (interactive
+parks setting `awaiting-review-dev`) is a separate subject, filed as #5437.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-open-issues.ps1` (both copies): author + assignee reads merged by number, and one
+  `[STALE] #n Nd title` line per issue idle for `-StaleDays` (default 3), oldest first
+- [x] `open-issues-sessioncheck.ps1`: with a `[STALE]` line, one SessionStart JSON object whose
+  `systemMessage` lists up to five; without one, the plain model-only line as before
+- [x] `sessioncheck-dispatch.ps1` docstring and the scripts README row follow the behaviour
 
 ### TEST
 
+- [x] `open-issues-gate.tests.ps1` extended (merge and dedupe, threshold, order, title scrub, the hook's
+  two shapes): 44 passed, 0 failed; `check-plugin-integrity.ps1`: 0 errors. The full gate runs in ship-pr.
+
 ### DEPLOY: fix/5435-open-issues-visible-to-person
 
-**Score:**
+The open-issues session check now reads the issues this account opened **or is assigned to**, and prints
+one `[STALE]` line per issue with no activity for three days or more. When there is one, the hook shows
+the person those issues (number, age, title; at most five, then a count) instead of telling only the
+model. When nothing is that old, nothing is shown.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+At the start of a session you now see your own issues that have sat untouched for days, by number and
+title, so they no longer stay open for a week without you knowing.
+
+**Score:** 2
 
 #### Pull Request
 
