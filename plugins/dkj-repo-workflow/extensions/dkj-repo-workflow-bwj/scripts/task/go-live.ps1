@@ -34,7 +34,8 @@
          (Before the promotion the app's npm install is checked -- never run: a missing or stale one refuses; #5343.)
       6 app        'shopify app deploy --path <root> --allow-updates', or the record's app lines to 'hold'.
       7 cut        cut-release (dkj-repo-workflow) with -LivePushRecord.
-      8 notify     notify-live -Post with the same record.
+                   (Steps 7-9 run on the trunk: in place when the checkout is on it, otherwise in a temporary worktree go-live creates and removes; #5426.)
+      8 notify    notify-live -Post with the same record.
                    (Before the promotion ASANA_PAT is checked where the repo answers Get-AsanaProjectGid; #5344.)
       9 sweep      sweep-preview-themes (dkj-specialists-shopify) -Execute: the previews this release made spent leave the estate (THEME-LIFECYCLE-portable.md, standing approval 2; #5085).
 
@@ -487,36 +488,73 @@ if (Test-Runs 'app') {
     }
 }
 
-# === 7 cut ===========================================================================================
-if (Test-Runs 'cut') {
-    Write-Step 'cut' "cut-release v$($script:version), with the live-push record."
-    try { $cut = Resolve-PluginScript -Plugin 'dkj-repo-workflow' -RelativePath 'scripts\release\cut-release.ps1' }
-    catch { Stop-GoLive 'cut' $_.Exception.Message -ResumeFrom 'cut' }
-    $cutArgs = @('-Version', $script:version, '-LivePushRecord', $script:recordPath)
-    if ($A.Title) { $cutArgs += @('-Title', $A.Title) }
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $cut @cutArgs | Out-Host
-    if ($LASTEXITCODE -ne 0) { Stop-GoLive 'cut' "cut-release exited $LASTEXITCODE (its reason is above). The release is live and not cut." -ResumeFrom 'cut' }
+# === WHERE 7-9 RUN (#5426) ===========================================================================
+# Steps 7-9 need the trunk: cut-release refuses off it. The checkout's HEAD can have moved since this run began
+# (measured: a second session switched it to a feature branch mid-release, and the store sat live but uncut), so
+# the branch is read now. On the trunk the steps run in place; anywhere else they run in a temporary worktree on
+# the trunk and the checkout is left alone. The in-place case keeps a narrow race, for cut-release's own runtime
+# only, and cannot use a worktree: git refuses to check out one branch in two worktrees. The children find their
+# repo from the current directory (cut-release and sweep-preview-themes: Resolve-RepoRootOrFail; notify-live:
+# Resolve-BwjRepoRoot), so the Set-Location below is what moves them. $script:PluginPayloadRepoRoot stays on
+# $repoRoot on purpose: Resolve-PluginScript uses it to find this checkout's plugin registration (the registry
+# is keyed on the real checkout's path), and the worktree is a throwaway under TEMP that no registration names.
+$cutTree = ''
+if ((Test-Runs 'cut') -or (Test-Runs 'notify') -or (Test-Runs 'sweep')) {
+    $headRead = Invoke-Native { git -C $repoRoot symbolic-ref --short -q HEAD } -Compact
+    $cutHead = if ($headRead.Code -eq 0) { [string](@($headRead.Lines) | Select-Object -First 1) } else { '' }
+    $place = Get-GoLiveCutPlace -Head $cutHead -Trunk $trunk
+    if ($place.Mode -eq 'worktree') {
+        $cutTree = Join-Path ([System.IO.Path]::GetTempPath()) ("go-live-cut-{0}" -f [guid]::NewGuid().ToString('N'))
+        $added = Invoke-Native { git -C $repoRoot worktree add $cutTree $trunk } -Compact
+        if ($added.Code -ne 0) {
+            $cutTree = ''
+            $onNow = if ($cutHead) { "'$(Format-Shown $cutHead)'" } else { 'a detached HEAD' }
+            Stop-GoLive 'cut' "the checkout is on $onNow, not '$trunk', and a temporary worktree on '$trunk' could not be made (git worktree add exited $($added.Code); '$trunk' may be checked out in another worktree). The release is live and not cut. Run the line below from a checkout on '$trunk' (for example: git worktree add <dir> $trunk)." -ResumeFrom 'cut'
+        }
+        Write-Host ''
+        Write-Host "  NOTE: $(Format-Shown $place.Message)" -ForegroundColor Yellow
+        Set-Location -LiteralPath $cutTree
+    }
 }
+try {
+    # === 7 cut =======================================================================================
+    if (Test-Runs 'cut') {
+        Write-Step 'cut' "cut-release v$($script:version), with the live-push record."
+        try { $cut = Resolve-PluginScript -Plugin 'dkj-repo-workflow' -RelativePath 'scripts\release\cut-release.ps1' }
+        catch { Stop-GoLive 'cut' $_.Exception.Message -ResumeFrom 'cut' }
+        $cutArgs = @('-Version', $script:version, '-LivePushRecord', $script:recordPath)
+        if ($A.Title) { $cutArgs += @('-Title', $A.Title) }
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $cut @cutArgs | Out-Host
+        if ($LASTEXITCODE -ne 0) { Stop-GoLive 'cut' "cut-release exited $LASTEXITCODE (its reason is above). The release is live and not cut." -ResumeFrom 'cut' }
+    }
 
-# === 8 notify ========================================================================================
-if (Test-Runs 'notify') {
-    Write-Step 'notify' "notify-live -Post for v$($script:version), with the same record."
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'notify-live.ps1') -Version "v$($script:version)" -LivePushRecord $script:recordPath -Post | Out-Host
-    if ($LASTEXITCODE -ne 0) { Stop-GoLive 'notify' "notify-live exited $LASTEXITCODE (its reason is above). The release is live and cut." -ResumeFrom 'notify' }
-}
+    # === 8 notify ====================================================================================
+    if (Test-Runs 'notify') {
+        Write-Step 'notify' "notify-live -Post for v$($script:version), with the same record."
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'notify-live.ps1') -Version "v$($script:version)" -LivePushRecord $script:recordPath -Post | Out-Host
+        if ($LASTEXITCODE -ne 0) { Stop-GoLive 'notify' "notify-live exited $LASTEXITCODE (its reason is above). The release is live and cut." -ResumeFrom 'notify' }
+    }
 
-# === 9 sweep =========================================================================================
-# The sweep of this repo's spent preview themes, after a live push (#5085). THEME-LIFECYCLE-portable.md's
-# standing approval 2 is scoped to exactly this moment, and the owner's word for the release covers it. The
-# delete guard is NOT bypassed: sweep-preview-themes deletes only where the repo answers
-# Get-ShopifyThemeDeleteMarker and otherwise PRINTS the delete commands for a person, as when a session runs
-# it by hand. -BeforePush is deliberately not passed: this is the after-push sweep.
-if (Test-Runs 'sweep') {
-    Write-Step 'sweep' 'sweep-preview-themes -Execute: the spent previews of this release leave the estate.'
-    try { $sweep = Resolve-PluginScript -Plugin 'dkj-specialists-shopify' -RelativePath 'scripts\task\sweep-preview-themes.ps1' }
-    catch { Stop-GoLive 'sweep' $_.Exception.Message -ResumeFrom 'sweep' }
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $sweep -Execute | Out-Host
-    if ($LASTEXITCODE -ne 0) { Stop-GoLive 'sweep' "sweep-preview-themes exited $LASTEXITCODE (its reason is above). The release is live, cut and told; only the sweep of spent previews is left." -ResumeFrom 'sweep' }
+    # === 9 sweep =====================================================================================
+    # The sweep of this repo's spent preview themes, after a live push (#5085). THEME-LIFECYCLE-portable.md's
+    # standing approval 2 is scoped to exactly this moment, and the owner's word for the release covers it. The
+    # delete guard is NOT bypassed: sweep-preview-themes deletes only where the repo answers
+    # Get-ShopifyThemeDeleteMarker and otherwise PRINTS the delete commands for a person, as when a session runs
+    # it by hand. -BeforePush is deliberately not passed: this is the after-push sweep.
+    if (Test-Runs 'sweep') {
+        Write-Step 'sweep' 'sweep-preview-themes -Execute: the spent previews of this release leave the estate.'
+        try { $sweep = Resolve-PluginScript -Plugin 'dkj-specialists-shopify' -RelativePath 'scripts\task\sweep-preview-themes.ps1' }
+        catch { Stop-GoLive 'sweep' $_.Exception.Message -ResumeFrom 'sweep' }
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $sweep -Execute | Out-Host
+        if ($LASTEXITCODE -ne 0) { Stop-GoLive 'sweep' "sweep-preview-themes exited $LASTEXITCODE (its reason is above). The release is live, cut and told; only the sweep of spent previews is left." -ResumeFrom 'sweep' }
+    }
+} finally {
+    if ($cutTree) {
+        Set-Location -LiteralPath $repoRoot
+        $removed = Invoke-Native { git -C $repoRoot worktree remove --force $cutTree } -Compact
+        [void](Invoke-Native { git -C $repoRoot worktree prune } -Compact)
+        if ($removed.Code -ne 0) { Write-Warning "the temporary worktree $(Format-Shown $cutTree) could not be removed; delete it by hand and run 'git worktree prune'." }
+    }
 }
 
 Write-Host ''

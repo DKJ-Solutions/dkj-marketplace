@@ -36,6 +36,9 @@ names none of them:
 - **hedge words**, **status words** that do not belong in a Summary, **first-person words** for titles;
 - the **waiting** status values, the **status** and **Summary** keys, and how many **days** a waiting
   status may stand;
+- the **chapter limit** at one level (a page with more chapters than this is reported);
+- the **status heading**: the hub's word for the chapter that states where things stand, and the hub's
+  **month names** when that chapter writes its dates in words;
 - the frontmatter key that marks a file beside the dossiers as **no dossier** (a task card).
 
 A setting left out turns its check off. **No settings found, or the folder is not there: stop and say
@@ -44,7 +47,7 @@ so in one line.** Never guess a folder or a value.
 ## 1. Measure
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/dossier-audit/audit-dossiers.ps1" -Folder <vault folder> [-Depth <n>] [-StubWords <n>] [-Threshold <n>] [-RequiredSection <a>,<b>] [-HedgeWord <a>,<b>] [-StatusWord <a>,<b>] [-FirstPersonWord <a>,<b>] [-WaitingStatus <a>,<b>] [-StaleDays <n>] [-SummaryProperty <key>] [-StatusProperty <key>] [-LogbookHeading <a>,<b>] [-SeeAlsoHeading <h>] [-MaxNameWords <n>] [-SkipProperty <key>]
+powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skills/dossier-audit/audit-dossiers.ps1" -Folder <vault folder> [-Depth <n>] [-StubWords <n>] [-Threshold <n>] [-RequiredSection <a>,<b>] [-HedgeWord <a>,<b>] [-StatusWord <a>,<b>] [-FirstPersonWord <a>,<b>] [-WaitingStatus <a>,<b>] [-StaleDays <n>] [-SummaryProperty <key>] [-StatusProperty <key>] [-LogbookHeading <a>,<b>] [-SeeAlsoHeading <h>] [-MaxNameWords <n>] [-SkipProperty <key>] [-MaxChapters <n>] [-StatusHeading <h>] [-MonthName <a>,<b>,...]
 ```
 
 It counts every body with the shared counter of `dossier-wordcount` (`count-words.ps1`, never a second
@@ -71,6 +74,14 @@ with the evidence line that triggered it:
    (Ian's naming rules; a renamed note keeps its old name as an alias).
 6. **`dated:`** a date or status word in the Summary moves to the Logbook, a hedged claim is verified or
    marked, a waiting status that is weeks old is put to the owner.
+7. **`structure:`** too many chapters at one level: ask the shared structure questions
+   (`specialist-shared/writing-structure.md`, #5406: does each chapter answer one question, do chapters
+   at the same level belong there) and propose a grouping. A status chapter older than the newest log
+   line, or with no date, is refreshed from the log. The script counts and dates; whether two chapters
+   answer the same question stays the reader's judgement. The measurement behind the limit (#5412): in a
+   consumer hub 95 of 3,724 notes had chapters, 13 of those had eight or more `##` chapters at one level,
+   and the note that prompted the check had ten; so 7 is a reasonable first limit, and the hub's settings
+   fix the value.
 
 **Report** in the hub's language: how many dossiers were read, then the ranked proposals, each naming
 its dossier by its readable path as a markdown link ([Ian's manual](../../manuals/specialist-04-03-manual.md),

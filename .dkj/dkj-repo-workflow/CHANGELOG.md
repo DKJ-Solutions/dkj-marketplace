@@ -2,7 +2,338 @@
 
 ## [Unreleased]
 
-**11 / 12 minor entries** <!-- pending-tally -->
+**22 / 25 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5426-go-live-cut-in-trunk-worktree · 20261228-140232Z
+
+`go-live` now runs the cut, notify and sweep steps on the trunk even when the checkout has moved off it
+during the run. When the checkout is on another branch or a detached HEAD, those steps run in a temporary
+worktree on the trunk, which go-live creates and removes itself, and the checkout is left alone.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A second session that switches the store checkout to another branch during a release no longer leaves the
+release live and uncut. Before, recovering took a manual `git worktree add` and a `-ResumeFrom cut` run.
+
+**Score:** 2
+
+#### Pull Request
+
+go-live runs cut, notify and sweep on the trunk, in a worktree when the checkout has moved
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5433](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5433)
+
+---
+
+### DEPLOY: fix/5436-vault-move-long-paths · 20261228-134844Z
+
+`vault-move` now moves and rewrites notes whose path is longer than 260 characters under Windows
+PowerShell 5.1. Before, such a note made every move fail during the scan, the dry run included, and a
+folder move that made a path that long stopped halfway with the folder moved and only part of the
+links rewritten.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A deep vault with long reference titles can be reorganised again: a move no longer leaves dead links
+behind when a path crosses 260 characters.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: vault-move reads and writes notes past 260 characters
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5440](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5440)
+
+---
+
+### DEPLOY: fix/5449-rerun-red-batch-once · 20261228-133554Z
+
+A merge batch that goes red now gets its failed jobs re-run once before it is given up, so a suite that
+flakes once no longer sends up to eight armed PRs back to a full CI run each. A batch red for a real reason is still
+refused, one partial CI run later.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A: merge batches are built only in this repo's own CI, so no consumer runs this path.
+
+**Score:** N/A
+
+#### Pull Request
+
+merge-on-green: a red batch gets its failed jobs re-run once before it is given up
+
+Plugins: dkj-repo-workflow
+
+[PR #5454](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5454)
+
+---
+
+### DEPLOY: fix/5419-trunk-count-diagnosis · 20261228-132232Z
+
+When the trunk sync cannot count the commits between the trunk and origin, its message now says why:
+git's exit code, a timeout or a short read, and git's own first line.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Prevents nothing yet on its own: it makes an intermittent "could not count the commits" failure (seen
+three times on CI) diagnosable on its next occurrence, instead of a re-run.
+
+**Score:** 1
+
+#### Pull Request
+
+trunk-sync: a failed commit count says why
+
+Plugins: dkj-repo-workflow
+
+[PR #5438](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5438)
+
+---
+
+### DEPLOY: feat/5430-sibling-folders-collapse · 20261228-131838Z
+
+Sibling folders in a vault either all expand in the file explorer or all stay collapsed, and
+`vault-check` judges such a group as a whole.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Where an endpoint folder sits beside folders that are not endpoints, your vault no longer has to collapse
+it on its own. The siblings all expand or all stay collapsed, and `vault-check` stops calling that
+missing or stale. It reports `endpoint-snippet-mixed` for a group your snippet lists only halfway. The
+folders at your vault's top level may still mix.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: sibling folders all expand or all stay collapsed
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5432](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5432)
+
+---
+
+### DEPLOY: feat/5412-dossier-audit-structure · 20261228-130439Z
+
+`dossier-audit` reports two structure signals: too many chapters at one level, and a status chapter
+older than the note's newest log line. It also reads Logbook lines written in a callout with a bold date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Give `dossier-audit` a chapter limit and the word your hub uses for its status chapter, and it names
+the notes that grew too many chapters side by side and the status chapters the log has overtaken. Your
+hub's month names let it read a date written in words. Where your Logbook sits in a callout, the
+waiting-status age now works for those notes too. Without the new settings nothing changes.
+
+**Score:** 2
+
+#### Pull Request
+
+dossier-audit reports chapters at one level and a stale status chapter
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5429](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5429)
+
+---
+
+### DEPLOY: fix/5444-batch-pending-while-ci-runs · 20261228-124736Z
+
+The merge-on-green batch lap now waits while CI is still running on a batch instead of calling it red
+before `lint-en-tests` registers, so a green batch certifies its members and they merge without a CI lap
+each. Before, every batch was dropped and armed PRs merged one at a time, about one every 15 to 25 minutes.
+
+**Score:** 4
+
+#### What makes this deploy extra special
+
+N/A: the batch sweep (`build-merge-batch.ps1`) runs only in this repo's own CI, so no consumer runs it.
+
+**Score:** N/A
+
+#### Pull Request
+
+merge-on-green: a batch stays pending while its CI is still running
+
+Plugins: dkj-repo-workflow
+
+[PR #5445](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5445)
+
+---
+
+### DEPLOY: feat/5437-interactive-park-review-label · 20261228-123218Z
+
+An ordinary session can now park its own branch for a look the way a sweep does:
+`claim-issue <n> -Park awaiting-review-dev -Reason "<what to look at> -- <the URL>"`, without `-Tag`, adds the
+review label and a dated `Parked by @<account>: waiting on ...` comment on the session's own assignee claim. Before
+this only a sweep's step 5 set a review label, so a finished branch with a preview read on the tracker as one still
+being built. `-TakeOver -Parked`, the reviews sweep's step, now also moves such an untagged branch when a co-owner
+wrote it and the label stands. The preview handover, the park page and the Asana in-progress sweep name the step.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A developer who parks work for the owner's look outside a sweep gets one command that makes the issue read as waiting in every list, and the owner's approval sweep can ship it whoever built it.
+
+**Score:** 3
+
+#### Pull Request
+
+An interactive park for the owner's look sets awaiting-review-dev, so a waiting issue no longer reads as unstarted
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5446](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5446)
+
+---
+
+### DEPLOY: feat/5428-sibling-folder-icons · 20261228-121020Z
+
+Ian's manual now says that sibling folders in a vault either all have an icon or none have one, the
+vault root's own folders excepted.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+When a session adds a folder beside others in your vault, it now matches their icons. If the others
+have an icon, so does the new one, and if they have none, the new one gets none. No folder stands out
+as if it mattered more. The folders directly in the vault root may still mix.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: sibling folders all have an icon or none
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5431](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5431)
+
+---
+
+### DEPLOY: feat/5410-task-status-property · 20261228-113543Z
+
+The life hub task skills accept one status property (`Open`, `Done`, `Not planned`) in place of the done
+checkbox, so a hub can keep its task cards the way it keeps its issues.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Name a status property and its three values in your Tasks settings, and `task-phases`, `close-tasks`,
+`someday-round`, `inbox-sync` and `agenda-sync` read a card as open or closed by that status alone. You
+still set `Done` yourself; `someday-round` sets `Not planned` when you send a card to its dossier, and
+under `finished card: stays`, `close-tasks` fills the completion date and writes the closing log for both. Without the setting nothing
+changes, and a settings file that maps this per skill can drop that bridge.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub task skills: one status property (Open, Done, Not planned) as the alternative to a done checkbox
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5423](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5423)
+
+---
+
+### DEPLOY: fix/5411-update-case-variant-beside-exact · 20261228-112408Z
+
+`update-plugins` now updates a checkout's plugins under every spelling of its path the install records hold. Where a
+checkout has project records under both its exact path and a spelling that differs only in letter case, the second
+set used to stay on the old version while the run reported `0 failed`. Now it is updated from its own spelling, and
+a record still behind afterwards is a `[STUCK]` line with the repair, and counts as a failure.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A session started from the other spelling of a folder no longer quietly loads last release's plugins after
+`update-plugins -AllCheckouts` said everything moved.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins: a case-spelled record beside the exact one is updated too, and judged
+
+Plugins: dkj-repo-workflow
+
+[PR #5422](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5422)
+
+---
+
+### DEPLOY: docs/5421-connected-mode-no-sync-log · 20261228-104219Z
+
+The sync-log page no longer asks a Git-connected store for a sync-log entry that nothing writes. In that mode the
+Shopify bot's commits on the deploy branch and the back-flow PR are the record, and the store keeps its
+`SYNC-LOG.md` as history from the cutover, with a line at its top saying from which date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store moving to the connected mode is no longer told to keep a log that stops being filled.
+
+**Score:** 2
+
+#### Pull Request
+
+SYNC-LOG-portable: a Git-connected store owes no sync-log entry; the bot commits and the back-flow PR are the record
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5425](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5425)
+
+---
+
+### DEPLOY: feat/5420-vault-reorg-sync-rule · 20261228-103442Z
+
+Ian's manual and the `vault-move` skill now say how to reorganise a vault kept in step by Obsidian Sync
+without Sync bringing the old paths back.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+If you sync your vault with Obsidian Sync, a folder move now waits until Sync has finished on every
+device, and runs while Obsidian is open. Otherwise a device that still has the old layout writes it
+back as stale copies. After a device has been away, the session also waits for Sync to finish before
+it reads the vault. A note that has just arrived keeps its old creation time, so a "created today"
+check finds nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a vault reorganisation waits for Obsidian Sync on every device
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5424](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5424)
+
+---
 
 ### DEPLOY: fix/5427-post-promotion-ancestor-rule · 20261228-101021Z
 

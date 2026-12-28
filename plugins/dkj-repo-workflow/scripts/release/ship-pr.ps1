@@ -2244,7 +2244,7 @@ function Get-ShipBatchCertificate {
             $state = Get-MergeBatchCheckStateFor -Repo $repo -Sha $cover.Tip -RequiredNames $RequiredNames
             if ($state -ne 'pending' -or (Get-Date) -ge $deadline) { break }
             if (-not $announced) {
-                Write-Host "  stale-CI check: batch $($cover.Tip.Substring(0, 8)) covers this head (member $($cover.Position) of $($cover.Size)) and its CI is still running -- waiting for it instead of a forward lap (issue #4789)." -ForegroundColor DarkGray
+                Write-Host "  stale-CI check: batch $($cover.Tip.Substring(0, 8)) covers this head (member $($cover.Position) of $($cover.Size)) and its CI is still running or being re-run -- waiting for it instead of a forward lap (issue #4789)." -ForegroundColor DarkGray
                 $announced = $true
             }
             Start-Sleep -Seconds ([Math]::Max(5, $PollEverySeconds))
@@ -3614,7 +3614,7 @@ certificate anyway.
             # the discount and the lap below exactly as they were. Reads git and gh only, so -TrustedRoot is safe.
             if ($staleVerdict.Stale -and $batchReads -lt 2) {
                 $batchReads++
-                $batchCert = Get-ShipBatchCertificate -Pr "$pr" -RequiredNames $staleCheckNames -WaitSeconds 900 -PollEverySeconds $PollSeconds
+                $batchCert = Get-ShipBatchCertificate -Pr "$pr" -RequiredNames $staleCheckNames -WaitSeconds 1800 -PollEverySeconds $PollSeconds
                 if ($batchCert.State -eq 'green' -and $batchCert.Waited) {
                     Write-Host "  stale-CI check: the batch went green -- reading the trunk again before trusting it (issue #4789)." -ForegroundColor DarkGray
                     continue

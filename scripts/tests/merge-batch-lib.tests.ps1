@@ -105,6 +105,69 @@ Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson 'not json' -Required
 Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $ok -RequiredNames @()) 'no required name is red'
 
 Write-Host ''
+Write-Host 'CI still at work while the required aggregator has not registered (#5444)' -ForegroundColor Cyan
+# 1800000000 is 2027-01-15T08:00:00Z; the stamps below are written relative to it.
+$nowA = 1800000000L
+$stamp = { param([long]$secondsBefore) [DateTimeOffset]::FromUnixTimeSeconds($nowA - $secondsBefore).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ') }
+$shardsRunning = New-RunsJson @(
+    @{ id = 1; name = 'suites (5)'; status = 'in_progress'; conclusion = $null; completed_at = $null; app = $gha },
+    @{ id = 2; name = 'suites (6)'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 300); app = $gha })
+Assert-Equal 'running' (Get-MergeBatchCiActivity -CheckRunsJson $shardsRunning -NowEpoch $nowA) 'a shard still running is CI at work -- the 80b8bd16 shape at 11:12:18'
+$queued = New-RunsJson @(@{ id = 1; name = 'suites (1)'; status = 'queued'; conclusion = $null; completed_at = $null; app = $gha })
+Assert-Equal 'running' (Get-MergeBatchCiActivity -CheckRunsJson $queued -NowEpoch $nowA) 'a queued job is at work too'
+$justDone = New-RunsJson @(
+    @{ id = 1; name = 'suites (5)'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 6); app = $gha },
+    @{ id = 2; name = 'lint'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 600); app = $gha })
+Assert-Equal 'settling' (Get-MergeBatchCiActivity -CheckRunsJson $justDone -NowEpoch $nowA) 'every job done seconds ago is the gap before the aggregator is queued'
+$longDone = New-RunsJson @(@{ id = 1; name = 'suites (5)'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 301); app = $gha })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $longDone -NowEpoch $nowA) 'every job done past the settle window is idle -- the age rule decides'
+Assert-Equal 'settling' (Get-MergeBatchCiActivity -CheckRunsJson $longDone -NowEpoch $nowA -SettleSeconds 400) 'the settle window is a parameter'
+$foreignRunning = New-RunsJson @(@{ id = 1; name = 'other'; status = 'in_progress'; conclusion = $null; completed_at = $null; app = @{ slug = 'someone-else' } })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $foreignRunning -NowEpoch $nowA) 'a run of another app is not this CI and holds nothing'
+$noAppRunning = New-RunsJson @(@{ id = 1; name = 'other'; status = 'in_progress'; conclusion = $null; completed_at = $null; app = $null })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $noAppRunning -NowEpoch $nowA) 'a run naming no app holds nothing either'
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson (New-RunsJson @()) -NowEpoch $nowA) 'no run at all is idle -- a push that started no CI'
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson 'not json' -NowEpoch $nowA) 'unreadable JSON is idle -- the age rule decides, as before'
+$noStamp = New-RunsJson @(@{ id = 1; name = 'suites (1)'; status = 'completed'; conclusion = 'success'; completed_at = $null; app = $gha })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $noStamp -NowEpoch $nowA) 'a completed run with no stamp proves no recent finish'
+
+Write-Host ''
+Write-Host 'A red batch is pending while its one re-run is due or under way (#5449)' -ForegroundColor Cyan
+$runUrl = 'https://github.com/o/r/actions/runs/52292679140/job/1'
+$redRuns = @(([pscustomobject]@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'failure'; details_url = $runUrl; app = [pscustomobject]@{ slug = 'github-actions' } }))
+Assert-Equal '52292679140' ((Get-MergeBatchRedRunIds -CheckRuns $redRuns -RequiredNames @('lint-en-tests')) -join ',') 'the run id is read off the red check'
+$greenAfter = $redRuns + @([pscustomobject]@{ id = 2; name = 'lint-en-tests'; status = 'completed'; conclusion = 'success'; details_url = $runUrl; app = [pscustomobject]@{ slug = 'github-actions' } })
+Assert-Equal 0 @(Get-MergeBatchRedRunIds -CheckRuns $greenAfter -RequiredNames @('lint-en-tests')).Count 'a newer green names no red run'
+$noUrl = @([pscustomobject]@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'failure'; app = [pscustomobject]@{ slug = 'github-actions' } })
+$noUrlIds = @(Get-MergeBatchRedRunIds -CheckRuns $noUrl -RequiredNames @('lint-en-tests'))
+Assert-True ($noUrlIds.Count -eq 1 -and $noUrlIds[0] -eq '') 'a red check with no run url is still reported, as an empty id'
+function New-RunJson { param($Status, $Conclusion, $Attempt, [long]$Ago) (@{ id = 5; status = $Status; conclusion = $Conclusion; run_attempt = $Attempt; updated_at = (& $stamp $Ago) } | ConvertTo-Json) }
+Assert-True (Test-MergeBatchRerunPending -RunJson (New-RunJson 'completed' 'failure' 1 20) -NowEpoch $nowA) 'a first attempt that just failed waits for its re-run'
+Assert-True (Test-MergeBatchRerunPending -RunJson (New-RunJson 'completed' 'timed_out' 1 20) -NowEpoch $nowA) 'so does one that timed out'
+Assert-True (-not (Test-MergeBatchRerunPending -RunJson (New-RunJson 'completed' 'failure' 1 301) -NowEpoch $nowA)) 'past the grace no re-run is coming -- red'
+Assert-True (Test-MergeBatchRerunPending -RunJson (New-RunJson 'in_progress' $null 2 900) -NowEpoch $nowA) 'a second attempt at work is pending, however old'
+Assert-True (Test-MergeBatchRerunPending -RunJson (New-RunJson 'queued' $null 2 0) -NowEpoch $nowA) 'and so is one still queued'
+Assert-True (-not (Test-MergeBatchRerunPending -RunJson (New-RunJson 'completed' 'failure' 2 5) -NowEpoch $nowA)) 'red twice is red at once'
+Assert-True (-not (Test-MergeBatchRerunPending -RunJson (New-RunJson 'completed' 'cancelled' 1 5) -NowEpoch $nowA)) 'a cancelled run is not re-run, so it is red'
+Assert-True (-not (Test-MergeBatchRerunPending -RunJson 'not json' -NowEpoch $nowA)) 'unreadable JSON is red'
+Assert-True (-not (Test-MergeBatchRerunPending -RunJson '' -NowEpoch $nowA)) 'and so is an empty answer'
+
+# THE IMPURE READER, with gh replaced by canned answers in a child scope.
+function Get-StateWithFakeGh {
+    param([string]$CheckJson, [string]$RunJson, [int]$RunExit = 0)
+    function Invoke-NativeCapture {
+        param($FilePath, $Arguments, [switch]$DiscardStderr)
+        if ("$($Arguments[-1])" -match '/actions/runs/') { return [pscustomobject]@{ ExitCode = $RunExit; Output = @($RunJson) } }
+        return [pscustomobject]@{ ExitCode = 0; Output = @($CheckJson) }
+    }
+    Get-MergeBatchCheckStateFor -Repo 'o/r' -Sha ('a' * 40) -RequiredNames @('lint-en-tests')
+}
+$redJson = New-RunsJson @(@{ id = 1; name = 'lint-en-tests'; status = 'completed'; conclusion = 'failure'; details_url = $runUrl; app = $gha })
+Assert-Equal 'pending' (Get-StateWithFakeGh -CheckJson $redJson -RunJson (New-RunJson 'in_progress' $null 2 0)) 'the reader calls a batch being re-run pending'
+Assert-Equal 'red' (Get-StateWithFakeGh -CheckJson $redJson -RunJson (New-RunJson 'completed' 'failure' 2 0)) 'and one red twice red'
+Assert-Equal 'red' (Get-StateWithFakeGh -CheckJson $redJson -RunJson '' -RunExit 1) 'a run that cannot be read leaves it red'
+
+Write-Host ''
 Write-Host 'Which batch tips are spent (#5040)' -ForegroundColor Cyan
 $nowE = 1800000000L
 $maxS = (Get-MergeBatchMaxAgeHours) * 3600
@@ -286,6 +349,11 @@ Assert-True ($skip -match 'Get-BatchSuiteSkip' -and $skip -match 'Test-MergeBatc
 $ci = Get-Content -LiteralPath (Join-Path $RepoRoot '.github\workflows\ci.yml') -Raw
 Assert-True ($ci -match "(?m)^\s+branches: \[main, 'merge-batch/\*\*'\]") 'ci.yml runs on a push to merge-batch/**'
 Assert-True ($ci -match "'merge-batch-lib'") 'and this suite runs on the Linux runner-path leg, where the sweep runs'
+$rerunYml = Get-Content -LiteralPath (Join-Path $RepoRoot '.github\workflows\rerun-red-batch.yml') -Raw
+Assert-True ($rerunYml -match 'run_attempt == 1' -and $rerunYml -match "startsWith\(github\.event\.workflow_run\.head_branch, 'merge-batch/'\)" -and $rerunYml -match "event == 'push'") 'rerun-red-batch.yml re-runs a pushed merge-batch/** run, once'
+Assert-True ($rerunYml -match 'gh run rerun \$env:RUN_ID --failed' -and $rerunYml -notmatch 'actions/checkout@' -and $rerunYml -notmatch 'secrets\.') 'only its failed jobs, with no checkout and no standing secret'
+$ciName = [regex]::Match($ci, '(?m)^name: (.+?)\r?$').Groups[1].Value
+Assert-True ($rerunYml -match "(?m)^    workflows: \[$([regex]::Escape($ciName))\]") 'and it listens to the workflow ci.yml names itself'
 $lib = Get-Content -LiteralPath (Join-Path $RepoRoot 'scripts\lib\merge-batch-lib.ps1') -Raw
 Assert-True (-not ($lib -cmatch '[^\x00-\x7F]')) 'merge-batch-lib.ps1 is pure ASCII'
 

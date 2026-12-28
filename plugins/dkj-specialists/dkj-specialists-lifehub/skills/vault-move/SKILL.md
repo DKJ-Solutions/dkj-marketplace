@@ -33,6 +33,15 @@ its link count, and a summary.
 existing destination (nothing is ever overwritten), a destination inside the source folder, and a file
 move whose source or destination is not a `.md` path. It deletes nothing except through the move.
 
+**Under Obsidian Sync, a move waits for every device** (#5420). Sync overwrites nothing, so a device
+that still holds the old paths writes them back on its next sync. Measured in a consumer: after a folder
+reorganisation, 15 stale copies from the old layout were back in the vault, each with a newer twin at
+the new path. So, before a rename or a folder move:
+
+1. Let Sync finish on every device. Then each other device is either off or running Obsidian.
+2. Run this script while Obsidian runs on this machine, or make the move inside Obsidian itself. Either
+   way Sync sees a move, not a delete plus a create.
+
 **Archiving is moving**, so an archive is a move to the archive folder, never a delete. A file inside
 the vault's rules folder is never a source or a destination ([`vault-schema.md`](../agenda-sync/vault-schema.md#the-rules-folder-no-writer-writes-there), #4731).
 The script's suite is `scripts/tests/vault-move.tests.ps1` in the source repo.
