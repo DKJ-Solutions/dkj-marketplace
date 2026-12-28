@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**33 / 38 minor entries** <!-- pending-tally -->
+**34 / 39 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5471-handover-link-verified · 20261228-170614Z
+
+`build-handover-page.ps1` now prints the handover link only where the port in the Admin state file answers `/whoami`
+with this checkout's root hash. Otherwise it prints the line that starts this checkout's Admin, and Admin answers an
+unknown handover name with a 404 instead of a 200 (#5471).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store owner who receives a preview handover no longer gets a link that opens another store's empty Admin page.
+Since Admin went off by default, the session now gets the line that starts Admin, and the second run's link works.
+
+**Score:** 3
+
+#### Pull Request
+
+build-handover-page: a handover link only where this checkout's Admin serves it
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5475](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5475)
+
+---
 
 ### DEPLOY: feat/5466-own-icon-per-folder · 20261228-163219Z
 
