@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**13 / 14 minor entries** <!-- pending-tally -->
+**14 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5411-update-case-variant-beside-exact · 20261228-112408Z
+
+`update-plugins` now updates a checkout's plugins under every spelling of its path the install records hold. Where a
+checkout has project records under both its exact path and a spelling that differs only in letter case, the second
+set used to stay on the old version while the run reported `0 failed`. Now it is updated from its own spelling, and
+a record still behind afterwards is a `[STUCK]` line with the repair, and counts as a failure.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A session started from the other spelling of a folder no longer quietly loads last release's plugins after
+`update-plugins -AllCheckouts` said everything moved.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins: a case-spelled record beside the exact one is updated too, and judged
+
+Plugins: dkj-repo-workflow
+
+[PR #5422](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5422)
+
+---
 
 ### DEPLOY: docs/5421-connected-mode-no-sync-log · 20261228-104219Z
 
