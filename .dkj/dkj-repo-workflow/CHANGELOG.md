@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**34 / 40 minor entries** <!-- pending-tally -->
+**35 / 41 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/asana-github-ref-parenthesized-link · 20261228-210419Z
+
+Every Asana message the BWJ workflow posts (created, waiting, closed, reopened, on hold, withdrawn, live) now
+shows the GitHub reference in parentheses, `GitHub issue (owner/repo#n) is ...`, so the reference reads apart
+from the sentence around it. It stays plain text, not a link (#5379), and a created comment in the earlier
+form is still recognised, so no task gets a second one.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A colleague reading an Asana task sees the issue reference set apart in parentheses; nothing else changes for them.
+
+**Score:** 1
+
+#### Pull Request
+
+Asana automation messages show the GitHub reference in parentheses
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5474](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5474)
+
+---
 
 ### DEPLOY: fix/5472-golive-block-no-cadence · 20261228-171004Z
 
