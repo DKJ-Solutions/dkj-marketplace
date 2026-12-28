@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**18 / 20 minor entries** <!-- pending-tally -->
+**19 / 21 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5430-sibling-folders-collapse · 20261228-131838Z
+
+Sibling folders in a vault either all expand in the file explorer or all stay collapsed, and
+`vault-check` judges such a group as a whole.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Where an endpoint folder sits beside folders that are not endpoints, your vault no longer has to collapse
+it on its own. The siblings all expand or all stay collapsed, and `vault-check` stops calling that
+missing or stale. It reports `endpoint-snippet-mixed` for a group your snippet lists only halfway. The
+folders at your vault's top level may still mix.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: sibling folders all expand or all stay collapsed
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5432](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5432)
+
+---
 
 ### DEPLOY: feat/5412-dossier-audit-structure · 20261228-130439Z
 
