@@ -93,8 +93,9 @@ the first round's, and the round needs its own go-live block before its pull req
 - **A visible result is parked for the owner's eye**, and any change to the theme's own files
   (`layout/`, `templates/`, `sections/`, `snippets/`, `assets/`, `config/`, `locales/`) counts as
   visible, whatever the card says: push the preview, hand it over the way
-  [`PREVIEW-portable.md`](../../PREVIEW-portable.md) prescribes, set `awaiting-review-dev`, open no pull
-  request.
+  [`PREVIEW-portable.md`](../../PREVIEW-portable.md) prescribes, set `awaiting-review-dev` with
+  `claim-issue <n> -Park awaiting-review-dev -Reason "<what to look at> -- <the URL>"` (label and comment in
+  one step, on this session's own claim, #5437), open no pull request.
 - **Work the gates prove ships** through `ship-pr.ps1 -Resolves <n>`. That is the
   `dkj-repo-workflow:ship-pr` skill, which is missing from a session's skill list only because a person
   types it; its page names the script.

@@ -155,6 +155,12 @@
     With an awaiting-review-* label the comment also carries a hidden "<!-- parked-tag: <tag> -->" marker,
     because the release leaves nobody holding the issue and step 6's -Verify would otherwise refuse the
     tag that built it (issue #4400).
+    WITHOUT -Tag, ONLY FOR A REVIEW (issue #5437): -Park awaiting-review-dev or awaiting-review-client on the
+    assignee claim -- the interactive route's park for a look, which no script labelled before. It claims or
+    resumes as the default route does, adds the label and posts "Parked by @<account>: waiting on <Reason>",
+    and keeps the assignee: there is no sweep race to settle and no marker, so -Verify has nothing to read and
+    github-issues-sweep-reviews' -TakeOver -Parked moves it. The same review label again posts a fresh comment
+    (a new preview); another parking label refuses. -DryRun prints both writes.
 
 .PARAMETER Reason
     With -Park: what the issue waits on, the "<what>" of the parking comment. For awaiting-pull it names
@@ -520,9 +526,14 @@ if (-not $Candidates -and -not $ReleaseAll) {
             Write-Host '        claim-issue.ps1 <n> -Tag -Park awaiting-decision-dev -Decider <login> -Reason "<login>''s choice of X"' -ForegroundColor Red
             exit 1
         }
-        if (-not $Tag -or $Verify -or $Release -or $TakeOver) {
+        # A REVIEW PARK NEEDS NO TAG (#5437): the interactive route parks its own branch for a look, and its
+        # assignee claim IS the claim there, so no sweep race is left to settle. Every other label still
+        # needs -Tag, because only a sweep parks those on a free issue.
+        $reviewPark = $Park -like 'awaiting-review-*'
+        if ((-not $Tag -and -not $reviewPark) -or $Verify -or $Release -or $TakeOver) {
             Write-Host '[ERROR] -Park needs -Tag, and cannot be combined with -Verify, -Release or -TakeOver -- nothing was read or written.' -ForegroundColor Red
             Write-Host '        It parks a free issue under a claim of this tag, so the claim''s read-back settles a race between sweeps.' -ForegroundColor Red
+            Write-Host '        Only a review park (awaiting-review-dev or awaiting-review-client) runs without -Tag, on the assignee claim (#5437).' -ForegroundColor Red
             exit 1
         }
         # ONE OF THE LABELS THE SWEEPS SKIP (Victor, #3907): an awaiting-* name outside -SkipLabel would park
@@ -624,6 +635,66 @@ function Invoke-ClaimPark {
     Write-Host "[OK] #$number parked by $($claimTag.Tag) as '$Park'$movedNote$RivalNote, and the claim released." -ForegroundColor Green
     Write-Host "     $(Format-ForConsole -Text $parkBody)"
     Write-Host '     Back to step 1: the next free number.'
+    Write-Host "     $($facts.url)"
+    exit 0
+}
+
+function Invoke-AssigneePark {
+    <#
+        The interactive route's review park (issue #5437): -Park awaiting-review-dev|-client without -Tag. Only the
+        sweep's step 5 set a review label, so a branch parked for a look from an ordinary session left its issue
+        reading as unstarted -- no label, no comment -- in -Candidates, in Admin and in the stale-issue line.
+
+        THE ASSIGNEE CLAIM STAYS. A sweep releases its claim because its marker would hold the issue against
+        every other machine; here the assignee is the builder's visible name, and the approval route moves it
+        (github-issues-sweep-reviews: -TakeOver -Parked, whose untagged path reads this label too). So there is
+        no parked-tag marker either: -Verify is a tag question, and this park holds no tag.
+
+        ONE LABEL AT A TIME (#2936): another parking label refuses with the line that lifts it. The same review
+        label again is a RE-PARK -- a new preview to look at -- so the label is left alone and a fresh comment
+        posted. Called on 'already-yours' and after a fresh claim's read-back. Never returns.
+    #>
+    param([AllowEmptyCollection()][string[]]$LabelsNow = @())
+    $already = @(Select-ParkingLabels -Labels $LabelsNow -SkipLabel $SkipLabel)
+    $other = @($already | Where-Object { [string]$_ -cne $Park })
+    if ($other.Count -gt 0) {
+        $otherText = Format-ForConsole -Text ([string]$other[0])
+        Write-Host "[REFUSED] #$number is already parked as '$otherText' -- nothing was parked; the claim stands." -ForegroundColor Red
+        Write-Host '          An issue carries one parking label at a time (#2936). Where that one is stale, lift it and' -ForegroundColor Red
+        Write-Host '          run this again:' -ForegroundColor Red
+        Write-Host "            gh issue edit $number --remove-label $otherText" -ForegroundColor Red
+        Write-Host "          $($facts.url)" -ForegroundColor Red
+        exit 1
+    }
+    $repark = $already.Count -gt 0
+    $parkBody = Format-ParkComment -Reason $Reason -Decider $Decider -ParkedBy $identity.Account
+    if ($DryRun) {
+        $labelPart = if ($repark) { "keep '$Park' and" } else { "add '$Park' and" }
+        Write-Host "[DRY RUN] would $labelPart comment on #${number}: $(Format-ForConsole -Text $parkBody) Nothing was written." -ForegroundColor Yellow
+        Write-Host "          $($facts.url)"
+        exit 0
+    }
+    if (-not $repark) {
+        $labelEdit = Invoke-NativeCapture -FilePath 'gh' -Arguments (@('issue', 'edit', $number) + $repoArgs + @('--add-label', $Park)) -Utf8 `
+                                          -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+        if (-not $labelEdit -or -not (Test-NativeExitMeasured -Capture $labelEdit) -or $labelEdit.ExitCode -ne 0) {
+            Write-Host "[ERROR] the label '$Park' did not land on #$number, so it is NOT parked; the claim stands." -ForegroundColor Red
+            foreach ($line in @($labelEdit.Output)) { Write-Host "        $(Format-ForConsole -Text ([string]$line))" -ForegroundColor Red }
+            Write-Host '        If the tracker lacks the label, adopt-triage-labels prints the line that creates it.' -ForegroundColor Red
+            exit 1
+        }
+    }
+    $parkNote = Invoke-NativeCapture -FilePath 'gh' -Arguments (@('issue', 'comment', $number) + $repoArgs + @('--body', $parkBody)) -Utf8 `
+                                     -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+    if (-not $parkNote -or -not (Test-NativeExitMeasured -Capture $parkNote) -or $parkNote.ExitCode -ne 0) {
+        Write-Host "[WARNING] #$number is parked as '$Park', but its comment did not land. Say what to look at by hand:" -ForegroundColor Yellow
+        Write-Host "            gh issue comment $number --body '$(Format-ForConsole -Text ($parkBody -replace "'", "''"))'" -ForegroundColor Yellow
+        exit 1
+    }
+    $reparkNote = if ($repark) { ' (it already carried the label; a fresh comment says what to look at now)' } else { '' }
+    Write-Host "[OK] #$number parked as '$Park' by '$($identity.Account)'$reparkNote -- the claim stays yours." -ForegroundColor Green
+    Write-Host "     $(Format-ForConsole -Text $parkBody)"
+    Write-Host '     The branch waits for the look: keep it checked out, and ship it once the approval is given.'
     Write-Host "     $($facts.url)"
     exit 0
 }
@@ -1611,11 +1682,14 @@ if ($Tag) {
                 Write-Host "          $($facts.url)" -ForegroundColor Red
                 exit 1
             }
-            { $_ -in @('take-untagged', 'take-untagged-owner') } {
+            { $_ -in @('take-untagged', 'take-untagged-owner', 'take-untagged-parked') } {
                 $branchText = Format-ForConsole -Text $take.Branch
                 $ownerTake = $take.Code -eq 'take-untagged-owner'
+                $parkedTake = $take.Code -eq 'take-untagged-parked'
                 if ($DryRun) {
-                    $dryWord = if ($ownerTake) { " on the owner's word ($(Format-ForConsole -Text $OwnerWord.Trim()); foreign: $(Format-ForConsole -Text (@($take.Foreign) -join ', ')))" } else { '' }
+                    $dryWord = if ($ownerTake) { " on the owner's word ($(Format-ForConsole -Text $OwnerWord.Trim()); foreign: $(Format-ForConsole -Text (@($take.Foreign) -join ', ')))" }
+                               elseif ($parkedTake) { " parked for review (built by $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')))" }
+                               else { '' }
                     Write-Host "[DRY RUN] would resume #$number on $branchText (untagged; commits by $(Format-ForConsole -Text (@($take.Authors) -join ', ')))$dryWord under $($claimTag.Tag). Nothing was written." -ForegroundColor Yellow
                     exit 0
                 }
@@ -1635,6 +1709,10 @@ if ($Tag) {
                             Write-Host "  [pull request lookup skipped] the answer about open pull requests on $branchText could not be parsed; treated as none." -ForegroundColor DarkGray
                         }
                     }
+                } elseif ($parkedTake) {
+                    # #3846's reasoning without a marker (#5437): an interactive review park keeps no tag, and its
+                    # builder handed the branch to the owner's look, so nobody is mid-flight on it.
+                    Write-Host "  [take-over] parked for review: $branchText carries no marker and was built by $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')); it moves for the owner's approval (#3846, #5437). Claiming under $($claimTag.Tag)." -ForegroundColor Yellow
                 } else {
                     Write-Host "  [take-over] $branchText carries no marker and every commit on it is yours; claiming under $($claimTag.Tag)." -ForegroundColor Yellow
                 }
@@ -2195,7 +2273,10 @@ switch ($verdict.Code) {
         # A PARK OF AN ISSUE THIS TAG ALREADY HOLDS IS THE COMMON CASE, not a resume (Victor, #3907): a sweep
         # claims at step 2, reads the issue, and finds it waits. Without this it printed "nothing to write",
         # exited 0, and left the claim standing with no label.
-        if ($Park) { Invoke-ClaimPark -LabelsNow @(Get-IssueLabelNames -Issue $facts) }
+        if ($Park -and $Tag) { Invoke-ClaimPark -LabelsNow @(Get-IssueLabelNames -Issue $facts) }
+        # THE INTERACTIVE REVIEW PARK'S COMMON CASE (#5437): the session claimed the issue at pickup, built it,
+        # and now parks it for the look.
+        if ($Park) { Invoke-AssigneePark -LabelsNow @(Get-IssueLabelNames -Issue $facts) }
         # WHOSE IT IS DEPENDS ON WHICH CLAIM WAS MADE, and naming the wrong one here is how a sweep's
         # resume goes to another session's branch: 'yours' under -Tag means this machine AND this
         # account, where the assignee alone means the account on any machine.
@@ -2263,6 +2344,7 @@ if ($DryRun) {
     } else {
         Write-Host "[DRY RUN] would claim #$number for $who. Nothing was written." -ForegroundColor Yellow
     }
+    if ($Park -and -not $Tag) { Invoke-AssigneePark -LabelsNow @(Get-IssueLabelNames -Issue $facts) }
     Write-Host "          $($facts.url)"
     exit 0
 }
@@ -2629,6 +2711,11 @@ if ($takeoverPrevious.Count -gt 0) {
 # AND THE PARKING LABEL IS A THIRD (#2518), so the headline is composed in the lib from the three flags
 # rather than by an if-chain here that would need a branch per combination -- and the lib is the half a
 # suite can hold behaviourally.
+# A FRESH CLAIM THAT PARKS AT ONCE (#5437): the claim has landed above, so the review park runs on it now.
+if ($Park -and -not $Tag) {
+    Write-Host "  claimed #$number for '$($identity.Account)'$confirmed; parking it for review." -ForegroundColor DarkGray
+    Invoke-AssigneePark -LabelsNow @(Get-IssueLabelNames -Issue $facts)
+}
 $opening = Format-ClaimOpening -ForeignParked:$foreignParked -PrerequisiteFound:$prerequisiteFound -Parked:$parked
 Write-Host "[OK] #$number claimed for '$($identity.Account)'$confirmed$opening" -ForegroundColor Green
 Write-Host "     $title"

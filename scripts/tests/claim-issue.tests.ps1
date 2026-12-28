@@ -2121,7 +2121,7 @@ $parkAt = $body.IndexOf('# -Park: THE WINNER LABELS')
 $raceAt = $body.IndexOf('$race = Resolve-ClaimRace')
 Assert-True ($parkAt -gt $raceAt -and $raceAt -gt 0) 'the winner parks only after the read-back named it'
 Assert-True ($body -match '''--json'', ''comments,labels''') 'and the read-back reads the labels, so a park that landed meanwhile is seen (Victor)'
-Assert-True ($body -match "'already-yours' \{\s+(#[^\n]*\n\s+)+if \(\`$Park\) \{ Invoke-ClaimPark") 'a park of an issue this tag already holds parks it, not "nothing to write" (Victor)'
+Assert-True ($body -match "'already-yours' \{\s+(#[^\n]*\n\s+)+if \(\`$Park -and \`$Tag\) \{ Invoke-ClaimPark") 'a park of an issue this tag already holds parks it, not "nothing to write" (Victor)'
 $fn = if ($body -match '(?s)function Invoke-ClaimPark \{(.*?)\n\}\n') { $Matches[1] } else { '' }
 Assert-True ($fn -ne '') 'the park writes live in one function'
 $exits = [regex]::Matches($fn, '(?m)^\s*exit 1\s*$').Count
@@ -2137,6 +2137,52 @@ $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -Pa
 Assert-True ($LASTEXITCODE -eq 1 -and $out -match 'the sweeps skip') 'run: so does an awaiting-* label the sweeps do not skip'
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -Park awaiting-decision-dev 2>&1 | Out-String
 Assert-True ($LASTEXITCODE -eq 1 -and $out -match 'takes an awaiting-\* label') 'run: and a park without a reason'
+
+Write-Host ''
+# --- the interactive route parks for review on its assignee claim (#5437) ---
+Assert-True ((Format-ParkComment -Reason 'the preview at https://x.example/p' -ParkedBy 'maikel-bwj') -ceq 'Parked by @maikel-bwj: waiting on the preview at https://x.example/p.') 'an interactive park names the account that parked it'
+Assert-True ((Format-ParkComment -Reason 'X' -ParkedBy '@maikel-bwj') -ceq (Format-ParkComment -Reason 'X' -ParkedBy 'maikel-bwj')) 'with or without its @'
+Assert-True ((Format-ParkComment -Reason 'X' -ParkedBy '  ') -ceq (Format-ParkComment -Reason 'X')) 'no account leaves the sweep wording'
+Assert-True ((Format-ParkComment -Reason 'X' -Decider 'a-dev' -ParkedBy 'b-dev') -ceq 'Parked by @b-dev: waiting on X. Decider: @a-dev.') 'the decider sentence follows the interactive clause too'
+$byRefs = Get-ParkingWaitReferences -Comments @([pscustomobject]@{ body = (Format-ParkComment -Reason '#12''s pull request' -ParkedBy 'b-dev') })
+Assert-True (@($byRefs.Issues).Count -eq 1) 'the waiting-on clause reads the same under the interactive lead'
+$out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -Verify -Park awaiting-review-dev -Reason 'x' 2>&1 | Out-String
+Assert-True ($LASTEXITCODE -eq 1 -and $out -match '-Park needs -Tag' -and $out -match 'Only a review park') 'run: a review park beside -Verify still refuses, and the refusal names the tag-free review route'
+$out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Park awaiting-review-dev -Reason 'x' -ApprovedBy 'm, today' 2>&1 | Out-String
+Assert-True ($LASTEXITCODE -eq 1 -and $out -match '-ApprovedBy only belongs to the default') 'run: a review park is not an approved takeover'
+Assert-True ($body -match "\`$reviewPark = \`$Park -like 'awaiting-review-\*'" -and $body -match '\(-not \$Tag -and -not \$reviewPark\)') 'only a review label parks without -Tag'
+$afn = if ($body -match '(?s)function Invoke-AssigneePark \{(.*?)\n\}\n') { $Matches[1] } else { '' }
+Assert-True ($afn -ne '') 'the interactive park writes live in one function'
+Assert-True ($afn -notmatch '-Release' -and $afn -notmatch 'Remove-ClaimMarker' -and $afn -notmatch 'remove-assignee') 'it keeps the assignee claim: nothing is released'
+Assert-True ($afn -match 'Format-ParkComment -Reason \$Reason -Decider \$Decider -ParkedBy \$identity\.Account') 'it names the claiming account in the comment'
+$refuseAt = $afn.IndexOf('[REFUSED]'); $firstWrite = $afn.IndexOf('Invoke-NativeCapture')
+Assert-True ($refuseAt -gt 0 -and $firstWrite -gt $refuseAt) 'another parking label refuses before anything is written'
+$dryAt = $afn.IndexOf('if ($DryRun)')
+Assert-True ($dryAt -gt 0 -and $dryAt -lt $firstWrite) 'and -DryRun prints before anything is written'
+Assert-True ($afn -match 'if \(-not \$repark\) \{\s+\$labelEdit') 'a re-park leaves the label and posts a fresh comment'
+Assert-True ($body -match "'already-yours' \{(?s:.*?)if \(\`$Park\) \{ Invoke-AssigneePark") 'an issue already yours parks on its assignee claim'
+$readBackAt = $body.IndexOf('$landed = $readOk -and')
+$freshParkAt = $body.IndexOf("if (`$Park -and -not `$Tag) {`n    Write-Host `"  claimed")
+Assert-True ($freshParkAt -gt $readBackAt -and $readBackAt -gt 0) 'a fresh claim parks only after its read-back'
+Assert-True ($body.IndexOf('if ($Park -and -not $Tag) { Invoke-AssigneePark') -gt $body.IndexOf('# --- CLAIM IT ---')) 'and -DryRun on a fresh claim prints the park too'
+
+# ...and the reviews sweep can move it: an untagged branch built by a co-owner, parked for review (#5437)
+function Get-ReviewTakeVerdict { param([hashtable]$Over = @{}) $a = @{ Tag = 'DAVE/davekokbwj'; State = 'OPEN'; Records = @(); Branches = @('fix/5437-x'); SelfNames = @('DaveKJohn'); BranchAuthors = @('maikel-bwj'); Parked = $true; Labels = @('feature', 'awaiting-review-dev') }; foreach ($k in $Over.Keys) { $a[$k] = $Over[$k] }; Get-TakeOverVerdict @a }
+$v = Get-ReviewTakeVerdict
+Assert-True ($v.Code -eq 'take-untagged-parked' -and @($v.Colleagues) -contains 'maikel-bwj' -and $v.Branch -eq 'fix/5437-x') 'review: a co-owner''s untagged branch parked for review is taken, its builder named'
+$v = Get-ReviewTakeVerdict @{ Parked = $false }
+Assert-True ($v.Code -eq 'foreign-author' -and @($v.Colleagues).Count -eq 0) 'review: without -Parked it still refuses'
+$v = Get-ReviewTakeVerdict @{ Labels = @('feature') }
+Assert-True ($v.Code -eq 'foreign-author') 'review: without the label the request alone is not evidence of the park'
+$v = Get-ReviewTakeVerdict @{ Labels = @('awaiting-review-client') }
+Assert-True ($v.Code -eq 'foreign-author') 'review: the client''s look is not the owner''s to give'
+$v = Get-ReviewTakeVerdict @{ BranchAuthors = @() }
+Assert-True ($v.Code -eq 'unknown-author') 'review: unread authors still refuse'
+$v = Get-ReviewTakeVerdict @{ SelfNames = @('maikel-bwj') }
+Assert-True ($v.Code -eq 'take-untagged' -and @($v.Colleagues).Count -eq 0) 'review: an own branch stays the ordinary untagged take'
+$v = Get-ReviewTakeVerdict @{ OwnerWord = 'DaveKJohn, today' }
+Assert-True ($v.Code -eq 'take-untagged-owner') 'review: an owner''s word keeps its own code'
+Assert-True ($body -match "'take-untagged-parked'\) \} \{")'the script resumes the review take like the other untagged ones'
 
 Write-Host ''
 # --- an extension that closes an act-only issue refuses its park (#4340) ---

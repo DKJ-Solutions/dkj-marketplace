@@ -2576,7 +2576,7 @@ function Get-TakeOverVerdict {
             marker and a closed issue refuse exactly as without it.
 
         .PARAMETER Labels
-            The issue's label names. Read only under -Parked.
+            The issue's label names. Read only under -Parked, on the held path and (#5437) the untagged one.
 
         .PARAMETER ReviewLabel
             The label that proves the park. Default 'awaiting-review-dev'; never the client's label,
@@ -2586,9 +2586,11 @@ function Get-TakeOverVerdict {
             Code     -- Get-TagClaimVerdict's code for anything not 'held' or untagged-with-a-branch;
                         otherwise 'foreign-account' | 'not-parked' | 'no-branch' | 'ambiguous-branch' |
                         'take' for a held issue, and 'ambiguous-branch' | 'unknown-author' |
-                        'foreign-author' | 'take-untagged' | 'take-untagged-owner' (#5161) for an untagged one.
+                        'foreign-author' | 'take-untagged' | 'take-untagged-owner' (#5161) |
+                        'take-untagged-parked' (#5437, -Parked with the label) for an untagged one.
             Colleagues -- on a -Parked 'take' (or its branch refusals), the other accounts' tags it
-                        takes over from. Always an array; empty on every other path.
+                        takes over from; on 'take-untagged-parked', the foreign branch authors.
+                        Always an array; empty on every other path.
             Holders  -- the tags that are not this one. Always an array.
             Branch   -- the one branch to resume, on 'take' / 'take-untagged' / 'take-untagged-owner'. '' otherwise.
             Branches -- every branch that matched. Always an array.
@@ -2657,8 +2659,15 @@ function Get-TakeOverVerdict {
                 $foreignSeen[$e.Name.ToLowerInvariant()] = $true; $e.Name
             }
         })
+        # AN UNTAGGED REVIEW PARK IS #3846's CASE WITHOUT A MARKER (#5437). The interactive park keeps the
+        # builder's assignee claim and writes no tag marker, so a co-owner's branch reaches this path rather
+        # than the 'held' one below. The same two conditions move it: asked for (-Parked) and the label on
+        # the issue -- the request alone is not evidence of the park.
+        $parkedForReview = $Parked -and (@(@($Labels) | Where-Object { $_ -and (([string]$_).Trim() -ieq $ReviewLabel) }).Count -gt 0)
+        if ($result.Foreign.Count -gt 0 -and $parkedForReview -and -not $OwnerWord.Trim()) { $result.Colleagues = @($result.Foreign) }
         $result.Code = if ($result.Foreign.Count -eq 0) { 'take-untagged' }
                        elseif ($OwnerWord.Trim()) { 'take-untagged-owner' }
+                       elseif ($parkedForReview) { 'take-untagged-parked' }
                        else { 'foreign-author' }
         return $result
     }
@@ -3631,7 +3640,8 @@ function Test-ParkClosedByExtension {
 function Format-ParkComment {
     <#
         .SYNOPSIS
-            The one comment a -Park run posts (issue #3907): "Parked by a sweep: waiting on <reason>".
+            The one comment a -Park run posts (issue #3907): "Parked by a sweep: waiting on <reason>", or, for the
+            interactive review park, "Parked by @<login>: waiting on <reason>" (-ParkedBy, #5437).
 
         .DESCRIPTION
             The "waiting on" clause is what -Candidates' stale-park reading parses (#3136, #3572), so the
@@ -3649,13 +3659,19 @@ function Format-ParkComment {
     param(
         [Parameter(Mandatory = $true)][string]$Reason,
         [AllowNull()][AllowEmptyString()][string]$Decider = '',
-        [AllowNull()][AllowEmptyString()][string]$ParkedTag = ''
+        [AllowNull()][AllowEmptyString()][string]$ParkedTag = '',
+        # WHO PARKED IT (#5437). A sweep's park says "Parked by a sweep"; the interactive review park names the
+        # account that built the branch, "Parked by @<login>". Only the words before the colon change, so the
+        # "waiting on" clause every reader parses is the same on both routes.
+        [AllowNull()][AllowEmptyString()][string]$ParkedBy = ''
     )
     # ONE LINE (Sebastian, #3907): a reason pasted with line breaks would post a comment of several paragraphs.
     $r = ($Reason -replace '\s+', ' ').Trim()
     $r = $r -replace '^(?i:waiting on)\s+', ''
     if ($r -notmatch '[.!?]\z') { $r += '.' }
-    $body = 'Parked by a sweep: waiting on ' + $r
+    $by = ([string]$ParkedBy).Trim() -replace '^@', ''
+    $lead = if ($by) { "Parked by @${by}" } else { 'Parked by a sweep' }
+    $body = $lead + ': waiting on ' + $r
     $d = ([string]$Decider).Trim() -replace '^@', ''
     if ($d) { $body += " Decider: @$d." }
     # A REVIEW PARK RECORDS WHO BUILT IT (#4400). -Park releases the claim marker, so hours later the approval's

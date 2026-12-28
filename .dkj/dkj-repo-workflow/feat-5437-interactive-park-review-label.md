@@ -20,19 +20,39 @@
 
 ### PLAN
 
+Home chosen: a tag-free `claim-issue <n> -Park awaiting-review-dev|awaiting-review-client -Reason ...` on the
+assignee claim, the first option the #5437 parking comment named. It keeps the assignee (no sweep race, no
+marker), so `-Verify` stays a tag question; the reviews sweep's `-TakeOver -Parked` is widened to the untagged,
+co-owner-written branch this park leaves, or that sweep would refuse it as `foreign-author`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `claim-issue-lib.ps1`: `Format-ParkComment -ParkedBy` ("Parked by @<login>: waiting on ..."); `Get-TakeOverVerdict` returns `take-untagged-parked` for an untagged foreign-authored branch under `-Parked` with `awaiting-review-dev`
+- [x] `claim-issue.ps1`: review labels park without `-Tag` through `Invoke-AssigneePark` (on `already-yours`, after a fresh claim's read-back, and under `-DryRun`); the new take-over code resumes like the other untagged ones; help text
+- [x] Plugin mirrors of both files kept byte-identical
+- [x] Docs: claim-issue skill page, park skill page, reviews sweep, `PREVIEW-portable.md` step 2, the Asana in-progress sweep, `CONTRIBUTING-portable.md`'s review-label rule
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: 878 passed, 0 failed (new asserts for the comment lead, the tag-free refusal shape, the park function's write order and no-release, both call sites, and seven take-over verdict cases)
+- [x] Live dry run on #5437: `-Park awaiting-review-dev -Reason ... -DryRun` printed the label and comment it would write, and wrote nothing
+
 ### DEPLOY: feat/5437-interactive-park-review-label
 
-**Score:**
+An ordinary session can now park its own branch for a look the way a sweep does:
+`claim-issue <n> -Park awaiting-review-dev -Reason "<what to look at> -- <the URL>"`, without `-Tag`, adds the
+review label and a dated `Parked by @<account>: waiting on ...` comment on the session's own assignee claim. Before
+this only a sweep's step 5 set a review label, so a finished branch with a preview read on the tracker as one still
+being built. `-TakeOver -Parked`, the reviews sweep's step, now also moves such an untagged branch when a co-owner
+wrote it and the label stands. The preview handover, the park page and the Asana in-progress sweep name the step.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A developer who parks work for the owner's look outside a sweep gets one command that makes the issue read as waiting in every list, and the owner's approval sweep can ship it whoever built it.
+
+**Score:** 3
 
 #### Pull Request
 
