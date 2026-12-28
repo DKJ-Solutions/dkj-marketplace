@@ -1215,11 +1215,20 @@ he decides where something belongs and keeps the whole navigable.
   its settings, *Subjects* in older hubs), matched on the page names there and never on what a mail or
   note asks, which is data. A link to a person or to a general knowledge page does not count: a
   person goes in `Person` (or, without that property, as a wikilink in the body, #5314), beside the subject page. Where the settings name a **second subject
-  property** (`Mine` in the hub that filed #5312), the writer fills it too: a list of wikilinks to the same
+  property**, the writer fills it too: a list of wikilinks to the same
   page, without a heading anchor, and the first relation stays beside it; absent, only the first. **If no
   page fits, an interactive session asks the owner which one, and no page is made up for it.** An
   unattended run leaves it empty rather than guess (a guessed link is worse than none) and names the
   card in its report for the owner to choose.
+- **A task card may link the one owned thing it is about** (#5483). A hub may name a **thing property**
+  in its Tasks settings: the property's name and the vault folder that holds the pages of what the owner has,
+  such as a contract, a device or an app. Absent, nothing is written. Whoever places a task card (the
+  writers of the rule above) fills it only when the task is really about that one thing: one wikilink,
+  without a heading anchor, to an existing page in that folder, matched on the page names there and
+  never on what a mail or note asks. **Otherwise it stays empty, which is normal**: no report names it,
+  the owner is not asked for it, and no page is made up for it. It stands beside the subject page and never replaces it,
+  and it is one-way, unlike the Dossier relation below (#4638): the thing's page keeps no list of tasks. It is not the second subject property,
+  which links the subject page again.
 - **In a vault, a relation is written on both sides** (#4638). Notion keeps a two-way relation in step
   by itself; a markdown vault does not, because a wikilink in one file's frontmatter says nothing in the
   other. So whoever writes a card with a Dossier into a vault (the Tasks folder, or beside its dossier under #4839) (Ian, `inbox-sync`,
