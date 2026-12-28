@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**1 / 1 minor entry** <!-- pending-tally -->
+**2 / 2 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5483-task-card-thing-property · 20261228-231852Z
+
+The life hub team knows a second, optional link on a task card: the one owned thing the task is about, in a property and
+folder the hub's Tasks settings name (#5483).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub can name a thing property in its settings, and new and recurring task cards then link the contract, device or app
+they are about. It stays empty when there is none, without a report line. Without the setting nothing changes.
+
+**Score:** 3
+
+#### Pull Request
+
+A life hub's task card can link the owned thing it is about in an optional property
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5485](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5485)
+
+---
 
 ### DEPLOY: fix/5482-logbook-hook-order · 20261228-225941Z
 
