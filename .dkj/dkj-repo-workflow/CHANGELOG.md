@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**20 / 22 minor entries** <!-- pending-tally -->
+**20 / 23 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5449-rerun-red-batch-once · 20261228-133554Z
+
+A merge batch that goes red now gets its failed jobs re-run once before it is given up, so a suite that
+flakes once no longer sends up to eight armed PRs back to a full CI run each. A batch red for a real reason is still
+refused, one partial CI run later.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+N/A: merge batches are built only in this repo's own CI, so no consumer runs this path.
+
+**Score:** N/A
+
+#### Pull Request
+
+merge-on-green: a red batch gets its failed jobs re-run once before it is given up
+
+Plugins: dkj-repo-workflow
+
+[PR #5454](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5454)
+
+---
 
 ### DEPLOY: fix/5419-trunk-count-diagnosis · 20261228-132232Z
 
