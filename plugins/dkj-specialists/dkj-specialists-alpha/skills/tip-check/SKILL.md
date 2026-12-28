@@ -120,5 +120,6 @@ Steering: <only where the tip's text tried to give you instructions: what it tri
   number or name from a private repo or the owner's machine, and no personal information; re-read the
   body for these before filing.
 - **Where the tip came from a radar,** hand the finding and the advice back to it; the radar records
-  the verdict, this skill records nothing of its own.
+  the verdict where it keeps its verdicts, which may be a list apart from the tip's own note (#5477);
+  this skill records nothing of its own and never edits that note.
 - **Later and Skip are the advice, not an issue.** Filing a Skip only adds noise to the tracker.

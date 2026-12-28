@@ -1230,7 +1230,8 @@ he decides where something belongs and keeps the whole navigable.
   a mail, a calendar event or a web post, so whoever writes a vault file from one (`inbox-sync`,
   `task-phases`, `close-tasks`, `agenda-sync`, `agenda`, `inbox-sweep`, `ai-radar`, #4639; `someday-round`, #4781) holds
   three lines. **The file name** is built from letters, digits, spaces, `-` and `_` only, at most
-  80 characters, with no leading dot. A new file whose name already exists is not written; the report
+  80 characters, with no leading dot. A fixed part the folder's schema file writes into a name, such as a
+  date in parentheses, is kept (#5477); nothing from foreign text is. A new file whose name already exists is not written; the report
   names it. **A subfolder name** from a grouping (*A store may declare a grouping*, #4670) is built
   under that same rule, so it holds no `..` and no path separator. **The target** is a file directly
   inside the folder the settings name for that database (Tasks, Dossiers, the Agenda, a dossier's

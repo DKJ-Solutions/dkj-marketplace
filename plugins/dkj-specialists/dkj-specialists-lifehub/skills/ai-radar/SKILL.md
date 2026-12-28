@@ -31,6 +31,9 @@ first, then Notion) and read it before anything else. It names:
   grouping subfolder where the settings name one: *A store may declare a grouping*, Ian's manual, #4670, #4753);
 - per topic, whether it is a **page** (items as sections on it, the default) or a **folder** with one
   note per item (vault only, #5458; *A topic that is a folder*, below);
+- whether the **verdict lives apart from the item**, in a list note of its own (vault only, #5477). Where
+  the settings declare that, read [`verdict-apart.md`](verdict-apart.md) before writing anything; it wins
+  over this page on what goes in an item, what a duplicate does and where a verdict is recorded;
 - the **repo** to compare a shared prompt with (the owner's plugin marketplace), local path or GitHub;
 - the **language** items are written in.
 
@@ -127,7 +130,8 @@ hand it the items still awaiting a verdict, and record the finding and advice it
   [`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md#tension-a-content-edit-raises-it-the-levels-stay-even)'s
   raise, apply its `set:` lines and ask the owner for any colour it names (#5352).
 - **The vault lives outside git**: nothing from the dossier is copied into a repo file, a GitHub issue
-  or a pull request. Besides the dossier, the one other write is a finding filed in the hub's Issues
+  or a pull request. Besides the dossier (and what
+  [`verdict-apart.md`](verdict-apart.md) names), the one other write is a finding filed in the hub's Issues
   store (never git, never a delete).
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
   too** (a source that cannot be read, a dead link, a missing settings page):
