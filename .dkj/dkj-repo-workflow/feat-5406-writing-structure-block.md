@@ -20,19 +20,38 @@
 
 ### PLAN
 
+Issue #5406 (inbound, from a consumer hub's owner): no manual says how to judge whether a piece's structure is good.
+One shared source for the four specialists who write or review longer text, as a shared agent-def block. The
+report-only structure check it also proposed for `dossier-audit` is script work, split off as #5412.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `specialist-shared/writing-structure.md`: six questions, a per-form table, and the scope (informative forms only, a manual's fixed part order holds, a reviewer reports rather than rewrites).
+- [x] Sentinels in the subagent defs of Ian (04-03), Auden (06-30), Edith (06-17) and Tessa (06-16), filled by `build-agent-defs.ps1`.
+- [x] The README's list of shared blocks names the new one, twenty-two in all.
 
 ### TEST
 
+- [x] `build-agent-defs.ps1 -Check`: all shared blocks in sync with the source.
+- [x] The block is 1,290 bytes, and it loads only when one of the four specialists runs, never on the always-on path.
+- [x] A search of the plugins for existing structure principles (inverted pyramid, Minto, MECE, Diataxis, Strunk) finds none, so nothing is duplicated.
+
 ### DEPLOY: feat/5406-writing-structure-block
 
-**Score:**
+Ian, Auden, Edith and Tessa now share one set of six questions for judging a longer text's structure, asked before
+writing and again after extending it: who reads it, what comes first, one question and one kind of text per chapter,
+chapters that belong at the same level, statements still true and stated once, and what can go. A small table gives
+the answers per form (encyclopedic page, biography chapter, page about one thing, report). Fiction and lyrics fall
+outside it.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A note can meet every rule on its parts and still read as a mess. These specialists now check the structure itself,
+and the copy editor reports a failed question as a finding.
+
+**Score:** 2
 
 #### Pull Request
 
