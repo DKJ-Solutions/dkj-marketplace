@@ -31,7 +31,7 @@ that record, and the #5095 second look asks the case-insensitive resolver, which
 - [x] A variant look after the loop re-reads the install administration; a variant record still behind the clone is a `[STUCK]` line with #5267's repair, and fails the run.
 - [x] `-DryRun` prints each variant call as a pasteable `Set-Location` / update / `Set-Location` back triple.
 - [x] Both copies of `update-plugins.ps1` byte-identical.
-- [x] The new call site audited and the bounded `Invoke-NativeCapture` count in `native-capture.tests.ps1` moved 155 -> 156 with its audit line (the first gate run caught it).
+- [x] The new call site audited and the bounded `Invoke-NativeCapture` count in `native-capture.tests.ps1` moved 155 -> 156 with its audit line (the first gate run caught it), then 156 -> 157 when #5427 landed its own site on the trunk first.
 
 ### TEST
 
