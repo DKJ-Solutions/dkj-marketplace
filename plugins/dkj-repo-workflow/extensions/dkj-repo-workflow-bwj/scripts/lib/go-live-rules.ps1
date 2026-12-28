@@ -422,6 +422,29 @@ function Format-GoLiveResumeLine {
     return ($parts -join ' ')
 }
 
+function Get-GoLiveCutPlace {
+    <#
+        Where steps 7-9 (cut, notify, sweep) run (#5426). cut-release refuses off the trunk, and the checkout's
+        HEAD can have moved since go-live started: a second session on a release day switched it to a feature
+        branch while the irreversible half was done, and the store sat live but uncut. So: on the trunk, the
+        steps run 'here' (in place); on any other branch, or a detached HEAD, they run in a temporary
+        'worktree' on the trunk and the checkout is left alone. -Head is the checkout's current branch
+        ('git symbolic-ref --short -q HEAD', empty when detached). The comparison is case-sensitive: branch
+        names are, and cut-release's own check is. Message is empty for 'here'.
+    #>
+    param(
+        [AllowEmptyString()][AllowNull()][string]$Head = '',
+        [Parameter(Mandatory)][string]$Trunk
+    )
+    $h = ([string]$Head).Trim()
+    if ($h -ceq $Trunk) { return [pscustomobject]@{ Mode = 'here'; Message = '' } }
+    $on = if ($h) { "'$h'" } else { 'a detached HEAD' }
+    return [pscustomobject]@{
+        Mode    = 'worktree'
+        Message = "the checkout is on $on, not '$Trunk', so steps 7-9 (cut, notify, sweep) run in a temporary worktree on '$Trunk' and the checkout is left alone."
+    }
+}
+
 function Get-GoLiveAppInstallState {
     <#
         Is the app's npm install in place before the app deploy runs (#5343)? A store whose app sits under
