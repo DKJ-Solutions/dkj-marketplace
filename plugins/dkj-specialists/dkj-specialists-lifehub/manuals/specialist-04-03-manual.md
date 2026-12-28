@@ -313,14 +313,15 @@ he decides where something belongs and keeps the whole navigable.
     the move, its location property (`Location`) the Logbook subfolder's value (#4990), or the folder property's link where the schema declares one (#5317), with its other fields kept and its `Dossier` moved into `About` (#4986, *Every
     Update names its subject in `About`*) and no line written on the story
     (this replaces the dossier line of *Milestones, task cards and Updates form one loop*). **A file in
-    the Tasks folder without the done-property is not a card** (calendar rows copied as tasks live
-    there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
+    the Tasks folder without the done-property (or the status property where the hub names one, #5410)
+    is not a card** (calendar rows copied as tasks live there), so a phase run never gives it a phase. **Nothing is moved on a recurrence, a lapse or a
     phase change**: a phase run changes properties only. Each skill says what it does under the shape,
     and `someday-round` moves nothing until the settings name a close folder.
   - **Under the flat shape a hub may let a finished card stay** (#5309). A hub declares it with the
     optional setting `finished card: stays`; **absent, the finished task becomes a log note as above**.
     A task card then works like an issue in the hub's Issues store: **open or closed, and it stays where
-    it is** in the Tasks folder. **Closed means the completion date is filled**: with the done box on it
+    it is** in the Tasks folder. **Closed means the completion date is filled** (under a status property,
+    the status alone, below): with the done box on it
     was done, with the done box off it was closed without being done (`someday-round`, with a closing
     line in the body). Every skill reads *done box off, completion date filled* as closed, never as
     open. **The closing log is a separate note**, an action Update titled *Task closed: \<card title\>* in the hub's own language
@@ -331,6 +332,22 @@ he decides where something belongs and keeps the whole navigable.
     session closes an issue, but no skill or session sets a task's done box, not even when the work looks
     finished. It reports that the card can be ticked, and the skills process a card only after the owner
     has ticked it.
+  - **A card may carry one status property in place of its done box** (#5410). The Tasks settings may
+    name a **status property** with its **open**, **done** and **not-planned** values (`Open`, `Done`,
+    `Not planned` in a hub whose Issues store uses those), so one property says both that a card was
+    closed and how. A hub names the status property or the done checkbox, never both; **absent, the done
+    checkbox stays the default** and every rule reads as written. Where it is named, every rule that reads
+    the done box reads the status instead: *done box on* is the done value, *done box off* the open value,
+    and *closed without being done* the not-planned value. **A card is open or closed by its status
+    alone, never by its completion date**: the done and not-planned values are closed, the open value is
+    open, and a value the settings map to neither is open and named once in the report. A card is
+    recognised by the status property wherever a rule recognises it by its done-checkbox property. **Only
+    the owner sets the done value**, as only the owner ticks the done box. Under `finished card: stays`,
+    `close-tasks` fills the completion date and writes the closing log for **both** closed values and
+    never sets the status; `someday-round` sets the not-planned value on the owner's word, the one status
+    write a skill makes; and a recurring card gets its next copy (`task-phases`) only at the done value, the
+    copy starting at the open value. Each skill names its own reading where it lists its settings, and
+    `close-tasks`, `someday-round` and `task-phases` also where they read a closed card.
   - **A quest is the state of its subject page, never a note of its own** (#5257, the owner's decision
     of 2026-12-17, replacing the quest note of #4958, #5057 and #5204). Measured in a consumer hub: 63
     of 75 quest notes belonged to exactly one subject page, 68 had no text of their own and 26 had no
@@ -1671,6 +1688,15 @@ he decides where something belongs and keeps the whole navigable.
   encyclopedia test the subjects carried until #5254 (#5020, #5031, #5235), kept for the library, minus notability. Why:
   without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
   into the library, and nothing said they did not belong.
+- **Sibling folders either all have an icon or none have one** (#5428). Within one folder there is no
+  mix. Whoever adds a folder beside its siblings (Ian, a [`vault-move`](../skills/vault-move/SKILL.md)
+  that creates its destination, a writer that makes a grouping folder) matches it to them. When one
+  sibling gets an icon, they all get one, and when one loses it, they all lose it. **The vault root is
+  the exception**: its own folders may mix, as in the sibling rule for expanding (#5430). In an Obsidian vault
+  the icons come from the *Iconize* plugin, whose settings file is
+  `.obsidian/plugins/obsidian-icon-folder/data.json`. Why: a consumer vault had four places where
+  siblings mixed folders with and without an icon, because each folder got its icon one at a time when it
+  was made. The mix reads as if some folders matter more than others.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
   the h1, before any text, in every form of note (#5404, which replaced *under its lead*, #5020; the lead follows it): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
@@ -1763,6 +1789,13 @@ he decides where something belongs and keeps the whole navigable.
   at the top of the heading it belongs to; a new heading goes above the older ones; and a source line
   listing several mails or messages names the newest first. Every skill that writes into a dossier
   inserts this way.
+- **A vault kept in step by Obsidian Sync is read only once Sync has finished** (#5420). After Obsidian
+  starts on a device that was away, the vault is still arriving. Measured in a consumer: a session-start
+  check saw about 1,900 files, and nine minutes later the vault held about 7,200. Sync keeps a file's
+  creation time, so a file that has just arrived looks old, and a "created today" check finds nothing.
+  So the session waits for Sync to finish before it reads or writes the vault. A rename or a folder
+  move waits for Sync on every device, or a device that still has the old paths writes them back. The
+  steps are in [`vault-move`](../skills/vault-move/SKILL.md).
 - **Never delete from an `archief/` folder** — moving is fine, deleting never silently
   (follow the repo's safety rules).
 - **Only where the knowledge base lives in the repo: on a branch, never directly on the main

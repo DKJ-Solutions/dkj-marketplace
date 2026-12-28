@@ -49,6 +49,10 @@
          clone's: a copy older than the clone is a red [STUCK] line (the CLI's own "already at the latest
          version" can be judged against another record, e.g. one whose projectPath differs from this
          checkout's only in letter case), is not counted as already current, and fails the run (#5095).
+         Where a checkout has BOTH spellings recorded at one scope, the call is run once more from each
+         variant spelling (working directory set to it), because the CLI moves only the record its
+         working directory matches case-sensitively; a variant record still behind the clone afterwards
+         is a red [STUCK] line and a failure (#5411).
       2b. Where dkj-repo-workflow-bwj is enabled (#4941): the INSTALLED bwj plugin's move-scripts-pin.ps1,
          first as -DryRun. Where it would move a placed Asana workflow's shared-scripts pin and this
          checkout is a clean trunk, the run opens fix/asana-scripts-pin-X-Y-Z with new-branch, moves the
@@ -682,7 +686,21 @@ if ($DryRun) {
     # A held call (#5291) is printed as a comment, so a pasted block cannot run it.
     foreach ($t in ([object[]]$targets.ToArray() + [object[]]$siblings.ToArray())) {
         if (Test-CaseVariantOnly -Target $t) { Write-Host "  # claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope) -- $caseHeldNote" }
-        else { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
+        else {
+            Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)"
+            # The same call once more from each second spelling of this checkout's path (#5411), as a
+            # pasteable pair plus the way back to the checkout's own spelling.
+            if ($t.Verb -eq 'update') {
+                $cvDry = Get-CaseVariantRecords -Id $t.Id -Scope $t.Scope
+                if ($cvDry.HasExact) {
+                    foreach ($vp in @($cvDry.Variants)) {
+                        Write-Host "  Set-Location -LiteralPath '$($vp -replace "'", "''")'"
+                        Write-Host "  claude plugin update $($t.Id) --scope $($t.Scope)"
+                        Write-Host "  Set-Location -LiteralPath '$($hereRoot -replace "'", "''")'"
+                    }
+                }
+            }
+        }
     }
     foreach ($t in $shadows) { Write-Host "  claude plugin $($t.Verb) $($t.Id) --scope $($t.Scope)" }
     if (@($targets | Where-Object { $_.Name -eq 'dkj-repo-workflow-bwj' }).Count -gt 0 -and -not $SkipScriptsPin) {
@@ -833,6 +851,7 @@ $failedCalls = @{}
 $heldCalls = @{}
 $stuckNames = @{}
 $stuckCount = 0
+$variantRuns = New-Object System.Collections.Generic.List[object]
 # ONE LOOP FOR ALL THREE: this checkout's other-scope records (#3049) and the path-less user-scope
 # records beside a checkout record (#2459, see the blocks above $targets' skip report) go through the
 # same call site as the targets, after them. They are the same question -- counted as update failures
@@ -875,6 +894,63 @@ foreach ($t in ([object[]]$targets.ToArray() + [object[]]$siblings.ToArray() + [
     } elseif ($t.Verb -eq 'update' -and -not $inShadows -and (@($r.Output) -join "`n") -match 'already at the latest version') {
         $alreadyCurrent++
         $saidCurrent["$($t.Id)|$($t.Scope)"] = $true
+    }
+
+    # A SECOND SPELLING OF THIS CHECKOUT'S PATH IS A SECOND RECORD THE CLI MOVES ONLY FROM THAT SPELLING (#5411).
+    # Where a plugin has a record spelled exactly like this checkout AND one differing only in letter case, the
+    # call above moved the exact record alone (the CLI matches the working directory case-sensitively) and the
+    # variant stayed on the old version -- a session started from that spelling loads it -- while the run ended
+    # "0 failed" (measured December 28, 2026, v8.21.0 -> v8.22.0). So the same call runs once per variant, with
+    # the working directory set to it. The variant-only case (#5291) never reaches here: it was held above.
+    if ($t.Verb -eq 'update') {
+        $cvRun = Get-CaseVariantRecords -Id $t.Id -Scope $t.Scope
+        if ($cvRun.HasExact) {
+            foreach ($vp in @($cvRun.Variants)) {
+                Write-Host "  claude plugin update $($t.Id) --scope $($t.Scope)  (from '$vp', a second spelling of this checkout's path, #5411)"
+                $vr = $null
+                Push-Location -LiteralPath $vp
+                try {
+                    $vr = Invoke-NativeCapture -FilePath 'claude' -Arguments @('plugin', 'update', $t.Id, '--scope', $t.Scope) -Utf8 -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+                } finally {
+                    Pop-Location
+                }
+                foreach ($line in @($vr.Output)) { Write-Host "    $line" }
+                $vFailed = ($vr.ExitCode -ne 0)
+                if ($vFailed) {
+                    $updateFailures++
+                    $failedCalls["$($t.Id)|$($t.Scope)"] = $true
+                    Write-Host "    FAILED ($(Get-NativeExitLabel -Capture $vr))$(if ($vr.TimedOut) { ' -- timed out' })" -ForegroundColor Red
+                }
+                $variantRuns.Add([pscustomobject]@{ Id = $t.Id; Scope = $t.Scope; Path = $vp; Failed = $vFailed })
+            }
+        }
+    }
+}
+
+# --- step 2, variant look: is each second-spelling record now level with the clone? (#5411) -------
+# The administration is read again, because the calls above rewrote it. A call that FAILED is already
+# counted; a version that cannot be read is not said (the script's degrade-silently style).
+if ($variantRuns.Count -gt 0) {
+    $installNow = Get-InstallRecord -RepoRoot $repoRoot -UserHomeOverride $UserHomeOverride
+    foreach ($vrun in $variantRuns.ToArray()) {
+        if ($vrun.Failed) { continue }
+        if ($null -eq $installNow -or -not $installNow.Readable -or $null -eq $installNow.RecordsById -or -not $installNow.RecordsById.ContainsKey($vrun.Id)) { continue }
+        $at = $vrun.Id.LastIndexOf('@')
+        if ($at -lt 1) { continue }
+        $vName = $vrun.Id.Substring(0, $at)
+        $vMp = $vrun.Id.Substring($at + 1)
+        $vClone = Get-CloneVersion -Name $vName -Marketplace $vMp
+        if (-not $vClone) { continue }
+        foreach ($rec in @(@($installNow.RecordsById[$vrun.Id]) | Where-Object { [string]$_.Scope -ieq $vrun.Scope -and ([string]$_.ProjectPath).TrimEnd('\', '/') -ceq $vrun.Path })) {
+            $vHeld = [string]$rec.Version
+            if (-not $vHeld) { continue }
+            $vCmp = Compare-PluginVersion -A $vHeld -B $vClone
+            if ($null -eq $vCmp -or $vCmp -ge 0) { continue }
+            $stuckCount++
+            Write-Host ""
+            Write-Host "  [STUCK] $($vrun.Id): the record spelled '$($vrun.Path)' holds v$vHeld, the marketplace clone holds v$vClone (#5411)." -ForegroundColor Red
+            Write-CaseVariantRepair -Id $vrun.Id -Scope $vrun.Scope -Paths @($vrun.Path)
+        }
     }
 }
 
