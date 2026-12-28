@@ -204,6 +204,8 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 - **A scheduled run waits until the computer has been awake 15 minutes**, before it reads or writes
   anything, then goes on: [`fresh-wake.md`](../agenda-sync/fresh-wake.md) (#5023, #5133).
+- **A scheduled run writes its closing step (state, log line, findings) with a plain file edit, never in
+  one command with a delete**, and leaves a temporary folder where it is: [`closing-writes.md`](../agenda-sync/closing-writes.md) (#5409).
 
 ## 4. Report
 

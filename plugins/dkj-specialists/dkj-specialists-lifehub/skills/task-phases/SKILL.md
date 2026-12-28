@@ -129,7 +129,7 @@ this step has made its copy.
    closing log note (`Task closed: <title>`, its `About` linking the card) exists in the log folder.
 2. **Create the copy**: the same title, the whole sentence as the original has it, with a year in it moved to
    the new deadline's year and nothing else changed (*A task card's title and first body line are the
-   instruction*, Ian's manual, #5225, #5318). **Where the settings name period tokens (step 0, #5236), a token
+   instruction*, Ian's manual, #5225, #5318); the comma before a trailing period stays (#5405). **Where the settings name period tokens (step 0, #5236), a token
    in the title moves too, read from the new deadline**: a quarter token becomes the new deadline's
    quarter (`Q1 2027` three months on is `Q2 2027`, `Q4 2026` is `Q1 2027`) and a month token the new
    deadline's month from the hub's list (`DEC 2026` one month on is `JAN 2027`), the year beside it
@@ -201,6 +201,8 @@ The original stays as it is: [`close-tasks`](../close-tasks/SKILL.md) records it
   too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 - **A scheduled run waits until the computer has been awake 15 minutes**, before it reads or writes
   anything, then goes on: [`fresh-wake.md`](../agenda-sync/fresh-wake.md) (#5023, #5133).
+- **A scheduled run writes its closing step (state, log line, findings) with a plain file edit, never in
+  one command with a delete**, and leaves a temporary folder where it is: [`closing-writes.md`](../agenda-sync/closing-writes.md) (#5409).
 
 ## 4. Report
 

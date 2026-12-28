@@ -34,6 +34,9 @@ first, then Notion) and read it before anything else. It names:
   priority, and a type only where the settings name one and the Tasks schema has that field, #5226);
 - optionally, **`subject page required: yes`** (#5312) and a **second subject property** (`Mine` in the
   hub that filed it), filled beside `Dossier`. Absent, today's behaviour is unchanged;
+- optionally, **`owner possessive: yes`** (#5405): a task card's title names what is the owner's own
+  with the possessive after the verb (*A task card's title and first body line are the instruction*,
+  Ian's manual). Absent, titles carry none;
 - the Gmail **labels**: the one a processed thread gets, and the one for a thread that waits on the
   owner's decision;
 - where **AI posts** go: the AI dossier (in Notion or in the vault), and the skill that collects them, if the consumer has one;
@@ -103,6 +106,13 @@ rule in [Ian's manual](../../manuals/specialist-04-03-manual.md)): a date the th
 and SMART answers only where the thread or the owner gives them. An empty field is correct; a derived
 one is not.
 
+**An invitation is a card to decide on, never a card to carry out** (#5407, the same manual): a thread
+that invites the owner to sign up, take part or attend, and that the owner has not said yes to, gets a
+card titled with a deciding verb (`Besluit of ik ...`), done when the choice is made and, on a yes, when
+the reply or form is sent. Only the owner's yes makes it a carry-out card. The card never states what the
+owner wants or intends unless the owner said so, and a real order (collect, pay, read) stays an ordinary
+task.
+
 **A card is the owner's own work** (#4780, the same manual): a thread that asks for a **change** to a
 repository or plugin is an issue in its tracker, never a task card. **A thread that asks for research,
 a comparison or advice *about* a repository or plugin, where nothing in it changes code, is neither**
@@ -127,6 +137,11 @@ delivery is over. After that it is *nothing lasting*.
    Agenda row with the same Wat and Datum is the same appointment, and a task card whose **Mail ID** is
    this thread's id is the card [`inbox-sync`](../inbox-sync/SKILL.md) already made for it (#4638), a
    closed card that stays in the Tasks folder included (under the flat shape, `finished card: stays`, #5309, *Under the flat shape a hub may let a finished card stay*, Ian's manual).
+   **A task card is also matched on the matter, not only on the Mail ID** (#5408, *One matter is one
+   card*, Ian's manual): an open card from the same sender about the same action and dates is the same
+   card, so the thread adds to it and its id joins the card's Mail ID; a card that is clearly a separate
+   step or order gets a title that shows the difference. Two cards already on one matter are named in
+   the report for the owner, never merged or removed by this sweep.
 2. **Ian picks the place**: an existing dossier (its parent and child relations give the hierarchy), or
    a new dossier when none fits. A new dossier follows the format of the dossiers beside it.
 3. **Write facts, not a copy of the mail**: what, when, how much, with whom, and what the owner has to

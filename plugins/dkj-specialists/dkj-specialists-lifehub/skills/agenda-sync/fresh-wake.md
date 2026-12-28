@@ -52,7 +52,7 @@ sources it could read. A check that cannot be made is not a reason to stop every
 ## Boundaries
 
 - **This page is about the wake check only.** Where settings come from is
-  [`settings-lookup.md`](settings-lookup.md); what a finding is, and where it is filed, is
+  [`settings-lookup.md`](settings-lookup.md); the closing writes are [`closing-writes.md`](closing-writes.md); what a finding is, and where it is filed, is
   `hub-findings.md`; what each skill reads and writes otherwise stays its own step.
 - **The vault lives outside git.** Nothing from a run is copied into a repo file, an issue or a pull
   request.
