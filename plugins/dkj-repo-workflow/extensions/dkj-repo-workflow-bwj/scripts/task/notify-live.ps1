@@ -314,7 +314,22 @@ if ($issueMode) {
                     -PullFiles @(@($j.files) | Where-Object { $_ } | ForEach-Object { [string]$_.path }) `
                     -ChangedFiles ([int]$j.changedFiles) `
                     -ParentCount (@((@($parents.Lines) | Select-Object -First 1) -split '\s+' | Where-Object { $_ }).Count - 1)
-                $prHeld = if ($changed.Complete) { @((Get-EntryLiveState -ChangedPaths $changed.Paths -Record $record).HeldPaths).Count } else { -1 }
+                # MERGED AFTER THE PROMOTION IS NOT LIVE (#5427), the rule cut-release applies: a PR whose merge is
+                # on neither the promoted commit nor origin/<deploy branch> never went live, whatever paths it shares.
+                $after = $false
+                if ($changed.Complete -and $record.Promotion) {
+                    $after = $true
+                    $unanswered = $false
+                    foreach ($ref in @([string]$record.Promotion.Sha, "refs/remotes/origin/$([string]$record.Promotion.Branch)")) {
+                        $anc = Invoke-Native { git -C $repoRoot merge-base --is-ancestor $oid $ref }
+                        if ($anc.Code -eq 0) { $after = $false; $unanswered = $false; break }
+                        if ($anc.Code -ne 1 -and $ref -notlike 'refs/remotes/*') { $unanswered = $true }
+                    }
+                    if ($unanswered) { $prHeld = -1 }
+                }
+                if ($prHeld -ne -1) {
+                    $prHeld = if ($changed.Complete) { @((Get-EntryLiveState -ChangedPaths $changed.Paths -Record $record -AfterPromotion:$after).HeldPaths).Count } else { -1 }
+                }
             }
         }
         # THE ISSUES IT CARRIED, NOT ONLY THE ONES IT CLOSED (#3498): a -NoResolves PR closes nothing, so its

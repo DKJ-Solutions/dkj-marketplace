@@ -842,6 +842,12 @@ function Assert-TrunkMatchesOrigin([string]$Moment) {
         if ($ahead.Count -gt 10) { $lines += "  ... and $($ahead.Count - 10) more" }
     }
     $remedy = if ($ahead.Count -eq 0) { "Run 'git merge --ff-only origin/main' and cut again." } else { "Reconcile main with origin/main first (push or drop the local commits), then cut again." }
+    # AFTER A PROMOTION THE FAST-FORWARD IS STILL THE REMEDY (#5427), and it no longer over-reports: the
+    # record names the promoted commit, and an entry merged after it is listed under 'Not live yet'.
+    if ($ahead.Count -eq 0 -and $liveRecord -and $liveRecord.Promotion) {
+        $promoSha = [string]$liveRecord.Promotion.Sha
+        $remedy += " The live-push record names the promoted commit $($promoSha.Substring(0, [Math]::Min(12, $promoSha.Length))), so the entries this pulls in are listed under 'Not live yet', not as landed."
+    }
 
     # THE CATCH-UP (#3155): where main is only behind and the gates have been paid for, ask whether the
     # main-push CI run has already proved the new tip, instead of sending the operator round the whole
@@ -1764,6 +1770,32 @@ $noteWithheldNote = Format-RetractionWithheldNote -Retractions $retractions -Rem
 # audience note. The second read has no --first-parent, so it sees the branch's own merge, whose diff
 # against ITS first parent is still that branch's net change. Its state is still decided by the record,
 # never defaulted to live. A failed second read keeps today's behaviour, the first-parent result.
+#
+# MERGED AFTER THE PROMOTION IS NOT LIVE (#5427). Where the record names a promotion, an entry whose merge
+# commit is not an ancestor of the promoted commit -- nor of origin/<deploy branch>, which a hotfix merged
+# straight into the deploy branch reaches first -- never went live, whatever paths it shares with the
+# promoted range. That is what makes the origin check's ff-to-origin remedy safe after a promotion: the
+# entries it pulls in are listed under 'Not live yet' instead of riding on a path the range made 'live'.
+# An ancestry git could not answer reads as unknown, never as live.
+$promotionRefs = @()
+if ($liveRecord -and $liveRecord.Promotion) {
+    $promotionRefs += [string]$liveRecord.Promotion.Sha
+    $deployRef = "refs/remotes/origin/$([string]$liveRecord.Promotion.Branch)"
+    $deployCap = Invoke-NativeCapture -FilePath 'git' -Arguments @('rev-parse', '--verify', '--quiet', $deployRef) -DiscardStderr
+    if ($deployCap.ExitCode -eq 0) { $promotionRefs += $deployRef }
+}
+function Test-EntryMergedAfterPromotion {
+    <# $true when $Sha is on none of $promotionRefs, $false when it is on one, $null when git could not say. #>
+    param([Parameter(Mandatory)][string]$Sha)
+    $unanswered = $false
+    foreach ($ref in $promotionRefs) {
+        $anc = Invoke-NativeCapture -FilePath 'git' -Arguments @('merge-base', '--is-ancestor', $Sha, $ref) -DiscardStderr
+        if ($anc.ExitCode -eq 0) { return $false }
+        if ($anc.ExitCode -ne 1) { $unanswered = $true }
+    }
+    if ($unanswered) { return $null }
+    return $true
+}
 $entryStates = @{}
 $unknownEntries = @()
 if ($liveRecord) {
@@ -1804,7 +1836,16 @@ if ($liveRecord) {
                 $paths = @(($diffCap.Output | Out-String) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object { Convert-GitQuotedPath -Path $_ })
             }
         }
-        $state = Get-EntryLiveState -ChangedPaths $paths -Record $liveRecord
+        $after = $false
+        if ($null -ne $paths -and $promotionRefs.Count -gt 0) {
+            $after = Test-EntryMergedAfterPromotion -Sha $sha
+            if ($null -eq $after) {
+                Write-Warning "live-push record: whether $($sha.Substring(0, [Math]::Min(12, $sha.Length))) is on the promoted commit could not be read, so its entry is unknown."
+                $paths = $null
+                $after = $false
+            }
+        }
+        $state = Get-EntryLiveState -ChangedPaths $paths -Record $liveRecord -AfterPromotion:$after
         $entryStates[$e] = $state
         if ($state.State -eq 'unknown') { $unknownEntries += $e }
     }
@@ -1969,7 +2010,9 @@ if ($leftOut.Count -gt 0) {
     $noteWithheldNote = if ($noteWithheldNote) { "$noteWithheldNote`n`n$leftNote" } else { $leftNote }
 }
 if ($liveRecord) {
-    Write-Host "  live-push record: $($notLive.Count) of $($entries.Count) entries not live (listed under 'Not live yet'), $($unknownEntries.Count) not matched to a merge commit." -ForegroundColor DarkGray
+    $afterCount = @(@($entryStates.Values) | Where-Object { $_.AfterPromotion }).Count
+    $afterNote = if ($afterCount -gt 0) { ", $afterCount of them merged after the promoted commit" } else { '' }
+    Write-Host "  live-push record: $($notLive.Count) of $($entries.Count) entries not live (listed under 'Not live yet'$afterNote), $($unknownEntries.Count) not matched to a merge commit." -ForegroundColor DarkGray
     foreach ($e in $unknownEntries) { Write-Warning "no 'merge: <branch> (#NN)' or 'Merge pull request #NN from <owner>/<branch>' commit found for $(Get-EntryNoteName -EntryText $e) -- it stays under 'What landed'; check by hand that it is live." }
 }
 

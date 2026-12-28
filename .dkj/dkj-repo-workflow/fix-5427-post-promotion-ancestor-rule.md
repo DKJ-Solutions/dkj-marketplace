@@ -20,19 +20,42 @@
 
 ### PLAN
 
+Inbound #5427. After a promotion, an entry merged into the trunk after the promoted commit read as live
+whenever it shared a path with the promoted range, because the live-push record is one line per path.
+Option 2 from the issue: classify by ancestry of the promoted commit the record already names.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `live-record-lib.ps1`: the parsed record carries `Promotion`; `Get-EntryLiveState -AfterPromotion` makes an entry not live, every changed path held (all four copies identical)
+- [x] `cut-release.ps1`: each entry's merge commit is checked with `git merge-base --is-ancestor` against the promoted commit and `origin/<deploy branch>`; an unreadable ancestry is unknown, never live; the summary line counts them; the ff-to-origin remedy says the pulled-in entries land under 'Not live yet'
+- [x] `notify-live.ps1`: the same rule, so a post-promotion PR's Asana task is not told it is live
+- [~] `build-release-notes-page`: it reads the cut's documents, not the record, so it follows the cut with no change
 
 ### TEST
 
+- [x] `live-record-lib.tests.ps1`: 121 pass, the promotion on the parsed record and the `-AfterPromotion` cases included
+- [x] `cut-release-drive.tests.ps1`: 156 pass, with a real-git case of the v3.7.0 shape (two merges on one path, the record promoted between them)
+- [x] `dkj-repo-workflow-bwj.tests.ps1` and `cut-release-guardrail.tests.ps1` green
+
 ### DEPLOY: fix/5427-post-promotion-ancestor-rule
 
-**Score:**
+`cut-release` and `notify-live` now put an entry merged after the promoted commit under 'Not live yet',
+even when it changes a theme file the promoted range made live. Before, the per-path live-push record read
+such an entry as live, so following the cut's own `git merge --ff-only origin/main` remedy after a promotion
+over-reported the release.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a store that goes live by promotion, a PR merged after go-live no longer shows up as landed in the
+release, and its Asana task is no longer told it is live. Fast-forwarding to origin before the cut is now
+safe: those entries wait for the next release.
+
+**Score:** 3
 
 #### Pull Request
 
+cut-release and notify-live: an entry merged after the promoted commit is not live, whatever its paths
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-shopify
