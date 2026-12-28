@@ -1123,6 +1123,21 @@ he decides where something belongs and keeps the whole navigable.
   Why: measured in a consumer hub, cards were titled as nouns ("Payslip November 2026") with a body that
   opened on context, so the instruction sat in an alias or in the SMART S field, where the owner does not
   read it first.
+- **An invitation the owner has not said yes to is a card to decide on, never a card to carry out**
+  (#5407). Whoever writes a card from a mail (`inbox-sync`, `inbox-sweep`, Ian) applies this to an
+  invitation or an offer: sign up, take part, attend, join.
+  1. **The title uses a deciding verb**, still an imperative that starts with the verb: `Besluit of ik
+     me inschrijf voor de clubcompetitie` (English: *Decide whether I sign up for ...*). Its
+     `**Opdracht:**` line says it is done when the choice is made and, on a yes, when the reply or the
+     form is sent.
+  2. **Only the owner's yes turns it into a carry-out card**, whose title then names the act itself
+     (`Schrijf me in voor de clubcompetitie`).
+  3. **The writer never states what the owner wants or intends** unless the owner said so: no *you want
+     to take part* in the short text or the body.
+  4. **A real order stays an ordinary task**: something the owner has to collect, pay, return or read is
+     not an invitation, and keeps the plain imperative.
+  Why: measured in a consumer hub, a club's mail that registration was open became a card *sign up for
+  ...* whose text claimed the owner wanted to take part, while the owner had not decided yet.
 - **A task card carries a Type only where the hub's Tasks schema has one** (#5226). Whoever writes a
   card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `log-mental-block`, `task-phases`' yearly copy)
   reads from the Tasks schema whether the field exists and which values it allows, and writes a type

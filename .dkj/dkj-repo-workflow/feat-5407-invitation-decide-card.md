@@ -22,17 +22,31 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: a new item beside the task-title rule, *An invitation the owner has not said yes to
+  is a card to decide on, never a card to carry out*.
+- [x] `inbox-sync` step 3 (the card's title) and `inbox-sweep` step 2 point at it, with the rule in short.
 
 ### TEST
 
+Text-only change to one manual and two skill pages; no script or schema changes. The gates run at
+`ship-pr`.
+
 ### DEPLOY: feat/5407-invitation-decide-card
 
-**Score:**
+`inbox-sync` and `inbox-sweep` make a mail that invites the owner (sign up, take part, attend) into a card
+to decide on, titled `Besluit of ik ...`, rather than a card to carry out. Ian's manual carries the rule:
+only the owner's yes makes it a carry-out card, and a card never states what the owner wants unless the
+owner said so.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+In a life hub, an invitation in your mail no longer becomes a task that assumes you said yes. The card asks
+you to decide, and it is done once you have chosen (and, on a yes, replied or signed up). A real order such
+as paying or collecting something stays an ordinary task.
+
+**Score:** 2
 
 #### Pull Request
 

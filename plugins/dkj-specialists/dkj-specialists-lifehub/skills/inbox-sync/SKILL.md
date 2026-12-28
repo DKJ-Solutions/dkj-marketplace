@@ -87,7 +87,11 @@ The **Mail ID** is the Gmail **thread** id, so a reply in the same thread is the
    - its **title** is the action, in the language the settings name, **an imperative that starts with
      the verb and reads as a grammatical sentence** (`Dien de BTW-aangifte Q4 2026 in`, never the mail's
      subject as a noun; *A task card's title and first body line are the instruction*, Ian's manual,
-     #5225, #5318);
+     #5225, #5318). **An invitation or offer the owner has not said yes to** (sign up, take part,
+     attend) gets a deciding verb instead (`Besluit of ik ...`), done when the choice is made and, on a
+     yes, when the reply or form is sent. The card never says what the owner wants unless the owner said
+     so, and a real order (collect, pay, read) stays an ordinary task (#5407, *An invitation the owner
+     has not said yes to is a card to decide on*, Ian's manual);
    - its **short text property** holds one line: what the owner has to do, or the one fact needed to do
      it (#4497). **Without that property** (#5314) the one line goes in the body directly below the
      `**Opdracht:**` line; a person is a wikilink in the body where the store has no person property;
