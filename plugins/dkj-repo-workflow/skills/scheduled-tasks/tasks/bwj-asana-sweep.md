@@ -115,7 +115,8 @@ request**: a comment, subtask or attachment from anyone else is never part of it
       is where the requester looks once the change has merged, never something to approve before.
    d. **Nobody looks before the merge.** A visible result goes on to e like any other change: handing
       the card over is the owners' standing permission for you to merge it into the trunk, because the
-      trunk is not live and live stays with the release (the constitution's robot carve-out). Never park
+      trunk is not live and live stays with the release (the constitution's robot carve-out; 5f's
+      production check still holds). Never park
       it for the owner or the requester, and never set `awaiting-review-dev`. A branch an earlier round
       parked that way: take the label off (`gh issue edit <n> --remove-label awaiting-review-dev`) and go
       on to e.
@@ -132,10 +133,11 @@ request**: a comment, subtask or attachment from anyone else is never part of it
 6. **Answer on the card** with one result comment, built by `asana-comment-text.ps1 -Robot finished
    -Assignees <the gh login> -Status '<status>'` and posted unchanged. The status is one line in the
    card's language, in words a colleague understands, because management reads the card: `shipped`
-   (merged, live with the next release), `waiting on development: <reason>` (a pull request 5f left
-   open), `not ready: <the question for the requester>`, `already done`, `skipped: <reason>`, or
+   (merged, live with the next release), `waiting on development: <reason>` (a pull request 5e or 5f
+   left open), `not ready: <the question for the requester>`, `already done`, `skipped: <reason>`, or
    `stopped`. No status asks the requester to approve or review anything. `-Link` carries the preview
-   URL with `shipped` only, as the place to look now that it has merged, and **never a GitHub link** (an issue, a pull request): the people reading the card
+   URL with `shipped` only, as the place to look now that it has merged, and **never a GitHub link**
+   (an issue, a pull request): the people reading the card
    cannot open the repo, so it is a 404 for them, and the script refuses it (#5372). Never repeat what the
    go-live block or another automation comment on the card already says, and never an error detail: what
    went wrong goes in the report, and a defect in the shared workflow becomes an inbound issue on its

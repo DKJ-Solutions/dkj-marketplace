@@ -39,7 +39,7 @@ standing permission: a visible result no longer parks for the owner. It overlaps
 
 ### TEST
 
-- [ ] Reviews (Victor, Edith, Sebastian) on the diff
+- [x] Reviews (Victor, Edith, Sebastian) on the diff: the constitution carve-out now names the production bound and 5d defers to 5f; `dkj-asana-robot` treats a CI runner change as live and both rounds have `waiting on development` for a pull request they leave open; the `robot-machine` section moved below the paragraph its list owns. Declined: unparking only a robot-set `awaiting-review-dev`, because the robot's `gh` account is the owner's, so the label's actor cannot tell the two apart; the owner holds work back by not handing the card to the robot
 
 ### DEPLOY: feat/robot-requester-owns-result
 
