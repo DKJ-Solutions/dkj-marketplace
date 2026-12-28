@@ -20,19 +20,37 @@
 
 ### PLAN
 
+Issue #5444: `Get-MergeBatchCheckStateFor` judged a merge batch red when the required aggregator
+`lint-en-tests` had not registered yet and the tip was older than 600 s, while suite shards were still
+running. All five batches of December 28, 2026 were judged red; four went green.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `merge-batch-lib.ps1` (source and plugin mirror): new pure `Get-MergeBatchCiActivity`
+  (`running` / `settling` / `idle`); `Get-MergeBatchCheckStateFor` returns `pending` in the absent case
+  while any GitHub Actions run on the tip is unfinished or finished within 300 s, before the age rule.
 
 ### TEST
 
+- [x] `merge-batch-lib.tests.ps1`: eleven new asserts for `Get-MergeBatchCiActivity` (running, queued,
+  settling, settle bound and parameter, foreign app, no app, no runs, unreadable JSON, missing stamp).
+  77 passed on Windows PowerShell 5.1; the Linux leg runs it under pwsh.
+
 ### DEPLOY: fix/5444-batch-pending-while-ci-runs
 
-**Score:**
+The merge-on-green batch lap now waits while CI is still running on a batch instead of calling it red
+before `lint-en-tests` registers, so a green batch certifies its members and they merge without a CI lap
+each. Before, every batch was dropped and armed PRs merged one at a time, about one every 15 to 25 minutes.
+
+**Score:** 4
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: the batch sweep (`build-merge-batch.ps1`) runs only in this repo's own CI, so no consumer runs it.
+
+**Score:** N/A
 
 #### Pull Request
+
+merge-on-green: a batch stays pending while its CI is still running
 
