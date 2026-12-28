@@ -1600,31 +1600,48 @@ Assert-Equal "$ahBase`n`nthe body" $ahPlain 'asana-comment-text prints header, a
 $ahHtml = (& $ahScript -Html -Assignees 'dev-a', 'dev-b' -Body 'GitHub issue <strong>x</strong>') -join "`n"
 Assert-Equal "<body>$ahBase by dev-a, dev-b`n`nGitHub issue <strong>x</strong></body>" $ahHtml 'asana-comment-text -Html prints the html_text form, assignees included'
 
-# THE ROBOT'S CLAIM AND RESULT (#5353, step 2): one status line plus links, under the one-source header.
-Assert-Equal 'Robot started on PC-1' (Get-AsanaRobotCommentBody -Kind started -Machine 'PC-1') 'a claim is one line naming the machine'
-Assert-Equal "Robot finished on PC-1: shipped`nhttps://x/pull/9" (Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status 'shipped' -Links @('https://x/pull/9', '')) 'a result is the status line, then each link on its own line'
-Assert-Equal 'Robot finished on PC-1: stopped' (Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status ' stopped ') 'a result without links is the status line alone'
+# THE ROBOT'S TWO COMMENTS (#5353, reworded in #5473): started, or stopped with a reason, state word in bold.
+Assert-Equal 'Robot has started' (Get-AsanaRobotCommentBody -Kind started) 'a claim, plain, names no machine'
+Assert-Equal 'Robot has <strong>started</strong>' (Get-AsanaRobotCommentBody -Kind started -Html) 'a claim, html, has the state word in bold'
+Assert-Equal "Robot has stopped unexpectedly`n`nWhich page?" (Get-AsanaRobotCommentBody -Kind stopped -Reason ' Which page? ') 'stopped, plain, has the trimmed reason after a blank line'
+Assert-Equal "Robot has <strong>stopped unexpectedly</strong>`n`nA &amp; B &lt;b&gt;" (Get-AsanaRobotCommentBody -Kind stopped -Reason 'A & B <b>' -Html) 'stopped, html, escapes the reason'
 foreach ($rbBad in @(
-        @{ Kind = 'finished'; Machine = 'PC-1' },
-        @{ Kind = 'finished'; Machine = 'PC-1'; Status = "a`nb" },
-        @{ Kind = 'started'; Machine = 'PC-1'; Status = 'x' },
-        @{ Kind = 'started'; Machine = ' ' })) {
+        @{ Kind = 'stopped' },
+        @{ Kind = 'stopped'; Reason = '  ' },
+        @{ Kind = 'stopped'; Reason = "a`nb" },
+        @{ Kind = 'started'; Reason = 'x' })) {
     $rbThrew = $false; try { Get-AsanaRobotCommentBody @rbBad | Out-Null } catch { $rbThrew = $true }
-    Assert-True $rbThrew "Get-AsanaRobotCommentBody refuses $($rbBad.Kind) with $(($rbBad.Keys | Sort-Object) -join ',')"
+    Assert-True $rbThrew "Get-AsanaRobotCommentBody refuses $($rbBad.Kind) with $(($rbBad.Keys | Sort-Object) -join ',') '$($rbBad.Reason -replace "`n", '\n')'"
 }
-# NO GITHUB LINK (#5372): the card's readers cannot open the repo, so a github.com link is refused.
-foreach ($ghLink in @('https://github.com/o/r/pull/9', ' http://www.github.com/o/r/issues/1', 'github.com/o/r', 'https://GitHub.com/o/r')) {
-    $rbThrew = $false; try { Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status 'shipped' -Links @('https://store.example/?preview_theme_id=1', $ghLink) | Out-Null } catch { $rbThrew = $true }
-    Assert-True $rbThrew "Get-AsanaRobotCommentBody refuses the GitHub link '$ghLink'"
+# NO GITHUB LINK (#5372): the card's readers cannot open the repo, so one anywhere in the reason is refused.
+foreach ($ghLink in @('https://github.com/o/r/pull/9', 'see http://www.github.com/o/r/issues/1', 'waits on github.com/o/r', '(https://GitHub.com/o/r)', 'see github.com.')) {
+    $rbThrew = $false; try { Get-AsanaRobotCommentBody -Kind stopped -Reason $ghLink | Out-Null } catch { $rbThrew = $true }
+    Assert-True $rbThrew "Get-AsanaRobotCommentBody refuses the GitHub link in '$ghLink'"
 }
-Assert-Equal "Robot finished on PC-1: shipped`nhttps://notgithub.com.example/x" (Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status 'shipped' -Links @('https://notgithub.com.example/x')) 'a host that only contains github.com is not a GitHub link'
-$rbStart = (& $ahScript -Robot started -Machine 'PC-1' -Assignees 'robot-a') -join "`n"
-Assert-Equal "$ahBase by robot-a`n`nRobot started on PC-1" $rbStart 'asana-comment-text -Robot started prints the claim under the header'
-$rbEnd = (& $ahScript -Robot finished -Machine 'PC-1' -Status 'shipped' -Link 'https://x/p') -join "`n"
-Assert-Equal "$ahBase`n`nRobot finished on PC-1: shipped`nhttps://x/p" $rbEnd 'and -Robot finished the result'
-foreach ($rbArgs in @(@{ Robot = 'started'; Html = $true }, @{ Robot = 'started'; Body = 'x' }, @{ Body = 'x'; Status = 'y' }, @{})) {
+foreach ($okLink in @('https://notgithub.com/x', 'https://github.com.example/x')) {
+    Assert-Equal "Robot has stopped unexpectedly`n`n$okLink" (Get-AsanaRobotCommentBody -Kind stopped -Reason $okLink) "'$okLink' is not a GitHub link"
+}
+$rbStart = (& $ahScript -Html -Robot started -Assignees 'robot-a') -join "`n"
+Assert-Equal "<body>$ahBase by robot-a`n`nRobot has <strong>started</strong></body>" $rbStart 'asana-comment-text -Html -Robot started prints the claim under the header'
+$rbEnd = (& $ahScript -Html -Robot stopped -Reason 'Which page?') -join "`n"
+Assert-Equal "<body>$ahBase`n`nRobot has <strong>stopped unexpectedly</strong>`n`nWhich page?</body>" $rbEnd 'and -Robot stopped the reason under the state line'
+Assert-Equal "$ahBase`n`nRobot has started" ((& $ahScript -Robot started) -join "`n") 'without -Html the claim is plain text, so an older placed prompt still posts a readable one'
+foreach ($rbArgs in @(@{ Robot = 'started'; Body = 'x' }, @{ Robot = 'started'; Reason = 'x' }, @{ Robot = 'stopped' }, @{ Body = 'x'; Reason = 'y' }, @{})) {
     $rbThrew = $false; try { & $ahScript @rbArgs | Out-Null } catch { $rbThrew = $true }
     Assert-True $rbThrew "asana-comment-text refuses $(($rbArgs.Keys | Sort-Object) -join ',')"
+}
+# An older placed prompt still calls the retired form, and the refusal has to tell it what to do instead.
+foreach ($rbArgs in @(@{ Robot = 'finished'; Status = 'shipped'; Link = 'https://x/p' }, @{ Robot = 'finished' }, @{ Body = 'x'; Status = 'y' })) {
+    $rbMsg = ''; try { & $ahScript @rbArgs | Out-Null } catch { $rbMsg = $_.Exception.Message }
+    Assert-True ($rbMsg -match 'retired \(#5473\)' -and $rbMsg -match '-Robot stopped -Reason') "asana-comment-text explains the retired $(($rbArgs.Keys | Sort-Object) -join ',')"
+}
+# THE SKIP RULE READS WHAT THE SCRIPT WRITES: both prompts name each first line, the older ones included.
+foreach ($rbTask in @('bwj-asana-sweep', 'dkj-asana-robot')) {
+    $rbPrompt = Get-Content -Raw -LiteralPath (Join-Path $PluginRoot "..\..\skills\scheduled-tasks\tasks\$rbTask.md")
+    foreach ($rbLine in @((Get-AsanaRobotCommentBody -Kind started), ((Get-AsanaRobotCommentBody -Kind stopped -Reason 'x') -split "`n")[0], 'Robot started on ', 'Robot finished on ', 'ROBOT STARTED', 'ROBOT RESULT', 'GitHub issue ')) {
+        Assert-True ($rbPrompt.Contains("``$rbLine``")) "$rbTask's skip rule names '$rbLine'"
+    }
+    Assert-True (-not ($rbPrompt -match '-Robot finished')) "$rbTask no longer calls the retired -Robot finished"
 }
 
 # THE FIXED FORMS ARE COMPOSED FROM DATA (#5363): no attribute quote crosses a command line.

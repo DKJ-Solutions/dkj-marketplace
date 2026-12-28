@@ -58,44 +58,46 @@ function Get-AsanaAutomationHeader {
 
 function Get-AsanaRobotCommentBody {
     <#
-        Pure: the body of the robot's claim and result comments on an Asana card (#5353, step 2), the
-        line asana-comment-text.ps1 -Robot puts under the one-source header. The bwj-asana-sweep task
-        posts a claim when it starts building a card and a result when the card is done with.
+        Pure: the body of the robot's own two comments on an Asana card (#5353, reworded in #5473), what
+        asana-comment-text.ps1 -Robot puts under the one-source header. Both robot tasks (bwj-asana-sweep,
+        dkj-asana-robot) post a claim when they start on a card, and 'stopped' when they end without
+        the closed message the requester would expect:
 
-        The owner's rule (#5353): management reads the card, so the comment is one status line plus
-        links, nothing the go-live block or the closed message already says, and never an error detail.
-        A failure reads 'stopped' and its detail stays in the desktop app or goes into an inbound issue.
+            started: 'Robot has started'
+            stopped: 'Robot has stopped unexpectedly', a blank line, then the reason
 
-            started : 'Robot started on <machine>'
-            finished: 'Robot finished on <machine>: <status>', then each link on a line of its own
+        A SHIPPED CARD GETS NO ROBOT COMMENT: the closed message, with the go-live block and its preview
+        link, is that run's ending. So there is no 'finished' form and no link here.
 
-        The 'Robot started on ' and 'Robot finished on ' prefixes are what the sweep's skip rule reads,
-        beside the hand-written tasks' older 'ROBOT STARTED' / 'ROBOT RESULT', so rewording them here
-        means rewording that rule in tasks/bwj-asana-sweep.md too. A status is one line: a newline in it
-        is refused, because a multi-line status is the long result comment this replaces.
+        -Html puts the state word in <strong>, as the closed message does, and XML-escapes the reason
+        (& < >). Neither form names the machine: a colleague reads these on their own card.
 
-        NO GITHUB LINK (#5372): the colleagues and management who read the card have no access to the
-        store repos, so a github.com URL opens a 404 for them (the owners' decision of December 21,
-        2026). A link is for what they can open, such as a preview; one on github.com is refused.
+        THE FIRST LINE IS WHAT THE SKIP RULE READS, in step 2 of tasks/bwj-asana-sweep.md and
+        tasks/dkj-asana-robot.md, beside the older 'Robot started on ' / 'Robot finished on ' and
+        'ROBOT STARTED' / 'ROBOT RESULT' still standing on existing cards. Rewording it here means
+        rewording that rule too.
+
+        The reason is one line in words a colleague understands, never an error detail (#5353), so a
+        newline is refused. NO GITHUB LINK (#5372): the card's readers have no access to the repos, so a
+        github.com URL is a 404 for them, and one anywhere in the reason is refused.
     #>
     param(
-        [Parameter(Mandatory)][ValidateSet('started', 'finished')][string]$Kind,
-        [Parameter(Mandatory)][string]$Machine,
-        [string]$Status = '',
-        [AllowEmptyCollection()][string[]]$Links = @()
+        [Parameter(Mandatory)][ValidateSet('started', 'stopped')][string]$Kind,
+        [string]$Reason = '',
+        [switch]$Html
     )
-    if ([string]::IsNullOrWhiteSpace($Machine)) { throw 'Get-AsanaRobotCommentBody: -Machine is empty.' }
     if ($Kind -eq 'started') {
-        if ($Status -or @($Links | Where-Object { $_ }).Count) { throw 'Get-AsanaRobotCommentBody: a claim carries no -Status and no -Links.' }
-        return "Robot started on $Machine"
+        if ($Reason) { throw 'Get-AsanaRobotCommentBody: a claim carries no -Reason.' }
+        if ($Html) { return 'Robot has <strong>started</strong>' }
+        return 'Robot has started'
     }
-    if ([string]::IsNullOrWhiteSpace($Status)) { throw 'Get-AsanaRobotCommentBody: a result needs -Status.' }
-    if ($Status -match '[\r\n]') { throw 'Get-AsanaRobotCommentBody: -Status is one line.' }
-    foreach ($l in @(@($Links) | Where-Object { $_ })) {
-        if ($l -match '^\s*(https?://)?([^/\s]+\.)?github\.com([/:]|\s*$)') { throw "Get-AsanaRobotCommentBody: '$($l.Trim())' is a GitHub link, which colleagues cannot open (#5372); give the preview URL, or no link." }
-    }
-    $lines = @("Robot finished on ${Machine}: $($Status.Trim())") + @(@($Links) | Where-Object { $_ } | ForEach-Object { $_.Trim() })
-    return ($lines -join "`n")
+    if ([string]::IsNullOrWhiteSpace($Reason)) { throw 'Get-AsanaRobotCommentBody: stopped needs a -Reason.' }
+    $text = $Reason.Trim()
+    if ($text -match '[\r\n]') { throw 'Get-AsanaRobotCommentBody: -Reason is one line.' }
+    if ($text -match '(?<![\w.-])([\w-]+\.)*github\.com(?![\w.-]*\w)') { throw 'Get-AsanaRobotCommentBody: -Reason carries a GitHub link, which colleagues cannot open (#5372); say it in words.' }
+    if (-not $Html) { return "Robot has stopped unexpectedly`n`n$text" }
+    $escaped = $text.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;')
+    return "Robot has <strong>stopped unexpectedly</strong>`n`n$escaped"
 }
 
 function Get-AsanaIssueFormBody {
