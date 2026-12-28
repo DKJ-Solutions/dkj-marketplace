@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**15 / 16 minor entries** <!-- pending-tally -->
+**16 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5428-sibling-folder-icons · 20261228-121020Z
+
+Ian's manual now says that sibling folders in a vault either all have an icon or none have one, the
+vault root's own folders excepted.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+When a session adds a folder beside others in your vault, it now matches their icons. If the others
+have an icon, so does the new one, and if they have none, the new one gets none. No folder stands out
+as if it mattered more. The folders directly in the vault root may still mix.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: sibling folders all have an icon or none
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5431](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5431)
+
+---
 
 ### DEPLOY: feat/5410-task-status-property · 20261228-113543Z
 
