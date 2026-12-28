@@ -94,10 +94,11 @@ What the script checks (the mechanical half):
   thing becomes a Wiki subject the page links to, and a pet is replaceable because a pet is not forever
   (#5241); **exactly one need noun** (#5332): a subject with several needs gets one page per need. A noun
   matches inside a compound word.
-- **`shape:`** (#5254, #5017) an h1 equal to the file name; a lead that opens with the name in bold; with
-  two or more `##` sections the contents callout (`> [!abstract]+ <toc title>`, one
-  `> - [[#<heading>|<heading>]]` per `##`, `###` indented, in page order) above the first section and
-  matching every heading; **no *See also* section** (#5392: a chapter's links stand in the sentence where
+- **`shape:`** (#5254, #5017) an h1 equal to the file name; with two or more `##` sections the contents
+  callout (`> [!abstract]+ <toc title>`, one `> - [[#<heading>|<heading>]]` per `##`, `###` indented, in
+  page order) directly under the h1 and matching every heading, with text between the h1 and the callout
+  a finding (#5404); a lead that opens with the name in bold, read as the first paragraph after the
+  callout, or under the h1 where the page has none; **no *See also* section** (#5392: a chapter's links stand in the sentence where
   they play); the log trail as the last section. A chapter without
   its trail is a finding: a change to what a chapter says writes its log, and the log names the chapter
   in its subject field. A vault upkeep round (a rename, a uniform property) names only its hub issue
