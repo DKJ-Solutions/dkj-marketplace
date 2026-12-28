@@ -29,6 +29,7 @@ names every writer that creates a folder, so a skill that makes one follows it w
 - [x] Ian's manual (`specialist-04-03-manual.md`): sibling folders either all have an icon or none,
   matched by whoever adds a folder (Ian, a `vault-move` that creates its destination, a grouping
   writer); the Iconize settings file named.
+- [x] The vault root excepted (the owner's addition on #5428): its own folders may mix.
 
 ### TEST
 
@@ -36,7 +37,8 @@ names every writer that creates a folder, so a skill that makes one follows it w
 
 ### DEPLOY: feat/5428-sibling-folder-icons
 
-Ian's manual now says that sibling folders in a vault either all have an icon or none have one.
+Ian's manual now says that sibling folders in a vault either all have an icon or none have one, the
+vault root's own folders excepted.
 
 **Score:** 2
 
@@ -44,7 +46,7 @@ Ian's manual now says that sibling folders in a vault either all have an icon or
 
 When a session adds a folder beside others in your vault, it now matches their icons. If the others
 have an icon, so does the new one, and if they have none, the new one gets none. No folder stands out
-as if it mattered more.
+as if it mattered more. The folders directly in the vault root may still mix.
 
 **Score:** 2
 

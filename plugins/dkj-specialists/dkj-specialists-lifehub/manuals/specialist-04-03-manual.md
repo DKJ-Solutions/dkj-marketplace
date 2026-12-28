@@ -1656,7 +1656,8 @@ he decides where something belongs and keeps the whole navigable.
 - **Sibling folders either all have an icon or none have one** (#5428). Within one folder there is no
   mix. Whoever adds a folder beside its siblings (Ian, a [`vault-move`](../skills/vault-move/SKILL.md)
   that creates its destination, a writer that makes a grouping folder) matches it to them. When one
-  sibling gets an icon, they all get one, and when one loses it, they all lose it. In an Obsidian vault
+  sibling gets an icon, they all get one, and when one loses it, they all lose it. **The vault root is
+  the exception**: its own folders may mix, as in the sibling rule for expanding (#5430). In an Obsidian vault
   the icons come from the *Iconize* plugin, whose settings file is
   `.obsidian/plugins/obsidian-icon-folder/data.json`. Why: a consumer vault had four places where
   siblings mixed folders with and without an icon, because each folder got its icon one at a time when it
