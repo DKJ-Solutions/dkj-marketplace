@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**31 / 36 minor entries** <!-- pending-tally -->
+**32 / 37 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5463-revert-sibling-collapse · 20261228-161828Z
+
+Reverts the sibling rule for expanding (#5430), which has not shipped in a release yet. Sibling folders
+in a vault may mix expanded and collapsed folders again: an endpoint folder collapses and a folder with
+subfolders expands, whatever its siblings do. `vault-check` no longer reports `endpoint-snippet-mixed`.
+The icon rule stays: sibling folders all have an icon or none do.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The entry for PR #5432 no longer applies: your vault's snippet lists each endpoint on its own, as before
+that change.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: revert #5430, sibling folders may mix expanded and collapsed
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5469](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5469)
+
+---
 
 ### DEPLOY: fix/5460-asana-comment-text-utf8-bytes · 20261228-161350Z
 
