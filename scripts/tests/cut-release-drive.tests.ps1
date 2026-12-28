@@ -852,6 +852,83 @@ $sh Pull Request
         }
     }
 
+    # --- 10c. Merged after the promotion is not live, whatever its paths (#5427) ---------------------
+    # THE v3.7.0 SHAPE: the promoted range made sections/hero.liquid 'live', then a second branch touching
+    # the SAME path merged into main after the promotion (the ff-to-origin remedy pulls it in). By path alone
+    # it read as landed; the ancestor rule puts it under 'Not live yet' and leaves the promoted one landed.
+    Write-Host ""
+    Write-Host "cut-release.ps1 -- an entry merged after the promoted commit is not live, whatever its paths (#5427)" -ForegroundColor Cyan
+    $rootP = New-CutFixture -Name 'liverecord-promoted'
+    $promotedP = ''
+    Push-Location $rootP
+    try {
+        Invoke-NativeCapture -FilePath 'git' -Arguments @('tag', 'v1.4.0') | Out-Null
+        foreach ($b in @(@{ Name = 'feat/early-hero'; N = 301; Text = 'early' }, @{ Name = 'feat/late-hero'; N = 302; Text = 'late' })) {
+            Invoke-NativeCapture -FilePath 'git' -Arguments @('checkout', '-b', $b.Name) | Out-Null
+            Write-Utf8 (Join-Path $rootP 'sections\hero.liquid') "{{ '$($b.Text)' }}`n"
+            Invoke-NativeCapture -FilePath 'git' -Arguments @('add', '-A') | Out-Null
+            Invoke-NativeCapture -FilePath 'git' -Arguments @('commit', '--quiet', '-m', "feat: $($b.Text) hero") | Out-Null
+            Invoke-NativeCapture -FilePath 'git' -Arguments @('checkout', 'main') | Out-Null
+            Invoke-NativeCapture -FilePath 'git' -Arguments @('merge', '--no-ff', '-m', "merge: $($b.Name) (#$($b.N))", $b.Name) | Out-Null
+            if (-not $promotedP) { $promotedP = (Get-GitOut -Root $rootP -GitArgs @('rev-parse', 'HEAD')).Trim() }
+        }
+    } finally { Pop-Location }
+    $ehP = '#' * (Get-EntryHeadingLevel); $shP = '#' * (Get-EntrySectionLevel); $thP = '#' * (Get-EntryTierSubLevel)
+    $entriesP = foreach ($b in @(@{ Name = 'feat/early-hero'; N = 301; Title = 'Early hero promoted'; Id = '20261228-000001' }, @{ Name = 'feat/late-hero'; N = 302; Title = 'Late hero after promotion'; Id = '20261228-000002' })) {
+@"
+$ehP ``$($b.Name)`` changelog
+
+$shP Branch title
+
+$($b.Title)
+
+$shP Branch ID
+
+$($b.Id)
+
+$shP Branch type
+
+feat
+
+$shP What does the change on this branch bring to main?
+
+Changes the hero section.
+
+$shP Significance
+
+$thP Tier 0
+
+The maintainers notice it.
+
+**Score:** 2
+
+$shP Pull Request
+
+[PR #$($b.N)](https://example.test/$($b.N)) - merged 2026-12-28
+"@
+    }
+    Write-Utf8 (Join-Path $rootP 'CHANGELOG.md') ("# Changelog`n`nEverything merged since the last release, furthest reach first.`n`n$(Get-ChangelogUnreleasedHeading)`n`n" + ($entriesP -join "`n`n") + "`n")
+    Push-Location $rootP
+    try {
+        Invoke-NativeCapture -FilePath 'git' -Arguments @('add', '-A') | Out-Null
+        Invoke-NativeCapture -FilePath 'git' -Arguments @('commit', '--quiet', '-m', 'fixture: pending entries around a promotion') | Out-Null
+    } finally { Pop-Location }
+    $recP = Join-Path $FixtureDir 'liverecord-promoted-record.txt'
+    Write-Utf8 $recP "# promoted $promotedP to live`nlive sections/hero.liquid`n"
+    $rP = Invoke-Cut -Root $rootP -Arguments @('-Bump', 'patch', '-NoPush', '-SkipLint', '-SkipTests', '-LivePushRecord', $recP)
+    Assert-Equal 0 $rP.Code 'promoted record: the cut succeeds'
+    Assert-Says 'merged after the promoted commit' $rP.Out 'promoted record: the summary counts the entry merged after the promotion'
+    $bodyP = Join-Path $rootP '.dkj\dkj-repo-workflow\releases\github\1.x\1.4.1.md'
+    Assert-True (Test-Path -LiteralPath $bodyP) 'promoted record: the GitHub body was written'
+    if (Test-Path -LiteralPath $bodyP) {
+        $bP = Get-Content -LiteralPath $bodyP -Raw
+        $landedP = ([regex]::Match($bP, '(?s)## What landed\r?\n(.*?)(?=## Not live yet|\z)')).Groups[1].Value
+        $notLiveP = ([regex]::Match($bP, '(?s)## Not live yet\r?\n(.*)\z')).Groups[1].Value
+        Assert-Match 'Early hero promoted' $landedP 'promoted record: the promoted entry is under What landed'
+        Assert-NotMatch 'Late hero after promotion' $landedP 'promoted record: the post-promotion entry on the SAME path is not listed as landed'
+        Assert-Match 'Late hero after promotion' $notLiveP 'promoted record: it is under Not live yet'
+    }
+
     # --- 11. A malformed live-push record refuses before anything is written -------------------------
     Write-Host ""
     Write-Host "cut-release.ps1 -- a malformed live-push record refuses before anything is written" -ForegroundColor Cyan

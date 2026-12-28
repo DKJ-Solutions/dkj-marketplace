@@ -38,7 +38,7 @@ the cause.
 
 - [x] `scripts/tests/trunk-sync.tests.ps1`: 66 passed, 0 failed. New: a good count leaves no reason; a
   range git cannot count is -1 with `exit 128` and git's `fatal:` line in the reason.
-- [x] `scripts/tests/native-capture.tests.ps1`: the bounded-site audit moves 155 -> 156 for the new
+- [x] `scripts/tests/native-capture.tests.ps1`: the bounded-site audit moves 156 -> 157 for the new
   `rev-list --count` capture, audited on the line above the assert.
 
 ### DEPLOY: fix/5419-trunk-count-diagnosis

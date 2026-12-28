@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**10 / 11 minor entries** <!-- pending-tally -->
+**11 / 12 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5427-post-promotion-ancestor-rule · 20261228-101021Z
+
+`cut-release` and `notify-live` now put an entry merged after the promoted commit under 'Not live yet',
+even when it changes a theme file the promoted range made live. Before, the per-path live-push record read
+such an entry as live, so following the cut's own `git merge --ff-only origin/main` remedy after a promotion
+over-reported the release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a store that goes live by promotion, a PR merged after go-live no longer shows up as landed in the
+release, and its Asana task is no longer told it is live. Fast-forwarding to origin before the cut is now
+safe: those entries wait for the next release.
+
+**Score:** 3
+
+#### Pull Request
+
+cut-release and notify-live: an entry merged after the promoted commit is not live, whatever its paths
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-shopify
+
+[PR #5434](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5434)
+
+---
 
 ### DEPLOY: feat/5409-closing-writes-no-delete · 20261228-094841Z
 
