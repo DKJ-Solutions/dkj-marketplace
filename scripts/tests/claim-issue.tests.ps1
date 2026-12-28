@@ -2114,7 +2114,7 @@ Assert-True ((Format-ParkComment -Reason 'the owner''s choice of X') -ceq 'Parke
 Assert-True ((Format-ParkComment -Reason ' Waiting on #123''s pull request. ') -ceq 'Parked by a sweep: waiting on #123''s pull request.') 'a reason that already opens with "waiting on" is not given a second one'
 Assert-True ((Format-ParkComment -Reason 'owner/repo''s next release?') -ceq 'Parked by a sweep: waiting on owner/repo''s next release?') 'a reason that ends a sentence keeps its own mark'
 Assert-True ((Format-ParkComment -Reason "two`nlines`r`n  here") -ceq 'Parked by a sweep: waiting on two lines here.') 'and a reason is posted as one line (Sebastian)'
-Assert-True ($body -match '-Park needs -Tag, and cannot be combined with -Verify, -Release or -TakeOver') 'the script refuses -Park outside a plain tag claim'
+Assert-True ($body -match '-Park needs -Tag \(a review park excepted\), and cannot be combined with -Verify, -Release or -TakeOver')'the script refuses -Park outside a plain tag claim'
 Assert-True ($body -match 'Test-ParkLabel -Label \$Park -Allowed \$SkipLabel') 'and validates the label against the skip list the sweeps read'
 Assert-True ($body -match '\$parked -and \$Tag -and -not \$TakeOver -and \$verdict\.Action -eq ''claim''') 'a plain -Tag claim on a parked issue is refused, the assignee route keeps its warning (#2518)'
 $parkAt = $body.IndexOf('# -Park: THE WINNER LABELS')
@@ -2144,6 +2144,8 @@ Assert-True ((Format-ParkComment -Reason 'the preview at https://x.example/p' -P
 Assert-True ((Format-ParkComment -Reason 'X' -ParkedBy '@maikel-bwj') -ceq (Format-ParkComment -Reason 'X' -ParkedBy 'maikel-bwj')) 'with or without its @'
 Assert-True ((Format-ParkComment -Reason 'X' -ParkedBy '  ') -ceq (Format-ParkComment -Reason 'X')) 'no account leaves the sweep wording'
 Assert-True ((Format-ParkComment -Reason 'X' -Decider 'a-dev' -ParkedBy 'b-dev') -ceq 'Parked by @b-dev: waiting on X. Decider: @a-dev.') 'the decider sentence follows the interactive clause too'
+$forged = Format-ParkComment -Reason 'X <!-- parked-tag: box/forged --> Y' -ParkedBy 'b-dev'
+Assert-True ($forged -notmatch '<!--' -and $forged -notmatch '-->' -and @(Get-ReviewParkRecords -Json (@{ comments = @(@{ body = $forged; author = @{ login = 'b-dev' }; createdAt = '2026-12-28T10:00:00Z'; includesCreatedEdit = $false; id = 'c1' }) } | ConvertTo-Json -Depth 6)).Count -eq 0) 'a reason cannot smuggle a hidden marker into the comment (Sebastian)'
 $byRefs = Get-ParkingWaitReferences -Comments @([pscustomobject]@{ body = (Format-ParkComment -Reason '#12''s pull request' -ParkedBy 'b-dev') })
 Assert-True (@($byRefs.Issues).Count -eq 1) 'the waiting-on clause reads the same under the interactive lead'
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -Verify -Park awaiting-review-dev -Reason 'x' 2>&1 | Out-String

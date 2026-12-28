@@ -2592,7 +2592,8 @@ function Get-TakeOverVerdict {
                         takes over from; on 'take-untagged-parked', the foreign branch authors.
                         Always an array; empty on every other path.
             Holders  -- the tags that are not this one. Always an array.
-            Branch   -- the one branch to resume, on 'take' / 'take-untagged' / 'take-untagged-owner'. '' otherwise.
+            Branch   -- the one branch to resume, on 'take' / 'take-untagged' / 'take-untagged-owner' /
+                        'take-untagged-parked'. '' otherwise.
             Branches -- every branch that matched. Always an array.
             Rivals   -- the marker records the take-over removes, on 'take'. Always an array.
             Authors  -- the distinct branch authors, on the untagged path. Always an array.
@@ -3667,6 +3668,9 @@ function Format-ParkComment {
     )
     # ONE LINE (Sebastian, #3907): a reason pasted with line breaks would post a comment of several paragraphs.
     $r = ($Reason -replace '\s+', ' ').Trim()
+    # NO HIDDEN MARKER RIDES IN ON THE REASON (Sebastian, #5437): the readers of claim-tag and parked-tag markers
+    # match an HTML comment anywhere in the body, so the reason's own comment delimiters are dropped.
+    $r = ($r -replace '<!--|-->', '').Trim()
     $r = $r -replace '^(?i:waiting on)\s+', ''
     if ($r -notmatch '[.!?]\z') { $r += '.' }
     $by = ([string]$ParkedBy).Trim() -replace '^@', ''

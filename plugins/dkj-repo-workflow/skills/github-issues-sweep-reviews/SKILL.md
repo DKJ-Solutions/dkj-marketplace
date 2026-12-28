@@ -95,7 +95,9 @@ parked for review has no such session: its builder stopped and handed it to the 
 label the claim refuses as `not parked`, and the branch preconditions (exactly one branch on `origin`)
 hold as before. A branch parked from an ordinary session carries no marker at all
 ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)), and `-Parked` moves that one too
-when a co-owner wrote it and the label stands. A refusal holds the issue out. When the work was a co-owner's, the approval comment in
+when a co-owner wrote it and the label stands.
+
+A refusal holds the issue out. When the work was a co-owner's, the approval comment in
 step 3 says so: *"Approved (<owner>, <date>) ... Shipping <branch>, built by <co-owner>."*
 
 In the source repo, run its own copies of these scripts (`scripts/task/...`, `scripts/lint/...`,

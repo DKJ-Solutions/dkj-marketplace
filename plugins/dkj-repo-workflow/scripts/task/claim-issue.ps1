@@ -531,8 +531,8 @@ if (-not $Candidates -and -not $ReleaseAll) {
         # needs -Tag, because only a sweep parks those on a free issue.
         $reviewPark = $Park -like 'awaiting-review-*'
         if ((-not $Tag -and -not $reviewPark) -or $Verify -or $Release -or $TakeOver) {
-            Write-Host '[ERROR] -Park needs -Tag, and cannot be combined with -Verify, -Release or -TakeOver -- nothing was read or written.' -ForegroundColor Red
-            Write-Host '        It parks a free issue under a claim of this tag, so the claim''s read-back settles a race between sweeps.' -ForegroundColor Red
+            Write-Host '[ERROR] -Park needs -Tag (a review park excepted), and cannot be combined with -Verify, -Release or -TakeOver -- nothing was read or written.' -ForegroundColor Red
+            Write-Host '        A sweep parks a free issue under a claim of its tag, so the claim''s read-back settles a race between sweeps.' -ForegroundColor Red
             Write-Host '        Only a review park (awaiting-review-dev or awaiting-review-client) runs without -Tag, on the assignee claim (#5437).' -ForegroundColor Red
             exit 1
         }

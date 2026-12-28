@@ -132,7 +132,7 @@ parameters is the [`github-issues-sweep`](../github-issues-sweep/SKILL.md) skill
   co-owner wrote** ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)), which is what
   the interactive review park below leaves: no marker, one branch on origin, and the same label. Without
   the label that branch still refuses as `foreign-author`.
-- **`-Park <label>`** with **`-Reason <text>`** (with `-Tag`) -- park the issue instead of building it
+- **`-Park <label>`** with **`-Reason <text>`** (with `-Tag`; a review label may go without it, see below) -- park the issue instead of building it
   ([#3907](https://github.com/DKJ-Solutions/dkj-marketplace/issues/3907)). It claims like a plain `-Tag`
   claim. Only the winner of the read-back adds the label and posts `Parked by a sweep: waiting on <text>.`
   (one line), and then it releases its own claim on every path. On an issue this tag already holds, it parks

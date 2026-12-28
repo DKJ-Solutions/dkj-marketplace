@@ -34,7 +34,7 @@ co-owner-written branch this park leaves, or that sweep would refuse it as `fore
 
 ### TEST
 
-- [x] `claim-issue.tests.ps1`: 878 passed, 0 failed (new asserts for the comment lead, the tag-free refusal shape, the park function's write order and no-release, both call sites, and seven take-over verdict cases)
+- [x] `claim-issue.tests.ps1`: 879 passed, 0 failed (new asserts for a reason that cannot smuggle a hidden marker, for the comment lead, the tag-free refusal shape, the park function's write order and no-release, both call sites, and seven take-over verdict cases)
 - [x] Live dry run on #5437: `-Park awaiting-review-dev -Reason ... -DryRun` printed the label and comment it would write, and wrote nothing
 
 ### DEPLOY: feat/5437-interactive-park-review-label
