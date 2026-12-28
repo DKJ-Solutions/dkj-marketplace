@@ -34,14 +34,18 @@ add a cold start to every turn. The repair is therefore the order of the decisio
 
 ### TEST
 
-- [x] Old and new prompt compared through `claude -p --model haiku` on 15 sample replies, 5 or 6 runs each. This
+- [x] Old and new prompt compared through `claude -p --model haiku` on 20 sample replies, 5 runs each. This
   approximates the harness's own evaluator; it is not the same call.
-  - A step still waiting (an open payment page): old 0/6 right on one wording and 4/5 on another, new 6/6 and 5/5.
-  - A repo bug: old 3/5 right, new 5/5.
-  - The other 12, four of them real problems that must block: both right every time.
+  - A step still waiting (an open payment page): old 0/5 right, new 5/5.
+  - A solution that links only the problem note: old 0/5 right, new 5/5.
+  - A problem followed by an offer to act on it: old 5/5, new 4/5. The review found the first draft of the new prompt let
+    this through every time; the final wording repairs that, with one miss left in five.
+  - The other 17: both right every time in this round. In an earlier round the old prompt also blocked a repo bug 2 times
+    in 5 and a second waiting-step wording 1 time in 5.
 - [x] **Not reproduced:** the repeated block on an open question with a linked note, and the ignored `stop_hook_active`.
   The old prompt answered those right in every run, so for them the new order is a precaution, not a measured repair.
-- [x] `hook-stdin-guard.tests.ps1` pins the order: 79 passed
+- [x] `hook-stdin-guard.tests.ps1` pins the order and the clauses that carry it: 84 passed
+- [x] Reviewed by Victor (code), Sebastian (security) and Edith (copy); their findings are in the final wording
 
 ### DEPLOY: fix/5482-logbook-hook-order
 
@@ -53,7 +57,7 @@ report a problem at all, and only then whether a Logbook note covers it (#5482).
 #### What makes this deploy extra special
 
 In a life hub, a session is no longer sent back to write a Logbook note about a step that is still waiting, and an
-existing note that covers the problem is enough. A reply that does report a problem without a note is still sent back.
+existing note that covers the problem is enough. A solution now needs a note of its own.
 
 **Score:** 3
 
