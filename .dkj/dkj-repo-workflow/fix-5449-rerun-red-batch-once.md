@@ -20,21 +20,40 @@
 
 ### PLAN
 
+Issue #5449: three of the eight merge batches of December 28, 2026 went red on one failing suite each, and
+every member then fell back to its own full CI lap. In two of them no member touched the failing suite.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `.github/workflows/rerun-red-batch.yml`: re-runs the failed jobs of a first-attempt red
+  `merge-batch/**` push run, with the job token, no checkout and no standing secret.
+- [x] `merge-batch-lib.ps1` (source and plugin mirror): a red required check is `pending` while its run is
+  being re-run, or for 300 s after a failed first attempt; red after the second attempt.
+- [x] `ship-pr.ps1` (source and mirror): the batch wait goes from 900 to 1800 s, so a second attempt fits.
+- [x] `scripts/README.md`, Sylvester's lens and the `merge-on-green.yml` timeout comment follow.
 
 ### TEST
 
+- [x] `merge-batch-lib.tests.ps1`: the run id off the red check, every rerun verdict, the reader against a
+  stubbed `gh`, and the workflow's guards.
+- [x] The workflow, runner and pin suites and the lint pass. The re-run itself cannot be proved before the
+  merge: a `workflow_run` workflow runs only from the default branch. Its first live proof is the first
+  red batch after it.
+
 ### DEPLOY: fix/5449-rerun-red-batch-once
 
-**Score:**
+A merge batch that goes red now gets its failed jobs re-run once before it is given up, so one flaky suite
+no longer sends up to eight armed PRs back to a full CI run each. A batch red for a real reason is still
+refused, one partial CI run later.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: merge batches are built only in this repo's own CI, so no consumer runs this path.
+
+**Score:** N/A
 
 #### Pull Request
 
 merge-on-green: a red batch gets its failed jobs re-run once before it is given up
-
