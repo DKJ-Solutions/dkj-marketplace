@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5405-owner-possessive-task-title · 20261228-084418Z
+
+Life hub task titles put a date last, after a comma (`Verstuur de BTW-aangifte, Q4 2026`), so a period
+no longer reads as the time to act. A hub can also set `owner possessive: yes` in its Tasks settings to
+have every card name the owner's own thing with *mijn* after the verb.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Cards that `inbox-sync`, `inbox-sweep` and Ian write now end on their period (`Haal de medicatie op bij
+de apotheek, DEC 2026`), and a recurring copy keeps that comma. Add `owner possessive: yes` to your Tasks
+settings if your hub names what is yours with *mijn*; without it, nothing else changes.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a task title names the owner's own with 'mijn' after the verb, and its date last
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5413](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5413)
+
+---
 
 ### DEPLOY: fix/5399-pin-branch-in-flight · 20261224-151042Z
 
