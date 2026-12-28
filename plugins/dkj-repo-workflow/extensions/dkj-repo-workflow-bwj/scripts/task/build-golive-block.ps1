@@ -169,6 +169,7 @@
     app or checkout extension, live only with the release-day app deploy. No link, a fixed sentence that
     there is no preview, the [where] prose (where it shows once live, any enable step), the app deploy
     named under the release day, and the look asked for after the release. Keeps the release marker.
+    -Post refuses it without a [where] section (unless -Force), since the ask points there and nowhere else.
     Refuses -Link, -LiveSince, -NoStorefrontResult, -Hotfix, -Research, -Measure, -ByHand and -AlreadyFixed.
 
 .PARAMETER NoStorefrontResult
@@ -550,6 +551,14 @@ if ($NoPreviewArg) {
     $noPreviewArgs = @(foreach ($name in @('Link', 'LiveSince')) { if ($PSBoundParameters.ContainsKey($name)) { $name } })
     if ($noPreviewArgs.Count -gt 0) {
         Write-Host "[ERROR] -NoPreview says nothing can be looked at before the release, so -$($noPreviewArgs -join ', -') describes something else: a preview takes the plain form with -Link, and a change already live takes -LiveSince without -NoPreview. Nothing written." -ForegroundColor Red
+        exit 1
+    }
+    # THE LOOK HAS NOWHERE ELSE TO POINT: with no link and no preview, the [where] prose is the only place the
+    # ask sends the requester, so a posted block without it would point at nothing. -Force is the valve.
+    if ($PostArg -and -not $ForceArg -and @($prose.WhereToLook).Count -eq 0) {
+        Write-Host "[ERROR] -Post -NoPreview with no [where] section: the block asks the requester to look once it is live" -ForegroundColor Red
+        Write-Host "        'where it is described above', and nothing would be. Write under [where] where it shows and any" -ForegroundColor Red
+        Write-Host "        step that turns it on (the checkout editor, a setting). Nothing posted." -ForegroundColor Red
         exit 1
     }
 }

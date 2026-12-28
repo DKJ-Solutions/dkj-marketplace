@@ -666,7 +666,7 @@ function Get-NoResolvesMergeHold {
             '  Post the block first, then ship again; the asana-closed-message workflow closes the issue after the merge:',
             '    no pull request yet:  open-pr.ps1 -NoResolves (or ship-pr.ps1 -NoResolves -NoMerge), then the line below',
             "    the block:            build-golive-block.ps1 -Issue $Number -Link <result url> -ProseFile <prose> -Post",
-            '                          (or -NoStorefrontResult / -Research / -Measure: see the golive-block skill)',
+            '                          (or -NoStorefrontResult / -NoPreview / -Research / -Measure: see the golive-block skill)',
             '  Another pull request still changes code for this issue? Ship this one with -NoMerge and merge it by hand.'
         )
         return (& $result 'hold' $headline $fix '')

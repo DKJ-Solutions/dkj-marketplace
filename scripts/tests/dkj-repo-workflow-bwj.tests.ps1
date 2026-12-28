@@ -813,9 +813,12 @@ try {
     Assert-True ($LASTEXITCODE -eq 0 -and $glPrintNoPreview -notmatch '-Post refuses it until then' -and $glPrintNoPreview -match 'geen preview') 'a -NoPreview block prints without the missing-link warning'
     $glNoPreviewLinkOut = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -NoPreview -Link 'https://store.example/p' -RootOverride $glRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
     Assert-True ($LASTEXITCODE -eq 1 -and $glNoPreviewLinkOut -match '-NoPreview says nothing can be looked at') '-NoPreview refuses a -Link'
+    $glNoPreviewNoWhere = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -NoPreview -Post -RootOverride $glRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
+    Assert-True ($LASTEXITCODE -eq 1 -and $glNoPreviewNoWhere -match '-Post -NoPreview with no \[where\] section' -and $glNoPreviewNoWhere -notmatch '-Post with no -Link') 'a posted -NoPreview block needs [where], and is never refused for its missing -Link'
     $glDriverText = [System.IO.File]::ReadAllText($glDriver)
     Assert-True ($glDriverText -match '\$needsPreviewLink = \$PostArg -and -not \$ForceArg -and -not \$LinkArg -and -not \$NoStorefrontArg -and') 'the refusal spares -Force and -NoStorefrontResult'
     Assert-True ($glDriverText -match '\$null -eq \$LiveSinceArg -and -not \$ResearchArg -and -not \$MeasureArg -and -not \$ByHandArg -and -not \$AlreadyFixedArg') 'and an already-live block and the forms with nothing to preview'
+    Assert-True ($glDriverText -match '-not \$NoStorefrontArg -and -not \$NoPreviewArg -and') 'the #5084 refusal spares -NoPreview (#5451)'
     Assert-True ($glDriverText.IndexOf('if ($needsPreviewLink)') -lt $glDriverText.IndexOf('gh issue view $issueNumber --repo $StoreRepo --json body,comments')) 'and it refuses before the issue is read'
 
     # -Measure THROUGH -File (#3179): the block from the prose file, and its three refusals.

@@ -167,7 +167,7 @@ usual. Three things differ:
 - **Where to look opens with a fixed sentence** that there is no preview, because the change is part of
   the store's app and reaches the store only with the release. Your `[where]` prose follows: where it
   shows once live, and **any step that turns it on** (the checkout editor, a setting). Without `[where]`
-  the run warns.
+  a print warns and `-Post` refuses: the ask points there, and nowhere else.
 - **When it goes live adds that it goes with the app deploy** on that release day.
 - **The ask moves the look to after the release**: there is nothing to look at before it, so the
   requester looks once it is live, where `[where]` says.

@@ -34,8 +34,8 @@ block without `-Link` (#5084), and the robot may never `-Force`. So the block ne
 
 ### TEST
 
-- [x] `dkj-repo-workflow-bwj.tests.ps1`: renderer asserts (nl, en, marker, refusals) and driver asserts (print without the link warning, `-Link` refused); 1385 passed
-- [ ] Reviews (Victor, Edith, Sebastian) on the diff
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: renderer asserts (nl, en, marker, refusals) and driver asserts (print without the link warning, `-Link` refused); 1387 passed
+- [x] Reviews (Victor, Edith, Sebastian) on the diff: no bugs; applied the hint text, the #5084 pin, a `[where]` refusal on `-Post`, the extensions-only scope in 5c, and copy fixes. The nl/en key-parity test gap is filed as #5457
 
 ### DEPLOY: fix/5451-robot-extension-no-preview-route
 
