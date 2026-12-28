@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**25 / 29 minor entries** <!-- pending-tally -->
+**26 / 30 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5439-reopened-after-merge · 20261228-153714Z
+
+The store session check's finding 5 now reads an Asana-linked issue's timeline before calling it a forgotten close. An issue reopened after its `-NoResolves` PR merged is in a new round and is no longer reported. A timeline it cannot read leaves the finding out too, because that finding carries the auto-repair tail and closes an issue.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store issue reopened for a rejection round is no longer flagged at session start as one to close. Before, a session following that line would have closed it as completed and told the requester their rejected work was back in review.
+
+**Score:** 3
+
+#### Pull Request
+
+closed-message-sessioncheck: an issue reopened after its -NoResolves PR merged is not reported as 'close it'
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5443](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5443)
+
+---
 
 ### DEPLOY: fix/5150-new-port-owner-diagnosis · 20261228-152253Z
 
