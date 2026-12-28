@@ -22,17 +22,31 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] A new shared page `skills/agenda-sync/closing-writes.md` beside `fresh-wake.md` and
+  `hub-findings.md`: the closing step is a plain file edit, never one command with a delete, and a
+  temporary folder stays where it is.
+- [x] The five unattended routines (`agenda-sync`, `ai-radar`, `close-tasks`, `inbox-sync`,
+  `task-phases`) point at it beside their wake-check line, and `fresh-wake.md`'s boundaries name it.
 
 ### TEST
 
+Text-only change: one new skill page and six pointer lines. No scripts change. The gates run at `ship-pr`.
+
 ### DEPLOY: feat/5409-closing-writes-no-delete
 
-**Score:**
+The five unattended lifehub routines (`agenda-sync`, `ai-radar`, `close-tasks`, `inbox-sync`,
+`task-phases`) now write their closing step (state, log line, findings) with a plain file edit, never in
+one command with a delete, and leave a temporary folder where it is. The rule sits on one shared page,
+`agenda-sync/closing-writes.md`.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A scheduled routine in your life hub no longer loses its log line and stays stuck on "busy" because a
+cleanup in the same command waited for an approval nobody was there to give.
+
+**Score:** 2
 
 #### Pull Request
 
