@@ -20,19 +20,38 @@
 
 ### PLAN
 
+#5419 (three instances on `suites (6)`): update-plugins' pin block intermittently reported "origin could
+not be fetched (could not count the commits between the trunk and origin)". The fetch itself passed: the
+failure is `Get-TrunkSyncCount`, which discarded stderr and folded every failure (non-zero exit, timeout,
+unmeasured exit, a short read with exit 0) into one bare -1. The issue asks for the native exit and stderr
+in the output, so the cause can be fixed rather than retried around; this branch is that, not a guess at
+the cause.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `trunk-sync-lib.ps1` (plugin copy and its byte-identical mirror): `Get-TrunkSyncCount` keeps
+  stderr and, on -1, leaves the range, the exit code (or a timeout, or an unmeasured exit), a short read
+  and git's first line in `$script:TrunkSyncCountWhy`; `Invoke-TrunkFastForward` appends both counts'
+  reasons to the `could not count` detail, which update-plugins already prints.
 
 ### TEST
 
+- [x] `scripts/tests/trunk-sync.tests.ps1`: 66 passed, 0 failed. New: a good count leaves no reason; a
+  range git cannot count is -1 with `exit 128` and git's `fatal:` line in the reason.
+
 ### DEPLOY: fix/5419-trunk-count-diagnosis
 
-**Score:**
+When the trunk sync cannot count the commits between the trunk and origin, its message now says why:
+git's exit code, a timeout or a short read, and git's own first line.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+Prevents nothing yet on its own: it makes an intermittent "could not count the commits" failure (seen
+three times on CI) diagnosable on its next occurrence, instead of a re-run.
+
+**Score:** 1
 
 #### Pull Request
 
