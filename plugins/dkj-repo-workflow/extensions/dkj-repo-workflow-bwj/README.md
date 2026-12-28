@@ -331,6 +331,13 @@ and its owner types the password and two-factor code. Which PC is the robot, and
 is `robot-machine`'s. Where it takes its work from is
 [#5302](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5302), and lands beside this paragraph.
 
+**A colleague who hands the robot a card through Asana carries the responsibility for the result**
+(Maikel, December 28, 2026). No colleague has a GitHub account, so the robot asks nobody to approve a
+pull request or a preview: it takes full control, from the issue to the merge into the trunk. Once the
+card says the work has shipped, the colleague looks at the result as soon as possible and comments on the
+card when it does not work. The rule in full is
+[`robot-machine`'s](https://github.com/DKJ-Solutions/dkj-marketplace/blob/main/plugins/dkj-repo-workflow/skills/robot-machine/SKILL.md#the-requester-owns-the-result).
+
 ## The skills
 
 <!-- skills:plugin -->

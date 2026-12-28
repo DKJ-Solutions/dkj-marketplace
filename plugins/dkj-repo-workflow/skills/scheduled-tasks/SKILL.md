@@ -82,7 +82,7 @@ wins: a change worth keeping is made in `tasks/`, through a branch.
 |---|---|---|---|
 | [`bwj-release-prep`](tasks/bwj-release-prep.md) | Friday 14:07 | each BWJ store repo | runs `prepare-release` read-only on the trunk (in a throwaway worktree when the checkout is busy) and reports the exit code, the flagged items and the runbook path |
 | [`bwj-release-prep-monday`](tasks/bwj-release-prep-monday.md) | Monday 08:07 | each BWJ store repo | re-runs it with `-SkipDrift` and names what moved since Friday's runbook |
-| [`bwj-asana-sweep`](tasks/bwj-asana-sweep.md) | Every 15 minutes | each BWJ store repo, on the robot machine | takes the top card assigned to the robot's account in `1. Todo`, takes it in or carries it on from where its issue, branch or pull request stands, builds it and answers on the card; merges a visible result only where the repo's facts declare that permission, and parks it otherwise. With the column empty it reads the review section for rejections |
+| [`bwj-asana-sweep`](tasks/bwj-asana-sweep.md) | Every 15 minutes | each BWJ store repo, on the robot machine | takes the top card assigned to the robot's account in `1. Todo`, takes it in or carries it on from where its issue, branch or pull request stands, builds it, merges it into the trunk (a visible result too) and answers on the card. With the column empty it reads the review section for rejections |
 | [`dkj-asana-robot`](tasks/dkj-asana-robot.md) | Every 15 minutes | the dkj-marketplace checkout, on the robot machine | the same round for the cards tracked on a dkj-marketplace issue: the inbound checks, then branch, pull request and a merge once every gate is green |
 | [`consumer-health-sweep`](tasks/consumer-health-sweep.md) | Monday 07:37 | the dkj-marketplace checkout | reads every registered consumer's plugin lag, CI pins, release cadence, unlabelled issues and red scheduled runs, and reports them; files only what this repo must repair |
 | [`machine-upkeep`](tasks/machine-upkeep.md) | Weekdays 07:17 | the dkj-marketplace checkout | runs `update-plugins -AllCheckouts` and `sync-trunk -AllCheckouts`, then `tidy-machine -DryRun`, and reports what each changed, skipped and found |
@@ -96,9 +96,10 @@ because the prompt is all the run reads.
 **The two robot rounds, `bwj-asana-sweep` and `dkj-asana-robot`, are the tasks that build and ship**
 (decision on #5302, December 18, 2026; folded from the hand-written robot tasks on #5374). They run on the
 [robot machine](../robot-machine/SKILL.md) only, one card per run, and file issues, move cards, push
-branches and previews, and merge once the gates pass. **A visible result merges only where the store
-repo's own facts rule declares the owners' standing permission for it** (the owners' decision on #5374,
-December 21, 2026: a declared deviation per repo, not a flag on the prompt); live stays with the release.
+branches and previews, and merge once the gates pass. **A visible result merges too, without anyone's
+look first** (Maikel, December 28, 2026, replacing #5374's per-repo permission): the requester is no
+developer, owns the result and looks at it once it has merged
+([robot machine](../robot-machine/SKILL.md#the-requester-owns-the-result)); live stays with the release.
 So their permission mode must let those commands through, or the run waits on a prompt nobody answers.
 Allow the commands they need by rule, never a mode that bypasses permissions: the store repo's live guard
 and the safety rules stay in force. **Who may hand the robot work is personal data**, so no prompt carries

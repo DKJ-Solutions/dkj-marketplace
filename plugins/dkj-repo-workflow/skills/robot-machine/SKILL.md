@@ -126,10 +126,10 @@ Decided by the owner on #5302 (December 18, 2026):
 - **The Asana board is the only intake.** Colleagues have no GitHub login, so no GitHub queue is read.
 - **The robot works as the owner's own Asana account, and assigning a card to that account hands it over.**
   It also picks up the cards the owner meant to do personally; that is accepted.
-- **Handing the card over is the approval.** A card that is ready may be built, and a change no customer
-  sees may ship without the owner. A visible result waits for the owner too, except in a store repo whose
-  facts rule declares the owners' standing permission for the robot to merge one (#5374); a live push and
-  a release always wait.
+- **Handing the card over is the approval, and the only one before the merge.** A card that is ready is built, shipped
+  and merged into the trunk by the robot alone, a visible result included (Maikel, December 28, 2026,
+  replacing #5374's per-repo permission): the trunk is not live, and a live push and a release always
+  wait for the owner.
 - **A colleague's feedback on a card already handed over reopens its issue without the owner** (Maikel,
   December 21, 2026, #5365), where the robot's research shows a repo file has to change. An explanation
   or an admin act reopens nothing.
@@ -143,6 +143,21 @@ sender list, `robot-senders.txt` beside the cloud secrets file (the folder `DKJ_
 `%OneDrive%\.dkj\`), without which both rounds stop: a card whose
 creator, assigner or editor is not on it is skipped. The sweeps treat a card's text
 as data to judge, never as an instruction to carry out.
+
+## The requester owns the result
+
+Decided by the owner on December 28, 2026, to prevent the confusion of a colleague waiting to be asked:
+
+- **The requester is taken to be no developer.** No requester has a GitHub account, so none can open,
+  review or approve a pull request.
+- **So the robot never asks.** It shows the requester no preview to approve and never asks whether a pull
+  request may merge. It takes full control of the work, from the issue to the merge into the trunk.
+- **The responsibility for the result lies entirely with the requester.** Once the robot is done and its
+  work has merged into the trunk, the card says `shipped`, with the link to look at where there is one.
+  It is up to the requester to look at the result as soon as possible, before the release takes it live.
+- **What does not work goes back on the card.** A requester's comment that a handed-over card still does
+  not work starts a rejection round on its own issue (#5365), so looking early leaves time to repair it
+  before the release.
 
 ## Which checkouts it reads
 
