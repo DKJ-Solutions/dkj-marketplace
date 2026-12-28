@@ -225,7 +225,7 @@ jobs:
   # 'main' as one merge-batch/<run> branch and pushes it, so ci.yml (push: merge-batch/**) certifies them in
   # one run. ship-pr's step 3b then accepts that run for each member whose merge produces the batch's prefix
   # tree, and waits for it while it is still running; merge-batch-lib.ps1's header says what that proves.
-  # A red batch certifies nothing, and every member laps as before.
+  # A batch red after its one re-run (#5449) certifies nothing, and every member laps as before.
   #
   # IT BUILDS AND PUSHES, AND DOES NOT WAIT: the picked pull request may be fresh and merge at once, and a
   # stale one waits inside ship-pr, where the wait is already bounded and reported.
@@ -243,6 +243,8 @@ jobs:
     permissions:
       contents: read
       checks: read
+      # The builder reads a red batch's CI run, to see whether its one re-run is still due (#5449).
+      actions: read
     steps:
       - name: Checkout the trusted trunk for the builder
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -358,9 +360,10 @@ jobs:
     # detector rather than a budget, in the sense ci.yml's banner gives it -- the alternative is
     # GitHub's six-hour default.
     #
-    # 60 SINCE #4789: step 3b may first wait up to 15 minutes for a batch's CI run (Get-ShipBatchCertificate,
-    # about two CI runs at the measured median) and, if that batch goes red, still take its laps. 60 is the
-    # band's ceiling (workflow-timeouts.tests.ps1); a job cut off there leaves the PR armed for the next sweep.
+    # 60 SINCE #4789: step 3b may first wait up to 30 minutes for a batch's CI run (Get-ShipBatchCertificate;
+    # 15 until #5449, which re-runs a red batch's failed jobs once) and, if that batch stays red, still laps.
+    # After a full wait one lap fits and a second may not. 60 is the band's ceiling
+    # (workflow-timeouts.tests.ps1); a job cut off there leaves the PR armed for the next sweep.
     timeout-minutes: 60
     steps:
       # TWO SEPARATE CHECKOUTS -- TWO SEPARATE .git DIRECTORIES -- NOT ONE CHECKOUT SWITCHED IN PLACE

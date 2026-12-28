@@ -76,11 +76,27 @@ function Format-TrunkSyncSafeText {
 }
 
 function Get-TrunkSyncCount {
-    # rev-list --count for a range, or -1 where git cannot answer.
+    # rev-list --count for a range, or -1 where git cannot answer. A -1 leaves its reason in
+    # $script:TrunkSyncCountWhy -- the exit code, a timeout, a short read and git's own first line -- so a
+    # failed count names its cause instead of only that it failed (#5419: the update-plugins pin fixture
+    # failed here intermittently on CI, and the bare "could not count" gave nothing to fix it from).
+    # stderr is kept, not discarded, because it is the diagnosis; the count is the line that is all digits.
     param([string]$Path, [string]$Range)
-    $line = Get-TrunkSyncGitLine -Path $Path -GitArgs @('rev-list', '--count', $Range)
+    $script:TrunkSyncCountWhy = ''
+    $r = Invoke-NativeCapture -FilePath 'git' -Arguments (@('-C', $Path) + $script:TrunkSyncPrefix + @('rev-list', '--count', $Range)) -TimeoutSeconds 15
+    $lines = @(@($r.Output) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+    $digits = @($lines | Where-Object { $_ -match '^\d+$' })
     $n = 0
-    if ($line -and [int]::TryParse($line, [ref]$n)) { return $n }
+    if ((Test-NativeExitMeasured -Capture $r) -and $r.ExitCode -eq 0 -and $digits.Count -ge 1 -and [int]::TryParse($digits[0], [ref]$n)) { return $n }
+    $parts = @()
+    if ($r.PSObject.Properties['TimedOut'] -and $r.TimedOut) { $parts += 'no answer within 15 s' }
+    elseif (-not (Test-NativeExitMeasured -Capture $r)) { $parts += 'exit code not measured' }
+    else { $parts += "exit $($r.ExitCode)" }
+    if ($r.PSObject.Properties['ShortRead'] -and $r.ShortRead) { $parts += 'short read' }
+    $said = @($lines | Where-Object { $_ -notmatch '^\d+$' } | Select-Object -First 1)
+    if ($said.Count -gt 0) { $parts += (Format-TrunkSyncSafeText $said[0]) }
+    elseif ($lines.Count -eq 0) { $parts += 'no output' }
+    $script:TrunkSyncCountWhy = "rev-list $Range`: $($parts -join ', ')"
     return -1
 }
 
@@ -149,10 +165,13 @@ function Invoke-TrunkFastForward {
     }
 
     $result.Behind = Get-TrunkSyncCount -Path $RepoRoot -Range "HEAD..$ref"
+    $behindWhy = $script:TrunkSyncCountWhy
     $result.Ahead  = Get-TrunkSyncCount -Path $RepoRoot -Range "$ref..HEAD"
+    $aheadWhy = $script:TrunkSyncCountWhy
     if ($result.Behind -lt 0 -or $result.Ahead -lt 0) {
+        $why = @(@($behindWhy, $aheadWhy) | Where-Object { $_ }) -join '; '
         $result.Outcome = 'failed'
-        $result.Detail = 'could not count the commits between the trunk and origin'
+        $result.Detail = "could not count the commits between the trunk and origin$(if ($why) { " -- $why" })"
         return $result
     }
     if ($result.Behind -eq 0) {

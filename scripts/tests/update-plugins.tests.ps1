@@ -330,8 +330,10 @@ function New-ClaudeShim {
         $CurrentNeedle (empty: never) makes a matching call print the CLI's no-op sentence, "is already
         at the latest version", and still exit 0 -- the call that moved nothing (#2728).
     #>
-    param([Parameter(Mandatory = $true)][string]$BinDir, [string]$FailNeedle = '', [string]$CurrentNeedle = '', [string]$RewriteMode = '')
+    param([Parameter(Mandatory = $true)][string]$BinDir, [string]$FailNeedle = '', [string]$CurrentNeedle = '', [string]$RewriteMode = '', [switch]$RecordCwd)
     $body = "@echo off`r`necho CLAUDE-SHIM-CALLED %*`r`n"
+    # -RecordCwd also echoes the working directory the call ran from (#5411).
+    if ($RecordCwd) { $body += "echo CLAUDE-SHIM-CWD %CD%`r`n" }
     # $RewriteMode (empty: never) makes every call rewrite the visited checkout's .claude/settings.json,
     # the way the real CLI does (#3792): 'lf' with line endings only (CRLF -> LF), 'content' with a
     # real change. The checkout is read from CLAUDE_PROJECT_DIR, which the sweep sets per child.
@@ -1425,6 +1427,39 @@ exit 0
     Assert-CleanExit -Run $r -Label '42c: exit 0'
     Assert-Has   $r "CLAUDE-SHIM-CALLED plugin update $ID1 --scope project" '42c: an exact-case record keeps the update'
     Assert-Lacks $r '(#5291)' '42c: nothing is held'
+
+    Write-Host "42d. both spellings recorded, the variant record behind: the update runs once more from the variant spelling (#5411)" -ForegroundColor Cyan
+    $c = New-Case 'stuckvariant'
+    New-ClaudeShim -BinDir $c.Bin -CurrentNeedle 'plugin update' -RecordCwd
+    New-Receipt -Path $c.Receipt
+    Set-Enabled -RepoDir $c.Repo -Ids @($ID1)
+    Set-ResolveFixture -HomeDir $c.Home -RepoDir $c.Repo -Plugins @{ 'dkj-specialists-alpha' = @('9.1.0', '9.1.0') } -ExactCase
+    $regPath = Join-Path $c.Home '.claude\plugins\installed_plugins.json'
+    $reg = Get-Content -LiteralPath $regPath -Raw | ConvertFrom-Json
+    $exact = @($reg.plugins."$ID1")[0]
+    $lower = [pscustomobject]@{ scope = 'project'; projectPath = $c.Repo.ToLowerInvariant(); installPath = $exact.installPath; version = '9.0.0' }
+    $reg.plugins."$ID1" = @($exact, $lower)
+    [System.IO.File]::WriteAllText($regPath, ($reg | ConvertTo-Json -Depth 8), $Utf8)
+    $lowerRepo = $c.Repo.TrimEnd('\', '/').ToLowerInvariant()
+    $r = Invoke-UP -Repo $c.Repo -UserHome $c.Home -BinDir $c.Bin -ReceiptPath $c.Receipt
+    Assert-Equal 1 $r.Code '42d: exit 1'
+    $nCalls = ([regex]::Matches($r.Text, [regex]::Escape("CLAUDE-SHIM-CALLED plugin update $ID1 --scope project"))).Count
+    Assert-Equal 2 $nCalls '42d: the shim is called twice (checkout spelling, then variant spelling)'
+    Assert-Has   $r "(from '$lowerRepo', a second spelling of this checkout's path, #5411)" '42d: the call line names the spelling it runs from'
+    # Windows hands a process the on-disk spelling of its directory (the shim prints it in real case), so the
+    # working directory is compared case-insensitively: the second call ran in the checkout, the first did not.
+    $cwds = @([regex]::Matches($r.Text, 'CLAUDE-SHIM-CWD (.+)') | ForEach-Object { $_.Groups[1].Value.Trim() })
+    Assert-True ($cwds.Count -ge 3 -and $cwds[1] -ine $lowerRepo -and $cwds[2] -ieq $lowerRepo) '42d: the second update call ran with the variant as working directory'
+    Assert-Has   $r "[STUCK] $ID1" '42d: [STUCK] names the plugin'
+    Assert-Has   $r "the record spelled '$lowerRepo' holds v9.0.0, the marketplace clone holds v9.1.0 (#5411)" '42d: the variant record is judged against the clone'
+    Assert-Lacks $r '(#5291)' '42d: nothing is held'
+    $r = Invoke-UP -Repo $c.Repo -UserHome $c.Home -BinDir $c.Bin -ReceiptPath $c.Receipt -DryRun
+    Assert-CleanExit -Run $r -Label '42d: -DryRun exit 0'
+    $iCd = $r.Text.IndexOf("Set-Location -LiteralPath '$lowerRepo'")
+    $iUp = $r.Text.IndexOf("claude plugin update $ID1 --scope project", [Math]::Max($iCd, 0))
+    $iBack = $r.Text.IndexOf("Set-Location -LiteralPath '$($c.Repo.TrimEnd('\', '/'))'", [Math]::Max($iUp, 0))
+    Assert-True ($iCd -ge 0 -and $iUp -gt $iCd -and $iBack -gt $iUp) '42d: -DryRun prints Set-Location to the variant, the update, then Set-Location back'
+    Assert-Lacks $r 'CLAUDE-SHIM-CALLED' '42d: -DryRun runs nothing'
 
     Write-Host "42b. a stuck record under this checkout's own spelling keeps the plain uninstall + install pair" -ForegroundColor Cyan
     $c = New-Case 'stuckexact'

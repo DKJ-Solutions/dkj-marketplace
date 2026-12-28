@@ -1,0 +1,53 @@
+# Re-runs the failed jobs of a red merge batch, once -- issue #5449.
+#
+# WHY. A merge batch (#4789) certifies up to eight armed pull requests in one CI run, so one flaky suite
+# cost every member its own forward lap: on December 28, 2026 three of eight batches went red on one suite
+# each. A second attempt at the failed jobs costs one shard; the laps cost a full CI run per member.
+#
+# ONCE, AND run_attempt IS THE WHOLE COUNTER. Only a first attempt is re-run, so a batch red for a real
+# reason is red after the second and its members lap as before. Get-MergeBatchCheckStateFor
+# (merge-batch-lib.ps1) reads the same attempt number and calls the batch pending until then.
+#
+# ITS OWN WORKFLOW, NOT A JOB IN merge-on-green.yml: that one's concurrency group is held by the very ship
+# that is waiting for this batch, so a job there would start only after the wait was over.
+#
+# THE RIGHT TO RE-RUN IS THE JOB TOKEN'S AND STAYS HERE. No checkout, no standing secret, nothing executed
+# from any branch. workflow_run also fires for a fork's pull request, so the job asks for a push event on
+# merge-batch/** in this repository, which only write access can produce.
+name: Rerun red batch
+
+permissions:
+  actions: write
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+# One group per CI run, never cancelled: two events for one run would ask for the same single re-run.
+concurrency:
+  group: rerun-red-batch-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      startsWith(github.event.workflow_run.head_branch, 'merge-batch/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.run_attempt == 1 &&
+      (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out')
+    runs-on: ubuntu-latest
+    # 5 MINUTES: one API call -- a wedge detector.
+    timeout-minutes: 5
+    steps:
+      - name: Re-run the failed jobs
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run rerun $env:RUN_ID --failed
+          if ($LASTEXITCODE -ne 0) { Write-Error "run $env:RUN_ID could not be re-run -- the batch counts as red once the grace is over, and its members lap."; exit 1 }
+          Write-Host "rerun-red-batch: the failed jobs of run $env:RUN_ID are running again (attempt 2, the last)."

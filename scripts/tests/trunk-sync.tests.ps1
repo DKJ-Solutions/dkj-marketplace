@@ -173,6 +173,16 @@ foreach ($case in @(@{ Off = $false; Want = $true; Say = 'an ordinary sync runs 
     Assert-Equal $case.Want (Test-Path -LiteralPath $hookMarker) $case.Say
 }
 
+# A count git cannot answer names its cause (#5419): before it, the fixture's intermittent CI failure
+# reported only "could not count", with nothing to fix it from.
+$f = New-Fixture 'countwhy' -Pushed 0
+$script:TrunkSyncPrefix = @()
+Assert-Equal 0 (Get-TrunkSyncCount -Path $f.Session -Range 'HEAD..refs/remotes/origin/main') 'a range git can count is counted'
+Assert-Equal '' $script:TrunkSyncCountWhy 'and a good count leaves no reason behind'
+Assert-Equal -1 (Get-TrunkSyncCount -Path $f.Session -Range 'HEAD..refs/remotes/origin/gone') 'a range git cannot count is -1'
+Assert-True ($script:TrunkSyncCountWhy -match '^rev-list HEAD\.\.refs/remotes/origin/gone: exit \d+, ') "and the reason names the range and git's exit code ($($script:TrunkSyncCountWhy))"
+Assert-True ($script:TrunkSyncCountWhy -match 'fatal') "and carries git's own first line"
+
 Assert-Equal 'a (b) c' (Format-TrunkSyncSafeText "a`n[b]`tc") 'foreign text loses its newlines and brackets before it is forwarded'
 
 # --- sync-trunk.ps1 -------------------------------------------------------------------------------
