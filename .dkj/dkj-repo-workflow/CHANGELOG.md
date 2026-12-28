@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5408-one-card-per-matter · 20261228-093947Z
+
+Two mails about one matter, sent in separate threads, now give one life hub task card instead of two.
+`inbox-sync` and `inbox-sweep` compare a new mail with the open cards on the matter, add it to the card
+that is already there, and keep both thread ids in its Mail ID.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Your task list no longer fills up with pairs of cards for one order or one reminder. Where two cards
+already exist on one matter, the runs name them in their report. Ian merges them on your word and moves
+the duplicate to the trash instead of closing it.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub inbox-sync: two mails about one matter give one card, not one card per thread
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5417](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5417)
+
+---
 
 ### DEPLOY: feat/5404-toc-above-lead · 20261228-093028Z
 
