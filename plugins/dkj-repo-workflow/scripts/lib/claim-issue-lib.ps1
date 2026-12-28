@@ -3499,6 +3499,109 @@ function Get-ParkAgeDays {
     return [int][Math]::Floor(($Now - $s).TotalDays)
 }
 
+function ConvertTo-UtcInstant {
+    <#
+        .SYNOPSIS
+            A time as a UTC DateTimeOffset, or $null when it cannot be read (#5442).
+
+        .DESCRIPTION
+            Windows PowerShell 5.1's ConvertFrom-Json turns an ISO timestamp into a DateTime, while a raw payload
+            text stays a string, so both are accepted, with DateTimeOffset itself.
+    #>
+    param([AllowNull()][object]$Value)
+    if ($null -eq $Value) { return $null }
+    if ($Value -is [DateTimeOffset]) { return $Value.ToUniversalTime() }
+    if ($Value -is [DateTime]) {
+        $dt = $Value
+        if ($dt.Kind -eq [DateTimeKind]::Unspecified) { $dt = [DateTime]::SpecifyKind($dt, [DateTimeKind]::Utc) }
+        return ([DateTimeOffset]$dt).ToUniversalTime()
+    }
+    $text = ([string]$Value).Trim()
+    if (-not $text) { return $null }
+    $s = [DateTimeOffset]::MinValue
+    if ([DateTimeOffset]::TryParse($text, [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$s)) { return $s.ToUniversalTime() }
+    return $null
+}
+
+function Get-LatestParkCommentTime {
+    <#
+        .SYNOPSIS
+            When the issue's latest park comment was written, or $null for none (#5442).
+
+        .DESCRIPTION
+            A park comment is the one Format-ParkComment writes: its body starts with "Parked by " (a sweep, or
+            "@<account>" for the interactive review park) and carries the "waiting on" clause. -Comments is the
+            `gh issue view --json comments` array. The latest by createdAt wins; a comment whose time cannot be
+            read is skipped rather than guessed.
+    #>
+    param([AllowNull()][object[]]$Comments = @())
+    $latest = $null
+    foreach ($c in @($Comments)) {
+        if (-not $c -or -not $c.PSObject.Properties['body'] -or -not $c.PSObject.Properties['createdAt']) { continue }
+        $body = [string]$c.body
+        if (-not $body.StartsWith('Parked by ') -or $body -notmatch 'waiting on') { continue }
+        $t = ConvertTo-UtcInstant -Value $c.createdAt
+        if ($null -eq $t) { continue }
+        if ($null -eq $latest -or $t -gt $latest) { $latest = $t }
+    }
+    return $latest
+}
+
+function Get-ParkFreshnessVerdict {
+    <#
+        .SYNOPSIS
+            Whether a review park is still current: did the builder push after parking (#5442)?
+
+        .DESCRIPTION
+            -TakeOver -Parked trusts the review label, and the label can be stale: a builder who parked, then
+            resumed and pushed, is mid-flight again. A commit on the branch newer than the park comment is that
+            return. The grace absorbs clock skew -- the commit date is the builder's clock, the comment's the
+            tracker's, and a park pushes and then comments, so the park commit normally precedes the comment.
+
+        .PARAMETER ParkedAtUtc
+            When the latest park comment was written (Get-LatestParkCommentTime). $null when there is none.
+
+        .PARAMETER LastCommitUtc
+            The committer date of the branch head on origin. $null when unread.
+
+        .PARAMETER GraceSeconds
+            How far past the park a commit may be and still count as the park's own. Default 120.
+
+        .OUTPUTS
+            Code -- 'fresh' (commit not newer than park + grace), 'resumed' (newer), 'unknown' (either time
+            unreadable). DeltaSeconds -- commit minus park, or $null when unknown.
+    #>
+    param(
+        [AllowNull()][object]$ParkedAtUtc = $null,
+        [AllowNull()][object]$LastCommitUtc = $null,
+        [int]$GraceSeconds = 120
+    )
+    $park = ConvertTo-UtcInstant -Value $ParkedAtUtc
+    $commit = ConvertTo-UtcInstant -Value $LastCommitUtc
+    if ($null -eq $park -or $null -eq $commit) {
+        return [pscustomobject]@{ Code = 'unknown'; DeltaSeconds = $null }
+    }
+    $delta = [int][Math]::Floor(($commit - $park).TotalSeconds)
+    $code = if ($delta -gt $GraceSeconds) { 'resumed' } else { 'fresh' }
+    return [pscustomobject]@{ Code = $code; DeltaSeconds = $delta }
+}
+
+function Format-AgeText {
+    <#
+        .SYNOPSIS
+            A short age such as "2d 3h", "5h 12m" or "7m" from -Since to -Now; 'unread' for $null (#5442).
+    #>
+    param([AllowNull()][object]$Since = $null, [DateTimeOffset]$Now = [DateTimeOffset]::UtcNow)
+    $s = ConvertTo-UtcInstant -Value $Since
+    if ($null -eq $s) { return 'unread' }
+    $span = $Now - $s
+    if ($span.TotalSeconds -lt 0) { return 'in the future' }
+    if ($span.TotalDays -ge 1) { return ('{0}d {1}h' -f [int][Math]::Floor($span.TotalDays), $span.Hours) }
+    if ($span.TotalHours -ge 1) { return ('{0}h {1}m' -f [int][Math]::Floor($span.TotalHours), $span.Minutes) }
+    return ('{0}m' -f [int][Math]::Floor($span.TotalMinutes))
+}
+
 function Format-ShelveComment {
     <#
         .SYNOPSIS

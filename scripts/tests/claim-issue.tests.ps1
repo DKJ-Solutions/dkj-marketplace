@@ -2191,6 +2191,40 @@ Assert-True ($v.Code -eq 'take-untagged-owner') 'review: an owner''s word keeps 
 Assert-True ($body -match "'take-untagged-parked'\) \} \{")'the script resumes the review take like the other untagged ones'
 
 Write-Host ''
+# --- a review park is only current while the builder has not pushed since (#5442) ---
+$parkT = [DateTimeOffset]::Parse('2026-12-28T10:00:00Z')
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddMinutes(-30)
+Assert-True ($v.Code -eq 'fresh') 'freshness: a commit before the park is the park''s own -- fresh'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddMinutes(5)
+Assert-True ($v.Code -eq 'resumed' -and $v.DeltaSeconds -eq 300) 'freshness: a commit five minutes after the park is the builder back -- resumed'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(120)
+Assert-True ($v.Code -eq 'fresh') 'freshness: exactly the grace after the park is still fresh'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(121)
+Assert-True ($v.Code -eq 'resumed') 'freshness: one second past the grace is resumed'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(60)
+Assert-True ($v.Code -eq 'fresh') 'freshness: a commit within the grace after the park is clock skew -- fresh'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(200) -GraceSeconds 300
+Assert-True ($v.Code -eq 'fresh') 'freshness: the grace is a parameter'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $null -LastCommitUtc $parkT
+Assert-True ($v.Code -eq 'unknown' -and $null -eq $v.DeltaSeconds) 'freshness: no park time is unknown, never resumed'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $null
+Assert-True ($v.Code -eq 'unknown') 'freshness: no commit time is unknown'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc 'not a date' -LastCommitUtc $parkT
+Assert-True ($v.Code -eq 'unknown') 'freshness: an unparseable park time is unknown'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc '2026-12-28T10:00:00Z' -LastCommitUtc ([DateTime]::Parse('2026-12-28T11:00:00Z').ToUniversalTime())
+Assert-True ($v.Code -eq 'resumed') 'freshness: a string and a DateTime (what ConvertFrom-Json yields) both read'
+$cm = @(
+    [pscustomobject]@{ body = 'Picked up by x'; createdAt = '2026-12-28T12:00:00Z' },
+    [pscustomobject]@{ body = 'Parked by a sweep: waiting on #1.'; createdAt = '2026-12-28T08:00:00Z' },
+    [pscustomobject]@{ body = 'Parked by @maikel-bwj: waiting on the owner''s look.'; createdAt = '2026-12-28T09:00:00Z' },
+    [pscustomobject]@{ body = 'Parked by hand without the clause'; createdAt = '2026-12-28T13:00:00Z' }
+)
+$t = Get-LatestParkCommentTime -Comments $cm
+Assert-True ($t -eq [DateTimeOffset]::Parse('2026-12-28T09:00:00Z')) 'park comment: the latest "Parked by ... waiting on" comment is read, other comments ignored'
+Assert-True ($null -eq (Get-LatestParkCommentTime -Comments @())) 'park comment: none is $null'
+Assert-True ($body -match 'Get-ParkFreshnessVerdict') 'the script asks for the park freshness (#5442)'
+
+Write-Host ''
 # --- an extension that closes an act-only issue refuses its park (#4340) ---
 $bwjIds = @('dkj-repo-workflow@dkj-marketplace', 'dkj-repo-workflow-bwj@dkj-marketplace')
 Assert-True (Test-ParkClosedByExtension -Label 'awaiting-action-dev' -EnabledIds $bwjIds) 'awaiting-action-dev in a repo enabling the BWJ extension is a close, not a park'
