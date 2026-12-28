@@ -1101,6 +1101,23 @@ he decides where something belongs and keeps the whole navigable.
   body, newest first (#4379), or in the linked dossier where the hub's conventions say so, and a later
   addition goes there too, never into the property. A card has one free-text property and it shows on
   the board, so anything longer than a line makes the board unreadable.
+- **One matter is one card, whatever number of mails or threads it arrives in** (#5408). Whoever adds a
+  card (Ian, `inbox-sweep`, `inbox-sync`, by hand) first compares it with the open cards on the matter
+  (sender, action, subject, dates), not only on the Mail ID: a sender that mails twice about one matter
+  starts a new thread each time. **Same matter:** the existing card takes the new facts and source line
+  at the top of its body, and its Mail ID takes the new thread id beside the old one (a list where the
+  store's property is one, otherwise comma-separated), so the next run finds both. **Probably the same,
+  not certain:** still one card, and its body says what is uncertain. **Clearly a separate step or
+  order:** a second card, and the two titles show the difference. A matter that returns often but on
+  no fixed day (a pharmacy order) keeps an empty recurrence and carries the mail's month and year in its
+  title (`…, DEC 2026`), so next month's order is a new matter with a visibly different title. Measured
+  in a consumer hub: one order mailed twice, 79 minutes apart in two threads, gave two open cards with
+  one deadline. **Two cards that already exist on one matter: the duplicate is removed, not closed**,
+  since a closed-without-being-done card says the work is no longer needed, which is not what a
+  duplicate is. Merge first (everything only the duplicate carries goes to the card that stays, its Mail
+  ID included, or `inbox-sync` creates it again), repoint every link to the surviving card, then move the
+  duplicate to the vault's trash. Not certain it is the same matter: ask the owner. An unattended run
+  removes nothing; it names the duplicate in its report.
 - **A task card's title and first body line are the instruction, not a subject description** (#5225).
   Whoever writes a card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `task-phases`' yearly copy) writes
   it as an order to the owner, not as a dossier entry:
