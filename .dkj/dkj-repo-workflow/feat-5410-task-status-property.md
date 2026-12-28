@@ -20,19 +20,49 @@
 
 ### PLAN
 
+Issue #5410 (feature-inbound): the lifehub task skills assume a done checkbox plus a completion date. A hub
+may instead keep one status property (`Open`, `Done`, `Not planned`), as its Issues store does. The
+sweep that parked it counted 57 passages; rather than rewrite each, the rule is stated once in Ian's
+manual (*A card may carry one status property in place of its done box*), as the recurrence property of
+#5202 was, and each skill names its own reading where the behaviour differs.
+
+Decision: the not-planned value is logged by `close-tasks` only under `finished card: stays`. Under the
+other shapes `someday-round` already writes that card's dossier line and moves it, so `close-tasks`
+logging it again would double the record.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the status-property rule beside *Under the flat shape a hub may let a finished card
+  stay*, plus the two sentences there that read "closed" and "a card" by the done box.
+- [x] `close-tasks`: the setting, a section *Under a status property* (both closed values under
+  `finished card: stays`, never sets the status), and the hard limit.
+- [x] `someday-round`: the setting, the fetch reading the status, closing sets the not-planned value on
+  the owner's answer and leaves the completion date to `close-tasks`.
+- [x] `task-phases`: the setting, open/closed by status alone, a copy only at the done value starting at
+  the open value, the hard limit.
+- [x] `inbox-sync` and `agenda-sync`: a new card starts at the open value.
 
 ### TEST
 
+Documentation only: no script reads these settings. Read back each changed passage against the manual
+rule; `check-plugin-integrity` and the suites run through `open-pr`. Copy edit by Edith.
+
 ### DEPLOY: feat/5410-task-status-property
 
-**Score:**
+The life hub task skills accept one status property (`Open`, `Done`, `Not planned`) in place of the done
+checkbox, so a hub can keep its task cards the way it keeps its issues.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Name a status property and its three values in your Tasks settings, and `task-phases`, `close-tasks`,
+`someday-round`, `inbox-sync` and `agenda-sync` read a card as open or closed by that status alone. You
+still set `Done` yourself; `someday-round` sets `Not planned` when you send a card to its dossier, and
+under `finished card: stays`, `close-tasks` fills the completion date and writes the closing log for both. Without the setting nothing
+changes, and a settings file that maps this per skill can drop that bridge.
+
+**Score:** 2
 
 #### Pull Request
 
