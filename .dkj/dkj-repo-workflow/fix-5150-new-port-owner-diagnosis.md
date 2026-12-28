@@ -20,19 +20,36 @@
 
 ### PLAN
 
+#5150 recurred for the third time (merge-batch run 52287083725) and turned a batch of five pull requests red.
+The assert `and a new process holds the product port` combines three conditions and printed none of them, so
+no log could say which one failed. The hook itself already waits for the port and treats a failed
+`Get-NetTCPConnection` read as "nobody listens"; the test's own after-read had no such tolerance.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/tests/dev-preview-sessionstart.tests.ps1`: the after-read of the product port's owners is retried for
+      up to 10 s while it is not yet exactly one owner other than the one before, and the assert message now names
+      the owners before and after. A restart that kept the old pid still fails, now with both pids in the log.
 
 ### TEST
 
+- [x] The suite runs under ship-pr's gate and CI; the change touches only the one assert and the read before it.
+
 ### DEPLOY: fix/5150-new-port-owner-diagnosis
 
-**Score:**
+The dev-preview suite's restart assert (`and a new process holds the product port`) failed three times on CI
+without saying which of its three conditions failed, and its last failure turned a merge batch of five pull
+requests red ([#5150](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5150)). The test now re-reads the
+port's owners for up to 10 s while the CIM read has not yet settled on one new owner, and the assert names the
+owners before and after, so a real recurrence is diagnosable from the log.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A: a test-only change; nothing a user of the plugins runs changes.
+
+**Score:** N/A
 
 #### Pull Request
 
