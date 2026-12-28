@@ -34,6 +34,9 @@ first, then Notion) and read it before anything else. It names:
   priority, and a type only where the settings name one and the Tasks schema has that field, #5226);
 - optionally, **`subject page required: yes`** (#5312) and a **second subject property** (`Mine` in the
   hub that filed it), filled beside `Dossier`. Absent, today's behaviour is unchanged;
+- optionally, **`owner possessive: yes`** (#5405): a task card's title names what is the owner's own
+  with the possessive after the verb (*A task card's title and first body line are the instruction*,
+  Ian's manual). Absent, titles carry none;
 - the Gmail **labels**: the one a processed thread gets, and the one for a thread that waits on the
   owner's decision;
 - where **AI posts** go: the AI dossier (in Notion or in the vault), and the skill that collects them, if the consumer has one;
