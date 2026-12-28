@@ -20,19 +20,38 @@
 
 ### PLAN
 
+Inbound #5426, measured in a store consumer at v3.7.0: a second session moved the checkout to a feature
+branch while go-live ran, and step 7 (`cut-release`, which refuses off the trunk) left the release live
+and uncut. Verified in the tree: go-live never reads `HEAD`, and steps 7-9 run in `$repoRoot` whatever
+branch it holds. The issue's option 1 (a temporary worktree on the trunk) is taken, with one bound: git
+refuses one branch in two worktrees, so a checkout that IS on the trunk runs the steps in place.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-GoLiveCutPlace` in `go-live-rules.ps1`: `here` on the trunk (case-sensitive), `worktree` on any other branch or a detached HEAD.
+- [x] `go-live.ps1`: before step 7, read the branch; in `worktree` mode add a temporary worktree on the trunk, run steps 7-9 there, and remove it in a `finally`. A failed `worktree add` stops with the `-ResumeFrom cut` line and the worktree route. `$script:PluginPayloadRepoRoot` stays on the real checkout, where the plugin registration is keyed.
+- [x] The step list in `.DESCRIPTION` and the go-live `SKILL.md` name the rule.
 
 ### TEST
 
+- [x] `scripts/tests/bwj-go-live.tests.ps1` run alone: 106 pass, 0 fail, with new asserts for on-trunk, another branch, empty/whitespace/null HEAD and a case-differing name.
+- [x] `go-live.ps1` parses; the three edited `.ps1` files are pure ASCII; `exit` inside `try` still runs the `finally`, so a refusal at steps 7-9 removes the worktree.
+- [~] The worktree path end to end: go-live reaches gh and a real store and is not driven (its `.NOTES`); the consumer's own recovery on the measured day was this same `git worktree add <dir> main` route.
+
 ### DEPLOY: fix/5426-go-live-cut-in-trunk-worktree
 
-**Score:**
+`go-live` now runs the cut, notify and sweep steps on the trunk even when the checkout has moved off it
+during the run. When the checkout is on another branch or a detached HEAD, those steps run in a temporary
+worktree on the trunk, which go-live creates and removes itself, and the checkout is left alone.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A second session that switches the store checkout to another branch during a release no longer leaves the
+release live and uncut. Before, recovering took a manual `git worktree add` and a `-ResumeFrom cut` run.
+
+**Score:** 2
 
 #### Pull Request
 
