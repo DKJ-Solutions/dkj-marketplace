@@ -52,7 +52,7 @@ Assert-True (Test-Path -LiteralPath $LibPath) 'forward-lane-lib.ps1 exists at it
 . $LibPath
 
 Write-Host ''
-Write-Host 'Get-UpdateBranchOutcome -- four outcomes, and only one of them is a failure' -ForegroundColor Cyan
+Write-Host 'Get-UpdateBranchOutcome -- five outcomes, and only one of them is a failure' -ForegroundColor Cyan
 
 $ok = Get-UpdateBranchOutcome -ExitCode 0 -OutputLines @('{"message":"Updating pull request branch.","url":"..."}')
 Assert-Equal 'forwarded' $ok.Outcome 'exit 0 is a forward'
@@ -87,6 +87,27 @@ Assert-Equal 'failed' (Get-UpdateBranchOutcome -ExitCode 1 -OutputLines $null).O
 # A CONFLICT MENTIONED ON A SUCCESSFUL CALL IS STILL A FORWARD. The exit code decides success; the text
 # only separates the failures from each other.
 Assert-Equal 'forwarded' (Get-UpdateBranchOutcome -ExitCode 0 -OutputLines @('no merge conflict found')).Outcome 'exit 0 is a forward whatever the text says'
+
+# AN ANSWER GH COULD NOT PARSE SAYS NOTHING ABOUT THE PR (issue #5447). The measured sentence, from
+# sweep run 52292288492 on PR #5429, which was healthy and was refused on it.
+$cut = Get-UpdateBranchOutcome -ExitCode 1 -OutputLines @('unexpected end of JSON input')
+Assert-Equal 'unreadable' $cut.Outcome 'a truncated JSON body is unreadable, not a failure (#5447)'
+Assert-True ($cut.Message -match 'end of JSON') '...and its text is preserved'
+Assert-Equal 'unreadable' (Get-UpdateBranchOutcome -ExitCode 1 -OutputLines @("invalid character '<' looking for beginning of value")).Outcome '...and so is a malformed body'
+Assert-Equal 'conflict' (Get-UpdateBranchOutcome -ExitCode 1 -OutputLines @('merge conflict; unexpected end of JSON input')).Outcome 'a conflict still wins over an unreadable tail'
+
+Write-Host ''
+Write-Host 'Get-UnreadableForwardDecision -- the head answers what the body could not (#5447)' -ForegroundColor Cyan
+
+Assert-Equal 'forwarded' (Get-UnreadableForwardDecision -HeadBefore 'aaa' -HeadAfter 'bbb' -AttemptsUsed 1 -MaxAttempts 3) 'a head that moved means the forward was accepted'
+Assert-Equal 'forwarded' (Get-UnreadableForwardDecision -HeadBefore 'aaa' -HeadAfter 'bbb' -AttemptsUsed 3 -MaxAttempts 3) '...even on the last attempt'
+Assert-Equal 'retry' (Get-UnreadableForwardDecision -HeadBefore 'aaa' -HeadAfter 'aaa' -AttemptsUsed 1 -MaxAttempts 3) 'an unmoved head with budget left is repeated'
+Assert-Equal 'failed' (Get-UnreadableForwardDecision -HeadBefore 'aaa' -HeadAfter 'aaa' -AttemptsUsed 3 -MaxAttempts 3) 'a spent budget refuses, as before the repair'
+Assert-Equal 'retry' (Get-UnreadableForwardDecision -HeadBefore '' -HeadAfter 'bbb' -AttemptsUsed 1 -MaxAttempts 3) 'an unread head before the call never counts as moved'
+Assert-Equal 'failed' (Get-UnreadableForwardDecision -HeadBefore 'aaa' -HeadAfter $null -AttemptsUsed 3 -MaxAttempts 3) '...nor does an unread head after it'
+
+$shipText = Get-Content -LiteralPath $ShipPath -Raw
+Assert-True ($shipText -match 'Get-UnreadableForwardDecision') 'ship-pr resolves an unreadable update-branch answer instead of refusing on it'
 
 Write-Host ''
 Write-Host 'Get-LocalRefForwardPlan -- which command restores step 4 invariant' -ForegroundColor Cyan

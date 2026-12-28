@@ -88,13 +88,22 @@ function Get-UpdateBranchOutcome {
         Classify what `gh api --method PUT repos/<o>/<r>/pulls/<n>/update-branch` just said.
 
     .DESCRIPTION
-        FOUR OUTCOMES, BECAUSE THREE OF THEM ARE NOT FAILURES AND ONLY ONE IS ACTIONABLE THE SAME WAY:
+        FIVE OUTCOMES, BECAUSE FOUR OF THEM ARE NOT FAILURES AND ONLY ONE IS ACTIONABLE THE SAME WAY:
 
           'forwarded'       -- accepted (202). GitHub is merging the base into the head; a new head
                                commit and a new check run follow.
           'already-current' -- the branch is not behind its base, so there was nothing to forward.
           'conflict'        -- the base cannot be merged into the head without a human.
+          'unreadable'      -- gh could not parse GitHub's answer (a truncated or malformed JSON body),
+                               so whether the forward was accepted is NOT KNOWN (issue #5447).
           'failed'          -- anything else: no auth, no network, a permission the token lacks.
+
+        'unreadable' IS NOT A REFUSAL, BECAUSE IT SAYS NOTHING ABOUT THE PR. Measured on PR #5429
+        (sweep run 52292288492, December 28, 2026): `unexpected end of JSON input`, on a PR that was
+        MERGEABLE, CLEAN and green, and whose head had not moved. Read as 'failed', it refused a healthy
+        ship and the workflow labelled the PR so every later sweep skipped it. The caller resolves it
+        with Get-UnreadableForwardDecision: re-read the head, and repeat the call a bounded number of
+        times. Only the JSON-parse sentences gh prints land here; an empty answer stays 'failed'.
 
         'already-current' IS THE ONE WORTH SEPARATING, and it is not a rare corner. Two lanes can forward
         seconds apart, and the second one's base may already be in its head -- or the stale verdict may
@@ -133,7 +142,39 @@ function Get-UpdateBranchOutcome {
     if ($flat -match '(?i)(already\s+up[- ]to[- ]date|not\s+behind|no\s+new\s+commits)') {
         return [pscustomobject]@{ Outcome = 'already-current'; Message = $flat }
     }
+    # gh's own JSON decoder errors (Go's encoding/json): the body arrived cut off or malformed.
+    if ($flat -match '(?i)(unexpected end of JSON input|unexpected EOF|invalid character .{1,12} looking for)') {
+        return [pscustomobject]@{ Outcome = 'unreadable'; Message = $flat }
+    }
     return [pscustomobject]@{ Outcome = 'failed'; Message = $flat }
+}
+
+function Get-UnreadableForwardDecision {
+    <#
+    .SYNOPSIS
+        Resolve an 'unreadable' update-branch answer: 'forwarded', 'retry' or 'failed' (issue #5447).
+
+    .DESCRIPTION
+        THE HEAD IS THE ANSWER THE BODY FAILED TO GIVE. An accepted forward puts a new merge commit on
+        the head, so a head that moved since before the call means GitHub took it. A head that did not
+        move means it did not (yet), and the call is repeated -- update-branch is idempotent, and a
+        second accepted call on an already-forwarded head answers 'already up to date', which the
+        caller handles. The budget is bounded: once it is spent the answer is 'failed', which refuses
+        and prints GitHub's sentence, exactly as before this repair.
+
+        AN UNREAD HEAD PROVES NOTHING. Either read empty (a failed `gh pr view`) never counts as moved.
+    #>
+    param(
+        [Parameter(Mandatory = $false)][AllowEmptyString()][AllowNull()][string]$HeadBefore,
+        [Parameter(Mandatory = $false)][AllowEmptyString()][AllowNull()][string]$HeadAfter,
+        [Parameter(Mandatory = $true)][int]$AttemptsUsed,
+        [Parameter(Mandatory = $true)][int]$MaxAttempts
+    )
+    $before = "$HeadBefore".Trim()
+    $after  = "$HeadAfter".Trim()
+    if ($before -and $after -and $before -ne $after) { return 'forwarded' }
+    if ($AttemptsUsed -lt $MaxAttempts) { return 'retry' }
+    return 'failed'
 }
 
 function Get-LocalRefForwardPlan {

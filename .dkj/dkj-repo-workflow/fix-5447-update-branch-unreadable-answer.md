@@ -20,21 +20,38 @@
 
 ### PLAN
 
+Issue #5447: `ship-pr`'s forward lap refused a healthy PR (#5429) because GitHub's answer to
+`update-branch` arrived as truncated JSON (`unexpected end of JSON input`), which
+`Get-UpdateBranchOutcome` classified as `failed`. Direction taken from the issue: on an unreadable
+answer, re-read the PR head (moved = accepted), otherwise repeat the call a bounded number of times;
+a conflict or permission answer keeps refusing at once.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `forward-lane-lib.ps1`: a fifth outcome, `unreadable`, for gh's JSON-decoder sentences, and a pure `Get-UnreadableForwardDecision` (head moved -> forwarded, budget left -> retry, else failed)
+- [x] `ship-pr.ps1`: `Get-PrHeadOidNow`, and step 3b's forward repeats an unreadable call up to three times, resolving it against the head before refusing
+- [x] Plugin mirrors of both scripts kept byte-identical
 
 ### TEST
 
+- [x] `forward-lane-lib.tests.ps1`: the measured sentence and a malformed body read `unreadable`, a conflict still wins, the decision's six cases, and the structural assert that ship-pr uses it -- 128 pass, 0 fail standalone (the gate runs the full suites at ship)
+
 ### DEPLOY: fix/5447-update-branch-unreadable-answer
 
-**Score:**
+`ship-pr` no longer refuses a healthy pull request when GitHub's answer to `update-branch` arrives
+cut off (`unexpected end of JSON input`). It reads the PR's head again: a head that moved means the
+forward was accepted, and an unmoved one is asked again, up to three times, before the refusal it
+made before (#5447). A conflict or a permission error still refuses at once.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A truncated answer from GitHub no longer labels a green PR `merge-on-green-refused`, so the
+merge-on-green sweep stops skipping it until somebody intervenes by hand.
+
+**Score:** 2
 
 #### Pull Request
 
 ship-pr: an unreadable update-branch answer is re-read, not refused
-
