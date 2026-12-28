@@ -1627,6 +1627,19 @@ foreach ($ifForm in @('created', 'waiting', 'closed')) {
     Assert-True (-not $ifH.Contains('github.com') -and -not $ifH.Contains('<a ') -and -not $ifH.Contains('href')) "the $ifForm html form carries no link and no github.com (#5379)"
 }
 Assert-True (-not $ifNative.Contains('github.com') -and -not $ifNative.Contains('<a ')) 'and neither does the native call (#5379)'
+# THE HEADER'S BYTES SURVIVE A NON-UTF-8 CONSOLE (#5460). CreateNoWindow gives the child a console of its own,
+# so chcp 850 there never touches the one the test gate shares; the raw bytes are read, not a decoded string.
+if ($env:OS -eq 'Windows_NT') {
+    $cpPsi = New-Object System.Diagnostics.ProcessStartInfo
+    $cpPsi.FileName = "$env:SystemRoot\System32\cmd.exe"
+    $cpPsi.Arguments = '/d /s /c "chcp 850 >nul & powershell.exe -NoProfile -Command [Console]::OutputEncoding.CodePage & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $ahScript + '" -Html -Form created -IssueRef o/r#1"'
+    $cpPsi.UseShellExecute = $false; $cpPsi.CreateNoWindow = $true; $cpPsi.RedirectStandardOutput = $true
+    $cpProc = [System.Diagnostics.Process]::Start($cpPsi)
+    $cpMem = New-Object System.IO.MemoryStream
+    $cpProc.StandardOutput.BaseStream.CopyTo($cpMem); $cpProc.WaitForExit()
+    $cpText = [System.Text.Encoding]::UTF8.GetString($cpMem.ToArray()) -replace "`r", ''
+    Assert-Equal "850`n<body>$ahBase`n`nGitHub issue o/r#1 is <strong>created:</strong> this Asana task is now in progress.</body>`n" $cpText 'asana-comment-text writes the header as UTF-8 bytes on a code page 850 console (#5460)'
+}
 
 # WHEN IT POSTS: a close as completed (or with no reason) on an issue linking exactly one task.
 Assert-True (Get-ClosedMessageDecision -StateReason 'completed' -IssueBody $cmSamples[0]).Post 'a close as completed with a linked task posts'
