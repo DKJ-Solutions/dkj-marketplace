@@ -20,19 +20,39 @@
 
 ### PLAN
 
+Inbound #5463: the consumer vault's owner decided on 2026-12-28 that sibling folders may mix expanded
+and collapsed. Revert #5430 (PR #5432, merged, not yet released) in the four files it changed; nothing
+has touched them since, so they are restored to their state before that merge. The icon rule (#5428)
+stays; its one pointer to the expanding rule is reworded.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Restore `specialist-04-03-manual.md`, `vault-check/SKILL.md`, `vault-check/check-links.ps1` and
+  `scripts/tests/vault-check.tests.ps1` to `4bdd86fde^1` (the trunk before PR #5432)
+- [x] The icon rule's vault-root exception no longer cites the sibling rule for expanding (#5430)
+- [~] #5432's pending entry in `CHANGELOG.md` stays: that file is written by the fold; this entry says it
+  reverts that one, so both read together in the next release notes
 
 ### TEST
 
+- [x] `vault-check.tests.ps1`: 70 passed, 0 failed, the #5430 cases gone with the rule
+- [x] No `snippet-mixed` or #5430 reference is left under `plugins/` or `scripts/`
+
 ### DEPLOY: feat/5463-revert-sibling-collapse
 
-**Score:**
+Reverts the sibling rule for expanding (#5430), which has not shipped in a release yet. Sibling folders
+in a vault may mix expanded and collapsed folders again: an endpoint folder collapses and a folder with
+subfolders expands, whatever its siblings do. `vault-check` no longer reports `endpoint-snippet-mixed`.
+The icon rule stays: sibling folders all have an icon or none do.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+The entry for PR #5432 no longer applies: your vault's snippet lists each endpoint on its own, as before
+that change.
+
+**Score:** 2
 
 #### Pull Request
 
