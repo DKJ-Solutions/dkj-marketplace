@@ -20,19 +20,34 @@
 
 ### PLAN
 
+Inbound #5466: a consumer vault's new house rule, every folder has its own icon, none shared and none
+generic. It lands in Ian's manual as its own bullet beside the sibling icon rule (#5428), placed clear of
+the line PR #5469 rewords so the two do not overlap.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `specialist-04-03-manual.md`: new rule *Every folder that has an icon has its own*, with the check
+  against the Iconize settings file before an icon is set
 
 ### TEST
 
+- [x] Read back against the issue: no shared icon anywhere in the vault, no generic icon, the
+  `data.json` check first. Doc-only change; the gates run in `ship-pr`.
+
 ### DEPLOY: feat/5466-own-icon-per-folder
 
-**Score:**
+Every folder in a vault that has an icon now has its own. No two folders share an icon, wherever they
+sit, and a generic folder icon is never chosen. Ian checks the Iconize settings file for the icon before
+setting it.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+Your vault's icons tell folders apart again. Before, a session could give two folders the same generic
+icon. Your vault's own rules file can drop its copy of this rule and point to the manual instead.
+
+**Score:** 2
 
 #### Pull Request
 

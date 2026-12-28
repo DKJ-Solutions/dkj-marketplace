@@ -1704,6 +1704,12 @@ he decides where something belongs and keeps the whole navigable.
   `.obsidian/plugins/obsidian-icon-folder/data.json`. Why: a consumer vault had four places where
   siblings mixed folders with and without an icon, because each folder got its icon one at a time when it
   was made. The mix reads as if some folders matter more than others.
+- **Every folder that has an icon has its own** (#5466). No two folders in the vault share an icon,
+  wherever they sit, and a generic one (a plain folder, such as `LiFolder`) is never chosen, because it
+  tells the folders apart from nothing. Before setting an icon, read the Iconize settings file named
+  above for the same icon on another folder, and pick another one where it is taken. Why: a session gave
+  two sibling folders at a vault's top level the same `LiFolder` icon, and an icon shared that way says
+  nothing about the folder.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
   the h1, before any text, in every form of note (#5404, which replaced *under its lead*, #5020; the lead follows it): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
