@@ -130,7 +130,8 @@ hand it the items still awaiting a verdict, and record the finding and advice it
   [`obsidian-mine-audit`](../obsidian-mine-audit/SKILL.md#tension-a-content-edit-raises-it-the-levels-stay-even)'s
   raise, apply its `set:` lines and ask the owner for any colour it names (#5352).
 - **The vault lives outside git**: nothing from the dossier is copied into a repo file, a GitHub issue
-  or a pull request. Besides the dossier, the one other write is a finding filed in the hub's Issues
+  or a pull request. Besides the dossier (and what
+  [`verdict-apart.md`](verdict-apart.md) names), the one other write is a finding filed in the hub's Issues
   store (never git, never a delete).
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
   too** (a source that cannot be read, a dead link, a missing settings page):

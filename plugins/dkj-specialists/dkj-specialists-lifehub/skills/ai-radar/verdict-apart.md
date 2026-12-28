@@ -35,12 +35,17 @@ without its verdict line is an item no judging pass will ever find.
 
 Directly after the note, add its line to the list property: the link to the note, the verdict a new item
 gets, and empty notes. It goes where the list's schema puts a new line, and at the end where the schema
-does not say. Change no other line. The line is one quoted single-line value, and text that comes from
-the item never carries the separator, `[[`, `]]` or `|` into a field.
+does not say. Change nothing else in the list note, apart from its last-edit time where its schema
+declares one.
+
+**The line is one quoted single-line value.** In every field, whoever wrote it and at adding as well as at
+judging: line breaks become a space, and `"`, `\`, `[[`, `]]`, `|` and the separator are removed. Only the
+link's own `[[`, `|` and `]]` stand. One stray quote would break the property that holds every verdict.
 
 ## A duplicate
 
-The search in mode 1, step 2 covers the news folder, recursively and file names included, and the list.
+The search in mode 1, step 2 also covers the news folder, recursively and file names included, and the
+list. An item already on a dossier page or in a topic folder counts as already there.
 
 | What you found | What you do |
 |---|---|
@@ -61,4 +66,4 @@ edited.**
 ## Close
 
 Read the list note back and confirm that every note this run wrote has exactly one line, and that every
-other line is unchanged.
+other item's line is unchanged.
