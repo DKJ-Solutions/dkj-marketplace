@@ -1734,6 +1734,13 @@ Assert-True ($null -ne (& $dc @($dec))) 'parked at filing (no parking comment), 
 Assert-True ($null -eq (& $dc @($park, (& $mk 'Decision (x): y' 'NONE' 'stranger')))) 'a decision from somebody without a hand on the repo does not unpark it'
 Assert-True ($null -eq (& $dc @($park, (& $mk 'We will need a decision (soon).')))) 'prose that mentions a decision is not one -- it has to open with "Decision ("'
 Assert-True ($null -eq (& $dc @())) 'no comments, no answer'
+# #5452: a 'Not now (' record withdraws the decision before it; a later decision sets it again.
+$notNow = & $mk 'Not now (dave, 2026-12-28). This replaces the decision recorded earlier today.' 'MEMBER' 'dave' '2026-11-16T12:00:00Z'
+$dec2   = & $mk 'Decision (dave, 2026-12-29): build it after all.' 'MEMBER' 'dave' '2026-11-16T13:00:00Z'
+Assert-True ($null -eq (& $dc @($park, $dec, $notNow))) 'a Not now record after the decision withdraws it, so the park still stands (#5452)'
+$ans2 = & $dc @($park, $dec, $notNow, $dec2)
+Assert-True ($null -ne $ans2 -and $ans2.At -eq '2026-11-16T13:00:00Z') 'and a decision after the Not now record answers again, with its own time (#5452)'
+Assert-True ($null -ne (& $dc @($park, (& $mk 'Not now (stranger, 2026-12-28).' 'NONE' 'stranger'), $dec)) -and $null -ne (& $dc @($park, $dec, (& $mk 'Not now (stranger).' 'NONE' 'stranger')))) 'a Not now from somebody without a hand on the repo withdraws nothing (#5452)'
 $cdc = @(Get-SweepCandidates -Json '[{"number":7,"title":"t","labels":[{"name":"awaiting-decision-client"}],"comments":[]}]' -SkipLabel @('awaiting-decision-client'))
 Assert-True ($cdc[0].Reason -match "^label 'awaiting-decision-client'") 'the skip reason starts with the label, which is what -Candidates matches the decision reading on'
 Assert-True ($cand -match 'Get-ParkDecisionAnswer -Comments' -and $cand -match "awaiting-decision-\(dev\|client\)" -and $cand -match 'has been decided') '-Candidates reads both decision labels and says the wait was decided'

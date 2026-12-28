@@ -3365,6 +3365,12 @@ function Get-ParkDecisionAnswer {
             THE SAME TRUST RULE AS A PARKING COMMENT: only somebody with a hand on the repo (OWNER, MEMBER,
             COLLABORATOR) records a decision, since this turns a parked issue into work. A comment without the
             field (a fixture) is read as before. A client outside the repo has their answer relayed by one.
+
+            A 'Not now (' RECORD WITHDRAWS IT (#5452). github-issues-sweep-decisions step 3 writes "Not now (<who>,
+            <date>)" when a decision is put off or taken back; read as nothing, a withdrawn decision still read as
+            answered, so -Candidates printed the lines that unpark it and would have handed a sweep work the owner
+            had just withdrawn (measured December 28, 2026). So it clears the answer as a new parking comment does,
+            under the same trust rule, and a later 'Decision (' sets it again.
     #>
     param([AllowNull()][object[]]$Comments = @())
 
@@ -3373,6 +3379,7 @@ function Get-ParkDecisionAnswer {
         if ($c.PSObject.Properties['authorAssociation'] -and [string]$c.authorAssociation -notin @('OWNER', 'MEMBER', 'COLLABORATOR')) { continue }
         $body = if ($c.PSObject.Properties['body']) { [string]$c.body } else { '' }
         if ([regex]::IsMatch($body, '(?is)\bparked\b.*?\bwaiting on\b')) { $answer = $null; continue }
+        if ($body.TrimStart() -cmatch '^Not now \(') { $answer = $null; continue }
         if ($body.TrimStart() -cmatch '^Decision \(') {
             $who = if ($c.PSObject.Properties['author'] -and $c.author -and $c.author.PSObject.Properties['login']) { [string]$c.author.login } else { '' }
             $at = if ($c.PSObject.Properties['createdAt']) { $c.createdAt } else { $null }
