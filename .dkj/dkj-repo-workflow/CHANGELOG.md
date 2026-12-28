@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**11 / 12 minor entries** <!-- pending-tally -->
+**12 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5420-vault-reorg-sync-rule · 20261228-103442Z
+
+Ian's manual and the `vault-move` skill now say how to reorganise a vault kept in step by Obsidian Sync
+without Sync bringing the old paths back.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+If you sync your vault with Obsidian Sync, a folder move now waits until Sync has finished on every
+device, and runs while Obsidian is open. Otherwise a device that still has the old layout writes it
+back as stale copies. After a device has been away, the session also waits for Sync to finish before
+it reads the vault. A note that has just arrived keeps its old creation time, so a "created today"
+check finds nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a vault reorganisation waits for Obsidian Sync on every device
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5424](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5424)
+
+---
 
 ### DEPLOY: fix/5427-post-promotion-ancestor-rule · 20261228-101021Z
 
