@@ -54,6 +54,11 @@ The script:
   step (the `open-pr` skill).
 - **No live/deploy action.** The script only touches git (add/commit/push). A consumer whose repo
   drives a live target (e.g. a Shopify theme) is never published by a park.
+- **No tracker write.** A park touches git alone, so it says nothing on the issue. **A branch parked
+  for somebody's LOOK owes the issue its label**, or the tracker reads finished work as unstarted
+  ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)): run
+  `claim-issue <n> -Park awaiting-review-dev -Reason "<what to look at> -- <the URL>"` (or
+  `awaiting-review-client`) beside it, which adds the label and the comment on your own claim.
 
 ## Picking a parked branch back up — resume it with `new-branch`, not with `git checkout`
 

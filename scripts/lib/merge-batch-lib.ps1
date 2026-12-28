@@ -262,8 +262,8 @@ function Get-MergeBatchCheckState {
         completed is pending, completed 'success' is green, any other conclusion is red. A required name
         with no run yet is pending -- CI may not have registered. Any red makes the batch red; otherwise
         any pending makes it pending, and a required name with no run at all makes it 'absent' -- CI has not
-        registered yet, or never will; Get-MergeBatchCheckStateFor turns that into pending or red by the
-        tip's age. No required name, or unreadable JSON, is red: there is nothing a certificate could rest
+        registered yet, or never will; Get-MergeBatchCheckStateFor turns that into pending while CI is
+        still at work on the tip (#5444), and otherwise into pending or red by the tip's age. No required name, or unreadable JSON, is red: there is nothing a certificate could rest
         on, and red is the state that falls back to the lap.
     #>
     param(
@@ -488,11 +488,67 @@ function Get-MergeBatchCover {
     return (& $no $reason)
 }
 
+function Get-MergeBatchCiActivity {
+    <#
+    .SYNOPSIS
+        Is CI still at work on a batch tip whose required check has not registered yet? 'running', 'settling'
+        or 'idle', from `gh api repos/<r>/commits/<sha>/check-runs` JSON. PURE (the clock is a parameter).
+
+    .DESCRIPTION
+        Issue #5444. A required check can be an AGGREGATOR job that GitHub creates only once the jobs it needs
+        have finished -- this repo's lint-en-tests needs every suite shard, so it registers 10-20 minutes after
+        the push. Until then the required name has no run at all, and the commit-age grace alone judged every
+        batch whose CI outlasted it red while each suite was still running: all five batches of December 28,
+        2026, four of which then went green. So before the age decides, the tip's OTHER check runs are asked:
+
+          running  -- a GitHub Actions run on the tip is not completed: CI is at work, and the required check
+                      is still to come.
+          settling -- every GitHub Actions run on the tip is completed, the newest within -SettleSeconds of
+                      -NowEpoch: the dependencies just finished and the aggregator is being queued (measured
+                      on batch 80b8bd16: the last shard completed 11:13:20, lint-en-tests started 11:13:26).
+          idle     -- no GitHub Actions run at all, every run completed longer ago than that, or unreadable
+                      JSON: nothing is coming, and the age rule stands as it was.
+
+        Only runs whose app is GitHub Actions count, as in Get-MergeBatchCheckState: a run posted by another
+        app is not this CI and must not hold a sweep.
+    #>
+    param(
+        [AllowEmptyString()][AllowNull()][string]$CheckRunsJson,
+        [Parameter(Mandatory = $true)][long]$NowEpoch,
+        [int]$SettleSeconds = 300
+    )
+
+    try {
+        $parsed = "$CheckRunsJson" | ConvertFrom-Json
+        if ($null -eq $parsed -or -not $parsed.PSObject.Properties['check_runs']) { return 'idle' }
+        $runs = @($parsed.check_runs | Where-Object {
+                $_ -and $_.PSObject.Properties['app'] -and $null -ne $_.app -and "$($_.app.slug)" -ceq 'github-actions'
+            })
+    } catch { return 'idle' }
+    if ($runs.Count -eq 0) { return 'idle' }
+    if (@($runs | Where-Object { "$($_.status)" -ne 'completed' }).Count -gt 0) { return 'running' }
+
+    $newest = 0L
+    foreach ($r in $runs) {
+        $at = $r.completed_at
+        if ($null -eq $at -or "$at" -eq '') { continue }
+        # pwsh 7's ConvertFrom-Json turns an ISO stamp into a DateTime; Windows PowerShell 5.1 leaves a string.
+        try {
+            $dto = if ($at -is [datetime]) { [DateTimeOffset]$at } else { [DateTimeOffset]::Parse("$at", [Globalization.CultureInfo]::InvariantCulture) }
+        } catch { continue }
+        $epoch = $dto.ToUnixTimeSeconds()
+        if ($epoch -gt $newest) { $newest = $epoch }
+    }
+    if ($newest -gt 0 -and ($NowEpoch - $newest) -le $SettleSeconds) { return 'settling' }
+    return 'idle'
+}
+
 function Get-MergeBatchCheckStateFor {
     <#
     .SYNOPSIS
         Get-MergeBatchCheckState for one batch tip, read through `gh api`: 'green', 'pending' or 'red', never
-        'absent' (resolved by the tip's commit age against -RegisterGraceSeconds). 'red' when a read fails.
+        'absent' -- that is pending while CI is still at work on the tip (Get-MergeBatchCiActivity, #5444),
+        and otherwise resolved by the tip's commit age against -RegisterGraceSeconds. 'red' when a read fails.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$Repo,
@@ -513,6 +569,14 @@ function Get-MergeBatchCheckStateFor {
     $json = ConvertTo-Json -InputObject @{ check_runs = @($runs) } -Depth 6
     $state = Get-MergeBatchCheckState -CheckRunsJson $json -RequiredNames $RequiredNames
     if ($state -ne 'absent') { return $state }
+    # THE REQUIRED CHECK HAS NO RUN YET -- BUT CI MAY STILL BE AT WORK (#5444): an aggregator registers only
+    # once the jobs it needs are done. One read of the tip's runs, newest per name; a failed read falls
+    # through to the age rule below, which is where this function stood before.
+    $all = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @('api', "repos/$Repo/commits/$Sha/check-runs?filter=latest&per_page=100")
+    if ($all.ExitCode -eq 0) {
+        $activity = Get-MergeBatchCiActivity -CheckRunsJson ($all.Output -join "`n") -NowEpoch ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+        if ($activity -ne 'idle') { return 'pending' }
+    }
     # NO RUN AT ALL: pending while the tip is young enough for CI to be still registering, red after --
     # a push that started no run must not hold a sweep for the whole wait (Victor #19).
     $ct = Invoke-NativeCapture -FilePath 'git' -DiscardStderr -Arguments @('log', '-1', '--format=%ct', $Sha)

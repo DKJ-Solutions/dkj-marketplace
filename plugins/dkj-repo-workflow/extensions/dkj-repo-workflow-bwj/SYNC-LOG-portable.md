@@ -194,17 +194,23 @@ which is where the operator already is.
 GitHub integration
 ([#2998](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2998), decided on
 `BWJ-Development/smartwatchbanden#943`). Everything above was written for the CLI model, where drift
-reaches git only when `sync-main` pulls it. In this mode it reaches git by itself, so four things read
-differently. The rule does not change: a sync still owes a sync-log entry and still owes no changelog
-entry.
+reaches git only when `sync-main` pulls it. In this mode it reaches git by itself, so five things read
+differently. A sync still owes no changelog entry. **It owes no sync-log entry either**: the record
+this page asks for already exists in git, written by the third party itself
+([#5421](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5421)).
 
 - **The Shopify bot is the committer.** A theme-editor, code-editor or app save lands as a commit by
   the Shopify GitHub app, straight onto the deploy branch. Those commits are the third party's record.
-  They take the place of the files a CLI pull would have copied into a mirror.
+  They take the place of the files a CLI pull would have copied into a mirror, and of the log entry
+  that would have described them.
+- **The bot commits and the back-flow PR are the record, and the sync log is frozen at the cutover.**
+  `sync-main` writes no entry in this mode, because there is no `sync/` branch to carry one. A store
+  that moves to the connected mode keeps its `SYNC-LOG.md` as history: no new entries after the cutover,
+  and a line at its top saying from which date the bot commits on the deploy branch carry the record.
 - **The back-flow PR is the sync branch.** It comes from the deploy branch into the trunk, and its head
-  ref is the deploy branch itself (`live`), not a `sync/` branch. It owes the same sync-log entry, for
-  the same reason. Teaching `sync-main` to open it in this mode is
-  [#3010](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3010). Because its head carries no
+  ref is the deploy branch itself (`live`), not a `sync/` branch. The body `sync-main` composes for
+  it lists every path with its kind, which is what a log entry would have said. Teaching `sync-main`
+  to open it in this mode is [#3010](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3010). Because its head carries no
   `sync/` prefix, the entry gate needs the branch named: answer
   `function Get-EntryGateExemptBranches { return @('live') }` in `scripts/repo-config.ps1`. That seam
   adds to the prefixes rather than replacing them
@@ -217,8 +223,9 @@ entry.
 - **A rejected write-back leaves drift that git never sees.** The edit stays on live, no commit
   reaches the deploy branch, and no back-flow PR will ever carry it. GitHub's rule-suite log for the
   deploy branch is the only trace. `live-preflight` reads that log and refuses on a rejection it finds
-  there, until a person has reconciled the edit by hand and passes `-AcceptRejectedWriteBacks`. Record
-  that reconciliation the way you would record a sync, because nothing else will.
+  there, until a person has reconciled the edit by hand and passes `-AcceptRejectedWriteBacks`. That
+  reconciliation is the one edit no bot commit records, so its own commit and pull request carry the
+  record: what was edited on live, and the rule-suite rejection it answers.
 
 ## Adopting it in a repo
 

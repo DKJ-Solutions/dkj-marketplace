@@ -46,7 +46,7 @@
         outside the log trail (-LogHeading), whose links name logs. A dead target is reported as '(body)'.
         A folder named in both parameters is read this way.
 
-      - endpoint-view / endpoint-snippet-missing / endpoint-snippet-stale (#4955), only with
+      - endpoint-view / endpoint-snippet-missing / endpoint-snippet-stale / endpoint-snippet-mixed (#4955, #5430), only with
         -FlatRoot, for a hub that declares the flat, question-driven shape. An endpoint folder is a
         folder under a flat root with no subfolder of its own: its decision question is None, so it
         has no answers. endpoint-view: its folder note (<folder>/<folder>.md) is missing or embeds no
@@ -54,7 +54,12 @@
         -EndpointSnippet, the CSS snippet that collapses endpoints in the file explorer is read for
         its data-path="..." values: endpoint-snippet-missing names an endpoint not among them,
         endpoint-snippet-stale a listed path that is no endpoint folder (any more). Paths compare
-        exactly, case included, as a CSS attribute selector does.
+        exactly, case included, as a CSS attribute selector does. Sibling folders either all expand
+        or all stay collapsed (#5430), so a mixed sibling group (an endpoint beside a non-endpoint,
+        same parent, the parent not the vault root) is judged as a whole: its members are never
+        missing or stale, and endpoint-snippet-mixed names the parent folder when the group is
+        partly listed. Among the vault root's own child folders a mix is allowed and the plain
+        missing/stale rules apply.
 
       - logbook-no-subject / logbook-about-not-note / logbook-retired / logbook-issue-outside /
         logbook-issue-in-body (#4980, #4989), only with -LogbookFolder. Every .md under a logbook
@@ -450,6 +455,7 @@ $orphans = @($nodes | Where-Object { -not $hasStrong.ContainsKey($_.Rel) } | For
 $endpointNoView = @()
 $snippetMissing = @()
 $snippetStale = @()
+$snippetMixed = @()
 $endpoints = @()
 if ($flatRoots.Count -gt 0) {
     $endpoints = @($hasSubfolder.Keys | Where-Object {
@@ -477,8 +483,28 @@ if ($flatRoots.Count -gt 0) {
         # 'Mine/Log' and 'Mine/log' are two selectors, and only one of them can match the folder.
         $css = [regex]::Replace([System.IO.File]::ReadAllText((Join-Path $root $snippetRel)), '(?s)/\*.*?\*/', '')
         $listed = @([regex]::Matches($css, 'data-path\s*=\s*["'']([^"'']*)["'']') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
-        $snippetMissing = @($endpoints | Where-Object { $listed -cnotcontains $_ })
-        $snippetStale = @($listed | Where-Object { $endpoints -cnotcontains $_ })
+        # Sibling folders either all expand or all stay collapsed (#5430), so a mixed group (an endpoint
+        # beside a non-endpoint, same parent, parent not the vault root) is judged as a whole.
+        $inMixed = New-Object System.Collections.Generic.HashSet[string]
+        $groups = @{}
+        foreach ($k in $hasSubfolder.Keys) {
+            $slash = $k.LastIndexOf('/')
+            if ($slash -lt 0) { continue }
+            $parent = $k.Substring(0, $slash)
+            if (-not $groups.ContainsKey($parent)) { $groups[$parent] = New-Object System.Collections.Generic.List[string] }
+            $groups[$parent].Add($k)
+        }
+        foreach ($parent in ($groups.Keys | Sort-Object)) {
+            $members = @($groups[$parent])
+            $nEnd = @($members | Where-Object { $endpoints -ccontains $_ }).Count
+            if ($nEnd -eq 0 -or $nEnd -eq $members.Count) { continue }
+            foreach ($m in $members) { [void]$inMixed.Add($m) }
+            $nListed = @($members | Where-Object { $listed -ccontains $_ }).Count
+            if ($nListed -ne 0 -and $nListed -ne $members.Count) { $snippetMixed += $parent }
+        }
+        $snippetMissing = @($endpoints | Where-Object { ($listed -cnotcontains $_) -and -not $inMixed.Contains($_) })
+        $snippetStale = @($listed | Where-Object { ($endpoints -cnotcontains $_) -and -not $inMixed.Contains($_) })
+        $snippetMixed = @($snippetMixed | Sort-Object)
     }
 }
 
@@ -602,6 +628,7 @@ foreach ($o in $orphans) { Write-Host "orphan: $(Format-Safe (Format-Node $o))" 
 foreach ($e in $endpointNoView) { Write-Host "endpoint-view: $(Format-Safe $e)" }
 foreach ($e in $snippetMissing) { Write-Host "endpoint-snippet-missing: $(Format-Safe $e)" }
 foreach ($e in $snippetStale) { Write-Host "endpoint-snippet-stale: $(Format-Safe $e)" }
+foreach ($e in $snippetMixed) { Write-Host "endpoint-snippet-mixed: $(Format-Safe $e)" }
 foreach ($e in $logNoSubject) { Write-Host "logbook-no-subject: $(Format-Safe (Format-Node $e))" }
 foreach ($e in ($logAboutNotNote | Sort-Object From, Target)) {
     Write-Host "logbook-about-not-note: $(Format-Safe (Format-Node $e.From)) -> [[$(Format-Safe $e.Target)]] ($($e.Why))"
@@ -619,7 +646,7 @@ foreach ($e in $classMissing) { Write-Host "folder-note-class-missing: $(Format-
 $summary = "summary: $($dead.Count) dead link(s), $($orphans.Count) orphan(s)"
 if ($flatRoots.Count -gt 0) {
     $summary += ", $($endpoints.Count) endpoint folder(s), $($endpointNoView.Count) without a view"
-    if ($snippetRel -ne '') { $summary += ", $($snippetMissing.Count) missing from and $($snippetStale.Count) stale in the snippet" }
+    if ($snippetRel -ne '') { $summary += ", $($snippetMissing.Count) missing from and $($snippetStale.Count) stale in the snippet, $($snippetMixed.Count) mixed sibling group(s)" }
 }
 if ($logbookFolders.Count -gt 0) { $summary += ", $logCount logbook note(s), $($logNoSubject.Count) without a subject" }
 if ($folderNoteClass -ne '') { $summary += ", $($folderNotes.Count) folder note(s), $($classMissing.Count) without the class" }
