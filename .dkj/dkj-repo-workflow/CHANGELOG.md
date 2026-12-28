@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**17 / 19 minor entries** <!-- pending-tally -->
+**18 / 20 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5412-dossier-audit-structure · 20261228-130439Z
+
+`dossier-audit` reports two structure signals: too many chapters at one level, and a status chapter
+older than the note's newest log line. It also reads Logbook lines written in a callout with a bold date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Give `dossier-audit` a chapter limit and the word your hub uses for its status chapter, and it names
+the notes that grew too many chapters side by side and the status chapters the log has overtaken. Your
+hub's month names let it read a date written in words. Where your Logbook sits in a callout, the
+waiting-status age now works for those notes too. Without the new settings nothing changes.
+
+**Score:** 2
+
+#### Pull Request
+
+dossier-audit reports chapters at one level and a stale status chapter
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5429](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5429)
+
+---
 
 ### DEPLOY: fix/5444-batch-pending-while-ci-runs · 20261228-124736Z
 
