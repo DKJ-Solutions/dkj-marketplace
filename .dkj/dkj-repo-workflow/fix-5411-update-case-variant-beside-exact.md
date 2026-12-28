@@ -20,19 +20,39 @@
 
 ### PLAN
 
+Issue #5411 (inbound): a checkout with project records under two case spellings of its path had only the exact
+spelling's records moved, and the run ended `0 failed`. Verified in the code: with an exact record present,
+`Test-CaseVariantOnly` is false, the update runs once from the exact spelling, the CLI (case-sensitive) moves only
+that record, and the #5095 second look asks the case-insensitive resolver, which finds the current one.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Step 2 runs the same `claude plugin update` once more from each variant spelling (working directory set to it), for targets and siblings; a failed call counts.
+- [x] A variant look after the loop re-reads the install administration; a variant record still behind the clone is a `[STUCK]` line with #5267's repair, and fails the run.
+- [x] `-DryRun` prints each variant call as a pasteable `Set-Location` / update / `Set-Location` back triple.
+- [x] Both copies of `update-plugins.ps1` byte-identical.
 
 ### TEST
 
+- [x] New test 42d in `update-plugins.tests.ps1`: two update calls, the second from the variant directory, `[STUCK] ... (#5411)` and exit 1 while the variant is behind, the `-DryRun` triple; 42c still holds nothing as `(#5291)`. Suite: 320 pass, 0 fail.
+- [x] Measured on this machine: a process started from a lower-cased spelling of a path sees that spelling as its working directory (Node, the CLI's runtime), so the variant call reaches the variant record. Only `cmd`'s `%CD%` canonicalises the case.
+- [x] Diff reviewed: `$stuckCount` feeds `$totalFailures`, so `-AllCheckouts` can no longer end `0 failed` with a spelling behind; the variant-only case (#5291) is untouched.
+
 ### DEPLOY: fix/5411-update-case-variant-beside-exact
 
-**Score:**
+`update-plugins` now updates a checkout's plugins under every spelling of its path the install records hold. Where a
+checkout has project records under both its exact path and a spelling that differs only in letter case, the second
+set used to stay on the old version while the run reported `0 failed`. Now it is updated from its own spelling, and
+a record still behind afterwards is a `[STUCK]` line with the repair, and counts as a failure.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A session started from the other spelling of a folder no longer quietly loads last release's plugins after
+`update-plugins -AllCheckouts` said everything moved.
+
+**Score:** 2
 
 #### Pull Request
 
