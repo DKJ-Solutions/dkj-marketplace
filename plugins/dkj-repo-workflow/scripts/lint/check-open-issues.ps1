@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    How many open issues did THIS gh account open in this repo -- so the person at the keyboard learns
+    How many open issues did THIS gh account open or hold in this repo -- so the person at the keyboard learns
     that sessions of theirs have been filing findings, and how to sweep exactly those (issue #4338).
 
 .DESCRIPTION
@@ -11,13 +11,21 @@
     help once the person knows there is something to sweep. The sweep takes every open issue by default;
     `claim-issue.ps1 -Candidates -Author @me` (#4337) is an opt-in narrowing to their own, never the steer.
 
-    ONE NETWORK CALL. The login comes from the keyring (Get-ActiveGhAccount reads `gh auth status`),
-    and the count from one `gh issue list --author @me --json number`. The repo is the checkout's own
-    remote, which gh resolves from the working directory, so no repo name has to be configured.
+    TWO NETWORK CALLS (#5435). The login comes from the keyring (Get-ActiveGhAccount reads `gh auth
+    status`), and the issues from `gh issue list --author @me` plus `gh issue list --assignee @me`
+    (both `--json number,title,updatedAt`), merged and de-duplicated by number. Two reads, because gh
+    has no OR between the two filters, and an issue assigned to this account but filed by another
+    belongs to the person just as much. The repo is the checkout's own remote, which gh resolves from
+    the working directory, so no repo name has to be configured.
+
+    STALE LINES (#5435). After the [OPEN] line, one `[STALE] #<n> <age>d <title>` line is printed per
+    issue whose last update is at least -StaleDays old, oldest first, so the SessionStart hook can show
+    the person which issues have sat untouched. No line when none qualifies. The title is foreign data:
+    control characters are dropped, square brackets become parentheses, and it is cut at 70 characters.
 
     FAILS QUIET, ALWAYS, BECAUSE IT MUST NEVER BLOCK A SESSION START: gh absent, no active account, a
     list read that fails to start, times out or exits non-zero (offline, a rate limit, not a GitHub
-    remote), or output that does not parse -- each prints one [SKIP] line and exits 0. Zero open
+    remote), or output that does not parse -- in EITHER of the two reads -- each prints one [SKIP] line and exits 0. Zero open
     issues prints one [OK] line. Only a count above zero prints [OPEN].
 
     THE LIST IS CAPPED AT -Limit (default 100); at the cap the count prints as '100+', never as a
@@ -26,7 +34,7 @@
     The login is scrubbed to [A-Za-z0-9_-] before it is printed: it is foreign data, and this output
     is forwarded into session context.
 
-    READ-ONLY: one `gh issue list`. Nothing is created, labelled, commented on or closed.
+    READ-ONLY: two `gh issue list` reads. Nothing is created, labelled, commented on or closed.
 
     RUN IT from the command line whenever you want the answer directly:
 
@@ -43,7 +51,13 @@
     (Optional) how long the `gh` call gets before this check gives up on it. Default 15.
 
 .PARAMETER Limit
-    (Optional) how many issues the list read asks for. Default 100.
+    (Optional) how many issues each list read asks for. Default 100.
+
+.PARAMETER StaleDays
+    (Optional) an issue not updated for at least this many days gets a [STALE] line. Default 3.
+
+.PARAMETER NowOverride
+    (Optional, for tests) The instant treated as "now" when ages are computed.
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint/check-open-issues.ps1
@@ -52,7 +66,9 @@
 param(
     [string]$RootOverride = '',
     [int]$TimeoutSeconds = 15,
-    [int]$Limit = 100
+    [int]$Limit = 100,
+    [int]$StaleDays = 3,
+    [string]$NowOverride = ''
 )
 
 Set-StrictMode -Version Latest
@@ -98,39 +114,81 @@ if (-not $safeLogin) {
 
 # gh resolves the repo from the working directory's remote; there is no -C for it, so the call runs from
 # the repo root, and the location is restored whatever happens.
-$read = $null
+$reads = @()
 $pushed = $false
 try {
     if ($repoRoot -and (Test-Path -LiteralPath $repoRoot -PathType Container)) {
         Push-Location -LiteralPath $repoRoot
         $pushed = $true
     }
-    $read = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -TimeoutSeconds $TimeoutSeconds -Arguments @(
-        'issue', 'list', '--state', 'open', '--author', '@me', '--limit', "$Limit", '--json', 'number')
+    foreach ($filter in @('--author', '--assignee')) {
+        $reads += , (Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -TimeoutSeconds $TimeoutSeconds -Arguments @(
+            'issue', 'list', '--state', 'open', $filter, '@me', '--limit', "$Limit", '--json', 'number,title,updatedAt'))
+    }
 } finally {
     if ($pushed) { Pop-Location }
 }
 
-if (-not ((Test-NativeCommandStarted -Capture $read) -and (Test-NativeExitMeasured -Capture $read) `
-        -and -not $read.TimedOut -and $read.ExitCode -eq 0)) {
-    Write-Host '[SKIP] the list of your open issues could not be read -- offline, or a transient gh/API problem.'
-    exit 0
+foreach ($read in $reads) {
+    if (-not ((Test-NativeCommandStarted -Capture $read) -and (Test-NativeExitMeasured -Capture $read) `
+            -and -not $read.TimedOut -and $read.ExitCode -eq 0)) {
+        Write-Host '[SKIP] the list of your open issues could not be read -- offline, or a transient gh/API problem.'
+        exit 0
+    }
 }
 
-$count = 0
+# Merge by issue number: an issue this account both opened and holds appears in both lists once.
+$merged = [ordered]@{}
+$capped = $false
 try {
-    $parsed = ($read.Output -join "`n") | ConvertFrom-Json
-    $count = @($parsed | Where-Object { $_ }).Count
+    foreach ($read in $reads) {
+        $items = @((($read.Output -join "`n") | ConvertFrom-Json) | Where-Object { $_ })
+        if ($items.Count -ge $Limit) { $capped = $true }
+        foreach ($it in $items) {
+            $n = [string]$it.number
+            if (-not $merged.Contains($n)) { $merged[$n] = $it }
+        }
+    }
 } catch {
     Write-Host '[SKIP] the list of your open issues could not be parsed.'
     exit 0
 }
+$count = $merged.Count
 
 if ($count -eq 0) {
-    Write-Host "[OK] no open issue was opened by $safeLogin in this repo."
+    Write-Host "[OK] no open issue was opened by or assigned to $safeLogin in this repo."
     exit 0
 }
 
-$shown = if ($count -ge $Limit) { "$Limit+" } else { "$count" }
-Write-Host "[OPEN] $shown open issue(s) were opened by $safeLogin -- /dkj-repo-workflow:github-issues-sweep takes every open issue; add -Author @me only to narrow it to your own (#4337)."
+$shown = if ($capped) { "$count+" } else { "$count" }
+Write-Host "[OPEN] $shown open issue(s) were opened by or assigned to $safeLogin -- /dkj-repo-workflow:github-issues-sweep takes every open issue; add -Author @me only to narrow it to your own (#4337)."
+
+# [STALE] lines, oldest first. An issue whose update time is missing or unreadable is simply not listed.
+$styles = [Globalization.DateTimeStyles]::AdjustToUniversal -bor [Globalization.DateTimeStyles]::AssumeUniversal
+$inv = [Globalization.CultureInfo]::InvariantCulture
+$now = [datetime]::UtcNow
+if ($NowOverride) {
+    try { $now = [datetime]::Parse($NowOverride, $inv, $styles) } catch { $now = [datetime]::UtcNow }
+}
+$stale = @()
+foreach ($it in $merged.Values) {
+    $prop = $it.PSObject.Properties['updatedAt']
+    if (-not $prop -or -not $prop.Value) { continue }
+    $when = $null
+    try {
+        if ($prop.Value -is [datetime]) { $when = ([datetime]$prop.Value).ToUniversalTime() }
+        else { $when = [datetime]::Parse([string]$prop.Value, $inv, $styles) }
+    } catch { continue }
+    $age = [int][math]::Floor(($now - $when).TotalDays)
+    if ($age -lt $StaleDays) { continue }
+    $titleProp = $it.PSObject.Properties['title']
+    $title = ''
+    if ($titleProp -and $titleProp.Value) { $title = [string]$titleProp.Value }
+    $title = (($title -replace '\p{C}', ' ') -replace '\[', '(') -replace '\]', ')'
+    $title = ($title -replace '\s+', ' ').Trim()
+    if ($title.Length -gt 70) { $title = $title.Substring(0, 70).TrimEnd() }
+    $num = ([string]$it.number) -replace '[^0-9]', ''
+    $stale += [pscustomobject]@{ Age = $age; Line = "[STALE] #$num ${age}d $title".TrimEnd() }
+}
+foreach ($st in @($stale | Sort-Object -Property @{ Expression = 'Age'; Descending = $true })) { Write-Host $st.Line }
 exit 0
