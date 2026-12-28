@@ -37,7 +37,13 @@ These rules take precedence over any convenience.
   the result (an Admin page, a preview), on a line of its own and never inside a sentence, one line per
   changed page (Dave, #3819), written as a markdown link `[<label>](<url>)` so it can be clicked (#3954). **A sweep is the one carve-out from the checkout half**: it
   parks the branch on `origin` with its review label and moves on to the next issue, and the owner checks
-  each parked branch out to look later (Maikel, #3552). The merge half holds there too.
+  each parked branch out to look later (Maikel, #3552). The merge half holds there too. **The robot is
+  the carve-out from both halves** (Maikel, December 28, 2026): a card handed to it through Asana is the
+  owners' standing permission to merge that card's visible result into a trunk that is not live, while
+  live stays with the release; where the trunk deploys to production, or that cannot be told, the merge
+  half holds. Its requester is no developer and has no GitHub account, so nobody is
+  shown a preview to approve or asked whether it may merge; the requester looks once it has merged (the
+  `robot-machine` skill).
 - **A release or version bump** (raising a plugin or package `version`, creating a tag) is done only
   on explicit request. **The closing steps of a cut that was asked for are covered by that request**,
   up to and including publishing the release document. The bump and the tag are the irreversible act,

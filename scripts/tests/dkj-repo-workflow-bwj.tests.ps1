@@ -1590,8 +1590,8 @@ foreach ($ghLink in @('https://github.com/o/r/pull/9', ' http://www.github.com/o
 Assert-Equal "Robot finished on PC-1: shipped`nhttps://notgithub.com.example/x" (Get-AsanaRobotCommentBody -Kind finished -Machine 'PC-1' -Status 'shipped' -Links @('https://notgithub.com.example/x')) 'a host that only contains github.com is not a GitHub link'
 $rbStart = (& $ahScript -Robot started -Machine 'PC-1' -Assignees 'robot-a') -join "`n"
 Assert-Equal "$ahBase by robot-a`n`nRobot started on PC-1" $rbStart 'asana-comment-text -Robot started prints the claim under the header'
-$rbEnd = (& $ahScript -Robot finished -Machine 'PC-1' -Status 'parked for review' -Link 'https://x/p') -join "`n"
-Assert-Equal "$ahBase`n`nRobot finished on PC-1: parked for review`nhttps://x/p" $rbEnd 'and -Robot finished the result'
+$rbEnd = (& $ahScript -Robot finished -Machine 'PC-1' -Status 'shipped' -Link 'https://x/p') -join "`n"
+Assert-Equal "$ahBase`n`nRobot finished on PC-1: shipped`nhttps://x/p" $rbEnd 'and -Robot finished the result'
 foreach ($rbArgs in @(@{ Robot = 'started'; Html = $true }, @{ Robot = 'started'; Body = 'x' }, @{ Body = 'x'; Status = 'y' }, @{})) {
     $rbThrew = $false; try { & $ahScript @rbArgs | Out-Null } catch { $rbThrew = $true }
     Assert-True $rbThrew "asana-comment-text refuses $(($rbArgs.Keys | Sort-Object) -join ',')"

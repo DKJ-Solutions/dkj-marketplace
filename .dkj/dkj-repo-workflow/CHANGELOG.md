@@ -2,7 +2,39 @@
 
 ## [Unreleased]
 
-**24 / 27 minor entries** <!-- pending-tally -->
+**25 / 28 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/robot-requester-owns-result · 20261228-144511Z
+
+The Asana robot now merges a visible result into the trunk by itself, in every store repo, instead of
+parking it for the owner unless the repo's facts rule granted a standing permission (#5374). Its
+requester is taken to be no developer without a GitHub account, so it never shows them a preview to
+approve and never asks whether something may merge: once the card says `shipped`, the requester looks at
+the result as soon as possible and comments on the card when it does not work. The status `parked for
+review` is gone; a pull request the round leaves open (a trunk that deploys to production, a required
+review) reads `waiting on development: <reason>`. The constitution names the robot as the carve-out from
+the visible-result rule, and `robot-machine` carries the rule in full. A store's facts rule that grants
+the robot the standing permission is no longer read, and can be removed.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A store running the robot gets its colleagues' visible changes merged without the owner's look, so a
+round no longer stalls while the owner is away. The owner's check before the merge is gone; the
+requester's look after the merge and the release step before live are what remain.
+
+**Score:** 4
+
+#### Pull Request
+
+The robot takes full control and the requester owns the result
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5464](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5464)
+
+---
 
 ### DEPLOY: fix/5435-open-issues-visible-to-person · 20261228-143214Z
 
