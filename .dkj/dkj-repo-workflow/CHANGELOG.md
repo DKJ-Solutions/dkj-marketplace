@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5406-writing-structure-block · 20261228-090522Z
+
+Ian, Auden, Edith and Tessa now share one set of six questions for judging a longer text's structure, asked before
+writing and again after extending it: who reads it, what comes first, one question and one kind of text per chapter,
+chapters that belong at the same level, statements still true and stated once, and what can go. A small table gives
+the answers per form (encyclopedic page, biography chapter, page about one thing, report). Fiction and lyrics fall
+outside it.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A note can meet every rule on its parts and still read as a mess. These specialists now check the structure itself,
+and the copy editor reports a failed question as a finding.
+
+**Score:** 2
+
+#### Pull Request
+
+Shared writing-structure questions for Ian, Auden, Edith and Tessa
+
+Plugins: dkj-specialists-alpha, dkj-specialists-developers, dkj-specialists-lifehub
+
+[PR #5415](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5415)
+
+---
 
 ### DEPLOY: feat/5405-owner-possessive-task-title · 20261228-084418Z
 
