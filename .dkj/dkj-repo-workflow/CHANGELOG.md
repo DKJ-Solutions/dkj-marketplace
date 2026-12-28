@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**34 / 39 minor entries** <!-- pending-tally -->
+**34 / 40 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5472-golive-block-no-cadence · 20261228-171004Z
+
+The go-live block no longer promises a release day in a repo that has none. In a repo that declares
+`Get-ShopifyRepoHasNoStore`, such as this one, it says the change goes along with the next release and that no
+day is planned. Before, it named the BWJ stores' next Monday, so a requester was told a date nobody had set
+(#5451). Passing `-ReleaseDay` or `-From` still names a day. A store repo sees no change.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+build-golive-block: a repo without a store is promised no release day
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5476](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5476)
+
+---
 
 ### DEPLOY: fix/5471-handover-link-verified · 20261228-170614Z
 
