@@ -2,7 +2,242 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**16 / 17 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5428-sibling-folder-icons · 20261228-121020Z
+
+Ian's manual now says that sibling folders in a vault either all have an icon or none have one, the
+vault root's own folders excepted.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+When a session adds a folder beside others in your vault, it now matches their icons. If the others
+have an icon, so does the new one, and if they have none, the new one gets none. No folder stands out
+as if it mattered more. The folders directly in the vault root may still mix.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: sibling folders all have an icon or none
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5431](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5431)
+
+---
+
+### DEPLOY: feat/5410-task-status-property · 20261228-113543Z
+
+The life hub task skills accept one status property (`Open`, `Done`, `Not planned`) in place of the done
+checkbox, so a hub can keep its task cards the way it keeps its issues.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Name a status property and its three values in your Tasks settings, and `task-phases`, `close-tasks`,
+`someday-round`, `inbox-sync` and `agenda-sync` read a card as open or closed by that status alone. You
+still set `Done` yourself; `someday-round` sets `Not planned` when you send a card to its dossier, and
+under `finished card: stays`, `close-tasks` fills the completion date and writes the closing log for both. Without the setting nothing
+changes, and a settings file that maps this per skill can drop that bridge.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub task skills: one status property (Open, Done, Not planned) as the alternative to a done checkbox
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5423](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5423)
+
+---
+
+### DEPLOY: fix/5411-update-case-variant-beside-exact · 20261228-112408Z
+
+`update-plugins` now updates a checkout's plugins under every spelling of its path the install records hold. Where a
+checkout has project records under both its exact path and a spelling that differs only in letter case, the second
+set used to stay on the old version while the run reported `0 failed`. Now it is updated from its own spelling, and
+a record still behind afterwards is a `[STUCK]` line with the repair, and counts as a failure.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A session started from the other spelling of a folder no longer quietly loads last release's plugins after
+`update-plugins -AllCheckouts` said everything moved.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins: a case-spelled record beside the exact one is updated too, and judged
+
+Plugins: dkj-repo-workflow
+
+[PR #5422](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5422)
+
+---
+
+### DEPLOY: docs/5421-connected-mode-no-sync-log · 20261228-104219Z
+
+The sync-log page no longer asks a Git-connected store for a sync-log entry that nothing writes. In that mode the
+Shopify bot's commits on the deploy branch and the back-flow PR are the record, and the store keeps its
+`SYNC-LOG.md` as history from the cutover, with a line at its top saying from which date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store moving to the connected mode is no longer told to keep a log that stops being filled.
+
+**Score:** 2
+
+#### Pull Request
+
+SYNC-LOG-portable: a Git-connected store owes no sync-log entry; the bot commits and the back-flow PR are the record
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5425](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5425)
+
+---
+
+### DEPLOY: feat/5420-vault-reorg-sync-rule · 20261228-103442Z
+
+Ian's manual and the `vault-move` skill now say how to reorganise a vault kept in step by Obsidian Sync
+without Sync bringing the old paths back.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+If you sync your vault with Obsidian Sync, a folder move now waits until Sync has finished on every
+device, and runs while Obsidian is open. Otherwise a device that still has the old layout writes it
+back as stale copies. After a device has been away, the session also waits for Sync to finish before
+it reads the vault. A note that has just arrived keeps its old creation time, so a "created today"
+check finds nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a vault reorganisation waits for Obsidian Sync on every device
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5424](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5424)
+
+---
+
+### DEPLOY: fix/5427-post-promotion-ancestor-rule · 20261228-101021Z
+
+`cut-release` and `notify-live` now put an entry merged after the promoted commit under 'Not live yet',
+even when it changes a theme file the promoted range made live. Before, the per-path live-push record read
+such an entry as live, so following the cut's own `git merge --ff-only origin/main` remedy after a promotion
+over-reported the release.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+In a store that goes live by promotion, a PR merged after go-live no longer shows up as landed in the
+release, and its Asana task is no longer told it is live. Fast-forwarding to origin before the cut is now
+safe: those entries wait for the next release.
+
+**Score:** 3
+
+#### Pull Request
+
+cut-release and notify-live: an entry merged after the promoted commit is not live, whatever its paths
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj, dkj-specialists-shopify
+
+[PR #5434](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5434)
+
+---
+
+### DEPLOY: feat/5409-closing-writes-no-delete · 20261228-094841Z
+
+The five unattended lifehub routines (`agenda-sync`, `ai-radar`, `close-tasks`, `inbox-sync`,
+`task-phases`) now write their closing step (state, log line, findings) with a plain file edit, never in
+one command with a delete, and leave a temporary folder where it is. The rule sits on one shared page,
+`agenda-sync/closing-writes.md`.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A scheduled routine in your life hub no longer loses its log line and stays stuck on "busy" because a
+cleanup in the same command waited for an approval nobody was there to give.
+
+**Score:** 2
+
+#### Pull Request
+
+Unattended lifehub runs: the closing writes never share a command with a delete
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5418](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5418)
+
+---
+
+### DEPLOY: feat/5408-one-card-per-matter · 20261228-093947Z
+
+Two mails about one matter, sent in separate threads, now give one life hub task card instead of two.
+`inbox-sync` and `inbox-sweep` compare a new mail with the open cards on the matter, add it to the card
+that is already there, and keep both thread ids in its Mail ID.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+Your task list no longer fills up with pairs of cards for one order or one reminder. Where two cards
+already exist on one matter, the runs name them in their report. Ian merges them on your word and moves
+the duplicate to the trash instead of closing it.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub inbox-sync: two mails about one matter give one card, not one card per thread
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5417](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5417)
+
+---
+
+### DEPLOY: feat/5404-toc-above-lead · 20261228-093028Z
+
+In a life hub, a note's table of contents now stands directly under its title, and the short lead paragraph
+follows it. Ian writes new and edited notes in that order, and `obsidian-mine-audit` no longer reports a
+chapter in that order as having no lead. A note without a table of contents keeps its lead directly under
+the title.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A chapter that still has its lead above the table of contents is now reported by `obsidian-mine-audit`
+(*has text between the h1 and the 'Contents' callout*). Move the callout up to fix it; existing notes move
+along when they are next edited.
+
+**Score:** 2
+
+#### Pull Request
+
+Table of contents directly under the h1, above the lead
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5416](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5416)
+
+---
 
 ### DEPLOY: feat/5407-invitation-decide-card · 20261228-091948Z
 
