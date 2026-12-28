@@ -20,21 +20,37 @@
 
 ### PLAN
 
+Maikel asked (December 28, 2026) for parentheses around the GitHub reference in every Asana automation
+message, and first for a clickable link. #5379 removed those links because colleagues without GitHub access
+get a 404, and the card's own `Tracked on GitHub: <url>` first line already gives a developer the link, so
+the reference stays plain text, now in parentheses.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `asana-task-lib.ps1` (`Get-AsanaIssueFormBody`), `asana-closed-message.ps1` (closed, reopened, on-hold/cancelled, withdrawn, created) and `live-message-rules.ps1` (live): `GitHub issue (<owner>/<repo>#<n>) is ...`, plain and html
+- [x] The go-live block's closed line on the GitHub issue keeps its markdown link: it is read on GitHub, and the Asana message composes its own intro
+- [x] `WORKFLOW-portable.md`, `report-issue` and `notify-live` skill pages quote the new form
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1` asserts moved to the new form, plus: the created comment carries the parentheses, and a created comment in the bare-ref form posted before this change is still found, so no task gets a second one -- 1389 asserts green
+- [x] `guard-stale-paste-block` and `no-resolves-hold` suites green
+
 ### DEPLOY: feat/asana-github-ref-parenthesized-link
 
-**Score:**
+Every Asana message the BWJ workflow posts (created, waiting, closed, reopened, on hold, withdrawn, live) now
+shows the GitHub reference in parentheses, `GitHub issue (owner/repo#n) is ...`, so the reference reads apart
+from the sentence around it. It stays plain text, not a link (#5379), and a created comment in the earlier
+form is still recognised, so no task gets a second one.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A colleague reading an Asana task sees the issue reference set apart in parentheses; nothing else changes for them.
+
+**Score:** 1
 
 #### Pull Request
 
-Asana automation messages show the GitHub reference in parentheses, as a clickable link
-
+Asana automation messages show the GitHub reference in parentheses

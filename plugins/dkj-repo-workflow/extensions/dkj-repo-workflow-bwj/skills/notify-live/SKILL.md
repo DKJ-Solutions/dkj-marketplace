@@ -96,7 +96,7 @@ cut's run finds the marker and does not tell the task a second time.** The messa
 ## The message
 
 In the automation's form, like the closed message: the header, then
-*"GitHub issue `<repo>#<n>` is now **live**, as version `vX.Y.Z`."*, then one fixed notice line saying the
+*"GitHub issue (`<repo>#<n>`) is now **live**, as version `vX.Y.Z`."*, then one fixed notice line saying the
 review already took place on the preview, so nothing more is asked. Only the state word is bold.
 
 **It is a notice, not a second review request**

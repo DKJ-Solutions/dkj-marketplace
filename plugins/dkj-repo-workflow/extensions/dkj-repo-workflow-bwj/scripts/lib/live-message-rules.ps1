@@ -236,7 +236,7 @@ function Get-LiveMessageLines {
     return @(
         $t.Header,
         '',
-        "GitHub issue $IssueRef is now **live**$(Get-LiveMessageTail -Version $Version -LiveSince $LiveSince)",
+        "GitHub issue ($IssueRef) is now **live**$(Get-LiveMessageTail -Version $Version -LiveSince $LiveSince)",
         '',
         (Get-LiveMessageNoticeLine)
     )
@@ -298,7 +298,7 @@ function New-LiveMessageHtml {
     $esc = { param($s) ConvertTo-AsanaXmlText -Text $s }
     $t   = Get-GoLiveBlockText -Language $Language
     $tail = Get-LiveMessageTail -Version $Version -LiveSince $LiveSince
-    $html = "<body>$(& $esc $t.Header)`n`nGitHub issue $(& $esc $IssueRef) is now <strong>live</strong>$(& $esc $tail)" +
+    $html = "<body>$(& $esc $t.Header)`n`nGitHub issue ($(& $esc $IssueRef)) is now <strong>live</strong>$(& $esc $tail)" +
         "`n`n$(& $esc (Get-LiveMessageNoticeLine))</body>"
     return $html
 }
