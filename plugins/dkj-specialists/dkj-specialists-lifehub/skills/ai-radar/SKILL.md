@@ -31,6 +31,9 @@ first, then Notion) and read it before anything else. It names:
   grouping subfolder where the settings name one: *A store may declare a grouping*, Ian's manual, #4670, #4753);
 - per topic, whether it is a **page** (items as sections on it, the default) or a **folder** with one
   note per item (vault only, #5458; *A topic that is a folder*, below);
+- whether the **verdict lives apart from the item**, in a list note of its own (vault only, #5477). Where
+  the settings declare that, read [`verdict-apart.md`](verdict-apart.md) before writing anything; it wins
+  over this page on what goes in an item, what a duplicate does and where a verdict is recorded;
 - the **repo** to compare a shared prompt with (the owner's plugin marketplace), local path or GitHub;
 - the **language** items are written in.
 

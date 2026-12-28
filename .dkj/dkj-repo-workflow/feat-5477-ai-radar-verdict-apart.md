@@ -20,21 +20,37 @@
 
 ### PLAN
 
+Issue #5477: let the settings declare that a radar item's verdict lives in a list note apart from the
+item. The rules load only for a hub that declares it, so they go on a page beside the skill.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `ai-radar/verdict-apart.md`: the dry news note, the verdict line, duplicates, judging, the close
+- [x] `ai-radar/SKILL.md`: the setting, and the pointer to that page
+- [x] `tip-check/SKILL.md`: the radar records the verdict where it keeps it; the tip's note is not edited
 
 ### TEST
 
+- [x] Copy edit (Edith) and security read (Sebastian) on the diff
+- [x] No script changed; the lint and test gates run in `ship-pr`
+
 ### DEPLOY: feat/5477-ai-radar-verdict-apart
 
-**Score:**
+`ai-radar` can now keep the verdict on the owner's setup apart from the news item. Where the settings
+declare it, a new item is a note in a general news folder that never changes after its run, and the same
+run adds one verdict line to a property of a list note, in the format of that list's schema file. The
+judging pass rewrites that line and never the note. The rules are on `ai-radar/verdict-apart.md`, read
+only by a hub that declares it; every other hub works as before.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault that shares one news folder across subjects and vendors no longer needs its own settings text to
+work around the skill, and everything about the owner's own setup stands in one list.
+
+**Score:** 3
 
 #### Pull Request
 
 ai-radar: keep the verdict apart from the news item
-
