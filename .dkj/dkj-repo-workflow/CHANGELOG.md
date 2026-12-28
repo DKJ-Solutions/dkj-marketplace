@@ -2,7 +2,30 @@
 
 ## [Unreleased]
 
-**29 / 33 minor entries** <!-- pending-tally -->
+**29 / 34 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5457-golive-block-text-key-parity · 20261228-160135Z
+
+The suite now fails when a text of the go-live block exists in only one of its two languages. Before, a key
+added to the Dutch table and forgotten in the English one (or the other way round) would have rendered as an
+empty paragraph on a colleague's Asana card, with nothing red. The two tables are in sync today, so this
+prevents a failure that has not happened yet.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+golive-block-rules: a test holds the nl and en block-text tables to the same keys
+
+[PR #5462](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5462)
+
+---
 
 ### DEPLOY: fix/5447-update-branch-unreadable-answer · 20261228-155430Z
 
