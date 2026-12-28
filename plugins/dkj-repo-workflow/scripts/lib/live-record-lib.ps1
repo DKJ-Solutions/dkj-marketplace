@@ -177,9 +177,14 @@ function Format-LivePushRecord {
 function ConvertFrom-LivePushRecord {
     <#
     .SYNOPSIS
-        Parse a record into { Live = string[]; Hold = string[] }. Throws on a line it cannot read.
+        Parse a record into { Live = string[]; Hold = string[]; Promotion = { Sha; Branch } or $null }.
+        Throws on a line it cannot read.
 
     .DESCRIPTION
+        THE PROMOTION RIDES ALONG (#5427), read by Get-LivePushRecordPromotion, so a reader holding the
+        parsed record also holds the commit the release went live at, and a broken promotion line refuses
+        here exactly as it does there. Get-EntryLiveState -AfterPromotion is what a reader does with it.
+
         REFUSED RATHER THAN SKIPPED: a line that is neither a comment, blank, 'live <path>' nor
         'hold <path>'. The record exists to be edited by hand, so a typo ('hodl') is the expected
         failure, and skipping that line would read the file as live, which is exactly the claim the
@@ -210,7 +215,7 @@ function ConvertFrom-LivePushRecord {
         $seen[$key] = $verb
         if ($verb -eq 'live') { $live.Add($key) } else { $hold.Add($key) }
     }
-    return [pscustomobject]@{ Live = @($live); Hold = @($hold) }
+    return [pscustomobject]@{ Live = @($live); Hold = @($hold); Promotion = (Get-LivePushRecordPromotion -Text $Text) }
 }
 
 function Find-BranchMergeCommit {
@@ -273,13 +278,24 @@ function Get-EntryLiveState {
         the Asana board moving its own cards (consumer #271/#259) is the measured case. Such an entry is
         live in the trivial sense (nothing of it is held), and Storefront says why it is still no item
         for the audience note.
+
+        MERGED AFTER THE PROMOTION IS NOT LIVE, WHATEVER ITS PATHS (#5427). The record is one line per
+        path, so a path the promoted range changed reads 'live' -- and an entry merged into the trunk
+        AFTER the promotion that touches the same path would inherit that 'live', while its change never
+        reached the deploy branch. Measured in a store's v3.7.0: a post-promotion PR on layout/theme.liquid
+        read as landed, and flipping the path to 'hold' would have marked the promoted entries not live
+        instead. So the caller asks git whether the entry's merge commit is an ancestor of the promoted
+        commit (or of the deploy branch), and passes -AfterPromotion when it is not: the entry is then
+        'not-live', every path it changed is held, and AfterPromotion says why. Storefront keeps its own
+        reading. Git is the caller's, because this file stays pure.
     #>
     param(
         [AllowNull()][AllowEmptyCollection()][string[]]$ChangedPaths,
-        [Parameter(Mandatory)]$Record
+        [Parameter(Mandatory)]$Record,
+        [switch]$AfterPromotion
     )
     if ($null -eq $ChangedPaths) {
-        return [pscustomobject]@{ State = 'unknown'; Storefront = $false; RecordPaths = @(); HeldPaths = @() }
+        return [pscustomobject]@{ State = 'unknown'; Storefront = $false; RecordPaths = @(); HeldPaths = @(); AfterPromotion = $false }
     }
     $liveSet = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($p in @($Record.Live)) { if ($p) { [void]$liveSet.Add((ConvertTo-LiveRecordKey $p)) } }
@@ -294,8 +310,12 @@ function Get-EntryLiveState {
         if ($holdSet.Contains($k)) { $recordPaths += $k; $held += $k }
         elseif ($liveSet.Contains($k)) { $recordPaths += $k }
     }
+    if ($AfterPromotion) {
+        $held = @(@($ChangedPaths) | ForEach-Object { ConvertTo-LiveRecordKey $_ } | Where-Object { $_ })
+        return [pscustomobject]@{ State = 'not-live'; Storefront = ($recordPaths.Count -gt 0); RecordPaths = @($recordPaths); HeldPaths = @($held); AfterPromotion = $true }
+    }
     $state = if ($held.Count -gt 0) { 'not-live' } else { 'live' }
-    return [pscustomobject]@{ State = $state; Storefront = ($recordPaths.Count -gt 0); RecordPaths = @($recordPaths); HeldPaths = @($held) }
+    return [pscustomobject]@{ State = $state; Storefront = ($recordPaths.Count -gt 0); RecordPaths = @($recordPaths); HeldPaths = @($held); AfterPromotion = $false }
 }
 
 function Get-TaskMarkerId {

@@ -49,7 +49,7 @@ function New-Chapter {
     if (-not $Toc) { $Toc = "> [!abstract]+ Contents`n> - [[#History|History]]`n>   - [[#Start|Start]]`n> - [[#Log|Log]]" }
     if (-not $Sections) { $Sections = "## History`nIt began small.`n`n### Start`nThe first step.`n" }
     if (-not $Tail) { $Tail = "## Log`n- 2026-12-01 x Update x start ([[log/a|log]])`n" }
-    return "---`n$Front`n---`n# $Name`n`n$Lead`n`n$Toc`n`n$Sections`n$Tail"
+    return "---`n$Front`n---`n# $Name`n`n$Toc`n`n$Lead`n`n$Sections`n$Tail"
 }
 
 $common = @('-Prefix', 'My', '-ReplaceableWord', 'Acme,Rex', '-DateWord', 'December',
@@ -119,6 +119,21 @@ try {
     $s = Invoke-Audit @('-Path', (Join-Path $mine 'My bond safety.md'))
     Assert-NoLine $s 'See also' 'without -SeeAlsoHeading that check is off'
 
+    # The contents callout stands directly under the h1, the lead after it (#5404).
+    $old = Join-Path $tmp 'Sub/My old safety.md'
+    Write-Fixture $tmp 'Sub/My old safety.md' ("---`nTension: tension-6`n---`n# My old safety`n`n**My old safety** came first.`n`n> [!abstract]+ Contents`n> - [[#History|History]]`n> - [[#Log|Log]]`n`n## History`nx`n`n## Log`n- 2026-12-01 x`n")
+    $s = Invoke-Audit (@('-Path', $old) + $common)
+    Assert-Line $s "shape: My old safety -- has text between the h1 and the 'Contents' callout; the callout goes directly under the h1, the lead after it" 'a lead above the contents callout is a finding'
+    Assert-NoLine $s 'has no lead paragraph|does not open with the name' 'and that text is still judged as the lead'
+    $lone = Join-Path $tmp 'Sub/My lone safety.md'
+    Write-Fixture $tmp 'Sub/My lone safety.md' ("---`nTension: tension-6`n---`n# My lone safety`n`n**My lone safety** has one section.`n`n## Log`n- 2026-12-01 x`n")
+    $s = Invoke-Audit (@('-Path', $lone) + $common)
+    Assert-NoLine $s '^shape:' 'a page without contents keeps its lead directly under the h1'
+    $bare = Join-Path $tmp 'Sub/My bare safety.md'
+    Write-Fixture $tmp 'Sub/My bare safety.md' ("---`nTension: tension-6`n---`n# My bare safety`n`n> [!abstract]+ Contents`n> - [[#History|History]]`n> - [[#Log|Log]]`n`n## History`nx`n`n## Log`n- 2026-12-01 x`n")
+    $s = Invoke-Audit (@('-Path', $bare) + $common)
+    Assert-Line $s "shape: My bare safety -- has no lead paragraph under the 'Contents' callout" 'a page with only its contents callout has no lead'
+
     Assert-NoLine $r '^wiki: My bond --' 'a bare link that resolves under Wiki counts'
     Assert-Line $r "wiki: My safety -- links no Wiki subject under 'Wiki'" 'a link to a colour article is no Wiki subject'
     Assert-Line $r 'hint: My safety -- the body links the colour article Wiki/Colours/Blue (Colour model); the colour property already carries it' 'a body link to a colour article is a hint'
@@ -162,7 +177,7 @@ try {
 
     # The script is read-only: nothing in the fixture changed.
     $after = @(Get-ChildItem -LiteralPath $tmp -Recurse -File -Force).Count
-    Assert-True ($after -eq 19) 'the audit writes nothing' ("files now: $after")
+    Assert-True ($after -eq 22) 'the audit writes nothing' ("files now: $after")
 } finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
