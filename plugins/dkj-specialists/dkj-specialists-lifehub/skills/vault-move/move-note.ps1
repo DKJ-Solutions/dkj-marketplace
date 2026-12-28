@@ -24,7 +24,8 @@
          with no folder is left alone: the vault resolves it by name. Folders whose name starts with
          a dot (.obsidian, .trash) are not scanned.
       5. Writes a rewritten file as UTF-8 without a BOM, keeping its line endings byte for byte;
-         a file with no matching link is not touched.
+         a file with no matching link is not touched. A note whose path is past 260 characters is
+         read and written like any other, under Windows PowerShell 5.1 too (#5436).
 
     Prints each moved item, each rewritten file with its link count, then a summary. With -DryRun it
     changes nothing and says so. Exit 0 on success, 1 on a refusal.
@@ -68,6 +69,19 @@ if (-not [System.IO.Path]::IsPathRooted($VaultRoot)) { Stop-Refused "VaultRoot m
 if (-not (Test-Path -LiteralPath $VaultRoot -PathType Container)) { Stop-Refused "vault root is not a folder: $VaultRoot" }
 $root = [System.IO.Path]::GetFullPath($VaultRoot).TrimEnd('\', '/')
 $sep = [string][System.IO.Path]::DirectorySeparatorChar
+
+# The path a .NET file call is given (#5436). Windows PowerShell 5.1 hits MAX_PATH (260) in
+# ReadAllText/WriteAllText, so a note deeper than that stopped the scan of every later run, and stopped a
+# folder move halfway through its rewrites with the folder already moved. On Windows the call gets the
+# extended-length form (\\?\, or \\?\UNC\ for a share), which .NET Framework 4.6.2+ accepts without the
+# long-path registry key; the path is already full and normalised, which that form requires. Elsewhere
+# the path is returned unchanged. Only the call is changed: what is printed stays the plain path.
+function Get-IoPath {
+    param([string]$Path)
+    if ($sep -ne '\' -or $Path.StartsWith('\\?\')) { return $Path }
+    if ($Path.StartsWith('\\')) { return '\\?\UNC\' + $Path.Substring(2) }
+    return '\\?\' + $Path
+}
 
 $fromRel = ConvertTo-VaultRel $From
 $toRel = ConvertTo-VaultRel $To
@@ -152,7 +166,7 @@ Write-Host "  $fromRel -> $toRel"
 
 $rewrites = @()
 foreach ($f in $files) {
-    $text = [System.IO.File]::ReadAllText($f.FullName)
+    $text = [System.IO.File]::ReadAllText((Get-IoPath $f.FullName))
     $count = $regex.Matches($text).Count + $htmlRegex.Matches($text).Count
     if ($count -eq 0) { continue }
     $newBody = $htmlRegex.Replace($regex.Replace($text, $evaluator), $htmlEvaluator)
@@ -183,7 +197,7 @@ Write-Host "moved: $movedCount file(s)$kind"
 $links = 0
 foreach ($r in $rewrites) {
     $target = Get-NewLocation $r.Old
-    if (-not $DryRun) { [System.IO.File]::WriteAllText($target, $r.Text, $utf8) }
+    if (-not $DryRun) { [System.IO.File]::WriteAllText((Get-IoPath $target), $r.Text, $utf8) }
     $links += $r.Count
     $shown = $target.Substring($root.Length + 1) -replace '\\', '/'
     Write-Host "rewrote: $shown ($($r.Count) link(s))"

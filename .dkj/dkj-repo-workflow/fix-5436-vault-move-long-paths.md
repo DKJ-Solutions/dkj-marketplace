@@ -20,19 +20,43 @@
 
 ### PLAN
 
+Inbound #5436: under Windows PowerShell 5.1, `move-note.ps1` threw `DirectoryNotFoundException` in
+`ReadAllText`/`WriteAllText` on a note past MAX_PATH (260). The scan reads before the move, so every
+later run failed there, `-DryRun` included; and a folder move that made a path longer threw in the
+rewrite, after the move, leaving the vault half-moved. Verified: the enumeration (`Get-ChildItem`) and
+the folder move itself handle the long path, and only the two .NET file calls do not. The repair gives
+those two calls the extended-length form (`\\?\`, `\\?\UNC\` for a share), which .NET Framework 4.6.2+
+accepts without the long-path registry key.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `move-note.ps1`: `Get-IoPath` gives `ReadAllText` and `WriteAllText` the extended-length path on
+  Windows (unchanged elsewhere); the printed paths stay plain. Docstring step 5 says so.
 
 ### TEST
 
+- [x] `scripts/tests/vault-move.tests.ps1`: 39 passed, 0 failed. New: a folder move one level deeper
+  with a note already past 260 characters: the dry run exits 0, the move exits 0, the link to the long
+  note and the long note's own link are rewritten. Against the old script the same case is red with
+  the reported `DirectoryNotFoundException`. `Invoke-Mover` now runs the child under `Continue`, so a
+  child that throws is a failed assert rather than a crashed suite; fixtures are removed through the
+  extended-length form.
+
 ### DEPLOY: fix/5436-vault-move-long-paths
 
-**Score:**
+`vault-move` now moves and rewrites notes whose path is longer than 260 characters under Windows
+PowerShell 5.1. Before, such a note made every move fail during the scan, the dry run included, and a
+folder move that made a path that long stopped halfway with the folder moved and only part of the
+links rewritten.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A deep vault with long reference titles can be reorganised again: a move no longer leaves dead links
+behind when a path crosses 260 characters.
+
+**Score:** 3
 
 #### Pull Request
 
