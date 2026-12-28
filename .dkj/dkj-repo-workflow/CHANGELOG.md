@@ -2,7 +2,60 @@
 
 ## [Unreleased]
 
-**13 / 14 minor entries** <!-- pending-tally -->
+**15 / 16 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5410-task-status-property · 20261228-113543Z
+
+The life hub task skills accept one status property (`Open`, `Done`, `Not planned`) in place of the done
+checkbox, so a hub can keep its task cards the way it keeps its issues.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Name a status property and its three values in your Tasks settings, and `task-phases`, `close-tasks`,
+`someday-round`, `inbox-sync` and `agenda-sync` read a card as open or closed by that status alone. You
+still set `Done` yourself; `someday-round` sets `Not planned` when you send a card to its dossier, and
+under `finished card: stays`, `close-tasks` fills the completion date and writes the closing log for both. Without the setting nothing
+changes, and a settings file that maps this per skill can drop that bridge.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub task skills: one status property (Open, Done, Not planned) as the alternative to a done checkbox
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5423](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5423)
+
+---
+
+### DEPLOY: fix/5411-update-case-variant-beside-exact · 20261228-112408Z
+
+`update-plugins` now updates a checkout's plugins under every spelling of its path the install records hold. Where a
+checkout has project records under both its exact path and a spelling that differs only in letter case, the second
+set used to stay on the old version while the run reported `0 failed`. Now it is updated from its own spelling, and
+a record still behind afterwards is a `[STUCK]` line with the repair, and counts as a failure.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A session started from the other spelling of a folder no longer quietly loads last release's plugins after
+`update-plugins -AllCheckouts` said everything moved.
+
+**Score:** 2
+
+#### Pull Request
+
+update-plugins: a case-spelled record beside the exact one is updated too, and judged
+
+Plugins: dkj-repo-workflow
+
+[PR #5422](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5422)
+
+---
 
 ### DEPLOY: docs/5421-connected-mode-no-sync-log · 20261228-104219Z
 
