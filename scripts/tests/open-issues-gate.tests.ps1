@@ -68,6 +68,8 @@ if ($args -contains 'auth' -and $args -contains 'status') {
 }
 if ($args -contains 'issue' -and $args -contains 'list') {
     if ($env:GH_FAKE_LIST_FAIL) { exit 1 }
+    if ($args -contains '--assignee' -and $env:GH_FAKE_ASSIGNEE_JSON) { Write-Output $env:GH_FAKE_ASSIGNEE_JSON; exit 0 }
+    if ($args -contains '--assignee') { Write-Output '[]'; exit 0 }
     Write-Output $env:GH_FAKE_LIST_JSON
     exit 0
 }
@@ -86,7 +88,9 @@ function Invoke-Check {
         [string]$Account = '',
         [string]$ListJson = '[]',
         [switch]$ListFail,
-        [int]$Limit = 100
+        [int]$Limit = 100,
+        [string]$AssigneeJson = '',
+        [string]$Now = '2026-12-28T12:00:00Z'
     )
     $prevEap = $ErrorActionPreference
     try {
@@ -94,14 +98,15 @@ function Invoke-Check {
         $env:PATH = $Path
         $env:GH_FAKE_ACCOUNT = $Account
         $env:GH_FAKE_LIST_JSON = $ListJson
+        $env:GH_FAKE_ASSIGNEE_JSON = $AssigneeJson
         if ($ListFail) { $env:GH_FAKE_LIST_FAIL = '1' } else { Remove-Item Env:\GH_FAKE_LIST_FAIL -ErrorAction SilentlyContinue }
         # Generous per-call bound: the fake gh launches a fresh powershell.exe, which can be slow under the gate.
-        $out = & $PowershellExe -NoProfile -ExecutionPolicy Bypass -File $Script -RootOverride $rootDir -TimeoutSeconds 120 -Limit $Limit 2>&1
+        $out = & $PowershellExe -NoProfile -ExecutionPolicy Bypass -File $Script -RootOverride $rootDir -TimeoutSeconds 120 -Limit $Limit -NowOverride $Now 2>&1
         return @{ Out = ($out | Out-String); Code = $LASTEXITCODE }
     } finally {
         $ErrorActionPreference = $prevEap
         $env:PATH = $prevPath
-        Remove-Item Env:\GH_FAKE_ACCOUNT, Env:\GH_FAKE_LIST_JSON, Env:\GH_FAKE_LIST_FAIL -ErrorAction SilentlyContinue
+        Remove-Item Env:\GH_FAKE_ACCOUNT, Env:\GH_FAKE_LIST_JSON, Env:\GH_FAKE_LIST_FAIL, Env:\GH_FAKE_ASSIGNEE_JSON -ErrorAction SilentlyContinue
     }
 }
 
@@ -113,13 +118,37 @@ try {
 
     $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[{"number":1},{"number":2},{"number":3}]'
     Assert-Equal 0 $r.Code '3 open issues: exit 0'
-    Assert-True ($r.Out -match '\[OPEN\] 3 open issue\(s\) were opened by octo-cat') 'prints the count and the login'
+    Assert-True ($r.Out -match '\[OPEN\] 3 open issue\(s\) were opened by or assigned to octo-cat') 'prints the count and the login'
     Assert-True ($r.Out -match '/dkj-repo-workflow:github-issues-sweep takes every open issue') 'and the sweep hint: the default is every open issue'
     Assert-True ($r.Out -match 'add -Author @me only to narrow it to your own') 'and -Author @me only as an opt-in narrowing, never the steer'
     Assert-True ($r.Out -notmatch 'sweep only your own') 'the old steer to sweep only your own is gone'
 
     $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[{"number":1},{"number":2}]' -Limit 2
     Assert-True ($r.Out -match '\[OPEN\] 2\+ open issue') 'a count at the cap prints as N+'
+
+    # Author + assignee lists are merged and de-duplicated by number (#5435).
+    $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[{"number":1},{"number":2}]' -AssigneeJson '[{"number":2},{"number":7}]'
+    Assert-True ($r.Out -match '\[OPEN\] 3 open issue') 'author {1,2} + assignee {2,7} merge to 3 distinct issues'
+    $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[]' -AssigneeJson '[{"number":9}]'
+    Assert-True ($r.Out -match '\[OPEN\] 1 open issue') 'an issue only assigned to the account counts'
+
+    # [STALE] lines (#5435): threshold, ordering, scrubbing.
+    $listJson = '[{"number":10,"title":"fresh","updatedAt":"2026-12-27T12:00:00Z"},' +
+        '{"number":11,"title":"edge three days","updatedAt":"2026-12-25T12:00:00Z"},' +
+        '{"number":12,"title":"two days","updatedAt":"2026-12-26T12:00:00Z"},' +
+        '{"number":13,"title":"[WARN] oldest\u0007 one","updatedAt":"2026-12-19T12:00:00Z"}]'
+    $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson $listJson -AssigneeJson '[{"number":14,"title":"assigned old","updatedAt":"2026-12-21T12:00:00Z"}]'
+    $stale = @($r.Out -split "`r?`n" | Where-Object { $_ -like '[[]STALE]*' })
+    Assert-Equal 3 $stale.Count 'only issues idle for 3+ days get a [STALE] line'
+    Assert-Equal '[STALE] #13 9d (WARN) oldest one' $stale[0] 'oldest first; brackets and control characters scrubbed from the title'
+    Assert-Equal '[STALE] #14 7d assigned old' $stale[1] 'an assigned issue is listed in age order'
+    Assert-Equal '[STALE] #11 3d edge three days' $stale[2] 'exactly StaleDays old qualifies'
+    Assert-True ($r.Out.IndexOf('[OPEN]') -lt $r.Out.IndexOf('[STALE]')) '[STALE] lines follow the [OPEN] line'
+    $long = 'x' * 100
+    $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson ('[{"number":5,"title":"' + $long + '","updatedAt":"2026-12-01T00:00:00Z"}]')
+    Assert-True ($r.Out -match ('\[STALE\] #5 27d x{70}\r?\n') -and $r.Out -notmatch 'x{71}') 'a long title is cut at 70 characters'
+    $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[{"number":1,"title":"fresh","updatedAt":"2026-12-28T00:00:00Z"}]'
+    Assert-True ($r.Out -match '\[OPEN\]' -and $r.Out -notmatch '\[STALE\]') 'nothing old: no [STALE] line'
 
     $r = Invoke-Check -Path $withGh -Account 'octo-cat' -ListJson '[]'
     Assert-Equal 0 $r.Code 'zero open issues: exit 0'
@@ -158,6 +187,21 @@ try {
     $h = Invoke-Hook $stub
     Assert-Equal 0 $h.Code 'hook: [OPEN] -> exit 0'
     Assert-Equal 'open-issues-sessioncheck: 13 open issue(s) were opened by octo-cat -- sweep.' $h.Out 'hook forwards exactly one line, marker stripped'
+
+    $stubLines = "Write-Host '[OPEN] 4 open issue(s) were opened by or assigned to octo-cat -- sweep.'`n"
+    $stubLines += (1..7 | ForEach-Object { "Write-Host '[STALE] #$_ $(20 - $_)d title $_'" }) -join "`n"
+    $stub = New-Stub 'stale.ps1' ($stubLines + "`nexit 0")
+    $h = Invoke-Hook $stub
+    $json = $null
+    try { $json = $h.Out | ConvertFrom-Json } catch { }
+    Assert-True ($null -ne $json) 'hook: [OPEN] + [STALE] -> one JSON object'
+    if ($null -ne $json) {
+        Assert-True ($json.systemMessage -match '^Your open issues with no activity for 3\+ days: #1 \(19d\) title 1; #2 \(18d\) title 2') 'systemMessage lists the stale issues'
+        Assert-True ($json.systemMessage -match '#5 \(15d\) title 5; and 2 more' -and $json.systemMessage -notmatch '#6') 'at most 5 are listed, then "and N more"'
+        Assert-True ($json.systemMessage -match '/dkj-repo-workflow:github-issues-sweep') 'systemMessage points at the sweep'
+        Assert-Equal 'SessionStart' $json.hookSpecificOutput.hookEventName 'hookEventName is SessionStart'
+        Assert-True ($json.hookSpecificOutput.additionalContext -match '^open-issues-sessioncheck: 4 open issue\(s\) were opened by or assigned to octo-cat' -and $json.hookSpecificOutput.additionalContext -match 'shown the stale list') 'additionalContext carries the [OPEN] text and says the person was shown the list'
+    }
 
     $stub = New-Stub 'ok.ps1' "Write-Host '[OK] none.'; exit 0"
     $h = Invoke-Hook $stub

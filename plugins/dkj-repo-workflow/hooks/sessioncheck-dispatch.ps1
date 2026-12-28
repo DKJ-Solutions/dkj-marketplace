@@ -65,7 +65,8 @@
     the person is the release check's line, the dev-preview hook's server ports and, since #4942, a
     one-line count of the [ERROR] lines the checks reported, with how many end in '(auto-repair)' and
     are to be repaired by Claude in its first turn (#5138) (sessioncheck-summary.ps1, dot-sourced below;
-    the full text stays in additionalContext, and zero errors add no line).
+    the full text stays in additionalContext, and zero errors add no line), and since #5435 the
+    open-issues check's list of the person's own issues idle for three days or more (none, no line).
     A slow start still shows up -- a check past the deadline is named in additionalContext -- and the
     timing can be re-measured by running this script by hand. The spinner text while this runs is
     hooks.json's statusMessage.

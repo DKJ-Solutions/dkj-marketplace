@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**23 / 26 minor entries** <!-- pending-tally -->
+**24 / 27 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5435-open-issues-visible-to-person · 20261228-143214Z
+
+The open-issues session check now reads the issues this account opened **or is assigned to**, and prints
+one `[STALE]` line per issue with no activity for three days or more. When there is one, the hook shows
+the person those issues (number, age, title; at most five, then a count) instead of telling only the
+model. When nothing is that old, nothing is shown.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+At the start of a session you now see your own issues that have sat untouched for days, by number and
+title, so they no longer stay open for a week without you knowing.
+
+**Score:** 2
+
+#### Pull Request
+
+open-issues-sessioncheck: show the person their stale issues, by number, title and age
+
+Plugins: dkj-repo-workflow
+
+[PR #5441](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5441)
+
+---
 
 ### DEPLOY: fix/5451-robot-extension-no-preview-route · 20261228-141539Z
 
