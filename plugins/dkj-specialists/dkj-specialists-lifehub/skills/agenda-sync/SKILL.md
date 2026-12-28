@@ -320,6 +320,8 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
   too**: [`hub-findings.md`](hub-findings.md) (#4724).
 - **A scheduled run waits until the computer has been awake 15 minutes**, before it reads or writes
   anything, then goes on: [`fresh-wake.md`](fresh-wake.md) (#5023, #5133).
+- **A scheduled run writes its closing step (state, log line, findings) with a plain file edit, never in
+  one command with a delete**, and leaves a temporary folder where it is: [`closing-writes.md`](closing-writes.md) (#5409).
 - **Check Google before creating anything there**, birthdays from contacts included.
 - **Never resolve a signal yourself**: no moving, renaming or marking Vervallen because of step 4.
 
