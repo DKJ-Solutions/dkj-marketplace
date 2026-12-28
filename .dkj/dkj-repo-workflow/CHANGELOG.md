@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**30 / 35 minor entries** <!-- pending-tally -->
+**31 / 36 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5460-asana-comment-text-utf8-bytes · 20261228-161350Z
+
+`asana-comment-text.ps1` now hands over the automation header intact on every console. On a console with
+another code page than UTF-8 the header came out as `- Claude Code automation ??`, and a session that posted
+it as the page says put a broken line on an Asana card that nobody can edit afterwards. The script now writes
+UTF-8 bytes itself when it runs as its own process.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The line that tells a colleague that a comment is automated always shows its dash and robot on the Asana
+card. Before, on some computers it could show as question marks, for good.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-comment-text: the automation header survives a non-UTF-8 console
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5468](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5468)
+
+---
 
 ### DEPLOY: feat/5458-ai-radar-folder-topic · 20261228-160912Z
 
