@@ -30,7 +30,8 @@ every member then fell back to its own full CI lap. In two of them no member tou
 - [x] `merge-batch-lib.ps1` (source and plugin mirror): a red required check is `pending` while its run is
   being re-run, or for 300 s after a failed first attempt; red after the second attempt.
 - [x] `ship-pr.ps1` (source and mirror): the batch wait goes from 900 to 1800 s, so a second attempt fits.
-- [x] `scripts/README.md`, Sylvester's lens and the `merge-on-green.yml` timeout comment follow.
+- [x] `merge-on-green.yml`: the `batch` job gets `actions: read`, for the builder's read of the CI run.
+- [x] `plugins/dkj-repo-workflow/scripts/README.md`, Sylvester's lens and the `merge-on-green.yml` timeout comment follow.
 
 ### TEST
 
@@ -42,8 +43,8 @@ every member then fell back to its own full CI lap. In two of them no member tou
 
 ### DEPLOY: fix/5449-rerun-red-batch-once
 
-A merge batch that goes red now gets its failed jobs re-run once before it is given up, so one flaky suite
-no longer sends up to eight armed PRs back to a full CI run each. A batch red for a real reason is still
+A merge batch that goes red now gets its failed jobs re-run once before it is given up, so a suite that
+flakes once no longer sends up to eight armed PRs back to a full CI run each. A batch red for a real reason is still
 refused, one partial CI run later.
 
 **Score:** 3
