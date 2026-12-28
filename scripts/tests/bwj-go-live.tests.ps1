@@ -152,8 +152,20 @@ Assert-True ((Format-GoLiveResumeLine -From 'cut' -RecordPath "C:\a`nb.txt") -no
 
 Assert-True ((Format-GoLiveResumeLine -From 'sweep' -RecordPath 'C:\Temp\r.txt') -match '-ResumeFrom sweep') 'a resume from the sweep names it (#5085)'
 
+Write-Host 'where steps 7-9 run (#5426)' -ForegroundColor Cyan
+$p = Get-GoLiveCutPlace -Head 'main' -Trunk 'main'
+Assert-True ($p.Mode -eq 'here' -and $p.Message -eq '') 'on the trunk: in place, no message'
+$p = Get-GoLiveCutPlace -Head 'feat/x' -Trunk 'main'
+Assert-True ($p.Mode -eq 'worktree' -and $p.Message -match "'feat/x'" -and $p.Message -match "'main'") 'on another branch: a worktree, naming that branch'
+foreach ($none in @('', '  ', $null)) {
+    $p = Get-GoLiveCutPlace -Head $none -Trunk 'main'
+    Assert-True ($p.Mode -eq 'worktree' -and $p.Message -match 'detached HEAD') 'an empty head is detached: a worktree naming a detached HEAD'
+}
+$p = Get-GoLiveCutPlace -Head 'Main' -Trunk 'main'
+Assert-True ($p.Mode -eq 'worktree') 'a head differing only in case is not the trunk'
+
 Write-Host 'the script' -ForegroundColor Cyan
-$src = [System.IO.File]::ReadAllText($Script)
+$src =[System.IO.File]::ReadAllText($Script)
 Assert-True ($src -notmatch '(?i)LIVE-PUSH-AUTHORIZED[''"]') 'go-live composes no marker string'
 Assert-True ($src -notmatch 'Get-ShopifyLivePushMarker') 'go-live never reads the marker seam'
 Assert-True ($src -notmatch 'gh pr merge[^\r\n]*--delete-branch') 'the promotion merge never deletes its head branch'

@@ -2,7 +2,58 @@
 
 ## [Unreleased]
 
-**20 / 23 minor entries** <!-- pending-tally -->
+**22 / 25 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5426-go-live-cut-in-trunk-worktree · 20261228-140232Z
+
+`go-live` now runs the cut, notify and sweep steps on the trunk even when the checkout has moved off it
+during the run. When the checkout is on another branch or a detached HEAD, those steps run in a temporary
+worktree on the trunk, which go-live creates and removes itself, and the checkout is left alone.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A second session that switches the store checkout to another branch during a release no longer leaves the
+release live and uncut. Before, recovering took a manual `git worktree add` and a `-ResumeFrom cut` run.
+
+**Score:** 2
+
+#### Pull Request
+
+go-live runs cut, notify and sweep on the trunk, in a worktree when the checkout has moved
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5433](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5433)
+
+---
+
+### DEPLOY: fix/5436-vault-move-long-paths · 20261228-134844Z
+
+`vault-move` now moves and rewrites notes whose path is longer than 260 characters under Windows
+PowerShell 5.1. Before, such a note made every move fail during the scan, the dry run included, and a
+folder move that made a path that long stopped halfway with the folder moved and only part of the
+links rewritten.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A deep vault with long reference titles can be reorganised again: a move no longer leaves dead links
+behind when a path crosses 260 characters.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: vault-move reads and writes notes past 260 characters
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5440](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5440)
+
+---
 
 ### DEPLOY: fix/5449-rerun-red-batch-once · 20261228-133554Z
 

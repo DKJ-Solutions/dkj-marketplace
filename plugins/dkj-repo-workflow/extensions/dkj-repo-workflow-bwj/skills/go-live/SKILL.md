@@ -44,6 +44,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 | 8 | **notify** | `notify-live -Version v<v> -LivePushRecord <record> -Post`. Before the promotion go-live checks that `ASANA_PAT` is set (where the repo answers `Get-AsanaProjectGid`), because notify-live refuses without it only after the release is live (#5344). |
 | 9 | **sweep** | `sweep-preview-themes -Execute` (dkj-specialists-shopify): the previews this release made spent leave the estate, under standing approval 2 of `THEME-LIFECYCLE-portable.md` (#5085). The delete guard still holds: it deletes only where the repo answers `Get-ShopifyThemeDeleteMarker`, and otherwise prints the delete commands for a person. |
 
+**Steps 7-9 run on the trunk, wherever the checkout has gone**: in place when the checkout is on it, otherwise in a temporary worktree on the trunk that go-live creates and removes, leaving the checkout alone (#5426). If that worktree cannot be made, it stops with the resume line for a checkout on the trunk.
+
 **A stop after the merge is resumed, not re-run.** The promotion cannot be made twice, so every stop
 past step 4 prints the line to run the rest with `-ResumeFrom <verify|app|cut|notify|sweep> -LivePushRecord
 <path>` and the run's `-AppDeploy` or `-SkipAppDeploy`. **The person adds the repo's live-push marker
