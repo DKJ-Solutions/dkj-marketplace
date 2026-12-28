@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**16 / 17 minor entries** <!-- pending-tally -->
+**17 / 18 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5437-interactive-park-review-label · 20261228-123218Z
+
+An ordinary session can now park its own branch for a look the way a sweep does:
+`claim-issue <n> -Park awaiting-review-dev -Reason "<what to look at> -- <the URL>"`, without `-Tag`, adds the
+review label and a dated `Parked by @<account>: waiting on ...` comment on the session's own assignee claim. Before
+this only a sweep's step 5 set a review label, so a finished branch with a preview read on the tracker as one still
+being built. `-TakeOver -Parked`, the reviews sweep's step, now also moves such an untagged branch when a co-owner
+wrote it and the label stands. The preview handover, the park page and the Asana in-progress sweep name the step.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A developer who parks work for the owner's look outside a sweep gets one command that makes the issue read as waiting in every list, and the owner's approval sweep can ship it whoever built it.
+
+**Score:** 3
+
+#### Pull Request
+
+An interactive park for the owner's look sets awaiting-review-dev, so a waiting issue no longer reads as unstarted
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5446](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5446)
+
+---
 
 ### DEPLOY: feat/5428-sibling-folder-icons · 20261228-121020Z
 
