@@ -2,7 +2,58 @@
 
 ## [Unreleased]
 
-**11 / 12 minor entries** <!-- pending-tally -->
+**13 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5421-connected-mode-no-sync-log · 20261228-104219Z
+
+The sync-log page no longer asks a Git-connected store for a sync-log entry that nothing writes. In that mode the
+Shopify bot's commits on the deploy branch and the back-flow PR are the record, and the store keeps its
+`SYNC-LOG.md` as history from the cutover, with a line at its top saying from which date.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store moving to the connected mode is no longer told to keep a log that stops being filled.
+
+**Score:** 2
+
+#### Pull Request
+
+SYNC-LOG-portable: a Git-connected store owes no sync-log entry; the bot commits and the back-flow PR are the record
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5425](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5425)
+
+---
+
+### DEPLOY: feat/5420-vault-reorg-sync-rule · 20261228-103442Z
+
+Ian's manual and the `vault-move` skill now say how to reorganise a vault kept in step by Obsidian Sync
+without Sync bringing the old paths back.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+If you sync your vault with Obsidian Sync, a folder move now waits until Sync has finished on every
+device, and runs while Obsidian is open. Otherwise a device that still has the old layout writes it
+back as stale copies. After a device has been away, the session also waits for Sync to finish before
+it reads the vault. A note that has just arrived keeps its old creation time, so a "created today"
+check finds nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+lifehub: a vault reorganisation waits for Obsidian Sync on every device
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5424](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5424)
+
+---
 
 ### DEPLOY: fix/5427-post-promotion-ancestor-rule · 20261228-101021Z
 
