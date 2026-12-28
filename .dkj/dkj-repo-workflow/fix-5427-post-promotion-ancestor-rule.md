@@ -29,6 +29,7 @@ Option 2 from the issue: classify by ancestry of the promoted commit the record 
 - [x] `live-record-lib.ps1`: the parsed record carries `Promotion`; `Get-EntryLiveState -AfterPromotion` makes an entry not live, every changed path held (all four copies identical)
 - [x] `cut-release.ps1`: each entry's merge commit is checked with `git merge-base --is-ancestor` against the promoted commit and `origin/<deploy branch>`; an unreadable ancestry is unknown, never live; the summary line counts them; the ff-to-origin remedy says the pulled-in entries land under 'Not live yet'
 - [x] `notify-live.ps1`: the same rule, so a post-promotion PR's Asana task is not told it is live
+- [x] Code review (Victor): no correctness bug; both scripts now refresh `origin/<deploy branch>` before the ancestry check and treat an unresolvable deploy ref alike. A post-promotion entry on no theme path now reads not live too, by design ("whatever its paths")
 - [~] `build-release-notes-page`: it reads the cut's documents, not the record, so it follows the cut with no change
 
 ### TEST

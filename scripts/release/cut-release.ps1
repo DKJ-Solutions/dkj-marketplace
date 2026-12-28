@@ -1781,6 +1781,9 @@ $promotionRefs = @()
 if ($liveRecord -and $liveRecord.Promotion) {
     $promotionRefs += [string]$liveRecord.Promotion.Sha
     $deployRef = "refs/remotes/origin/$([string]$liveRecord.Promotion.Branch)"
+    # Refreshed first, so a hotfix merged straight into the deploy branch is seen; a failed fetch keeps the
+    # ref as it is, and a ref that does not resolve is left out (the promoted commit still decides).
+    [void](Invoke-NativeCapture -FilePath 'git' -Arguments @('fetch', '--quiet', 'origin', "+refs/heads/$([string]$liveRecord.Promotion.Branch):$deployRef") -DiscardStderr -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds)
     $deployCap = Invoke-NativeCapture -FilePath 'git' -Arguments @('rev-parse', '--verify', '--quiet', $deployRef) -DiscardStderr
     if ($deployCap.ExitCode -eq 0) { $promotionRefs += $deployRef }
 }

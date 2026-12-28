@@ -268,7 +268,17 @@ if ($issueMode) {
             exit 1
         }
         Write-Host "      live-push record -- $(@($record.Live).Count) live, $(@($record.Hold).Count) held" -ForegroundColor Cyan
-    } else {
+    }
+    # WHAT A PR'S MERGE MUST BE ON TO HAVE GONE LIVE (#5427), as cut-release reads it: the promoted commit, and
+    # origin/<deploy branch> once refreshed. A deploy ref that does not resolve is left out, not read as "no".
+    $promotionRefs = @()
+    if ($record -and $record.Promotion) {
+        $promotionRefs += [string]$record.Promotion.Sha
+        $deployRef = "refs/remotes/origin/$([string]$record.Promotion.Branch)"
+        [void](Invoke-Native { git -C $repoRoot fetch -q origin "+refs/heads/$([string]$record.Promotion.Branch):$deployRef" })
+        if ((Invoke-Native { git -C $repoRoot rev-parse --verify --quiet $deployRef }).Code -eq 0) { $promotionRefs += $deployRef }
+    }
+    if (-not $record) {
         Write-Host '      no -LivePushRecord: a file held back from the push, or an app deploy not run, is not seen -- hold its issue out with -SkipIssue' -ForegroundColor Yellow
     }
 
@@ -320,10 +330,10 @@ if ($issueMode) {
                 if ($changed.Complete -and $record.Promotion) {
                     $after = $true
                     $unanswered = $false
-                    foreach ($ref in @([string]$record.Promotion.Sha, "refs/remotes/origin/$([string]$record.Promotion.Branch)")) {
+                    foreach ($ref in $promotionRefs) {
                         $anc = Invoke-Native { git -C $repoRoot merge-base --is-ancestor $oid $ref }
                         if ($anc.Code -eq 0) { $after = $false; $unanswered = $false; break }
-                        if ($anc.Code -ne 1 -and $ref -notlike 'refs/remotes/*') { $unanswered = $true }
+                        if ($anc.Code -ne 1) { $unanswered = $true }
                     }
                     if ($unanswered) { $prHeld = -1 }
                 }
