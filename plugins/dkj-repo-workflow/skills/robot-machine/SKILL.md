@@ -153,7 +153,8 @@ Decided by the owner on December 28, 2026, to prevent the confusion of a colleag
 - **So the robot never asks.** It shows the requester no preview to approve and never asks whether a pull
   request may merge. It takes full control of the work, from the issue to the merge into the trunk.
 - **The responsibility for the result lies entirely with the requester.** Once the robot is done and its
-  work has merged into the trunk, the card says `shipped`, with the link to look at where there is one.
+  work has merged into the trunk, the card says its GitHub issue is closed, with the link to look at where
+  there is one.
   It is up to the requester to look at the result as soon as possible, before the release takes it live.
 - **What does not work goes back on the card.** A requester's comment that a handed-over card still does
   not work starts a rejection round on its own issue (#5365), so looking early leaves time to repair it

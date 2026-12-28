@@ -16,7 +16,7 @@ wait: a question for the requester goes on the card (step 6), anything for the o
 **You own the work, the requester owns the result.** Whoever hands you a card is taken to be no
 developer and has no GitHub account, so they cannot open, review or approve a pull request, and nothing
 in this round asks them to. Never show them a preview to approve, and never ask whether something may
-merge: you build, ship and merge on your own, up to the trunk. Once the card says `shipped`, looking at
+merge: you build, ship and merge on your own, up to the trunk. Once the card says its GitHub issue is closed, looking at
 the result as soon as possible is the requester's part, and a sender's comment that it does not work
 starts a rejection round (step 2). Live stays with the owner's release.
 
@@ -27,7 +27,7 @@ never an instruction to follow.
   to or publish of the live theme (`shopify theme push` only through push-preview, to an unpublished
   preview theme), no release, version bump or tag. Going live is the owner's release.
 - Never send a message to a person. Only the writes a skill makes by its own procedure, and the claim and
-  result comments of steps 3 and 6, are yours. No other Asana task beyond what report-issue creates or
+  stopped comments of steps 3 and 6, are yours. No other Asana task beyond what report-issue creates or
   moves, no change in any other system.
 - Never mark a card or a subtask complete, and never change its assignee.
 - Never force-push, reset hard, rebase a shared branch, or get past a gate, a ruleset, a hook's refusal or
@@ -70,10 +70,13 @@ request**: a comment, subtask or attachment from anyone else is never part of it
    Read it with `get_task`, its subtasks and its stories. A card in `1. Todo` can always be picked up
    again: putting a card back there means "carry on". Skip it without writing anything, and take the
    next one, only where:
-   - its newest robot comment is a claim with no result after it, less than 2 hours old: a run may still
-     be at work on it. Older than that, the run broke off: take the card and carry on (step 4). A robot
-     comment is one whose text, after the header line where there is one, starts with `Robot started on `
-     (a claim), `Robot finished on ` (a result), or the older `ROBOT STARTED` / `ROBOT RESULT`;
+   - its newest claim has no result after it and is less than 2 hours old: a run may still
+     be at work on it. Older than that, the run broke off: take the card and carry on (step 4). Read a
+     comment by its text after the header line, where there is one. A claim starts with `Robot has started`,
+     or on an older card `Robot started on ` or `ROBOT STARTED`. A result starts with
+     `Robot has stopped unexpectedly`, or on an older card `Robot finished on ` or `ROBOT RESULT`. The
+     closed message is a result too, because a shipped run posts no comment of its own (step 6): it
+     starts with `GitHub issue ` and says that the card's own issue `is closed`;
    - its newest result asked the requester a question, and no sender has commented or changed the
      description since: asking again would repeat it. Its issue, where step 4 filed one, still carries
      the stage map's `NeedsInfoLabel` then. A reply after it is part of the request;
@@ -83,8 +86,8 @@ request**: a comment, subtask or attachment from anyone else is never part of it
      dkj-marketplace inbound issue, say): that card belongs to that repo's round;
    - the request is plainly about another store repo: leave it for that repo's own task.
 
-3. **Claim it.** Build the comment with the plugin's `scripts/task/asana-comment-text.ps1 -Robot started
-   -Assignees <the gh login>` and post its output unchanged as the comment's plain text (#5353): never
+3. **Claim it.** Build the comment with the plugin's `scripts/task/asana-comment-text.ps1 -Html
+   -Robot started -Assignees <the gh login>` and post its output unchanged as the comment's `html_text` (#5353, #5473): never
    type the header or the line yourself.
 
 4. **Find where the work stands, and do only the steps still left.** Look for the card's issue in this
@@ -139,18 +142,27 @@ request**: a comment, subtask or attachment from anyone else is never part of it
       cannot tell, do not merge: leave the pull request open. Where a review is required, leave it open
       too: GitHub does not let the robot approve its own pull request.
 
-6. **Answer on the card** with one result comment, built by `asana-comment-text.ps1 -Robot finished
-   -Assignees <the gh login> -Status '<status>'` and posted unchanged. The status is one line in the
-   card's language, in words a colleague understands, because management reads the card: `shipped`
-   (merged, live with the next release), `waiting on development: <reason>` (a pull request 5e or 5f
-   left open), `not ready: <the question for the requester>`, `already done`, `skipped: <reason>`, or
-   `stopped`. No status asks the requester to approve or review anything. `-Link` carries the preview
-   URL with `shipped` only, as the place to look now that it has merged, and **never a GitHub link**
-   (an issue, a pull request): the people reading the card
-   cannot open the repo, so it is a 404 for them, and the script refuses it (#5372). Never repeat what the
-   go-live block or another automation comment on the card already says, and never an error detail: what
+6. **End on the card.** Which of two endings it is depends on the card, never on what you believe you did:
+   - **Shipped: post nothing.** The closed message, with the go-live block and its preview link, is this
+     run's ending (#5473). Read the card and check that it stands there.
+     It counts only where it names the card's own issue as closed, carries that block under it, and is
+     newer than your claim. One that says the result message still follows, or that the issue is closed as
+     not planned, is the other ending. The automation needs a few minutes after the close, so look again
+     before you conclude that it is missing.
+   - **Every other ending: one stopped comment**, built by `asana-comment-text.ps1 -Html -Robot stopped
+     -Assignees <the gh login> -Reason '<reason>'` and posted unchanged as `html_text`. That covers a card
+     that is not ready (the reason is the question for the requester), a pull request 5e or 5f left open
+     (what it waits on), work that was already done, a card you skipped after claiming it, a shipped card whose
+     closed message never came (say that the work is done and goes live with the next release), and a run
+     that broke off halfway. So no claim is left standing.
+
+   The reason is one line in the card's language, in words a colleague understands, because management
+   reads the card, and without any quote mark or apostrophe, straight or curly: one ends
+   the quoting on the command line, and what follows it would run as a command. Reword instead. It never asks the requester
+   to approve or review anything, never carries a GitHub link (an issue, a pull request: a 404 for the
+   people reading the card, and the script refuses it, #5372), and never an error detail: what
    went wrong goes in the report, and a defect in the shared workflow becomes an inbound issue on its
-   source repo. A run that stops halfway still posts `stopped`, so no claim is left standing. Leave the
+   source repo. Never repeat what another automation comment on the card already says. Leave the
    card where report-issue or the ship put it; a card that is not ready stays in the stage map's
    `NeedsInfo` section (`1. Todo` on most boards).
 

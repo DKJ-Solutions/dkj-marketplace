@@ -14,10 +14,12 @@
     -Html: the html_text form, '<body>' + header + two newlines + -Body + '</body>'. -Body is already
     html here and is not escaped again; the header is plain text and carries no markup of its own.
 
-    -Robot started|finished: the robot's claim and result comments (#5353, step 2), the body composed by
-    Get-AsanaRobotCommentBody instead of -Body: 'Robot started on <machine>', or 'Robot finished on
-    <machine>: <-Status>' with each -Link on a line of its own. -Machine defaults to this computer's name.
-    Plain text only: -Html and -Body are refused beside it.
+    -Robot started|stopped: the robot's own two comments (#5353, reworded in #5473), the body composed by
+    Get-AsanaRobotCommentBody instead of -Body: 'Robot has started', or 'Robot has stopped unexpectedly'
+    with -Reason under it. -Html puts the state word in bold and escapes the reason; -Body is refused. A
+    shipped card gets no robot comment, so the older -Robot finished is refused with that explanation,
+    which a placed task prompt from before the change then reads. A double quote in -Reason does not
+    survive the native command line (#5363), so a reason carries none.
 
     -Form created|waiting|closed with -IssueRef <owner>/<repo>#<n>: THE way to write the three fixed
     forms (#5363). The body is composed by Get-AsanaIssueFormBody from the data, so no attribute quote
@@ -32,8 +34,8 @@
         asana-comment-text.ps1 -Body 'GitHub issue o/r#1 is created: this Asana task is now in progress.'
         asana-comment-text.ps1 -Html -Body 'GitHub issue <strong>x</strong> is free-form html without an attribute.'
         asana-comment-text.ps1 -Assignees dev-a,dev-b -Body '...'
-        asana-comment-text.ps1 -Robot started -Assignees robot-login
-        asana-comment-text.ps1 -Robot finished -Assignees robot-login -Status 'shipped' -Link 'https://store.example/?preview_theme_id=9'
+        asana-comment-text.ps1 -Html -Robot started -Assignees robot-login
+        asana-comment-text.ps1 -Html -Robot stopped -Assignees robot-login -Reason 'On which page should the banner appear?'
 
     Pure ASCII (repo convention for .ps1); the header's non-ASCII characters are composed from code points.
 #>
@@ -42,8 +44,9 @@ param(
     [string]$Body = '',
     [string[]]$Assignees = @(),
     [switch]$Html,
-    [ValidateSet('started', 'finished')][string]$Robot = '',
-    [string]$Machine = $env:COMPUTERNAME,
+    [ValidateSet('started', 'stopped', 'finished')][string]$Robot = '',
+    [string]$Reason = '',
+    # Retired with -Robot finished (#5473); still bound, so an older placed prompt reads the refusal below.
     [string]$Status = '',
     [string[]]$Link = @(),
     [ValidateSet('created', 'waiting', 'closed')][string]$Form = '',
@@ -54,6 +57,11 @@ $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..\lib\asana-task-lib.ps1')
 
+if ($Robot -eq 'finished' -or $Status -or $Link.Count) {
+    throw 'asana-comment-text: -Robot finished, -Status and -Link are retired (#5473). A shipped card gets no robot comment: the closed message is its ending. Any other ending is -Html -Robot stopped -Reason <one line for the requester>, posted as html_text. Refresh the placed task prompt with the scheduled-tasks skill.'
+}
+if ($Reason -and $Robot -ne 'stopped') { throw 'asana-comment-text: -Reason belongs to -Robot stopped.' }
+
 if ($Form) {
     if ($Body) { throw 'asana-comment-text: -Form composes its own body; drop -Body.' }
     if ($Robot) { throw 'asana-comment-text: -Form and -Robot are separate forms; give one.' }
@@ -63,11 +71,10 @@ if ($Form) {
 } elseif ($IssueRef) {
     throw 'asana-comment-text: -IssueRef belongs to -Form.'
 } elseif ($Robot) {
-    if ($Html -or $Body) { throw 'asana-comment-text: -Robot composes its own plain-text body; drop -Body and -Html.' }
-    $Body = Get-AsanaRobotCommentBody -Kind $Robot -Machine $Machine -Status $Status -Links $Link
+    if ($Body) { throw 'asana-comment-text: -Robot composes its own body; drop -Body.' }
+    $Body = Get-AsanaRobotCommentBody -Kind $Robot -Reason $Reason -Html:$Html
 } else {
-    if ([string]::IsNullOrWhiteSpace($Body)) { throw 'asana-comment-text: give -Body, or -Robot started|finished.' }
-    if ($Status -or $Link.Count) { throw 'asana-comment-text: -Status and -Link belong to -Robot finished.' }
+    if ([string]::IsNullOrWhiteSpace($Body)) { throw 'asana-comment-text: give -Body, -Form, or -Robot started|stopped.' }
 }
 
 $header = Get-AsanaAutomationHeader -Assignees $Assignees
