@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**35 / 41 minor entries** <!-- pending-tally -->
+**36 / 42 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5465-year-split-endpoint · 20261228-212043Z
+
+A folder split only into year folders is now an endpoint in Ian's manual, so it collapses in the file explorer together
+with its year folders. `vault-check` agrees: it asks one view and one snippet line for the folder itself and nothing for
+the year folders below it, and a snippet line that does name a year folder is not called stale (#5465).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A vault with a log, transactions or a changelog per year gets one rule for all of them, and a new year needs no new
+snippet line or view.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: a folder split only into year folders collapses like an endpoint
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5478](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5478)
+
+---
 
 ### DEPLOY: feat/asana-github-ref-parenthesized-link · 20261228-210419Z
 
