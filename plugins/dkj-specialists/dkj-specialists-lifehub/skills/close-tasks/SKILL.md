@@ -32,6 +32,9 @@ still read (that page's *A renamed skill*, #5387). It names:
   (Afgerond op) and its processed checkbox (Verwerkt in dossier). Take them from the settings, or from the
   data source's schema or the existing card files where the settings leave one out. Never assume them. **The
   processed checkbox may be absent** (#5314, *A task card's processed box ... are optional*, Ian's manual): steps 1 and 3 then read as step 1 says;
+- optionally, a **status property** in place of the done checkbox, with its open, done and not-planned
+  values (#5410, *A card may carry one status property in place of its done box*, Ian's manual); the
+  section *Under a status property* below says what it changes;
 - the **heading** in a dossier body that the log lines go under (for example `## Afgeronde taken`), and
   the shape of a log line if the owner keeps one (otherwise the default in step 3);
 - the **grouping** of the Tasks store where it declares one, a **grouping table** included (*A store may
@@ -118,9 +121,29 @@ name where it gives one, [`settings-lookup.md`](../agenda-sync/settings-lookup.m
 moved log note, or to nothing). Those are quests with no next step, so the owner either adds a task or
 lets it settle. A page whose `Tension` is missing or not on that scale is skipped, not reported.
 
+## Under a status property
+
+**Where the settings name a status property** (#5410, *A card may carry one status property in place of
+its done box*, Ian's manual), every *done box ticked* below reads *status at the done value*, and a card
+is recognised by the status property where this page recognises it by its done-checkbox property. **The
+status alone says whether a card is closed, never the completion date.** What else changes:
+
+- **Under `finished card: stays` both closed values are finished cards.** A card at the done value or at
+  the not-planned value is fetched by step 1 and gets the completion date (step 2), the processed box where
+  the hub has one, and the separate closing log note with its trail lines, exactly as the paragraph on
+  `finished card: stays` says. The sentence there about a card with its done box off and its completion
+  date filled does not apply: a not-planned card is closed by its status, and this skill completes its
+  record. **Only a card at the done value can be recurring here**: a not-planned card gets no next copy,
+  so it never waits for one and is logged at once.
+- **Under every other shape the not-planned value is `someday-round`'s closing**, which has already
+  written that card's line and moved it, so this skill leaves a not-planned card alone there, as it leaves
+  a card with its done box off.
+- **This skill never sets the status**, any value of it, as it never sets a done box. A value the settings
+  map to neither closed value is open: the card is not fetched, and the report names that value once.
+
 ## 1. Fetch the finished cards
 
-Every card whose done box is ticked and whose completion date is empty **or** whose processed box is off.
+Every card whose done box is ticked (under a status property, see *Under a status property* above) and whose completion date is empty **or** whose processed box is off.
 **Without a processed box** (#5314, Ian's manual) the second half reads: **whose closing log note does not
 exist yet** (under `finished card: stays`, no `Task closed: <title>` note in the log folder whose `About`
 links the card; under the container tree, no line in its dossier that links the card, while a card whose
@@ -196,7 +219,7 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   swap of `Date`, `Time` and `Created` for the event-datetime and received properties, the location
   property and the move to the log folder (#4947, #4988, #4990, #5317). Under `finished card: stays` the card
   writes are the completion date, the processed box and its trail line alone, and the one added file is the closing log
-  note (#5309). **No skill sets a done box** (#5309). **A subject page's `Colour` (both properties of a split hub, #5368) is never
+  note (#5309). **No skill sets a done box** (#5309), **and this one never sets a status property** (#5410). **A subject page's `Colour` (both properties of a split hub, #5368) is never
   written, and its `Tension` only through the raise** (#5257, #5352).
 - **Never touch the git checkout**: no branch, commit, push or PR. Write only to the hub's own store. The
   vault lives outside git: nothing from it is copied into a repo file, a GitHub issue or a pull request.
@@ -204,6 +227,8 @@ stays off, and the report names it, so the owner can give it a dossier and the n
   too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 - **A scheduled run waits until the computer has been awake 15 minutes**, before it reads or writes
   anything, then goes on: [`fresh-wake.md`](../agenda-sync/fresh-wake.md) (#5023, #5133).
+- **A scheduled run writes its closing step (state, log line, findings) with a plain file edit, never in
+  one command with a delete**, and leaves a temporary folder where it is: [`closing-writes.md`](../agenda-sync/closing-writes.md) (#5409).
 
 ## 4. Report
 

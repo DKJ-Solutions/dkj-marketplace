@@ -355,6 +355,31 @@ Assert-Throws -Action { Format-LivePushRecord -Rows $promoRows -PromotedSha 'abc
 Assert-Throws -Action { Get-LivePushRecordPromotion -Text "# promoted xyz to live`nlive a.liquid`n" } -Label 'a broken promotion line is refused, not read as no promotion' -Contains 'promoted'
 Assert-Throws -Action { Get-LivePushRecordPromotion -Text "# promoted abcdef1`n" } -Label 'a promotion line with no branch is refused'
 
+# ---------------------------------------------------------------------------------------------------
+Write-Host ''
+Write-Host 'Merged after the promotion is not live, whatever its paths (#5427)' -ForegroundColor Cyan
+
+# THE PARSED RECORD CARRIES ITS PROMOTION, so a reader holding it holds the commit the release went live at.
+Assert-Equal 'abcdef1234567' ([string]$parsed.Promotion.Sha) 'ConvertFrom-LivePushRecord carries the promoted sha'
+Assert-Equal 'live' ([string]$parsed.Promotion.Branch) '...and the deploy branch'
+Assert-True ($null -eq (ConvertFrom-LivePushRecord -Text (Format-LivePushRecord -Rows $promoRows)).Promotion) 'a CLI-push record parses with no promotion'
+Assert-Throws -Action { ConvertFrom-LivePushRecord -Text "# promoted xyz to live`nlive a.liquid`n" } -Label 'a broken promotion line refuses the parse too, never reads as no promotion' -Contains 'promoted'
+
+# THE MEASURED CASE: the promoted range made layout/theme.liquid 'live'; a PR merged after the promotion
+# touches the same path. By path alone it reads live -- the v3.7.0 over-report.
+$v370 = ConvertFrom-LivePushRecord -Text "# promoted abcdef1234567 to live`nlive layout/theme.liquid`n"
+Assert-Equal 'live' (Get-EntryLiveState -ChangedPaths @('layout/theme.liquid') -Record $v370).State 'an entry on the promoted range reads live by its path'
+$late = Get-EntryLiveState -ChangedPaths @('layout/theme.liquid', 'docs/notes.md') -Record $v370 -AfterPromotion
+Assert-Equal 'not-live' $late.State 'the same path, merged after the promotion, is not live'
+Assert-Equal $true $late.AfterPromotion '...and AfterPromotion says why'
+Assert-Equal 2 @($late.HeldPaths).Count 'every path it changed is held, not only the record''s'
+Assert-Equal $true $late.Storefront 'Storefront keeps its own reading -- it touched a path the record names'
+$lateDocs = Get-EntryLiveState -ChangedPaths @('docs/notes.md') -Record $v370 -AfterPromotion
+Assert-Equal 'not-live' $lateDocs.State 'a post-promotion entry on no record path is not live either'
+Assert-Equal $false $lateDocs.Storefront '...and is still no storefront change'
+Assert-Equal 'unknown' (Get-EntryLiveState -ChangedPaths $null -Record $v370 -AfterPromotion).State 'unknown paths stay unknown, the switch decides nothing there'
+Assert-Equal $false (Get-EntryLiveState -ChangedPaths @('layout/theme.liquid') -Record $v370).AfterPromotion 'without the switch AfterPromotion is false'
+
 if ($script:fail -eq 0) {
     Write-Host "Result: $($script:pass) pass, 0 fail." -ForegroundColor Green
     exit 0

@@ -112,5 +112,7 @@ hand it the items still awaiting a verdict, and record the finding and advice it
   [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 - **A scheduled run waits until the computer has been awake 15 minutes**, before it reads or writes
   anything, then goes on: [`fresh-wake.md`](../agenda-sync/fresh-wake.md) (#5023, #5133).
+- **A scheduled run writes its closing step (state, log line, findings) with a plain file edit, never in
+  one command with a delete**, and leaves a temporary folder where it is: [`closing-writes.md`](../agenda-sync/closing-writes.md) (#5409).
 - **The summary is short:** per source how many new items and how many additions, and the new items'
   names. A source that could not be read is named, and so is every issue the run filed or updated, by number. A vault file named in the report is named by its readable path, never by its raw URI ([Ian's manual](../../manuals/specialist-04-03-manual.md), #4673).

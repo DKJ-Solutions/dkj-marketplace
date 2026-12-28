@@ -35,6 +35,10 @@ first, then Notion) and read it before anything else. It names:
   calendar rows and cards share one property. Where it is named, a card is yearly when that property
   holds the yearly value, and step 3's "the yearly box on" means that value written. Absent, the
   checkbox stays the default;
+- optionally, a **status property** in place of the done checkbox, with its open, done and not-planned
+  values (#5410, *A card may carry one status property in place of its done box*, Ian's manual): where it
+  is named, a card is recognised by it where this page says done-checkbox property or done-property, and
+  steps 1 and 3 read it as they say;
 - optionally, with a recurrence property, its **intervals** (#5218): each further value the hub uses,
   mapped to how far the next occurrence lies (for example `Wekelijks` = +7 days, `Maandelijks` =
   +1 month, `Per kwartaal` = +3 months). The yearly value is always +1 year and needs no line. **A value
@@ -73,6 +77,11 @@ is not there): stop and say so in one line.** Never guess a database or a folder
 **Under `finished card: stays`** (#5309) a card is **closed**, never open, when its completion date is
 filled, whether its done box is on (done) or off (closed without being done, by `someday-round`). A closed card
 keeps its phase: **step 2 never changes the phase of a closed card**. **No skill sets a done box** (#5309).
+
+**Under a status property** (#5410) a card is open or closed **by its status alone**, never by its
+completion date and whatever the shape: the done and not-planned values are closed and keep their phase,
+the open value is open, and a value the settings map to neither is open and named once in the report.
+**This skill never sets the status** of an existing card.
 
 Today is the owner's local date.
 
@@ -114,6 +123,8 @@ A card that is **done** and **recurring** gets one open copy for its next occurr
 recurring when it is yearly (the yearly box on, or the recurrence property holding the yearly value), or
 when its recurrence property holds a value the settings map an interval for (step 0, #5218). Its
 **interval** is +1 year for yearly and the mapped one otherwise. Any other card is left alone here.
+**Under a status property** (#5410) *done* means the done value only: a recurring card closed at the
+not-planned value gets no copy.
 **The original is always a finished card read in step 1, never a note in the log folder** (#5222):
 under the flat shape a card [`close-tasks`](../close-tasks/SKILL.md) has moved there carries
 the completion date in place of its `Date` and an action's `Type`, so a copy made from it would take
@@ -136,7 +147,7 @@ this step has made its copy.
    following the same deadline. Without such a setting, a quarterly copy of `… Q1 2027` would keep
    its title and collide with its original, and a monthly copy of `… DEC 2026` would become
    `… DEC 2027`. The copy keeps the same recurrence, the Dossier and the other properties of the
-   original (the folder property, where the Tasks schema declares one, stays first and links the folder the copy lands in, #5317), **except** the done box (off), and the short text property (absent in some hubs, where the one line sits in the body and the copy's body carries none, #5314), any completion or
+   original (the folder property, where the Tasks schema declares one, stays first and links the folder the copy lands in, #5317), **except** the done box (off; under a status property, the status at the open value, #5410), and the short text property (absent in some hubs, where the one line sits in the body and the copy's body carries none, #5314), any completion or
    processing property (empty), and a property the Tasks schema no longer has, such as a task `Type`
    a hub dropped (not copied: *A task card carries a Type only where the hub's Tasks schema has one*,
    Ian's manual, #5226). A copy that is a chapter of a book is a chapter of **the book of its
@@ -188,7 +199,7 @@ The original stays as it is: [`close-tasks`](../close-tasks/SKILL.md) records it
 
 ## Hard limits for an unattended run
 
-- **Never delete anything**, and never change a card's title, deadline, done box or body. The only writes
+- **Never delete anything**, and never change a card's title, deadline, done box, status (#5410) or body. The only writes
   are a phase, a recurring copy, that copy's line on its dossier, its task-added Logbook entry with the
   trail line in the copy (#5336), and a finding filed in the hub's Issues store.
 - **Never move a card backwards** along the timeline. **Under the flat shape a run changes properties
@@ -201,6 +212,8 @@ The original stays as it is: [`close-tasks`](../close-tasks/SKILL.md) records it
   too**: [`hub-findings.md`](../agenda-sync/hub-findings.md) (#4724).
 - **A scheduled run waits until the computer has been awake 15 minutes**, before it reads or writes
   anything, then goes on: [`fresh-wake.md`](../agenda-sync/fresh-wake.md) (#5023, #5133).
+- **A scheduled run writes its closing step (state, log line, findings) with a plain file edit, never in
+  one command with a delete**, and leaves a temporary folder where it is: [`closing-writes.md`](../agenda-sync/closing-writes.md) (#5409).
 
 ## 4. Report
 

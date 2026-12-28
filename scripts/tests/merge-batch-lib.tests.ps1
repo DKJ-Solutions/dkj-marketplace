@@ -105,6 +105,33 @@ Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson 'not json' -Required
 Assert-Equal 'red' (Get-MergeBatchCheckState -CheckRunsJson $ok -RequiredNames @()) 'no required name is red'
 
 Write-Host ''
+Write-Host 'CI still at work while the required aggregator has not registered (#5444)' -ForegroundColor Cyan
+# 1800000000 is 2027-01-15T08:00:00Z; the stamps below are written relative to it.
+$nowA = 1800000000L
+$stamp = { param([long]$secondsBefore) [DateTimeOffset]::FromUnixTimeSeconds($nowA - $secondsBefore).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ') }
+$shardsRunning = New-RunsJson @(
+    @{ id = 1; name = 'suites (5)'; status = 'in_progress'; conclusion = $null; completed_at = $null; app = $gha },
+    @{ id = 2; name = 'suites (6)'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 300); app = $gha })
+Assert-Equal 'running' (Get-MergeBatchCiActivity -CheckRunsJson $shardsRunning -NowEpoch $nowA) 'a shard still running is CI at work -- the 80b8bd16 shape at 11:12:18'
+$queued = New-RunsJson @(@{ id = 1; name = 'suites (1)'; status = 'queued'; conclusion = $null; completed_at = $null; app = $gha })
+Assert-Equal 'running' (Get-MergeBatchCiActivity -CheckRunsJson $queued -NowEpoch $nowA) 'a queued job is at work too'
+$justDone = New-RunsJson @(
+    @{ id = 1; name = 'suites (5)'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 6); app = $gha },
+    @{ id = 2; name = 'lint'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 600); app = $gha })
+Assert-Equal 'settling' (Get-MergeBatchCiActivity -CheckRunsJson $justDone -NowEpoch $nowA) 'every job done seconds ago is the gap before the aggregator is queued'
+$longDone = New-RunsJson @(@{ id = 1; name = 'suites (5)'; status = 'completed'; conclusion = 'success'; completed_at = (& $stamp 301); app = $gha })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $longDone -NowEpoch $nowA) 'every job done past the settle window is idle -- the age rule decides'
+Assert-Equal 'settling' (Get-MergeBatchCiActivity -CheckRunsJson $longDone -NowEpoch $nowA -SettleSeconds 400) 'the settle window is a parameter'
+$foreignRunning = New-RunsJson @(@{ id = 1; name = 'other'; status = 'in_progress'; conclusion = $null; completed_at = $null; app = @{ slug = 'someone-else' } })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $foreignRunning -NowEpoch $nowA) 'a run of another app is not this CI and holds nothing'
+$noAppRunning = New-RunsJson @(@{ id = 1; name = 'other'; status = 'in_progress'; conclusion = $null; completed_at = $null; app = $null })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $noAppRunning -NowEpoch $nowA) 'a run naming no app holds nothing either'
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson (New-RunsJson @()) -NowEpoch $nowA) 'no run at all is idle -- a push that started no CI'
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson 'not json' -NowEpoch $nowA) 'unreadable JSON is idle -- the age rule decides, as before'
+$noStamp = New-RunsJson @(@{ id = 1; name = 'suites (1)'; status = 'completed'; conclusion = 'success'; completed_at = $null; app = $gha })
+Assert-Equal 'idle' (Get-MergeBatchCiActivity -CheckRunsJson $noStamp -NowEpoch $nowA) 'a completed run with no stamp proves no recent finish'
+
+Write-Host ''
 Write-Host 'Which batch tips are spent (#5040)' -ForegroundColor Cyan
 $nowE = 1800000000L
 $maxS = (Get-MergeBatchMaxAgeHours) * 3600
