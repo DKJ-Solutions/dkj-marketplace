@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**17 / 18 minor entries** <!-- pending-tally -->
+**17 / 19 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5444-batch-pending-while-ci-runs · 20261228-124736Z
+
+The merge-on-green batch lap now waits while CI is still running on a batch instead of calling it red
+before `lint-en-tests` registers, so a green batch certifies its members and they merge without a CI lap
+each. Before, every batch was dropped and armed PRs merged one at a time, about one every 15 to 25 minutes.
+
+**Score:** 4
+
+#### What makes this deploy extra special
+
+N/A: the batch sweep (`build-merge-batch.ps1`) runs only in this repo's own CI, so no consumer runs it.
+
+**Score:** N/A
+
+#### Pull Request
+
+merge-on-green: a batch stays pending while its CI is still running
+
+Plugins: dkj-repo-workflow
+
+[PR #5445](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5445)
+
+---
 
 ### DEPLOY: feat/5437-interactive-park-review-label · 20261228-123218Z
 
