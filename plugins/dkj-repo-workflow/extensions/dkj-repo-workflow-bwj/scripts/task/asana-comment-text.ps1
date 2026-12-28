@@ -71,8 +71,19 @@ if ($Form) {
 }
 
 $header = Get-AsanaAutomationHeader -Assignees $Assignees
-if ($Html) {
-    Write-Output "<body>$header`n`n$Body</body>"
+$comment = if ($Html) { "<body>$header`n`n$Body</body>" } else { "$header`n`n$Body" }
+
+# THE BYTES ARE UTF-8 WHATEVER THE CONSOLE'S CODE PAGE IS (#5460). Run as the skill runs it, powershell -File
+# with its output captured, PowerShell encodes with that code page, and on ibm850 the header came out as
+# '- Claude Code automation ??', on a comment nobody can edit afterwards. The bytes are written straight to
+# stdout instead. NOT by setting [Console]::OutputEncoding: that changes the console for every process on it
+# (.claude/rules/script-encoding.md). One call-stack frame means this script IS the process; called from
+# another script or a prompt it stays on the pipeline, where no encoding happens.
+if (@(Get-PSCallStack).Count -eq 1 -and [Console]::IsOutputRedirected) {
+    $bytes = (New-Object System.Text.UTF8Encoding $false).GetBytes("$comment`n")
+    $stdout = [Console]::OpenStandardOutput()
+    $stdout.Write($bytes, 0, $bytes.Length)
+    $stdout.Flush()
 } else {
-    Write-Output "$header`n`n$Body"
+    Write-Output $comment
 }
