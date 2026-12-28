@@ -2006,6 +2006,29 @@ function Test-PrMergedNow {
     }
 }
 
+function Get-PrHeadOidNow {
+    <#
+    .SYNOPSIS
+        PR <n>'s head commit as GitHub reads it right now; '' on a failed read (issue #5447).
+
+    .DESCRIPTION
+        What an unreadable update-branch answer is resolved against: a head that moved means the
+        forward was accepted. '' never counts as moved (Get-UnreadableForwardDecision).
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$Pr,
+        [Parameter(Mandatory = $true)][string]$Repo
+    )
+    try {
+        $headRead = Invoke-NativeCapture -FilePath 'gh' -DiscardStderr -Arguments @(
+            'pr', 'view', "$Pr", '--repo', $Repo, '--json', 'headRefOid', '--jq', '.headRefOid')
+        if ($headRead.ExitCode -ne 0) { return '' }
+        return (($headRead.Output -join '').Trim())
+    } catch {
+        return ''
+    }
+}
+
 function Wait-ForwardedCertificate {
     <#
     .SYNOPSIS
@@ -3736,9 +3759,31 @@ certificate anyway.
                     # THE FORWARD ITSELF. `update-branch` merges the base into the head ON GITHUB, so it
                     # needs no checkout, no clean tree and no opinion about where HEAD is standing -- the
                     # three things that made the printed remedy fail silently (#1588).
-                    $updateRead = Invoke-NativeCapture -FilePath 'gh' -Arguments @(
-                        'api', '--method', 'PUT', "repos/$repo/pulls/$pr/update-branch")
-                    $updateOutcome = Get-UpdateBranchOutcome -ExitCode $updateRead.ExitCode -OutputLines @($updateRead.Output)
+                    # AN UNREADABLE ANSWER IS RESOLVED, NOT REFUSED (issue #5447): GitHub's body arrived
+                    # cut off, so the head read before the call is compared with the head after it, and
+                    # the call is repeated a bounded number of times. Only a spent budget refuses.
+                    $headBeforeForward = Get-PrHeadOidNow -Pr "$pr" -Repo $repo
+                    $unreadableTries = 0
+                    while ($true) {
+                        $updateRead = Invoke-NativeCapture -FilePath 'gh' -Arguments @(
+                            'api', '--method', 'PUT', "repos/$repo/pulls/$pr/update-branch")
+                        $updateOutcome = Get-UpdateBranchOutcome -ExitCode $updateRead.ExitCode -OutputLines @($updateRead.Output)
+                        if ($updateOutcome.Outcome -ne 'unreadable') { break }
+                        $unreadableTries++
+                        Start-Sleep -Seconds 5
+                        $headAfterForward = Get-PrHeadOidNow -Pr "$pr" -Repo $repo
+                        $unreadableDecision = Get-UnreadableForwardDecision -HeadBefore $headBeforeForward `
+                            -HeadAfter $headAfterForward -AttemptsUsed $unreadableTries -MaxAttempts 3
+                        Write-Host "  GitHub's answer to update-branch was unreadable ($($updateOutcome.Message)) -- the head $(if ($unreadableDecision -eq 'forwarded') { 'moved, so the forward was accepted' } else { 'did not move' }); $unreadableDecision (attempt $unreadableTries of 3, issue #5447)." -ForegroundColor DarkYellow
+                        if ($unreadableDecision -eq 'forwarded') {
+                            $updateOutcome = [pscustomobject]@{ Outcome = 'forwarded'; Message = $updateOutcome.Message }
+                            break
+                        }
+                        if ($unreadableDecision -eq 'failed') {
+                            $updateOutcome = [pscustomobject]@{ Outcome = 'failed'; Message = $updateOutcome.Message }
+                            break
+                        }
+                    }
 
                     # THE SAME RACE, LOST BETWEEN THE READ ABOVE AND THE CALL (issue #3868). The measured
                     # tell is '422 head ref does not exist': the merge deleted the branch. Re-read before

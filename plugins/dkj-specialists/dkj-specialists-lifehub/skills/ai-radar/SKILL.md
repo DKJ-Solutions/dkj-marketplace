@@ -29,6 +29,8 @@ first, then Notion) and read it before anything else. It names:
   page from the settings page and never assume it is a direct child (in the vault, a file may sit in a
   subfolder the same way, as deep as the store's grouping goes, and a new file goes in its store's
   grouping subfolder where the settings name one: *A store may declare a grouping*, Ian's manual, #4670, #4753);
+- per topic, whether it is a **page** (items as sections on it, the default) or a **folder** with one
+  note per item (vault only, #5458; *A topic that is a folder*, below);
 - the **repo** to compare a shared prompt with (the owner's plugin marketplace), local path or GitHub;
 - the **language** items are written in.
 
@@ -56,6 +58,25 @@ other product files, with the same frontmatter keys, and its name, folder and va
 item goes directly under that marker line, above the older items, and an addition to an existing item
 goes at the top of it, its newest source first.
 
+### A topic that is a folder
+
+**Where the settings declare a topic as a folder, an item is a note of its own in that folder, not a
+section on a page** (#5458). A topic page may still embed a view of the folder; it is then never written
+to. Everything else on this page holds, with these differences:
+
+- **A new item is a new file** in that folder, in its grouping subfolder where the settings name one
+  (*A store may declare a grouping*, [Ian's manual](../../manuals/specialist-04-03-manual.md)). Its
+  name, properties and body follow the folder's schema file, read as
+  [`vault-schema.md`](../agenda-sync/vault-schema.md) says, and its name and folder follow *A vault write
+  stays in its folder, and foreign text stays one value* in the same manual. With no schema file, stop
+  and say so in one line rather than guess a name or a property.
+- **An addition to an item is an edit of its note**: the new lines go at the top of its body, newest
+  source first, and a property the schema keeps current (the date, the sources) is updated as the schema
+  says. Nothing else in the file changes.
+- **A field the schema makes a property is not repeated in the body**: the verdict, the date and the
+  sources stand once, where the schema puts them.
+- **Newest first** is the folder's sort, not a position: the note's date property carries it.
+
 ## Mode 1: the inbox (the owner pastes something)
 
 1. **Read the post.** A LinkedIn or Instagram link the owner shares is opened in their own browser
@@ -64,7 +85,8 @@ goes at the top of it, its newest source first.
    the post as the second.
 2. **Is it already there?** Search the dossier's pages for the setting, command or feature name: in
    Notion with `notion-search` within the dossier, in the vault with a text search over the dossier's
-   folder (local, no quota). If it is, add to that item under the duplicate rule. If not, a new
+   folder and every topic folder the settings name, recursively and file names included (local, no
+   quota). If it is, add to that item under the duplicate rule. If not, a new
    item with the verdict the main page gives a new item.
 3. **A prompt** (somebody shares an instruction to give Claude) goes on the prompts page, in its format.
    Describe it in your own words and link the original; never copy the text. Search the repo the

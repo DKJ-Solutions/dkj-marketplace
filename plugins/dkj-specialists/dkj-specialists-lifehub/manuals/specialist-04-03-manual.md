@@ -292,14 +292,7 @@ he decides where something belongs and keeps the whole navigable.
     and **a new endpoint folder is added to that snippet in the same turn as its view**. The hub's
     settings name that snippet as **`endpoint snippet`** (a vault-relative path), and
     [`vault-check`](../skills/vault-check/SKILL.md) reports an endpoint without its view, one missing
-    from the snippet, and a snippet line that is no endpoint any more (#4955). **Sibling folders
-    either all expand or all stay collapsed** (#5430), and that goes above the endpoint rule. Where one
-    sibling is an endpoint and the folders beside it are not, they all expand or all stay collapsed, so
-    the snippet lists all of them or none. A collapsed folder that is no endpoint shows its subfolders on
-    its folder note. **The vault root is the exception**: its own folders may mix. `vault-check` judges
-    such a group as a whole and reports one that is half listed. Why: collapsing each endpoint on its own
-    left a folder that expanded among collapsed siblings, which looks as untidy as mixed icons (#5428).
-    Only the screen
+    from the snippet, and a snippet line that is no endpoint any more (#4955). Only the screen
     changes: no file moves, so path wikilinks and the skills that write there are unaffected. An endpoint
     grows past one screen (measured in a consumer hub: one tasks folder held ~90 open notes, a yearly log
     folder ~500), and splitting it into subfolders would break the flat shape and keep moving notes whose
@@ -1699,11 +1692,18 @@ he decides where something belongs and keeps the whole navigable.
   mix. Whoever adds a folder beside its siblings (Ian, a [`vault-move`](../skills/vault-move/SKILL.md)
   that creates its destination, a writer that makes a grouping folder) matches it to them. When one
   sibling gets an icon, they all get one, and when one loses it, they all lose it. **The vault root is
-  the exception**: its own folders may mix, as in the sibling rule for expanding (#5430). In an Obsidian vault
+  the exception**: its own folders may mix. Expanding is no sibling rule: siblings may mix expanded and
+  collapsed folders (#5463, reverting #5430). In an Obsidian vault
   the icons come from the *Iconize* plugin, whose settings file is
   `.obsidian/plugins/obsidian-icon-folder/data.json`. Why: a consumer vault had four places where
   siblings mixed folders with and without an icon, because each folder got its icon one at a time when it
   was made. The mix reads as if some folders matter more than others.
+- **Every folder that has an icon has its own** (#5466). No two folders in the vault share an icon,
+  wherever they sit, and a generic one (a plain folder, such as `LiFolder`) is never chosen, because it
+  tells the folders apart from nothing. Before setting an icon, read the Iconize settings file named
+  above for the same icon on another folder, and pick another one where it is taken. Why: a session gave
+  two sibling folders at a vault's top level the same `LiFolder` icon, and an icon shared that way says
+  nothing about the folder.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
   the h1, before any text, in every form of note (#5404, which replaced *under its lead*, #5020; the lead follows it): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),

@@ -1734,6 +1734,13 @@ Assert-True ($null -ne (& $dc @($dec))) 'parked at filing (no parking comment), 
 Assert-True ($null -eq (& $dc @($park, (& $mk 'Decision (x): y' 'NONE' 'stranger')))) 'a decision from somebody without a hand on the repo does not unpark it'
 Assert-True ($null -eq (& $dc @($park, (& $mk 'We will need a decision (soon).')))) 'prose that mentions a decision is not one -- it has to open with "Decision ("'
 Assert-True ($null -eq (& $dc @())) 'no comments, no answer'
+# #5452: a 'Not now (' record withdraws the decision before it; a later decision sets it again.
+$notNow = & $mk 'Not now (dave, 2026-12-28). This replaces the decision recorded earlier today.' 'MEMBER' 'dave' '2026-11-16T12:00:00Z'
+$dec2   = & $mk 'Decision (dave, 2026-12-29): build it after all.' 'MEMBER' 'dave' '2026-11-16T13:00:00Z'
+Assert-True ($null -eq (& $dc @($park, $dec, $notNow))) 'a Not now record after the decision withdraws it, so the park still stands (#5452)'
+$ans2 = & $dc @($park, $dec, $notNow, $dec2)
+Assert-True ($null -ne $ans2 -and $ans2.At -eq '2026-11-16T13:00:00Z') 'and a decision after the Not now record answers again, with its own time (#5452)'
+Assert-True ($null -ne (& $dc @($park, (& $mk 'Not now (stranger, 2026-12-28).' 'NONE' 'stranger'), $dec)) -and $null -ne (& $dc @($park, $dec, (& $mk 'Not now (stranger).' 'NONE' 'stranger')))) 'a Not now from somebody without a hand on the repo withdraws nothing (#5452)'
 $cdc = @(Get-SweepCandidates -Json '[{"number":7,"title":"t","labels":[{"name":"awaiting-decision-client"}],"comments":[]}]' -SkipLabel @('awaiting-decision-client'))
 Assert-True ($cdc[0].Reason -match "^label 'awaiting-decision-client'") 'the skip reason starts with the label, which is what -Candidates matches the decision reading on'
 Assert-True ($cand -match 'Get-ParkDecisionAnswer -Comments' -and $cand -match "awaiting-decision-\(dev\|client\)" -and $cand -match 'has been decided') '-Candidates reads both decision labels and says the wait was decided'
@@ -2189,6 +2196,40 @@ Assert-True ($v.Code -eq 'take-untagged' -and @($v.Colleagues).Count -eq 0) 'rev
 $v = Get-ReviewTakeVerdict @{ OwnerWord = 'DaveKJohn, today' }
 Assert-True ($v.Code -eq 'take-untagged-owner') 'review: an owner''s word keeps its own code'
 Assert-True ($body -match "'take-untagged-parked'\) \} \{")'the script resumes the review take like the other untagged ones'
+
+Write-Host ''
+# --- a review park is only current while the builder has not pushed since (#5442) ---
+$parkT = [DateTimeOffset]::Parse('2026-12-28T10:00:00Z')
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddMinutes(-30)
+Assert-True ($v.Code -eq 'fresh') 'freshness: a commit before the park is the park''s own -- fresh'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddMinutes(5)
+Assert-True ($v.Code -eq 'resumed' -and $v.DeltaSeconds -eq 300) 'freshness: a commit five minutes after the park is the builder back -- resumed'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(120)
+Assert-True ($v.Code -eq 'fresh') 'freshness: exactly the grace after the park is still fresh'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(121)
+Assert-True ($v.Code -eq 'resumed') 'freshness: one second past the grace is resumed'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(60)
+Assert-True ($v.Code -eq 'fresh') 'freshness: a commit within the grace after the park is clock skew -- fresh'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $parkT.AddSeconds(200) -GraceSeconds 300
+Assert-True ($v.Code -eq 'fresh') 'freshness: the grace is a parameter'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $null -LastCommitUtc $parkT
+Assert-True ($v.Code -eq 'unknown' -and $null -eq $v.DeltaSeconds) 'freshness: no park time is unknown, never resumed'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc $parkT -LastCommitUtc $null
+Assert-True ($v.Code -eq 'unknown') 'freshness: no commit time is unknown'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc 'not a date' -LastCommitUtc $parkT
+Assert-True ($v.Code -eq 'unknown') 'freshness: an unparseable park time is unknown'
+$v = Get-ParkFreshnessVerdict -ParkedAtUtc '2026-12-28T10:00:00Z' -LastCommitUtc ([DateTime]::Parse('2026-12-28T11:00:00Z').ToUniversalTime())
+Assert-True ($v.Code -eq 'resumed') 'freshness: a string and a DateTime (what ConvertFrom-Json yields) both read'
+$cm = @(
+    [pscustomobject]@{ body = 'Picked up by x'; createdAt = '2026-12-28T12:00:00Z' },
+    [pscustomobject]@{ body = 'Parked by a sweep: waiting on #1.'; createdAt = '2026-12-28T08:00:00Z' },
+    [pscustomobject]@{ body = 'Parked by @maikel-bwj: waiting on the owner''s look.'; createdAt = '2026-12-28T09:00:00Z' },
+    [pscustomobject]@{ body = 'Parked by hand without the clause'; createdAt = '2026-12-28T13:00:00Z' }
+)
+$t = Get-LatestParkCommentTime -Comments $cm
+Assert-True ($t -eq [DateTimeOffset]::Parse('2026-12-28T09:00:00Z')) 'park comment: the latest "Parked by ... waiting on" comment is read, other comments ignored'
+Assert-True ($null -eq (Get-LatestParkCommentTime -Comments @())) 'park comment: none is $null'
+Assert-True ($body -match 'Get-ParkFreshnessVerdict') 'the script asks for the park freshness (#5442)'
 
 Write-Host ''
 # --- an extension that closes an act-only issue refuses its park (#4340) ---

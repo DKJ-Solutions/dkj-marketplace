@@ -58,7 +58,7 @@ function New-Store {
 
 function New-PullData {
     <# Finding 5's three gh reads as a fixture file (#3945). Empty by default, so no case calls gh. #>
-    param([string]$Label, $Merged = @(), $Open = @(), $Issues = @(), $Owed = $null, $Recent = $null)
+    param([string]$Label, $Merged = @(), $Open = @(), $Issues = @(), $Owed = $null, $Recent = $null, $Reopened = $null)
     New-Item -ItemType Directory -Force -Path $Fixture | Out-Null
     $path = Join-Path $Fixture "pulls-$Label.json"
     $data = @{ merged = @($Merged); open = @($Open); issues = @($Issues) }
@@ -66,6 +66,8 @@ function New-PullData {
     if ($null -ne $Owed) { $data.owed = @($Owed) }
     # Likewise 'recent' (#4726): recently closed issues, read by finding 6 beside the open ones.
     if ($null -ne $Recent) { $data.recent = @($Recent) }
+    # And 'reopened' (#5439): issue number -> its reopened stamps, standing for the per-issue timeline read.
+    if ($null -ne $Reopened) { $data.reopened = $Reopened }
     $json = ConvertTo-Json -Depth 5 -InputObject $data
     [System.IO.File]::WriteAllText($path, $json)
     return $path
@@ -274,6 +276,22 @@ try {
         Assert-True ($r.Text.Trim() -eq '') $c.Name
     }
 
+    # REOPENED AFTER THE MERGE IS A NEW ROUND (#5439): measured in xoxowildhearts, #717 reopened for a rejection
+    # round a week after its -NoResolves PR #718 merged, and reported as 'close it' with the auto-repair tail.
+    $mergedAt = $now.AddDays(-7)
+    $merged718 = @(@{ number = 718; headRefName = 'fix/717-badge'; body = $declared; mergedAt = $mergedAt.ToString('yyyy-MM-ddTHH:mm:ssZ') })
+    $issue717 = @(@{ number = 717; body = $linked })
+    $p = New-PullData -Label 'reopened-after' -Merged $merged718 -Issues $issue717 `
+        -Reopened @{ '717' = @($mergedAt.AddDays(-10).ToString('yyyy-MM-ddTHH:mm:ssZ'), $now.AddHours(-2).ToString('yyyy-MM-ddTHH:mm:ssZ')) }
+    $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -Pulls $p
+    Assert-True ($r.Text.Trim() -eq '') 'the measured case (#5439): an issue reopened after its -NoResolves PR merged is in a new round, so it is not reported as a forgotten close'
+    $p = New-PullData -Label 'reopened-before' -Merged $merged718 -Issues $issue717 `
+        -Reopened @{ '717' = @($mergedAt.AddDays(-3).ToString('yyyy-MM-ddTHH:mm:ssZ')) }
+    $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -Pulls $p
+    Assert-True ($r.Text -match 'xoxowildhearts#717 links an Asana task and is still open, though PR #718') 'but a reopen BEFORE the merge is an old round, so the open issue is still reported (#5439)'
+    $p = New-PullData -Label 'reopened-unread' -Merged $merged718 -Issues $issue717 -Reopened @{ '717' = @('not a time') }
+    $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/xoxowildhearts' -Secret 'ASANA_PAT' -Pulls $p
+    Assert-True ($r.Text.Trim() -eq '') 'and a timeline that could not be read leaves the finding out: an auto-repair closes an issue, so it fires only on a state that was read (#5439)'
     $r = Invoke-Hook -Root $ok -Slug 'BWJ-Development/smartwatchbanden' -Secret 'ASANA_PAT' -Pulls '<unreadable>'
     Assert-True ($r.Text.Trim() -eq '') 'a pull or issue list it could not read reports nothing'
 
@@ -420,6 +438,7 @@ try {
             @{ number = 1127; body = 'no task'; labels = @(@{ name = 'minor' }, @{ name = 'bug' }) })))
     [System.IO.File]::WriteAllText((Join-Path $fakeGh 'owed.json'), (ConvertTo-Json -Depth 5 -InputObject @(@{ number = 1212 }, @{ number = 1213 })))
     [System.IO.File]::WriteAllText((Join-Path $fakeGh 'gh.cmd'), ("@echo off`r`n" +
+        "if `"%1`"==`"api`" exit /b 0`r`n" +
         "if `"%6`"==`"closed`" (type `"%~dp0owed.json`" & exit /b 0)`r`n" +
         "if `"%1`"==`"issue`" (type `"%~dp0issues.json`" & exit /b 0)`r`n" +
         "if `"%6`"==`"merged`" (type `"%~dp0merged.json`" & exit /b 0)`r`n" +

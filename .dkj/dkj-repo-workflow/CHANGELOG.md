@@ -2,7 +2,234 @@
 
 ## [Unreleased]
 
-**25 / 29 minor entries** <!-- pending-tally -->
+**33 / 38 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5466-own-icon-per-folder · 20261228-163219Z
+
+Every folder in a vault that has an icon now has its own. No two folders share an icon, wherever they
+sit, and a generic folder icon is never chosen. Ian checks the Iconize settings file for the icon before
+setting it.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+Your vault's icons tell folders apart again. Before, a session could give two folders the same generic
+icon. Your vault's own rules file can drop its copy of this rule and point to the manual instead.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: every folder in the vault has its own icon, never one shared or generic
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5470](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5470)
+
+---
+
+### DEPLOY: feat/5463-revert-sibling-collapse · 20261228-161828Z
+
+Reverts the sibling rule for expanding (#5430), which has not shipped in a release yet. Sibling folders
+in a vault may mix expanded and collapsed folders again: an endpoint folder collapses and a folder with
+subfolders expands, whatever its siblings do. `vault-check` no longer reports `endpoint-snippet-mixed`.
+The icon rule stays: sibling folders all have an icon or none do.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The entry for PR #5432 no longer applies: your vault's snippet lists each endpoint on its own, as before
+that change.
+
+**Score:** 2
+
+#### Pull Request
+
+Ian: revert #5430, sibling folders may mix expanded and collapsed
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5469](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5469)
+
+---
+
+### DEPLOY: fix/5460-asana-comment-text-utf8-bytes · 20261228-161350Z
+
+`asana-comment-text.ps1` now hands over the automation header intact on every console. On a console with
+another code page than UTF-8 the header came out as `- Claude Code automation ??`, and a session that posted
+it as the page says put a broken line on an Asana card that nobody can edit afterwards. The script now writes
+UTF-8 bytes itself when it runs as its own process.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+The line that tells a colleague that a comment is automated always shows its dash and robot on the Asana
+card. Before, on some computers it could show as question marks, for good.
+
+**Score:** 2
+
+#### Pull Request
+
+asana-comment-text: the automation header survives a non-UTF-8 console
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5468](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5468)
+
+---
+
+### DEPLOY: feat/5458-ai-radar-folder-topic · 20261228-160912Z
+
+`ai-radar` now supports a topic kept as a folder with one note per item, besides a topic page with
+items as sections. The settings declare it per topic. A new item becomes a new note in that folder, in its
+grouping subfolder, with its name, properties and body taken from the folder's schema file. An addition
+edits that note, and the duplicate search covers the folder.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A vault that keeps its radar items as separate notes, sortable by product, verdict and date, no longer
+needs its own settings file to work around the skill, and its topic pages stop growing past the split
+threshold.
+
+**Score:** 3
+
+#### Pull Request
+
+ai-radar: support a topic that is a folder with one note per item
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5467](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5467)
+
+---
+
+### DEPLOY: fix/5457-golive-block-text-key-parity · 20261228-160135Z
+
+The suite now fails when a text of the go-live block exists in only one of its two languages. Before, a key
+added to the Dutch table and forgotten in the English one (or the other way round) would have rendered as an
+empty paragraph on a colleague's Asana card, with nothing red. The two tables are in sync today, so this
+prevents a failure that has not happened yet.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+golive-block-rules: a test holds the nl and en block-text tables to the same keys
+
+[PR #5462](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5462)
+
+---
+
+### DEPLOY: fix/5447-update-branch-unreadable-answer · 20261228-155430Z
+
+`ship-pr` no longer refuses a healthy pull request when GitHub's answer to `update-branch` arrives
+cut off (`unexpected end of JSON input`). It reads the PR's head again: a head that moved means the
+forward was accepted, and an unmoved one is asked again, up to three times, before the refusal it
+made before (#5447). A conflict or a permission error still refuses at once.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A truncated answer from GitHub no longer labels a green PR `merge-on-green-refused`, so the
+merge-on-green sweep stops skipping it until somebody intervenes by hand.
+
+**Score:** 2
+
+#### Pull Request
+
+ship-pr: an unreadable update-branch answer is re-read, not refused
+
+Plugins: dkj-repo-workflow
+
+[PR #5456](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5456)
+
+---
+
+### DEPLOY: fix/5452-not-now-retracts-decision · 20261228-154836Z
+
+`claim-issue -Candidates` no longer reads a withdrawn decision as an answer: a `Not now (` record posted after a
+`Decision (` comment on an `awaiting-decision-*` issue keeps the issue parked, where it used to read `stale-park`
+and print the lines that unpark it, handing a sweep work the owner had just withdrawn
+([#5452](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5452)). A later decision unparks it again.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A sweep no longer offers to unpark an issue whose decision was taken back; noticed only where that happened.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue -Candidates: a Not now record after a decision retracts it
+
+Plugins: dkj-repo-workflow
+
+[PR #5455](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5455)
+
+---
+
+### DEPLOY: fix/5442-takeover-parked-freshness · 20261228-154126Z
+
+`claim-issue -Tag -TakeOver -Parked` (the step `github-issues-sweep-reviews` runs) no longer trusts a review label
+alone: where the branch on origin carries a commit newer than the latest review-park comment, the builder came back
+after parking, and the take-over is refused with both ages named
+([#5442](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5442)). Otherwise the `[take-over]` line prints the
+park's age and the last commit's; where either cannot be read, the label is trusted as before and a line says why.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A review sweep can no longer take over a colleague's branch they had quietly resumed; noticed only on the day it
+refuses.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue -TakeOver -Parked refuses a branch pushed after its review park
+
+Plugins: dkj-repo-workflow
+
+[PR #5453](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5453)
+
+---
+
+### DEPLOY: fix/5439-reopened-after-merge · 20261228-153714Z
+
+The store session check's finding 5 now reads an Asana-linked issue's timeline before calling it a forgotten close. An issue reopened after its `-NoResolves` PR merged is in a new round and is no longer reported. A timeline it cannot read leaves the finding out too, because that finding carries the auto-repair tail and closes an issue.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store issue reopened for a rejection round is no longer flagged at session start as one to close. Before, a session following that line would have closed it as completed and told the requester their rejected work was back in review.
+
+**Score:** 3
+
+#### Pull Request
+
+closed-message-sessioncheck: an issue reopened after its -NoResolves PR merged is not reported as 'close it'
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5443](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5443)
+
+---
 
 ### DEPLOY: fix/5150-new-port-owner-diagnosis · 20261228-152253Z
 
