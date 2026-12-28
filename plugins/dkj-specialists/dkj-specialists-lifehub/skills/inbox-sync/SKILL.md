@@ -30,9 +30,11 @@ first, then Notion) and read it before anything else. It names:
   7 days);
 - **where Tasks lives**: a Notion data source with a **view** that shows every card, *or* a vault
   **folder** and the file-name pattern a new card gets; and where the **Dossiers** live, the same way;
-- optionally, **`subject page required: yes`** (#5312) and a **second subject property** (`Mine` in the
-  hub that filed it): a list of wikilinks to the subject page, without a heading anchor, filled beside
-  `Dossier`. Absent, today's behaviour is unchanged;
+- optionally, **`subject page required: yes`** (#5312) and a **second subject property**: a list
+  of wikilinks to the subject page, without a heading anchor, filled beside `Dossier`. Absent, today's
+  behaviour is unchanged;
+- optionally, a **thing property** (#5483): its name and the vault folder it links into, for the one
+  owned thing a task is about (a contract, a device, an app). Absent, nothing is written;
 - optionally, **`owner possessive: yes`** (#5405): a card's title names what is the owner's own with
   the possessive after the verb (step 3.2). Absent, titles carry none;
 - the **property names** of a card: its Mail ID, its Dossier relation, its deadline and its short text
@@ -135,6 +137,9 @@ them.
      person or a general knowledge page does not count), also written to the second subject property where
      the settings name one. A guessed link is worse than none: no clear fit leaves it empty, and the report names the card (*A task card links a subject page where the hub requires it*,
      Ian's manual);
+   - **where the settings name a thing property** (#5483), one wikilink to the page of the one owned thing the
+     task is about, only when such a page exists in that folder; otherwise it stays empty and the report
+     does not name it (*A task card may link the one owned thing it is about*, Ian's manual);
    - and, where the hub keeps an updates store, **one Logbook entry for the new card** in the same run:
      an action Update *task added: \<card title\>* in the settings' language, its event datetime and received property both now (#4988), its
      subject the card in `About`, by its full path in a vault (*Creating a task card

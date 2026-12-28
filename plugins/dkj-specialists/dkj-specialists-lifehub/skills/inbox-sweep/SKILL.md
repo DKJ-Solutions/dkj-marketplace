@@ -32,8 +32,10 @@ first, then Notion) and read it before anything else. It names:
   *or* a vault folder: for Notion, the Agenda with a **view** that shows every row; for a vault folder,
   the file-name pattern a new file gets; and for tasks, the values a new task card gets (its inbox
   priority, and a type only where the settings name one and the Tasks schema has that field, #5226);
-- optionally, **`subject page required: yes`** (#5312) and a **second subject property** (`Mine` in the
-  hub that filed it), filled beside `Dossier`. Absent, today's behaviour is unchanged;
+- optionally, **`subject page required: yes`** (#5312) and a **second subject property**, filled
+  beside `Dossier`. Absent, today's behaviour is unchanged;
+- optionally, a **thing property** (#5483): its name and the vault folder it links into, for the one
+  owned thing a task is about (a contract, a device, an app). Absent, nothing is written;
 - optionally, **`owner possessive: yes`** (#5405): a task card's title names what is the owner's own
   with the possessive after the verb (*A task card's title and first body line are the instruction*,
   Ian's manual). Absent, titles carry none;
@@ -201,6 +203,9 @@ delivery is over. After that it is *nothing lasting*.
    second subject property, where the settings name one), never a person or a general knowledge page;
    this unattended sweep leaves it empty rather than guess, and the report names the card for the owner
    to choose (#5312, *A task card links a subject page where the hub requires it*, Ian's manual).
+   **Where the settings name a thing property, a new task card fills it** only when the task is about one page in
+   that folder; otherwise it stays empty and the report does not name it (#5483, *A task card may link
+   the one owned thing it is about*, Ian's manual).
    **A new task card gets one Logbook entry in the same run**, where the hub keeps an updates store
    (#5090, *Creating a task card writes a Logbook entry*, Ian's manual, #4982, #4986): an action Update
    *task added: \<card title\>* in the settings' language, its event datetime and received property both

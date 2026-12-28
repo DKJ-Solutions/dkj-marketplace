@@ -146,7 +146,7 @@ this step has made its copy.
    deadline's month from the hub's list (`DEC 2026` one month on is `JAN 2027`), the year beside it
    following the same deadline. Without such a setting, a quarterly copy of `… Q1 2027` would keep
    its title and collide with its original, and a monthly copy of `… DEC 2026` would become
-   `… DEC 2027`. The copy keeps the same recurrence, the Dossier and the other properties of the
+   `… DEC 2027`. The copy keeps the same recurrence, the Dossier, the thing property where the original has one (#5483) and the other properties of the
    original (the folder property, where the Tasks schema declares one, stays first and links the folder the copy lands in, #5317), **except** the done box (off; under a status property, the status at the open value, #5410), and the short text property (absent in some hubs, where the one line sits in the body and the copy's body carries none, #5314), any completion or
    processing property (empty), and a property the Tasks schema no longer has, such as a task `Type`
    a hub dropped (not copied: *A task card carries a Type only where the hub's Tasks schema has one*,
