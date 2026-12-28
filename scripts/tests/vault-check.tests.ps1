@@ -160,6 +160,25 @@ try {
     $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine', '-EndpointSnippet', '.obsidian/snippets/none.css')
     Assert-Equal 1 $r.Code 'a snippet that is not a file in the vault is refused'
 
+    # A folder split only into year folders is an endpoint, and covers what lies below it (#5465).
+    $v = New-Vault; $made += $v
+    Write-Note $v 'Mine/Mine.md' "# Which area?`n"
+    Write-Note $v 'Mine/Mine.base' "views: []`n"
+    Write-Note $v 'Mine/Log/Log.md' "# Log`n![[Mine/Mine.base#Log]]`n"
+    Write-Note $v 'Mine/Log/2025/a.md' "# a`n"
+    Write-Note $v 'Mine/Log/2026/12/b.md' "# b`n"
+    Write-Note $v 'Mine/Changes/2026/c.md' "# c`n"
+    Write-Note $v 'Mine/Mixed/2026/d.md' "# d`n"
+    Write-Note $v 'Mine/Mixed/Ideas/e.md' "# e`n"
+    Write-Note $v 'Mine/Codes/20260/f.md' "# f`n"
+    Write-Note $v '.obsidian/snippets/endpoints.css' "[data-path=`"Mine/Log`"], [data-path=`"Mine/Log/2025`"], [data-path=`"Mine/Mixed`"] {}`n"
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine', '-EndpointSnippet', '.obsidian/snippets/endpoints.css')
+    Assert-Equal 'endpoint-view: Mine/Changes | endpoint-view: Mine/Codes/20260 | endpoint-view: Mine/Mixed/2026 | endpoint-view: Mine/Mixed/Ideas' (Get-Found $r 'endpoint-view') 'a year split owes one view, its year and month folders none; a mixed folder and a five-digit name are no year split'
+    Assert-Equal 'endpoint-snippet-missing: Mine/Changes | endpoint-snippet-missing: Mine/Codes/20260 | endpoint-snippet-missing: Mine/Mixed/2026 | endpoint-snippet-missing: Mine/Mixed/Ideas' (Get-Found $r 'endpoint-snippet-missing') 'a year split without a line is missing, its year folders are not'
+    Assert-Equal 'endpoint-snippet-stale: Mine/Mixed' (Get-Found $r 'endpoint-snippet-stale') 'neither a year split nor a listed year folder below it is stale'
+    $r = Invoke-Checker @('-VaultRoot', $v, '-FlatRoot', 'Mine/Log/2025')
+    Assert-Equal 'endpoint-view: Mine/Log/2025' (Get-Found $r 'endpoint-view') 'a year folder that is itself the flat root is an endpoint'
+
     # The Logbook (#4980, #4989): every note names its subject in About (#4986), and only there.
     $v = New-Vault; $made += $v
     Write-Note $v 'Log/Log.md' "# the Logbook page, never a note`n"

@@ -20,21 +20,32 @@
 
 ### PLAN
 
+Issue #5465: a folder whose only subfolders are year folders is an endpoint, in Ian's manual and in `vault-check`.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `check-links.ps1`: a year split is one endpoint and covers every folder below it
+- [x] Ian's manual and the `vault-check` page state the rule, and the manual's fixed-fact passage excludes endpoints
 
 ### TEST
 
+- [x] `vault-check.tests.ps1` run alone: 74 passed, 0 failed, with four new asserts for the year split, a month folder below it, a mixed folder and a five-digit name
+
 ### DEPLOY: feat/5465-year-split-endpoint
 
-**Score:**
+A folder split only into year folders is now an endpoint in Ian's manual, so it collapses in the file explorer together
+with its year folders. `vault-check` agrees: it asks one view and one snippet line for the folder itself and nothing for
+the year folders below it, and a snippet line that does name a year folder is not called stale (#5465).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A vault with a log, transactions or a changelog per year gets one rule for all of them, and a new year needs no new
+snippet line or view.
+
+**Score:** 2
 
 #### Pull Request
 
 Ian: a folder split only into year folders collapses like an endpoint
-

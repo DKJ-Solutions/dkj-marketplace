@@ -49,7 +49,9 @@
       - endpoint-view / endpoint-snippet-missing / endpoint-snippet-stale (#4955), only with
         -FlatRoot, for a hub that declares the flat, question-driven shape. An endpoint folder is a
         folder under a flat root with no subfolder of its own: its decision question is None, so it
-        has no answers. endpoint-view: its folder note (<folder>/<folder>.md) is missing or embeds no
+        has no answers. A folder whose only subfolders are year folders (2026) is an endpoint too
+        (#5465): its own note shows all years in one view, so nothing below it owes a view or a
+        snippet line, and a line that names a folder below it is not stale. endpoint-view: its folder note (<folder>/<folder>.md) is missing or embeds no
         view named after the folder from a .base file (![[<x>.base#<folder>]]). With
         -EndpointSnippet, the CSS snippet that collapses endpoints in the file explorer is read for
         its data-path="..." values: endpoint-snippet-missing names an endpoint not among them,
@@ -446,15 +448,31 @@ foreach ($n in $notes) {
 $nodes = @($notes | Where-Object { Test-IsNode $_ })
 $orphans = @($nodes | Where-Object { -not $hasStrong.ContainsKey($_.Rel) } | ForEach-Object { $_.Rel } | Sort-Object)
 
-# The endpoint folders of a flat hub (#4955): a folder under a flat root with no subfolder of its own.
+# The endpoint folders of a flat hub (#4955): a folder under a flat root with no subfolder of its own,
+# or with year folders only (#5465). Such a year split shows all its years on its own folder note, so
+# what lies below it is covered: no endpoint of its own, and never stale in the snippet either.
 $endpointNoView = @()
 $snippetMissing = @()
 $snippetStale = @()
 $endpoints = @()
 if ($flatRoots.Count -gt 0) {
-    $endpoints = @($hasSubfolder.Keys | Where-Object {
+    $inScope = @($hasSubfolder.Keys | Where-Object {
             $k = $_
-            (-not $hasSubfolder[$k]) -and @($flatRoots | Where-Object { $k -eq $_ -or $k.StartsWith($_ + '/') }).Count -gt 0
+            @($flatRoots | Where-Object { $k -eq $_ -or $k.StartsWith($_ + '/') }).Count -gt 0
+        })
+    # A folder with a subfolder is a year split until one subfolder is no year.
+    $yearSplit = @{}
+    foreach ($k in $inScope) { if ($hasSubfolder[$k]) { $yearSplit[$k] = $true } }
+    foreach ($k in $inScope) {
+        $cut = $k.LastIndexOf('/')
+        if ($cut -gt 0 -and $k.Substring($cut + 1) -notmatch '^[0-9]{4}$') { $yearSplit.Remove($k.Substring(0, $cut)) }
+    }
+    $covered = @($inScope | Where-Object {
+            $k = $_
+            @($yearSplit.Keys | Where-Object { $k.StartsWith($_ + '/') }).Count -gt 0
+        })
+    $endpoints = @($inScope | Where-Object {
+            ((-not $hasSubfolder[$_]) -or $yearSplit.ContainsKey($_)) -and $covered -cnotcontains $_
         } | Sort-Object)
     $embedRx = New-Object System.Text.RegularExpressions.Regex('!\[\[([^\]\|#\^]*)#([^\]\|]*)(?:\|[^\]]*)?\]\]')
     $byRel = @{}
@@ -478,7 +496,7 @@ if ($flatRoots.Count -gt 0) {
         $css = [regex]::Replace([System.IO.File]::ReadAllText((Join-Path $root $snippetRel)), '(?s)/\*.*?\*/', '')
         $listed = @([regex]::Matches($css, 'data-path\s*=\s*["'']([^"'']*)["'']') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
         $snippetMissing = @($endpoints | Where-Object { $listed -cnotcontains $_ })
-        $snippetStale = @($listed | Where-Object { $endpoints -cnotcontains $_ })
+        $snippetStale = @($listed | Where-Object { $endpoints -cnotcontains $_ -and $covered -cnotcontains $_ })
     }
 }
 
