@@ -112,6 +112,20 @@ try {
     Assert-True ($read.Model -and @($read.Model.cards).Count -eq 2) 'the model lands in this repo''s handover folder outside the checkout'
     Assert-True ($read.Model.cards[1].previewUrl -match '^https://store\.example/de/products/a\?preview_theme_id=111&_ab=0&_fd=0&_sc=1$' -and $read.Model.cards[1].controlUrl -match 'preview_theme_id=222') 'each card carries the preview and its live-pinned control, from the store''s own markets'
     Assert-Equal 'Waar kijken: https://store.example/' $read.Model.golive.block 'the go-live block is the text between the -OutFile''s two rules'
+    Assert-True ($r.Out -notmatch '\[handover:' -and $r.Out -match 'Admin is not running for this checkout' -and $r.Out -match 'dev-preview-sessionstart\.ps1" -RepoRootOverride "' + [regex]::Escape($fix) + '"') 'without this checkout''s Admin the builder prints no link, but the exact line that starts Admin for this checkout (#5471)'
+    # A stale state file naming a general pages port: whatever answers there (nothing, or another checkout's Admin),
+    # its /whoami is not this fixture's root hash, so no link may be printed from it (#5471).
+    $stale = & {
+        . (Join-Path $Admin 'general-pages-state.ps1')
+        $p = @(Get-GeneralPagesPortRange)[0]
+        Write-RepoAdminState -Root $fix -Admin "http://localhost:$p/" -Pages "http://localhost:$p"
+        Get-RepoAdminStatePath -Root $fix
+    }
+    $r = & $run @('-ThemeId', '111', '-Title', 'Notice', '-HowToSee', 'Open it.', '-Proven', 'Gates.', '-Asked', 'Right?', '-Name', 'feat-1-notice')
+    Assert-True ($r.Code -eq 0 -and $r.Out -notmatch '\[handover:' -and $r.Out -match 'Admin is not running for this checkout') 'a state file whose port does not answer /whoami with this checkout''s hash gives no link (#5471)'
+    Remove-Item -LiteralPath $stale -Force -ErrorAction SilentlyContinue
+    $gone = Read-HandoverModel -Dir $hoDir -Name 'feat-9-absent'
+    Assert-True ($null -eq $gone.Model -and $gone.Error -eq '') 'an absent handover reads as no model and no error, the pair the server answers with a 404 (#5471)'
     $r = & $run @('-ThemeId', '111', '-Title', 'Notice', '-Proven', 'Gates.', '-Asked', 'Right?', '-Name', 'feat-1-notice')
     Assert-True ($r.Code -eq 1 -and $r.Out -match 'HowToSee') 'a handover without its how-to-see block is refused'
     $r = & $run @('-ThemeId', '111', '-Title', 'Notice', '-HowToSee', 'x', '-Proven', 'Gates.', '-Asked', 'Right?', '-Name', 'Not A Slug')

@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Resolves #5471: `build-handover-page.ps1` printed a link from a stale Admin state file without asking the port whose
+Admin it is. The check already existed as `Get-GeneralPagesUrl` (the `/whoami` root hash), so the builder uses it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The builder loads `general-pages-state.ps1` and prints the link only where `Get-GeneralPagesUrl` confirms the port is this checkout's Admin; otherwise it prints the exact line that starts Admin (the dev-preview hook with `-RepoRootOverride`) and says a second run prints the link. The "next session start starts it" sentence, which predates Admin being off by default, is gone.
+- [x] Admin answers `/dev/handover/<name>` for a name this machine holds no handover of with a 404, still with the page that says so.
+- [x] `PREVIEW-portable.md` names the check and the start line.
 
 ### TEST
 
+- [x] `handover-page.tests.ps1`: three new asserts. Without Admin, the builder prints no link and does print the start line for the fixture's root. With a stale state file naming a general pages port, it still prints no link. And an absent handover reads as no model and no error, the pair the server turns into a 404. 47 passed, 0 failed.
+
 ### DEPLOY: fix/5471-handover-link-verified
 
-**Score:**
+`build-handover-page.ps1` now prints the handover link only where the port in the Admin state file answers `/whoami`
+with this checkout's root hash. Otherwise it prints the line that starts this checkout's Admin, and Admin answers an
+unknown handover name with a 404 instead of a 200 (#5471).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store owner who receives a preview handover no longer gets a link that opens another store's empty Admin page.
+Since Admin went off by default, the session now gets the line that starts Admin, and the second run's link works.
+
+**Score:** 3
 
 #### Pull Request
 

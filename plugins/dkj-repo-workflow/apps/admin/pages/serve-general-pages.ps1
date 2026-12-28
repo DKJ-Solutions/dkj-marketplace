@@ -35,6 +35,7 @@
                       the preview handovers built on this machine for this repo (#3925): the model files a store's
                       builder writes beside the Stopwatch store (Get-HandoverDir, apps/admin/lib/handover-page-lib.ps1),
                       read per request, each page's QR codes drawn here. No card on Admin: the builder prints the link.
+                      A name this machine holds no handover of is a 404 (#5471).
       /dev/sessionstart   (also: scripts/dashboard/session-start-snapshot.json, where the repo keeps one -- the last
                       full session-start measurement, its sections shown after the live table's; absent, nothing
                       is added) one card per section, and /dev/sessionstart/<section> that section's own page
@@ -800,6 +801,13 @@ try {
                 if (-not $ho.Name) { $html = Format-HandoverIndexHtml -List (Get-HandoverList -Dir $hoDir) -RepoName (Get-RepoIdentity).Name }
                 else {
                     $hoRead = Read-HandoverModel -Dir $hoDir -Name $ho.Name
+                    if (-not $hoRead.Model -and -not $hoRead.Error) {
+                        # A name this machine holds no handover of is a 404, the page saying so (#5471): a 200 here let a
+                        # status check pass on a link that opened another checkout's empty page.
+                        $missing = Format-HandoverPageHtml -Model $null -ReadError '' -RepoName (Get-RepoIdentity).Name
+                        Send-LoopbackResponse $stream 404 'Not Found' 'text/html; charset=utf-8' ($utf8.GetBytes($missing)) -Method $method
+                        continue
+                    }
                     try { $html = Format-HandoverPageHtml -Model $hoRead.Model -ReadError $hoRead.Error -RepoName (Get-RepoIdentity).Name }
                     catch { $html = Format-HandoverPageHtml -Model $null -ReadError ('it could not be drawn: ' + (([string]$_.Exception.Message) -replace '\s+', ' ')) -RepoName (Get-RepoIdentity).Name }
                 }
