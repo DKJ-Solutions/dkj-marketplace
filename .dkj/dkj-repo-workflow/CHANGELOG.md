@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**28 / 32 minor entries** <!-- pending-tally -->
+**29 / 33 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5447-update-branch-unreadable-answer · 20261228-155430Z
+
+`ship-pr` no longer refuses a healthy pull request when GitHub's answer to `update-branch` arrives
+cut off (`unexpected end of JSON input`). It reads the PR's head again: a head that moved means the
+forward was accepted, and an unmoved one is asked again, up to three times, before the refusal it
+made before (#5447). A conflict or a permission error still refuses at once.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A truncated answer from GitHub no longer labels a green PR `merge-on-green-refused`, so the
+merge-on-green sweep stops skipping it until somebody intervenes by hand.
+
+**Score:** 2
+
+#### Pull Request
+
+ship-pr: an unreadable update-branch answer is re-read, not refused
+
+Plugins: dkj-repo-workflow
+
+[PR #5456](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5456)
+
+---
 
 ### DEPLOY: fix/5452-not-now-retracts-decision · 20261228-154836Z
 
