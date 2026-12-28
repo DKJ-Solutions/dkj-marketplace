@@ -20,19 +20,36 @@
 
 ### PLAN
 
+`build-golive-block` plans every block for the next Monday, the BWJ stores' release day (#5472). A repo released
+on request has none, so its requester is promised a day nobody planned. The no-store seam such a repo already
+declares, `Get-ShopifyRepoHasNoStore`, decides it; no new seam.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `golive-block-rules.ps1`: `-NoReleaseDay` on `Format-GoLiveBlock`, with its Dutch and English texts
+- [x] `build-golive-block.ps1`: passes it where the repo declares no store and the caller names no day
+- [x] `golive-block` skill page and `WORKFLOW-portable.md`: the new default for a repo without a store
+- [x] The two pending blocks on #5457 and #5460 corrected by hand, so their closes do not carry the false day
 
 ### TEST
 
+- [x] New asserts: the text in both languages, with and without a version, the refused combinations, and the driver with the seam true, false, and true beside `-ReleaseDay`
+- [x] Print-only runs in this repo: no day by default, a day with `-ReleaseDay`, and `-LiveSince` and `-Hotfix` unchanged
+
 ### DEPLOY: fix/5472-golive-block-no-cadence
 
-**Score:**
+The go-live block no longer promises a release day in a repo that has none. In a repo that declares
+`Get-ShopifyRepoHasNoStore`, such as this one, it says the change goes along with the next release and that no
+day is planned. Before, it named the BWJ stores' next Monday, so a requester was told a date nobody had set
+(#5451). Passing `-ReleaseDay` or `-From` still names a day. A store repo sees no change.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
