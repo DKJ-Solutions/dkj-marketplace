@@ -428,6 +428,8 @@ infrastructure.
     [#2553](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2553). Measurements are in this
     file's history.
 
+- **`.github/workflows/rerun-red-batch.yml`**: re-runs the failed jobs of a red `merge-batch/*` CI run once
+  (#5449), so one flaky suite does not cost every member its own lap.
 - **`.github/workflows/close-parked-recurrences.yml`**: closes an issue parked on a recurrence label as
   not planned, adding the `[RECORD]` prefix, on `issues: [opened, labeled]`
   ([#3422](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3422)). Before #3422 the rule was
