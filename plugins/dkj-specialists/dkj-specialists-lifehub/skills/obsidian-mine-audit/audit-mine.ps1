@@ -18,8 +18,8 @@
     One line per finding, '<check>: <page> -- <what is wrong>', in this order per page:
 
       name     the prefix, no date or year, no replaceable word, exactly one need noun.
-      shape    an h1 equal to the file name, a lead that opens with the bold name, the table-of-contents
-               callout matching the '##'/'###' headings, no See-also section (#5392: a chapter's links
+      shape    an h1 equal to the file name, the table-of-contents callout directly under it matching
+               the '##'/'###' headings, then a lead that opens with the bold name (#5404), no See-also section (#5392: a chapter's links
                stand in its prose), and the log heading as the last '##' section.
       wiki     at least one wikilink in the body into the Wiki folder (a link to a colour article does
                not count: the colour property carries the colour).
@@ -305,14 +305,32 @@ function Get-PageFindings {
         if (-not $openMarker) { $plain.Add([pscustomobject]@{ I = $i; Text = $l }) }
     }
 
-    # --- shape: h1 and lead
+    # The contents callout, wherever it stands: the lead is read after it (#5404).
+    $tocStart = $null
+    $tocEnd = -1
+    if ($TocTitle) {
+        $tocStart = $plain | Where-Object { $_.Text -match ('^>\s*\[![^\]]+\][+-]?\s+' + [regex]::Escape($TocTitle) + '\s*$') } | Select-Object -First 1
+        if ($tocStart) { for ($tocEnd = $tocStart.I; $tocEnd + 1 -lt $lines.Count -and $lines[$tocEnd + 1] -match '^>'; $tocEnd++) { } }
+    }
+
+    # --- shape: h1, then the contents callout where the page has one, then the lead (#5404)
     $h1 = $plain | Where-Object { $_.Text -match '^#\s+\S' } | Select-Object -First 1
     if (-not $h1) { $out.Add(@('shape', 'has no h1: the page opens with "# ' + $base + '"')) }
     else {
         $h1Text = ($h1.Text -replace '^#\s+', '').Trim()
         if ($h1Text -cne $base) { $out.Add(@('shape', "h1 '$h1Text' is not the file name '$base'")) }
+        $where = 'under the h1'
         $lead = $plain | Where-Object { $_.I -gt $h1.I -and $_.Text.Trim() } | Select-Object -First 1
-        if (-not $lead -or $lead.Text -match '^\s*(#|>)') { $out.Add(@('shape', 'has no lead paragraph under the h1')) }
+        if ($tocStart -and $tocStart.I -gt $h1.I) {
+            if ($lead -and $lead.I -lt $tocStart.I) {
+                # Text above the callout: the order is the finding, and that text is still judged as the lead.
+                $out.Add(@('shape', "has text between the h1 and the '$TocTitle' callout; the callout goes directly under the h1, the lead after it"))
+            } else {
+                $where = "under the '$TocTitle' callout"
+                $lead = $plain | Where-Object { $_.I -gt $tocEnd -and $_.Text.Trim() } | Select-Object -First 1
+            }
+        }
+        if (-not $lead -or $lead.Text -match '^\s*(#|>)') { $out.Add(@('shape', "has no lead paragraph $where")) }
         elseif (-not $lead.Text.TrimStart().StartsWith("**$base**", [StringComparison]::Ordinal)) {
             $out.Add(@('shape', "the lead does not open with the name in bold (**$base**)"))
         }
@@ -325,7 +343,6 @@ function Get-PageFindings {
     })
     $h2 = @($heads | Where-Object { $_.Level -eq 2 })
     if ($TocTitle -and $h2.Count -ge 2) {
-        $tocStart = $plain | Where-Object { $_.Text -match ('^>\s*\[![^\]]+\][+-]?\s+' + [regex]::Escape($TocTitle) + '\s*$') } | Select-Object -First 1
         if (-not $tocStart) { $out.Add(@('shape', "has no '$TocTitle' callout (> [!abstract]+ $TocTitle) for its $($h2.Count) sections")) }
         else {
             $links = New-Object System.Collections.Generic.List[string]
@@ -341,7 +358,7 @@ function Get-PageFindings {
             if (-not $missing.Count -and -not $extra.Count -and (($links -join "`n") -cne ($want -join "`n"))) {
                 $out.Add(@('shape', "'$TocTitle' is not in page order"))
             }
-            if ($h2.Count -and $tocStart.I -gt $h2[0].I) { $out.Add(@('shape', "'$TocTitle' stands below the first section; it goes under the lead")) }
+            if ($h2.Count -and $tocStart.I -gt $h2[0].I) { $out.Add(@('shape', "'$TocTitle' stands below the first section; it goes directly under the h1")) }
         }
     }
     $logHead = $h2 | Where-Object { $LogHeading -icontains $_.Text } | Select-Object -First 1

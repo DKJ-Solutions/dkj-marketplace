@@ -20,19 +20,42 @@
 
 ### PLAN
 
+Inbound #5404 (the owner of a consumer hub, 2026-12-25): a note's table of contents comes directly under
+the h1, and the lead after it. Verified on pickup: Ian's manual placed it after the lead (layout step 3,
+and the #5017 rule), and `audit-mine.ps1` took the first line under the h1 as the lead, so a chapter in
+the new order read as *has no lead paragraph under the h1*.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the dossier layout reads h1, table of contents, lead; the #5017 rule reads *directly
+  under the h1, before any text*, for every form, so the `Thesis` exception is folded into it.
+- [x] `audit-mine.ps1`: finds the contents callout first and reads the lead as the first paragraph after
+  it (under the h1 where there is none); text between the h1 and the callout is a finding, still judged as
+  the lead; the below-the-first-section message says *directly under the h1*.
+- [x] `obsidian-mine-audit/SKILL.md` and the script's help describe the new order.
 
 ### TEST
 
+- [x] `obsidian-mine-audit.tests.ps1`: the clean fixture chapter moves to the new order, plus three
+  fixtures: the old order (one finding, no lead finding), a page without contents (no shape finding), and
+  a page with only its callout (*no lead paragraph under the 'Contents' callout*). 93 passed, 0 failed.
+
 ### DEPLOY: feat/5404-toc-above-lead
 
-**Score:**
+In a life hub, a note's table of contents now stands directly under its title, and the short lead paragraph
+follows it. Ian writes new and edited notes in that order, and `obsidian-mine-audit` no longer reports a
+chapter in that order as having no lead. A note without a table of contents keeps its lead directly under
+the title.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A chapter that still has its lead above the table of contents is now reported by `obsidian-mine-audit`
+(*has text between the h1 and the 'Contents' callout*). Move the callout up to fix it; existing notes move
+along when they are next edited.
+
+**Score:** 2
 
 #### Pull Request
 
