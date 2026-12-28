@@ -20,19 +20,34 @@
 
 ### PLAN
 
+#5452 (inbound, measured in a store repo): `Get-ParkDecisionAnswer` cleared its answer only on a new parking
+comment, so a trusted `Not now (` record (the form `github-issues-sweep-decisions` step 3 writes) after a
+`Decision (` left the decision standing and `-Candidates` printed `stale-park` with the unpark lines.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `claim-issue-lib.ps1` (both mirrors): a trusted comment opening `Not now (` clears the answer, as a new
+      parking comment does; a later `Decision (` sets it again.
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: decision then Not now (still parked), decision, Not now, decision (answered with
+      the last one's time), and an untrusted Not now in either order withdraws nothing. 884 passed, 0 failed.
+
 ### DEPLOY: fix/5452-not-now-retracts-decision
 
-**Score:**
+`claim-issue -Candidates` no longer reads a withdrawn decision as an answer: a `Not now (` record posted after a
+`Decision (` comment on an `awaiting-decision-*` issue keeps the issue parked, where it used to read `stale-park`
+and print the lines that unpark it, handing a sweep work the owner had just withdrawn
+([#5452](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5452)). A later decision unparks it again.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A sweep no longer offers to unpark an issue whose decision was taken back; noticed only where that happened.
+
+**Score:** 2
 
 #### Pull Request
 
