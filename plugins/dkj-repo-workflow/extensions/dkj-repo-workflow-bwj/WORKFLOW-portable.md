@@ -562,6 +562,12 @@ same day brought back **the closed message** (#2818), and the next day **the reo
   does show, and asks for a read rather than a look. **A pull request, release or commit is never the
   result**: a `github.com` `-Link` is refused in every form. Measured on smartwatchbanden#945 and #244:
   both reached the requester under *TE BEKIJKEN OP*, above *"wat je ziet is wat een klant ziet"*.
+- **A change a customer sees but nobody can preview keeps the go-live block, without a link** (#5451).
+  An app or checkout extension reaches the store only through the app deploy on release day, so no
+  theme preview carries it. `build-golive-block.ps1 -NoPreview` says there is no preview and why,
+  carries the `[where]` prose (where it shows once live, and any step that turns it on, such as the
+  checkout editor or a setting), names the app deploy under the release day, and asks for the look
+  after the release. It keeps the after-release marker, so the requester hears when it is live.
 - **A closed message posted by hand is recorded, never worked around** (#3183). Where the requester
   approved a hand-written closed message and it is already on the task, `build-golive-block.ps1 -ByHand`
   posts a one-line record on the issue. The close guard accepts it as this round's block, and the closed
