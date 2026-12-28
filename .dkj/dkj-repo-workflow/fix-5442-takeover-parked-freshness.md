@@ -20,19 +20,44 @@
 
 ### PLAN
 
+#5442 (from the security review of #5437): `-TakeOver -Parked` trusted `awaiting-review-dev` alone, so a builder
+who parked, then resumed and pushed with the label still on, could have the branch taken over. Reading of
+"resumed" agreed on the issue: a commit on origin newer than the latest review-park comment.
+
+A forged `Parked by ...` comment can only make a park look fresh, i.e. return the pre-#5442 behaviour; setting the
+review label itself already needs triage access. Accepted, not built against.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `claim-issue-lib.ps1` (both mirrors): `Get-LatestParkCommentTime`, `Get-ParkFreshnessVerdict` (`fresh` /
+      `resumed` / `unknown`, 120 s clock-skew grace), `ConvertTo-UtcInstant`, `Format-AgeText`.
+- [x] `claim-issue.ps1` (both mirrors): on the held co-owner take and `take-untagged-parked`, fetch the branch and
+      read its head's committer time; `resumed` refuses before any marker is removed (and under `-DryRun`), `fresh`
+      prints both ages on the `[take-over]` line, `unknown` proceeds as before with a line naming why.
+- [x] `.PARAMETER Parked` help, and the `claim-issue` and `github-issues-sweep-reviews` skill pages, say so.
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: verdict cases (fresh, resumed, exactly at and just past the grace, custom grace,
+      each input missing or unparseable, string vs DateTime) and the park-comment picker; 894 passed, 0 failed
+      locally. The `-TakeOver` block itself was not run against a live issue.
+
 ### DEPLOY: fix/5442-takeover-parked-freshness
 
-**Score:**
+`claim-issue -Tag -TakeOver -Parked` (the step `github-issues-sweep-reviews` runs) no longer trusts a review label
+alone: where the branch on origin carries a commit newer than the latest review-park comment, the builder came back
+after parking, and the take-over is refused with both ages named
+([#5442](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5442)). Otherwise the `[take-over]` line prints the
+park's age and the last commit's; where either cannot be read, the label is trusted as before and a line says why.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A review sweep can no longer take over a colleague's branch they had quietly resumed; noticed only on the day it
+refuses.
+
+**Score:** 2
 
 #### Pull Request
 

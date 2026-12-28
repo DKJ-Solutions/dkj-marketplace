@@ -95,7 +95,10 @@ parked for review has no such session: its builder stopped and handed it to the 
 label the claim refuses as `not parked`, and the branch preconditions (exactly one branch on `origin`)
 hold as before. A branch parked from an ordinary session carries no marker at all
 ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)), and `-Parked` moves that one too
-when a co-owner wrote it and the label stands.
+when a co-owner wrote it and the label stands. **Both paths also check the park is still current**
+([#5442](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5442)): a commit on the branch on `origin`
+newer than the latest `Parked by ...: waiting on ...` comment means the builder came back, and the run
+refuses with both ages named; ask them or have them re-park.
 
 A refusal holds the issue out. When the work was a co-owner's, the approval comment in
 step 3 says so: *"Approved (<owner>, <date>) ... Shipping <branch>, built by <co-owner>."*

@@ -126,7 +126,9 @@ parameters is the [`github-issues-sweep`](../github-issues-sweep/SKILL.md) skill
   prints what it would do. Not `-TakeOver`, which moves this account's own tag claim between machines.
 - **`-Parked`** (with `-TakeOver`) -- also move a **co-owner's** claim, and only when the issue carries
   `awaiting-review-dev` (#3846). That label says the builder parked the branch for the owner's look, so
-  nobody is still working on it, which is the case the colleague refusal guards (#2207).
+  nobody is still working on it, which is the case the colleague refusal guards (#2207). The park is also
+  checked for freshness ([#5442](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5442)): a branch commit
+  newer than the latest park comment (120 s grace) refuses, and the `[take-over]` line prints both ages.
   `github-issues-sweep-reviews` passes it, because typing that command is an owner's word. Without the label it
   refuses as `not parked`, and the one-branch precondition still holds. **It also moves an UNTAGGED branch a
   co-owner wrote** ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)), which is what

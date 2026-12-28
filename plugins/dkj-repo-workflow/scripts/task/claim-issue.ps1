@@ -144,6 +144,10 @@
     mid-flight on it -- the case the colleague refusal exists for (#2207). github-issues-sweep-reviews passes
     it, because typing that command is an owner's word, and the repo's own facts may name several
     owners. Without the label it refuses as 'not parked'; the branch preconditions still apply.
+    The label can be stale, so the park is also checked for freshness (issue #5442), on the held path and the
+    untagged one alike: a commit on the branch on origin newer than the latest "Parked by ...: waiting on ..."
+    comment (plus 120 seconds of clock skew) means the builder came back, and the run refuses. Both ages print
+    either way; where either time cannot be read the label is trusted as before, with a line saying so.
 
 .PARAMETER Park
     With -Tag and -Reason: PARK the issue rather than build it (issue #3907). The run claims it exactly as
@@ -1654,6 +1658,48 @@ if ($Tag) {
             }
         }
 
+        # IS THE REVIEW PARK STILL CURRENT (#5442). The label alone cannot say whether the builder came back:
+        # a commit on the branch newer than the latest park comment (plus a clock-skew grace) means they did.
+        # Read only for the two -Parked paths, once the verdict names the branch; the comments are already in
+        # $facts, so the only extra reads are the branch's fetch and its head's committer date.
+        function Get-TakeOverParkFreshness {
+            param([string]$Branch)
+            $parkedAt = Get-LatestParkCommentTime -Comments @($facts.comments)
+            $commitAt = $null
+            $why = ''
+            if ($null -eq $parkedAt) { $why = 'no park comment ("Parked by ...: waiting on ...") is on the issue' }
+            $fetch = Invoke-RecordedRemoteFetch -RepoRoot $repoRoot -Remote 'origin' -Refspec "+refs/heads/${Branch}:refs/remotes/origin/$Branch" `
+                                                -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
+            if (-not $fetch.Fresh) {
+                if (-not $why) { $why = "origin/$Branch could not be fetched" }
+            } else {
+                $ct = Invoke-NativeCapture -FilePath 'git' -Arguments @('-C', $repoRoot, 'log', '-1', '--format=%ct', "origin/$Branch") -Utf8 -DiscardStderr
+                $unix = 0L
+                if ($ct -and (Test-NativeExitMeasured -Capture $ct) -and $ct.ExitCode -eq 0 -and -not $ct.ShortRead -and
+                    [long]::TryParse((@($ct.Output) -join '').Trim(), [ref]$unix) -and $unix -gt 0) {
+                    $commitAt = [DateTimeOffset]::FromUnixTimeSeconds($unix)
+                } elseif (-not $why) { $why = "the last commit date of origin/$Branch could not be read" }
+            }
+            $fresh = Get-ParkFreshnessVerdict -ParkedAtUtc $parkedAt -LastCommitUtc $commitAt -GraceSeconds 120
+            return [pscustomobject]@{
+                Code = $fresh.Code; ParkedAt = $parkedAt; CommitAt = $commitAt; Why = $why
+                Text = "park: $(if ($null -eq $parkedAt) { 'age unread' } else { (Format-AgeText -Since $parkedAt) + ' ago' }), last commit: $(if ($null -eq $commitAt) { 'age unread' } else { (Format-AgeText -Since $commitAt) + ' ago' })"
+            }
+        }
+        function Write-ParkFreshness {
+            param($Freshness, [string]$BranchText, [int]$Issue)
+            if ($Freshness.Code -eq 'resumed') {
+                Write-Host "[REFUSED] #$Issue was parked for review $(Format-AgeText -Since $Freshness.ParkedAt) ago, but $BranchText has a commit from $(Format-AgeText -Since $Freshness.CommitAt) ago -- newer than the park -- nothing was taken over." -ForegroundColor Red
+                Write-Host '          The builder pushed after parking, so they may be mid-flight again and the review label is stale.' -ForegroundColor Red
+                Write-Host '          Ask them, or have them re-park (claim-issue.ps1 <n> -Park awaiting-review-dev -Reason ...), then run this again (#5442).' -ForegroundColor Red
+                Write-Host "          $($facts.url)" -ForegroundColor Red
+                exit 1
+            }
+            if ($Freshness.Code -eq 'unknown') {
+                Write-Host "  [park freshness unread] whether the builder pushed after the park could not be read: $(Format-ForConsole -Text $Freshness.Why). The label is trusted as before (#5442)." -ForegroundColor Yellow
+            }
+        }
+
         $takeSelfNames = @($identity.GitUserName, $identity.Account, $claimTag.Account) + $ownAccounts
         # AND THE EMAIL (#5118): one address under two display names is one committer.
         $takeSelfEmails = @(Get-GitUserEmail -RepoRoot $repoRoot)
@@ -1686,9 +1732,14 @@ if ($Tag) {
                 $branchText = Format-ForConsole -Text $take.Branch
                 $ownerTake = $take.Code -eq 'take-untagged-owner'
                 $parkedTake = $take.Code -eq 'take-untagged-parked'
+                $parkFresh = $null
+                if ($parkedTake) {
+                    $parkFresh = Get-TakeOverParkFreshness -Branch ([string]$take.Branch)
+                    Write-ParkFreshness -Freshness $parkFresh -BranchText $branchText -Issue ([int]$number)
+                }
                 if ($DryRun) {
                     $dryWord = if ($ownerTake) { " on the owner's word ($(Format-ForConsole -Text $OwnerWord.Trim()); foreign: $(Format-ForConsole -Text (@($take.Foreign) -join ', ')))" }
-                               elseif ($parkedTake) { " parked for review (built by $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')))" }
+                               elseif ($parkedTake) { " parked for review (built by $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')); $($parkFresh.Text))" }
                                else { '' }
                     Write-Host "[DRY RUN] would resume #$number on $branchText (untagged; commits by $(Format-ForConsole -Text (@($take.Authors) -join ', ')))$dryWord under $($claimTag.Tag). Nothing was written." -ForegroundColor Yellow
                     exit 0
@@ -1712,7 +1763,7 @@ if ($Tag) {
                 } elseif ($parkedTake) {
                     # #3846's reasoning without a marker (#5437): an interactive review park keeps no tag, and its
                     # builder handed the branch to the owner's look, so nobody is mid-flight on it.
-                    Write-Host "  [take-over] parked for review: $branchText carries no marker and was built by $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')); it moves for the owner's approval (#3846, #5437). Claiming under $($claimTag.Tag)." -ForegroundColor Yellow
+                    Write-Host "  [take-over] parked for review: $branchText carries no marker and was built by $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')); it moves for the owner's approval (#3846, #5437); $($parkFresh.Text) (#5442). Claiming under $($claimTag.Tag)." -ForegroundColor Yellow
                 } else {
                     Write-Host "  [take-over] $branchText carries no marker and every commit on it is yours; claiming under $($claimTag.Tag)." -ForegroundColor Yellow
                 }
@@ -1749,8 +1800,16 @@ if ($Tag) {
             }
             'take' {
                 $branchText = Format-ForConsole -Text $take.Branch
+                # A CO-OWNER'S PARKED CLAIM IS ONLY AS GOOD AS THE PARK (#5442): refused before anything is
+                # removed when the builder pushed after parking.
+                $parkFresh = $null
+                if (@($take.Colleagues).Count -gt 0) {
+                    $parkFresh = Get-TakeOverParkFreshness -Branch ([string]$take.Branch)
+                    Write-ParkFreshness -Freshness $parkFresh -BranchText $branchText -Issue ([int]$number)
+                }
                 if ($DryRun) {
-                    Write-Host "[DRY RUN] would take #$number over from $holderText to $($claimTag.Tag), resuming $branchText. Nothing was written." -ForegroundColor Yellow
+                    $dryFresh = if ($parkFresh) { " ($($parkFresh.Text))" } else { '' }
+                    Write-Host "[DRY RUN] would take #$number over from $holderText to $($claimTag.Tag), resuming $branchText$dryFresh. Nothing was written." -ForegroundColor Yellow
                     exit 0
                 }
                 $failedTake = Remove-ClaimMarkerComments -Records @($take.Rivals)
@@ -1761,7 +1820,7 @@ if ($Tag) {
                     exit 1
                 }
                 if (@($take.Colleagues).Count -gt 0) {
-                    Write-Host "  [take-over] parked for review: the claim of $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')) moves for the owner's approval (#3846)." -ForegroundColor Yellow
+                    Write-Host "  [take-over] parked for review: the claim of $(Format-ForConsole -Text (@($take.Colleagues) -join ', ')) moves for the owner's approval (#3846); $($parkFresh.Text) (#5442)." -ForegroundColor Yellow
                 }
                 Write-Host "  [take-over] removed the marker(s) of $holderText; claiming under $($claimTag.Tag)." -ForegroundColor Yellow
                 $takeOverFrom = @($take.Holders)
