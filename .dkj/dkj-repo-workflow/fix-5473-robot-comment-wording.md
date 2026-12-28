@@ -56,5 +56,5 @@ every other automated comment. Whoever runs a robot machine refreshes the placed
 
 #### Pull Request
 
-fix: the robot's Asana comments read 'Robot has started' and 'Robot has stopped unexpectedly' with a short reason
+the robot's Asana comments read 'Robot has started' and 'Robot has stopped unexpectedly' with a short reason
 
