@@ -409,7 +409,12 @@ one.
      this page describes -- a pair per market, carried as one link.
   2. **A comment goes on the GitHub issue**: how to see the change -- the steps, the device, the
      viewport, the condition it depends on -- and every URL a reviewer needs. Where a handover page
-     was published, the comment links it and does not restate its cards.
+     was published, the comment links it and does not restate its cards. **The issue is parked for
+     the look in the same move**, with `awaiting-review-dev` for the owner's or `awaiting-review-client`
+     for the client's ([#5437](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5437)):
+     `claim-issue <n> -Park awaiting-review-dev -Reason "<what to look at> -- <the URL>"`, which adds the
+     label and posts the one-line pointer on the claim this session already holds. Without the label
+     the tracker reads a finished branch with a preview as one still being built.
   3. **A person confirms they have looked.** Only then does the step become `- [x]`.
 
 ### Why the ticket and not only the terminal
