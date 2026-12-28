@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Issue #5421: `SYNC-LOG-portable.md` said a Git-connected store's back-flow PR owes a sync-log entry, while
+`sync-main`'s page says none is written in that mode, and the connected store froze its log at its cutover. The page
+follows the skill and the practice; no script enforces an entry, so the repair is the page alone.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] The connected-mode section: no sync-log entry is owed, the bot commits and the back-flow PR are the record, and the log is frozen as history at the cutover, with a dated line at its top.
+- [x] A rejected write-back's manual reconciliation is recorded in its own commit and PR, no longer "the way you would record a sync".
 
 ### TEST
 
+- [x] A search of the plugins finds no other statement that the connected mode owes a sync-log entry; the one link into the section (`WORKFLOW-portable.md`) still resolves, its heading unchanged.
+- [x] No script reads a sync-log entry in this mode: `Get-ShopifySyncLogPath` is read only by `sync-main.ps1` and `adopt-shopify-floor.ps1`.
+
 ### DEPLOY: docs/5421-connected-mode-no-sync-log
 
-**Score:**
+The sync-log page no longer asks a Git-connected store for a sync-log entry that nothing writes. In that mode the
+Shopify bot's commits on the deploy branch and the back-flow PR are the record, and the store keeps its
+`SYNC-LOG.md` as history from the cutover, with a line at its top saying from which date.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store moving to the connected mode is no longer told to keep a log that stops being filled.
+
+**Score:** 2
 
 #### Pull Request
 
