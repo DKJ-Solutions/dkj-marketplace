@@ -22,7 +22,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scrip
 
 1. Resolves the issue (a bare number, `#412`, or its URL) and the repo.
 2. **The date** -- the next release day, strictly after today. BWJ cuts on a Monday, which is the
-   default; `-ReleaseDay` is there for a repo on another cadence. **Where the change is already live**
+   default; `-ReleaseDay` is there for a repo on another cadence. **A repo that declares
+   `Get-ShopifyRepoHasNoStore` has no release day**, so its block says the change goes along with the
+   next release and that no day is planned, unless you pass `-ReleaseDay` or `-From`
+   ([#5472](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5472)). **Where the change is already live**
    -- an issue closing after its release, the normal case for one parked `awaiting-release`, or work
    pushed live on its own -- pass `-LiveSince <date>`: the block then says *live since* that day and
    drops the sentences that only hold before a release
@@ -382,7 +385,7 @@ command encodes as ASCII, which is why `-Post` sends the body through a UTF-8 fi
 | `-Path <p[]>` | the storefront pages the change touched; each becomes one live URL per market. Pages separate on `,`; where a page's handle differs per market, write it `/default\|NL=/nl-handle\|DE=/de-handle` (the backslash before each `\|` only escapes it for this Markdown table -- type a plain `\|` on the command line, and quote the argument). Unknown or repeated labels, two defaults, and a page that leaves a market unnamed with no default are refused ([#2627](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2627)) |
 | `-Repo <owner/repo>` | when `GITHUB_REPOSITORY` and `gh repo view` cannot answer |
 | `-Version <X.Y.Z>` | the version to name in the block. Omitted, the block names the release day alone; pass it once the number can no longer change (the cut is prepared, or a major is decided) |
-| `-ReleaseDay <day>` | the weekday releases are cut on. `Monday` |
+| `-ReleaseDay <day>` | the weekday releases are cut on. `Monday`; in a repo without a store no day is named unless this or `-From` is passed (#5472) |
 | `-From <date>` | the day the next release day is counted from. Today |
 | `-LiveSince <date>` | the day the change went live, for a block written after it did (#2943). Refused when it is after today, or beside `-From` / `-ReleaseDay` |
 | `-Hotfix` | the go-live form for a change through the hotfix lane: it goes live once approved, not with a release, and carries no release marker (#4017). Refuses `-LiveSince`, `-From`, `-ReleaseDay`, `-Version` and the other forms |

@@ -337,6 +337,8 @@ function Get-GoLiveBlockText {
             ResultLink   = 'You can view the result here: {0}'
             ReleaseDay   = 'It is planned to go live with the release of {0}.'
             ReleaseVer   = 'It is planned to go live with the release of {0}, as version v{1}.'
+            NoReleaseDay = 'It goes along with the next release. No day is planned for that yet.'
+            NoReleaseDayVer = 'It goes along with the next release, version v{0}. No day is planned for that yet.'
             LiveNoLink   = 'Once it is live you can see it here:'
             LiveBare     = 'Once it is live you can see it here. Before then, open these in a private window: a browser that has opened the result link keeps showing the result on these pages, not what is live.'
             AskLook      = 'Look at the result yourself, at the link above. It goes live with that release either way, so this is the last moment something can still change before a customer sees it.'
@@ -380,6 +382,8 @@ function Get-GoLiveBlockText {
         ResultLink   = 'Het resultaat is hier te bekijken: {0}'
         ReleaseDay   = 'Het staat gepland voor de release van {0}.'
         ReleaseVer   = 'Het staat gepland voor de release van {0}, als versie v{1}.'
+        NoReleaseDay = 'Het gaat mee met de eerstvolgende release. Daar is nog geen dag voor gepland.'
+        NoReleaseDayVer = 'Het gaat mee met de eerstvolgende release, versie v{0}. Daar is nog geen dag voor gepland.'
         LiveNoLink   = 'Zodra het live is, zie je het hier:'
         LiveBare     = "Zodra het live is, zie je het hier. Open ze tot die tijd in een priv${e}venster: een browser die de link hierboven al heeft geopend, blijft op deze pagina's het resultaat tonen en niet wat er live staat."
         AskLook      = 'Bekijk het resultaat zelf, via de link hierboven. Het gaat hoe dan ook mee met die release, dus dit is het laatste moment waarop er nog iets aan te passen valt voordat een klant het ziet.'
@@ -672,7 +676,14 @@ function Format-GoLiveBlock {
                         has nothing truthful to put there.
           -NotIncluded  the session's prose. Omitted -> no 'deliberately not in it' section.
 
-        The 'when it goes live' section is always written: the date is always derivable.
+        The 'when it goes live' section is always written, but the date is derivable only in a repo that
+        cuts on a fixed day: -NoReleaseDay below is the other one.
+
+        -NoReleaseDay: THE REPO HAS NO RELEASE DAY TO PLAN FOR (#5472). The Monday is the BWJ stores'
+        cadence; a repo released on request has none. Measured on DKJ-Solutions/dkj-marketplace#5451: its
+        requester was promised 'de release van maandag 4 januari 2027', which nobody had planned. So the
+        section says it goes along with the next release and that no day is planned, and -GoLiveDate is not
+        read. Nothing else changes: it still waits on a release, so -ReleaseMarker stays.
 
         -Live: -GoLiveDate is the day it WENT live, not a planned one (#2943). The section then says
         'live since', the live-URL list loses its before-the-release caveat, and the ask loses its
@@ -746,7 +757,8 @@ function Format-GoLiveBlock {
         [switch]$NoStorefront,
         [switch]$Hotfix,
         [string]$LiveBy = '',
-        [switch]$NoPreview
+        [switch]$NoPreview,
+        [switch]$NoReleaseDay
     )
 
     if ($NoStorefront -and ($ResultLink -or @($LiveUrl | Where-Object { $_ }).Count -gt 0)) {
@@ -759,7 +771,10 @@ function Format-GoLiveBlock {
         throw '-Hotfix goes live on approval, outside a release: -Live (already live) and -Version (a release number) describe something else.'
     }
     if ($LiveBy -and -not $Hotfix) { throw '-LiveBy is the aim of a hotfix; it is read only beside -Hotfix.' }
-    if (-not $Hotfix -and -not $GoLiveDate.Trim()) { throw '-GoLiveDate is empty; only a -Hotfix block names no day.' }
+    if ($NoReleaseDay -and ($Live -or $Hotfix)) {
+        throw '-NoReleaseDay waits on a release no day is planned for: -Live (already live) and -Hotfix (live on approval) wait on none.'
+    }
+    if (-not $Hotfix -and -not $NoReleaseDay -and -not $GoLiveDate.Trim()) { throw '-GoLiveDate is empty; only a -Hotfix or -NoReleaseDay block names no day.' }
     $t    = Get-GoLiveBlockText -Language $Language
     $dash = [string][char]0x2014
     # Visible only after the release: a planned day, and something on the storefront to become visible.
@@ -800,8 +815,10 @@ function Format-GoLiveBlock {
     $whenParas = @(
         if ($Hotfix) { $t.HotfixWhen; if ($LiveBy.Trim()) { $t.HotfixBy -f $LiveBy.Trim() } }
         elseif ($Live) { if ($Version) { $t.LiveSinceVer -f $GoLiveDate, $Version } else { $t.LiveSince -f $GoLiveDate } }
+        elseif ($NoReleaseDay) { if ($Version) { $t.NoReleaseDayVer -f $Version } else { $t.NoReleaseDay } }
         elseif ($Version) { $t.ReleaseVer -f $GoLiveDate, $Version } else { $t.ReleaseDay -f $GoLiveDate }
-        if ($NoPreview) { $t.NoPreviewWhen }
+        # 'on that release day' needs a day to point at.
+        if ($NoPreview -and -not $NoReleaseDay) { $t.NoPreviewWhen }
     )
     $rows = @($LiveUrl | Where-Object { $_ })
     if ($rows.Count -gt 0) {

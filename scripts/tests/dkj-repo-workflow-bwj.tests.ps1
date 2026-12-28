@@ -583,6 +583,18 @@ Assert-True $hfThrew '-LiveBy is refused without -Hotfix'
 $hfThrew = $false; try { Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#1' -GoLiveDate '' | Out-Null } catch { $hfThrew = $true }
 Assert-True $hfThrew 'an empty -GoLiveDate is refused outside -Hotfix'
 
+# A REPO WITH NO RELEASE DAY IS PROMISED NONE (#5472): dkj-marketplace#5451 named a Monday nobody had planned.
+$glNrd = Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#5451' -GoLiveDate '' -NoStorefront -NoReleaseDay
+Assert-True ($glNrd.Contains("WANNEER HET LIVE KOMT`n`nHet gaat mee met de eerstvolgende release. Daar is nog geen dag voor gepland.`n`nWAT WE VAN JE VRAGEN") -and $glNrd -notmatch 'gepland voor de release') '-NoReleaseDay names the next release and no day (#5472)'
+$glNrdEn = Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#1' -GoLiveDate '' -NoReleaseDay -NoPreview -Version '1.2.3' -Language en -ReleaseMarker (Get-AsanaReleaseBlockMarker)
+Assert-True ($glNrdEn.Contains('It goes along with the next release, version v1.2.3. No day is planned for that yet.') -and $glNrdEn -notmatch 'on that release day') 'in English, with a version, and with no sentence pointing at a day'
+Assert-True ($glNrdEn.Contains((Get-AsanaReleaseBlockMarker))) 'and it still waits on a release, so the after-release marker stays'
+foreach ($nrdBad in @('Live', 'Hotfix')) {
+    $nrdArgs = @{ Marker = '<!-- m -->'; IssueRef = 'o/r#1'; GoLiveDate = ''; NoReleaseDay = $true; $nrdBad = $true }
+    $nrdMsg = ''; try { Format-GoLiveBlock @nrdArgs | Out-Null } catch { $nrdMsg = "$_" }
+    Assert-True ($nrdMsg -match '^-NoReleaseDay waits') "-NoReleaseDay refuses -$nrdBad"
+}
+
 # A CHANGE A CUSTOMER SEES BUT NOBODY CAN PREVIEW (#5451): an app or checkout extension, live only with the
 # release-day app deploy. smartwatchbanden#1972 could post no block (#5084) and the robot parked it.
 $glNp = Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#1972' -GoLiveDate 'maandag 4 januari 2027' `
@@ -819,6 +831,20 @@ try {
     Assert-True ($LASTEXITCODE -eq 1 -and $glNoPreviewLinkOut -match '-NoPreview says nothing can be looked at') '-NoPreview refuses a -Link'
     $glNoPreviewNoWhere = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -NoPreview -Post -RootOverride $glRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
     Assert-True ($LASTEXITCODE -eq 1 -and $glNoPreviewNoWhere -match '-Post -NoPreview with no \[where\] section' -and $glNoPreviewNoWhere -notmatch '-Post with no -Link') 'a posted -NoPreview block needs [where], and is never refused for its missing -Link'
+    # A REPO THAT DECLARES NO STORE GETS NO MONDAY (#5472), unless the caller names a day; a store, or a seam
+    # answering $false, keeps it.
+    $glNoStoreRoot = Join-Path $glRoot 'nostore'
+    New-Item -ItemType Directory -Force -Path (Join-Path $glNoStoreRoot 'scripts') | Out-Null
+    foreach ($nsCase in @(
+        @{ Seam = '$true';  Extra = @();                        Day = $false; T = 'a repo declaring no store names no release day' },
+        @{ Seam = '$true';  Extra = @('-ReleaseDay', 'Friday'); Day = $true;  T = 'but an explicit -ReleaseDay is named there too' },
+        @{ Seam = '$false'; Extra = @();                        Day = $true;  T = 'a no-store seam answering false keeps the planned day' }
+    )) {
+        [System.IO.File]::WriteAllText((Join-Path $glNoStoreRoot 'scripts\repo-config.ps1'), "function Get-ShopifyRepoHasNoStore { $($nsCase.Seam) }`r`n", (New-Object System.Text.UTF8Encoding $false))
+        $nsExtra = @($nsCase.Extra)
+        $nsOut = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -NoStorefrontResult @nsExtra -RootOverride $glNoStoreRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
+        Assert-True ($LASTEXITCODE -eq 0 -and ($nsOut -match 'Het staat gepland voor de release van') -eq $nsCase.Day -and ($nsOut -match 'nog geen dag voor gepland') -ne $nsCase.Day) "$($nsCase.T) (#5472)"
+    }
     $glDriverText = [System.IO.File]::ReadAllText($glDriver)
     Assert-True ($glDriverText -match '\$needsPreviewLink = \$PostArg -and -not \$ForceArg -and -not \$LinkArg -and -not \$NoStorefrontArg -and') 'the refusal spares -Force and -NoStorefrontResult'
     Assert-True ($glDriverText -match '\$null -eq \$LiveSinceArg -and -not \$ResearchArg -and -not \$MeasureArg -and -not \$ByHandArg -and -not \$AlreadyFixedArg') 'and an already-live block and the forms with nothing to preview'
