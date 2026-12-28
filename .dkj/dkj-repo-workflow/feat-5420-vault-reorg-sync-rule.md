@@ -20,21 +20,42 @@
 
 ### PLAN
 
+Inbound #5420: a consumer measured Obsidian Sync restoring the old paths after a folder reorganisation
+(15 stale copies), and a session-start check reading a vault Sync was still pulling (about 1,900 files,
+about 7,200 nine minutes later). The working rule goes where it is read: the move steps in `vault-move`,
+and the read-after-start rule in Ian's hard rules, pointing to the skill.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `vault-move/SKILL.md`: a section *Under Obsidian Sync, a move waits for every device*, with the two
+  steps before a rename or folder move and the measured stale copies.
+- [x] Ian's manual (`specialist-04-03-manual.md`), hard rules: a vault under Obsidian Sync is read only
+  once Sync has finished (the creation-time trap and the measured file counts), linking to `vault-move`
+  for the move steps.
 
 ### TEST
 
+- [x] Doc-only change; no script or suite touched. The relative link `../skills/vault-move/SKILL.md`
+  matches the existing links in the same manual. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/5420-vault-reorg-sync-rule
 
-**Score:**
+Ian's manual and the `vault-move` skill now say how to reorganise a vault kept in step by Obsidian Sync
+without Sync bringing the old paths back.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+If you sync your vault with Obsidian Sync, a folder move now waits until Sync has finished on every
+device, and runs while Obsidian is open. Otherwise a device that still has the old layout writes it
+back as stale copies. After a device has been away, the session also waits for Sync to finish before
+it reads the vault. A note that has just arrived keeps its old creation time, so a "created today"
+check finds nothing.
+
+**Score:** 2
 
 #### Pull Request
 
-A vault reorganisation waits for Sync on every device
+lifehub: a vault reorganisation waits for Obsidian Sync on every device
 

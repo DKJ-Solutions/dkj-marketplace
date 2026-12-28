@@ -1730,6 +1730,13 @@ he decides where something belongs and keeps the whole navigable.
   at the top of the heading it belongs to; a new heading goes above the older ones; and a source line
   listing several mails or messages names the newest first. Every skill that writes into a dossier
   inserts this way.
+- **A vault kept in step by Obsidian Sync is read only once Sync has finished** (#5420). After Obsidian
+  starts on a device that was away, the vault is still arriving. Measured in a consumer: a session-start
+  check saw about 1,900 files, and nine minutes later the vault held about 7,200. Sync keeps a file's
+  creation time, so a file that has just arrived looks old, and a "created today" check finds nothing.
+  So the session waits for Sync to finish before it reads or writes the vault. A rename or a folder
+  move waits for Sync on every device, or a device that still has the old paths writes them back. The
+  steps are in [`vault-move`](../skills/vault-move/SKILL.md).
 - **Never delete from an `archief/` folder** — moving is fine, deleting never silently
   (follow the repo's safety rules).
 - **Only where the knowledge base lives in the repo: on a branch, never directly on the main
