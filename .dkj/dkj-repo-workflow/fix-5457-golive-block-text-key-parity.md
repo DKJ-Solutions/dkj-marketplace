@@ -20,21 +20,32 @@
 
 ### PLAN
 
+`Get-GoLiveBlockText` returns an `nl` and an `en` table that must carry the same keys, and no test held them
+to that (#5457). One assert closes the gap; the tables themselves are in sync, so no script changes.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: one assert comparing the sorted key sets of the two tables
 
 ### TEST
 
+- [x] The comparison run on its own: 40 keys in each table, equal; with one key removed from `en` it is unequal, so the assert can fail
+
 ### DEPLOY: fix/5457-golive-block-text-key-parity
 
-**Score:**
+The suite now fails when a text of the go-live block exists in only one of its two languages. Before, a key
+added to the Dutch table and forgotten in the English one (or the other way round) would have rendered as an
+empty paragraph on a colleague's Asana card, with nothing red. The two tables are in sync today, so this
+prevents a failure that has not happened yet.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
 golive-block-rules: a test holds the nl and en block-text tables to the same keys
-

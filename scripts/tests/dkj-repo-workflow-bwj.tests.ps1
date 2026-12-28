@@ -430,6 +430,10 @@ $goLivePasted = ($goLiveBlock -split '(?m)^---$')[1]
 # ONE SET OF WORDS FOR THE BLOCK'S OPENING (#2513, #2700): the header line is Get-GoLiveBlockText's,
 # and it is the automation's own line, English on every board.
 $glTextNl = Get-GoLiveBlockText -Language nl
+# THE TWO LANGUAGES CARRY THE SAME KEYS (#5457): a key in one table alone renders as an empty paragraph
+# in the other language, and nothing fails.
+$glTextEn = Get-GoLiveBlockText -Language en
+Assert-Equal (@($glTextNl.Keys | Sort-Object) -join ',') (@($glTextEn.Keys | Sort-Object) -join ',') 'the nl and en block texts carry the same keys (#5457)'
 Assert-True ($goLivePasted.TrimStart().StartsWith(($glTextNl.Header -f '500'))) 'the block opens with the header line'
 Assert-True ($goLivePasted.TrimStart().StartsWith($hdr)) 'the block opens with the automation''s own header (#2700)'
 $glPastedLines = @($goLivePasted.Trim() -split "`n")
