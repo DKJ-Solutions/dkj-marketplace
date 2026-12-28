@@ -35,6 +35,7 @@ the reference stays plain text, now in parentheses.
 
 - [x] `dkj-repo-workflow-bwj.tests.ps1` asserts moved to the new form, plus: the created comment carries the parentheses, and a created comment in the bare-ref form posted before this change is still found, so no task gets a second one -- 1389 asserts green
 - [x] `guard-stale-paste-block` and `no-resolves-hold` suites green
+- [x] After merging `main`: the code page 850 assert that #5460 added there moved to the new form too (it was the red `suites (1)`), and the usage example in `asana-comment-text.ps1` -- 1399 asserts green
 
 ### DEPLOY: feat/asana-github-ref-parenthesized-link
 

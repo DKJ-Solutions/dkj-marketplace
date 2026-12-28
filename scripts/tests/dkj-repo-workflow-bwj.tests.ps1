@@ -1668,7 +1668,7 @@ if ($env:OS -eq 'Windows_NT') {
     $cpMem = New-Object System.IO.MemoryStream
     $cpProc.StandardOutput.BaseStream.CopyTo($cpMem); $cpProc.WaitForExit()
     $cpText = [System.Text.Encoding]::UTF8.GetString($cpMem.ToArray()) -replace "`r", ''
-    Assert-Equal "850`n<body>$ahBase`n`nGitHub issue o/r#1 is <strong>created:</strong> this Asana task is now in progress.</body>`n" $cpText 'asana-comment-text writes the header as UTF-8 bytes on a code page 850 console (#5460)'
+    Assert-Equal "850`n<body>$ahBase`n`nGitHub issue (o/r#1) is <strong>created:</strong> this Asana task is now in progress.</body>`n" $cpText 'asana-comment-text writes the header as UTF-8 bytes on a code page 850 console (#5460)'
 }
 
 # WHEN IT POSTS: a close as completed (or with no reason) on an issue linking exactly one task.
