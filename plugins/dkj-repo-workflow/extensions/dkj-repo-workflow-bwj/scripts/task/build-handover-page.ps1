@@ -16,8 +16,10 @@
     -Name again replaces the page, so the link the reviewer already holds shows the new version.
 
     THE TERMINAL GETS THE LINK, NEVER THE URLS. The cards' URLs are on the page; this prints one line, the page's
-    address, read from this checkout's Admin state file, as a markdown link (Format-HandoverLink) because a bare URL
-    relayed verbatim could not be clicked (#3954). Where Admin is not running it names the path to open once it is.
+    address, as a markdown link (Format-HandoverLink) because a bare URL relayed verbatim could not be clicked (#3954).
+    The address comes from this checkout's Admin state file, and is believed only where the port it names answers
+    /whoami with this checkout's root hash (Get-GeneralPagesUrl): a stale file once sent the owner to another store's
+    Admin (#5471). Where this checkout's Admin is not running it prints the line that starts it instead of a link.
 
       -ThemeId <id>            the preview theme (required), as push-preview printed it.
       -Path <path,...>         the changed page(s), as Get-MarketUrls takes them (default '/').
@@ -79,7 +81,7 @@ $repoRoot = Resolve-BwjRepoRoot -Override $RootArg
 try { $dkjPolicy = Resolve-DkjPolicyRoot -From $PSScriptRoot } catch { Stop-Handover $_.Exception.Message }
 . (Join-Path $PSScriptRoot '..\lib\market-urls.ps1')
 . (Join-Path $dkjPolicy 'apps\admin\lib\handover-page-lib.ps1')
-. (Join-Path $dkjPolicy 'apps\admin\lib\dev-preview-rules.ps1')
+. (Join-Path $dkjPolicy 'apps\admin\lib\general-pages-state.ps1')
 
 # The repo's seams (Get-StorefrontMarkets, Get-ShopifyLiveThemeId), at script scope so the market lookups see them --
 # the reason build-golive-block.ps1 gives for loading them the same way (#2339).
@@ -134,14 +136,18 @@ $model = [pscustomobject]@{
 try { $file = Save-HandoverModel -Dir (Get-HandoverDir -RepoRoot $repoRoot) -Model $model } catch { Stop-Handover ([string]$_.Exception.Message) }
 
 $route = '/dev/handover/' + $Name
-$state = @{ Pages = '' }
-$statePath = Get-RepoAdminStatePath -Root $repoRoot
-if (Test-Path -LiteralPath $statePath -PathType Leaf) { $state = ConvertFrom-RepoAdminState -Text ([System.IO.File]::ReadAllText($statePath, $utf8)) -Root $repoRoot }
+# The state file only names a port, and it outlives the server it was written for: with Admin off by default
+# (December 24, 2026) it is usually stale, and the port may since serve another checkout's Admin, whose page for an
+# unknown handover answered 200 (#5471). So the link is printed only where that port's /whoami is THIS checkout's
+# root hash (Get-GeneralPagesUrl); the page it then opens reads the handover folder this run has just written.
+$pages = Get-GeneralPagesUrl -Root $repoRoot -TimeoutMs 1500
 Write-Host "[OK] the handover is built: $(@($model.cards).Count) market card(s), each with a QR code to its preview."
-if ($state.Pages) {
+if ($pages) {
     Write-Host 'The handover, the one link to report -- relay this line as it stands, a markdown link, so it can be clicked (#3954):'
-    Write-Host (Format-HandoverLink -Name $Name -Url ($state.Pages + $route))
+    Write-Host (Format-HandoverLink -Name $Name -Url ($pages + $route))
 } else {
-    Write-Host "Admin is not running for this checkout, so there is no address yet. Once it is (the next session start starts it), the page is at $route on Admin."
+    $hook = Join-Path $dkjPolicy 'hooks\dev-preview-sessionstart.ps1'
+    Write-Host 'Admin is not running for this checkout (it is off by default since December 24, 2026), so there is no link to report yet. Start it with the line below, then run this builder again with the same arguments: it prints the link once this checkout''s Admin answers.'
+    Write-Host ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + $hook + '" -RepoRootOverride "' + $repoRoot + '"')
 }
 exit 0
