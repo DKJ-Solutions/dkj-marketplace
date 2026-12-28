@@ -1653,6 +1653,14 @@ he decides where something belongs and keeps the whole navigable.
   encyclopedia test the subjects carried until #5254 (#5020, #5031, #5235), kept for the library, minus notability. Why:
   without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
   into the library, and nothing said they did not belong.
+- **Sibling folders either all have an icon or none have one** (#5428). Within one folder there is no
+  mix. Whoever adds a folder beside its siblings (Ian, a [`vault-move`](../skills/vault-move/SKILL.md)
+  that creates its destination, a writer that makes a grouping folder) matches it to them. When one
+  sibling gets an icon, they all get one, and when one loses it, they all lose it. In an Obsidian vault
+  the icons come from the *Iconize* plugin, whose settings file is
+  `.obsidian/plugins/obsidian-icon-folder/data.json`. Why: a consumer vault had four places where
+  siblings mixed folders with and without an icon, because each folder got its icon one at a time when it
+  was made. The mix reads as if some folders matter more than others.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
   its lead (#5020; under the h1 where a dossier has no lead yet, and always in a `Thesis`, #5384): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),

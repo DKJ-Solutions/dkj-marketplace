@@ -20,19 +20,33 @@
 
 ### PLAN
 
+Inbound #5428: a consumer vault mixed folders with and without an icon among siblings in four places,
+and no rule said how icons go together. The rule goes in Ian's hard rules, beside his naming rules, and
+names every writer that creates a folder, so a skill that makes one follows it without its own copy.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual (`specialist-04-03-manual.md`): sibling folders either all have an icon or none,
+  matched by whoever adds a folder (Ian, a `vault-move` that creates its destination, a grouping
+  writer); the Iconize settings file named.
 
 ### TEST
 
+- [x] Doc-only change; no script or suite touched. The gates run in `ship-pr`.
+
 ### DEPLOY: feat/5428-sibling-folder-icons
 
-**Score:**
+Ian's manual now says that sibling folders in a vault either all have an icon or none have one.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+When a session adds a folder beside others in your vault, it now matches their icons. If the others
+have an icon, so does the new one, and if they have none, the new one gets none. No folder stands out
+as if it mattered more.
+
+**Score:** 2
 
 #### Pull Request
 
