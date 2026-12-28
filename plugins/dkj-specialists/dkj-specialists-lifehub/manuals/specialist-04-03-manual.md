@@ -271,7 +271,10 @@ he decides where something belongs and keeps the whole navigable.
     `.base` for the whole tree** (a folder holding notes cannot also hold its own `.base`), which the
     folder notes embed. **An endpoint folder shows its notes as a view and is collapsed in the
     explorer** (#4953). An endpoint is a folder with no subfolders, so it asks no decision question:
-    notes land there directly. **Its folder note shows, right under its h1, the view of the shared `.base`
+    notes land there directly. **A folder split only into year folders is an endpoint too** (#5465): a log
+    or a changelog with `2025/` and `2026/` under it collapses together with its year folders, because
+    its folder note shows all years in one table and the explorer has nothing to add. One subfolder that
+    is no year makes it an ordinary folder again. **An endpoint's folder note shows, right under its h1, the view of the shared `.base`
     named after the folder** (`![[<root>/<root>.base#<folder>]]`), never a `##` heading per note, and
     **nothing stands between the h1 and that table** (#5217): no decision-question heading (#5215, which
     on an endpoint could only say "None."), no introduction. The owner opens an endpoint to read its
@@ -281,7 +284,7 @@ he decides where something belongs and keeps the whole navigable.
     between. **A decision question compares boundaries that can be vague** (#5274): it belongs only
     where a note could plausibly fit more than one answer, so the choice takes weighing and is often
     subjective. **Where a fixed fact already settles the subfolder** (the year of an event, the tempo in
-    a playlist's name), the folder note carries **no decision question and no shared-test embed**: one
+    a playlist's name), and the folder is no endpoint, the folder note carries **no decision question and no shared-test embed**: one
     `##` heading per subfolder, linking to it, with that subfolder's one-line description below. "In
     which year did it happen?" with the answers "2025 -> 2025" tells the reader nothing, and makes the
     folder note something to maintain every new year without helping anyone place a note. Ian places
@@ -289,7 +292,8 @@ he decides where something belongs and keeps the whole navigable.
     is how `vault-check` detects one. One CSS snippet
     lists the endpoint paths and hides their children in the file explorer
     (`:is(.nav-folder-title, .tree-item-self):is([data-path="<root>/<path>"], …) + :is(.nav-folder-children, .tree-item-children) { display: none; }`),
-    and **a new endpoint folder is added to that snippet in the same turn as its view**. The hub's
+    and **a new endpoint folder is added to that snippet in the same turn as its view** (for a year split
+    the folder itself; the line hides its year folders with it, so a new year needs none). The hub's
     settings name that snippet as **`endpoint snippet`** (a vault-relative path), and
     [`vault-check`](../skills/vault-check/SKILL.md) reports an endpoint without its view, one missing
     from the snippet, and a snippet line that is no endpoint any more (#4955). Only the screen

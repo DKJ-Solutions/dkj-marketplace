@@ -68,7 +68,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/skill
 - With `-FlatRoot`, the endpoint folders of *A hub may declare the flat, question-driven shape* in Ian's
   manual (#4953, #4955). An **endpoint** is a folder under the flat root with no subfolder of its own:
   it has no answers, so it asks no decision question, and its folder note carries no heading for one
-  (#5215). Dot-folders are not read.
+  (#5215). A folder whose **only subfolders are year folders** (`2026`) is an endpoint too (#5465): its
+  own folder note shows all years, so the folders below it owe no view and no snippet line, and a
+  snippet line that names one is not stale. Dot-folders are not read.
   - `endpoint-view: <folder>`: its folder note (`<folder>/<folder>.md`) is missing, or embeds no view
     named after the folder from a `.base` file (`![[<root>/<root>.base#<folder>]]`, outside fenced code).
   - `endpoint-snippet-missing: <folder>` (with `-EndpointSnippet`): an endpoint the snippet does not
