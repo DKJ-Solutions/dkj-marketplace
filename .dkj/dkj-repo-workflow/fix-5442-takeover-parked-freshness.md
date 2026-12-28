@@ -41,6 +41,8 @@ review label itself already needs triage access. Accepted, not built against.
 - [x] `claim-issue.tests.ps1`: verdict cases (fresh, resumed, exactly at and just past the grace, custom grace,
       each input missing or unparseable, string vs DateTime) and the park-comment picker; 894 passed, 0 failed
       locally. The `-TakeOver` block itself was not run against a live issue.
+- [x] `native-capture.tests.ps1`: the gate's audit counted the new `-Utf8` commit-time read as a bounded site; audited
+      and the pinned total moved 159 -> 160 with its line (an unread capture reads as `unknown`, never a verdict).
 
 ### DEPLOY: fix/5442-takeover-parked-freshness
 
