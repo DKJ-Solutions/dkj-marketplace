@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5404-toc-above-lead · 20261228-093028Z
+
+In a life hub, a note's table of contents now stands directly under its title, and the short lead paragraph
+follows it. Ian writes new and edited notes in that order, and `obsidian-mine-audit` no longer reports a
+chapter in that order as having no lead. A note without a table of contents keeps its lead directly under
+the title.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A chapter that still has its lead above the table of contents is now reported by `obsidian-mine-audit`
+(*has text between the h1 and the 'Contents' callout*). Move the callout up to fix it; existing notes move
+along when they are next edited.
+
+**Score:** 2
+
+#### Pull Request
+
+Table of contents directly under the h1, above the lead
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5416](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5416)
+
+---
 
 ### DEPLOY: feat/5407-invitation-decide-card · 20261228-091948Z
 
