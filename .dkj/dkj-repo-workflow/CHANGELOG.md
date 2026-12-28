@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**26 / 30 minor entries** <!-- pending-tally -->
+**27 / 31 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5442-takeover-parked-freshness · 20261228-154126Z
+
+`claim-issue -Tag -TakeOver -Parked` (the step `github-issues-sweep-reviews` runs) no longer trusts a review label
+alone: where the branch on origin carries a commit newer than the latest review-park comment, the builder came back
+after parking, and the take-over is refused with both ages named
+([#5442](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5442)). Otherwise the `[take-over]` line prints the
+park's age and the last commit's; where either cannot be read, the label is trusted as before and a line says why.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A review sweep can no longer take over a colleague's branch they had quietly resumed; noticed only on the day it
+refuses.
+
+**Score:** 2
+
+#### Pull Request
+
+claim-issue -TakeOver -Parked refuses a branch pushed after its review park
+
+Plugins: dkj-repo-workflow
+
+[PR #5453](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5453)
+
+---
 
 ### DEPLOY: fix/5439-reopened-after-merge · 20261228-153714Z
 
