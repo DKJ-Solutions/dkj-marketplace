@@ -2590,7 +2590,8 @@ if ($Tag) {
 #
 # `-DiscardStderr` STAYS, so the could-not-verify line names the exit code rather than gh's own words:
 # Output is parsed as JSON here, and stderr mixed into it would break the parse to improve a message.
-$after = Invoke-NativeCapture -FilePath 'gh' -Arguments (@('issue', 'view', $number) + $repoArgs + @('--json', 'assignees')) -Utf8 -DiscardStderr `
+# The labels ride along for the review park below (#5437): a parking label added since the first read is seen.
+$after = Invoke-NativeCapture -FilePath 'gh' -Arguments (@('issue', 'view', $number) + $repoArgs + @('--json', 'assignees,labels')) -Utf8 -DiscardStderr `
                               -TimeoutSeconds $NativeCaptureNetworkTimeoutSeconds
 # A SHORT READ IS NOT gh DISAGREEING (issue #1679). $readOk asked the exit code alone, and the -Utf8 arm
 # can answer 0 with an empty or truncated capture -- in which case $landed is false and the run took the
@@ -2714,7 +2715,11 @@ if ($takeoverPrevious.Count -gt 0) {
 # A FRESH CLAIM THAT PARKS AT ONCE (#5437): the claim has landed above, so the review park runs on it now.
 if ($Park -and -not $Tag) {
     Write-Host "  claimed #$number for '$($identity.Account)'$confirmed; parking it for review." -ForegroundColor DarkGray
-    Invoke-AssigneePark -LabelsNow @(Get-IssueLabelNames -Issue $facts)
+    # THE LABELS AS THE READ-BACK SAW THEM (Victor, #5437), else the first read's: a park landed in between is refused.
+    $labelsAfter = $null
+    if ($readOk) { try { $labelsAfter = @(Get-IssueLabelNames -Issue ((@($after.Output) -join "`n") | ConvertFrom-Json)) } catch { $labelsAfter = $null } }
+    if ($null -eq $labelsAfter) { $labelsAfter = @(Get-IssueLabelNames -Issue $facts) }
+    Invoke-AssigneePark -LabelsNow $labelsAfter
 }
 $opening = Format-ClaimOpening -ForeignParked:$foreignParked -PrerequisiteFound:$prerequisiteFound -Parked:$parked
 Write-Host "[OK] #$number claimed for '$($identity.Account)'$confirmed$opening" -ForegroundColor Green

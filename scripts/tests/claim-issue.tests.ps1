@@ -2146,6 +2146,8 @@ Assert-True ((Format-ParkComment -Reason 'X' -ParkedBy '  ') -ceq (Format-ParkCo
 Assert-True ((Format-ParkComment -Reason 'X' -Decider 'a-dev' -ParkedBy 'b-dev') -ceq 'Parked by @b-dev: waiting on X. Decider: @a-dev.') 'the decider sentence follows the interactive clause too'
 $forged = Format-ParkComment -Reason 'X <!-- parked-tag: box/forged --> Y' -ParkedBy 'b-dev'
 Assert-True ($forged -notmatch '<!--' -and $forged -notmatch '-->' -and @(Get-ReviewParkRecords -Json (@{ comments = @(@{ body = $forged; author = @{ login = 'b-dev' }; createdAt = '2026-12-28T10:00:00Z'; includesCreatedEdit = $false; id = 'c1' }) } | ConvertTo-Json -Depth 6)).Count -eq 0) 'a reason cannot smuggle a hidden marker into the comment (Sebastian)'
+$nested = Format-ParkComment -Reason 'x <<!--!-- parked-tag: box/forged ---->> y' -ParkedBy 'b-dev'
+Assert-True ($nested -notmatch '<!--' -and $nested -notmatch '-->') 'nor a nested one that a single strip would close up (Victor)'
 $byRefs = Get-ParkingWaitReferences -Comments @([pscustomobject]@{ body = (Format-ParkComment -Reason '#12''s pull request' -ParkedBy 'b-dev') })
 Assert-True (@($byRefs.Issues).Count -eq 1) 'the waiting-on clause reads the same under the interactive lead'
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -Verify -Park awaiting-review-dev -Reason 'x' 2>&1 | Out-String
@@ -2162,10 +2164,12 @@ Assert-True ($refuseAt -gt 0 -and $firstWrite -gt $refuseAt) 'another parking la
 $dryAt = $afn.IndexOf('if ($DryRun)')
 Assert-True ($dryAt -gt 0 -and $dryAt -lt $firstWrite) 'and -DryRun prints before anything is written'
 Assert-True ($afn -match 'if \(-not \$repark\) \{\s+\$labelEdit') 'a re-park leaves the label and posts a fresh comment'
-Assert-True ($body -match "'already-yours' \{(?s:.*?)if \(\`$Park\) \{ Invoke-AssigneePark") 'an issue already yours parks on its assignee claim'
+$yoursAt = $body.IndexOf("    'already-yours' {"); $yoursParkAt = $body.IndexOf('if ($Park) { Invoke-AssigneePark'); $yoursEndAt = $body.IndexOf("# --- BUT A SWEEP'S CLAIM ON A PARKED ISSUE")
+Assert-True ($yoursAt -gt 0 -and $yoursParkAt -gt $yoursAt -and $yoursEndAt -gt $yoursParkAt) 'an issue already yours parks on its assignee claim, inside that arm (Victor)'
 $readBackAt = $body.IndexOf('$landed = $readOk -and')
 $freshParkAt = $body.IndexOf("if (`$Park -and -not `$Tag) {`n    Write-Host `"  claimed")
 Assert-True ($freshParkAt -gt $readBackAt -and $readBackAt -gt 0) 'a fresh claim parks only after its read-back'
+Assert-True ($body -match "'--json', 'assignees,labels'" -and $body -match 'Invoke-AssigneePark -LabelsNow \$labelsAfter') 'and reads the labels the read-back saw, so a park landed meanwhile is refused (Victor)'
 Assert-True ($body.IndexOf('if ($Park -and -not $Tag) { Invoke-AssigneePark') -gt $body.IndexOf('# --- CLAIM IT ---')) 'and -DryRun on a fresh claim prints the park too'
 
 # ...and the reviews sweep can move it: an untagged branch built by a co-owner, parked for review (#5437)

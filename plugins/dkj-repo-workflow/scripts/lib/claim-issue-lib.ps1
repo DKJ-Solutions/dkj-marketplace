@@ -3669,8 +3669,10 @@ function Format-ParkComment {
     # ONE LINE (Sebastian, #3907): a reason pasted with line breaks would post a comment of several paragraphs.
     $r = ($Reason -replace '\s+', ' ').Trim()
     # NO HIDDEN MARKER RIDES IN ON THE REASON (Sebastian, #5437): the readers of claim-tag and parked-tag markers
-    # match an HTML comment anywhere in the body, so the reason's own comment delimiters are dropped.
-    $r = ($r -replace '<!--|-->', '').Trim()
+    # match an HTML comment anywhere in the body, so the reason's own comment delimiters are dropped -- UNTIL NONE
+    # IS LEFT (Victor): one pass turns '<<!--!--' into a fresh '<!--'.
+    while ($r -match '<!--|-->') { $r = $r -replace '<!--|-->', '' }
+    $r = $r.Trim()
     $r = $r -replace '^(?i:waiting on)\s+', ''
     if ($r -notmatch '[.!?]\z') { $r += '.' }
     $by = ([string]$ParkedBy).Trim() -replace '^@', ''
