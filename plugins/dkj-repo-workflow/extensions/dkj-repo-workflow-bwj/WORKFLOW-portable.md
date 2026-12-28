@@ -989,7 +989,7 @@ cycle -- the other is the storefront-visibility step in
 
 | fact | where it comes from |
 |---|---|
-| **when it goes live** | the next release day. BWJ cuts on **Mondays**, so it is the next Monday -- strictly the next one, never today, because a Monday's release is cut before the day's work closes |
+| **when it goes live** | the next release day. BWJ cuts on **Mondays**, so it is the next Monday -- strictly the next one, never today, because a Monday's release is cut before the day's work closes. A repo that declares `Get-ShopifyRepoHasNoStore` has no such day, and its block says so instead of naming one ([#5472](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5472)) |
 | **which version** | **left out of the block unless `-Version` names it** ([#2620](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2620)). The newest `vX.Y.Z` tag bumped by what the pending changelog has earned *so far* is printed on the console for the session, but every entry still to land before release day can raise it, so it is a guess -- and the requester quotes the block back as a fact |
 | **where to look once it is live** | the **live** storefront URL per market for the pages the change touched: the same URLs a preview pair is built from, **bare**. A bare URL renders the preview in any browser that opened the result link first ([#2477](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2477)), so beside a result link the list's label says to open it in a private window before the release. It is not pinned to the live theme id the way a handover's control half is: to a colleague `?preview_theme_id=<live id>` reads as a preview link under a label saying *live* ([#2619](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2619)) |
 

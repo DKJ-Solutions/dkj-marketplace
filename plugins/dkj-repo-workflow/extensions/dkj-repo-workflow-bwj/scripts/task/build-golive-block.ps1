@@ -21,6 +21,8 @@
       the date     the next release day, strictly after today. BWJ cuts on a Monday, which is the
                    default; -ReleaseDay is there for a repo on another cadence. Where the change is
                    ALREADY live, -LiveSince names that day instead and the block says so (#2943).
+                   A repo that declares Get-ShopifyRepoHasNoStore has no such cadence, so its block
+                   names no day unless -ReleaseDay or -From is passed (#5472).
       the version  ONLY WHAT -Version SAYS (#2620). The newest vX.Y.Z tag stepped by the bump the
                    changelog's pending tally names today is printed on the console as a projection,
                    and never written into the block: every entry that lands before release day can
@@ -216,7 +218,9 @@
     pass it once the number can no longer change -- the cut is prepared, or a major has been decided.
 
 .PARAMETER ReleaseDay
-    The weekday releases are cut on. Monday, which is BWJ's cadence.
+    The weekday releases are cut on. Monday, which is BWJ's cadence. In a repo that declares
+    Get-ShopifyRepoHasNoStore there is no default: the block says it goes along with the next release and
+    that no day is planned, unless this or -From is passed (#5472).
 
 .PARAMETER From
     The day the next release day is counted from. Today, unless a test or a caller says otherwise.
@@ -346,6 +350,8 @@ $ReleaseDayArg = $ReleaseDay
 $FromArg     = $From
 $LiveSinceArg = $LiveSince
 $LiveSinceConflict = $PSBoundParameters.ContainsKey('LiveSince') -and ($PSBoundParameters.ContainsKey('From') -or $PSBoundParameters.ContainsKey('ReleaseDay'))
+# A caller who names a day has one to name, whatever the repo declares (#5472).
+$ReleaseDayGiven = $PSBoundParameters.ContainsKey('From') -or $PSBoundParameters.ContainsKey('ReleaseDay')
 $LanguageArg = $Language
 $ProseArg    = $ProseFile
 $ResearchArg = [bool]$Research
@@ -409,6 +415,11 @@ if (-not $PSBoundParameters.ContainsKey('Language') -and (Test-Path -LiteralPath
     }
     $LanguageArg = $seamLanguage
 }
+
+# A REPO WITHOUT A STORE HAS NO RELEASE MONDAY (#5472). The default day is the BWJ stores' cadence, and a repo
+# released on request -- dkj-marketplace -- promised it to a requester all the same. The seam is the one such a
+# repo already declares (shopify-floor-sessioncheck, trunk-notice-hook), so nothing new has to be answered.
+$RepoHasNoReleaseDay = (Test-Path -LiteralPath 'function:Get-ShopifyRepoHasNoStore') -and ((Get-ShopifyRepoHasNoStore) -eq $true)
 
 # --- Which issue, on which repo ---------------------------------------------------------------------
 # THE THREE SPELLINGS A PERSON ACTUALLY HAS IN HAND -- a bare number, '#123', or the URL they just
@@ -630,7 +641,7 @@ if ($ByHandArg) {
 $needsPreviewLink = $PostArg -and -not $ForceArg -and -not $LinkArg -and -not $NoStorefrontArg -and -not $NoPreviewArg -and
     $null -eq $LiveSinceArg -and -not $ResearchArg -and -not $MeasureArg -and -not $ByHandArg -and -not $AlreadyFixedArg
 if ($needsPreviewLink) {
-    Write-Host "[ERROR] -Post with no -Link: the block names a planned go-live, and its live URLs show nothing until" -ForegroundColor Red
+    Write-Host "[ERROR] -Post with no -Link: the block waits on a release, and its live URLs show nothing until" -ForegroundColor Red
     Write-Host "        then, so the requester has no page to test the change on. Pass the preview URL as -Link --" -ForegroundColor Red
     Write-Host "        the theme id this branch remembers is 'git config branch.<name>.previewTheme', on the changed -Path." -ForegroundColor Red
     Write-Host "        Nothing shows on the storefront: -NoStorefrontResult. No preview exists (an app or checkout" -ForegroundColor Red
@@ -660,11 +671,15 @@ if (-not $ResearchArg -and -not $MeasureArg -and -not $ByHandArg -and -not $Alre
     }
     $isLive     = $null -ne $LiveSinceArg
     $liveByText = ''
+    $noReleaseDay = $RepoHasNoReleaseDay -and -not $ReleaseDayGiven -and -not $isLive -and -not $HotfixArg
     if ($HotfixArg) {
         # A HOTFIX NAMES NO RELEASE DAY (#4017): it goes live on approval, so no date is derived.
         $goLiveText = ''
         if ($null -ne $LiveByArg) { $liveByText = Format-GoLiveDate -Date ([datetime]$LiveByArg).Date -Language $LanguageArg }
         Write-Host "  go live  : as a hotfix, once approved$(if ($liveByText) { " -- aim: $liveByText" }) (-Hotfix)" -ForegroundColor DarkGray
+    } elseif ($noReleaseDay) {
+        $goLiveText = ''
+        Write-Host '  go live  : with the next release, no day named -- this repo declares no store, so no release cadence (-ReleaseDay or -From names one)' -ForegroundColor DarkGray
     } else {
         $goLive     = if ($isLive) { ([datetime]$LiveSinceArg).Date } else { Get-NextReleaseDate -From $FromArg -ReleaseDay $ReleaseDayArg }
         $goLiveText = Format-GoLiveDate -Date $goLive -Language $LanguageArg
@@ -857,7 +872,7 @@ if ($ByHandArg) {
         -GoLiveDate $goLiveText -ResultLink $LinkArg -Version $resolvedVersion -LiveUrl $liveUrls `
         -Language $LanguageArg -Changed $prose.Changed -WhereToLook $prose.WhereToLook -NotIncluded $prose.NotIncluded `
         -AsanaLink $asanaLink -Live:$isLive -ReleaseMarker (Get-AsanaReleaseBlockMarker) -NoStorefront:$NoStorefrontArg `
-        -Hotfix:$HotfixArg -LiveBy $liveByText -NoPreview:$NoPreviewArg
+        -Hotfix:$HotfixArg -LiveBy $liveByText -NoPreview:$NoPreviewArg -NoReleaseDay:$noReleaseDay
 }
 
 Write-Host ""
