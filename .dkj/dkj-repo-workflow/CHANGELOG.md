@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**37 / 43 minor entries** <!-- pending-tally -->
+**38 / 44 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5473-robot-comment-wording · 20261228-213832Z
+
+The Asana robot's comments now read `Robot has started` and `Robot has stopped unexpectedly` with a one-line
+reason, the state word in bold and no machine name (#5473). A shipped run posts none of its own: the closed
+message is its ending, and the skip rule in both robot prompts counts it as the result. `-Robot finished`,
+`-Status`, `-Link` and `-Machine` of `asana-comment-text.ps1` are retired. A robot machine refreshes its placed
+task prompts with `scheduled-tasks` after the plugin update.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A colleague reads on their own card that the robot has started, or that it stopped and why, in the same form as
+every other automated comment. Whoever runs a robot machine refreshes the placed prompts once after updating.
+
+**Score:** 3
+
+#### Pull Request
+
+the robot's Asana comments read 'Robot has started' and 'Robot has stopped unexpectedly' with a short reason
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5480](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5480)
+
+---
 
 ### DEPLOY: feat/5477-ai-radar-verdict-apart · 20261228-213442Z
 
