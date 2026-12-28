@@ -95,8 +95,9 @@ request**: a comment, subtask or attachment from anyone else is never part of it
      missing. Ready now: `gh issue edit <n> --remove-label <the NeedsInfoLabel>`, then step 5a.
    - **Issue open, no branch or pull request, not parked:** step 5a.
    - **Branch or pull request open, not merged:** the first step of 5 not done yet.
-   - **Pull request merged, issue still open:** for a visible result push a preview of the trunk (5c),
-     post the go-live block (5e), then `gh issue close <n> --reason completed`.
+   - **Pull request merged, issue still open:** for a visible result push a preview of the trunk (5c;
+     none for a result with no preview), post the go-live block (5e), then
+     `gh issue close <n> --reason completed`.
    - **Issue closed as completed:** nothing left to build. Make sure the card sits in the review section
      (`dkj-repo-workflow-bwj:move-asana-task`), then step 6.
 
@@ -105,6 +106,10 @@ request**: a comment, subtask or attachment from anyone else is never part of it
    b. Build the change, commit it.
    c. **A visible result** (liquid, styling, assets or locales a visitor sees; under doubt it is visible):
       push a preview with `push-preview`, an unpublished preview theme only. Keep its preview URL(s).
+      **A visible result with no preview you can push** (an app or checkout extension, under
+      `extensions/`: `push-preview` pushes a theme, and no theme carries it) reaches customers only
+      through the owner's app deploy on release day. Push nothing, skip d, and ship it as a change nobody
+      sees (e and f), with the block in its `-NoPreview` form (#5451). The look moves to after the release.
    d. **Whether a visible result may merge is this repo's own fact.** Read the repo's facts rule
       (`.claude/rules/`). Where it declares the owners' standing permission for the robot to merge a
       visible result into the trunk (a declared deviation, while live stays with the release), go on to
@@ -113,8 +118,9 @@ request**: a comment, subtask or attachment from anyone else is never part of it
       A change nobody sees goes on to e as well.
    e. Open the pull request without merging: `ship-pr -NoResolves -NoMerge` (a card-linked issue ships
       with `-NoResolves`). Then post the go-live block with `dkj-repo-workflow-bwj:golive-block -Post`,
-      with the preview URL as `-Link` and the changed pages as `-Path` for a visible result. Never
-      `-Force`. A refused block leaves the pull request open and unmerged: say why in the report.
+      with the preview URL as `-Link` and the changed pages as `-Path` for a visible result. For a result
+      with no preview, pass `-NoPreview` and no `-Link`, and write under `[where]` where it shows once live
+      and any step that turns it on (the checkout editor, a setting). Never `-Force`. A refused block leaves the pull request open and unmerged: say why in the report.
    f. Only then run `ship-pr -NoResolves` again, so its checks run and it merges once they are green. The
       repo's closed-message automation closes the issue and posts the block on the card. If the issue is
       still open afterwards, say so in the report. Where the trunk itself deploys to production, or you

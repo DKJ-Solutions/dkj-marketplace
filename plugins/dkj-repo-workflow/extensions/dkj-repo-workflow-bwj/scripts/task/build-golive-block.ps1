@@ -125,6 +125,15 @@
     with -LiveBy as the aim where there is a deadline, asks for the look as the approval it is, and
     carries no release marker. It refuses -LiveSince, -From, -ReleaseDay and -Version, and the other forms.
 
+    AND A CHANGE A CUSTOMER SEES BUT NOBODY CAN PREVIEW KEEPS THE GO-LIVE FORM, WITHOUT A LINK: -NoPreview
+    (#5451). An app or checkout extension reaches the store only through the app deploy on release day, so
+    no theme preview carries it, and -Post refused its block for want of a -Link (#5084). Measured in
+    smartwatchbanden (#1972): the robot built and tested such a change and then parked it for an absent
+    owner. -NoPreview says there is no preview and why, carries the [where] prose (where it shows once
+    live, and any enable step), names the app deploy beside the release day, and moves the look to after
+    the release. It keeps the release marker, and refuses -Link, -LiveSince, -NoStorefrontResult, -Hotfix
+    and the other forms.
+
     A RESULT BLOCK WITHOUT -LiveSince CARRIES Get-AsanaReleaseBlockMarker (#3069): it names a planned
     release day, so its result is visible only once that release is out, and the closed line -- in the
     block and in the closed message -- says so under the intro.
@@ -152,7 +161,15 @@
     commit is not a result the requester looks at (#3236): that change takes -NoStorefrontResult.
     Omitted, the block simply does not carry that sentence; it is never replaced by a placeholder.
     -Post refuses a go-live or hotfix block without it unless -LiveSince says it is already live
-    (#5084): the requester would get only live URLs, which show nothing before the release.
+    (#5084): the requester would get only live URLs, which show nothing before the release. A change
+    nobody can preview takes -NoPreview instead (#5451).
+
+.PARAMETER NoPreview
+    The go-live form for a change a customer sees but nobody can preview before the release (#5451): an
+    app or checkout extension, live only with the release-day app deploy. No link, a fixed sentence that
+    there is no preview, the [where] prose (where it shows once live, any enable step), the app deploy
+    named under the release day, and the look asked for after the release. Keeps the release marker.
+    Refuses -Link, -LiveSince, -NoStorefrontResult, -Hotfix, -Research, -Measure, -ByHand and -AlreadyFixed.
 
 .PARAMETER NoStorefrontResult
     The go-live form for a change that shows nothing on the storefront (#3236): no link, a fixed
@@ -303,6 +320,7 @@ param(
     [switch]$NoStorefrontResult,
     [switch]$AlreadyFixed,
     [switch]$Hotfix,
+    [switch]$NoPreview,
     [Nullable[datetime]]$LiveBy,
     [string]$FixedIn,
     [Nullable[datetime]]$FixedOn,
@@ -335,6 +353,7 @@ $ByHandArg   = [bool]$ByHand
 $NoStorefrontArg = [bool]$NoStorefrontResult
 $AlreadyFixedArg = [bool]$AlreadyFixed
 $HotfixArg   = [bool]$Hotfix
+$NoPreviewArg = [bool]$NoPreview
 $LiveByArg   = $LiveBy
 # THE PARAMETERS A HOTFIX REFUSES (#4017): each plans or records a release, and a hotfix goes live on approval.
 $HotfixConflicts = @(foreach ($name in @('LiveSince', 'From', 'ReleaseDay', 'Version')) { if ($PSBoundParameters.ContainsKey($name)) { $name } })
@@ -523,6 +542,17 @@ if ($NoStorefrontArg) {
         exit 1
     }
 }
+if ($NoPreviewArg) {
+    if ($ResearchArg -or $MeasureArg -or $ByHandArg -or $AlreadyFixedArg -or $NoStorefrontArg -or $HotfixArg) {
+        Write-Host "[ERROR] -NoPreview is the go-live form for a change a customer sees but nobody can preview; -Research, -Measure, -ByHand, -AlreadyFixed, -NoStorefrontResult and -Hotfix are other forms. Pass one. Nothing written." -ForegroundColor Red
+        exit 1
+    }
+    $noPreviewArgs = @(foreach ($name in @('Link', 'LiveSince')) { if ($PSBoundParameters.ContainsKey($name)) { $name } })
+    if ($noPreviewArgs.Count -gt 0) {
+        Write-Host "[ERROR] -NoPreview says nothing can be looked at before the release, so -$($noPreviewArgs -join ', -') describes something else: a preview takes the plain form with -Link, and a change already live takes -LiveSince without -NoPreview. Nothing written." -ForegroundColor Red
+        exit 1
+    }
+}
 if ($StoryArg -and -not $ByHandArg) {
     Write-Host "[ERROR] -Story names the Asana story of a closed message posted by hand, which only -ByHand records. Nothing written." -ForegroundColor Red
     exit 1
@@ -584,16 +614,18 @@ if ($ByHandArg) {
 # A POSTED STOREFRONT BLOCK THAT IS NOT LIVE YET NEEDS -Link (#5084). Without one the requester gets the
 # live URLs, which show nothing until the release, and no preview to test in the meantime. Measured in
 # smartwatchbanden (#1860 round 2, PR #1876): the preview existed and was approved, and the closed message
-# carried no preview URL. The other forms, -NoStorefrontResult and an already-live -LiveSince have nothing
-# to preview, so they keep posting without one; a print or -OutFile run keeps the warning further down.
+# carried no preview URL. The other forms, -NoStorefrontResult, -NoPreview (#5451: an app extension no
+# preview carries) and an already-live -LiveSince have nothing to preview, so they keep posting without
+# one; a print or -OutFile run keeps the warning further down.
 # Refused here, from the arguments alone, before the issue is read. -Force is the deliberate valve.
-$needsPreviewLink = $PostArg -and -not $ForceArg -and -not $LinkArg -and -not $NoStorefrontArg -and
+$needsPreviewLink = $PostArg -and -not $ForceArg -and -not $LinkArg -and -not $NoStorefrontArg -and -not $NoPreviewArg -and
     $null -eq $LiveSinceArg -and -not $ResearchArg -and -not $MeasureArg -and -not $ByHandArg -and -not $AlreadyFixedArg
 if ($needsPreviewLink) {
     Write-Host "[ERROR] -Post with no -Link: the block names a planned go-live, and its live URLs show nothing until" -ForegroundColor Red
     Write-Host "        then, so the requester has no page to test the change on. Pass the preview URL as -Link --" -ForegroundColor Red
     Write-Host "        the theme id this branch remembers is 'git config branch.<name>.previewTheme', on the changed -Path." -ForegroundColor Red
-    Write-Host "        Nothing shows on the storefront: -NoStorefrontResult. Already live: -LiveSince. Nothing posted." -ForegroundColor Red
+    Write-Host "        Nothing shows on the storefront: -NoStorefrontResult. No preview exists (an app or checkout" -ForegroundColor Red
+    Write-Host "        extension): -NoPreview. Already live: -LiveSince. Nothing posted." -ForegroundColor Red
     exit 1
 }
 
@@ -816,7 +848,7 @@ if ($ByHandArg) {
         -GoLiveDate $goLiveText -ResultLink $LinkArg -Version $resolvedVersion -LiveUrl $liveUrls `
         -Language $LanguageArg -Changed $prose.Changed -WhereToLook $prose.WhereToLook -NotIncluded $prose.NotIncluded `
         -AsanaLink $asanaLink -Live:$isLive -ReleaseMarker (Get-AsanaReleaseBlockMarker) -NoStorefront:$NoStorefrontArg `
-        -Hotfix:$HotfixArg -LiveBy $liveByText
+        -Hotfix:$HotfixArg -LiveBy $liveByText -NoPreview:$NoPreviewArg
 }
 
 Write-Host ""
@@ -868,7 +900,7 @@ if ($resultForm -and @($prose.Changed).Count -eq 0) {
     Write-Host "[WARNING] No [changed] section in -ProseFile, so the block does not say what changed -- the" -ForegroundColor Yellow
     Write-Host "          first thing its reader looks for. That prose is the session's to write, not the script's." -ForegroundColor Yellow
 }
-if ($resultForm -and -not $LinkArg -and -not $NoStorefrontArg) {
+if ($resultForm -and -not $LinkArg -and -not $NoStorefrontArg -and -not $NoPreviewArg) {
     Write-Host "[WARNING] No -Link given, so the block names no result to look at. It writes no" -ForegroundColor Yellow
     Write-Host "          placeholder on purpose -- pass -Link once you know where the result can be seen, or" -ForegroundColor Yellow
     Write-Host "          -NoStorefrontResult where nothing shows on the storefront. Never a pull request or release URL." -ForegroundColor Yellow
@@ -877,6 +909,10 @@ if ($resultForm -and -not $LinkArg -and -not $NoStorefrontArg) {
 if ($NoStorefrontArg -and @($prose.WhereToLook).Count -eq 0) {
     Write-Host "[WARNING] No [where] section, so the block says only that nothing changes for customers. Where it" -ForegroundColor Yellow
     Write-Host "          does show -- the admin, a setting -- is the session's to write, if anywhere." -ForegroundColor Yellow
+}
+if ($NoPreviewArg -and @($prose.WhereToLook).Count -eq 0) {
+    Write-Host "[WARNING] No [where] section, so the block says there is no preview but not where to look once it is" -ForegroundColor Yellow
+    Write-Host "          live, nor any step that turns it on (the checkout editor, a setting). That is the session's to write." -ForegroundColor Yellow
 }
 
 if (-not $PostArg) {

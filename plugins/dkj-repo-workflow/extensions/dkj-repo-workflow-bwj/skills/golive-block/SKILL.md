@@ -147,6 +147,34 @@ It refuses `-Link`, `-Path`, `-Research`, `-Measure` and `-ByHand`. **And a `git
 refused in every form**, with no valve: a pull request, release or commit is what was done, and not
 every requester can open the repo.
 
+## A change a customer sees but nobody can preview -- `-NoPreview`
+
+**An app or checkout extension**: customers see it, but it reaches the store only through the app deploy
+on release day, so no theme preview carries it and there is no link to give
+([#5451](https://github.com/DKJ-Solutions/dkj-marketplace/issues/5451), measured December 28, 2026).
+`-NoStorefrontResult` would tell the requester that nothing changes for customers, which is false, and the
+plain go-live form's `-Post` refuses without a `-Link` (#5084). Measured on smartwatchbanden#1972: the
+robot built and tested a checkout extension, could post no block, and parked the branch for an owner who
+was away.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/task/build-golive-block.ps1" -Issue 1972 -NoPreview -ProseFile prose.txt -Post
+```
+
+It is the go-live form, so `[changed]`, `[where]` and `[not-included]`, `-Path` and `-Version` work as
+usual. Three things differ:
+
+- **Where to look opens with a fixed sentence** that there is no preview, because the change is part of
+  the store's app and reaches the store only with the release. Your `[where]` prose follows: where it
+  shows once live, and **any step that turns it on** (the checkout editor, a setting). Without `[where]`
+  the run warns.
+- **When it goes live adds that it goes with the app deploy** on that release day.
+- **The ask moves the look to after the release**: there is nothing to look at before it, so the
+  requester looks once it is live, where `[where]` says.
+
+It keeps the after-release marker, because it does become visible with the release. It refuses `-Link`,
+`-LiveSince`, `-NoStorefrontResult`, `-Hotfix`, `-Research`, `-Measure`, `-ByHand` and `-AlreadyFixed`.
+
 ## A closed message posted by hand -- `-ByHand`
 
 **Sometimes the requester approves a hand-written closed message**, in a form the automation does not
@@ -212,6 +240,7 @@ without reopening. Either way the answer goes to the requester by the terminal r
 |---|---|---|
 | Yes, and it can be seen | completed, go-live block (`-LiveSince` once live) | *"It can be reopened anytime ..."* once live, nothing before the release (#3328), then the go-live headings |
 | Yes, but nothing shows on the storefront | completed, go-live block with `-NoStorefrontResult` | *"It can be reopened anytime ..."*, then the go-live headings, where-to-look saying nothing changes for customers |
+| Yes, customers see it, but nobody can preview it (an app or checkout extension) | completed, go-live block with `-NoPreview` | nothing before the release, then the go-live headings, where-to-look saying there is no preview |
 | No, but we learned something useful | completed, `-Research` | *"Nothing has changed. Read the outcome below."*, then OUTCOME |
 | No, because an earlier release had already fixed it (verified) | completed, `-AlreadyFixed` | *"Nothing was changed for this ticket: it was already fixed by an earlier release. Check below that it holds for you."*, then when it was fixed and where to look |
 | Yes, but the result is a number the requester measures again | completed, `-Measure` | *"Nothing changes visibly on the storefront. You can take a new measurement yourself, as described below."*, then how to measure and the targets |
@@ -349,7 +378,7 @@ command encodes as ASCII, which is why `-Post` sends the body through a UTF-8 fi
 | parameter | what it is for |
 |---|---|
 | `-Issue <n>` | required; a bare number, `#412`, or the issue's URL |
-| `-Link <url>` | where the result can be seen, **openable by the requester without an account** -- a storefront preview URL (`Get-MarketPreviewUrls`) or a live page. Not the preview handover page: a `claude.ai` Artifact is private to its owner, so it is refused ([#2341](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2341)). Nor a `github.com` URL: a pull request, release or commit is no result (#3236). **Omitted, that sentence is not written at all** -- see below -- **and `-Post` refuses** a go-live or `-Hotfix` block without one unless `-LiveSince` says it is already live: the live URLs show nothing before the release, so the requester gets the preview URL to test on (#5084; the branch's theme id is `git config branch.<name>.previewTheme`) |
+| `-Link <url>` | where the result can be seen, **openable by the requester without an account** -- a storefront preview URL (`Get-MarketPreviewUrls`) or a live page. Not the preview handover page: a `claude.ai` Artifact is private to its owner, so it is refused ([#2341](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2341)). Nor a `github.com` URL: a pull request, release or commit is no result (#3236). **Omitted, that sentence is not written at all** -- see below -- **and `-Post` refuses** a go-live or `-Hotfix` block without one unless `-LiveSince` says it is already live or `-NoPreview` says no preview exists (#5451): the live URLs show nothing before the release, so the requester gets the preview URL to test on (#5084; the branch's theme id is `git config branch.<name>.previewTheme`) |
 | `-Path <p[]>` | the storefront pages the change touched; each becomes one live URL per market. Pages separate on `,`; where a page's handle differs per market, write it `/default\|NL=/nl-handle\|DE=/de-handle` (the backslash before each `\|` only escapes it for this Markdown table -- type a plain `\|` on the command line, and quote the argument). Unknown or repeated labels, two defaults, and a page that leaves a market unnamed with no default are refused ([#2627](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2627)) |
 | `-Repo <owner/repo>` | when `GITHUB_REPOSITORY` and `gh repo view` cannot answer |
 | `-Version <X.Y.Z>` | the version to name in the block. Omitted, the block names the release day alone; pass it once the number can no longer change (the cut is prepared, or a major is decided) |
@@ -363,6 +392,7 @@ command encodes as ASCII, which is why `-Post` sends the body through a UTF-8 fi
 | `-Research` | the research form, for a ticket that changed nothing on the store (#3004) -- see above |
 | `-Measure` | the measurement form, for a result that is a number the requester measures again (#3179) -- see above |
 | `-NoStorefrontResult` | the go-live form for a change that shows nothing on the storefront: no link, a fixed sentence that nothing changes for customers (#3236) -- see above |
+| `-NoPreview` | the go-live form for a change customers see but nobody can preview (an app or checkout extension, live with the release-day app deploy): no link, a fixed sentence that there is no preview, the look after the release (#5451) -- see above |
 | `-AlreadyFixed` | the already-fixed form, for a ticket an earlier release had fixed, verified, with nothing changed in this round (#3242) -- see above |
 | `-FixedIn <X.Y.Z>` | with `-AlreadyFixed` only, and required: the version of the release that fixed it |
 | `-FixedOn <date>` | with `-AlreadyFixed` only, and required: the day that release went live. Refused when it is after today |

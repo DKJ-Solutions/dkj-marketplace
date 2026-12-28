@@ -579,6 +579,27 @@ Assert-True $hfThrew '-LiveBy is refused without -Hotfix'
 $hfThrew = $false; try { Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#1' -GoLiveDate '' | Out-Null } catch { $hfThrew = $true }
 Assert-True $hfThrew 'an empty -GoLiveDate is refused outside -Hotfix'
 
+# A CHANGE A CUSTOMER SEES BUT NOBODY CAN PREVIEW (#5451): an app or checkout extension, live only with the
+# release-day app deploy. smartwatchbanden#1972 could post no block (#5084) and the robot parked it.
+$glNp = Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#1972' -GoLiveDate 'maandag 4 januari 2027' `
+    -NoPreview -WhereToLook @('Zet het aan in de checkout-editor.') -ReleaseMarker (Get-AsanaReleaseBlockMarker)
+Assert-True ($glNp.Contains("TE BEKIJKEN OP`n`nHier is vooraf geen preview van:") -and $glNp.Contains("`n`nZet het aan in de checkout-editor.")) '-NoPreview says there is no preview, then the [where] prose'
+Assert-True ($glNp.Contains("Het staat gepland voor de release van maandag 4 januari 2027.`n`nHet gaat live met de app-deploy op die releasedag.")) 'and names the app deploy under the release day'
+Assert-True ($glNp.Contains('Voor de release is er niets te bekijken') -and $glNp -notmatch 'via de link hierboven|resultaat is hier') 'and moves the look to after the release, with no link'
+Assert-True ($glNp.Contains((Get-AsanaReleaseBlockMarker))) 'and keeps the after-release marker, since it becomes visible with the release'
+$glNpEn = Format-GoLiveBlock -Marker '<!-- m -->' -IssueRef 'o/r#1972' -GoLiveDate 'Monday 4 January 2027' -NoPreview -Language en
+Assert-True ($glNpEn.Contains('There is no preview of this change') -and $glNpEn.Contains('It goes live with the app deploy on that release day.')) 'in English too'
+foreach ($glNpBad in @(
+    @{ Name = '-ResultLink'; Args = @{ ResultLink = 'https://store.example/p' } },
+    @{ Name = '-Live'; Args = @{ Live = $true } },
+    @{ Name = '-NoStorefront'; Args = @{ NoStorefront = $true } },
+    @{ Name = '-Hotfix'; Args = @{ Hotfix = $true } }
+)) {
+    $npArgs = @{ Marker = '<!-- m -->'; IssueRef = 'o/r#1'; GoLiveDate = 'maandag 4 januari 2027'; NoPreview = $true } + $glNpBad.Args
+    $npThrew = $false; try { Format-GoLiveBlock @npArgs | Out-Null } catch { $npThrew = $true }
+    Assert-True $npThrew "-NoPreview refuses $($glNpBad.Name)"
+}
+
 # THE CLOSING RULE FOLLOWS A BLANK LINE, whichever section ends the block (#2701): a text line directly
 # above '---' is a setext H2, which rendered the block's last paragraph as a heading on GitHub.
 foreach ($glClosed in @(@{ Name = 'the ask section'; Block = $goLiveBlock }, @{ Name = 'the when section'; Block = $goLiveBare }, @{ Name = 'an English block'; Block = $goLiveEn })) {
@@ -787,6 +808,11 @@ try {
     Assert-True ($LASTEXITCODE -eq 1 -and ((@($glHotNoLinkOut | ForEach-Object { "$_" }) -join "`n") -match '-Post with no -Link')) 'and so is a -Hotfix block, which asks the requester to look'
     $glPrintNoLink = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -Path '/pages/p' -RootOverride $glRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
     Assert-True ($LASTEXITCODE -eq 0 -and $glPrintNoLink -match '-Post refuses it until then') 'a print-only run without -Link still exits 0, and warns that -Post will refuse'
+    # -NoPreview (#5451) is the form with nothing to preview: no -Link warning, and -Link beside it is refused.
+    $glPrintNoPreview = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -NoPreview -RootOverride $glRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
+    Assert-True ($LASTEXITCODE -eq 0 -and $glPrintNoPreview -notmatch '-Post refuses it until then' -and $glPrintNoPreview -match 'geen preview') 'a -NoPreview block prints without the missing-link warning'
+    $glNoPreviewLinkOut = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $glDriver -Issue 7 -Repo 'o/r' -NoPreview -Link 'https://store.example/p' -RootOverride $glRoot 2>&1 | ForEach-Object { "$_" }) -join "`n")
+    Assert-True ($LASTEXITCODE -eq 1 -and $glNoPreviewLinkOut -match '-NoPreview says nothing can be looked at') '-NoPreview refuses a -Link'
     $glDriverText = [System.IO.File]::ReadAllText($glDriver)
     Assert-True ($glDriverText -match '\$needsPreviewLink = \$PostArg -and -not \$ForceArg -and -not \$LinkArg -and -not \$NoStorefrontArg -and') 'the refusal spares -Force and -NoStorefrontResult'
     Assert-True ($glDriverText -match '\$null -eq \$LiveSinceArg -and -not \$ResearchArg -and -not \$MeasureArg -and -not \$ByHandArg -and -not \$AlreadyFixedArg') 'and an already-live block and the forms with nothing to preview'

@@ -349,7 +349,10 @@ function Get-GoLiveBlockText {
             AskLookHotfix = 'Look at the result yourself, at the link above. It goes live only after you approve it, so a customer sees it only once you say it is right.'
             NoStorefront = 'Nothing changes for customers: this change does not show on the storefront.'
             AskNoStorefront = 'There is nothing to look at on the storefront, because nothing changes for customers. Above you can read what is different now.'
-            AskYes       = 'Is it right? Say so, and tick off this task.'
+            NoPreview    = 'There is no preview of this change: it is part of the store''s app (a checkout extension, for example), which reaches the store only with the release.'
+            NoPreviewWhen = 'It goes live with the app deploy on that release day.'
+            AskNoPreview = 'There is nothing to look at before the release, because there is no preview. Look at the result yourself once it is live, where it says above.'
+            AskYes      = 'Is it right? Say so, and tick off this task.'
             AskNo        = 'Is it not? Then we would like to hear two things: what is not right yet, and what exactly should change. The issue is then reopened for a new round.'
             FixedWhen    = 'WHEN IT WAS FIXED'
             FixedIn      = 'It was fixed with the release of {0}, as version v{1}.'
@@ -389,7 +392,10 @@ function Get-GoLiveBlockText {
         AskLookHotfix = 'Bekijk het resultaat zelf, via de link hierboven. Het gaat pas live nadat je het hebt goedgekeurd, dus een klant ziet het pas als jij zegt dat het klopt.'
         NoStorefront = 'Voor klanten verandert er niets: op de storefront is deze wijziging niet te zien.'
         AskNoStorefront = 'Op de storefront is niets te bekijken, want voor klanten verandert er niets. Lees hierboven wat er nu anders is.'
-        AskYes       = 'Klopt het: laat het weten en vink deze taak af.'
+        NoPreview    = 'Hier is vooraf geen preview van: de wijziging zit in de app van de winkel (bijvoorbeeld een checkout-extensie), en die komt pas met de release in de winkel.'
+        NoPreviewWhen = 'Het gaat live met de app-deploy op die releasedag.'
+        AskNoPreview = 'Voor de release is er niets te bekijken, want er is geen preview. Bekijk het resultaat zelf zodra het live staat, op de plek die hierboven staat.'
+        AskYes      = 'Klopt het: laat het weten en vink deze taak af.'
         AskNo        = "Klopt het niet, dan horen we graag twee dingen: wat er niet goed is, ${e}n wat er precies anders moet. Dan pakken we het opnieuw op in een volgende ronde."
         FixedWhen    = 'WANNEER HET IS OPGELOST'
         FixedIn      = 'Het is opgelost met de release van {0}, als versie v{1}.'
@@ -497,6 +503,10 @@ function Get-GoLiveBlockAsk {
         -Hotfix: THE CHANGE GOES LIVE ONLY ON APPROVAL (#4017), as a separate hotfix outside the release
         cadence, so 'it goes live with that release either way' is false twice over: it does not wait for
         the release, and without approval it is not in it at all. The look IS the gate, and the ask says so.
+
+        -NoPreview: A CUSTOMER SEES IT, AND NOBODY CAN BEFORE THE RELEASE (#5451) -- an app or checkout
+        extension, which no theme preview carries. There is no link, and the ask is written all the same:
+        the look moves to after the release, at the place the prose above names.
     #>
     param(
         [string]$ResultLink,
@@ -504,11 +514,12 @@ function Get-GoLiveBlockAsk {
         [hashtable]$Text,
         [switch]$Live,
         [switch]$NoStorefront,
-        [switch]$Hotfix
+        [switch]$Hotfix,
+        [switch]$NoPreview
     )
-    if (-not $ResultLink -and -not $NoStorefront) { return @() }
+    if (-not $ResultLink -and -not $NoStorefront -and -not $NoPreview) { return @() }
     $t = if ($Text) { $Text } else { Get-GoLiveBlockText -Language $Language }
-    $look = if ($NoStorefront) { $t.AskNoStorefront } elseif ($Live) { $t.AskLookLive } elseif ($Hotfix) { $t.AskLookHotfix } else { $t.AskLook }
+    $look = if ($NoStorefront) { $t.AskNoStorefront } elseif ($NoPreview) { $t.AskNoPreview } elseif ($Live) { $t.AskLookLive } elseif ($Hotfix) { $t.AskLookHotfix } else { $t.AskLook }
     return @('', $t.Ask, '', $look, '', $t.AskYes, '', $t.AskNo)
 }
 
@@ -692,6 +703,16 @@ function Format-GoLiveBlock {
         where the requester has a deadline, and -GoLiveDate is not read. It never carries -ReleaseMarker:
         the live message at the next release is owed only to a block that waited on that release.
 
+        -NoPreview: THE CHANGE IS VISIBLE TO A CUSTOMER BUT HAS NO PREVIEW ANYBODY CAN OPEN (#5451) -- an
+        app or checkout extension, which reaches the store only through the app deploy on release day, so
+        no theme preview carries it. Measured in BWJ-Development/smartwatchbanden (#1972, December 28,
+        2026): with no form for it, the robot could post no block (-Post refuses a planned block without a
+        link, #5084) and parked a finished change for an owner who was away. So 'where to look' opens with
+        a fixed sentence that there is no preview and why, the session's [where] prose (where it shows once
+        live, and any enable step) follows, 'when it goes live' adds that it goes with the app deploy, and
+        the ask moves the look to after the release. It keeps -ReleaseMarker: it does become visible with
+        the release. It refuses -ResultLink, -Live, -NoStorefront and -Hotfix, which each say otherwise.
+
         THE LIVE LIST IS READ BEFORE THE RELEASE, AND A BARE URL LIES THEN (#2477). The result link is
         normally a storefront PREVIEW, which sets a per-domain cookie, and a bare storefront URL keeps
         rendering that preview once it has been opened -- the trap PREVIEW-portable.md measured. So a
@@ -724,11 +745,15 @@ function Format-GoLiveBlock {
         [string]$ReleaseMarker = '',
         [switch]$NoStorefront,
         [switch]$Hotfix,
-        [string]$LiveBy = ''
+        [string]$LiveBy = '',
+        [switch]$NoPreview
     )
 
     if ($NoStorefront -and ($ResultLink -or @($LiveUrl | Where-Object { $_ }).Count -gt 0)) {
         throw '-NoStorefront says nothing shows on the storefront, so a -ResultLink or -LiveUrl beside it has nothing to point at.'
+    }
+    if ($NoPreview -and ($ResultLink -or $Live -or $NoStorefront -or $Hotfix)) {
+        throw '-NoPreview says a customer sees it only after the release and nothing can be previewed before: -ResultLink, -Live, -NoStorefront and -Hotfix each say otherwise.'
     }
     if ($Hotfix -and ($Live -or $Version)) {
         throw '-Hotfix goes live on approval, outside a release: -Live (already live) and -Version (a release number) describe something else.'
@@ -764,6 +789,7 @@ function Format-GoLiveBlock {
     # WHERE TO LOOK COMES FIRST (Dave, #2700): it is what the requester acts on, so it leads.
     $whereParas = @()
     if ($NoStorefront) { $whereParas += $t.NoStorefront }
+    elseif ($NoPreview) { $whereParas += $t.NoPreview }
     elseif ($ResultLink) { $whereParas += ($t.ResultLink -f $ResultLink) }
     $whereParas += @($WhereToLook | Where-Object { $_ -and $_.Trim() })
     if ($whereParas.Count -gt 0) { $lines += & $addSection $t.Where $whereParas }
@@ -775,6 +801,7 @@ function Format-GoLiveBlock {
         if ($Hotfix) { $t.HotfixWhen; if ($LiveBy.Trim()) { $t.HotfixBy -f $LiveBy.Trim() } }
         elseif ($Live) { if ($Version) { $t.LiveSinceVer -f $GoLiveDate, $Version } else { $t.LiveSince -f $GoLiveDate } }
         elseif ($Version) { $t.ReleaseVer -f $GoLiveDate, $Version } else { $t.ReleaseDay -f $GoLiveDate }
+        if ($NoPreview) { $t.NoPreviewWhen }
     )
     $rows = @($LiveUrl | Where-Object { $_ })
     if ($rows.Count -gt 0) {
@@ -793,7 +820,7 @@ function Format-GoLiveBlock {
     $notParas = @($NotIncluded | Where-Object { $_ -and $_.Trim() })
     if ($notParas.Count -gt 0) { $lines += & $addSection $t.NotIncluded $notParas }
 
-    $lines += Get-GoLiveBlockAsk -ResultLink $ResultLink -Text $t -Live:$Live -NoStorefront:$NoStorefront -Hotfix:$Hotfix
+    $lines += Get-GoLiveBlockAsk -ResultLink $ResultLink -Text $t -Live:$Live -NoStorefront:$NoStorefront -Hotfix:$Hotfix -NoPreview:$NoPreview
     # THE BLANK LINE BEFORE THE CLOSING RULE IS LOAD-BEARING (#2701): a text line directly above '---'
     # is a setext H2 in Markdown, so without it GitHub rendered the block's last paragraph as a heading.
     $lines += ''
