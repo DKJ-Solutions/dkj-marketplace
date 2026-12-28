@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**19 / 21 minor entries** <!-- pending-tally -->
+**20 / 22 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5419-trunk-count-diagnosis · 20261228-132232Z
+
+When the trunk sync cannot count the commits between the trunk and origin, its message now says why:
+git's exit code, a timeout or a short read, and git's own first line.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+Prevents nothing yet on its own: it makes an intermittent "could not count the commits" failure (seen
+three times on CI) diagnosable on its next occurrence, instead of a re-run.
+
+**Score:** 1
+
+#### Pull Request
+
+trunk-sync: a failed commit count says why
+
+Plugins: dkj-repo-workflow
+
+[PR #5438](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5438)
+
+---
 
 ### DEPLOY: feat/5430-sibling-folders-collapse · 20261228-131838Z
 
