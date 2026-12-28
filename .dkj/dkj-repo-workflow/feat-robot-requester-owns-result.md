@@ -20,19 +20,48 @@
 
 ### PLAN
 
+The owner's decision (Maikel, December 28, 2026), made to end the confusion of colleagues waiting to be
+asked: a colleague who hands the Asana robot a card carries the responsibility for the result. No
+requester is a developer or has a GitHub account, so the robot shows nobody a preview to approve and
+asks nobody whether a pull request may merge. It takes full control, up to the merge into the trunk, and
+the requester looks at the result as soon as possible once it has merged. This replaces #5374's per-repo
+standing permission: a visible result no longer parks for the owner. It overlaps the parked
+`fix/5451-robot-extension-no-preview-route`, which keeps step 5d's letter, so "skip d" there stays true.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `bwj-asana-sweep.md`: the requester paragraph, step 5c's preview as a place to look, step 5d never parks (and unparks an earlier round's branch), step 6's statuses lose `parked for review` and carry the link with `shipped` only
+- [x] `dkj-asana-robot.md`: the requester paragraph, and a visible result merges under the carve-out
+- [x] Constitution (`plugins/dkj-repo-workflow/CLAUDE.md`): the robot carve-out from both halves of the visible-result rule
+- [x] `robot-machine` SKILL.md: the approval bullet, and a new section "The requester owns the result"
+- [x] `scheduled-tasks` SKILL.md and the BWJ README: the same rule, pointing at `robot-machine`
+- [x] `asana-comment-text.ps1` help example and its test: `shipped` instead of the retired status
 
 ### TEST
 
+- [ ] Reviews (Victor, Edith, Sebastian) on the diff
+
 ### DEPLOY: feat/robot-requester-owns-result
 
-**Score:**
+The Asana robot now merges a visible result into the trunk by itself, in every store repo, instead of
+parking it for the owner unless the repo's facts rule granted a standing permission (#5374). Its
+requester is taken to be no developer without a GitHub account, so it never shows them a preview to
+approve and never asks whether something may merge: once the card says `shipped`, the requester looks at
+the result as soon as possible and comments on the card when it does not work. The status `parked for
+review` is gone; a pull request the round leaves open (a trunk that deploys to production, a required
+review) reads `waiting on development: <reason>`. The constitution names the robot as the carve-out from
+the visible-result rule, and `robot-machine` carries the rule in full. A store's facts rule that grants
+the robot the standing permission is no longer read, and can be removed.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+A store running the robot gets its colleagues' visible changes merged without the owner's look, so a
+round no longer stalls while the owner is away. The owner's check before the merge is gone; the
+requester's look after the merge and the release step before live are what remain.
+
+**Score:** 4
 
 #### Pull Request
 
