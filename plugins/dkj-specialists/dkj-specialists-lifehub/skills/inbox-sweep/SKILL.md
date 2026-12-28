@@ -127,6 +127,11 @@ delivery is over. After that it is *nothing lasting*.
    Agenda row with the same Wat and Datum is the same appointment, and a task card whose **Mail ID** is
    this thread's id is the card [`inbox-sync`](../inbox-sync/SKILL.md) already made for it (#4638), a
    closed card that stays in the Tasks folder included (under the flat shape, `finished card: stays`, #5309, *Under the flat shape a hub may let a finished card stay*, Ian's manual).
+   **A task card is also matched on the matter, not only on the Mail ID** (#5408, *One matter is one
+   card*, Ian's manual): an open card from the same sender about the same action and dates is the same
+   card, so the thread adds to it and its id joins the card's Mail ID; a card that is clearly a separate
+   step or order gets a title that shows the difference. Two cards already on one matter are named in
+   the report for the owner, never merged or removed by this sweep.
 2. **Ian picks the place**: an existing dossier (its parent and child relations give the hierarchy), or
    a new dossier when none fits. A new dossier follows the format of the dossiers beside it.
 3. **Write facts, not a copy of the mail**: what, when, how much, with whom, and what the owner has to

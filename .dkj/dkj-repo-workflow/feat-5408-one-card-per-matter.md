@@ -22,17 +22,35 @@
 
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: new rule *One matter is one card*: compare on the matter, not only the Mail ID;
+  same matter adds to the card and its Mail ID; uncertain still one card; a separate step gets a
+  distinguishing title; an irregular recurring matter carries month and year in its title; an existing
+  duplicate is merged, relinked and moved to the trash, never closed, and an unattended run only reports it.
+- [x] `inbox-sync`: step 3 becomes *One card per matter* with a new step 3.1b; a Mail ID may hold several
+  thread ids; the hard limit "never change an existing card" gains exactly that append-only exception;
+  the report names updated cards and found duplicates.
+- [x] `inbox-sweep` step 3.1 matches a task card on the matter too, and reports existing duplicates.
 
 ### TEST
 
+- [x] Docs only, so `ship-pr`'s gate checks links, provenance and integrity. Read the changed inbox-sync
+  step 3 back: steps 3.1, 3.1b and 3.2 are cited consistently with the hard limits and the report.
+
 ### DEPLOY: feat/5408-one-card-per-matter
 
-**Score:**
+Two mails about one matter, sent in separate threads, now give one life hub task card instead of two.
+`inbox-sync` and `inbox-sweep` compare a new mail with the open cards on the matter, add it to the card
+that is already there, and keep both thread ids in its Mail ID.
+
+**Score:** 3
 
 #### What makes this deploy extra special
 
-**Score:**
+Your task list no longer fills up with pairs of cards for one order or one reminder. Where two cards
+already exist on one matter, the runs name them in their report. Ian merges them on your word and moves
+the duplicate to the trash instead of closing it.
+
+**Score:** 3
 
 #### Pull Request
 
