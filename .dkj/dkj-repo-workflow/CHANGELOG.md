@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**20 / 23 minor entries** <!-- pending-tally -->
+**21 / 24 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5436-vault-move-long-paths · 20261228-134844Z
+
+`vault-move` now moves and rewrites notes whose path is longer than 260 characters under Windows
+PowerShell 5.1. Before, such a note made every move fail during the scan, the dry run included, and a
+folder move that made a path that long stopped halfway with the folder moved and only part of the
+links rewritten.
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+A deep vault with long reference titles can be reorganised again: a move no longer leaves dead links
+behind when a path crosses 260 characters.
+
+**Score:** 3
+
+#### Pull Request
+
+lifehub: vault-move reads and writes notes past 260 characters
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5440](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5440)
+
+---
 
 ### DEPLOY: fix/5449-rerun-red-batch-once · 20261228-133554Z
 
