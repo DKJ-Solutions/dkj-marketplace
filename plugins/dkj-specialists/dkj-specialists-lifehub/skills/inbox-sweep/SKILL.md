@@ -106,6 +106,13 @@ rule in [Ian's manual](../../manuals/specialist-04-03-manual.md)): a date the th
 and SMART answers only where the thread or the owner gives them. An empty field is correct; a derived
 one is not.
 
+**An invitation is a card to decide on, never a card to carry out** (#5407, the same manual): a thread
+that invites the owner to sign up, take part or attend, and that the owner has not said yes to, gets a
+card titled with a deciding verb (`Besluit of ik ...`), done when the choice is made and, on a yes, when
+the reply or form is sent. Only the owner's yes makes it a carry-out card. The card never states what the
+owner wants or intends unless the owner said so, and a real order (collect, pay, read) stays an ordinary
+task.
+
 **A card is the owner's own work** (#4780, the same manual): a thread that asks for a **change** to a
 repository or plugin is an issue in its tracker, never a task card. **A thread that asks for research,
 a comparison or advice *about* a repository or plugin, where nothing in it changes code, is neither**
