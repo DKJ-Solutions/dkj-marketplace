@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5409-closing-writes-no-delete · 20261228-094841Z
+
+The five unattended lifehub routines (`agenda-sync`, `ai-radar`, `close-tasks`, `inbox-sync`,
+`task-phases`) now write their closing step (state, log line, findings) with a plain file edit, never in
+one command with a delete, and leave a temporary folder where it is. The rule sits on one shared page,
+`agenda-sync/closing-writes.md`.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A scheduled routine in your life hub no longer loses its log line and stays stuck on "busy" because a
+cleanup in the same command waited for an approval nobody was there to give.
+
+**Score:** 2
+
+#### Pull Request
+
+Unattended lifehub runs: the closing writes never share a command with a delete
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5418](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5418)
+
+---
 
 ### DEPLOY: feat/5408-one-card-per-matter · 20261228-093947Z
 
