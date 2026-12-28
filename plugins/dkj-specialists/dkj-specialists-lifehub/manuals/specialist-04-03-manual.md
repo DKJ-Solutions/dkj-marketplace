@@ -1566,10 +1566,11 @@ he decides where something belongs and keeps the whole navigable.
   owner's decision after two example dossiers were iterated until the form was fixed, then as an
   encyclopedia article; #5254 kept the layout and changed what it is written as), in this order:
   1. **The h1** is the dossier's name.
-  2. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is
-     *in the owner's life*, in neutral third person. It opens the chapter and is no copy of the `Summary` property, which stays
+  2. **The table of contents**, directly under the h1 (the rule below; #5404). A dossier without one
+     goes straight on to the lead.
+  3. **The lead**: one short paragraph, the name in bold at its start, saying what the subject is
+     *in the owner's life*, in neutral third person. It opens the chapter's text and is no copy of the `Summary` property, which stays
      the back cover (a chapter-layer page carries none, #5322, so the lead is its only opening).
-  3. **The table of contents**, right after the lead (the rule below).
   4. **The body sections** (`##`, with `###` sub-sections where useful), chosen per subject. A story or
      a thing with a past gets a **History** section: the running narrative of #5016.
   5. **See also** (`##`): links to related dossiers or notes, each with a short clause on why it is
@@ -1654,7 +1655,7 @@ he decides where something belongs and keeps the whole navigable.
   without it, research reports, how-tos, notes about the owner's own vault and empty stubs were filed
   into the library, and nothing said they did not belong.
 - **A dossier with two or more `##` headings carries a table of contents** (#5017), directly under
-  its lead (#5020; under the h1 where a dossier has no lead yet, and always in a `Thesis`, #5384): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
+  the h1, before any text, in every form of note (#5404, which replaced *under its lead*, #5020; the lead follows it): a callout that is **expanded by default but foldable** (`> [!abstract]+ <label>`, the `+`
   marker), one line per `##` heading as a same-note heading link (`> - [[#<heading>|<heading>]]`),
   `###` headings indented under their parent, in page order. The label is the hub's language, not
   this manual's. A dossier with zero or one heading has none: a one-line contents list is noise.
