@@ -20,21 +20,37 @@
 
 ### PLAN
 
+Issue #5488: the wait in `fresh-wake.md` reads boot and wake only, while Obsidian Sync runs only when Obsidian does.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `fresh-wake.md`: the start of the vault's app as a third moment, starting the app where it is not running, and
+      going on with one line where it cannot be started; only for a vault its own app syncs.
+- [x] The one-line pointer in the five skills that follow the page.
 
 ### TEST
 
+- [x] Ran the issue's command on a machine with two Windows accounts signed in: the other account's Obsidian is listed and
+      its `StartTime` answers "access denied". The page's command therefore filters on the run's own session; run
+      again, it returns nothing for that app and a time for a process of the own session.
+- [~] Starting Obsidian from the page's `Start-Process` line: not run, it would open an app on the owner's screen. The
+      `obsidian://` handler is registered on this machine.
+
 ### DEPLOY: feat/5488-wake-wait-vault-app
 
-**Score:**
+The page all five scheduled life hub routines wait by now counts the 15 minutes from the start of the vault's own app too,
+where that app is what syncs the vault (#5488).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A scheduled life hub run on a vault that Obsidian Sync keeps up to date no longer starts on a stale vault because Obsidian was
+still closed: it starts Obsidian when needed and waits until it has run 15 minutes. A hub whose vault is synced by a
+separate service keeps the wait it had. The repo's own facts say which of the two a hub has.
+
+**Score:** 3
 
 #### Pull Request
 
 The lifehub wake wait also counts from the start of the vault's app
-
