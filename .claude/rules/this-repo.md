@@ -4,7 +4,7 @@ description: Facts about this repo -- its owners, its language, its trunk and ho
 
 # This repo — dkj-marketplace
 
-**The owners are Dave (DaveKJohn) and Maikel (maikel-bwj), with the same approval rights; wherever
+**The owners are Dave (DaveKJohn, and `davekokbwj` as his second account) and Maikel (maikel-bwj), with the same approval rights; wherever
 the constitution or a lens says "the owner", either of them can give that word here**
 ([#2935](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2935), Dave, October 12, 2026).
 A decision attributed to Dave by name and date is history and stays his.
