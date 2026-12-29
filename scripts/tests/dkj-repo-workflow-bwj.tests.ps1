@@ -74,7 +74,8 @@ foreach ($rel in @('README.md', 'WORKFLOW-portable.md', 'SYNC-LOG-portable.md', 
                    'skills\notify-live\SKILL.md', 'scripts\lib\live-message-rules.ps1', 'scripts\lib\live-record-lib.ps1', 'scripts\lib\pull-issue-lib.ps1',
                    'scripts\task\notify-live.ps1',
                    'skills\start-task\SKILL.md', 'scripts\task\start-task.ps1', 'scripts\lib\branch-base.ps1', 'scripts\lib\machine-preflight.ps1',
-                   'scripts\lib\asana-task-lib.ps1')) {
+                   'scripts\lib\asana-task-lib.ps1',
+                   'skills\robot-watch\SKILL.md', 'scripts\lib\robot-watch-rules.ps1', 'scripts\task\robot-watch.ps1')) {
     Assert-True (Test-Path -LiteralPath (Join-Path $PluginRoot $rel)) "ships $rel"
 }
 # THE ASANA-MIRROR CI TEMPLATES ARE RETIRED (Dave, October 5, 2026): the workflow and its script are
