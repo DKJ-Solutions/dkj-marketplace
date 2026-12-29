@@ -59,6 +59,7 @@ $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot '..\lib\robot-watch-rules.ps1')
 . (Join-Path $PSScriptRoot '..\lib\repo-root-lib.ps1')
+. (Join-Path $PSScriptRoot '..\lib\ref-print-lib.ps1')
 . (Join-Path $PSScriptRoot '..\lib\plugin-payload-lib.ps1')
 
 $TaskName = 'dkj-robot-watch'
@@ -180,7 +181,7 @@ if ($Status) {
         }
         foreach ($path in @($state.checkouts.Keys)) { Write-Output "checkout $path not ready: $($state.checkouts[$path])" }
         Write-Output "rounds in the last 24 hours: $(Get-RobotRoundCount -State $state -Now ([DateTime]::UtcNow))"
-    } catch { Write-Output $_.Exception.Message }
+    } catch { Write-Output (ConvertTo-ConsoleStrippedText ([string]$_.Exception.Message)) }
     $log = Join-Path $StateDir 'robot-watch.log'
     if (Test-Path -LiteralPath $log -PathType Leaf) { Get-Content -LiteralPath $log -Encoding UTF8 -Tail 15 }
     exit 0
@@ -239,6 +240,7 @@ if (-not $DryRun) {
 }
 function Stop-RobotTick([string[]]$Lines) {
     foreach ($line in $Lines) {
+        $line = ConvertTo-ConsoleStrippedText ([string]$line)
         Write-Output "REFUSED: $line"
         if (-not $DryRun) { Add-RobotLogLine -StateDir $StateDir -Message "REFUSED: $line" -Once }
     }
