@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**3 / 4 minor entries** <!-- pending-tally -->
+**4 / 5 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5488-wake-wait-vault-app · 20261229-094140Z
+
+All five scheduled life hub routines follow one wait page, which now also counts the 15 minutes from the start of the
+vault's own app, where that app is what syncs the vault (#5488).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A scheduled life hub run on a vault that Obsidian Sync keeps up to date no longer starts on a stale vault because Obsidian was
+still closed: it starts Obsidian when needed and waits until it has run 15 minutes. A hub whose vault is synced by a
+separate service keeps the wait it had. The consuming repo's own facts say which of the two a hub has.
+
+**Score:** 3
+
+#### Pull Request
+
+The lifehub wake wait also counts from the start of the vault's app
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5490](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5490)
+
+---
 
 ### DEPLOY: feat/5481-robot-watch · 20261229-092957Z
 
