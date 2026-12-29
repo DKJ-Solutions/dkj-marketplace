@@ -38,8 +38,8 @@ Issue #5488: the wait in `fresh-wake.md` reads boot and wake only, while Obsidia
 
 ### DEPLOY: feat/5488-wake-wait-vault-app
 
-The page all five scheduled life hub routines wait by now counts the 15 minutes from the start of the vault's own app too,
-where that app is what syncs the vault (#5488).
+All five scheduled life hub routines follow one wait page, which now also counts the 15 minutes from the start of the
+vault's own app, where that app is what syncs the vault (#5488).
 
 **Score:** 2
 
@@ -47,7 +47,7 @@ where that app is what syncs the vault (#5488).
 
 A scheduled life hub run on a vault that Obsidian Sync keeps up to date no longer starts on a stale vault because Obsidian was
 still closed: it starts Obsidian when needed and waits until it has run 15 minutes. A hub whose vault is synced by a
-separate service keeps the wait it had. The repo's own facts say which of the two a hub has.
+separate service keeps the wait it had. The consuming repo's own facts say which of the two a hub has.
 
 **Score:** 3
 

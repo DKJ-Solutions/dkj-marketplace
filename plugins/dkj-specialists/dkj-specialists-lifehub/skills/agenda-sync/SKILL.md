@@ -321,8 +321,8 @@ sync puts into a row because of a signal. Notitie stays untouched, as in step 2.
   GitHub issue or a pull request.
 - **A finding about the hub is filed in its Issues store, and a run that cannot do its work files that
   too**: [`hub-findings.md`](hub-findings.md) (#4724).
-- **A scheduled run waits until the computer has been awake 15 minutes** (and the app that syncs the
-  vault has run as long), before it reads or writes anything, then goes on:
+- **A scheduled run waits until the computer has been awake 15 minutes** (and, where the vault's
+  own app syncs it, that app has run as long), before it reads or writes anything, then goes on:
   [`fresh-wake.md`](fresh-wake.md) (#5023, #5133, #5488).
 - **A scheduled run writes its closing step (state, log line, findings) with a plain file edit, never in
   one command with a delete**, and leaves a temporary folder where it is: [`closing-writes.md`](closing-writes.md) (#5409).

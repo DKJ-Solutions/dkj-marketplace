@@ -64,7 +64,8 @@ $session = (Get-Process -Id $PID).SessionId
   start again after a few seconds, and wait from there:
 
   ```powershell
-  Start-Process "obsidian://open?vault=<vault name, URL-encoded>"
+  $name = '<vault name>'   # single quotes, and a ' in the name doubled
+  Start-Process ('obsidian://open?vault=' + [uri]::EscapeDataString($name))
   ```
 
 - **It cannot be started** (the command fails, or there is still no process a minute later): say so in one
