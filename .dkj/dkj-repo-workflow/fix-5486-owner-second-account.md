@@ -20,19 +20,30 @@
 
 ### PLAN
 
+Decided by the owner on #5486 (2026-12-29): name the second account in the repo facts. The author check in
+`github-issues-sweep-decisions` stays as it is.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Name `davekokbwj` as Dave's second account in the owners paragraph of `.claude/rules/this-repo.md`.
 
 ### TEST
 
+- [x] Read against the skill's step 1: a record counts when its author is an owner's account the repo facts name.
+  This is prose with no script behind it, so there is nothing to automate.
+
 ### DEPLOY: fix/5486-owner-second-account
 
-**Score:**
+The repo facts now name `davekokbwj` as Dave's second account, so a decision or a `Not now` recorded from it counts as
+the owner's. A `github-issues-sweep-decisions` pass under `DaveKJohn` ignored such a record and asked again (#5486).
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+This names an owner account of this repo alone; no subscriber sees it.
+
+**Score:** N/A
 
 #### Pull Request
 
