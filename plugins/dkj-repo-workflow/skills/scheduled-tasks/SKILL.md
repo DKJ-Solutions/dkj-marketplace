@@ -94,7 +94,9 @@ person's explicit request, so a schedule prepares the release and never performs
 because the prompt is all the run reads.
 
 **The two robot rounds, `bwj-asana-sweep` and `dkj-asana-robot`, are the tasks that build and ship**
-(decision on #5302, December 18, 2026; folded from the hand-written robot tasks on #5374). They run on the
+(decision on #5302, December 18, 2026; folded from the hand-written robot tasks on #5374).
+`dkj-repo-workflow-bwj`'s [`robot-watch`](../../extensions/dkj-repo-workflow-bwj/skills/robot-watch/SKILL.md)
+replaces these two tasks: run one or the other, never both. The rounds run on the
 [robot machine](../robot-machine/SKILL.md) only, one card per run, and file issues, move cards, push
 branches and previews, and merge once the gates pass. **A visible result merges too, without anyone's
 look first** (Maikel, December 28, 2026, replacing #5374's per-repo permission): the requester is no

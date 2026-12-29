@@ -357,6 +357,7 @@ card when it does not work. The rule in full is
 | [`go-live`](skills/go-live/SKILL.md) | release day in a Git-connected store, once the owner has given the go-live word: preflight, promotion PR opened and merged, live theme verified by content hash, app deployed or held, release cut, tasks told -- one command, the live-push marker on its line (#4402) |
 | [`notify-live`](skills/notify-live/SKILL.md) | a release has just gone live, after the push and the cut -- tells the Asana task of every issue the release carried, and was told "visible with the release", that it is live now; a dry run until `-Post` |
 | [`start-task`](skills/start-task/SKILL.md) | a store task starts -- cuts the branch through the shared `new-branch`, after refusing a missing Shopify CLI, a `sync/` or `dependabot/` name, an unknown prefix, a quote in the title and a base that is not the trunk; creates no preview theme |
+| [`robot-watch`](skills/robot-watch/SKILL.md) | the robot machine should start a round only when there is a card to work -- a Windows task reads the board every minute and starts a paid `claude -p` round for one card; replaces the 15-minute robot tasks |
 | [`move-asana-task`](skills/move-asana-task/SKILL.md) | an issue's Asana card (or a task GID) has to change section -- moves it to the section with a given stage code on the repo's own board only, found by the same code rule the CI runners use; has a dry run |
 
 <!-- /skills:plugin -->

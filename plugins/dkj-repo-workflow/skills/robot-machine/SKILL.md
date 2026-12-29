@@ -97,7 +97,14 @@ Copy the code it shows and sign in, in the browser, as the account the robot wor
 other account out there first). **That account's owner types their own password and two-factor code**:
 the robot acts under their name from then on. Confirm with `gh auth status`, which must name that account.
 
-**2. The scheduled task is a *local* task, created from the Code tab of the Claude desktop app.** Only a
+**2. The watcher replaces the 15-minute tasks.** The `dkj-repo-workflow-bwj` skill
+[`robot-watch`](../../extensions/dkj-repo-workflow-bwj/skills/robot-watch/SKILL.md) starts the same two
+rounds from a Windows task, and only when there is a card. Use it **or** the desktop tasks for a checkout,
+never both: disable those tasks before installing it. Besides the requirements above it needs
+`ASANA_ROBOT_PAT` (a token of the robot's Asana account) and allow rules for what a round runs. Its task
+needs neither the desktop app nor the steps below, and requirement 10 does not apply to it.
+
+**2b. Without the watcher, the scheduled task is a *local* task, created from the Code tab of the Claude desktop app.** Only a
 local task runs on this machine, where the Windows `gh` from step 1 is signed in. So it is neither of these:
 
 - **A cloud task or claude.ai routine.** A cloud session reaches GitHub over REST only, so GraphQL `gh`
@@ -133,9 +140,9 @@ Decided by the owner on #5302 (December 18, 2026):
 - **A colleague's feedback on a card already handed over reopens its issue without the owner** (Maikel,
   December 21, 2026, #5365), where the robot's research shows a repo file has to change. An explanation
   or an admin act reopens nothing.
-- **One card per run, every 15 minutes**, per store repo through `bwj-asana-sweep` and in the
-  dkj-marketplace checkout through `dkj-asana-robot`, both placed with
-  [`scheduled-tasks`](../scheduled-tasks/SKILL.md) (#5374).
+- **One card per run**, per store repo through `bwj-asana-sweep` and in the dkj-marketplace checkout
+  through `dkj-asana-robot`: every 15 minutes, placed with
+  [`scheduled-tasks`](../scheduled-tasks/SKILL.md) (#5374), or when a card is due, through `robot-watch`.
 
 **So everyone who can assign a card on that board gives work to an agent holding the key and the `gh`
 account.** Two gates stand in front of that: board access, so keep its members to people who may, and the
