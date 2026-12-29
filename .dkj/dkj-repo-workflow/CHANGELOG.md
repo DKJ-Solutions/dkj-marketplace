@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**2 / 3 minor entries** <!-- pending-tally -->
+**3 / 4 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5481-robot-watch · 20261229-092957Z
+
+`robot-watch` in dkj-repo-workflow-bwj: a Windows task on the robot machine reads the Asana board every minute and
+starts one capped `claude -p` round for one card. An empty board starts no session. Nothing runs until somebody
+installs it with `-Install` (#5481, step 1).
+
+**Score:** 3
+
+#### What makes this deploy extra special
+
+The robot can start on a card within about a minute of the hand-over, without anybody touching the robot machine, and an
+idle board costs no tokens. It is off until you install it: disable the 15-minute robot tasks first, add
+`ASANA_ROBOT_PAT`, and review the sender list and the allow rules. A real round has not been tested yet, so start with
+`-DryRun`.
+
+**Score:** 3
+
+#### Pull Request
+
+A watcher starts the robot's round within a minute of a card being handed over
+
+Plugins: dkj-repo-workflow, dkj-repo-workflow-bwj
+
+[PR #5489](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5489)
+
+---
 
 ### DEPLOY: fix/5486-owner-second-account · 20261229-085854Z
 
