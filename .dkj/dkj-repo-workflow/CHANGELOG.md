@@ -2,7 +2,28 @@
 
 ## [Unreleased]
 
-**2 / 2 minor entries** <!-- pending-tally -->
+**2 / 3 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5486-owner-second-account · 20261229-085854Z
+
+The repo facts now name `davekokbwj` as Dave's second account, so a decision or a `Not now` recorded from it counts as
+the owner's. A `github-issues-sweep-decisions` pass under `DaveKJohn` ignored such a record and asked again (#5486).
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+This names an owner account of this repo alone; no subscriber sees it.
+
+**Score:** N/A
+
+#### Pull Request
+
+The repo facts name davekokbwj as Dave's second account
+
+[PR #5487](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5487)
+
+---
 
 ### DEPLOY: feat/5483-task-card-thing-property · 20261228-231852Z
 
