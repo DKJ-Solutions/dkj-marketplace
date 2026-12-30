@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**7 / 8 minor entries** <!-- pending-tally -->
+**8 / 9 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/memory-notes-to-docs · 20261230-211636Z
+
+The lessons that only lived in memory notes on one machine are now in the docs. A decision parked on any of this
+repo's three owner accounts is put to whoever runs the sweep instead of being skipped, and the brand book README
+says which names belong in the Figma `Scale` and `Element` collections.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo whose developers hold more than one account can declare them one decider in its own facts, and the decision
+and review sweeps then stop skipping issues parked on the other account. Without that declaration nothing changes.
+
+**Score:** 2
+
+#### Pull Request
+
+The last lessons kept in memory notes move into the docs
+
+Plugins: dkj-repo-workflow
+
+[PR #5499](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5499)
+
+---
 
 ### DEPLOY: feat/5493-agenda-own-title · 20261230-193648Z
 
