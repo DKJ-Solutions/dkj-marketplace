@@ -36,6 +36,11 @@ Notion) and read it before anything else. It names:
   `📅`). It sets the Agenda's file names apart from the other folders of the hub, which a Google title
   alone does not (*Pay the quarterly VAT* reads like a task card). **Absent, no prefix is written**, and
   a birthday keeps whatever the row conventions above give it;
+- optionally, a **Google title property** (#5493): the hub keeps its **own title** as Wat (*Mijn afspraak bij
+  de tandarts*) and the Google title literally in this property. **Where it is named, read
+  [`own-title.md`](own-title.md) now**: it changes what steps 2 to 4 compare, and holds the settings that
+  come with it (a topic, a display property, birthday reminder rows). **Absent, Wat is the Google title**
+  and the steps below read as written;
 - optionally, **words that do not count** for the near-duplicate signal (step 4): common title words in
   the owner's language, such as "bij" or "verjaardag";
 - optionally, the **`hub shape`** (#4947): `flat` declares the flat, question-driven shape (*A hub may
@@ -136,7 +141,8 @@ when **any** of its ids is the event's.
 
 ## 2. Compare and update
 
-Per Google event (or series):
+Per Google event (or series), and **with a Google title property, on that property instead of Wat**
+([`own-title.md`](own-title.md), #5493):
 
 | What the Agenda has | What you do |
 |---|---|
@@ -181,7 +187,7 @@ skill reads the property next to the rows, so nothing is lost.
 
 **How a Google event becomes a row:**
 
-- **Wat** = the Google title, behind its kind's name prefix where the settings name one (above), **Wie** = the owner, unless the title names someone else; the settings
+- **Wat** = the Google title (or the hub's own title, [`own-title.md`](own-title.md)), behind its kind's name prefix where the settings name one (above), **Wie** = the owner, unless the title names someone else; the settings
   page says how a birthday title splits into Wat and Wie. **With no Wie** (step 0, #5210) only Wat is
   written.
 - **Datum and Tijd** (#4739). **In the vault, Datum is always a date without a time**, and a timed
@@ -260,7 +266,7 @@ moved**, whether its date, its recurrence or a lapse (Vervallen) changes.
 **An update in the vault edits frontmatter keys only.** The body of the file, where Notitie may live
 after creation, is never rewritten. Before a vault file is created or a key changed, read the Agenda's schema file where there is one, as [`vault-schema.md`](vault-schema.md) says (#4656).
 
-**The sync never overwrites** Notitie (after creation), the type property (#5205: an existing row keeps
+**The sync never overwrites** Notitie (after creation), a filled topic ([`own-title.md`](own-title.md)), the type property (#5205: an existing row keeps
 its type, whoever set it), the colour property (#5206), Dossier, the person field (#4820), Vooraf (dagen) or Wie (where the hub has one). The owner or another skill fills those in the Agenda, and they do not exist in Google.
 A new row leaves the person field empty: the sync does not infer a person from a title.
 
@@ -293,11 +299,12 @@ owner and changes nothing in Google or in the dates.** A note in a row's Notitie
 reporting, because nobody reads it there (#4369). In the case behind that issue, a wrong all-day event
 two days before the right one was only noted in a row, and the owner found it weeks later by chance.
 
-Look at every row dated today or later that is not Vervallen:
+Look at every row dated today or later that is not Vervallen (its titles are the Google ones, where
+[`own-title.md`](own-title.md) applies):
 
 1. **Possible duplicate:** two events at most **7 days** apart whose titles share a **distinctive
    word**, meaning a word of 4 letters or more that is not a number and not on the settings page's list
-   of words that do not count. Example: "Sinterklaas bij de Hoogies" (Fri) and "Sinterklaas bij fam"
+   of words that do not count. Example: "Sinterklaas bij de buren" (Fri) and "Sinterklaas bij fam"
    (Sun). Ask: *possible duplicate, which one is right?*
 2. **Possible clash:** on the same day, a single-day all-day event and a timed event, or two timed
    events that overlap. Ask: *these fall on the same day, is that right?* Leave out birthdays (`eventType`
