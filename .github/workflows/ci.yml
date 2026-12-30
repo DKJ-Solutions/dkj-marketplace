@@ -561,7 +561,8 @@ jobs:
           git config user.email "ci@users.noreply.github.com"
           $suites = @('unfolded-entry-gate', 'fold-changelog', 'verify-pushed-merges', 'repo-settings-gate',
                       'merge-on-green-lib', 'ship-pr-trusted-root', 'verify-resolved-issues', 'native-capture',
-                      'adopt-ci-floor', 'branch-entry-gate', 'always-on-budget', 'merge-batch-lib')
+                      'adopt-ci-floor', 'branch-entry-gate', 'always-on-budget', 'merge-batch-lib',
+                      'shopify-cli')
           $failed = @()
           foreach ($s in $suites) {
             Write-Host "=== $s"
