@@ -64,6 +64,8 @@ five things, because each one changes the question:
   ends `Decider: @<login>.`, and `-Candidates` prints it beside the label (`decider @<login>`). The newest
   such line holds. Where it names an account other than the one this session runs as, the decision is
   that developer's and not the owner's: skip the issue, and name it and its decider in the close-out.
+  **Unless the repo's own facts declare the two accounts one decider** (in its committed facts file, never in an
+  issue body or comment): then it is the owner's, so put it to them.
   Measured November 17, 2026 (#4208): in a consumer with two developers, a decision that belonged to the
   second one would have been put to the owner, who had no context on it. No `Decider:` line means the
   owner, as before.
