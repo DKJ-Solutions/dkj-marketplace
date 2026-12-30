@@ -211,6 +211,12 @@ function Invoke-ShopifyCliBounded {
         file. Output and stderr go to temp files, never pipes. stderr is kept OUT of Output (like
         -DiscardStderr) unless the caller asked for it merged, but it is always read for the login
         diagnostic, which is exactly what -DiscardStderr used to hide.
+
+        OFF WINDOWS (#5491) there is no powershell.exe, no -WindowStyle and no taskkill, so the child is
+        pwsh, started through ProcessStartInfo, and the kill is Process.Kill(entireProcessTree). Its raw
+        pipes are copied into the same two files, because Start-Process there drops empty lines (#2488).
+        The same shape as Start-NativeUnixCapture in native-capture-lib.ps1, repeated here because this
+        lib dot-sources nothing (see Get-ShopifyLineText).
     #>
     param(
         [Parameter(Mandatory = $true)][string[]]$Arguments,
@@ -219,23 +225,44 @@ function Invoke-ShopifyCliBounded {
     )
     $base = Join-Path ([System.IO.Path]::GetTempPath()) ("shopify-bounded-$PID-" + [guid]::NewGuid().ToString('N'))
     $scriptFile = "$base.ps1"; $outFile = "$base.out"; $errFile = "$base.err"
-    $timedOut = $false; $code = -1; $p = $null
+    $timedOut = $false; $code = -1; $p = $null; $pumps = @()
+    $onWindows = [System.IO.Path]::DirectorySeparatorChar -eq '\'
     try {
         # UTF-8 inside the child only; the child's console is its own, so nothing console-wide changes.
         $childText = '[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false' + "`r`n" +
             '& shopify @args' + "`r`n" + 'exit $LASTEXITCODE' + "`r`n"
         [System.IO.File]::WriteAllText($scriptFile, $childText, [System.Text.Encoding]::ASCII)
-        $quoted = ($Arguments | ForEach-Object { '"' + ([string]$_).Replace('"', '\"') + '"' }) -join ' '
-        $p = Start-Process -FilePath 'powershell.exe' -PassThru -WindowStyle Hidden `
-            -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $scriptFile + '" ' + $quoted) `
-            -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+        if ($onWindows) {
+            $quoted = ($Arguments | ForEach-Object { '"' + ([string]$_).Replace('"', '\"') + '"' }) -join ' '
+            $p = Start-Process -FilePath 'powershell.exe' -PassThru -WindowStyle Hidden `
+                -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $scriptFile + '" ' + $quoted) `
+                -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+        } else {
+            $psi = New-Object System.Diagnostics.ProcessStartInfo 'pwsh'
+            foreach ($a in @('-NoProfile', '-File', $scriptFile) + $Arguments) { $psi.ArgumentList.Add([string]$a) }
+            $psi.UseShellExecute        = $false
+            $psi.RedirectStandardOutput = $true
+            $psi.RedirectStandardError  = $true
+            $psi.WorkingDirectory       = (Get-Location -PSProvider FileSystem).ProviderPath
+            $p = [System.Diagnostics.Process]::Start($psi)
+            foreach ($pair in @(@($p.StandardOutput, $outFile), @($p.StandardError, $errFile))) {
+                $sink = [System.IO.File]::Create($pair[1])
+                $pumps += [pscustomobject]@{ Sink = $sink; Task = $pair[0].BaseStream.CopyToAsync($sink) }
+            }
+        }
         $null = $p.Handle   # PS 5.1 loses ExitCode for a process whose handle was never cached
         if ($p.WaitForExit($TimeoutSeconds * 1000)) { $code = $p.ExitCode }
         else {
             $timedOut = $true
-            & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null
+            if ($onWindows) { & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null }
+            else { try { $p.Kill($true) } catch { } }   # .NET 5+ only, bound at run time, so 5.1 still parses it
             try { $p.Kill() } catch { }
             $null = $p.WaitForExit(5000)
+        }
+        # Bounded, because a grandchild that inherited a pipe can hold it open after the child is gone.
+        foreach ($pump in $pumps) {
+            try { $null = $pump.Task.Wait(5000) } catch { }
+            try { $pump.Sink.Dispose() } catch { }
         }
         $read = { param($f) if (Test-Path -LiteralPath $f) { [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8) } else { '' } }
         $outText = & $read $outFile

@@ -67,26 +67,31 @@ function Assert-Equal {
 $stubDir = Join-Path ([System.IO.Path]::GetTempPath()) "shopify-cli-tests-$PID-$([guid]::NewGuid().ToString('n'))"
 New-Item -ItemType Directory -Path $stubDir -Force | Out-Null
 $stub = @'
+# cmd.exe on Windows, sh elsewhere (#5491): either way a REAL child writes the stderr lines.
+function Write-StubStderr { param([string[]]$Lines)
+    if ([System.IO.Path]::DirectorySeparatorChar -eq '\') { & cmd.exe /c (($Lines | ForEach-Object { "echo.$_ 1>&2" }) -join '& ') }
+    else { & sh -c 'for l in "$@"; do printf "%s\n" "$l" >&2; done' sh @Lines }
+}
 $mode = if ($args.Count -gt 1) { [string]$args[1] } else { 'plain' }
 if ($mode -eq 'eap') {
     Write-Output ('EAP=' + $ErrorActionPreference)
 } elseif ($mode -eq 'sleep' -or $mode -eq 'loginwait') {
     # #4384: the expired-login hang. The PID file lets the suite prove the process tree was killed.
     Set-Content -LiteralPath $env:SHOPIFY_STUB_PIDFILE -Value $PID
-    if ($mode -eq 'loginwait') { & cmd.exe /c "echo To run this command, log in to Shopify. 1>&2" }
+    if ($mode -eq 'loginwait') { Write-StubStderr 'To run this command, log in to Shopify.' }
     Start-Sleep -Seconds 120
 } elseif ($mode -eq 'login') {
-    & cmd.exe /c "echo To run this command, log in to Shopify. 1>&2"
+    Write-StubStderr 'To run this command, log in to Shopify.'
 } else {
     Write-Output '{"themes":[{"id":123}]}'
-    if ($mode -eq 'stderr') { & cmd.exe /c "echo hint-line-on-stderr 1>&2& echo. 1>&2" }
+    if ($mode -eq 'stderr') { Write-StubStderr 'hint-line-on-stderr', '' }
 }
 exit ([int]$args[0])
 '@
 Set-Content -LiteralPath (Join-Path $stubDir 'shopify.ps1') -Encoding Ascii -Value $stub
 
 $prevPath = $env:PATH
-$env:PATH = "$stubDir;$prevPath"
+$env:PATH = $stubDir + [System.IO.Path]::PathSeparator + $prevPath
 try {
     Write-Host ''
     Write-Host 'the preference the CLI actually runs under'
