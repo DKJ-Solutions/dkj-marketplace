@@ -1193,6 +1193,20 @@ he decides where something belongs and keeps the whole navigable.
      not an invitation, and keeps the plain imperative.
   Why: measured in a consumer hub, a club's mail that registration was open became a card *sign up for
   ...* whose text claimed the owner wanted to take part, while the owner had not decided yet.
+- **A calendar row's own title names what the owner has** (#5493). It applies only where the hub keeps its
+  own title beside the Google one ([`own-title.md`](../skills/agenda-sync/own-title.md)); elsewhere a row
+  carries the Google title. Whoever writes a row (Ian, `agenda-sync`, `inbox-sweep`, `agenda`) writes the
+  possessive and then the thing:
+  1. **The noun after the possessive is something the owner can have**: an appointment, an invitation, a
+     reminder, leave. A day is not, so never `Mijn dag ...`. **It follows the row's kind**: an outing is
+     `Mijn uitje ...`, never `Mijn afspraak ...`, also where the rest keeps the literal Google words.
+  2. **An event that only affects the owner's planning** (nobody expects them there) is a reminder with
+     its reason: `Mijn herinnering dat ... omdat ...`.
+  3. **It never says that it is a deadline or a latest date.** The type and date carry that, and it fits
+     every deadline alike. The title names what happens or is decided that day: `Mijn bericht van
+     <afzender> of <iets> doorgaat`.
+  4. **It never says more than the event does**, and an event the owner has not said yes to is an
+     invitation (#5407), never an appointment.
 - **A task card carries a Type only where the hub's Tasks schema has one** (#5226). Whoever writes a
   card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `log-mental-block`, `task-phases`' yearly copy)
   reads from the Tasks schema whether the field exists and which values it allows, and writes a type

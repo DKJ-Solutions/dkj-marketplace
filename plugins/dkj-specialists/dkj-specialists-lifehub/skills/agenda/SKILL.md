@@ -113,7 +113,9 @@ back at once, without asking first:
   a new file named by `agenda-sync`'s file-name pattern, following
   *A vault write stays in its folder, and foreign text stays one value* in
   [Ian's manual](../../manuals/specialist-04-03-manual.md), #4639), with Wat,
-  Datum, Jaarlijks, Wie (where the hub has one) and where known Vooraf (dagen), Dossier, the person field and Notitie. A row with a time or a
+  Datum, Jaarlijks, Wie (where the hub has one) and where known Vooraf (dagen), Dossier, the person field and Notitie. Where
+  `agenda-sync`'s settings name a Google title property (#5493), Wat is the hub's own title and that
+  property stays empty until the sync fills it ([`own-title.md`](../agenda-sync/own-title.md)). A row with a time or a
   place belongs in Google Calendar first; that is `agenda-sync`'s, so say so rather than writing both.
 - **A present idea, or what was given:** in that row's `Notitie`, or on the person's page (the People
   page the person field links, #4820; otherwise their dossier), at the top of the heading it belongs to
