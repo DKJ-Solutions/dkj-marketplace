@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**4 / 5 minor entries** <!-- pending-tally -->
+**5 / 6 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5491-shopify-cli-linux · 20261230-191017Z
+
+The bounded Shopify CLI read works under PowerShell 7 on Linux, and its suite now runs on the Linux CI leg.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+`push-preview`, and every other script that reads the theme list, no longer stops at that read on a
+Linux runner. A store that builds its previews in GitHub Actions on `ubuntu-latest` can call
+`push-preview` instead of its own copy of the steps. Nothing changes on Windows.
+
+**Score:** 3
+
+#### Pull Request
+
+push-preview reads the theme list on Linux
+
+Plugins: dkj-repo-workflow-bwj, dkj-specialists-shopify
+
+[PR #5494](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5494)
+
+---
 
 ### DEPLOY: feat/5488-wake-wait-vault-app · 20261229-094140Z
 
