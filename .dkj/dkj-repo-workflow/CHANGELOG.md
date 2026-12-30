@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**5 / 6 minor entries** <!-- pending-tally -->
+**6 / 7 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5492-golive-block-app · 20261230-192701Z
+
+A store can name one GitHub App whose go-live block the closed-message workflow carries, on an issue whose
+pull request a person merged.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A store whose build robot works in GitHub Actions can answer `Get-GoliveBlockApp` in
+`scripts/repo-config.ps1` with that App's slug. Its go-live block then reaches the requester in Asana, so
+nobody has to post it by hand after the merge. It counts only after a person merged the issue's pull
+request from a `<prefix>/<n>-...` branch, not through merge-on-green, and every other bot stays untrusted. A store that leaves the function out notices nothing. The
+workflow takes the change once its `ref:` line points at this release.
+
+**Score:** 3
+
+#### Pull Request
+
+A store can trust one named GitHub App for the go-live block
+
+Plugins: dkj-repo-workflow-bwj
+
+[PR #5495](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5495)
+
+---
 
 ### DEPLOY: fix/5491-shopify-cli-linux · 20261230-191017Z
 
