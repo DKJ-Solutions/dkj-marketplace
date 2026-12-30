@@ -2152,7 +2152,7 @@ Assert-True ($cmSrc -match 'Association = \[string\]\$comment\.author_associatio
 # ('gh issue view --json comments 2>$null') answered nothing on the runner for an issue carrying a
 # trusted block, and the log then said 'none was on the issue'.
 $cmArgs = Get-IssueCommentsApiArgs -IssueRef 'BWJ-Development/xoxowildhearts#383'
-Assert-Equal 'api|repos/BWJ-Development/xoxowildhearts/issues/383/comments|--paginate|--jq|.[] | {author_association, login: .user.login, body, created_at}' ($cmArgs -join '|') `
+Assert-Equal 'api|repos/BWJ-Development/xoxowildhearts/issues/383/comments|--paginate|--jq|.[] | {author_association, login: .user.login, type: .user.type, app: .performed_via_github_app.slug, body, created_at}' ($cmArgs -join '|') `
     'the comments are read through REST, every page, one JSON object per comment per line, with the author''s login and the time (#2968)'
 Assert-Throws { Get-IssueCommentsApiArgs -IssueRef 'o/r#1;x' } 'and an IssueRef that is not owner/repo#<n> never reaches the gh call'
 Assert-True ($cmSrc -notmatch '& gh issue view') 'the template no longer reads comments through gh issue view (GraphQL)'
@@ -2233,6 +2233,85 @@ Assert-Equal 1 $script:cmReopenReads 'and the reopen is read once a block is the
 ${function:Read-LastReopen} = { param($IssueRef) [pscustomobject]@{ Ok = $true; LastReopenedAt = $null; ExitCode = 0; Error = '' } }
 Assert-Equal 'not-reopened' (Get-RoundBlockVerdict -IssueRef 'o/r#1' -Comments $cmHelpTrustW.Comments) 'a never-reopened issue carries its block'
 ${function:Read-CollaboratorPermission} = $cmKeepPerm; ${function:Read-LastReopen} = $cmKeepReopen
+# ONE NAMED GITHUB APP MAY SUPPLY THE BLOCK (#5492), on an issue whose pull request a person merged.
+Assert-Equal 'my-robot' (Get-RepoGoliveBlockApp -ConfigText "function Get-GoliveBlockApp { 'my-robot' }") 'the App slug is read as text from Get-GoliveBlockApp'
+Assert-Equal 'my-robot' (Get-RepoGoliveBlockApp -ConfigText "function Get-GoliveBlockApp {`r`n    # the build robot`r`n    return `"my-robot`"`r`n}`r`n`$x = 'other'") 'with return, double quotes and a comment too'
+foreach ($case in @(
+    @('', 'no config'), @("function Get-Other { 'my-robot' }", 'no such function'),
+    @("function Get-GoliveBlockApp { return `$null }`n`$script:Store = 'my-robot'", 'a literal after the function'),
+    @("function Get-GoliveBlockApp { @('a', 'b') }", 'a list'), @("function Get-GoliveBlockApp { `$x }", 'a variable'),
+    @("function Get-GoliveBlockApp { '' }", 'an empty answer'), @("function Get-GoliveBlockApp { 'my-robot[bot]' }", 'a login'),
+    @("<#`nfunction Get-GoliveBlockApp { 'my-robot' }`n#>", 'a commented-out function'),
+    @("# function Get-GoliveBlockApp { 'my-robot' }", 'a commented-out line'),
+    @("function Get-GoliveBlockApp { 'a' }`nfunction Get-GoliveBlockApp { 'b' }", 'two definitions'))) {
+    Assert-Equal '' (Get-RepoGoliveBlockApp -ConfigText $case[0]) "$($case[1]) names no App"
+}
+$cmAppLine = '{"author_association":"NONE","login":"my-robot[bot]","type":"Bot","app":"my-robot","body":"' + $cmJsonMarker + ' built","created_at":"2026-12-30T10:00:00Z"}'
+$cmApp = @(ConvertFrom-IssueCommentLines -Lines @($cmAppLine))
+Assert-True (Test-NamedAppComment -Comment $cmApp[0] -App 'my-robot') 'the named App''s comment is recognised'
+Assert-True (-not (Test-NamedAppComment -Comment $cmApp[0] -App '')) 'and by nobody where no App is named'
+Assert-True (-not (Test-NamedAppComment -Comment $cmApp[0] -App 'other-robot')) 'another App''s comment is not it'
+Assert-True (-not (Test-NamedAppComment -Comment ([pscustomobject]@{ Login = 'someone'; Type = 'User'; App = 'my-robot' }) -App 'my-robot')) 'nor a person''s comment posted through the App'
+Assert-True (-not (Test-NamedAppComment -Comment ([pscustomobject]@{ Login = 'my-robot[bot]'; Type = 'Bot'; App = '' }) -App 'my-robot')) 'nor one GitHub does not credit to the App'
+$cmPullYes = [pscustomobject]@{ Ok = $true; Number = 7; Why = '' }
+$cmPullNo  = [pscustomobject]@{ Ok = $true; Number = 0; Why = 'nobody merged it' }
+$cmPullBad = [pscustomobject]@{ Ok = $false; Number = 7; Why = 'could not be read' }
+$cmAppYes = Select-TrustedCommentBodies -Comments $cmApp -App 'my-robot' -AppPull $cmPullYes
+Assert-True (@($cmAppYes.Bodies).Count -eq 1 -and @($cmAppYes.Comments).Count -eq 1 -and $cmAppYes.Dropped -eq 0) 'its block is carried where a person merged the pull request'
+Assert-True ((@($cmAppYes.Notes) -join '|') -match 'merged pull request #7') 'and the log names that pull request'
+foreach ($pull in @($cmPullNo, $cmPullBad, $null)) {
+    $r = Select-TrustedCommentBodies -Comments $cmApp -App 'my-robot' -AppPull $pull
+    Assert-True (@($r.Bodies).Count -eq 0 -and $r.Dropped -eq 1) 'and is dropped where nobody did, or where that could not be read'
+}
+Assert-Equal 0 @((Select-TrustedCommentBodies -Comments $cmApp -AppPull $cmPullYes).Bodies).Count 'a store that names no App trusts no bot, as before'
+Assert-Equal 1 @((Select-TrustedCommentBodies -Comments $cmPriv -App 'my-robot' -AppPull $cmPullYes).Bodies).Count 'naming one App leaves every other bot untrusted'
+
+function New-CmPull { param($Type = 'User', $At = '2026-12-30T09:00:00Z', $Head = 'feat/12-x', $HeadRepo = 'o/r', $Base = 'main', $Body = '') [pscustomobject]@{ merged_at = $At; merged_by_type = $Type; head = $Head; head_repo = $HeadRepo; base = $Base; default_branch = 'main'; body = $Body } }
+Assert-True (Test-PersonMergedPull -Pull (New-CmPull) -IssueNumber 12 -Repo 'o/r') 'a person''s merge of the issue''s branch counts'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull -Head 'robot/build' -Body 'Closes #12') -IssueNumber 12 -Repo 'o/r')) 'a closing keyword does not: the App can write one into an old body'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull -Type 'Bot') -IssueNumber 12 -Repo 'o/r')) 'a bot''s merge does not'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull -Type $null) -IssueNumber 12 -Repo 'o/r')) 'nor a merge by nobody known'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull -At $null) -IssueNumber 12 -Repo 'o/r')) 'nor an unmerged pull request'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull -Head 'feat/120-x') -IssueNumber 12 -Repo 'o/r')) 'nor another issue''s branch'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull -HeadRepo 'fork/r') -IssueNumber 12 -Repo 'o/r')) 'nor a fork''s branch that happens to carry the number'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull -Base 'feat/9-side') -IssueNumber 12 -Repo 'o/r')) 'nor a merge into a side branch'
+Assert-True (-not (Test-PersonMergedPull -Pull ([pscustomobject]@{ merged_at = '2026-12-30T09:00:00Z'; merged_by_type = 'User'; head = 'feat/12-x'; head_repo = 'o/r' }) -IssueNumber 12 -Repo 'o/r')) 'nor one whose base is unknown'
+Assert-True (-not (Test-PersonMergedPull -Pull (New-CmPull) -IssueNumber 12 -Repo 'o/r' -LastReopenedAt '2026-12-30T09:30:00Z')) 'nor one merged before the last reopen'
+Assert-True (Test-PersonMergedPull -Pull (New-CmPull) -IssueNumber 12 -Repo 'o/r' -LastReopenedAt '2026-12-30T08:30:00Z') 'one merged after it does'
+
+# The read end to end, against a stubbed gh that answers per endpoint. #20 is bot-merged, #22 was armed.
+$cmKeepGh = ${function:Invoke-GhCapture}; $cmKeepReopen = ${function:Read-LastReopen}; $cmKeepConfig = ${function:Read-RepoConfigText}
+${function:Read-LastReopen} = { param($IssueRef) [pscustomobject]@{ Ok = $true; LastReopenedAt = $null; ExitCode = 0; Error = '' } }
+$script:cmCalls = @(); $script:cmRecent = @(); $script:cmFail = ''
+${function:Invoke-GhCapture} = { param($GhArgs)
+    $url = [string]$GhArgs[1]; $script:cmCalls += $url
+    if ($script:cmFail -and $url -match $script:cmFail) { return [pscustomobject]@{ ExitCode = 1; Out = @(); Error = 'HTTP 403' } }
+    $out = if ($url -match 'state=closed') { $script:cmRecent }
+           elseif ($url -match '/issues/(\d+)/events$') { @('feature') + @(if ($Matches[1] -eq '22') { 'merge-when-green' }) }
+           elseif ($url -match '/pulls/(\d+)$') { '{"merged_at":"2026-12-30T09:00:00Z","merged_by_type":"' + $(if ($Matches[1] -eq '20') { 'Bot' } else { 'User' }) + '","head":"feat/12-x","head_repo":"o/r","base":"main","default_branch":"main"}' }
+    [pscustomobject]@{ ExitCode = 0; Out = @($out); Error = '' } }
+$cmNone = Read-PersonMergedPull -IssueRef 'o/r#12'
+Assert-True ($cmNone.Ok -and $cmNone.Number -eq 0) 'an issue with no pull request has no person''s merge'
+$script:cmRecent = @('30 feat/120-y', '29 docs/other', '20 feat/12-x'); $script:cmCalls = @()
+Assert-Equal 0 (Read-PersonMergedPull -IssueRef 'o/r#12').Number 'a bot-merged pull request is not one'
+Assert-Equal 1 @($script:cmCalls | Where-Object { $_ -match '/pulls/\d' }).Count 'and another issue''s pull request is never read'
+$script:cmRecent = @('22 feat/12-x')
+$cmArmed = Read-PersonMergedPull -IssueRef 'o/r#12'
+Assert-True ($cmArmed.Number -eq 0 -and $cmArmed.Why -match 'merge-when-green') 'one ever armed for merge-on-green is not one, though an owner reads as its merger, and the log says so'
+$script:cmRecent = @('22 feat/12-x', '20 feat/12-x', '19 feat/12-x')
+Assert-Equal 19 (Read-PersonMergedPull -IssueRef 'o/r#12').Number 'a person''s merge beside those is found'
+foreach ($f in 'state=closed', '/pulls/22', '/issues/22/events') {
+    $script:cmFail = $f
+    Assert-True (-not (Read-PersonMergedPull -IssueRef 'o/r#12').Ok) "a failed read ($f) is reported as failed"
+}
+$script:cmFail = ''
+$script:cmCalls = @(); $script:cmRecent = @('19 feat/12-x')
+${function:Read-RepoConfigText} = { '' }
+Assert-Equal 0 @((Select-TrustedIssueComments -IssueRef 'o/r#12' -Comments $cmApp).Bodies).Count 'the shared helper trusts no App a store does not name'
+Assert-Equal 0 $script:cmCalls.Count 'and makes no extra call for it'
+${function:Read-RepoConfigText} = { "function Get-GoliveBlockApp { 'my-robot' }" }
+Assert-Equal 1 @((Select-TrustedIssueComments -IssueRef 'o/r#12' -Comments $cmApp).Bodies).Count 'and carries the named App''s block after a person''s merge'
+${function:Invoke-GhCapture} = $cmKeepGh; ${function:Read-LastReopen} = $cmKeepReopen; ${function:Read-RepoConfigText} = $cmKeepConfig
 Assert-Throws { ConvertFrom-IssueCommentLines -Lines @('[{"author_association":"MEMBER"') } 'a garbled line throws, so it is reported as a failed read rather than as no block'
 Assert-Equal "with the session's go-live block" (Get-ClosedMessageBlockPhrase -Sections 'X' -ReadOk $true) 'the log says a block was carried when one was'
 Assert-True ((Get-ClosedMessageBlockPhrase -Sections '' -ReadOk $true).StartsWith('without a go-live block -- none was on the issue')) 'it says none was on the issue only after a read that worked'

@@ -390,6 +390,20 @@ skill needs to know which workspace and project a mirrored task lands in:
   assignee keeps the header unchanged. The workflow reads the function as **text**, never runs it
   (#3017), and takes only `'login' = 'digits'` pairs inside it. Leave it out and every assignee shows as
   their login.
+- `Get-GoliveBlockApp` -- **optional**: the slug of the one GitHub App whose go-live block the
+  `asana-closed-message` workflow may carry, `function Get-GoliveBlockApp { 'my-build-robot' }` (#5492). It
+  is for a build robot whose pull request a person reviews and merges. The slug is the login without
+  `[bot]`. The workflow reads the function as **text** (#3017), so its whole body must be that one quoted
+  slug. Leave it out and no bot is trusted, as before.
+  - **When its block counts:** a person merged the issue's own pull request, from a branch
+    `<prefix>/<n>-...` of this repo into the default branch, since the issue's last reopen. A merge by a bot
+    does not count, and neither does a pull request that was ever labelled `merge-when-green`, because
+    `merge-on-green` merges under an owner's name.
+  - **What it does not prove:** any other automation that merges with a person's token reads as that person.
+    And the App may write or edit its block after the merge, so the merge approves the change, not the
+    links in the block. Name an App only if you trust what it writes.
+  - **Avoid `github-actions`:** every workflow in the repo posts under that name, one that quotes an
+    outsider's text included.
 - `Get-AsanaStageMap` -- which numbered section of the board each stage is. **Still read:**
   `report-issue` uses it to find the `Filed` section a new card lands in, and `asana-closed-message`
   reads `Completed`, `InReview` (#3248) and `InDevelopment` (#3562) for its closing ask and its two card

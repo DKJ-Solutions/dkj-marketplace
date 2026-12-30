@@ -62,8 +62,9 @@ permissions:
   # endpoint, so whether this token may read it is measured on the first such run, not assumed: a refused
   # read is logged with gh's error, and the closed message goes out saying the result message follows (#3004).
   issues: write
-  # READ, for the merged run alone (#5122): it lists the open pull requests, because one still cut for the
-  # same issue keeps that issue open. The close it then makes is the 'issues: write' above.
+  # READ. The merged run (#5122) lists the open pull requests, because one still cut for the same issue
+  # keeps that issue open; the close it then makes is the 'issues: write' above. And where the store names a
+  # GitHub App in Get-GoliveBlockApp (#5492), it reads who merged the issue's pull request.
   pull-requests: read
 
 # One group per issue, closes and reopens together, so their messages post in order and a running post

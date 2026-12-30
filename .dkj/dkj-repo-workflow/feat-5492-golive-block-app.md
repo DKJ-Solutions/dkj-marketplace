@@ -32,8 +32,9 @@ the issue's pull request stand in for the write access.
 
 ### TEST
 
-- [x] `dkj-repo-workflow-bwj.tests.ps1`: 1471 asserts pass, with new cases for the config parse, the App match, who merged, the reopen boundary, failed reads and the escaped branch name.
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: 1472 asserts pass, with new cases for the config parse, the App match, who merged, merge-on-green, the reopen boundary and failed reads.
 - [x] `closed-message-sessioncheck`, `template-selfcontained` and `no-resolves-hold` pass.
+- [x] Reviewed by Victor and Sebastian. Both found that a merge-on-green merge reads as a person's merge (measured on #5490), so a pull request ever labelled `merge-when-green` does not count. Sebastian found that the App could link an old pull request by editing its body, so only the head branch links one.
 - [~] Not run against a real App comment on GitHub: no store names an App yet, so the first live run proves that part.
 
 ### DEPLOY: feat/5492-golive-block-app
@@ -48,7 +49,7 @@ pull request a person merged.
 A store whose build robot works in GitHub Actions can answer `Get-GoliveBlockApp` in
 `scripts/repo-config.ps1` with that App's slug. Its go-live block then reaches the requester in Asana, so
 nobody has to post it by hand after the merge. It counts only after a person merged the issue's pull
-request, and every other bot stays untrusted. A store that leaves the function out notices nothing. The
+request from a `<prefix>/<n>-...` branch, not through merge-on-green, and every other bot stays untrusted. A store that leaves the function out notices nothing. The
 workflow takes the change once its `ref:` line points at this release.
 
 **Score:** 3
