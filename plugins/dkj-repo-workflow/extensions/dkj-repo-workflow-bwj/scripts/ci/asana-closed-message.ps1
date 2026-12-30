@@ -209,6 +209,12 @@
     permission'), and the block is carried when that answers admin or write (Test-TrustedRepoPermission).
     A comment without the marker is never asked about, and a drop is logged with the association and
     the permission, never as 'none was on the issue'.
+    AND, WHERE THE STORE ASKS FOR IT, FROM ONE NAMED GITHUB APP (#5492). A build robot posts its block as
+    '<slug>[bot]', which has no association and no permission. The optional Get-GoliveBlockApp in
+    scripts/repo-config.ps1 names one App, read as text (Get-RepoGoliveBlockApp). Its block is carried
+    only on an issue whose pull request a PERSON merged since the last reopen (Read-PersonMergedPull):
+    that review is what stands in for the write access. A failed read is a drop, every other bot stays
+    untrusted, and a store that names no App makes no extra call.
 
     THE TASK IT WRITES TO is the one the issue body's marker names, and whoever can edit the body can
     point that marker at any task the token reaches. In a PUBLIC repo that is anybody, so there the task
@@ -883,6 +889,18 @@ function Test-GitHubUserLogin {
     return ([string]$Login -cmatch '\A[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}\z')
 }
 
+function Test-NamedAppComment {
+    <#
+        Pure (#5492): was this comment written by the one GitHub App the store names? All three have to
+        agree: the login is '<slug>[bot]', which no user can register; the account is a Bot; and GitHub
+        says that App posted it. A person's comment posted THROUGH an App keeps the person's login.
+    #>
+    param([Parameter(Mandatory = $true)]$Comment, [AllowEmptyString()][string]$App = '')
+    if (-not $App) { return $false }
+    foreach ($name in 'Login', 'Type', 'App') { if (-not $Comment.PSObject.Properties[$name]) { return $false } }
+    return ([string]$Comment.Login -eq ($App + '[bot]') -and [string]$Comment.Type -eq 'Bot' -and [string]$Comment.App -eq $App)
+}
+
 function Get-PermissionCheckLogins {
     <#
         Pure: the distinct logins whose repo permission must be asked (#2907) -- the authors of comments
@@ -1015,11 +1033,14 @@ function Select-TrustedCommentBodies {
         maps a login to its permission string, or to $null where the read failed. A note names the
         association and the permission, and the login only when it is a user login; never the body.
         Comments is the same set as the objects themselves, so the block's TIME stays with its body
-        (#2968).
+        (#2968). -App is the one GitHub App the store trusts ('' for none), carried only where
+        -AppPull says a person merged the issue's pull request (#5492).
     #>
     param(
         [AllowEmptyCollection()][object[]]$Comments = @(),
-        [hashtable]$Permissions = @{}
+        [hashtable]$Permissions = @{},
+        [AllowEmptyString()][string]$App = '',
+        [AllowNull()]$AppPull = $null
     )
 
     $marker = Get-AsanaPasteBlockMarker
@@ -1034,6 +1055,17 @@ function Select-TrustedCommentBodies {
         if (-not $body.Contains($marker)) { continue }
         $login = [string]$c.Login
         $shown = if ($assoc) { $assoc } else { 'unknown' }
+        if (Test-NamedAppComment -Comment $c -App $App) {
+            if ($null -ne $AppPull -and $AppPull.Ok -and $AppPull.Number -gt 0) {
+                $bodies += $body
+                $kept   += $c
+                $notes  += "a go-live block comment by the GitHub App '$App' was carried: a person merged pull request #$($AppPull.Number) (#5492)."
+            } else {
+                $dropped++
+                $notes += "a go-live block comment by the GitHub App '$App' was not carried: $(if ($null -ne $AppPull) { $AppPull.Why } else { 'who merged the issue''s pull request was not read' })."
+            }
+            continue
+        }
         if (-not (Test-GitHubUserLogin -Login $login)) {
             $dropped++
             $notes += "a go-live block comment was not carried: its author (association $shown) is not a GitHub user login."
@@ -1066,18 +1098,19 @@ function Get-IssueCommentsApiArgs {
         page, and --jq runs on each page and prints one compact JSON object per comment per line, so
         the pages never arrive as several concatenated arrays and no newer-gh flag (--slurp) is needed.
         The author's login comes along for the permission check (#2907), and created_at for the
-        freshness check against the last reopen (#2968).
+        freshness check against the last reopen (#2968); the account type and the posting App's slug
+        identify a named App's comment (#5492).
     #>
     param([Parameter(Mandatory = $true)][string]$IssueRef)
 
     if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
     return @('api', "repos/$($Matches[1])/$($Matches[2])/issues/$($Matches[3])/comments", '--paginate',
-             '--jq', '.[] | {author_association, login: .user.login, body, created_at}')
+             '--jq', '.[] | {author_association, login: .user.login, type: .user.type, app: .performed_via_github_app.slug, body, created_at}')
 }
 
 function ConvertFrom-IssueCommentLines {
     <#
-        Pure: every comment -- Association, Login, Body, CreatedAt -- out of the lines the REST read prints, one JSON
+        Pure: every comment -- Association, Login, Type, App, Body, CreatedAt -- out of the lines the REST read prints, one JSON
         object per comment, over every page, in the order GitHub returns them (oldest first). Which of
         them may supply the block is Select-TrustedCommentBodies' question, not this one's (#2907).
         Blank lines are skipped; a line that does not parse throws, so a garbled read is reported as a
@@ -1093,6 +1126,8 @@ function ConvertFrom-IssueCommentLines {
         $comments += [pscustomobject]@{
             Association = [string]$comment.author_association
             Login       = [string]$comment.login
+            Type        = [string]$comment.type
+            App         = [string]$comment.app
             Body        = [string]$comment.body
             CreatedAt   = [string]$comment.created_at
         }
@@ -1360,6 +1395,72 @@ function Read-ClosingPullOpenedAt {
     return [pscustomobject]@{ Ok = $true; OpenedAt = $pull.OpenedAt; Number = $pull.Number; ExitCode = 0; Error = '' }
 }
 
+function Test-PersonMergedPull {
+    <#
+        Pure (#5492): did a PERSON merge this pull request, for this issue, in this round? It must be cut
+        for the issue on this repo's own branch '<prefix>/<n>-', merged into the default branch by an
+        account of type User, after the last reopen, so round 1's review never vouches for round 2.
+        THE BRANCH, NEVER THE BODY: the App can still write 'Closes #n' into an old pull request's body
+        after a person merged it. A merged pull request's head branch does not change.
+        Whether merge-on-green did the merging is not in this answer: see Read-PersonMergedPull.
+    #>
+    param(
+        [AllowNull()]$Pull,
+        [Parameter(Mandatory = $true)][int]$IssueNumber,
+        [Parameter(Mandatory = $true)][string]$Repo,
+        [AllowNull()]$LastReopenedAt = $null
+    )
+    if ($null -eq $Pull) { return $false }
+    $mergedAt = ConvertTo-AsanaInstant -Value $Pull.merged_at
+    if ($null -eq $mergedAt -or [string]$Pull.merged_by_type -cne 'User') { return $false }
+    if (-not [string]$Pull.base -or [string]$Pull.base -cne [string]$Pull.default_branch) { return $false }
+    if ([string]$Pull.head_repo -ne $Repo -or [string]$Pull.head -notmatch '\A[^/\s]+/(\d{1,9})-' -or [int]$Matches[1] -ne $IssueNumber) { return $false }
+    if ($null -eq $LastReopenedAt) { return $true }
+    $reopened = ConvertTo-AsanaInstant -Value $LastReopenedAt
+    return ($null -ne $reopened -and $mergedAt -gt $reopened)
+}
+
+function Read-PersonMergedPull {
+    <#
+        The pull request that lets the named App's block count (#5492), read through gh: Ok, Number (0 for
+        none) and Why. The candidates are the merged pull requests, among the hundred last updated, whose
+        head branch names the issue; the newest ten are read. A read that fails is Ok = $false and never
+        a person's merge.
+        'merged_by' ALONE PROVES NOTHING: merge-on-green merges with an owner's token, so GitHub names that
+        owner as the merger (measured on this repo's #5490). It merges only what was labelled
+        'merge-when-green', so a pull request that EVER got that label does not count. The label's
+        event is read, because the label itself can be taken off afterwards.
+    #>
+    param([Parameter(Mandatory = $true)][string]$IssueRef)
+
+    if ($IssueRef -notmatch '\A([^\s#/]+)/([^\s#/]+)#([0-9]+)\z') { throw "IssueRef '$IssueRef' is not 'owner/repo#<n>'." }
+    $repo = "$($Matches[1])/$($Matches[2])"; $issueNumber = [int]$Matches[3]
+    $failed = { param($what, $run) [pscustomobject]@{ Ok = $false; Number = 0; Why = "$what could not be read (gh exited $($run.ExitCode): $($run.Error))" } }
+
+    $reopen = Read-LastReopen -IssueRef $IssueRef
+    if (-not $reopen.Ok) { return (& $failed 'the issue''s last reopen' $reopen) }
+    $run = Invoke-GhCapture -GhArgs @('api', "repos/$repo/pulls?state=closed&sort=updated&direction=desc&per_page=100", '--jq', '.[] | select(.merged_at != null) | "\(.number) \(.head.ref)"')
+    if ($run.ExitCode -ne 0) { return (& $failed 'the recently merged pull requests' $run) }
+    $numbers = foreach ($line in @($run.Out)) {
+        if ([string]$line -match '\A(\d{1,9}) [^/\s]+/(\d{1,9})-' -and [int]$Matches[2] -eq $issueNumber) { [int]$Matches[1] }
+    }
+    $armed = $false
+    foreach ($n in @($numbers | Sort-Object -Unique -Descending | Select-Object -First 10)) {
+        $run = Invoke-GhCapture -GhArgs @('api', "repos/$repo/pulls/$n", '--jq', '{merged_at, merged_by_type: .merged_by.type, head: .head.ref, head_repo: .head.repo.full_name, base: .base.ref, default_branch: .base.repo.default_branch} | tojson')
+        if ($run.ExitCode -ne 0) { return (& $failed "pull request #$n" $run) }
+        try { $pull = (@($run.Out) -join "`n") | ConvertFrom-Json } catch {
+            return [pscustomobject]@{ Ok = $false; Number = 0; Why = "pull request #$n did not parse" }
+        }
+        if (-not (Test-PersonMergedPull -Pull $pull -IssueNumber $issueNumber -Repo $repo -LastReopenedAt $reopen.LastReopenedAt)) { continue }
+        $run = Invoke-GhCapture -GhArgs @('api', "repos/$repo/issues/$n/events", '--paginate', '--jq', '.[] | select(.event == "labeled") | .label.name')
+        if ($run.ExitCode -ne 0) { return (& $failed "the label history of pull request #$n" $run) }
+        if (@($run.Out | ForEach-Object { ([string]$_).Trim() }) -contains 'merge-when-green') { $armed = $true; continue }
+        return [pscustomobject]@{ Ok = $true; Number = $n; Why = '' }
+    }
+    $why = if ($armed) { 'its pull request was armed with merge-when-green, so no person is known to have merged it' }
+           else { 'no pull request on a branch ''<prefix>/<n>-'' for this issue was merged by a person since its last reopen' }
+    return [pscustomobject]@{ Ok = $true; Number = 0; Why = $why }
+}
 function Read-IssueClosedAt {
     <# The issue's closed_at through gh (REST, like Read-IssueState): Ok, ClosedAt, ExitCode, Error. #>
     param([Parameter(Mandatory = $true)][string]$IssueRef)
@@ -1612,6 +1713,24 @@ function Get-RepoAsanaUserMap {
         $map[$m.Groups[1].Value] = $m.Groups[2].Value
     }
     return $map
+}
+
+function Get-RepoGoliveBlockApp {
+    <#
+        Pure (#5492): the slug of the one GitHub App whose go-live block the store trusts, from the TEXT of
+        scripts/repo-config.ps1, never run (#3017), or '' for none. STRICT, because the answer widens who
+        is trusted: exactly one Get-GoliveBlockApp, whose whole body is one quoted slug, with or without
+        'return'. Anything else -- a variable, a list, a second definition, 'name[bot]' -- names no App.
+    #>
+    param([AllowEmptyString()][string]$ConfigText = '')
+    $text = [regex]::Replace([string]$ConfigText, '(?s)<#.*?#>', '')
+    $text = [regex]::Replace($text, '(?m)#.*$', '')
+    $starts = [regex]::Matches($text, '(?im)^\s*function\s+Get-GoliveBlockApp\b')
+    if ($starts.Count -ne 1) { return '' }
+    $body = $text.Substring($starts[0].Index + $starts[0].Length)
+    $m = [regex]::Match($body, '\A\s*\{\s*(?:return\s+)?([''"])([A-Za-z0-9](?:-?[A-Za-z0-9])*)\1\s*;?\s*\}')
+    if ($m.Success) { return $m.Groups[2].Value }
+    return ''
 }
 
 function Read-AsanaTaskBoard {
@@ -2120,7 +2239,14 @@ function Select-TrustedIssueComments {
             Write-Host "The repo permission of '$login' could not be read: gh exited $($perm.ExitCode): $($perm.Error)"
         }
     }
-    return (Select-TrustedCommentBodies -Comments $Comments -Permissions $permissions)
+    # THE ONE NAMED APP (#5492): the pull requests are read only when a block by that App is on the issue.
+    $app = Get-RepoGoliveBlockApp -ConfigText (Read-RepoConfigText)
+    $marker = Get-AsanaPasteBlockMarker
+    $appPull = $null
+    if ($app -and @($Comments | Where-Object { $null -ne $_ -and ([string]$_.Body).Contains($marker) -and (Test-NamedAppComment -Comment $_ -App $app) }).Count -gt 0) {
+        $appPull = Read-PersonMergedPull -IssueRef $IssueRef
+    }
+    return (Select-TrustedCommentBodies -Comments $Comments -Permissions $permissions -App $app -AppPull $appPull)
 }
 
 function Get-RoundBlockVerdict {
@@ -2202,6 +2328,7 @@ function Invoke-MergedClose {
         $comments = Read-IssueComments -IssueRef $ref
         if (-not $comments.Ok) { Write-Host "$ref was NOT closed: its comments could not be read (gh exited $($comments.ExitCode): $($comments.Error))."; return $false }
         $trusted = Select-TrustedIssueComments -IssueRef $ref -Comments $comments.Comments
+        foreach ($note in $trusted.Notes) { Write-Host "Trust check: $note" }
         $verdict = Get-RoundBlockVerdict -IssueRef $ref -Comments $trusted.Comments
     }
 
