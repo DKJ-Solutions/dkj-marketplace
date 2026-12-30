@@ -383,7 +383,8 @@ body sizes do not move. In the Figma library the `Scale` collection holds only t
 states its value), with `font-weight/` beside them.
 Which size an element takes is the `Element` collection's: `text/h1` to `text/xs`, named and
 coded as the tokens here, alias a `font-size/` step in each of its `Desktop` and `Mobile` modes (Dave,
-November 14, 2026), and the text styles bind to those.
+November 14, 2026), and the text styles bind to those. **An element or class name may stand in `Element`,
+never in `Scale`**, and the typeface is neither: `font-family/sans` has a collection of its own, `Font`.
 **The `h1` is in the body sans and its own case, at the black weight** (`--font-weight-black` since November 14, 2026, #4073, to match the Figma Element `h1`; it was bold from November 1, Maikel) (owner's decision, October 24, 2026). From
 October 21, 2026 ([#3247](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/3247)) it was set in
 capitals, and before that day in `--font-serif`; both went, so it stands apart from the `h2` by its size and

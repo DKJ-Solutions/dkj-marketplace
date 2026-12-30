@@ -144,7 +144,7 @@ parameters is the [`github-issues-sweep`](../github-issues-sweep/SKILL.md) skill
   **`-Decider <login>`** (only with an `awaiting-*-dev` label) names the developer the issue waits on, when
   that is not the owner ([#4208](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4208)). The
   comment then ends `Decider: @<login>.`, `-Candidates` prints it beside the label, and the owner sweeps put
-  the issue only to that account. A value that is not a GitHub login is refused before anything is read.
+  the issue only to that account, unless the repo's own facts declare the two accounts one decider. A value that is not a GitHub login is refused before anything is read.
   **`-Park awaiting-action-dev` is refused in a repo whose own settings enable `dkj-repo-workflow-bwj`**
   ([#4340](https://github.com/DKJ-Solutions/dkj-marketplace/issues/4340)): that extension closes an
   act-only issue as completed with a research block instead of parking it (#3059, #3062). The refusal asks

@@ -7,7 +7,10 @@ description: Facts about this repo -- its owners, its language, its trunk and ho
 **The owners are Dave (DaveKJohn, and `davekokbwj` as his second account) and Maikel (maikel-bwj), with the same approval rights; wherever
 the constitution or a lens says "the owner", either of them can give that word here**
 ([#2935](https://github.com/DKJ-Solutions/dkj-claude-plugins/issues/2935), Dave, October 12, 2026).
-A decision attributed to Dave by name and date is history and stays his.
+A decision attributed to Dave by name and date is history and stays his. **The three accounts are one
+decider** (November 19, 2026): a `Decider:` line naming any of them is, in a sweep run under one of these
+three accounts, put to that person rather than skipped. A claim is not a decision: an issue assigned
+to another of these accounts still stops the work (#2197).
 
 **The root [`CLAUDE.md`](../../CLAUDE.md) imports the constitution by relative path**, where a consumer
 uses the absolute marketplace path: this repo *is* the source, so it loads the branch's own copy.
