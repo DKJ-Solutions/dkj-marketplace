@@ -20,21 +20,39 @@
 
 ### PLAN
 
+A build robot posts its go-live block as `<slug>[bot]`, which has no association and no repo permission,
+so `asana-closed-message` always drops it (#5492). Let a store name one App, and let a person's merge of
+the issue's pull request stand in for the write access.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/ci/asana-closed-message.ps1` (bwj extension): the optional `Get-GoliveBlockApp` seam, read as text and strictly; `Test-NamedAppComment`; `Read-PersonMergedPull`; both close paths go through the shared trust helper.
+- [x] The merged run now logs its trust notes too, so a dropped block says why there as well.
+- [x] The plugin README documents the seam; both copies of the workflow say what `pull-requests: read` is for. No new permission.
 
 ### TEST
 
+- [x] `dkj-repo-workflow-bwj.tests.ps1`: 1471 asserts pass, with new cases for the config parse, the App match, who merged, the reopen boundary, failed reads and the escaped branch name.
+- [x] `closed-message-sessioncheck`, `template-selfcontained` and `no-resolves-hold` pass.
+- [~] Not run against a real App comment on GitHub: no store names an App yet, so the first live run proves that part.
+
 ### DEPLOY: feat/5492-golive-block-app
 
-**Score:**
+A store can name one GitHub App whose go-live block the closed-message workflow carries, on an issue whose
+pull request a person merged.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A store whose build robot works in GitHub Actions can answer `Get-GoliveBlockApp` in
+`scripts/repo-config.ps1` with that App's slug. Its go-live block then reaches the requester in Asana, so
+nobody has to post it by hand after the merge. It counts only after a person merged the issue's pull
+request, and every other bot stays untrusted. A store that leaves the function out notices nothing. The
+workflow takes the change once its `ref:` line points at this release.
+
+**Score:** 3
 
 #### Pull Request
 
 A store can trust one named GitHub App for the go-live block
-
