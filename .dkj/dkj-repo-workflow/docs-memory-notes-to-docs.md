@@ -20,19 +20,36 @@
 
 ### PLAN
 
+Six memory notes were held on one machine. Four were already in the docs in full: professional Figma work and
+the wireframe that leads (#4018, #4418, the UX and graphic designers' manuals), tokens only and the 60-30-10
+groups (the brand book README). Two left a gap, and this branch fills it.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Brand book README: element names never stand in `Scale`, and the typeface has its own `Font` collection
+- [x] The decision and review sweeps read the repo's facts for accounts that are one decider
+- [x] `this-repo.md` declares that for the three owner accounts
+- [~] The note's "claim checks" half: dropped, because #2197 measured that reading a second account as one's own duplicates work
 
 ### TEST
 
+- [x] Each note compared line by line with the docs that own its subject
+- [x] Copy edit and security review of the diff
+
 ### DEPLOY: docs/memory-notes-to-docs
 
-**Score:**
+The lessons that only lived in memory notes on one machine are now in the docs. A decision parked on any of this
+repo's three owner accounts is put to whoever runs the sweep instead of being skipped, and the brand book README
+says which names belong in the Figma `Scale` and `Element` collections.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A repo whose developers hold more than one account can declare them one decider in its own facts, and the decision
+and review sweeps then stop skipping issues parked on the other account. Without that declaration nothing changes.
+
+**Score:** 2
 
 #### Pull Request
 
