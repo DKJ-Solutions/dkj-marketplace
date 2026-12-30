@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-**6 / 7 minor entries** <!-- pending-tally -->
+**7 / 8 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5493-agenda-own-title · 20261230-193648Z
+
+`agenda-sync` can keep the hub's own title on a calendar row, with the Google title literally beside it.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub can name a **Google title property** in **Instellingen agenda-sync**. Its calendar rows then
+carry the hub's own title (*Mijn afspraak bij de tandarts*), and the sync compares the property with
+Google, so it no longer renames the row back. Optional beside it: a short topic that links to the note the
+event is about, one property that shows date and time together, and a birthday reminder row per person
+that never goes to Google. The sync never changes or criticises a Google title. A hub that names nothing
+sees no change, and one that bridged this in its settings can drop the bridge.
+
+**Score:** 3
+
+#### Pull Request
+
+agenda-sync can keep the hub's own event title beside the Google title
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5496](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5496)
+
+---
 
 ### DEPLOY: feat/5492-golive-block-app · 20261230-192701Z
 
