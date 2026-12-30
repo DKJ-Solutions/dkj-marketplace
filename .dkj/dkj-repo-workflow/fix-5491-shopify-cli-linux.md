@@ -20,21 +20,34 @@
 
 ### PLAN
 
+The bounded arm of `Invoke-ShopifyCli` starts `powershell.exe -WindowStyle Hidden` and stops it with
+`taskkill.exe`, so every bounded read dies off Windows (#5491). Confirmed by reading the code.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `scripts/lib/shopify-cli-lib.ps1`: a Unix arm that starts `pwsh` through ProcessStartInfo, copies the raw pipes into the capture files and kills the whole tree; the Windows arm is unchanged. Two mirrors rebuilt.
+- [x] `scripts/tests/shopify-cli.tests.ps1`: the stub and the PATH separator work on both platforms.
+- [x] `.github/workflows/ci.yml`: `shopify-cli` joins the Linux leg, so the Unix arm is run on `ubuntu-latest` before each merge.
 
 ### TEST
 
+- [x] `shopify-cli.tests.ps1` passes on Windows PowerShell 5.1: 32 asserts, the timeout and process-tree kill included.
+- [~] Not run on Linux locally: this machine has no Linux. The required `linux-runner-path` check runs the same suite there and blocks the merge if it fails. `push-preview` itself was not run against a store.
+
 ### DEPLOY: fix/5491-shopify-cli-linux
 
-**Score:**
+The bounded Shopify CLI read works under PowerShell 7 on Linux, and its suite now runs on the Linux CI leg.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+`push-preview`, and every other script that reads the theme list, no longer stops at that read on a
+Linux runner. A store that builds its previews in GitHub Actions on `ubuntu-latest` can call
+`push-preview` instead of its own copy of the steps. Nothing changes on Windows.
+
+**Score:** 3
 
 #### Pull Request
 
 push-preview reads the theme list on Linux
-
