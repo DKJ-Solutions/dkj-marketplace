@@ -37,6 +37,9 @@ first, then Notion) and read it before anything else. It names:
   owned thing a task is about (a contract, a device, an app). Absent, nothing is written;
 - optionally, **`owner possessive: yes`** (#5405): a card's title names what is the owner's own with
   the possessive after the verb (step 3.2). Absent, titles carry none;
+- optionally, a **`title word limit`** (#5497), a number such as `8`: a new card's title stays within that
+  many words, and what does not fit goes in its `**Opdracht:**` line (*A new title stays within the
+  hub's word limit*, Ian's manual). Absent, there is no limit;
 - the **property names** of a card: its Mail ID, its Dossier relation, its deadline and its short text
   property, and the **values a new card gets** (its inbox priority, its phase, and a type only where the
   settings name one and the Tasks schema has that field, #5226). **Where the Tasks settings name a status
@@ -106,7 +109,8 @@ them.
      the verb and reads as a grammatical sentence** (`Verstuur de BTW-aangifte, Q4 2026`, never the mail's
      subject as a noun; *A task card's title and first body line are the instruction*, Ian's manual,
      #5225, #5318); a date comes last after a comma, and under `owner possessive: yes` the owner's
-     own thing takes the possessive after the verb (#5405). **An invitation or offer the owner has not
+     own thing takes the possessive after the verb (#5405). Under a `title word limit` a longer title is
+     rewritten shorter first, never cut off (#5497). **An invitation or offer the owner has not
      said yes to** (sign up, take part, attend) gets a deciding verb instead (`Besluit of ik ...`), done when the choice is made and, on a
      yes, when the reply or form is sent. The card never says what the owner wants unless the owner said
      so, and a real order (collect, pay, read) stays an ordinary task (#5407, *An invitation the owner

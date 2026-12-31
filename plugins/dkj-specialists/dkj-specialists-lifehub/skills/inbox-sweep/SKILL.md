@@ -39,6 +39,9 @@ first, then Notion) and read it before anything else. It names:
 - optionally, **`owner possessive: yes`** (#5405): a task card's title names what is the owner's own
   with the possessive after the verb (*A task card's title and first body line are the instruction*,
   Ian's manual). Absent, titles carry none;
+- optionally, a **`title word limit`** (#5497), a number such as `8`: a new card's title stays within that
+  many words, and what does not fit goes in its `**Opdracht:**` line (*A new title stays within the
+  hub's word limit*, Ian's manual). Absent, there is no limit;
 - the Gmail **labels**: the one a processed thread gets, and the one for a thread that waits on the
   owner's decision;
 - where **AI posts** go: the AI dossier (in Notion or in the vault), and the skill that collects them, if the consumer has one;

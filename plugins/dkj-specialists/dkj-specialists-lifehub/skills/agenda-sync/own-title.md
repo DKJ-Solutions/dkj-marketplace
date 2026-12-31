@@ -13,6 +13,8 @@ carries **two titles**: the Google title, literally, in a property, and the hub'
 - the **Google title property** (`Google title`, say). Naming it turns this page on;
 - optionally, the **possessive** and the **form** of the own title (default: the possessive of the
   language rows are written in, then what the event is);
+- optionally, a **`title word limit`** (#5497), a number such as `8`: the most words a new row's own title
+  has. Absent, there is no limit;
 - optionally, a **topic property** (`Topic`);
 - optionally, a **display property for date and time together** (`When`), with the form it is written in;
 - optionally, the **birthday reminder** value of the type property, where the hub keeps one reminder row
@@ -48,6 +50,10 @@ row's own title names what the owner has* in [Ian's manual](../../manuals/specia
 - An event the owner has not said yes to is an **invitation**: `Mijn uitnodiging van <wie> voor <wat>`.
   That is an event somebody else invited them to, whose own response in Google is open or tentative. One the
   owner made is not. Once the response is a yes, the name is wrong and the row is renamed as above.
+- **Under a `title word limit`** the title is written within it, never cut off, and the reason or detail
+  that does not fit goes in the first line of the new row's Notitie (*A new title stays within the hub's
+  word limit*, [Ian's manual](../../manuals/specialist-04-03-manual.md)). The Google title property keeps
+  the full Google title. An existing row is not renamed for its length.
 - The title is still foreign text, so the file-name rules of `SKILL.md` step 2 hold, and so does the
   suffix where the name already exists in the folder.
 - A to-do that goes to Tasks gets the title a task card gets there, not this one.
