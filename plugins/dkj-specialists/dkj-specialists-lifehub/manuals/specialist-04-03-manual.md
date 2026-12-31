@@ -658,7 +658,7 @@ he decides where something belongs and keeps the whole navigable.
     *My relationship with <partner>*, *My in-laws*, *My acquaintances*, #5256), and tells the story of the
     relationship. It holds what only the owner's relation carries: how they met, the ring, contact
     frequency, gifts and the owner's own quotes, with a **table of the people in it, each linking their
-    profile**. There is **no per-person page in Subjects**, and Relationship, Ring and Contact are columns
+    profile**. There is **no per-person page in Subjects** except the relationship note below, and Relationship, Ring and Contact are columns
     of that table, not fields of the profile. Why: a note's name tells which layer it lives in. A bare
     name is a lemma that exists without the owner, so it is knowledge; a page in Subjects answers "what
     is the owner's relation to this", so it reads as a chapter. This extends the split between a bare
@@ -672,6 +672,21 @@ he decides where something belongs and keeps the whole navigable.
     per-recipient folder of #4667. Measured in a consumer hub: one person existed three times (their
     person page, a folder in the gift-ideas store, and a gifts child dossier under it), and
     across a social circle that shape yields dozens of near-identical pages within a few years.
+
+    **Where the hub keeps a folder for relationship notes, one relationship may have a note of its own**
+    (#5503), named like a chapter (*My relationship with <first name>*). The folder is read from the
+    hub's own settings or conventions; none named means this rule is off and the chapter holds
+    everything. Each fact then has one of three places:
+    - the **profile**: who the person is, without the owner;
+    - the **relationship note**: how it began, what the two share, how it is now;
+    - the **group chapter**: what the owner notices across all these relationships, plus the table that
+      compares the people (relation, ring, contact frequency) and the gifts section. It links to the
+      relationship notes and does not repeat them.
+
+    **A person gets a relationship note only when there is a story of their own to tell.** Until then the
+    row in the chapter's table is enough, so a ring never creates a note. When a note is made, that
+    person's story moves out of the chapter and a link stays behind. Measured in a consumer hub: the
+    stories of single friendships were spread over one group chapter of more than 6,000 words.
 
     **That filter is one view, embedded, never a list kept by hand** (#4816). The gift-ideas store
     keeps **one view** grouped by the idea's status that filters on the profiles in the chapter's table,
@@ -1003,7 +1018,8 @@ he decides where something belongs and keeps the whole navigable.
   friends* and its siblings), and a person who moves between rings moves between tables, not parents.
   **The ring is the owner's judgement of closeness**, so Ian sets the ring the owner names, and asks
   when it is unknown rather than inferring it. **A story with someone** (a party, a quarrel, a fading
-  friendship) stays a dossier in the social area and links to the person's profile.
+  friendship) stays a dossier in the social area and links to the person's profile; the relationship as a
+  whole is the chapter's, or its relationship note's where the hub keeps those (#5503).
   - **Everyone the owner places in a ring gets a profile and a row in a chapter's table, and only they
     do** (#4779, #5244). The ring is what creates them, so who has a profile never depends on who
     happened to be written about. **A row holding only its ring and relation is complete**: those

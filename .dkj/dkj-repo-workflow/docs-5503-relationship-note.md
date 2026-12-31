@@ -20,21 +20,31 @@
 
 ### PLAN
 
+Issue #5503: a consumer's owner keeps one note per relationship, which Ian's one-profile rule did not allow.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Add the relationship note to *A person has one profile* in Ian's manual, for hubs that have such a folder
+- [x] Bound it against the group chapter, the profile and a dossier about one story
 
 ### TEST
 
+- [x] Read the other person rules in the manual against it: the gifts section, the ring and the table stay with the chapter
+
 ### DEPLOY: docs/5503-relationship-note
 
-**Score:**
+Ian's manual allows one note per relationship beside the group chapter, where a hub has a folder for them.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can keep the story of one friendship in a note of its own (*My relationship with Anna*) instead of
+inside a long chapter about all friends. Ian then knows what goes where: the person in the profile, the story
+in the note, the comparison in the chapter. A hub without such a folder changes nothing.
+
+**Score:** 2
 
 #### Pull Request
 
 A life hub may keep one note per relationship beside the group chapter
-
