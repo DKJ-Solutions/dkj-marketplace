@@ -40,6 +40,16 @@ function Assert-True {
     if ($Condition) { $script:pass++; Write-Host "  [PASS] $Name" -ForegroundColor Green }
     else { $script:fail++; Write-Host "  [FAIL] $Name" -ForegroundColor Red }
 }
+function Assert-Exit {
+    # A WRONG EXIT CODE PRINTS WHAT THE GATE SAID (#5505): its [ERROR] line names the path that exited, and
+    # without it a one-off CI failure leaves nothing to diagnose.
+    param([int]$Expected, $Result, [string]$Name)
+    Assert-Equal $Expected $Result.Exit $Name
+    if ($Expected -ne $Result.Exit) {
+        Write-Host '         output of the run:' -ForegroundColor Red
+        foreach ($line in ([string]$Result.Out).TrimEnd() -split '\r?\n') { Write-Host "         | $line" }
+    }
+}
 
 $tab = "`t"
 
@@ -206,69 +216,69 @@ try {
     }
 
     $r = & $run
-    Assert-Equal 0 $r.Exit 'no repo-config at all: exit 0 (TOO TIGHT guard)'
+    Assert-Exit 0 $r 'no repo-config at all: exit 0 (TOO TIGHT guard)'
     Assert-True ($r.Out -match '\[SKIP\]') 'no repo-config at all: says [SKIP]'
 
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
         "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' } ) }`n")
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`nb.liquid${tab}2`n")
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a declared ratchet with no baseline fails'
+    Assert-Exit 1 $r 'a declared ratchet with no baseline fails'
     $r = & $run @('-Record')
-    Assert-Equal 0 $r.Exit '-Record creates the missing baseline'
+    Assert-Exit 0 $r '-Record creates the missing baseline'
     Assert-True (Test-Path -LiteralPath (Join-Path $fx '.dkj\quality\demo.json')) 'the baseline file exists, its folder created'
     $r = & $run
-    Assert-Equal 0 $r.Exit 'unchanged counts pass'
+    Assert-Exit 0 $r 'unchanged counts pass'
     Assert-True ($r.Out -match '\[NOTE\]') 'no trunk outside CI: a [NOTE], and the counts are still judged'
     $env:CI = 'true'
     $r = & $run
     $env:CI = $null
-    Assert-Equal 1 $r.Exit 'no trunk in CI fails closed (security review, #5125)'
+    Assert-Exit 1 $r 'no trunk in CI fails closed (security review, #5125)'
 
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`nb.liquid${tab}1`n")
     $r = & $run
-    Assert-Equal 0 $r.Exit 'a fall passes (TOO TIGHT guard)'
+    Assert-Exit 0 $r 'a fall passes (TOO TIGHT guard)'
     Assert-True ($r.Out -match '-Record') 'a fall invites a record'
 
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`nb.liquid${tab}2`nc.liquid${tab}1`n")
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a rise fails, a new file included'
+    Assert-Exit 1 $r 'a rise fails, a new file included'
     Assert-True ($r.Out -match 'c\.liquid') 'the new file is named'
     $r = & $run @('-Record')
-    Assert-Equal 1 $r.Exit 'a lower-only record over a rise still fails'
+    Assert-Exit 1 $r 'a lower-only record over a rise still fails'
     $r = & $run @('-Raise')
-    Assert-Equal 1 $r.Exit '-Raise without -Reason is refused'
+    Assert-Exit 1 $r '-Raise without -Reason is refused'
     $r = & $run @('-Raise', '-Reason', 'vendored files')
-    Assert-Equal 0 $r.Exit '-Raise -Reason writes the current counts'
+    Assert-Exit 0 $r '-Raise -Reason writes the current counts'
     $r = & $run
-    Assert-Equal 0 $r.Exit 'after a raise the same counts pass'
+    Assert-Exit 0 $r 'after a raise the same counts pass'
 
     [System.IO.File]::WriteAllText($counts, "garbage`n")
     $r = & $run
-    Assert-Equal 1 $r.Exit 'an unparseable line fails rather than being skipped (TOO LOOSE guard)'
+    Assert-Exit 1 $r 'an unparseable line fails rather than being skipped (TOO LOOSE guard)'
 
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
         "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = 'exit 3'; Baseline = '.dkj/quality/demo.json' } ) }`n")
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a command that printed nothing and exited non-zero fails, never reads as all zero'
+    Assert-Exit 1 $r 'a command that printed nothing and exited non-zero fails, never reads as all zero'
 
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
         "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = ('Get-Content counts.txt' + [char]10 + 'exit 1'); Baseline = '.dkj/quality/demo.json' } ) }`n")
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}1`n")
     $r = & $run
-    Assert-Equal 1 $r.Exit 'counts followed by an exit outside ExitCodes fail: a counter that died halfway is not a fall (TOO LOOSE guard)'
+    Assert-Exit 1 $r 'counts followed by an exit outside ExitCodes fail: a counter that died halfway is not a fall (TOO LOOSE guard)'
     $r = & $run @('-Record')
-    Assert-Equal 1 $r.Exit '-Record refuses that run too, so a partial run is never written down'
+    Assert-Exit 1 $r '-Record refuses that run too, so a partial run is never written down'
     Assert-Equal 3 (Read-RatchetBaseline -Path (Join-Path $fx '.dkj\quality\demo.json')).Counts['a.liquid'] 'the baseline kept its ceiling'
 
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
         "function Get-QualityRatchets { @( @{ Name = 'demo'; Command = ('Get-Content counts.txt' + [char]10 + 'exit 1'); Baseline = '.dkj/quality/demo.json'; ExitCodes = @(0, 1) } ) }`n")
     $r = & $run
-    Assert-Equal 0 $r.Exit 'a tool that exits 1 BECAUSE it found something passes once ExitCodes names 1'
+    Assert-Exit 0 $r 'a tool that exits 1 BECAUSE it found something passes once ExitCodes names 1'
 
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'), "function Get-QualityRatchets { @() }`n")
     $r = & $run
-    Assert-Equal 0 $r.Exit 'an empty seam is a skip'
+    Assert-Exit 0 $r 'an empty seam is a skip'
     Write-Host 'check-quality-ratchet.ps1 against the trunk (#5125)' -ForegroundColor Cyan
     $demo = Join-Path $fx '.dkj\quality\demo.json'
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
@@ -283,20 +293,20 @@ try {
     Invoke-FixtureGitIn $fx commit -q -m 'trunk'
     Invoke-FixtureGitIn $fx checkout -q -b feat/x
     $r = & $run
-    Assert-Equal 0 $r.Exit 'a baseline equal to the trunk passes'
+    Assert-Exit 0 $r 'a baseline equal to the trunk passes'
     Assert-True ($r.Out -notmatch '\[NOTE\]') 'with a trunk to compare, no [NOTE] is printed'
 
     [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 5 }))
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a ceiling raised by hand fails, though no count rose (the #5125 hole)'
+    Assert-Exit 1 $r 'a ceiling raised by hand fails, though no count rose (the #5125 hole)'
     Assert-True ($r.Out -match 'higher than on the trunk') 'and says the ceiling is higher than on the trunk'
 
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}4`n")
     $r = & $run @('-Raise', '-Reason', 'vendored files')
-    Assert-Equal 0 $r.Exit '-Raise -Reason writes the baseline'
+    Assert-Exit 0 $r '-Raise -Reason writes the baseline'
     Assert-Equal 'vendored files' (Read-RatchetBaseline -Path $demo).Raised 'the reason is in the baseline'
     $r = & $run
-    Assert-Equal 0 $r.Exit 'a raise that wrote its reason passes'
+    Assert-Exit 0 $r 'a raise that wrote its reason passes'
     Assert-True ($r.Out -match 'raised against the trunk, with the reason: vendored files') 'and the gate prints the reason'
     [System.IO.File]::WriteAllText($counts, "a.liquid${tab}3`n")
     $r = & $run @('-Record')
@@ -309,12 +319,12 @@ try {
     Invoke-FixtureGitIn $fx checkout -q -b feat/y
     [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
     $r = & $run
-    Assert-Equal 1 $r.Exit "a later hand edit that keeps the trunk's reason fails"
+    Assert-Exit 1 $r "a later hand edit that keeps the trunk's reason fails"
     [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'renamed' -Counts @{ 'a.liquid' = 9 }))
     [System.IO.File]::WriteAllText((Join-Path $fx 'scripts\repo-config.ps1'),
         "function Get-QualityRatchets { @( @{ Name = 'renamed'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' } ) }`n")
     $r = & $run
-    Assert-Equal 1 $r.Exit 'renaming the check does not get a hand raise past the trunk (security review, #5125)'
+    Assert-Exit 1 $r 'renaming the check does not get a hand raise past the trunk (security review, #5125)'
 
     Write-Host 'check-quality-ratchet.ps1: a moved baseline (#5129)' -ForegroundColor Cyan
     # The trunk here: check 'demo' at .dkj/quality/demo.json, a.liquid = 3, raised 'vendored files'.
@@ -326,19 +336,19 @@ try {
     Remove-Item -LiteralPath $demo
     [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a moved path with a hand-raised ceiling fails: not an adoption (the #5129 hole)'
+    Assert-Exit 1 $r 'a moved path with a hand-raised ceiling fails: not an adoption (the #5129 hole)'
     Assert-True ($r.Out -match 'moved from \.dkj/quality/demo\.json') 'and names the trunk file it moved from'
     [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 3 } -Raised 'vendored files'))
     $r = & $run
-    Assert-Equal 0 $r.Exit 'a moved path with the same ceilings passes (TOO TIGHT guard)'
+    Assert-Exit 0 $r 'a moved path with the same ceilings passes (TOO TIGHT guard)'
     Invoke-FixtureGitIn $fx checkout -q -- .dkj/quality/demo.json
     [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'demo' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
     $r = & $run
-    Assert-Equal 1 $r.Exit 'keeping the old file beside the new path does not help: nothing reads it any more'
+    Assert-Exit 1 $r 'keeping the old file beside the new path does not help: nothing reads it any more'
     & $setCfg "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }, @{ Name = 'decoy'; Command = 'Write-Output x'; Baseline = '.dkj/quality/demo.json' }"
     [System.IO.File]::WriteAllText($demo, (Format-RatchetBaseline -Name 'decoy' -Counts @{}))
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a decoy ratchet on the old path does not get the hand raise past the gate (security review, #5129)'
+    Assert-Exit 1 $r 'a decoy ratchet on the old path does not get the hand raise past the gate (security review, #5129)'
     Assert-True ($r.Out -match 'moved from \.dkj/quality/demo\.json') 'the move is still seen through the decoy'
     Invoke-FixtureGitIn $fx checkout -q -- .dkj/quality/demo.json
     & $setCfg "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }"
@@ -346,21 +356,21 @@ try {
     & $setCfg "@{ Name = 'other'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }"
     [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'other' -Counts @{ 'a.liquid' = 9 }))
     $r = & $run
-    Assert-Equal 1 $r.Exit 'moved AND renamed with no reason fails: it cannot be told from a new check'
+    Assert-Exit 1 $r 'moved AND renamed with no reason fails: it cannot be told from a new check'
     Assert-True ($r.Out -match "check 'demo'") 'and names the orphaned trunk baseline'
     [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'other' -Counts @{ 'a.liquid' = 9 } -Raised 'vendored files'))
     $r = & $run
-    Assert-Equal 1 $r.Exit "reusing the orphan's reason is no reason"
+    Assert-Exit 1 $r "reusing the orphan's reason is no reason"
     $r = & $run @('-Raise', '-Reason', 'split the theme check')
     $r = & $run
-    Assert-Equal 0 $r.Exit 'moved and renamed passes with a new reason'
+    Assert-Exit 0 $r 'moved and renamed passes with a new reason'
 
     & $setCfg "@{ Name = 'demo'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/demo.json' }, @{ Name = 'second'; Command = 'Get-Content counts.txt'; Baseline = '.dkj/quality/moved.json' }"
     [System.IO.File]::WriteAllText($moved, (Format-RatchetBaseline -Name 'second' -Counts @{ 'a.liquid' = 3 }))
     $r = & $run
-    Assert-Equal 0 $r.Exit 'a new check beside an unchanged one is a plain adoption (TOO TIGHT guard)'
+    Assert-Exit 0 $r 'a new check beside an unchanged one is a plain adoption (TOO TIGHT guard)'
     $r = & $run @('-Check', 'second')
-    Assert-Equal 0 $r.Exit '-Check still counts the paths of the ratchets it skips, so demo.json is no orphan'
+    Assert-Exit 0 $r '-Check still counts the paths of the ratchets it skips, so demo.json is no orphan'
 
     Write-Host 'check-quality-ratchet.ps1: a dropped ratchet (#5131)' -ForegroundColor Cyan
     $fx = Join-Path $tmp 'repo-drop'
@@ -385,45 +395,45 @@ try {
     Invoke-FixtureGitIn $fx commit -q -m 'trunk'
     Invoke-FixtureGitIn $fx checkout -q -b feat/d
     $r = & $run
-    Assert-Equal 0 $r.Exit 'two ratchets matching the trunk pass'
+    Assert-Exit 0 $r 'two ratchets matching the trunk pass'
 
     & $setCfg $keepSpec
     Remove-Item -LiteralPath $demoF
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a ratchet removed from the seam with its baseline deleted fails (the #5131 hole)'
+    Assert-Exit 1 $r 'a ratchet removed from the seam with its baseline deleted fails (the #5131 hole)'
     Assert-True ($r.Out -match 'q/demo\.json' -and $r.Out -match "check 'demo'") 'and names the baseline and the check'
     $r = & $run @('-Drop')
-    Assert-Equal 1 $r.Exit '-Drop without -Reason is refused'
+    Assert-Exit 1 $r '-Drop without -Reason is refused'
     $r = & $run @('-Drop', '-Reason', 'x', '-Record')
-    Assert-Equal 1 $r.Exit '-Drop cannot be combined with -Record'
+    Assert-Exit 1 $r '-Drop cannot be combined with -Record'
     $r = & $run @('-Drop', '-Reason', 'x', '-Raise')
-    Assert-Equal 1 $r.Exit '-Drop cannot be combined with -Raise'
+    Assert-Exit 1 $r '-Drop cannot be combined with -Raise'
     Assert-True (-not (Test-Path -LiteralPath $demoF)) 'a refused -Drop writes nothing'
     $r = & $run @('-Drop', '-Reason', 'demo is superseded by keep')
-    Assert-Equal 0 $r.Exit '-Drop -Reason succeeds'
+    Assert-Exit 0 $r '-Drop -Reason succeeds'
     Assert-Equal 'demo is superseded by keep' (Read-RatchetBaseline -Path $demoF).Dropped 'the tombstone carries the reason'
     Assert-Equal 3 (Read-RatchetBaseline -Path $demoF).Counts['a.liquid'] 'and the trunk counts'
     Assert-True (-not (Test-Path -LiteralPath $keepF) -or (Read-RatchetBaseline -Path $keepF).Dropped -eq '') 'a declared ratchet is no orphan and is not dropped'
     $r = & $run
-    Assert-Equal 0 $r.Exit 'after -Drop the bare run passes'
+    Assert-Exit 0 $r 'after -Drop the bare run passes'
     Assert-True ($r.Out -match 'demo is superseded by keep') 'and prints the reason'
 
     & $setCfg "$demoSpec, $keepSpec"
     $r = & $run
-    Assert-Equal 1 $r.Exit 'a declared ratchet whose baseline is a tombstone fails: a live ratchet cannot be one'
+    Assert-Exit 1 $r 'a declared ratchet whose baseline is a tombstone fails: a live ratchet cannot be one'
     & $setCfg $keepSpec
 
     & $setCfg ''
     Remove-Item -LiteralPath $keepF
     $r = & $run
-    Assert-Equal 1 $r.Exit 'the LAST ratchet removed fails instead of [SKIP]'
+    Assert-Exit 1 $r 'the LAST ratchet removed fails instead of [SKIP]'
     Assert-True ($r.Out -notmatch '\[SKIP\]') 'and does not say [SKIP]'
     $r = & $run @('-Drop', '-Reason', 'no counted check is left')
-    Assert-Equal 0 $r.Exit '-Drop works with no ratchet declared'
+    Assert-Exit 0 $r '-Drop works with no ratchet declared'
     Assert-Equal 'demo is superseded by keep' (Read-RatchetBaseline -Path $demoF).Dropped 'a tombstone this branch already wrote keeps its own reason'
     Assert-Equal 'no counted check is left' (Read-RatchetBaseline -Path $keepF).Dropped 'and the other orphan takes the new one'
     $r = & $run
-    Assert-Equal 0 $r.Exit 'with every orphan tombstoned the bare run passes with no ratchet declared'
+    Assert-Exit 0 $r 'with every orphan tombstoned the bare run passes with no ratchet declared'
     Assert-True ($r.Out -notmatch '\[SKIP\]') 'by judging the orphans, not by skipping'
 
     Invoke-FixtureGitIn $fx add -A
@@ -433,10 +443,10 @@ try {
     Invoke-FixtureGitIn $fx checkout -q -b feat/e
     Remove-Item -LiteralPath $demoF, $keepF
     $r = & $run
-    Assert-Equal 0 $r.Exit 'tombstones already on the trunk may be deleted on the branch (TOO TIGHT guard)'
+    Assert-Exit 0 $r 'tombstones already on the trunk may be deleted on the branch (TOO TIGHT guard)'
     Assert-True ($r.Out -match '\[SKIP\]') 'and with nothing to judge, no ratchet declared is a [SKIP]'
     $r = & $run @('-Drop', '-Reason', 'z')
-    Assert-Equal 0 $r.Exit '-Drop with nothing orphaned writes nothing and succeeds'
+    Assert-Exit 0 $r '-Drop with nothing orphaned writes nothing and succeeds'
     Assert-True (-not (Test-Path -LiteralPath $demoF)) 'a retired tombstone is not rewritten'
 } finally {
     $env:CI = $savedCi

@@ -20,21 +20,30 @@
 
 ### PLAN
 
+Issue #5505: this suite failed once in CI, and the log holds no line of the gate's own output, so the cause is
+unknown. This branch does not cure that failure. It makes the next one say which path exited.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Add `Assert-Exit`, which prints the run's output when the exit code is wrong, and use it for all 45 exit-code asserts
 
 ### TEST
 
+- [x] Suite green; with one expected code flipped on purpose, the failure prints the gate's own lines
+
 ### DEPLOY: fix/5505-ratchet-suite-output
 
-**Score:**
+A failed exit-code assert in `quality-ratchet.tests.ps1` prints what the gate said, so a one-off CI failure can be
+diagnosed from its log. The failure of #5505 itself is not explained by this.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
 The quality-ratchet suite prints the gate's output when an exit code is wrong
-
