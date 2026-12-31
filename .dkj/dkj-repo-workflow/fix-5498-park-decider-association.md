@@ -20,21 +20,34 @@
 
 ### PLAN
 
+Issue #5498: `Get-ParkDecider` read a `Decider: @<login>` line from any commenter. Verified in the code: it had no
+`authorAssociation` check, while `Get-ParkingWaitReferences` and `Get-ParkDecisionAnswer` beside it do.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] `Get-ParkDecider` skips a comment whose association is not `OWNER`, `MEMBER` or `COLLABORATOR`
+- [x] The body, which the issue left open: `gh` reports no association for an issue's own author, so the body counts
+  only while no trusted comment parks the issue
+- [x] The decision and review sweep pages say whose line holds
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: 910 passed, 0 failed, the new cases for each association and for the body included
+
 ### DEPLOY: fix/5498-park-decider-association
 
-**Score:**
+A `Decider:` line on a parked issue counts only when an owner, member or collaborator of the repo wrote it.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+On a public repo, anybody who could comment on a parked issue could name another decider, and the decision and
+review sweeps then skipped that issue instead of putting it to the owner. Such a line is now ignored. This
+prevents a failure nobody has reported yet; nothing was ever approved or merged by it.
+
+**Score:** 1
 
 #### Pull Request
 
 A Decider line counts only from somebody with a hand on the repo
-
