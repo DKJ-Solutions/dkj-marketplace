@@ -20,21 +20,36 @@
 
 ### PLAN
 
+Issue #5497: an optional word limit for new task and calendar titles in a life hub. Verified first: no skill or
+manual page names a limit, and the related title rules (#5225, #5318, #5405, #5493) are all in place.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Ian's manual: the rule, beside the other title rules, as an optional `title word limit`
+- [x] `inbox-sync`, `inbox-sweep` and `agenda-sync`'s `own-title.md`: the setting; `agenda`: the same limit for its card
+- [x] Two exceptions the issue did not name: a row that carries the literal Google title has no limit, because the
+  sync compares it with Google, and `task-phases`' recurring copy keeps its original's title
 
 ### TEST
 
+- [x] Text only; the lint and test gates run in `ship-pr`
+
 ### DEPLOY: feat/5497-title-max-words
 
-**Score:**
+A life hub can set a maximum number of words for new task and calendar titles.
+
+**Score:** 2
 
 #### What makes this deploy extra special
 
-**Score:**
+A life hub can name a `title word limit` (for example `8`) in the settings of `inbox-sync`, `inbox-sweep` and
+`agenda-sync`. A new card's title, and a calendar row's own title, then stay within that many words, and the
+reason and details go in the first line of the text. A year or period behind a closing comma does not count,
+and existing titles are never renamed for their length. A hub that names nothing sees no change, and one that
+bridged this in its schema can drop the bridge once it names the limit.
+
+**Score:** 2
 
 #### Pull Request
 
 A new task or calendar title stays within a maximum number of words
-
