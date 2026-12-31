@@ -656,7 +656,8 @@ he decides where something belongs and keeps the whole navigable.
     month-and-day property on the profile where the hub's settings name one, #5279). The **chapter** is
     named like a chapter of the owner's biography, in the first person (*My friends*, *My family*,
     *My relationship with <partner>*, *My in-laws*, *My acquaintances*, #5256), and tells the story of the
-    relationship. It holds what only the owner's relation carries: how they met, the ring, contact
+    relationship. It holds what only the owner's relation carries: how they met (in the relationship note
+    where one exists, below), the ring, contact
     frequency, gifts and the owner's own quotes, with a **table of the people in it, each linking their
     profile**. There is **no per-person page in Subjects** except the relationship note below, and Relationship, Ring and Contact are columns
     of that table, not fields of the profile. Why: a note's name tells which layer it lives in. A bare
@@ -685,7 +686,9 @@ he decides where something belongs and keeps the whole navigable.
 
     **A person gets a relationship note only when there is a story of their own to tell.** Until then the
     row in the chapter's table is enough, so a ring never creates a note. When a note is made, that
-    person's story moves out of the chapter and a link stays behind. Measured in a consumer hub: the
+    person's story moves out of the chapter and a link stays behind. The note is a chapter of its own, not a member
+    page of the group chapter: this rule decides when it exists, not the split threshold or the
+    chapter-or-passage test. Measured in a consumer hub: the
     stories of single friendships were spread over one group chapter of more than 6,000 words.
 
     **That filter is one view, embedded, never a list kept by hand** (#4816). The gift-ideas store
