@@ -20,21 +20,31 @@
 
 ### PLAN
 
+Issue #5502: `Get-ParkDecider` falls back to the issue body, but no caller ever passes one. The issue offers two
+repairs: fetch the body and its author's association, or drop the fallback. Dropped, because every page that
+describes a decider names the parking comment as its carrier, and no issue in this tracker used the body as one.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Remove the body fallback and its description from `Get-ParkDecider` and `Get-SweepCandidates`
+- [x] Say in `parking.md` that the body is not read, and what to do instead
 
 ### TEST
 
+- [x] `claim-issue.tests.ps1`: the fallback's asserts replaced by one on the `-Candidates` reading; suite green
+
 ### DEPLOY: fix/5502-decider-body-fallback
 
-**Score:**
+`Get-ParkDecider` no longer claims to read a decider from the issue body, which no caller ever gave it.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+N/A
+
+**Score:** N/A
 
 #### Pull Request
 
 A decider is read from parking comments only, never from the issue body
-

@@ -3181,8 +3181,7 @@ function Get-SweepCandidates {
                 # sweeps -- and a person reading this list -- see whose answer it waits on.
                 if ([string]$hit[0] -like 'awaiting-*-dev') {
                     $issueComments = if ($issue.PSObject.Properties['comments']) { @($issue.comments) } else { @() }
-                    $issueBody = if ($issue.PSObject.Properties['body']) { [string]$issue.body } else { '' }
-                    $decider = Get-ParkDecider -Comments $issueComments -Body $issueBody
+                    $decider = Get-ParkDecider -Comments $issueComments
                     if ($decider) { $reason = "$reason; decider @$decider" }
                 }
                 $conflict = Format-ParkingLabelConflict -Labels $hit
@@ -3887,8 +3886,7 @@ function Get-ParkDecider {
     <#
         .SYNOPSIS
             The developer a -dev park waits on (issue #4208): the login in the newest "Decider: @<login>" a
-            comment carries, else the one in the issue body (an issue parked at filing has no parking
-            comment, #4028), else '' -- which means the repo's named owner, as before #4208.
+            comment carries, else '' -- which means the repo's named owner, as before #4208.
 
         .DESCRIPTION
             The owner sweeps (github-issues-sweep-decisions, github-issues-sweep-reviews) put an issue only to the session
@@ -3899,29 +3897,22 @@ function Get-ParkDecider {
             "Decider: @x" made the owner sweeps skip the issue. A comment without the field (a fixture) is
             read as before.
 
-            THE BODY COUNTS ONLY WHILE NO TRUSTED COMMENT PARKS THE ISSUE. gh does not report an issue's own
-            authorAssociation, so an outside author's line cannot be told apart by who wrote it. A parking
-            comment is the newer word, and one that names nobody means the owner. WHAT THIS LEAVES OPEN: under a
-            label set by hand with no parking comment, an outside author's body still names one, and can be
-            edited to. No caller passes a body today; one that does checks the author first (#5502).
+            THE ISSUE BODY IS NOT READ (#5502). -Park -Decider writes a comment, so that is where a decider
+            stands. gh does not say whether a body's author has a hand on the repo, and on a public one a stranger
+            can edit the line in later. An issue parked at filing names its decider in a comment as well.
 
             A QUOTED LINE NAMES NOBODY: a member answering "> Decider: @x" repeats somebody else's words.
     #>
-    param([AllowNull()][object[]]$Comments = @(), [AllowNull()][AllowEmptyString()][string]$Body = '')
+    param([AllowNull()][object[]]$Comments = @())
     $pattern = '(?m)\bDecider:\s*@([A-Za-z0-9](?:-?[A-Za-z0-9]){0,38})\b'
     # As a time, not as text: a [datetime]'s text starts with the month, so December would outrank January.
     $ordered = @(@($Comments) | Where-Object { $_ } | Sort-Object -Property @{ Expression = { ConvertTo-UtcInstant -Value $_.createdAt } } -Descending)
-    $parkedByComment = $false
     foreach ($c in $ordered) {
         if ($c.PSObject.Properties['authorAssociation'] -and [string]$c.authorAssociation -notin @('OWNER', 'MEMBER', 'COLLABORATOR')) { continue }
         $said = [regex]::Replace([string]$c.body, '(?m)^[ \t]*>.*$', '')
         $m = [regex]::Match($said, $pattern)
         if ($m.Success) { return $m.Groups[1].Value }
-        if ([regex]::IsMatch($said, '(?is)\bparked\b.*?\bwaiting on\b')) { $parkedByComment = $true }
     }
-    if ($parkedByComment) { return '' }
-    $m = [regex]::Match([string]$Body, $pattern)
-    if ($m.Success) { return $m.Groups[1].Value }
     return ''
 }
 

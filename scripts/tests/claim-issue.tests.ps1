@@ -2303,7 +2303,6 @@ Assert-True (-not (Test-DeciderLogin -Login 'x y') -and -not (Test-DeciderLogin 
 $older = [pscustomobject]@{ body = 'Parked by a sweep: waiting on X. Decider: @first-dev.'; createdAt = '2026-11-01T10:00:00Z' }
 $newer = [pscustomobject]@{ body = 'Parked by a sweep: waiting on X. Decider: @second-dev.'; createdAt = '2026-11-02T10:00:00Z' }
 Assert-True ((Get-ParkDecider -Comments @($older, $newer)) -ceq 'second-dev') 'the newest decider holds'
-Assert-True ((Get-ParkDecider -Comments @() -Body "Filed parked.`nDecider: @body-dev") -ceq 'body-dev') 'an issue parked at filing names it in its body'
 Assert-True ((Get-ParkDecider -Comments @([pscustomobject]@{ body = 'no clause'; createdAt = '2026-11-01T10:00:00Z' })) -ceq '') 'no clause means the owner'
 # Who may name a decider (#5498).
 $mkDecider = { param($Body, $Assoc, $At) [pscustomobject]@{ body = $Body; authorAssociation = $Assoc; createdAt = $At } }
@@ -2316,10 +2315,6 @@ foreach ($assoc in @('NONE', 'CONTRIBUTOR', 'FIRST_TIME_CONTRIBUTOR', '')) {
 foreach ($assoc in @('OWNER', 'MEMBER', 'COLLABORATOR')) {
     Assert-True ((Get-ParkDecider -Comments @(& $mkDecider 'Decider: @real-dev.' $assoc '2026-11-02T10:00:00Z')) -ceq 'real-dev') "association '$assoc' names a decider"
 }
-$plainPark = & $mkDecider 'Parked by a sweep: waiting on X.' 'OWNER' '2026-11-02T10:00:00Z'
-Assert-True ((Get-ParkDecider -Comments @($plainPark) -Body 'Decider: @stranger') -ceq '') 'a trusted park that names nobody outranks a line in the issue body'
-$outsidePark = & $mkDecider 'Parked: waiting on X.' 'NONE' '2026-11-02T10:00:00Z'
-Assert-True ((Get-ParkDecider -Comments @($outsidePark) -Body 'Decider: @body-dev') -ceq 'body-dev') 'an outsider''s parking comment does not silence the body'
 $quoting = & $mkDecider "> Decider: @stranger`n`nNot them." 'MEMBER' '2026-11-02T10:00:00Z'
 Assert-True ((Get-ParkDecider -Comments @($trustedPark, $quoting)) -ceq 'real-dev') 'a member quoting a Decider line names nobody'
 $utc = [DateTimeKind]::Utc
@@ -2329,6 +2324,10 @@ Assert-True ((Get-ParkDecider -Comments @($decPark, $janPark)) -ceq 'january-dev
 $candJson = '[{"number":7,"title":"t","labels":[{"name":"awaiting-decision-dev"}],"comments":[{"body":"Parked by a sweep: waiting on X. Decider: @second-dev.","createdAt":"2026-11-02T10:00:00Z"}]}]'
 $candRow = @(Get-SweepCandidates -Json $candJson -SkipLabel @('awaiting-decision-dev'))[0]
 Assert-True ($candRow.Verdict -eq 'skipped' -and $candRow.Reason -match "label 'awaiting-decision-dev'; decider @second-dev") '-Candidates names the decider beside a -dev label'
+# The issue body names no decider (#5502): gh does not say whether its author has a hand on the repo.
+$bodyJson = '[{"number":8,"title":"t","body":"Decider: @stranger","labels":[{"name":"awaiting-decision-dev"}],"comments":[]}]'
+$bodyRow = @(Get-SweepCandidates -Json $bodyJson -SkipLabel @('awaiting-decision-dev'))[0]
+Assert-True ($bodyRow.Verdict -eq 'skipped' -and $bodyRow.Reason -ceq "label 'awaiting-decision-dev'") 'a Decider line in the issue body names nobody'
 Assert-True ($body -match "Format-ParkComment -Reason \`$Reason -Decider \`$Decider") 'the park posts the decider it was given'
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Script 12 -Tag -Park awaiting-pull -Reason '#3 to land' -Decider 'some-dev' 2>&1 | Out-String
 Assert-True ($LASTEXITCODE -eq 1 -and $out -match '-Decider takes a GitHub login, and only with -Park and an awaiting-\*-dev label') 'run: a decider on a non -dev park refuses before anything is read'
