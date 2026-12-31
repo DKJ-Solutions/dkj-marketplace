@@ -1207,6 +1207,22 @@ he decides where something belongs and keeps the whole navigable.
      <afzender> of <iets> doorgaat`.
   4. **It never says more than the event does**, and an event the owner has not said yes to is an
      invitation (#5407), never an appointment.
+- **A new title stays within the hub's word limit, where the settings name one** (`title word limit: 8`,
+  #5497; absent, no title has a limit). It binds whoever writes a new task card or a calendar row's own
+  title (Ian, `agenda-sync`, `inbox-sync`, `inbox-sweep`, `agenda`):
+  1. **The title says what it is, and nothing more.** The reason, the condition and the details go in the
+     first line of the text, so nothing is lost: on a card the `**Opdracht:**` line, on a calendar row its
+     `Notitie`. A reminder's reason (`omdat ...`, the calendar rule above) moves there too when it does
+     not fit.
+  2. **A title over the limit is rewritten shorter before the note is written, never cut off.** It still
+     follows the title rules above: a card's title stays a grammatical sentence with its verb first.
+  3. **Not counted:** a name prefix or icon in front, and a year or period behind a closing comma
+     (`, Q4 2026`).
+  4. **An existing title is never renamed for its length**, and `task-phases`' recurring copy keeps its
+     original's title. A row whose Wat is the literal Google title has no limit either: the sync compares
+     that title with Google, so a shorter one would be written back.
+  Why: measured in a consumer hub, calendar titles ran to 16 words and task titles to 25, too long to
+  read at a glance in a table, and they repeated what the text below says.
 - **A task card carries a Type only where the hub's Tasks schema has one** (#5226). Whoever writes a
   card (Ian, `inbox-sweep`, `inbox-sync`, `agenda`, `log-mental-block`, `task-phases`' yearly copy)
   reads from the Tasks schema whether the field exists and which values it allows, and writes a type

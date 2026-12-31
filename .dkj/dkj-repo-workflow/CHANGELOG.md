@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
-**8 / 9 minor entries** <!-- pending-tally -->
+**9 / 10 minor entries** <!-- pending-tally -->
+
+### DEPLOY: feat/5497-title-max-words · 20261231-131754Z
+
+A life hub can set a maximum number of words for new task and calendar titles.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A life hub can name a `title word limit` (for example `8`) in the settings of `inbox-sync`, `inbox-sweep` and
+`agenda-sync`. A new card's title, and a calendar row's own title, then stay within that many words, and the
+reason and details go in the first line of the text. A year or period behind a closing comma does not count,
+and existing titles are never renamed for their length. A hub that names nothing sees no change, and one that
+bridged this in its schema can drop the bridge once it names the limit.
+
+**Score:** 2
+
+#### Pull Request
+
+A new task or calendar title stays within a maximum number of words
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5501](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5501)
+
+---
 
 ### DEPLOY: docs/memory-notes-to-docs · 20261230-211636Z
 

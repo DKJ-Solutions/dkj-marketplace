@@ -127,7 +127,8 @@ back at once, without asking first:
   raise, apply its `set:` lines and ask the owner for any colour it names (#5352).
 - **An accepted action becomes a card in Tasks** (#4279). When the owner accepts the action proposed in
   step 2, create one page in the Tasks data source the settings name. Its title is the action, in the
-  language the settings name. Its deadline is the action's moment. Its relation (the one the settings
+  language the settings name, within the `title word limit` where `agenda-sync`'s settings name one (#5497,
+  Ian's manual). Its deadline is the action's moment. Its relation (the one the settings
   name) points at the Agenda row, **or at the person's profile for a birthday kept as a property**
   (#5279), where the duplicate check below looks at that link. Take the property names from the Tasks data source's own schema, and
   never assume them. The Agenda holds the rhythm, and Tasks holds one card per occurrence.
