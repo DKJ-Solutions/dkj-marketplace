@@ -29,7 +29,8 @@ parking comment then ends `Decider: @<login>.`, `-Candidates` prints it beside t
 `github-issues-sweep-decisions` and `github-issues-sweep-reviews` put the issue only to that account, unless the repo's own facts declare the two accounts one decider. It is accepted on
 `awaiting-decision-dev`, `awaiting-review-dev`, `awaiting-action-dev` and `awaiting-session-dev`. The
 assignee is not the carrier, because the claim writes it and the release removes it. Without `-Decider`
-the owner decides, as before.
+the owner decides, as before. A `Decider:` line in the issue body is not read (#5502), so an issue filed
+with a `-dev` label for another developer gets that line in a comment.
 
 **And a verdict that settles an issue is building work, so it starts at step 2.** Evaluating an issue and
 closing it on that evaluation is not triage: claim it first. The same measurement had a sweep post an
