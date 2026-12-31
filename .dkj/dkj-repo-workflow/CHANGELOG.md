@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**9 / 10 minor entries** <!-- pending-tally -->
+**10 / 11 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5498-park-decider-association · 20261231-132811Z
+
+A `Decider:` line on a parked issue counts only when an owner, member or collaborator of the repo wrote it.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+On a public repo, anybody who could comment on a parked issue could name another decider, and the decision and
+review sweeps then skipped that issue instead of putting it to the owner. Such a line is now ignored. This
+prevents a failure nobody has reported yet; nothing was ever approved or merged by it.
+
+**Score:** 1
+
+#### Pull Request
+
+A Decider line counts only from somebody with a hand on the repo
+
+Plugins: dkj-repo-workflow
+
+[PR #5504](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5504)
+
+---
 
 ### DEPLOY: feat/5497-title-max-words · 20261231-131754Z
 
