@@ -1282,6 +1282,8 @@ try {
     # own `git` calls above) went through the real one.
     $script:realNativeCaptureForRef = (Get-Command Invoke-NativeCapture -CommandType Function).ScriptBlock
     $script:stubShowUnknown = $false
+    $script:stubUnknownLeft = 0
+    $script:stubShowCalls = 0
     function Invoke-NativeCapture {
         param(
             [Parameter(Mandatory = $true)][string]$FilePath,
@@ -1290,6 +1292,11 @@ try {
             [switch]$Utf8,
             [int]$TimeoutSeconds = 0
         )
+        if ($Arguments -contains 'show') { $script:stubShowCalls++ }
+        if ($script:stubUnknownLeft -gt 0 -and $Arguments -contains 'show') {
+            $script:stubUnknownLeft--
+            return [pscustomobject]@{ Output = @(); ExitCode = $null; TimedOut = $false; ShortRead = $false; ExitCodeUnknown = $true }
+        }
         if ($script:stubShowUnknown -and $Arguments -contains 'show') {
             return [pscustomobject]@{ Output = @(); ExitCode = $null; TimedOut = $false; ShortRead = $false; ExitCodeUnknown = $true }
         }
@@ -1309,6 +1316,21 @@ try {
         Assert-True $threw 'an unmeasurable exit code throws instead of returning a value'
         Assert-True ($threwMessage -match '1931') 'and the message names the issue, for a reader who catches it two frames up'
         Assert-True ($threwMessage -match 'measurable exit code') 'and says WHAT could not be measured, not just that something failed'
+        Assert-Equal 3 $script:stubShowCalls 'after asking three times, and no more (#5505)'
+
+        $script:stubShowUnknown = $false
+        $script:stubUnknownLeft = 1
+        $script:stubShowCalls = 0
+        Assert-Equal $committed.TrimEnd("`n") (Get-GitFileTextAtRef -Ref 'refs/heads/main' -Path 'cycle.md' -RepoRoot $gitFx) 'one lost exit code is asked again and the text comes back (#5505)'
+        Assert-Equal 2 $script:stubShowCalls 'on the second attempt'
+
+        $script:stubShowCalls = 0
+        $gone = Get-GitFileTextAtRef -Ref 'refs/heads/main' -Path 'no/such/file.md' -RepoRoot $gitFx
+        Assert-True ($null -eq $gone -and $script:stubShowCalls -eq 1) 'a MEASURED non-zero is an answer and is not asked again (TOO LOOSE guard)'
+
+        $script:stubShowCalls = 0
+        $notStarted = Invoke-NativeReadCapture -Utf8 -FilePath 'dkj-no-such-command-5505' -Arguments @('show')
+        Assert-True (-not (Test-NativeCommandStarted -Capture $notStarted) -and $script:stubShowCalls -eq 1) 'nor is a command that never started'
     } finally {
         # RESTORED IMMEDIATELY, so a later suite failure does not leave the real capture stubbed for
         # whatever runs after this file in the same process (the test gate reuses no process across
@@ -1844,7 +1866,7 @@ foreach ($af in (@($auditFiles) + @($pluginFiles))) {
     $boundedVars = @{}
     foreach ($c in $aast.FindAll({
             param($n) $n -is [System.Management.Automation.Language.CommandAst] -and
-                      $n.GetCommandName() -eq 'Invoke-NativeCapture' }, $true)) {
+                      @('Invoke-NativeCapture', 'Invoke-NativeReadCapture') -contains $n.GetCommandName() }, $true)) {
         $pnames = @($c.CommandElements |
             Where-Object { $_ -is [System.Management.Automation.Language.CommandParameterAst] } |
             ForEach-Object { $_.ParameterName })
@@ -2128,6 +2150,8 @@ foreach ($af in (@($auditFiles) + @($pluginFiles))) {
 # 159 -> 160 (#5419): trunk-sync-lib's Get-TrunkSyncCount runs rev-list --count with stderr kept, bounded at 15 s, so a failed count can name its cause. Judged by Test-NativeExitMeasured and the exit code, then by a line that is all digits; anything else is -1 with its reason, never a count.
 # 160 -> 161 (#5442): claim-issue -TakeOver -Parked's $ct (`git log -1 --format=%ct origin/<branch>`, -Utf8 -DiscardStderr, at the default bound), the branch head's committer time for the park-freshness check. Judged by Test-NativeExitMeasured, its exit code, ShortRead and a positive parsed integer; anything else reads as an unread time, so the verdict is 'unknown' and the take-over proceeds exactly as before #5442 with a line saying why -- an unread capture never reads as 'resumed' or 'fresh'.
 # 161 -> 162 (#5481): robot-watch.ps1's Get-GitLine (every git read of a robot checkout, -Utf8 -DiscardStderr, 30 s). Judged by TimedOut, Test-NativeExitMeasured and the exit code; anything else is $null, which makes the checkout not ready, so its repo-config.ps1 is not loaded and no round starts there -- an unread capture never reads as a clean checkout.
+# 162 -> 162 (#5505): the scan counts Invoke-NativeReadCapture too, so check-quality-ratchet.ps1's $grep and $run stay audited
+# now that they ask again on a lost exit code. Their verdicts are unchanged: unmeasured on every attempt is still a failure.
 Assert-Equal 162 $boundedTotal 'the parser still counts 162 bounded Invoke-NativeCapture sites (scripts/ plus plugin-only files) outside tests/ -- a new one is not a failure, but it has to be audited and this number moved deliberately'
 # THE SCAN HAS TO REACH THE PLUGINS (#4307), or the count above is a count of scripts/ alone again. Plugin-only
 # files must be walked, and the mirrors dropped (a scan that kept them would double the total).

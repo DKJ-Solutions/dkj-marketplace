@@ -21,29 +21,37 @@
 ### PLAN
 
 Issue #5505: this suite failed once in CI, and the log holds no line of the gate's own output, so the cause is
-unknown. This branch does not cure that failure. It makes the next one say which path exited.
+unknown. The first half of this branch makes the suite print that output.
+
+It paid off on this branch's own CI run (52983095183, shard 5): the failure came back, and the output names it.
+`git show` ran but returned no measurable exit code (#1931), and the gate reads that as an unreadable trunk. So the
+branch now cures it too: a command that only reads is asked again before the gate fails.
 
 ### CREATE
 
 - [x] Add `Assert-Exit`, which prints the run's output when the exit code is wrong, and use it for all 45 exit-code asserts
+- [x] Add `Invoke-NativeReadCapture` (up to three attempts, only while the exit code is unmeasured) and use it in `Get-GitFileTextAtRef` and for the ratchet gate's `git grep` and count command
 
 ### TEST
 
+- [x] A lost exit code is asked again and answers; three in a row still throws; a measured non-zero is not asked again
 - [x] Suite green; with one expected code flipped on purpose, the failure prints the gate's own lines
 
 ### DEPLOY: fix/5505-ratchet-suite-output
 
-A failed exit-code assert in `quality-ratchet.tests.ps1` prints what the gate said, so a one-off CI failure can be
-diagnosed from its log. The failure of #5505 itself is not explained by this.
+`check-quality-ratchet.ps1` no longer fails now and then on a busy runner because Windows lost the exit code of a
+command that worked. A read whose exit code is lost is asked again, up to three times; if it stays lost, the gate
+still fails. `Get-GitFileTextAtRef` does the same for its other callers, `ship-pr` among them. The gate's suite also
+prints what the gate said when an exit code is wrong.
 
 **Score:** 2
 
 #### What makes this deploy extra special
 
-N/A
+A repo that runs the quality ratchet no longer gets an occasional red check on a branch where nothing rose.
 
-**Score:** N/A
+**Score:** 2
 
 #### Pull Request
 
-The quality-ratchet suite prints the gate's output when an exit code is wrong
+The quality-ratchet gate asks a read again when its exit code was lost

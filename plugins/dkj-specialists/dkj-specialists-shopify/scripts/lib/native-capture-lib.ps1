@@ -2578,7 +2578,8 @@ function Test-NativeExitMeasured {
           other way -- "did every update succeed" -- so an unknown stays a failure there, and re-running
           is idempotent anyway.
 
-        ONE SITE RE-ASKS, AND ONLY ONE. #1931 allows an idempotent read-only command to ask again, and
+        ONE SITE RE-ASKED IN THAT AUDIT, AND ONLY ONE; local reads that change nothing now go through
+        Invoke-NativeReadCapture below (issue #5505). #1931 allows an idempotent read-only command to ask again, and
         claim-issue's `gh issue view` meets both halves of the test the lib itself cannot apply -- the
         command changes nothing, and the cost of not asking is the whole assignment, since that read is
         the first step of an issue-driven session. Everywhere else a re-ask buys a skipped check back at
@@ -2590,7 +2591,7 @@ function Test-NativeExitMeasured {
         and the difference is real -- "it ran and I could not measure how it ended" against "it never
         ran" -- but they have the SAME answer to this one, because neither produced a measurement. A
         caller that needs to tell them apart asks Test-NativeCommandStarted, and the only ones that do
-        are the two that re-ask and Get-NativeExitLabel, which has to word it.
+        are the ones that re-ask and Get-NativeExitLabel, which has to word it.
 
         IT SAYS NOTHING ABOUT A TIMEOUT, deliberately. Invoke-NativeCapture SUBSTITUTES 124 on a bounded
         call it killed, which is a verdict this lib chose rather than a measurement gap -- ExitCodeUnknown
@@ -2603,6 +2604,39 @@ function Test-NativeExitMeasured {
     if (-not $Capture) { return $false }
     if ($Capture.PSObject.Properties['ExitCodeUnknown'] -and $Capture.ExitCodeUnknown) { return $false }
     return $true
+}
+
+function Invoke-NativeReadCapture {
+    <#
+    .SYNOPSIS
+        Invoke-NativeCapture for a command that only READS: asked again, up to -MaxAttempts times, while
+        the child ran but its exit code could not be measured (issue #5505).
+
+    .DESCRIPTION
+        A FRESH CHILD, NOT A SECOND LOOK. Re-reading the lost code of the same process does not recover it
+        (issue #1931), but the loss belongs to that one process, so a new child normally answers.
+
+        ONLY FOR A COMMAND THAT CHANGES NOTHING. A write whose exit code was lost may have landed, and
+        asking again would do it twice; a write keeps Invoke-NativeCapture.
+
+        ONLY THAT ONE STATE IS ASKED AGAIN. A measured non-zero, a timeout and a command that never
+        started are answers, and come back from the first attempt. When every attempt is unmeasured the
+        last capture is returned as it is, so the caller still fails the way it did.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$FilePath,
+        [string[]]$Arguments = @(),
+        [switch]$DiscardStderr,
+        [switch]$Utf8,
+        [int]$TimeoutSeconds = 0,
+        [ValidateRange(1, 10)][int]$MaxAttempts = 3
+    )
+
+    for ($attempt = 1; $true; $attempt++) {
+        $capture = Invoke-NativeCapture -FilePath $FilePath -Arguments $Arguments -DiscardStderr:$DiscardStderr -Utf8:$Utf8 -TimeoutSeconds $TimeoutSeconds
+        if ($attempt -ge $MaxAttempts) { return $capture }
+        if ((Test-NativeExitMeasured -Capture $capture) -or -not (Test-NativeCommandStarted -Capture $capture)) { return $capture }
+    }
 }
 
 function Get-NativeExitLabel {
@@ -2711,6 +2745,9 @@ function Get-GitFileTextAtRef {
         unresolved step, or has genuinely drifted from what the PR published, would merge silently. That
         is a worse failure than refusing a mergeable PR: nothing tells the reviewer the check never ran.
 
+        TWO MORE CALLERS CAME LATER, so "one caller" here describes #1931's day: check-quality-ratchet.ps1
+        catches the throw and fails its gate with it, and the shopify team's sync-main.ps1 reads HEAD.
+
         THROWING IS THE RIGHT DIRECTION HERE BECAUSE OF WHO CALLS THIS, and it is not the general answer
         for every $null-returning function in this file (see Get-TrunkGap's Measured field and
         git-porcelain-lib.ps1's Known field for the other, tri-state shape -- both are read by callers
@@ -2734,7 +2771,9 @@ function Get-GitFileTextAtRef {
     if ($RepoRoot) { $gitArgs += @('-C', $RepoRoot) }
     $gitArgs += @('show', "${Ref}:${rel}")
 
-    $show = Invoke-NativeCapture -Utf8 -DiscardStderr -FilePath 'git' -Arguments $gitArgs
+    # ASKED AGAIN BEFORE IT THROWS (issue #5505): git show changes nothing, and one lost exit code under a
+    # loaded runner turned a green gate red. Unmeasured every time still throws, below.
+    $show = Invoke-NativeReadCapture -Utf8 -DiscardStderr -FilePath 'git' -Arguments $gitArgs
     # A git THAT NEVER STARTED IS ITS OWN THROW (issue #2234), asked ahead of the unmeasured one because
     # the not-started state sets ExitCodeUnknown as well -- absorbed below, this function's refusal would
     # tell the reader to "re-run once the transient native-process read has cleared" about a git that is
@@ -2742,10 +2781,10 @@ function Get-GitFileTextAtRef {
     # deliberately so: both still throw, because the one caller treats an absent path as nothing to
     # check, and a launch failure must not be read as an absent path either.
     if (-not (Test-NativeCommandStarted -Capture $show)) {
-        throw "Get-GitFileTextAtRef: 'git show ${Ref}:${rel}' could not be started (issue #2234) -- git is not on PATH here, or the system refused to launch it. This cannot be read as 'the path is absent', because the one caller of this function treats an absent path as nothing to check. Install git, or check the name; re-running will not help."
+        throw "Get-GitFileTextAtRef: 'git show ${Ref}:${rel}' could not be started (issue #2234) -- git is not on PATH here, or the system refused to launch it. This cannot be read as 'the path is absent', because a caller may treat an absent path as nothing to check. Install git, or check the name; re-running will not help."
     }
     if ($show.PSObject.Properties['ExitCodeUnknown'] -and $show.ExitCodeUnknown) {
-        throw "Get-GitFileTextAtRef: 'git show ${Ref}:${rel}' did not return a measurable exit code (issue #1931) -- this cannot be read as 'the path is absent', because the one caller of this function treats an absent path as nothing to check. Re-run once the transient native-process read has cleared."
+        throw "Get-GitFileTextAtRef: 'git show ${Ref}:${rel}' did not return a measurable exit code (issue #1931) -- this cannot be read as 'the path is absent', because a caller may treat an absent path as nothing to check. It was asked more than once; re-run once the transient native-process read has cleared."
     }
     if ($show.ExitCode -ne 0) { return $null }
     # Lines back to one string: the -Utf8 arm hands back an array and drops the single trailing newline.

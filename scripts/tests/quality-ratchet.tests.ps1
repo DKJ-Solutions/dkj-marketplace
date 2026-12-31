@@ -53,6 +53,14 @@ function Assert-Exit {
 
 $tab = "`t"
 
+# THE GATE'S OWN READS ASK AGAIN ON A LOST EXIT CODE (#5505). The loss is a rare race no fixture can force from
+# outside the child process, so this pins the call: a plain Invoke-NativeCapture here would bring the flake back.
+$gateTokens = $null; $gateErrors = $null
+$gateAst = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path (Join-Path $PSScriptRoot '..\lint\check-quality-ratchet.ps1')).Path, [ref]$gateTokens, [ref]$gateErrors)
+$gateCalls = @($gateAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() })
+Assert-Equal 2 @($gateCalls | Where-Object { $_ -eq 'Invoke-NativeReadCapture' }).Count 'the count command and the git grep go through Invoke-NativeReadCapture (#5505)'
+Assert-Equal 0 @($gateCalls | Where-Object { $_ -eq 'Invoke-NativeCapture' }).Count 'and the gate makes no capture that gives up on the first lost exit code'
+
 Write-Host 'ConvertFrom-RatchetOutput' -ForegroundColor Cyan
 $p = ConvertFrom-RatchetOutput -Lines @("a.liquid${tab}3", "./b\c.liquid${tab}2", '', "a.liquid${tab}1", "z.liquid${tab}0")
 Assert-Equal 4 $p.Counts['a.liquid'] 'a path named twice is summed'

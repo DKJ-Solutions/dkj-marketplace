@@ -171,7 +171,7 @@ $trunkScanError = ''
 $trunkScanned = $false
 function Read-TrunkRatchetFiles {
     $script:trunkScanned = $true
-    $grep = Invoke-NativeCapture -Utf8 -DiscardStderr -FilePath 'git' -Arguments @('-C', $repoRoot, '-c', 'core.quotePath=false', 'grep', '-l', '--all-match', '-F', '-e', '"schema"', '-e', '"check"', '-e', '"files"', $trunkMergeBase, '--')
+    $grep = Invoke-NativeReadCapture -Utf8 -DiscardStderr -FilePath 'git' -Arguments @('-C', $repoRoot, '-c', 'core.quotePath=false', 'grep', '-l', '--all-match', '-F', '-e', '"schema"', '-e', '"check"', '-e', '"files"', $trunkMergeBase, '--')
     if (-not ((Test-NativeExitMeasured -Capture $grep) -and -not $grep.TimedOut -and -not $grep.ShortRead -and (@(0, 1) -contains [int]$grep.ExitCode))) {
         $script:trunkScanError = "git grep: $(Get-NativeExitLabel -Capture $grep)"
         return
@@ -312,7 +312,8 @@ foreach ($spec in $specs) {
     # The command runs in a child powershell from the repo root, so its own noise cannot trip this
     # script's error preference and a relative path in it means what its author meant.
     $cmd = "Set-Location -LiteralPath `$env:DKJ_QUALITY_RATCHET_ROOT`n" + $spec.Command
-    $run = Invoke-NativeCapture -FilePath 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $cmd) -DiscardStderr -TimeoutSeconds 1800
+    # Asked again when its exit code was lost (#5505): the command counts and writes nothing.
+    $run = Invoke-NativeReadCapture -FilePath 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $cmd) -DiscardStderr -TimeoutSeconds 1800
     $parsed = ConvertFrom-RatchetOutput -Lines @($run.Output)
     # MEASURED MEANS AN EXIT THE SPEC NAMES (default 0), counts or no counts: a counter that died halfway
     # prints SOME counts, and reading those as the whole would turn every file it never reached into a fall.
