@@ -253,6 +253,26 @@ try {
     Assert-Line $r 'colour: r -- crosses up past tension-5: the owner picks an open colour' 'rising past the threshold asks for an open colour'
     Assert-Line $r 'totals: set 3, colour 1' 'the cascade totals line'
 
+    Assert-NoLine $r '^undated:' 'a page with no trail lines at all is no unread date'
+
+    # #5500: a trail in a callout with a bold date is read. By name p8a would drop; by date p8b does.
+    $q = Join-Path $tmp2 'callout'
+    foreach ($pg in @(@('p8a', '2026-12-30'), @('p8b', '2026-12-21'))) {
+        Write-Fixture $q "$($pg[0]).md" "---`nTension: tension-8`n---`n# $($pg[0])`n`n## Log`n> [!note]- Trail`n> - **2026-12-01 09:00** ``Actie`` [[log/a|x]]`n> - **$($pg[1]) 19:38** ``Actie`` [[log/b|y]]`n"
+    }
+    Add-Page $q 'r' 'tension-1' @('2026-12-31'); Add-Fillers $q 13
+    $r = Invoke-Raise $q 'r'
+    Assert-Line $r 'set: p8b -- tension-8 -> tension-7' 'a bold date in a callout is read: the oldest trail drops, not the first name'
+    Assert-NoLine $r '^undated:' 'a readable callout trail is not reported as undated'
+
+    # #5500: a trail whose dates are in a shape the script does not read says so, and the plan still prints.
+    $u = Join-Path $tmp2 'undated'
+    Add-Page $u 'p8a' 'tension-8' @('30-12-2026'); Add-Page $u 'p8b' 'tension-8' @('2026-12-21')
+    Add-Page $u 'r' 'tension-1' @('2026-12-31'); Add-Fillers $u 13
+    $r = Invoke-Raise $u 'r'
+    Assert-Line $r 'undated: 1 page(s) have trail lines but no date that could be read, so they count as oldest: p8a' 'an unread date format is visible'
+    Assert-True ($r.Code -eq 0) 'an undated line does not change the exit code' ("exit " + $r.Code)
+
     # A tie on the newest trail line breaks on the name, ordinally.
     $t = Join-Path $tmp2 'tie'
     Add-Page $t 'p8zeta' 'tension-8' @('2026-12-01'); Add-Page $t 'p8alpha' 'tension-8' @('2026-12-01')

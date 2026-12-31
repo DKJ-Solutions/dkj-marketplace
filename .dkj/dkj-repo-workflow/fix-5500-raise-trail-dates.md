@@ -20,21 +20,32 @@
 
 ### PLAN
 
+Issue #5500: `-Raise` reads no date from a trail line in a callout or with a bold date, so it orders by file name.
+
 ### CREATE
 
-- [ ] TODO: the first step of this branch
+- [x] Read the date behind a callout prefix and bold markup in `Get-TensionInfo`
+- [x] Print one `undated:` line naming pages whose trail lines yield no date
+- [x] Describe both in the skill page and the script help
 
 ### TEST
 
+- [x] Callout and bold trail, unread date format, and no-trail cases added to `obsidian-mine-audit.tests.ps1`; suite green
+
 ### DEPLOY: fix/5500-raise-trail-dates
 
-**Score:**
+`audit-mine.ps1 -Raise` reads trail dates inside a callout and in bold, and says when it could read none.
+
+**Score:** 1
 
 #### What makes this deploy extra special
 
-**Score:**
+On a life hub whose log trail sits in a callout or has bold dates, raising a page picked the page to drop by
+its file name instead of its oldest trail date, and nothing showed it. The dates are now read. Where a page
+has trail lines in a date format the script does not know, the plan opens with an `undated:` line naming it.
+
+**Score:** 2
 
 #### Pull Request
 
 Read trail dates in a callout or in bold when raising a page
-

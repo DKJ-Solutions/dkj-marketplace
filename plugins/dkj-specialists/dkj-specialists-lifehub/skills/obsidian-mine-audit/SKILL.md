@@ -132,9 +132,10 @@ the earlier line that only the owner lowers a Tension.
   it, so it absorbs the rest.
 - **The cascade.** When a page enters a level that already holds the cap, of the *other* pages there the
   one whose newest trail line is oldest drops one level, then the same at the level below, until every
-  level fits. A trail line is `- <YYYY-MM-DD> · <Type> · <what> ([[...|log]])` under the log heading; the
-  newest is the maximum date, not the first line. A page with no dated trail line counts as oldest, and a
-  tie breaks on the file name (ordinal), so the plan is the same on every run.
+  level fits. A trail line is `- <YYYY-MM-DD> · <Type> · <what> ([[...|log]])` under the log heading, and
+  it is read inside a callout (`> - ...`) and with the date in bold too (#5500); the newest is the maximum
+  date, not the first line. A page with no dated trail line counts as oldest, and a tie breaks on the file
+  name (ordinal), so the plan is the same on every run.
 - **Colour follows the crossing of `-OpenThreshold`.** A page that falls from at or above it to below
   needs a settling colour; one that rises from below to at or above needs an open colour. A raised page
   with no valid Tension before counts as rising from below. **The owner picks both** (rubric item 5).
@@ -149,6 +150,9 @@ prints, in cascade order, one `set: <page> -- tension-<from> -> tension-<to>` li
 `colour: <page> -- crosses <up|down> past tension-<n>: the owner picks <an open|a settling> colour` line
 per crossing, then `totals:`. Exit 0 means a plan was printed (an empty one when the page is already at
 `tension-8`); exit 1 means refused (a relative or missing path, a page that is no chapter of the folder).
+**An `undated:` line above the plan** names the pages whose trail has list lines but no date the script could
+read. They were ordered as oldest for that reason alone, so when one of them is in a `set:` line, check its
+trail by hand before applying the plan.
 The writer sets every `set:` line's Tension in the same turn, then asks the owner **one question** naming
 every `colour:` line, with a recommended colour for each, and never guesses a colour. The `spread:` check
 of the folder run reports a folder that has drifted off an even spread.
