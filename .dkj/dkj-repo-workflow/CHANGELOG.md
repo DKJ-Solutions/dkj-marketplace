@@ -2,7 +2,31 @@
 
 ## [Unreleased]
 
-**11 / 13 minor entries** <!-- pending-tally -->
+**12 / 14 minor entries** <!-- pending-tally -->
+
+### DEPLOY: docs/5503-relationship-note · 20261231-145019Z
+
+Ian's manual allows one note per relationship beside the group chapter, where a hub has a folder for them.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+A life hub can keep the story of one friendship in a note of its own (*My relationship with Anna*) instead of
+inside a long chapter about all friends. Ian then knows what goes where: the person in the profile, the story
+in the note, the comparison in the chapter. A hub without such a folder changes nothing.
+
+**Score:** 2
+
+#### Pull Request
+
+A life hub may keep one note per relationship beside the group chapter
+
+Plugins: dkj-specialists-lifehub
+
+[PR #5508](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5508)
+
+---
 
 ### DEPLOY: fix/5502-decider-body-fallback · 20261231-144613Z
 
