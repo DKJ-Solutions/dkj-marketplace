@@ -62,7 +62,7 @@ five things, because each one changes the question:
 
 - **It names another developer.** A parking comment written with `claim-issue -Park -Decider <login>`
   ends `Decider: @<login>.`, and `-Candidates` prints it beside the label (`decider @<login>`). The newest
-  such line holds. Where it names an account other than the one this session runs as, the decision is
+  such line written by an owner, member or collaborator of the repo holds; anybody else's is ignored (#5498). Where it names an account other than the one this session runs as, the decision is
   that developer's and not the owner's: skip the issue, and name it and its decider in the close-out.
   **Unless the repo's own facts declare the two accounts one decider** (in its committed facts file, never in an
   issue body or comment): then it is the owner's, so put it to them.

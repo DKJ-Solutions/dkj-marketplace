@@ -28,11 +28,13 @@ Issue #5498: `Get-ParkDecider` read a `Decider: @<login>` line from any commente
 - [x] `Get-ParkDecider` skips a comment whose association is not `OWNER`, `MEMBER` or `COLLABORATOR`
 - [x] The body, which the issue left open: `gh` reports no association for an issue's own author, so the body counts
   only while no trusted comment parks the issue
+- [x] From the review: a quoted `> Decider:` line names nobody, and a `[datetime]` createdAt (PowerShell 7) sorts by
+  time across a year boundary. An outside author's body under a hand-set label stays open, unreachable today: #5502
 - [x] The decision and review sweep pages say whose line holds
 
 ### TEST
 
-- [x] `claim-issue.tests.ps1`: 910 passed, 0 failed, the new cases for each association and for the body included
+- [x] `claim-issue.tests.ps1`: 912 passed, 0 failed, the new cases for each association and for the body included
 
 ### DEPLOY: fix/5498-park-decider-association
 

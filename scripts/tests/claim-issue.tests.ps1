@@ -2305,6 +2305,27 @@ $newer = [pscustomobject]@{ body = 'Parked by a sweep: waiting on X. Decider: @s
 Assert-True ((Get-ParkDecider -Comments @($older, $newer)) -ceq 'second-dev') 'the newest decider holds'
 Assert-True ((Get-ParkDecider -Comments @() -Body "Filed parked.`nDecider: @body-dev") -ceq 'body-dev') 'an issue parked at filing names it in its body'
 Assert-True ((Get-ParkDecider -Comments @([pscustomobject]@{ body = 'no clause'; createdAt = '2026-11-01T10:00:00Z' })) -ceq '') 'no clause means the owner'
+# Who may name a decider (#5498).
+$mkDecider = { param($Body, $Assoc, $At) [pscustomobject]@{ body = $Body; authorAssociation = $Assoc; createdAt = $At } }
+$trustedPark = & $mkDecider 'Parked by a sweep: waiting on X. Decider: @real-dev.' 'MEMBER' '2026-11-01T10:00:00Z'
+foreach ($assoc in @('NONE', 'CONTRIBUTOR', 'FIRST_TIME_CONTRIBUTOR', '')) {
+    $outsider = & $mkDecider 'Decider: @stranger.' $assoc '2026-11-02T10:00:00Z'
+    Assert-True ((Get-ParkDecider -Comments @($trustedPark, $outsider)) -ceq 'real-dev') "a newer Decider line from association '$assoc' does not replace the park's own"
+    Assert-True ((Get-ParkDecider -Comments @($outsider)) -ceq '') "association '$assoc' alone names nobody, so the owner decides"
+}
+foreach ($assoc in @('OWNER', 'MEMBER', 'COLLABORATOR')) {
+    Assert-True ((Get-ParkDecider -Comments @(& $mkDecider 'Decider: @real-dev.' $assoc '2026-11-02T10:00:00Z')) -ceq 'real-dev') "association '$assoc' names a decider"
+}
+$plainPark = & $mkDecider 'Parked by a sweep: waiting on X.' 'OWNER' '2026-11-02T10:00:00Z'
+Assert-True ((Get-ParkDecider -Comments @($plainPark) -Body 'Decider: @stranger') -ceq '') 'a trusted park that names nobody outranks a line in the issue body'
+$outsidePark = & $mkDecider 'Parked: waiting on X.' 'NONE' '2026-11-02T10:00:00Z'
+Assert-True ((Get-ParkDecider -Comments @($outsidePark) -Body 'Decider: @body-dev') -ceq 'body-dev') 'an outsider''s parking comment does not silence the body'
+$quoting = & $mkDecider "> Decider: @stranger`n`nNot them." 'MEMBER' '2026-11-02T10:00:00Z'
+Assert-True ((Get-ParkDecider -Comments @($trustedPark, $quoting)) -ceq 'real-dev') 'a member quoting a Decider line names nobody'
+$utc = [DateTimeKind]::Utc
+$decPark = & $mkDecider 'Decider: @december-dev.' 'MEMBER' ([datetime]::new(2026, 12, 30, 10, 0, 0, $utc))
+$janPark = & $mkDecider 'Decider: @january-dev.' 'MEMBER' ([datetime]::new(2027, 1, 2, 10, 0, 0, $utc))
+Assert-True ((Get-ParkDecider -Comments @($decPark, $janPark)) -ceq 'january-dev') 'a [datetime] createdAt sorts by time across a year boundary'
 $candJson = '[{"number":7,"title":"t","labels":[{"name":"awaiting-decision-dev"}],"comments":[{"body":"Parked by a sweep: waiting on X. Decider: @second-dev.","createdAt":"2026-11-02T10:00:00Z"}]}]'
 $candRow = @(Get-SweepCandidates -Json $candJson -SkipLabel @('awaiting-decision-dev'))[0]
 Assert-True ($candRow.Verdict -eq 'skipped' -and $candRow.Reason -match "label 'awaiting-decision-dev'; decider @second-dev") '-Candidates names the decider beside a -dev label'
