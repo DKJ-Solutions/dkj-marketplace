@@ -48,9 +48,11 @@
     new log about it whose trail line lands on the page; never vault upkeep, #5337), with -Folder. The plan:
     the page goes to tension-8; when that level then holds more than ceil(N/8) pages, of the OTHER pages
     there the one whose newest trail line is oldest drops one level, and the same again at the level below,
-    until every level fits (level 1 has no cap). A trail line is '- <YYYY-MM-DD> ...' under the log heading;
-    the newest is the maximum date, not the first line. A page with no dated trail line counts as oldest, a
-    tie breaks on the page's relative name (ordinal). One line per change, in cascade order:
+    until every level fits (level 1 has no cap). A trail line is '- <YYYY-MM-DD> ...' under the log heading,
+    inside a callout ('> - ...') and with the date in bold too (#5500); the newest is the maximum date, not the first line. A page with no dated trail line counts as oldest, a
+    tie breaks on the page's relative name (ordinal). When pages on the scale have list lines in their trail
+    but no date could be read from any of them, one 'undated: ...' line names them before the plan, because
+    they count as oldest for want of a readable date. One line per change, in cascade order:
     'set: <page> -- tension-<from> -> tension-<to>' ('none' when the page had no Tension on the scale);
     then one 'colour: <page> -- crosses <up|down> past tension-<threshold>: the owner picks <an open|a
     settling> colour' per page that crosses -OpenThreshold (a page with no Tension before counts as rising
@@ -473,7 +475,9 @@ function Get-Rel {
 }
 
 # A page's Tension (1 to 8, else $null: off the scale) and the newest date among the trail lines under the
-# log heading ('' when there is none). The trail order is not trusted: the maximum date counts.
+# log heading ('' when there is none). The trail order is not trusted: the maximum date counts. A trail line
+# may sit in a callout and carry its date in bold (#5500). Items counts the list lines of the trail, dated or
+# not, so a caller can tell "no trail" from "a trail whose dates this does not read".
 function Get-TensionInfo {
     param([string]$File)
     $text = [System.IO.File]::ReadAllText($File, [System.Text.Encoding]::UTF8)
@@ -485,6 +489,7 @@ function Get-TensionInfo {
         if ($n -ge 1 -and $n -le 8) { $t = $n }
     }
     $last = ''
+    $items = 0
     $inLog = $false
     foreach ($l in ($fm.Body -split '\r?\n')) {
         if ($l -match '^##\s+(.+?)\s*#*\s*$') {
@@ -492,11 +497,14 @@ function Get-TensionInfo {
             $inLog = ($LogHeading -icontains $heading)
             continue
         }
-        if ($inLog -and $l -match '^\s*-\s+(\d{4}-\d{2}-\d{2})(?!\d)') {
-            if ([string]::CompareOrdinal($Matches[1], $last) -gt 0) { $last = $Matches[1] }
+        if ($inLog -and $l -match '^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+(.*)$') {
+            $items++
+            if ($Matches[1] -match '^(?:\*\*|__)?(\d{4}-\d{2}-\d{2})(?!\d)') {
+                if ([string]::CompareOrdinal($Matches[1], $last) -gt 0) { $last = $Matches[1] }
+            }
         }
     }
-    return @{ T = $t; Last = $last }
+    return @{ T = $t; Last = $last; Items = $items }
 }
 
 function Get-LevelCap {
@@ -523,7 +531,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Raise') {
     $files = Get-ChapterFiles -Root $root
     $pages = @(foreach ($f in $files) {
         $info = Get-TensionInfo -File $f.FullName
-        [pscustomobject]@{ Rel = (Get-Rel $f $root); T = $info.T; Last = $info.Last; Raised = ($f.FullName -ieq $pageFull) }
+        [pscustomobject]@{ Rel = (Get-Rel $f $root); T = $info.T; Last = $info.Last; Items = $info.Items; Raised = ($f.FullName -ieq $pageFull) }
     })
     $raised = @($pages | Where-Object { $_.Raised }) | Select-Object -First 1
     if (-not $raised) { Write-Host "[REFUSED] '$Raise' is no chapter page under '$root' -- nothing was read."; exit 1 }
@@ -538,6 +546,10 @@ if ($PSCmdlet.ParameterSetName -eq 'Raise') {
     if ($raised.T -eq 8) {
         Write-Output "set: $($raised.Rel) -- already at tension-8: nothing changes, nothing cascades"
     } else {
+        $undated = @($pages | Where-Object { $null -ne $_.T -and -not $_.Raised -and $_.Items -gt 0 -and -not $_.Last })
+        if ($undated.Count) {
+            Write-Output "undated: $($undated.Count) page(s) have trail lines but no date that could be read, so they count as oldest: $(($undated | ForEach-Object { $_.Rel }) -join ', ')"
+        }
         $state[$raised.Rel] = 8
         $changes.Add([pscustomobject]@{ Rel = $raised.Rel; From = $raised.T; To = 8 })
         $entering = $raised.Rel
