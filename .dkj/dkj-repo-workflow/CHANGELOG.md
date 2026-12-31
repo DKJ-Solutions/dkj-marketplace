@@ -2,7 +2,29 @@
 
 ## [Unreleased]
 
-**11 / 12 minor entries** <!-- pending-tally -->
+**11 / 13 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5502-decider-body-fallback · 20261231-144613Z
+
+`Get-ParkDecider` no longer claims to read a decider from the issue body, which no caller ever gave it.
+
+**Score:** 1
+
+#### What makes this deploy extra special
+
+N/A
+
+**Score:** N/A
+
+#### Pull Request
+
+A decider is read from parking comments only, never from the issue body
+
+Plugins: dkj-repo-workflow
+
+[PR #5507](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5507)
+
+---
 
 ### DEPLOY: fix/5500-raise-trail-dates · 20261231-142336Z
 
