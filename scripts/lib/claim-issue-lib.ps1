@@ -3893,14 +3893,33 @@ function Get-ParkDecider {
         .DESCRIPTION
             The owner sweeps (github-issues-sweep-decisions, github-issues-sweep-reviews) put an issue only to the session
             whose account is its decider. Newest first, because a re-park names the decider that holds now.
+
+            ONLY SOMEBODY WITH A HAND ON THE REPO NAMES A DECIDER (#5498), the rule Get-ParkingWaitReferences
+            and Get-ParkDecisionAnswer already hold: on a public repo anybody can comment, and a stranger's
+            "Decider: @x" made the owner sweeps skip the issue. A comment without the field (a fixture) is
+            read as before.
+
+            THE BODY COUNTS ONLY WHILE NO TRUSTED COMMENT PARKS THE ISSUE. gh does not report an issue's own
+            authorAssociation, so an outside author's line cannot be told apart by who wrote it. A parking
+            comment is the newer word, and one that names nobody means the owner. WHAT THIS LEAVES OPEN: under a
+            label set by hand with no parking comment, an outside author's body still names one, and can be
+            edited to. No caller passes a body today; one that does checks the author first (#5502).
+
+            A QUOTED LINE NAMES NOBODY: a member answering "> Decider: @x" repeats somebody else's words.
     #>
     param([AllowNull()][object[]]$Comments = @(), [AllowNull()][AllowEmptyString()][string]$Body = '')
     $pattern = '(?m)\bDecider:\s*@([A-Za-z0-9](?:-?[A-Za-z0-9]){0,38})\b'
-    $ordered = @(@($Comments) | Where-Object { $_ } | Sort-Object -Property @{ Expression = { [string]$_.createdAt } } -Descending)
+    # As a time, not as text: a [datetime]'s text starts with the month, so December would outrank January.
+    $ordered = @(@($Comments) | Where-Object { $_ } | Sort-Object -Property @{ Expression = { ConvertTo-UtcInstant -Value $_.createdAt } } -Descending)
+    $parkedByComment = $false
     foreach ($c in $ordered) {
-        $m = [regex]::Match([string]$c.body, $pattern)
+        if ($c.PSObject.Properties['authorAssociation'] -and [string]$c.authorAssociation -notin @('OWNER', 'MEMBER', 'COLLABORATOR')) { continue }
+        $said = [regex]::Replace([string]$c.body, '(?m)^[ \t]*>.*$', '')
+        $m = [regex]::Match($said, $pattern)
         if ($m.Success) { return $m.Groups[1].Value }
+        if ([regex]::IsMatch($said, '(?is)\bparked\b.*?\bwaiting on\b')) { $parkedByComment = $true }
     }
+    if ($parkedByComment) { return '' }
     $m = [regex]::Match([string]$Body, $pattern)
     if ($m.Success) { return $m.Groups[1].Value }
     return ''

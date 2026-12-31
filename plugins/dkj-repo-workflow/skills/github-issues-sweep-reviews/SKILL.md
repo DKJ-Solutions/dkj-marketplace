@@ -46,7 +46,8 @@ gh issue list --state open --label awaiting-review-dev --json number,title --lim
 An empty result is a complete answer: say so and stop.
 
 **An issue whose parking comment names another developer is not this pass's** (#4208). A park written
-with `claim-issue -Park -Decider <login>` ends `Decider: @<login>.`, and the newest such line holds.
+with `claim-issue -Park -Decider <login>` ends `Decider: @<login>.`, and the newest such line
+written by an owner, member or collaborator of the repo holds (#5498).
 Where it names an account other than the one typing the command, the look is that developer's: hold the
 issue out and name its decider in the close-out, unless the repo's own facts declare the two accounts one
 decider. No `Decider:` line means the owner, as before.
