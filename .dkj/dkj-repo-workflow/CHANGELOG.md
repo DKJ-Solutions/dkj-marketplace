@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-**12 / 14 minor entries** <!-- pending-tally -->
+**13 / 15 minor entries** <!-- pending-tally -->
+
+### DEPLOY: fix/5505-ratchet-suite-output · 20261231-153517Z
+
+`check-quality-ratchet.ps1` no longer fails now and then on a busy runner because Windows lost the exit code of a
+command that worked. A read whose exit code is lost is asked again, up to three times; if it stays lost, the gate
+still fails. `Get-GitFileTextAtRef` does the same for its other callers, `ship-pr` among them. The gate's suite also
+prints what the gate said when an exit code is wrong.
+
+**Score:** 2
+
+#### What makes this deploy extra special
+
+A repo that runs the quality ratchet no longer gets an occasional red check on a branch where nothing rose.
+
+**Score:** 2
+
+#### Pull Request
+
+The quality-ratchet gate asks a read again when its exit code was lost
+
+Plugins: dkj-repo-workflow, dkj-specialists-shopify
+
+[PR #5509](https://github.com/DKJ-Solutions/dkj-marketplace/pull/5509)
+
+---
 
 ### DEPLOY: docs/5503-relationship-note · 20261231-145019Z
 
